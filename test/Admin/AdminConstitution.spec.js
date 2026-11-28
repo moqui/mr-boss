@@ -6,7 +6,8 @@
 // (get#Constitution for the organization, impl-admin F46) and is refused the Admin screen. The administrator (MANTLE_ACTIVE_ORG,
 // an agent of Retail alone) changes Services' document with no active organization and is refused it with Retail active (impl-admin
 // §4: the organization filters, not membership, F-P7-3). The screen's one qvt render, as the
-// delegate in Retail's scope. Mantle's rules are Mantle's Constitution spec; the "usable when" is the acceptance
+// delegate in Retail's scope, with the rules' groups and levels and a rule's notes; a level and a note posted through the
+// screen's applyEdit. Mantle's rules are Mantle's Constitution spec; the "usable when" is the acceptance
 // AdminConstitutionUsable.
 // Run: ./moq test mr-boss --spec AdminConstitution
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
@@ -137,6 +138,26 @@ feature("the Constitution screen shows the delegate Retail's own document, its e
         errors.length == 0
         output.includes("Retail rules") && output.includes("has its own Constitution")
         output.includes("Add rule") && output.includes("Agent prompt section") && output.includes("Use the instance Constitution")
+        // the rules with their group and level, the groups, and the selected rule's application notes
+        output.includes("Group and level") && output.includes("Add group") && output.includes("Equal standing and choice")
+        output.includes("Application notes of C01") && output.includes("This rule has no application notes")
         !output.includes("Ziziwork Services")
+    }
+})
+
+feature("Retail's delegate sets a rule's level and adds an application note through the screen, saved in Retail's document", {
+    when() {
+        return asUser(users.configure, () => {
+            const post = params => page("Settings/Constitution/applyEdit", Object.assign({scope: ids.organizationId, locale: "en"}, params), "html")
+            post({operation: "setRuleOptions", ruleId: "C01", enforcement: "hold", expectedHash: hashOf(ids.organizationId)})
+            post({operation: "setApplication", ruleId: "C01", domain: "retail", text: "Name the store's return window.",
+                expectedHash: hashOf(ids.organizationId)})
+            const after = mantle("get#OrganizationConstitution", {organizationPartyId: ids.organizationId})
+            return {rule: JSON.parse(after.documentText).rules[0]}
+        })
+    },
+    then({rule}) {
+        rule.id == "C01" && rule.enforcement == "hold" && rule.group == "standing"
+        rule.applications.retail.en == "Name the store's return window."
     }
 })

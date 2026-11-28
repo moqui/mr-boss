@@ -23,7 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
       its hash, its last change and what was passed over; ConstitutionLanguage: the reading and editing language;
     - ConstitutionRead: the rules with their descriptions and references in that language (the framework's m-constitution-view and
       reference dialog);
-    - for an editor, ConstitutionEdit, ConstitutionRules, ConstitutionReferences and the languages, each change one
+    - for an editor, ConstitutionEdit, ConstitutionRules (with each rule's group and level), ConstitutionGroups,
+      ConstitutionReferences, ConstitutionApplications (a rule's notes by domain) and the languages, each change one
       edit#ConstitutionDocument of the current document saved whole with the hash it was read at, so a stale editor is refused,
       never overwriting; Customize and ConstitutionReset; an organization's edits save its own document (store#,
       reset#OrganizationConstitution), the instance's runtime/conf/Constitution.json (store#, reset#Constitution);
@@ -58,7 +59,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="org.moqui.admin.ConstitutionServices.edit#ConstitutionDocument" out-map="edited"
                         in-map="{documentText:current.documentText, operation:operation, locale:context.locale, ruleId:context.ruleId,
                             referenceId:context.referenceId, direction:context.direction, title:context.title, provenance:context.provenance,
-                            description:context.description, instructions:context.instructions, url:context.url}"/></if>
+                            description:context.description, instructions:context.instructions, url:context.url, groupId:context.groupId,
+                            enforcement:context.enforcement, domain:context.domain, text:context.text}"/></if>
             <if condition="!ec.message.hasError()">
                 <if condition="global"><then>
                     <service-call name="org.moqui.admin.ConstitutionServices.store#Constitution"
@@ -220,10 +222,19 @@ along with this software (see the LICENSE.md file). If not, see
             const shown = map => (map ? own(map) || map[String(locale).split('_')[0]] || map[defaultLocale] || '' : '')
             isDefaultLocale = String(locale) == defaultLocale
             documentValues = {scope, locale, expectedHash, title: own(doc.title), provenance: own(doc.provenance), instructions: own(doc.instructions)}
+            // the groups the rules come under, each title in this language (empty when it falls back), as System › Constitution › Edit
+            const groupList = doc.groups || []
+            groupRows = groupList.map((group, index) => ({groupId: group.id, title: own(group.title), titleShown: shown(group.title),
+                ruleCount: (doc.rules || []).filter(rule => rule.group == group.id).length, first: index == 0, last: index == groupList.length - 1}))
+            groupOptions = groupRows.map(row => ({groupId: row.groupId, label: row.titleShown || row.groupId}))
+            const groupTitle = id => (groupRows.find(row => row.groupId == id) || {}).titleShown || ''
             ruleRows = (doc.rules || []).map((rule, index, rules) => ({ruleId: rule.id, title: own(rule.title), titleShown: shown(rule.title),
                 description: own(rule.description), instructions: own(rule.instructions),
+                groupId: rule.group || '', groupShown: groupTitle(rule.group), enforcement: rule.enforcement || '',
+                levelShown: levels[rule.enforcement || 'hold'] + (rule.enforcement ? '' : ' (' + ec.l10n.localize('not set') + ')'),
                 fallback: own(rule.title) && own(rule.description) && own(rule.instructions) ? '' : 'Falls back',
-                referenceCount: (rule.references || []).length, first: index == 0, last: index == rules.length - 1}))
+                referenceCount: (rule.references || []).length, noteCount: Object.keys(rule.applications || {}).length,
+                first: index == 0, last: index == rules.length - 1}))
             if (canEdit && !ruleId && ruleRows.length) ruleId = ruleRows[0].ruleId
             const rule = (doc.rules || []).find(candidate => candidate.id == ruleId)
             selectedRuleTitle = rule ? shown(rule.title) : ''
@@ -231,6 +242,10 @@ along with this software (see the LICENSE.md file). If not, see
                 .find(row => row.referenceId == referenceId)?.trusted == 'Y'
             referenceRows = rule ? (rule.references || []).map((ref, index, refs) => ({referenceId: ref.id, title: own(ref.title), titleShown: shown(ref.title),
                 url: ref.url, first: index == 0, last: index == refs.length - 1, trusted: trustedOf(ref.id) ? 'Trusted' : 'Not trusted'})) : []
+            // the selected rule's application notes: how it applies in a kind of work, by domain, in this language
+            applicationRows = rule ? Object.keys(rule.applications || {}).map(domain => ({domain,
+                text: own(rule.applications[domain]), textShown: shown(rule.applications[domain]),
+                fallback: own(rule.applications[domain]) ? '' : 'Falls back'})) : []
             otherLocales = (cons.localeList || []).filter(code => code != defaultLocale).map(code => ({code}))
             docLocaleOptions = (cons.localeList || []).map(code => ({code}))
             fallbackList = preview?.fallbackList || []
@@ -351,9 +366,12 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-list name="ConstitutionRules" list="ruleRows" skip-form="true">
                                 <field name="ruleId"><default-field title="Rule"><display/></default-field></field>
                                 <field name="titleShown"><default-field title="Title"><display/></default-field></field>
+                                <field name="groupShown"><default-field title="Group"><display/></default-field></field>
+                                <field name="levelShown"><default-field title="Level##Constitution"
+                                        tooltip="Hold: an agent leaves a conflicting action undone until the requester names the rule. Note: it says so once, then follows the decision."><display/></default-field></field>
                                 <field name="fallback"><default-field title="${locale}" tooltip="Falls back: a field has no text in this language yet"><display/></default-field></field>
-                                <field name="referenceCount"><default-field title="References">
-                                    <link url="." text="${referenceCount} references" link-type="anchor" parameter-map="{scope:scope, locale:locale, ruleId:ruleId}"/></default-field></field>
+                                <field name="referenceCount"><default-field title="References and notes">
+                                    <link url="." text="${referenceCount} references, ${noteCount} notes" link-type="anchor" parameter-map="{scope:scope, locale:locale, ruleId:ruleId}"/></default-field></field>
                                 <field name="actions" align="right"><default-field title="">
                                     <container-dialog id="EditRuleDialog" button-text="Edit" icon="sym_o_edit" width="800" title="Rule ${ruleId} in ${locale}">
                                         <form-single name="EditRuleForm" transition="applyEdit">
@@ -368,6 +386,25 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>
+                                    <container-dialog id="RuleOptionsDialog_${ruleId}" button-text="Group and level" icon="sym_o_tune" width="600"
+                                            title="Group and level of ${ruleId}">
+                                        <label text="These are the same in every language. A rule with no level holds." type="p"/>
+                                        <form-single name="RuleOptionsForm" transition="applyEdit">
+                                            <field name="operation"><default-field><hidden default-value="setRuleOptions"/></default-field></field>
+                                            <field name="ruleId"><default-field><hidden/></default-field></field>
+                                            <field name="scope" from="scope"><default-field><hidden/></default-field></field>
+                                            <field name="locale" from="locale"><default-field><hidden/></default-field></field>
+                                            <field name="expectedHash" from="expectedHash"><default-field><hidden/></default-field></field>
+                                            <field name="groupId"><default-field title="Group" tooltip="The heading the rule comes under where the rule before it is in another group">
+                                                <drop-down allow-empty="true"><list-options list="groupOptions" key="${groupId}" text="${label}"/></drop-down></default-field></field>
+                                            <field name="enforcement"><default-field title="Level##Constitution">
+                                                <drop-down allow-empty="true">
+                                                    <option key="hold" text="Hold: an agent leaves a conflicting action undone until the requester names the rule"/>
+                                                    <option key="note" text="Note: an agent says once that a request goes against the rule, then follows the decision"/>
+                                                </drop-down></default-field></field>
+                                            <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                        </form-single>
+                                    </container-dialog>
                                     <link url="applyEdit" text="Up" icon="sym_o_arrow_upward" condition="!first"
                                             parameter-map="{operation:'moveRule', direction:'up', ruleId:ruleId, scope:scope, locale:locale, expectedHash:expectedHash}"/>
                                     <link url="applyEdit" text="Down" icon="sym_o_arrow_downward" condition="!last"
@@ -377,9 +414,54 @@ along with this software (see the LICENSE.md file). If not, see
                                             parameter-map="{operation:'removeRule', ruleId:ruleId, scope:scope, locale:locale, expectedHash:expectedHash}"/>
                                 </default-field></field>
                                 <columns type="mobile"><column><field-ref name="ruleId"/><field-ref name="titleShown"/></column>
-                                    <column><field-ref name="actions"/></column></columns>
+                                    <column><field-ref name="levelShown"/><field-ref name="actions"/></column></columns>
                             </form-list>
                         </box-body-nopad></container-box>
+
+                        <container-box id="ConstitutionGroupBox"><box-header title="Groups"/><box-toolbar>
+                            <container-dialog id="AddGroupDialog" button-text="Add group" icon="sym_o_add" width="600" title="Add a group">
+                                <label text="The new group gets the next unused id. Its title is in the default language; translate it afterwards. Put rules in it with their Group and level." type="p"/>
+                                <form-single name="AddGroupForm" transition="applyEdit" map="{scope:scope, locale:cons.defaultLocale, expectedHash:expectedHash}">
+                                    <field name="operation"><default-field><hidden default-value="addGroup"/></default-field></field>
+                                    <field name="scope"><default-field><hidden/></default-field></field>
+                                    <field name="locale"><default-field><hidden/></default-field></field>
+                                    <field name="expectedHash"><default-field><hidden/></default-field></field>
+                                    <field name="title" from="''"><default-field title="Title"><text-line size="60"/></default-field></field>
+                                    <field name="submitButton"><default-field title="Add group"><submit/></default-field></field>
+                                </form-single>
+                            </container-dialog>
+                        </box-toolbar><box-body>
+                            <label text="A group's heading is shown above the first of its rules wherever the rule before it is in another group, so headings follow the order of the rules; moving a group changes only this list." type="p" style="text-grey-8"/>
+                            <section name="NoGroupsSection" condition="!groupRows.length"><widgets>
+                                <label text="This Constitution has no groups: its rules are read as one list." type="p"/></widgets></section>
+                            <form-list name="ConstitutionGroups" list="groupRows" skip-form="true" paginate="false">
+                                <field name="groupId"><default-field title="Group"><display/></default-field></field>
+                                <field name="titleShown"><default-field title="Title"><display/></default-field></field>
+                                <field name="ruleCount"><default-field title="Rules"><display/></default-field></field>
+                                <field name="actions" align="right"><default-field title="">
+                                    <container-dialog id="EditGroupDialog_${groupId}" button-text="Edit" icon="sym_o_edit" width="600" title="Group ${groupId} in ${locale}">
+                                        <form-single name="EditGroupForm" transition="applyEdit">
+                                            <field name="operation"><default-field><hidden default-value="setGroupTitle"/></default-field></field>
+                                            <field name="groupId"><default-field><hidden/></default-field></field>
+                                            <field name="scope" from="scope"><default-field><hidden/></default-field></field>
+                                            <field name="locale" from="locale"><default-field><hidden/></default-field></field>
+                                            <field name="expectedHash" from="expectedHash"><default-field><hidden/></default-field></field>
+                                            <field name="title"><default-field title="Title"><text-line size="60"/></default-field></field>
+                                            <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                        </form-single>
+                                    </container-dialog>
+                                    <link url="applyEdit" text="Up" icon="sym_o_arrow_upward" condition="!first"
+                                            parameter-map="{operation:'moveGroup', direction:'up', groupId:groupId, scope:scope, locale:locale, expectedHash:expectedHash}"/>
+                                    <link url="applyEdit" text="Down" icon="sym_o_arrow_downward" condition="!last"
+                                            parameter-map="{operation:'moveGroup', direction:'down', groupId:groupId, scope:scope, locale:locale, expectedHash:expectedHash}"/>
+                                    <link url="applyEdit" text="Remove" icon="sym_o_delete" btn-type="danger"
+                                            confirmation="Remove group ${groupId}, ${titleShown}, in every language? Its ${ruleCount} rules stay, under no group."
+                                            parameter-map="{operation:'removeGroup', groupId:groupId, scope:scope, locale:locale, expectedHash:expectedHash}"/>
+                                </default-field></field>
+                                <columns type="mobile"><column><field-ref name="titleShown"/><field-ref name="ruleCount"/></column>
+                                    <column><field-ref name="actions"/></column></columns>
+                            </form-list>
+                        </box-body></container-box>
 
                         <section name="ConstitutionReferenceBoxShown" condition="ruleId"><widgets>
                             <container-box id="ConstitutionReferenceBox"><box-header title="References of ${ruleId}: ${selectedRuleTitle}"/><box-toolbar>
@@ -427,6 +509,50 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="actions"/></column></columns>
                                 </form-list>
                             </box-body-nopad></container-box>
+
+                            <container-box id="ConstitutionApplicationBox"><box-header title="Application notes of ${ruleId}: ${selectedRuleTitle}"/><box-toolbar>
+                                <container-dialog id="AddApplicationDialog" button-text="Add note" icon="sym_o_add" width="700" title="Add an application note to ${ruleId}">
+                                    <label text="An agent whose Constitution domains include this domain reads the note under the rule: how the rule applies in that kind of work. A note interprets the rule and never relaxes it. Its text is in the default language." type="p"/>
+                                    <form-single name="AddApplicationForm" transition="applyEdit" map="{scope:scope, ruleId:ruleId, locale:cons.defaultLocale, expectedHash:expectedHash}">
+                                        <field name="operation"><default-field><hidden default-value="setApplication"/></default-field></field>
+                                        <field name="ruleId"><default-field><hidden/></default-field></field>
+                                        <field name="scope"><default-field><hidden/></default-field></field>
+                                        <field name="locale"><default-field><hidden/></default-field></field>
+                                        <field name="expectedHash"><default-field><hidden/></default-field></field>
+                                        <field name="domain" from="''"><default-field title="Domain" tooltip="Lower-case letters, digits and -, as an agent's Constitution domains name it: dev, sales">
+                                            <text-line size="20"/></default-field></field>
+                                        <field name="text" from="''"><default-field title="Note"><text-area rows="3" cols="90"/></default-field></field>
+                                        <field name="submitButton"><default-field title="Add note"><submit/></default-field></field>
+                                    </form-single>
+                                </container-dialog>
+                            </box-toolbar><box-body>
+                                <section name="NoApplicationSection" condition="!applicationRows.length"><widgets>
+                                    <label text="This rule has no application notes; every agent reads it as it is." type="p"/></widgets></section>
+                                <form-list name="ConstitutionApplications" list="applicationRows" skip-form="true" paginate="false">
+                                    <field name="domain"><default-field title="Domain"><display/></default-field></field>
+                                    <field name="textShown"><default-field title="Note"><display/></default-field></field>
+                                    <field name="fallback"><default-field title="${locale}" tooltip="Falls back: the note has no text in this language yet"><display/></default-field></field>
+                                    <field name="actions" align="right"><default-field title="">
+                                        <container-dialog id="EditApplicationDialog_${domain}" button-text="Edit" icon="sym_o_edit" width="700" title="The ${domain} note of ${ruleId} in ${locale}">
+                                            <form-single name="EditApplicationForm" transition="applyEdit">
+                                                <field name="operation"><default-field><hidden default-value="setApplication"/></default-field></field>
+                                                <field name="domain"><default-field><hidden/></default-field></field>
+                                                <field name="ruleId" from="ruleId"><default-field><hidden/></default-field></field>
+                                                <field name="scope" from="scope"><default-field><hidden/></default-field></field>
+                                                <field name="locale" from="locale"><default-field><hidden/></default-field></field>
+                                                <field name="expectedHash" from="expectedHash"><default-field><hidden/></default-field></field>
+                                                <field name="text"><default-field title="Note" tooltip="Empty uses the default language's text"><text-area rows="3" cols="90"/></default-field></field>
+                                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                            </form-single>
+                                        </container-dialog>
+                                        <link url="applyEdit" text="Remove" icon="sym_o_delete" btn-type="danger"
+                                                confirmation="Remove the ${domain} note of ${ruleId} in every language?"
+                                                parameter-map="{operation:'removeApplication', domain:domain, ruleId:ruleId, scope:scope, locale:locale, expectedHash:expectedHash}"/>
+                                    </default-field></field>
+                                    <columns type="mobile"><column><field-ref name="domain"/><field-ref name="textShown"/></column>
+                                        <column><field-ref name="actions"/></column></columns>
+                                </form-list>
+                            </box-body></container-box>
                         </widgets></section>
 
                         <container-box id="ConstitutionLanguageBox"><box-header title="Languages"/><box-body>
