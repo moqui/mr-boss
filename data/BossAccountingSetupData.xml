@@ -582,7 +582,7 @@ along with this software (see the LICENSE.md file). If not, see
         shows; Mantle seeds PAYMENT_HOLD_RELEASE with its ADMIN grant -->
     <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_HOLD_RELEASE" fromDate="0"/>
     <!-- CalcGrid's accounting access profile (mr-mantle data/10-seed/Accounting.xml; mr-moqui docs/tools/Database.md, CalcGrid and
-        access profiles; plans/IronCalc-DB2.md CG5) for the finance groups that read the books (ACCOUNTING_VIEW: the
+        access profiles; plans/archive/IronCalc-DB2.md CG5) for the finance groups that read the books (ACCOUNTING_VIEW: the
         administrators, general ledger posting and the financial readers): invoices, payments, financial accounts, ledger
         transactions and time periods on a spreadsheet's data sheet, the rows of the organizations they work in
         (MANTLE_USER_ORG), of the active one when one is chosen (MANTLE_ACTIVE_ORG), and no payroll-origin document

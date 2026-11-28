@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         no private contact of another user's and no payroll-origin invoice or payment (CALC_NO_PAYROLL). Here and not beside it, since these groups are defined above. Reading only:
         documents are made and edited by a holder of CALC_GRID_AUTHOR (the Sales administrators); a manager or a reader
         opens the documents shared with them. CalcGrid is shown under Insights, so one of them reaches it as an Insights
-        user (mr-moqui plans/IronCalc-DB2.md CG1.6). -->
+        user (mr-moqui plans/archive/IronCalc-DB2.md CG1.6). -->
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_SALES_MGR_CALC_PROFILE" userGroupId="BOSS_SALES_MANAGER" artifactGroupId="CALC_PROFILE_SALES"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_MGR_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>

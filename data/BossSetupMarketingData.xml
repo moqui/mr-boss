@@ -620,7 +620,7 @@ along with this software (see the LICENSE.md file). If not, see
             classificationEnumId="AgclRead" exposeAssistant="Y" exposeMcp="N" previewMode="none" lockVersion="1"/>
     <!-- ===== end of Marketing P20 ===== -->
     <!-- CalcGrid's marketing access profile (mr-mantle data/10-seed/MarketingAndCommerce.xml; mr-moqui docs/tools/Database.md,
-        CalcGrid and access profiles; plans/IronCalc-DB2.md CG5) for the administrators, analysts and readers: campaigns,
+        CalcGrid and access profiles; plans/archive/IronCalc-DB2.md CG5) for the administrators, analysts and readers: campaigns,
         contact lists and market segments on a spreadsheet's data sheet, the rows of the organizations they work in
         (MANTLE_USER_ORG), of the active one when one is chosen (MANTLE_ACTIVE_ORG), and no mailbox list (CALC_NO_MAILBOX: the
         organization filters let every mailbox through, to the Inbox's own rules). ALWAYS, for view, as Sales'

@@ -191,9 +191,10 @@ feature("a Sales administrator reads a saved document's range as a panel over th
     },
 })
 
-// The panel editor offers the dataset calcgrid's parameters with their choices, each read by the viewer's own grant of its
-// service (mr-moqui plans/IronCalc-DB2.md CG4.1): the documents through list#Definitions (BOSS_INS_REPORT_READ) and the
-// access profiles the viewer holds through get#CalcProfiles (BOSS_INS_CALC_DATASET), so neither falls back to a text field.
+// The panel editor offers the dataset calcgrid's parameters with their choices, each read by the viewer's own grant of
+// its service (mr-moqui plans/archive/IronCalc-DB2.md CG4.1): the documents through list#Definitions
+// (BOSS_INS_REPORT_READ) and the access profiles the viewer holds through get#CalcProfiles (BOSS_INS_CALC_DATASET), so
+// neither falls back to a text field.
 feature("a Sales administrator's dataset listing under Insights offers calcgrid's documents and the sales profile as choices", {
     when() {
         const saved = saveOrders("Insights CalcGrid choices")
@@ -279,10 +280,10 @@ feature("a saved document an Insights author schedules for themselves is run and
     },
 })
 
-// a search dataset's query as a data sheet under Insights (mr-moqui plans/IronCalc-DB2.md CG5.5): the sales profile, which
-// offers the spec's dataset for the feature, reads its documents as the author under the dataset's own row filter; its scope
-// is asked of get#DatasetScope, which Insights' report-engine deny would refuse but for its grant to the readers
-// (data/BossSetupData07InsightsAndAdminAccess.xml BOSS_INS_REPORT_READ)
+// a search dataset's query as a data sheet under Insights (mr-moqui plans/archive/IronCalc-DB2.md CG5.5): the sales
+// profile, which offers the spec's dataset for the feature, reads its documents as the author under the dataset's own
+// row filter; its scope is asked of get#DatasetScope, which Insights' report-engine deny would refuse but for its grant
+// to the readers (data/BossSetupData07InsightsAndAdminAccess.xml BOSS_INS_REPORT_READ)
 feature("an Insights author opens a dataset's documents as a data sheet under the sales profile, the ones of their own groups", {
     when() {
         const R = "org.moqui.report.ReportServices."
