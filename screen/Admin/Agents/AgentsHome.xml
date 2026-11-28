@@ -16,9 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     which keeps AgentAdmin and its own runtime, content and gateway checks; Admin owns no agent configuration screen. For a holder
     of AgentAdmin, the effective configuration and today's totals (org.moqui.agent.AgentAdminServices.get#EffectiveConfig and
     get#DashboardTotals, which answer nothing to anyone else); each destination opens under Admin › System for a user System
-    opens to; the agent editor is System › Llm › Agents (mr-moqui LLM-A2A-Assist2 AS4) and a client's key is made in System › Llm ›
-    Gateway (AS7); the administration screen the framework still lacks (impl-admin F19: A2A tasks) shows as not available
-    until it builds it. The Constitution (P7) opens Admin › Settings › Constitution, the
+    opens to; the three screens impl-admin F19 waited for are the framework's System › Llm › Agents, A2A Tasks and a Gateway
+    client's Make a key (mr-moqui LLM-A2A-Assist2 AS4, AS8, AS7). The Constitution (P7) opens Admin › Settings › Constitution, the
     canonical screen for the instance's and each organization's document, for a user that screen opens to. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agents" default-menu-include="false" menu-image="sym_o_smart_toy" menu-image-type="icon">
@@ -53,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                 {name: 'Gateway', purpose: ec.l10n.localize('The model gateway and its clients'), path: 'Gateway'},
                 {name: ec.l10n.localize('Calls and usage'), purpose: ec.l10n.localize('Model calls, tokens and cost'), path: 'Usage'},
                 {name: ec.l10n.localize('Agent definitions'), purpose: ec.l10n.localize('Surfaces, instructions, run-as user and cost limits'), path: 'Agents'},
-                {name: ec.l10n.localize('A2A tasks'), purpose: ec.l10n.localize('Tasks other agents sent'), path: null},
+                {name: ec.l10n.localize('A2A tasks'), purpose: ec.l10n.localize('Tasks other agents sent'), path: 'A2aTasks'},
                 {name: ec.l10n.localize('Gateway client keys'), purpose: ec.l10n.localize('A client key, shown once'), path: 'Gateway'}
             ].map(entry =&gt; Object.assign(entry, {
                 url: entry.path &amp;&amp; open ? llmBase + entry.path : '',
