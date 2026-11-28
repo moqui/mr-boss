@@ -146,7 +146,7 @@ framework stays Mantle-free.
 Assist is the framework's port of the Java Assist panel into a right `q-drawer` (320–720 px,
 resizable, full screen below 600 px). This design does not build it; it says what the port
 was to keep and what BOSS needed from it. The port is built: mr-moqui's Phase 13, whose guide is
-`docs/ai/Assist.md` and whose design is `plans/LLM-A2A-Assist.md`. The shell's screen context (§1.6)
+`docs/ai/Assist.md` and whose design is `plans/archive/LLM-A2A-Assist.md`. The shell's screen context (§1.6)
 and reach list (§1.1) are its inputs. What it did with each point below is under "As built".
 
 **Kept from the Java panel** (`js/assist/Assist.qvue`, `README_SANDBOX.txt`, the `llm/tools`):

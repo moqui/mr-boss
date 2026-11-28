@@ -68,7 +68,7 @@ identity, invitation or lifecycle services (F3, F4, F11). Admin is built on what
     [design-drawers-commons.md](design-drawers-commons.md) (Account, contacts import and export, shared resources),
     [design-projects.md](design-projects.md) (work-item import), [design-warehouse.md](design-warehouse.md) and
     [design-manufacturing.md](design-manufacturing.md) (settings, ShopFloor)
-  - mr-moqui `plans/LLM-A2A-Assist.md` §7.10 and `docs/ai/Constitution.md` (what is built of the Constitution)
+  - mr-moqui `plans/archive/LLM-A2A-Assist.md` §7.10 and `docs/ai/Constitution.md` (what is built of the Constitution)
 - Plans:
   - [impl-insights.md](impl-insights.md), its companion.
   - [impl-commerce.md](impl-commerce.md): the pattern, and its §7 rows for Admin (readiness, recovery, import target).
