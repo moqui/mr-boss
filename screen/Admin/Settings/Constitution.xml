@@ -188,12 +188,26 @@ along with this software (see the LICENSE.md file). If not, see
             view = {title: cons.title, titleLocale: cons.titleLocale, provenance: cons.provenance, locale: cons.locale, source: cons.source,
                 organizationPartyId: isGlobal ? null : scope, organizationName: scopeRow?.name || null,
                 scopeLabel: !isGlobal && customized ? (scopeRow?.name || scope) : cons.customized == 'Y' ? 'This instance' : 'Shipped default',
-                ruleList: (cons.ruleList || []).map(rule => ({ruleId: rule.ruleId, title: rule.title, titleLocale: rule.titleLocale,
-                    description: rule.description, descriptionLocale: rule.descriptionLocale,
+                groupList: cons.groupList || [],
+                ruleList: (cons.ruleList || []).map(rule => ({ruleId: rule.ruleId, groupId: rule.groupId, enforcement: rule.enforcement,
+                    title: rule.title, titleLocale: rule.titleLocale, description: rule.description, descriptionLocale: rule.descriptionLocale,
                     referenceList: (rule.referenceList || []).map(ref => ({referenceId: ref.referenceId, title: ref.title, titleLocale: ref.titleLocale,
                         url: ref.url, trusted: ref.trusted, internal: ref.internal}))}))}
-            readingText = (cons.ruleList || []).map(rule => rule.ruleId + ' — ' + (rule.title || '') + '\n' + (rule.description || '') +
-                (rule.referenceList || []).map(ref => '\n  • ' + (ref.title || '') + ': ' + ref.url).join('')).join('\n\n')
+            // the terminal's and the text's reading (as System › Constitution › Rules writes it): what the levels mean,
+            // then the rules under their groups' headings
+            const groupTitles = new Map((cons.groupList || []).map(group => [group.groupId, group.title || group.groupId]))
+            const levels = {hold: ec.l10n.localize('Hold##ConstitutionLevel'), note: ec.l10n.localize('Note##ConstitutionLevel')}
+            const legend = [['hold', 'An agent leaves an action that goes against this rule undone until you name the rule and tell it to go ahead.'],
+                ['note', 'An agent says once that a request goes against this rule, then follows your decision.']]
+                .filter(([code]) => (cons.ruleList || []).some(rule => rule.enforcement == code))
+                .map(([code, meaning]) => levels[code] + ': ' + ec.l10n.localize(meaning)).join('\n')
+            let groupShown = null
+            readingText = (legend ? legend + '\n\n' : '') + (cons.ruleList || []).map(rule => {
+                const heading = rule.groupId && rule.groupId != groupShown && groupTitles.has(rule.groupId) ? groupTitles.get(rule.groupId) + '\n\n' : ''
+                groupShown = rule.groupId
+                return heading + rule.ruleId + ' — ' + (rule.title || '') + (levels[rule.enforcement] ? ' [' + levels[rule.enforcement] + ']' : '') +
+                    '\n' + (rule.description || '') + (rule.referenceList || []).map(ref => '\n  • ' + (ref.title || '') + ': ' + ref.url).join('')
+            }).join('\n\n')
             // the editor: each field's text in this language only (empty when it falls back)
             const documentText = isGlobal ? cons.documentText : orgCons?.documentText
             const doc = canEdit && documentText ? JSON.parse(documentText) : {rules: []}
