@@ -280,6 +280,8 @@ module.exports = {
             });
         }
     },
+    // it follows its parameters (the watch below), so the shell keeps it mounted when only they change
+    mqFollowsParameters: true,
     watch: {
         '$root.currentParameters': { handler() { if (!this.subActive && this.ready) { const before = this.rangeKey(); this.readState(); this.loadBookings(); if (before !== this.rangeKey()) this.selection = null; } }, deep: true },
         subActive(active) { if (!active && this.ready) { this.readState(); this.loadBookings(); } },

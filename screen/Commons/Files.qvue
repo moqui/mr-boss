@@ -885,6 +885,8 @@ module.exports = {
             return this.crumbs.length ? this.crumbs[this.crumbs.length - 1].name : t('Files');
         }
     },
+    // it follows its parameters (the watch below), so the shell keeps it mounted when only they change
+    mqFollowsParameters: true,
     watch: {
         '$root.currentParameters': { handler() { if (!this.subActive) this.applyParams(); }, deep: true },
         subActive(value) { if (!value) this.$nextTick(() => { this.measure(); this.applyParams(); }); },

@@ -128,6 +128,6 @@ module.exports = {
         openTwin(){this.$root.setUrl(this.$root.linkBasePath+'/'+this.$root.currentPathList.slice(0,-1).concat('VariantBuilderTui').join('/')+'?productId='+encodeURIComponent(this.form.productId||''))},
         openProduct(id){this.$root.setUrl(this.$root.linkBasePath+'/'+this.$root.currentPathList.slice(0,-1).concat('Product360').join('/')+'?productId='+encodeURIComponent(id))},
         fromParameters(){if(this.disposed||this.requestPath!==this.screenPath)return;const id=this.$root.currentParameters?.productId||'';if(id!==this.form.productId){this.sourceChanged();this.form.productId=id;if(id)this.load(0)}}
-    },watch:{'$root.currentParameters':{deep:true,handler(){this.fromParameters()}}},mounted(){this.requestPath=this.screenPath;this.fromParameters()},beforeUnmount(){this.disposed=true;this.cancelRequests()}
+    },mqFollowsParameters:true,watch:{'$root.currentParameters':{deep:true,handler(){this.fromParameters()}}},mounted(){this.requestPath=this.screenPath;this.fromParameters()},beforeUnmount(){this.disposed=true;this.cancelRequests()}
 };
 </script>

@@ -835,6 +835,8 @@ module.exports = {
         // on a phone the toggle is its icons, beside the views
         planViewIcons() { return this.planViewOptions.map((option) => ({ value: option.value, icon: option.icon, attrs: { 'aria-label': option.label } })); }
     },
+    // it follows its parameters (the watch below), so the shell keeps it mounted when only they change
+    mqFollowsParameters: true,
     watch: {
         // the state is in the URL: a query-only change (Today, previous, next, the views) does not remount the screen
         '$root.currentParameters': { handler() { if (!this.subActive && this.ready) { this.readState(); this.loadEvents(); } }, deep: true },

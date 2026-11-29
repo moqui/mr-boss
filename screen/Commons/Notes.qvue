@@ -250,6 +250,8 @@ module.exports = {
             return change ? this.t('Saved') + ' ' + this.relative(change.millis, change.dateText) : this.t('Saved');
         }
     },
+    // it follows its parameters (the watch below), so the shell keeps it mounted when only they change
+    mqFollowsParameters: true,
     watch: {
         '$root.currentParameters': { handler() { this.openSelected(); }, deep: true },
         searchText() { clearTimeout(this.searchTimer); this.searchTimer = setTimeout(() => this.loadList(), 300); },

@@ -70,6 +70,6 @@ module.exports = {
             await this.request('move',Object.assign({confirmShared},params),true);moqui.notifyMessages('Moved '+node.categoryName+' '+text+'.')}catch(e){this.error=String(e.message||e)}finally{this.busy=false;await this.load()}},
         openTwin(){this.$root.setUrl(this.$root.linkBasePath+'/'+this.$root.currentPathList.slice(0,-1).concat('StoreCategoriesTui').join('/')+'?productStoreId='+encodeURIComponent(this.productStoreId||''))},
         fromParameters(){const id=this.$root.currentParameters?.productStoreId||'';if(id!==this.productStoreId||!this.tree.length){this.productStoreId=id;this.selectedId='';this.load()}}
-    },watch:{'$root.currentParameters':{deep:true,handler(){this.fromParameters()}}},mounted(){this.fromParameters()}
+    },mqFollowsParameters:true,watch:{'$root.currentParameters':{deep:true,handler(){this.fromParameters()}}},mounted(){this.fromParameters()}
 };
 </script>

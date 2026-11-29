@@ -783,6 +783,8 @@ module.exports = {
         contextRecordId() { return this.page && this.page.wikiPageId ? this.page.wikiPageId : ''; },
         contextTitle() { return this.page ? this.page.title : this.t('Knowledge'); }
     },
+    // it follows its parameters (the watch below), so the shell keeps it mounted when only they change
+    mqFollowsParameters: true,
     watch: {
         // the page is in the URL: another page, version or review does not remount the screen
         '$root.currentParameters': { handler() { if (!this.subActive && this.ready) this.loadCurrent(); }, deep: true },
