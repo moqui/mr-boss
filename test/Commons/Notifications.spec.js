@@ -38,8 +38,13 @@ spec({
 })
 
 feature("the Notifications tab lists the approval waiting, the unread and the earlier, without the Updates", {
-    when() { return render("Panel/Notifications") },
-    then({ status, errors, output, broken }) {
+    when() {
+        // the unread mentions the chip counts: the demo's two, and in a full run any another component's spec has left
+        // for john.doe on this database
+        const unread = sys(() => call("org.moqui.ui.NotificationServices.get#UserNotifications", { viewed: "N", inboxEnumId: "NinNotifications", pageSize: 1 }))
+        return Object.assign(render("Panel/Notifications"), { mentions: (unread.reasonCounts || {}).NrMention || 0 })
+    },
+    then({ status, errors, output, broken, mentions }) {
         status == 200
         errors == ""
         !broken
@@ -51,7 +56,8 @@ feature("the Notifications tab lists the approval waiting, the unread and the ea
         // read yesterday: under Earlier
         output.indexOf("Earlier") < output.indexOf("Joe Developer invited you to Weekly team meeting")
         // the reason chips and the Updates count on the toggle
-        output.includes("Mention \u00b7 2")
+        mentions >= 2
+        output.includes("Mention \u00b7 " + mentions)
         updatesToggle.test(output)
         // an update is not in the Notifications inbox
         !output.includes("added the meeting room calendar")

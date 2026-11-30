@@ -28,6 +28,8 @@ function as(username, run) {
     try { return run() } finally { login("john.doe") }
 }
 const pageId = (space, path) => sys(() => ec.entity.find("moqui.resource.wiki.WikiPage").condition("wikiSpaceId", space).condition("pagePath", path || null).one())?.wikiPageId
+// the demo's notes of john.doe (ironstone.commons.DemoServices.load#CommonsDemo), pinned first, then the latest changed
+const DEMO_NOTES = ["Groceries", "Cabin Wi-Fi", "Call with Acme", "Ideas for the newsletter"]
 const titles = (answer) => (answer.json.noteList || []).map((note) => note.title)
 const note = (id) => get("note", { wikiPageId: id }).json.page || null
 
@@ -46,19 +48,26 @@ spec({
 })
 
 feature("john.doe's notes: pinned first, then the latest changed, with snippets, when, and the tags with their counts", {
-    when() { return get("notes") },
-    then({ status, errors, json }) {
+    when() {
+        const answer = get("notes")
+        // the demo's notes in the order listed: in a full run another component's spec (basic-comms Boards) has made
+        // pages of its own in john.doe's notes space, newer than these
+        const demo = (answer.json.noteList || []).filter((row) => DEMO_NOTES.includes(row.title))
+        return Object.assign({}, answer, { demo })
+    },
+    then({ status, errors, json, demo }) {
         status == 200
         errors == ""
         json.wikiSpaceId == "NOTES_EX_JOHN_DOE"
-        json.noteList.slice(0, 4).map((row) => row.title) == ["Groceries", "Cabin Wi-Fi", "Call with Acme", "Ideas for the newsletter"]
+        demo.map((row) => row.title) == DEMO_NOTES
         json.noteList[0].pinned
         json.noteList[1].pinned
-        !json.noteList[2].pinned
-        json.noteList[0].snippet.includes("coffee beans")
-        json.noteList[0].tags == ["Home"]
-        json.noteList[2].tags == ["Work"]
-        json.noteList[0].whenText.length > 0
+        json.noteList.slice(0, 2).map((row) => row.title) == ["Groceries", "Cabin Wi-Fi"]
+        !demo[2].pinned
+        demo[0].snippet.includes("coffee beans")
+        demo[0].tags == ["Home"]
+        demo[2].tags == ["Work"]
+        demo[0].whenText.length > 0
         json.tagList.find((tag) => tag.name === "Home").count == 2
         json.tagList.find((tag) => tag.name === "Work").count == 2
     },

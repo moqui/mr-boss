@@ -168,13 +168,20 @@ feature("the queue's actions go through its transitions; the area opens to the o
             reason: "Spec: the notice is out of date",
             expectedRevision: revision(ids.other)
         })
-        // a protocol check is the integration administrator's: the operator's request keeps nothing
+        // a protocol check is the integration administrator's: the operator's request keeps nothing. The rows are compared
+        // before and after it, not counted: in a full run a spec of another component (framework's AdminProtocols) has
+        // left a protocol check row of its own on this database
+        const protocolChecks = () => system(() => JSON.stringify(Array.from(find(CHECK, {adapterKey: "protocol"}).list())
+            .map(row => [row.connectionKey, String(row.lastCheckDate), row.lastCheckByUserId, row.lastCheckText])))
+        const checksBefore = protocolChecks()
         post(users.operations, "Protocols/ServerConfiguration/runCheck", {checkProtocolKey: "smtpIn", checkKey: "configuration"})
-        out.operatorChecks = system(() => Number(find(CHECK, {adapterKey: "protocol"}).count()))
+        const checksAfterOperator = protocolChecks()
+        out.operatorKept = checksAfterOperator !== checksBefore
         post(users.integrations, "Protocols/ServerConfiguration/runCheck", {
             checkProtocolKey: "smtpIn",
             checkKey: "configuration"
         })
+        out.integrationsKept = protocolChecks() !== checksAfterOperator
         out.checks = system(() => Array.from(find(CHECK, {adapterKey: "protocol"}).list()).map(row => row.connectionKey))
         // the area's other screens stay the integration administrator's, and the reader opens none of it
         out.operatorRelays = post(users.operations, "Protocols/MailRelays", {})
@@ -190,8 +197,8 @@ feature("the queue's actions go through its transitions; the area opens to the o
         message(ids.maybe).sendSettlement == "notDelivered" && !!message(ids.maybe).sendSettledByUserId
         message(ids.account).statusId == "ES_READY" && message(ids.account).sendClaimDate == null
         message(ids.other).statusId == "ES_CANCELLED"
-        out.operatorChecks == 0
-        out.checks.join() == "smtpIn.configuration"
+        !out.operatorKept
+        out.integrationsKept && out.checks.includes("smtpIn.configuration")
         !opened(out.operatorRelays)
         !out.operatorRelays.output.includes("RelayList")
         !opened(out.readerQueue)
