@@ -254,9 +254,11 @@ feature("the reviewed run waits in the queue, Accounting Home's work and the clo
         )
         const home = accounting(approver, "Home", {organizationPartyId: org})
         const queuePage = accounting(approver, "Inventory/ProductionCostClose", {organizationPartyId: org})
-        const day = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+        // the month holding now, by instants: a period's dates are UTC midnights, and formatted in the user's time zone
+        // its last day reads as the day before, so on a month's last day no month was found
+        const now = Number(ec.user.nowTimestamp)
         const month = rows("mantle.party.time.TimePeriod", {partyId: org, timePeriodTypeId: "FiscalMonth"}).find(
-            row => ec.l10n.format(row.fromDate, "yyyy-MM-dd") <= day && ec.l10n.format(row.thruDate, "yyyy-MM-dd") >= day
+            row => Number(row.fromDate) <= now && now < Number(row.thruDate) + 86400000
         )
         const check = month
             ? asUser(approver, () =>
