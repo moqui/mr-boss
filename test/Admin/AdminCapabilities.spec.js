@@ -2,7 +2,7 @@
 // Capabilities' one qvt render (the matrix, its list twin, a proposal's effect with Apply, a rule no bundle describes read
 // only); a launcher granted through the screen's transition implying no view or change, with its registered row rules, while
 // a privileged group of mr-boss's is refused and named; RowRules' one render with a rule's source; and the access review's
-// print (html-print) leaving sealed grants out and members outside the user's organizations unnamed. Capabilities and
+// print (html-print) listing sealed grants, marked, and leaving members outside the user's organizations unnamed. Capabilities and
 // RowRules are the framework's System › Access screens, shown here by location (mr-moqui plans/archive/Admin-Screens-Down.md): the
 // matrix's own rules (its list twin, a proposal's controls and effect, a refused group named while the others apply, the
 // bounds, the permissions) are the framework's AdminAccessCapabilities, as its grant rules (registered grants and row
@@ -160,7 +160,7 @@ feature("RowRules shows the team's row rules with the bundle they come from", {
 })
 
 feature(
-    "the access review prints grants, app gates and members in scope, leaving sealed grants out and other organizations' members unnamed",
+    "the access review prints grants, sealed ones marked, app gates and members in scope, leaving other organizations' members unnamed",
     {
         when() {
             return asUser(users.access, () => ({
@@ -175,9 +175,10 @@ feature(
             printed.output.includes("Access review")
             printed.output.includes("Delegated access administrators")
             printed.output.includes("ADMIN_ACCESS_VIEW")
-            // the delegate group's sealed ADMIN_ACCESS_MANAGE is counted, not listed
-            !printed.output.includes("ADMIN_ACCESS_MANAGE")
-            printed.output.includes("sealed grant(s) not listed")
+            // the delegate group's sealed ADMIN_ACCESS_MANAGE is listed and marked (mr-moqui's get#GrantReview, S13)
+            printed.output.includes("ADMIN_ACCESS_MANAGE")
+            printed.output.includes("Sealed")
+            !printed.output.includes("sealed grant(s) not listed")
             // the team's launcher with its row rules, and the delegate group's member in scope
             printed.output.includes("MANTLE_PRIVATE_CONTACT, MANTLE_USER_ORG")
             printed.output.includes("admin.delegate")

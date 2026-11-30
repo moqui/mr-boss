@@ -22,8 +22,10 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The access and grant review as one list for print and CSV, over
             org.moqui.admin.AccessServices.get#GrantReview: for each group reviewed (those named, or an app's registered bundles) as
             of a date and time, its permission grants, its app gates with their row rules, and its members who work for an
-            organization the user administers; members outside it are counted per group, never named, and sealed grants are
-            left out and counted. More than 60 groups is answered as failure, the reason. Needs ADMIN_ACCESS_VIEW.</description>
+            organization the user administers; members outside it are counted per group, never named. Sealed grants are listed
+            and marked, and app gates are as they were at the date (mr-moqui's authorization history); sealedOmittedCount is
+            always 0, kept for callers that read it. More than 60 groups is answered as failure, the reason. Needs
+            ADMIN_ACCESS_VIEW.</description>
         <implements service="ironstone.admin.ContextServices.define#Parameters"/>
         <in-parameters>
             <parameter name="groups"/>
