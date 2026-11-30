@@ -819,7 +819,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="MailChanges">
         <description>
-            The Inbox's change cursor for a client that keeps the user's messages offline (plans/Mobile-Desktop.md MD5): the
+            The Inbox's change cursor for a client that keeps the user's messages offline (plans/archive/Mobile-Desktop.md MD5): the
             changes of the user's mail threads after afterSeq, as org.moqui.mail.EmailClientServices.get#MailChanges answers
             them ({changes, lastSeq, more, reset}). Internal messages and mailbox posts (CommunicationEvent) have no change
             log yet, so uncoveredStores names them (internal): the client reads its internal threads again each time and

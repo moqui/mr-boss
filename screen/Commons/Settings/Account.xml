@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
-    <!-- the desktop and mobile apps signed in with a key of their own (plans/Mobile-Desktop.md in mr-moqui) -->
+    <!-- the desktop and mobile apps signed in with a key of their own (plans/archive/Mobile-Desktop.md in mr-moqui) -->
     <transition name="revokeDevice">
         <service-call name="org.moqui.impl.UserServices.revoke#UserDeviceKey" in-map="{loginKey:loginKey}"/>
         <actions><message type="success">The device is signed out</message></actions>
