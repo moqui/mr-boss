@@ -1,4 +1,4 @@
-// The chat-calendar hook (mr-moqui plans/Comms-Messaging.md §18.3 phase 19) through IronStone's provider: a chat event a
+// The chat-calendar hook (mr-moqui plans/archive/Comms-Messaging.md §18.3 phase 19) through IronStone's provider: a chat event a
 // member answers Going with Add to calendar is one Mantle event (WetEvent, its universalId the chat event's UID) with the
 // member as an Assignee (WeptAssigned, WeptTentative for Maybe) on their default calendar; a change of the chat event changes
 // it, a cancellation cancels it, and No takes it off the member's calendar. The provider reads the chat rows itself

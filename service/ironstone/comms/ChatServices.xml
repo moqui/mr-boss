@@ -277,7 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="sync" noun="ChatCalendarEntry">
         <implements service="org.moqui.comms.ProviderInterfaces.chat#CalendarEntry"/>
-        <description>The chat-calendar provider of IronStone's Comms root (mr-moqui plans/Comms-Messaging.md §18.3 phase 19): a
+        <description>The chat-calendar provider of IronStone's Comms root (mr-moqui plans/archive/Comms-Messaging.md §18.3 phase 19): a
             chat event on the members' calendars as one Mantle event (WorkEffort WetEvent, WepMeeting, its universalId the chat
             event's UID), each member who added it an Assignee party of it (WeptAssigned for going, WeptTentative for maybe)
             with a CalendarWorkEffort on their default calendar. Only ids and the action come in: the event is read from
