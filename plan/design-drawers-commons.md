@@ -1,5 +1,7 @@
 # IronStone BOSS — Header, drawers, Commons & Comms design
 
+Dec 1, 2026 — §1.1, §1.3 and §1.6 brought up to Assist's current tools; §1.3's list of the Java panel's is marked
+historical, with what replaced each
 Nov 18, 2026 — Assist is built (mr-moqui Phase 13, `docs/ai/Assist.md`): §1.3 says so and notes what the port did with each of BOSS's asks; its key is Mod+J as built (the header table, §1.7's global keys and §21's open item)
 Nov 12, 2026 — impl-maintenance P19 as built (owner contract): Comms' Chat (`chat-message-actions`), Voicemail (`voicemail-actions`) and a received mail's MessageDetail (beside Link to a record) offer Report a problem to a user who may report (Commons' ReportProblem mounted under each by the `basic-comms` screen-extend, its `BOSS_MNT_REPORT_PROBLEM` grant deciding who sees it): the form opens prefilled with the message's text (Mantle's `get#MaintenanceProblemSource`, under the room check, the user's own voicemail or a mail they read), and the report files a chat message or a mail on the request. Maintenance's `record-lookup` answers ahead of the suite's (sequence -10) for work orders, equipment and facilities it admits the user to, and its `call-context` adds the caller organization's open work orders and equipment under repair; the other apps' providers are unchanged.
 Nov 12, 2026 — impl-maintenance P16 as built (owner contract): the approvals inbox has a card for Maintenance's `ResourceBooking` topic (a booking of a managed room or equipment waiting for its approver, naming the room, the time and the requester, never the meeting's title), approved and refused through `mantle.work.ResourceBookingServices.approve#ResourceBooking` and `refuse#ResourceBooking` (a reason required), which decide it on the time it was sent with; an approval topic's card opens the topic's own screen link before its record's (the user's call, impl-maintenance P16 review R8: ResourceBooking's opens Maintenance's BookingRequests rather than an event the approver may not open; a topic with no screen link, and every card that is no approval, opens its record as before); an organizer is told what became of a booking on `ResourceBookingNotice` (no approval topic). Schedules shows "Scheduling admin" (Maintenance's Scheduling) to a user who has it, and Maintenance mounts the Schedules component as `Maintenance/Scheduling/ResourceCalendar` with transitions of its own (the scope's resources, and each resource's outages and planned blocks as blocked items: `get#ResourceBookings` with `includeUnavailable`); Commons' own Schedules is otherwise unchanged.
@@ -95,16 +97,17 @@ are BOSS screens.
 | Live call mini-window | Framework slot (`q-page-sticky`) | Comms `Comms/Calls/LiveCall` | Read yes; its controls post, so no clicks |
 | Footer | Theme | Footer items | No |
 
-**What Assist may reach (answers the initial-design open item).** `screen_use` acts on the
-canvas DOM and nothing else: the screen, dialogs opened from it, the tray panel's four tabs
-when open, the quick-create dialog and the live-call window. The header bar, the app drawer,
-the account menu, the palette, the theme plugins and the Assist drawer itself are outside. Two
-consequences: Assist cannot open the tray panel or the palette, and does not need to, because
-every tray tab is a server-static screen whose data is on `<path>/actions`, which
-Assist reads through its `request` tool, and the palette's providers (§1.5) are the same catalog
-Assist's `browse` tool indexes; and Assist cannot press a quick action (mark done, approve,
-join), which are posts, matching the read-only rule of initial-design. The implementation is a
-list of root element ids the framework exposes as `assistReach`, not a layout change.
+**What Assist may reach (answers the initial-design open item).** Assist works the apps through
+its `screen` tool (§1.3): a server-side screen session as the user, not the DOM of the user's
+page. The header bar, the app drawer, the account menu, the palette, the theme plugins and the
+Assist drawer itself are no part of that session, and Assist does not need them: a tray tab is a
+screen it can open, or whose lists it reads with `data`, whether or not the panel is open, and
+its `search` tool finds what the palette does (§1.5). A quick action it presses there (mark
+done, approve, join) writes, so it waits for the user's approval like any write. What Assist
+takes from the user's own page and fills in it as the page follows the session is bounded by
+`assistReach`, a list of root element ids the framework exposes, not a layout change: the forms
+of the canvas and the screen's dialogs, of the tray panel while it is open (or a floated tray
+tab) and of the quick-create dialog, never anything of Assist's own.
 
 ### 1.2 The header, left to right, and who feeds each element
 
@@ -149,7 +152,8 @@ was to keep and what BOSS needed from it. The port is built: mr-moqui's Phase 13
 `docs/ai/Assist.md` and whose design is `plans/archive/LLM-A2A-Assist.md`. The shell's screen context (§1.6)
 and reach list (§1.1) are its inputs. What it did with each point below is under "As built".
 
-**Kept from the Java panel** (`js/assist/Assist.qvue`, `README_SANDBOX.txt`, the `llm/tools`):
+**Kept from the Java panel** (historical: the Java panel's list and tool names, as this design
+asked for them; `js/assist/Assist.qvue`, `README_SANDBOX.txt`, the `llm/tools`):
 the conversation pane with streaming turns and the conversation list (`LlmConversation`,
 profile `assist`); the canvas written by `write_ui` (OpenUI Lang rendered by the vendored
 OpenUI `lang-core`; `vue-sfc` in the sandboxed iframe with its one message channel; `form`
@@ -161,11 +165,31 @@ screen" (revise the canvas from feedback); the server tools `browse` (the screen
 control that posts is refused; a save stays a user click); skills from `component://*/skill/*.md`;
 the A2A server (the Java framework's `plans/A2A-Server.md`) so a remote agent reaches the same loop.
 
+**The tools in MR Moqui** replaced those with server-side ones (mr-moqui `crates/moqui-llm/src/tools/`):
+
+| Java panel | MR Moqui |
+| --- | --- |
+| `screen_use` | `screen`: one call runs the steps `go`, `set`, `find`, `do` and `key` in a server-side screen session as the user, and the drawer's page follows |
+| its `navigate`, `fill`, `click_nav` | `go`, `set`, `do` |
+| its `snapshot`, `submit_find` | `screen` with no steps; `do` Find |
+| its `set_selection`, `watch` | No step of their own: the user's selection arrives in the `<context>` tail (§1.6), and after Edit in screen the user's own save is reported back |
+| "A mutation is never submitted" | A press that writes becomes an approval card |
+| `browse`, `request` | `search`, or `data` for the rows of a screen's list; `discover` for what the user may do |
+| `find_basic` | `data` with a basic entity |
+| `find_skill` | `skill` |
+| `run_service` | `find_tools`, `describe_tools`, `run_tool`, over the services opted in as agent tools and the add-on tools such as `save_skill` |
+| `write_ui` | `write_ui`, writing `openui` or `vue-sfc` (and the dev-aide's screen dialects); no `form` kind |
+| `pin` | None: the tail's `record` line names the record the user is on |
+| `enter_sim` | None: approvals take the place of sim mode |
+
+`ask` (a question to the user) and `remember` (a fact for later conversations) are among those with no row above.
+
 **What BOSS asks of the port.**
 
 - **Screen context as input.** Every turn carries the root's `screenContext` (§1.6): path and
   parameters, the record (entity and id), the selection, the filters, and the forms with their
-  field names. `snapshot` then returns the forms by name and the record, not a DOM dump.
+  field names. The message's `<context>` tail then names the record and the forms with their fields, not a DOM
+  dump.
 - **Canvas placement.** A `write_ui` canvas renders inside the drawer, which widens to its
   maximum while a canvas is shown; an "Open in page" control moves it into the canvas region
   with the current screen hidden behind a back button, as the Java panel's page slot did. On a
@@ -180,7 +204,7 @@ the A2A server (the Java framework's `plans/A2A-Server.md`) so a remote agent re
 - **BOSS skills.** Commons and Comms ship skills (`component://mr-boss/skill/*.md`) for
   the things Assist is asked most: find a message, draft a reply, summarize a thread, find a
   time for a meeting, file an email on a record, make a task from a message. A skill that
-  writes yields a `write_ui` confirm; the user clicks.
+  writes does so through `screen` or `run_tool`, and the write waits on an approval card.
 
 **As built** (`docs/ai/Assist.md`; checked Nov 18, 2026).
 
@@ -285,7 +309,7 @@ screen's context each time its data loads. Readers and what they take:
 | Quick create | record, party, product | The link chip and prefills (§1.5) |
 | Chatter (§15) | record | Which timeline to show; where a sent email or logged note is filed |
 | Today tab | record | "Add an activity on this record" |
-| Assist | everything | `snapshot`, `fill`, `watch`; the turn's context |
+| Assist | everything | The turn's page state: the message's `<context>` tail, and where its screen session stands |
 | Record files (§9) | record | The record's folder |
 | Compose (§12) | record, party | "Also file on <record>" and the default recipient |
 
