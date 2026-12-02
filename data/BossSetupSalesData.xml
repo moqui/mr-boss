@@ -649,7 +649,7 @@ along with this software (see the LICENSE.md file). If not, see
             sourceKindEnumId="AdmRsIndex" sourceName="mantle-sales-quotes" requiredPermission="INSIGHTS_DATASET_EDIT"
             providerKey="insights.dataset.mantle-sales-quotes"/>
     <!-- ===== end of Sales P20 ===== -->
-    <!-- a conversation started on the Sales and Customer Service apps carries the Constitution's sales notes (mr-moqui plans/LLM-A2A-Assist2.md AS31) -->
+    <!-- a conversation started on the Sales and Customer Service apps carries the Constitution's sales notes (mr-moqui plans/archive/LLM-A2A-Assist2.md AS31) -->
     <moqui.agent.AgentScreenDomain screenPath="/apps/Sales" domain="sales"/>
     <moqui.agent.AgentScreenDomain screenPath="/apps/CustomerService" domain="sales"/>
 </entity-facade-xml>
