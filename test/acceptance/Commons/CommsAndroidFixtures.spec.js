@@ -71,6 +71,13 @@ spec({
                     const rows = sys(() => ec.entity.find("moqui.chat.ChatRoomMember").condition({chatRoomId: existing.chatRoomId, userId}).list())
                     if (!rows.some((row) => row.leftDate == null)) sys(() => call("org.moqui.chat.ChatServices.add#Member", {chatRoomId: existing.chatRoomId, userId}))
                 }
+                // and out of "A3 Invite" again when a run joined it by its link
+                if (!room.droid) {
+                    const rows = sys(() => ec.entity.find("moqui.chat.ChatRoomMember").condition({chatRoomId: existing.chatRoomId, userId: ids["a3.droid"]}).list())
+                    if (rows.some((row) => row.leftDate == null)) {
+                        sys(() => call("org.moqui.chat.ChatServices.remove#Member", {chatRoomId: existing.chatRoomId, userId: ids["a3.droid"]}))
+                    }
+                }
             }
         } finally {
             ec.user.logoutUser()
