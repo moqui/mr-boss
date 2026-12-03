@@ -449,7 +449,7 @@ feature("a move onto another booking of its room is refused and offered to keep 
     },
     then({ created, refused, afterRefused, kept, warnings, after, room }) {
         created.errors == ""
-        refused.status == 500
+        refused.status == 400
         refused.json.bookingClash == true
         refused.errors.includes("Maple meeting room is booked then: Release planning")
         userText(afterRefused.estimatedStartDate) == day(5) + " 13:00"

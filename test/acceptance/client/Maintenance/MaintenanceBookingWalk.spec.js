@@ -68,7 +68,7 @@ feature("two people ask for Room 101 at overlapping times: the first waits for a
         const first = book(planner, ids.day, "14:00", "15:00", firstMeeting)
         first.includes("waits for approval")
         // the conflict is the transition's refusal: its warning, and the error status of its answer
-        reader.allowProblems(/booked then: Busy|500 Internal Server Error .*bookSlot/)
+        reader.allowProblems(/booked then: Busy|400 Bad Request .*bookSlot/)
         const second = book(reader, ids.day, "14:30", "15:30", secondMeeting)
         second.includes("Room 101 Huddle is booked then: Busy")
         !second.includes(firstMeeting)

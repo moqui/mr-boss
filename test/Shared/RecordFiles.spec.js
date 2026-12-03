@@ -153,7 +153,7 @@ feature("download answers the file; inline only for a picture or a PDF", {
         text.status == 200
         String(text.output).includes("Shared calendar in Commons")
         picture.status == 200
-        foreign.status == 500
+        foreign.status == 400
         foreign.json.errors.includes("Not a file of this record")
     },
 })
@@ -216,11 +216,11 @@ feature("a record type without a content entity takes no file, with a clear erro
         data.status == 200
         data.json.visible
         !data.json.hasContent
-        refused.status == 500
+        refused.status == 400
         refused.json.errors.includes("has no files: its record type has no content entity")
         notRecord.status == 200
         !notRecord.json.visible
-        notRecordUpload.status == 500
+        notRecordUpload.status == 400
         notRecordUpload.json.errors.includes("is not a record type")
     },
 })
@@ -241,7 +241,7 @@ feature("a record the user may not see shows no files and takes none", {
         data.status == 200
         data.json.visible === false
         data.json.fileList === undefined
-        refused.status == 500
+        refused.status == 400
         rows == 0
     },
 })
@@ -323,9 +323,9 @@ feature("the record folder's versions and files: refused outside the record's fo
         return { outside, climb }
     },
     then({ outside, climb }) {
-        outside.status == 500
+        outside.status == 400
         outside.errors.includes("Not a file of this record")
-        climb.status == 500
+        climb.status == 400
     },
 })
 

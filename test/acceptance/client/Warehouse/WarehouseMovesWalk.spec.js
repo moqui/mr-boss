@@ -75,10 +75,10 @@ feature("a mover scans an asset and a bin and moves part of it, and the focus co
 feature("a move of quarantined stock into a pick bin is refused", {
     expect() {
         const page = pages[390]
-        // the refusal is the expected notification of a refused transition; its status is 500 because the framework
-        // answers every JSON transition response with errors as a 500 (impl-warehouse F418), until that is changed
+        // the refusal is the expected notification of a refused transition, answered 400: a refusal, not a fault
+        // (impl-warehouse F418, mr-moqui MD5-5)
         page.allowProblems(/HELD_STOCK/)
-        page.allowProblems(/500 Internal Server Error .*moveStock/)
+        page.allowProblems(/400 Bad Request .*moveStock/)
         page.goto("/qapps/Warehouse/Handheld/Move?facilityId=ZIRET_WH").status == 200
         page.waitFor(() => !!document.querySelector("#HandheldMoveForm_assetId"))
         page.settle()

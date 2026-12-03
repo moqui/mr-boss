@@ -111,7 +111,7 @@ feature("a new folder and a text file, renamed, moved, copied into another drive
         made.status == 200
         message(made) == "Folder Spec folder made"
         text.json.newPath == "spec note.md"
-        twice.status == 500
+        twice.status == 400
         twice.errors.includes("Something by that name is already there")
         renamed.json.newPath == "renamed note.md"
         message(moved) == "Moved 1 of 1"
@@ -282,7 +282,7 @@ feature("joe.developer is refused on john.doe's private files, and reaches the f
         return out
     },
     then(v) {
-        v.folder.status == 500
+        v.folder.status == 400
         v.folder.errors.includes("Folder not found")
         v.download.json.fileList === undefined
         !String(v.download.output).includes("Welcome to My files")
@@ -298,7 +298,7 @@ feature("joe.developer is refused on john.doe's private files, and reaches the f
         v.sharedFile.json.access.viaShareId != null
         v.team.status == 200
         v.teamWrite.status == 200
-        v.bobWrite.status == 500
+        v.bobWrite.status == 400
         v.bobWrite.errors.includes("You may not change this folder")
         v.bobRead.status == 200
         names(v.stillThere).includes("Welcome.txt")
@@ -343,7 +343,7 @@ feature("the records drive shows each user the records they may see, by kind, wi
         row(v.request, "calendar-options.txt").contentTypeLabel == "Internal"
         row(v.request, "calendar-options.txt").contentFolder == "request/BOSS_DEMO_REQUEST/content_BOSS_DEMO_RC_OPTIONS"
         names(v.request).includes("signed-quote.txt")
-        v.unmapped.status == 500
+        v.unmapped.status == 400
         v.parties.json.fileList.some((item) => item.recordId === "BOSS_TEST_DRIVE_PRIVATE")
         v.requests.json.hiddenCount == 0
         v.privateFile.status == 200
@@ -352,9 +352,9 @@ feature("the records drive shows each user the records they may see, by kind, wi
         v.requestFile.json.record.url.startsWith("/qapps/Commons/Requests/RequestDetail")
         v.requestFile.json.access.canShare == false
         v.requestDownload.status == 200
-        v.write.status == 500
+        v.write.status == 400
         !v.joeParties.json.fileList.some((item) => item.recordId === "BOSS_TEST_DRIVE_PRIVATE")
-        v.joePrivate.status == 500
+        v.joePrivate.status == 400
         v.joePrivate.errors.includes("Folder not found")
         !String(v.joeFile.output).includes("secret")
         !String(v.joeZip.output).includes("secret.txt")

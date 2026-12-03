@@ -71,11 +71,11 @@ feature("a link with a password: nothing without the grant, a wrong password ref
         return { before, noGrant, noFile, wrong, opened, files, picture, zip, outside, forged, after }
     },
     then({ before, noGrant, noFile, wrong, opened, files, picture, zip, outside, forged, after }) {
-        noGrant.status == 500
+        noGrant.status == 400
         noGrant.errors.includes("Enter the password of the link")
-        noFile.status == 500
+        noFile.status == 400
         !noFile.output.startsWith("\u0089PNG")
-        wrong.status == 500
+        wrong.status == 400
         wrong.errors.includes("The password is not right")
         opened.status == 200
         opened.json.passwordOk
@@ -89,8 +89,8 @@ feature("a link with a password: nothing without the grant, a wrong password ref
         zip.output.startsWith("PK")
         // download#PublicShare sends the folder under its own name
         zip.disposition.includes("Pictures.zip")
-        outside.status == 500
-        forged.status == 500
+        outside.status == 400
+        forged.status == 400
         after == before + 1
     },
 })
@@ -215,7 +215,7 @@ feature("a link without a password to one file: open, list, download", {
         text.status == 200
         text.output.includes("Movers booked: Acme Moving")
         text.disposition.includes("Plan.md")
-        below.status == 500
+        below.status == 400
     },
 })
 
@@ -239,7 +239,7 @@ feature("an upload-only link: no listing, files dropped with the uploader's name
         sent.json.uploadedList[0].outcome == "created"
         again.json.uploadedList[0].outcome == "renamed"
         again.json.uploadedList[0].name == "quote (2).txt"
-        download.status == 500
+        download.status == 400
         folder.fileList.map((row) => row.name) == ["quote (2).txt", "quote.txt"]
         folder.fileList.find((row) => row.name === "quote.txt").versionNote == "Uploaded by Acme Moving through a link"
     },
@@ -263,9 +263,9 @@ feature("a revoked or expired link reads nothing, and the page renders its compo
     },
     then({ revokedCheck, revokedFiles, expiredFiles, component }) {
         !revokedCheck.valid
-        revokedFiles.status == 500
+        revokedFiles.status == 400
         revokedFiles.errors.includes("This link has expired or was not found.")
-        expiredFiles.status == 500
+        expiredFiles.status == 400
         !expiredFiles.output.includes("Welcome to My files")
         component.status == 200
         component.output.includes("module.exports")

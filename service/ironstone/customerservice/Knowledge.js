@@ -40,8 +40,10 @@ function mantle(name, parameters) {
             .call() || {}
     if (ec.message.hasError()) {
         const message = ec.message.getErrorsString()
+        // refusals only stay a refusal once cleared (moquiRefusal), a fault among them a fault (mr-moqui MD5-5)
+        const refused = !ec.message.hasFault()
         ec.message.clearErrors()
-        throw new Error(message)
+        throw Object.assign(new Error(message), refused ? {moquiRefusal: true} : {})
     }
     return out
 }

@@ -188,9 +188,9 @@ feature("a task john.doe is not on cannot be marked done or rescheduled", {
         return { done, moved, status }
     },
     then({ done, moved, status }) {
-        done.status == 500
+        done.status == 400
         done.text.includes("You may not change task BOSS_TEST_OTHERS_TASK")
-        moved.status == 500
+        moved.status == 400
         status == "WeApproved"
     },
 })
