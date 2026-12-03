@@ -258,7 +258,7 @@ feature("the due date and the priority change in place, as JSON for m-editable; 
         // a date only keeps the time of day: none
         ec.l10n.format(task.estimatedCompletionDate, "HH:mm") == "00:00"
         task.priority == 2
-        watched.status == 500
+        watched.status == 400
         watched.errors.includes("You may not change task BOSS_DEMO_TASK_WATCH")
         watchedTask.priority == 3
     },
@@ -415,7 +415,7 @@ feature("the board moves a task's status along the flow and refuses a move the f
         row.estimatedCompletionDate == tomorrowText
         row.dueAllDay == "Y"
         row.workEffortName == "BOSS_TEST Board card"
-        held.status == 500
+        held.status == 400
         held.errors.includes("Status change not allowed from In Planning to On Hold")
         afterHeld == "WeInPlanning"
         begun.errors == ""

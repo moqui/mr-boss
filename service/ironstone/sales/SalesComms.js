@@ -30,8 +30,10 @@ function asUser(name, parameters) {
     const out = ec.service.sync().name(name).parameters(parameters).call() || {}
     if (ec.message.hasError()) {
         const errors = ec.message.getErrorsString()
+        // the errors' class kept once cleared (ec.message.errorMark): a refusal, a sign-in refusal or a fault (mr-moqui MD5-5)
+        const mark = ec.message.errorMark()
         ec.message.clearErrors()
-        throw new Error(errors)
+        throw Object.assign(new Error(errors), mark)
     }
     return out
 }

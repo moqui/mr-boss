@@ -281,7 +281,7 @@ feature("an activity on another user's personal contact is refused and makes not
         return { refused, before, after: list("mantle.work.effort.WorkEffort", { workEffortName: "Call a private contact" }).length }
     },
     then({ refused, before, after }) {
-        refused.status == 500
+        refused.status == 400
         after == before
     },
 })
@@ -353,8 +353,8 @@ feature("quick create on a registered record type of an app's screen, by its rul
         store.errors == ""
         storeLink != null
         container.errors == ""
-        unregistered.status == 500
-        joeStore.status == 500
+        unregistered.status == 400
+        joeStore.status == 400
         joeTasks == 0
     },
 })
@@ -393,9 +393,9 @@ feature("a Retail user who is no Commerce staff is refused a store's card and qu
         // a card the user may not see names the id alone, with no type
         !!johnStoreCard.json.typeLabel && !!johnFormCard.json.typeLabel
         !storeCard.json.typeLabel && storeCard.json.title == "POPC_DEFAULT"
-        storeTask.status == 500
+        storeTask.status == 400
         !formCard.json.typeLabel && formCard.json.title == "BOSS_MKT_FORM_VISIT"
-        formTask.status == 500
+        formTask.status == 400
         agentTasks == 0
     },
 })
@@ -423,6 +423,6 @@ feature("a site's card and notes are its organizations' users': Retail's shop si
     then({ retail, services, servicesTask }) {
         !!retail.typeLabel
         !services.typeLabel
-        servicesTask.status == 500
+        servicesTask.status == 400
     },
 })

@@ -127,7 +127,7 @@ feature("a link with a password: nothing until the right one, and a wrong one is
         none.json.needsPassword
         none.json.eventList.length == 0
         !none.output.includes("Mary")
-        wrong.status == 500
+        wrong.status == 400
         wrong.errors.includes("The password is not right")
         !wrong.output.includes("Mary")
         right.status == 200
@@ -159,7 +159,7 @@ feature("a free/busy link shows Busy, and an ended link reaches the page only to
         ended.valid
         ended.routeContext.expired
         ended.routeContext.calendarName == null
-        after.status == 500
+        after.status == 400
         after.errors.includes("This calendar link is not valid")
         !after.output.includes("Mary")
         component.status == 200

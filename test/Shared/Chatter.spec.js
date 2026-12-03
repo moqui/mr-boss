@@ -257,7 +257,7 @@ feature("an empty note is refused", {
     allowMessageErrors: true,
     expect() {
         const refused = post("logNote", { body: "<p></p>" })
-        refused.status == 500
+        refused.status == 400
         refused.json.errors.includes("Write the note first")
     },
 })
@@ -376,7 +376,7 @@ feature("an activity that is not on the record cannot be changed from its Chatte
         return { refused, task: one("mantle.work.effort.WorkEffort", { workEffortId: "BOSS_DEMO_TASK_EMAIL" }) }
     },
     then({ refused, task }) {
-        refused.status == 500
+        refused.status == 400
         refused.json.errors.includes("is not on this record")
         task.statusId == "WeInPlanning"
     },
@@ -515,12 +515,12 @@ feature("joe.developer, who sees the request, may neither edit nor delete john.d
         joe.entry.key != null
         !joe.entry.canEdit
         !joe.entry.canDelete
-        joe.remove.status == 500
+        joe.remove.status == 400
         joe.remove.json.errors.includes("You may delete only your own notes")
         johnNoteRow.body.includes("John's note")
         !joeEntry.canEdit
         joeEntry.canDelete
-        johnEdit.status == 500
+        johnEdit.status == 400
         johnEdit.json.errors.includes("You may change only your own notes")
         johnDelete.status == 200
         johnDelete.json.deleted
@@ -559,8 +559,8 @@ feature("joe.developer, who sees the request, takes off no one else's message, f
     },
     then({ joe, johnFile, link, follower, fileRows }) {
         johnFile.contentKey != null
-        joe.unlink.status == 500 && link != null
-        joe.unfollow.status == 500 && follower != null
+        joe.unlink.status == 400 && link != null
+        joe.unfollow.status == 400 && follower != null
         !joe.listed.canRemove
         joe.remove.errors.includes("You may not remove") && fileRows == 1
     },
@@ -595,7 +595,7 @@ feature("a purchasing buyer takes no other user's message off a sales order of t
     then({ johnNote, seen, unlink, link }) {
         johnNote != null
         seen.status == 200
-        unlink.status == 500 && link != null
+        unlink.status == 400 && link != null
     },
 })
 
@@ -615,7 +615,7 @@ feature("a note with a reply is not deleted until the reply is", {
         entry.canEdit
         !entry.canDelete
         replyEntry.canDelete
-        refused.status == 500
+        refused.status == 400
         refused.json.errors.includes("This note has replies")
         reply.json.deleted
         note.json.deleted
@@ -642,10 +642,10 @@ feature("a record the user may not see, another user's personal contact: the pan
         data.status == 200
         data.json.visible === false
         data.json.record === undefined
-        timeline.status == 500
+        timeline.status == 400
         card.json.title == "BOSS_TEST_CHATTER_PRIVATE"
         card.json.status === undefined
-        note.status == 500
+        note.status == 400
         after == before
     },
 })
