@@ -125,6 +125,43 @@ feature("a rename seals the new name under the vault's key from the revision rea
     }
 })
 
+// mr-moqui plans/Autofill-Tools.md §3.4: a website is matched by its site unless it says how; the body keeps a plain string for
+// the site match, as items always had it, and {uri, match} for any other mode
+feature("a website keeps how a fill matches it: a plain one is its site, another mode is saved and shown with it", {
+    when() {
+        const itemId = page.evaluate(async () => {
+            const s = window.BossVaultSession
+            const id = await s.saveItem(homeId, null, {v: 1, type: "login", name: "Router and shop", fields: {username: "admin"},
+                uris: ["https://shop.example", {uri: "http://192.168.1.1", match: "origin"}, {uri: "https://old.example", match: "regex"}]})
+            await s.loadItems(s.vault(homeId))
+            vm.setUrl("/qapps/Commons/Vault?vaultId=" + encodeURIComponent(homeId) + "&itemId=" + encodeURIComponent(id))
+            return id
+        })
+        page.waitFor(() => document.querySelectorAll(".boss-vault-match").length === 2)
+        return page.evaluate(async (itemId) => {
+            const s = window.BossVaultSession
+            const screen = vm.$refs.screen
+            const shown = Array.from(document.querySelectorAll(".boss-vault-match")).map((el) => el.closest(".q-item__label").innerText)
+            await screen.openEdit(s.vault(homeId).items.find((item) => item.id === itemId))
+            const editing = JSON.stringify(screen.edit.uris)
+            screen.edit.uris[0].match = "host"
+            screen.edit.uris.push({uri: "  ", match: "origin"}, {uri: "https://www.shop.example", match: "domain"})
+            await screen.saveEdit()
+            // the module writes its JSON with sorted keys: each entry as its text, a mode after a bar
+            const saved = (await s.itemBody(homeId, itemId)).uris.map((entry) => (typeof entry === "string" ? entry : entry.uri + "|" + entry.match))
+            return {shown, editing, saved}
+        }, itemId)
+    },
+    then({shown, editing, saved}) {
+        shown.length == 2
+        shown[0].includes("http://192.168.1.1") && shown[0].includes("This exact address and port")
+        shown[1].includes("https://old.example") && shown[1].includes("Never")
+        editing == JSON.stringify([{uri: "https://shop.example", match: "domain"}, {uri: "http://192.168.1.1", match: "origin"},
+            {uri: "https://old.example", match: "never"}])
+        saved.join(" ") == "https://shop.example|host http://192.168.1.1|origin https://old.example|never https://www.shop.example"
+    }
+})
+
 feature("Codes lists the module's codes of the open vaults' seeds, never a seed; Add a code seals a pasted key; a clock off the server's is told", {
     when() {
         const made = page.evaluate(async () => {
