@@ -35,7 +35,10 @@ spec({
 
 feature("the #kind form renders in qvt (#label)", {
     where: [
-        { kind: "task", label: "Due", parameters: {} },
+        // a web page the desktop app handed over (mr-moqui plans/Autofill-Tools.md §3.10): its title names the task, its address
+        // and selection fill the notes
+        { kind: "task", label: "Due", parameters: { pageUrl: "https://example.com/plan", pageTitle: "The launch plan", pageText: "Ship it on Friday." },
+          also: ["The launch plan", "https://example.com/plan", "Ship it on Friday."] },
         // the server-static form composes "Linked to <record>" in the browser: the record's title is in its data
         { kind: "task", label: "Set up the shared team calendar", parameters: request },
         { kind: "activity", label: "An activity is always on a record", parameters: {} },
@@ -47,12 +50,13 @@ feature("the #kind form renders in qvt (#label)", {
         { kind: "contact", label: "Directory (everyone)", parameters: {} },
         { kind: "request", label: "Customer", parameters: {} },
     ],
-    expect({ kind, label, parameters }) {
+    expect({ kind, label, parameters, also }) {
         const shown = render(Object.assign({ kind }, parameters))
         shown.status == 200
         shown.errors == ""
         !shown.broken
         shown.output.includes(label)
+        (also || []).every((text) => shown.output.includes(text))
         // server-static qvt returns compiled vnode props, not an HTML input; a bare Boolean prop compiles to "".
         kind !== "task" || /\bid:\s*["']QuickTask_workEffortName["'][^}]{0,600}\brequired:\s*(?:true|["']["'])/.test(shown.output)
     },

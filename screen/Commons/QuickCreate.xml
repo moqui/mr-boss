@@ -25,6 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordEntity"/>
     <parameter name="recordId"/>
     <parameter name="recordTitle"/>
+    <!-- a web page the desktop app handed over on the user's ask (mr-moqui plans/Autofill-Tools.md §3.10): its address, its
+        title and the text selected, which fill the task's or event's name and its notes -->
+    <parameter name="pageUrl"/>
+    <parameter name="pageTitle"/>
+    <parameter name="pageText"/>
     <parameter name="openAfter"><description>Y: a new contact opens in Contacts after it is made</description></parameter>
 
     <!-- each kind's create: the service in the script, so its errors are answered too (a 500 the form shows) -->
@@ -140,6 +145,10 @@ along with this software (see the LICENSE.md file). If not, see
             kind = theKind
             hasRecord = has
             recordLabel = has ? (recordTitle || recordId) : null
+            // a web page in context: its title names the new record, its address and selection go in its notes
+            const webPage = /^(http|https):\/\//i.test(String(pageUrl || '')) ? String(pageUrl) : null
+            pageName = webPage ? String(pageTitle || webPage).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 200) : null
+            pageNotes = webPage ? [webPage, String(pageText || '').trim().slice(0, 4000)].filter((part) => part).join('\n\n') : null
             myPartyId = ec.user.userAccount?.partyId || null
             myName = ec.user.userAccount?.userFullName || ec.user.username
             todayText = fmt(nowMillis, 'yyyy-MM-dd')
@@ -191,14 +200,14 @@ along with this software (see the LICENSE.md file). If not, see
             <form-single name="QuickTask" transition="createTask" focus-field="workEffortName">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field><hidden/></default-field></field>
-                <field name="workEffortName"><default-field title="Task" required="true"><text-line size="40"/></default-field></field>
+                <field name="workEffortName" from="pageName"><default-field title="Task" required="true"><text-line size="40"/></default-field></field>
                 <field name="estimatedCompletionDate" from="todayText"><default-field title="Due"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                 <field name="assignToPartyId" from="myPartyId"><default-field title="Assignee">
                     <drop-down current-description="${myName}"><dynamic-options transition="searchPeople" server-search="true" min-length="1"/></drop-down>
                 </default-field></field>
                 <field name="priority"><default-field title="Priority"><radio no-current-selected-key="5">
                     <option key="2" text="High"/><option key="5" text="Normal"/><option key="8" text="Low"/></radio></default-field></field>
-                <field name="description"><default-field title="Notes"><text-area rows="2" cols="40"/></default-field></field>
+                <field name="description" from="pageNotes"><default-field title="Notes"><text-area rows="2" cols="40"/></default-field></field>
                 <field name="createButton"><default-field title="Create"><submit/></default-field></field>
                 <field-layout>
                     <field-ref name="workEffortName"/>
@@ -242,7 +251,7 @@ along with this software (see the LICENSE.md file). If not, see
             <form-single name="QuickEvent" transition="createEvent" focus-field="workEffortName">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field><hidden/></default-field></field>
-                <field name="workEffortName"><default-field title="Event"><text-line size="40"/></default-field></field>
+                <field name="workEffortName" from="pageName"><default-field title="Event"><text-line size="40"/></default-field></field>
                 <field name="estimatedStartDate" from="startText"><default-field title="Starts"><date-time type="date-time"/></default-field></field>
                 <field name="estimatedCompletionDate" from="endText"><default-field title="Ends"><date-time type="date-time"/></default-field></field>
                 <field name="allDay"><default-field title="All day"><check><option key="Y" text="All day"/></check></default-field></field>
@@ -269,9 +278,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field><hidden/></default-field></field>
                 <field name="recordTitle"><default-field><hidden/></default-field></field>
-                <field name="title"><default-field title="Title"><text-line size="40"/></default-field></field>
+                <field name="title" from="pageName"><default-field title="Title"><text-line size="40"/></default-field></field>
                 <!-- on a record: the rich text of its Chatter, with @ mentions of people; in the notes space: markdown -->
-                <field name="noteText"><conditional-field condition="hasRecord" title="Note">
+                <field name="noteText" from="pageNotes"><conditional-field condition="hasRecord" title="Note">
                         <text-area rows="5" editor-type="rich-light" mention-transition="searchPeople"/></conditional-field>
                     <default-field title="Note"><text-area rows="6" cols="50" editor-type="md"/></default-field></field>
                 <field name="createButton"><default-field title="Save"><submit/></default-field></field>
