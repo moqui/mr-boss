@@ -1336,6 +1336,8 @@ function makeSession() {
         S.unlocked = true;
         S.personal = await api('GET', '/personalKey');
         await refreshChecks();
+        // a key made here may be remembered on this device at once, not only after the page loads again
+        await refreshMemory().catch(() => {});
     }
     async function discardKey() { if (pending) { pending = null; await lock(); } }
 
