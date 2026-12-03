@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
             const when = (value) => value == null ? '' : ec.l10n.format(value, 'MMM d, yyyy h:mm a')
             deviceList = Array.from(passwordsOut.appPasswordList || []).map((row) => Object.assign({}, row,
                     {createdText: when(row.createdDate), lastUsedText: row.lastUsedDate ? when(row.lastUsedDate) : ec.l10n.localize('Not used yet'),
-                     scopeText: ec.l10n.localize(({dav: 'Calendars, contacts and files', ssh: 'Files over SFTP', git: 'Git', xmpp: 'Chat apps',
-                        ai: 'AI tools'})[row.scope] || 'Any protocol')}))
+                     scopeText: ec.l10n.localize(({dav: 'Calendars, contacts and files', carddav: 'Contacts', ssh: 'Files over SFTP', git: 'Git',
+                        xmpp: 'Chat apps', ai: 'AI tools'})[row.scope] || 'Any protocol')}))
             addressRows = [
                 {what: ec.l10n.localize('Server'), address: addresses.serverHost, use: ec.l10n.localize('The server name an account form asks for')},
                 {what: ec.l10n.localize('Username'), address: addresses.username, use: ec.l10n.localize('With an app password below, never your own password')},

@@ -653,8 +653,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="upload" noun="MyPhoto">
         <description>The user's photo, the face image of their own party (never another's: the party is the user account's):
-            a PNG, JPEG, GIF or WebP file of at most 5 MB, stored by mantle.party.PartyServices.create#PartyContent as PcntFaceImage. It takes
-            the place of the photo before, whose rows and files are removed (remove#MyPhoto keepPartyContentId).</description>
+            a PNG, JPEG, GIF or WebP file of at most 5 MB, stored by mantle.party.PartyServices.create#PartyContent as PcntFaceImage, with
+            the card.png a CardDAV card carries (mantle.party.ContactDavServices.make#CardPng). It takes the place of the photo before,
+            whose rows and files are removed (remove#MyPhoto keepPartyContentId).</description>
         <in-parameters>
             <parameter name="contentFile" type="FileItem" required="true"/>
         </in-parameters>
@@ -672,35 +673,23 @@ along with this software (see the LICENSE.md file). If not, see
             partyContentId = ec.service.sync().name('mantle.party.PartyServices.create#PartyContent').parameters({partyId: partyId,
                 partyContentTypeEnumId: 'PcntFaceImage', contentFile: contentFile, contentDate: ec.user.nowTimestamp, description: name}).call()?.partyContentId
             if (ec.message.hasError() || !partyContentId) return
+            ec.service.sync().name('mantle.party.ContactDavServices.make#CardPng').parameters({partyContentId: partyContentId}).call()
             ec.service.sync().name('ironstone.commons.CommonsServices.remove#MyPhoto').parameter('keepPartyContentId', partyContentId).call()
         ]]></script></actions>
     </service>
     <service verb="remove" noun="MyPhoto">
         <description>Removes the user's photo: the PcntFaceImage PartyContent rows of the user's own party, and their files under
-            the party's content folder (a file that cannot be deleted is logged; its row is gone), but keepPartyContentId (the
-            photo just uploaded). The initials show in its place.</description>
+            the party's content folder with the card.png beside each (mantle.party.ContactDavServices.remove#FaceImages: a file
+            that cannot be deleted is logged; its row is gone), but keepPartyContentId (the photo just uploaded). The initials
+            show in its place.</description>
         <in-parameters><parameter name="keepPartyContentId"/></in-parameters>
         <out-parameters><parameter name="removedCount" type="Integer"/></out-parameters>
         <actions><script><![CDATA[
             removedCount = 0
             const partyId = ec.user.userAccount?.partyId
             if (!partyId) return
-            const folder = `/party/${partyId}/content_`
-            for (const content of ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId)
-                    .condition('partyContentTypeEnumId', 'PcntFaceImage').list()) {
-                if (keepPartyContentId && content.partyContentId === keepPartyContentId) continue
-                const location = content.contentLocation ? String(content.contentLocation) : null
-                ec.service.sync().name('delete#mantle.party.PartyContent').parameter('partyContentId', content.partyContentId).call()
-                if (ec.message.hasError()) return
-                removedCount++
-                if (!location || !location.includes(folder + content.partyContentId + '/')) continue
-                try {
-                    const ref = ec.resource.getLocationReference(location)
-                    if (ref && ref.getExists()) ref.delete()
-                } catch (err) {
-                    ec.logger.warn(`The photo of party ${partyId}: the row of ${location} is removed, the file was not: ${err}`)
-                }
-            }
+            removedCount = ec.service.sync().name('mantle.party.ContactDavServices.remove#FaceImages').parameters({partyId: partyId,
+                keepPartyContentId: keepPartyContentId || null}).call()?.removedCount ?? 0
         ]]></script></actions>
     </service>
     <service verb="get" noun="MyPhoto" allow-remote="false">

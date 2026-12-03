@@ -971,8 +971,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="upload" noun="ContactAvatar">
         <description>The photo of a contact the user may change (check#ContactAccess need edit: the owner of a personal contact,
             a contact admin for the directory; impl R7): a PNG, JPEG, GIF or WebP file of at most 5 MB, stored by
-            mantle.party.PartyServices.create#PartyContent as PcntFaceImage. It takes the place of the photo before, whose rows
-            and files are removed (remove#ContactAvatar keepPartyContentId), as Settings/Account's own photo does.</description>
+            mantle.party.PartyServices.create#PartyContent as PcntFaceImage, with the card.png a CardDAV card carries
+            (mantle.party.ContactDavServices.make#CardPng). It takes the place of the photo before, whose rows and files are
+            removed (remove#ContactAvatar keepPartyContentId), as Settings/Account's own photo does.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="contentFile" type="FileItem" required="true"/>
@@ -991,13 +992,15 @@ along with this software (see the LICENSE.md file). If not, see
             partyContentId = ec.service.sync().name('mantle.party.PartyServices.create#PartyContent').parameters({partyId: partyId,
                 partyContentTypeEnumId: 'PcntFaceImage', contentFile: contentFile, contentDate: ec.user.nowTimestamp, description: name}).call()?.partyContentId
             if (ec.message.hasError() || !partyContentId) return
+            ec.service.sync().name('mantle.party.ContactDavServices.make#CardPng').parameters({partyContentId: partyContentId}).call()
             ec.service.sync().name('ironstone.commons.ContactServices.remove#ContactAvatar').parameters({partyId: partyId, keepPartyContentId: partyContentId}).call()
         ]]></script></actions>
     </service>
     <service verb="remove" noun="ContactAvatar">
         <description>Removes the photo of a contact the user may change (check#ContactAccess need edit): its PcntFaceImage
-            PartyContent rows and their files under the party's content folder (a file that cannot be deleted is logged; its
-            row is gone), but keepPartyContentId (the photo just uploaded). The initials show in its place.</description>
+            PartyContent rows and their files under the party's content folder, the card.png beside each too
+            (mantle.party.ContactDavServices.remove#FaceImages: a file that cannot be deleted is logged; its row is gone), but
+            keepPartyContentId (the photo just uploaded). The initials show in its place.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="keepPartyContentId"/>
@@ -1007,22 +1010,8 @@ along with this software (see the LICENSE.md file). If not, see
             removedCount = 0
             ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: partyId, need: 'edit'}).call()
             if (ec.message.hasError()) return
-            const folder = `/party/${partyId}/content_`
-            for (const content of ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId)
-                    .condition('partyContentTypeEnumId', 'PcntFaceImage').list()) {
-                if (keepPartyContentId && content.partyContentId === keepPartyContentId) continue
-                const location = content.contentLocation ? String(content.contentLocation) : null
-                ec.service.sync().name('delete#mantle.party.PartyContent').parameter('partyContentId', content.partyContentId).call()
-                if (ec.message.hasError()) return
-                removedCount++
-                if (!location || !location.includes(folder + content.partyContentId + '/')) continue
-                try {
-                    const ref = ec.resource.getLocationReference(location)
-                    if (ref && ref.getExists()) ref.delete()
-                } catch (err) {
-                    ec.logger.warn(`The photo of party ${partyId}: the row of ${location} is removed, the file was not: ${err}`)
-                }
-            }
+            removedCount = ec.service.sync().name('mantle.party.ContactDavServices.remove#FaceImages').parameters({partyId: partyId,
+                keepPartyContentId: keepPartyContentId || null}).call()?.removedCount ?? 0
         ]]></script></actions>
     </service>
     <service verb="get" noun="ContactAvatar" allow-remote="false">
