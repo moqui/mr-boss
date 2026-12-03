@@ -1010,16 +1010,18 @@ function fromBitwarden(json) {
         }
         if (item.type === 3 && item.card) {
             const card = item.card;
-            return Object.assign(base, { type: 'card', fields: Object.assign(clean({ cardholder: card.cardholderName, number: card.number,
-                expires: [card.expMonth, card.expYear].filter((part) => part).join('/'), code: card.code }), clean(hidden)) });
+            return Object.assign(base, { type: 'card', fields: Object.assign(clean({ cardholder: card.cardholderName, brand: card.brand, number: card.number,
+                expMonth: card.expMonth, expYear: card.expYear, code: card.code }), clean(hidden)) });
         }
         if (item.type === 4 && item.identity) {
             const id = item.identity;
             const doc = id.passportNumber ? [t('Passport'), id.passportNumber] : id.licenseNumber ? [t('Driver license'), id.licenseNumber] : id.ssn ? [t('Social security number'), id.ssn] : ['', ''];
-            const more = [id.email ? 'Email: ' + id.email : '', id.phone ? 'Phone: ' + id.phone : '', id.company ? 'Company: ' + id.company : '', id.username ? 'Username: ' + id.username : ''];
+            const more = [id.company ? 'Company: ' + id.company : '', id.username ? 'Username: ' + id.username : ''];
+            // the address in its parts, as a form's fields name them (mr-moqui plans/Autofill-Tools.md D10)
             return Object.assign(base, { type: 'identity', notes: [notes].concat(more).filter((line) => line).join('\n'),
-                fields: Object.assign(clean({ fullName: [id.title, id.firstName, id.middleName, id.lastName].filter((part) => part).join(' '), documentType: doc[0], documentNumber: doc[1],
-                    address: [id.address1, id.address2, id.address3, [id.postalCode, id.city].filter((part) => part).join(' '), id.state, id.country].filter((part) => part).join('\n') }), clean(hidden)) });
+                fields: Object.assign(clean({ fullName: [id.title, id.firstName, id.middleName, id.lastName].filter((part) => part).join(' '), email: id.email, phone: id.phone,
+                    documentType: doc[0], documentNumber: doc[1], address1: id.address1, address2: [id.address2, id.address3].filter((part) => part).join(', '),
+                    city: id.city, region: id.state, postalCode: id.postalCode, country: id.country }), clean(hidden)) });
         }
         if (item.type === 5 && item.sshKey) return Object.assign(base, { type: 'ssh-key', fields: Object.assign(clean({ privateKey: item.sshKey.privateKey, publicKey: item.sshKey.publicKey }), clean(hidden)) });
         return Object.assign(base, { type: 'note', fields: Object.assign(clean({ text: item.notes || '' }), clean(hidden)), notes: extra.join('\n') });
