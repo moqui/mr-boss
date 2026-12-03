@@ -308,6 +308,54 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
+    <!-- ========== The fill source ========== -->
+
+    <service verb="get" noun="FillSource" read-only="true">
+        <implements service="org.moqui.comms.ProviderInterfaces.fill#Source"/>
+        <description>Commons' fill-source provider (screen/Commons.xml shell-providers, commons.contacts; the desktop's "Fill from a
+            contact", plans/Autofill-Tools.md §3.8 in mr-moqui): a person's or an organization's details for a form of a web page.
+            Given text, the contacts find#ContactRows finds in all the user may see (their personal contacts and the
+            directory), with the name, organization, primary email and phone; given partyId, a party check#ContactAccess
+            shows the user and that is not merged or deleted, read by get#ContactRecord: the names, the primary email and
+            phone (else the first current one), the primary postal address (else the first current one) with its state's code
+            and country. A party the user may not see answers no record, as one that does not exist.</description>
+        <actions><script><![CDATA[
+            recordList = []
+            const max = Math.max(1, Math.min(50, Number(limit || 10)))
+            const join = (parts, by) => parts.filter((part) => part != null && String(part).trim() !== '').join(by) || null
+            if (partyId) {
+                const access = ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: partyId}).call() || {}
+                if (!access.visible || access.isDisabled) return
+                const contact = ec.service.sync().name('ironstone.commons.ContactServices.get#ContactRecord').parameters({partyId: partyId}).call() || {}
+                if (!contact.found) return
+                const record = contact.record
+                const mechs = Array.from(contact.contactMechList || []).filter((mech) => !mech.expired)
+                const channel = (kind) => (mechs.find((mech) => mech.kind === kind && mech.isPrimary) || mechs.find((mech) => mech.kind === kind))?.value || null
+                const addresses = Array.from(contact.addressList || []).filter((address) => !address.expired)
+                const address = addresses.find((entry) => entry.isPrimary) || addresses[0] || null
+                const geo = (geoId) => geoId ? ec.entity.find('moqui.basic.Geo').condition('geoId', geoId).useCache(true).one() : null
+                const state = geo(address?.stateProvinceGeoId)
+                const country = geo(address?.countryGeoId)
+                const organization = record.isOrganization ? null : (Array.from(contact.organizationList || [])[0]?.organizationName || null)
+                const fullName = record.isOrganization ? (record.organizationName || record.name) : (join([record.firstName, record.lastName], ' ') || record.name)
+                recordList = [{partyId: record.partyId, label: join([record.name, organization], ' · '), fullName: fullName, organization: record.isOrganization
+                        ? (record.organizationName || record.name) : organization, email: channel('email'), phone: channel('phone'),
+                    address1: address?.address1 || null, address2: join([address?.address2, address?.unitNumber ? '#' + address.unitNumber : null], ' '),
+                    city: address?.city || null, region: state ? (state.geoCodeAlpha2 || state.geoName || null) : null,
+                    postalCode: address?.postalCode || null, country: country ? (country.geoName || null) : null,
+                    countryCode: country ? (country.geoCodeAlpha2 || null) : null}]
+                return
+            }
+            const words = text ? String(text).trim() : ''
+            if (!words) return
+            const rows = Array.from(ec.service.sync().name('ironstone.commons.ContactServices.find#ContactRows').parameters({scope: 'all', text: words,
+                limit: max}).call()?.rowList || [])
+            recordList = rows.slice(0, max).map((row) => ({partyId: row.partyId, label: join([row.name, row.organizationName], ' · '),
+                fullName: row.name, organization: row.isOrganization ? row.name : (row.organizationName || null), email: row.emailAddress || null,
+                phone: row.phone || null}))
+        ]]></script></actions>
+    </service>
+
     <!-- ========== The contact record ========== -->
 
     <service verb="get" noun="ContactRecord">

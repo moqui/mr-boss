@@ -139,6 +139,10 @@ along with this software (see the LICENSE.md file). If not, see
             <key keys="g v" label="Vault" screen="Commons/Vault"/>
         </keymap>
 
+        <!-- a person's details for a web page's form: the user's own and the contacts they may see (the desktop's "Fill from a
+            contact", plans/Autofill-Tools.md §3.8 in mr-moqui) -->
+        <fill-source name="commons.contacts" service="ironstone.commons.ContactServices.get#FillSource" sequence="10"/>
+
         <account-menu-item label="Preferences" icon="sym_o_tune" screen="Commons/Settings/Preferences" sequence="10"/>
         <account-menu-item label="Account" icon="sym_o_manage_accounts" screen="Commons/Settings/Account" sequence="20"/>
     </shell-providers>
