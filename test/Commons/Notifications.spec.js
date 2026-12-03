@@ -249,9 +249,9 @@ feature("another user's notification is not listed, opened or approved", {
             viewed: sys(() => ec.entity.find("moqui.security.user.NotificationMessageUser").condition({ notificationMessageId: "BOSS_TEST_NM_OTHER", userId: "ORG_ZIZI_JD" }).one()).viewedDate }
     },
     then({ opened, approved, panel, center, viewed }) {
-        opened.status == 500
+        opened.status == 400
         opened.text.includes("not found")
-        approved.status == 500
+        approved.status == 400
         approved.text.includes("not addressed to you")
         !panel.output.includes("Approve Joe's own purchase")
         !center.output.includes("Approve Joe's own purchase")
@@ -277,7 +277,7 @@ feature("Refuse without a reason is refused, as the demo topic requires one", {
     allowMessageErrors: true,
     when() { return { refused: post("Panel/Notifications/refuse", { notificationMessageId: "BOSS_DEMO_NM_APPROVAL" }), approval: viewedOf("BOSS_DEMO_NM_APPROVAL") } },
     then({ refused, approval }) {
-        refused.status == 500
+        refused.status == 400
         refused.text.includes("reason")
         approval == null
     },

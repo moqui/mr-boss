@@ -121,9 +121,9 @@ feature("joe.developer sees the share waiting, accepts it, opens and changes the
         !after.json.fileList.find((item) => item.name === "Share spec").pending
         folder.json.fileList.map((row) => row.name) == ["readme.txt"]
         wrote.status == 200
-        reshare.status == 500
+        reshare.status == 400
         declined.status == 200
-        afterDecline.status == 500
+        afterDecline.status == 400
         page.status == 200
         page.output.includes("Share spec")
     },
