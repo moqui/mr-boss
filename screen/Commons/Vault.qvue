@@ -376,8 +376,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <q-tooltip>{{field.kind === 'totp' && detailCode && detailCode.codes ? t('Copy the code') : t('Copy')}}</q-tooltip></q-btn>
                             </div></q-item-section>
                         </q-item>
-                        <q-item v-if="currentItem.uris.length"><q-item-section><q-item-label caption>{{t('Websites')}}</q-item-label>
-                            <q-item-label v-for="uri in currentItem.uris" :key="uri"><a :href="safeUrl(uri)" target="_blank" rel="noopener noreferrer">{{uri}}</a></q-item-label></q-item-section></q-item>
+                        <q-item v-if="currentItem.websites.length"><q-item-section><q-item-label caption>{{t('Websites')}}</q-item-label>
+                            <q-item-label v-for="(site, i) in currentItem.websites" :key="i"><a :href="safeUrl(site.uri)" target="_blank" rel="noopener noreferrer">{{site.uri}}</a><span
+                                v-if="site.match !== 'domain'" class="boss-vault-match text-caption text-grey-7"> · {{matchLabel(site.match)}}</span></q-item-label></q-item-section></q-item>
                         <q-item v-if="detail && detail.notes"><q-item-section><q-item-label caption>{{t('Notes')}}</q-item-label>
                             <q-item-label class="boss-vault-pre">{{detail.notes}}</q-item-label></q-item-section></q-item>
                     </q-list>
@@ -438,7 +439,14 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-btn v-if="field.kind === 'secret'" flat dense no-caps size="sm" color="primary" :label="t('Generate')" @click="generateFor(field)"></q-btn>
                     </template></q-input>
             </template>
-            <q-input v-model="edit.uris" outlined dense autogrow type="textarea" autocomplete="off" :label="t('Websites, one a line')"></q-input>
+            <!-- each website with how a fill matches it (mr-moqui plans/Autofill-Tools.md §3.4): its site by default -->
+            <div class="text-caption text-grey-7">{{t('Websites')}}</div>
+            <div v-for="(site, i) in edit.uris" :key="i" class="row no-wrap items-center q-gutter-x-sm boss-vault-website">
+                <q-input v-model="site.uri" outlined dense autocomplete="off" class="col" :label="t('Website')"></q-input>
+                <q-select v-model="site.match" outlined dense emit-value map-options :options="matchOptions" :label="t('Fills on')" style="min-width: 200px"></q-select>
+                <q-btn flat dense round icon="sym_o_close" :aria-label="t('Remove the website')" @click="edit.uris.splice(i, 1)"></q-btn>
+            </div>
+            <q-btn flat dense no-caps color="primary" icon="sym_o_add" class="boss-vault-add-website" :label="t('Add a website')" @click="edit.uris.push({ uri: '', match: 'domain' })"></q-btn>
             <q-input v-model="edit.tags" outlined dense autocomplete="off" :label="t('Tags, separated by commas')"></q-input>
             <q-input v-model="edit.notes" outlined dense autogrow type="textarea" autocomplete="off" :label="t('Notes')"></q-input>
             <div class="row justify-end q-gutter-sm">
@@ -922,6 +930,19 @@ const hexOf = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0'
 const randomBytes = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return b; };
 const randomId = (prefix) => prefix + '-' + hexOf(randomBytes(12));
 const arr = (value) => (Array.isArray(value) ? value.filter((v) => v != null && v !== '').map((v) => String(v)) : []);
+// an item's websites (mr-moqui plans/Autofill-Tools.md §3.4): a string is matched by its site (the registrable domain),
+// {uri, match} by its mode; a mode this page does not know reads as never, as the apps' fill reads it (it fills nowhere)
+const MATCH_MODES = ['domain', 'host', 'origin', 'prefix', 'never'];
+const uriEntries = (value) => (Array.isArray(value) ? value : []).map((entry) => {
+    if (typeof entry === 'string') return { uri: entry, match: 'domain' };
+    if (!entry || typeof entry !== 'object' || entry.uri == null) return null;
+    return { uri: String(entry.uri), match: entry.match == null ? 'domain' : (MATCH_MODES.includes(entry.match) ? entry.match : 'never') };
+}).filter((entry) => entry && entry.uri.trim());
+// as the body keeps them: a site match as the plain string (as items always had it), any other mode as {uri, match}
+const storedUris = (entries) => entries.map((entry) => ({ uri: String(entry.uri || '').trim(), match: entry.match || 'domain' }))
+    .filter((entry) => entry.uri).map((entry) => (entry.match === 'domain' ? entry.uri : entry));
+// Bitwarden's URI match: null or 0 the base domain, 1 the host, 2 starts with, 3 exact, 4 a regular expression, 5 never
+const bitwardenMatch = (match) => ({ 1: 'host', 2: 'prefix', 3: 'prefix', 4: 'never', 5: 'never' })[match] || 'domain';
 const reasonOf = (message) => { const m = /reasonCode (\w+)/.exec(String(message || '')); return m ? m[1] : ''; };
 const plainMessage = (message) => String(message || '').replace(/\s*\(reasonCode \w+\)/g, '').trim();
 const messageOf = (err) => (err && err.reasonCode === 'cancelled' ? t('Not confirmed, so nothing was done')
@@ -984,7 +1005,7 @@ function fromBitwarden(json) {
         const notes = [item.notes || ''].concat(extra).filter((line) => line).join('\n');
         const base = { v: 1, name: item.name || t('Untitled'), notes, tags, uris: [] };
         if (item.type === 1 && item.login) {
-            return Object.assign(base, { type: 'login', uris: (item.login.uris || []).map((uri) => uri && uri.uri).filter((uri) => uri),
+            return Object.assign(base, { type: 'login', uris: storedUris((item.login.uris || []).filter((uri) => uri && uri.uri).map((uri) => ({ uri: uri.uri, match: bitwardenMatch(uri.match) }))),
                 fields: Object.assign(clean({ username: item.login.username, password: item.login.password, totp: item.login.totp }), clean(hidden)) });
         }
         if (item.type === 3 && item.card) {
@@ -1385,7 +1406,8 @@ function makeSession() {
         }
         // what the module says of a one-time code seed: issuer, account, digits and period, or why it does not read; never the seed
         const otp = summary.otp && typeof summary.otp === 'object' ? Vue.markRaw(Object.assign({}, summary.otp)) : null;
-        return { id: row.vaultItemId, row, type: String(summary.type || ''), name: String(summary.name || ''), uris: arr(summary.uris), tags: arr(summary.tags), shown,
+        return { id: row.vaultItemId, row, type: String(summary.type || ''), name: String(summary.name || ''), uris: uriEntries(summary.uris).map((site) => site.uri),
+            websites: uriEntries(summary.uris), tags: arr(summary.tags), shown,
             otp, changed: row.lastModifiedDate || row.createdDate || null, broken: '' };
     }
     /** The names of the one-time code seed fields of every type, which the module reads a seed from. */
@@ -1494,7 +1516,7 @@ function makeSession() {
                 }
                 items.push(headerOf(raw, summary));
             } catch (err) {
-                items.push({ id: row.vaultItemId, row: raw, type: '', name: t('An item that does not open'), uris: [], tags: [], shown: {}, changed: null, broken: messageOf(err) });
+                items.push({ id: row.vaultItemId, row: raw, type: '', name: t('An item that does not open'), uris: [], websites: [], tags: [], shown: {}, changed: null, broken: messageOf(err) });
             }
         }
         items.sort((a, b) => a.name.localeCompare(b.name));
@@ -1944,7 +1966,7 @@ module.exports = {
             S: session.S, SINGLE, SHARED, SINGLE_WARNING, search: '', typeFilter: '', revealed: {}, detail: null, myWords: '', checksWords: {},
             unlockForm: { passphrase: '', secret: '', show: false, busy: false, error: '', check: [] },
             unlockDialog: { open: false, passphrase: '', busy: false, error: '', then: null },
-            edit: { open: false, item: null, type: 'login', name: '', fields: {}, show: {}, uris: '', tags: '', notes: '', busy: false },
+            edit: { open: false, item: null, type: 'login', name: '', fields: {}, show: {}, uris: [], tags: '', notes: '', busy: false },
             make: blankMake(),
             check: { open: false, userId: '', name: '', key: null, words: '', match: false, busy: false, error: '', then: null },
             members: blankMembers(),
@@ -1990,6 +2012,7 @@ module.exports = {
         writableOptions() { return this.writableOpen.map((v) => ({ value: v.vaultId, label: v.name || t('Vault') })); },
         openOptions() { return this.openVaults.map((v) => ({ value: v.vaultId, label: v.name || t('Vault') })); },
         typeOptions() { return ((this.S.config && this.S.config.itemTypes) || []).map((type) => ({ value: type.id, label: type.label })); },
+        matchOptions() { return MATCH_MODES.map((mode) => ({ value: mode, label: this.matchLabel(mode) })); },
         roleOptions() { return [{ value: 'read', label: t('Read') }, { value: 'write', label: t('Write') }, { value: 'manage', label: t('Manage') }]; },
         lockOptions() {
             return [{ value: SHARED, label: t('Shared key: opened by your vault key. You can share it, and each member keeps access of their own.') },
@@ -2118,6 +2141,11 @@ module.exports = {
             const last = session.lastOpened(v.vaultId) || (v.createdDate ? new Date(v.createdDate).getTime() : Date.now());
             return Date.now() - Number(last) > 30 * DAY;
         },
+        // how a fill matches a website, as the editor and the item's details name it
+        matchLabel(mode) {
+            return ({ domain: t('Its site, any subdomain'), host: t('This host only'), origin: t('This exact address and port'),
+                prefix: t('Pages that start with it'), never: t('Never') })[mode] || t('Never');
+        },
         subtitle(item) { return item.shown.username || item.shown.account || item.shown.email || item.shown.organization || item.shown.cardholder || item.uris[0] || this.typeLabel(item.type); },
         dateText(value) {
             if (value == null || value === '') return '';
@@ -2148,7 +2176,7 @@ module.exports = {
             this.revealed = {};
             this.detail = null;
             this.history = { open: false, busy: false, rows: [], shown: {} };
-            this.edit = { open: false, item: null, type: 'login', name: '', fields: {}, show: {}, uris: '', tags: '', notes: '', busy: false };
+            this.edit = { open: false, item: null, type: 'login', name: '', fields: {}, show: {}, uris: [], tags: '', notes: '', busy: false };
             this.importer = { open: false, vaultId: null, fileName: '', parsed: null, password: '', busy: false, progress: 0, total: 0, result: '', error: '' };
             this.exporter = { open: false, vaultId: null, password: '', password2: '', busy: false, error: '' };
             this.make = blankMake();
@@ -2489,12 +2517,12 @@ module.exports = {
         async openEdit(item) {
             const v = this.current;
             if (!v || !v.open) return;
-            const e = { open: true, item, type: 'login', name: '', fields: {}, show: {}, uris: '', tags: '', notes: '', busy: false };
+            const e = { open: true, item, type: 'login', name: '', fields: {}, show: {}, uris: [], tags: '', notes: '', busy: false };
             if (item) {
                 try {
                     const body = await session.itemBody(v.vaultId, item.id);
                     Object.assign(e, { type: String(body.type || 'note'), name: String(body.name || ''), fields: Object.assign({}, body.fields || {}),
-                        uris: arr(body.uris).join('\n'), tags: arr(body.tags).join(', '), notes: String(body.notes || '') });
+                        uris: uriEntries(body.uris), tags: arr(body.tags).join(', '), notes: String(body.notes || '') });
                 } catch (err) { this.fail(err); return; }
             } else if (this.typeFilter && session.typeOf(this.typeFilter)) e.type = this.typeFilter;
             this.edit = e;
@@ -2513,7 +2541,7 @@ module.exports = {
                 for (const [name, value] of Object.entries(e.fields)) if (!(name in fields) && !(type && type.fields.some((f) => f.name === name)) && value != null && value !== '') fields[name] = String(value);
                 const body = { v: 1, type: e.type, name: String(e.name).trim(), fields, notes: String(e.notes || ''),
                     tags: String(e.tags || '').split(',').map((tag) => tag.trim()).filter((tag) => tag),
-                    uris: String(e.uris || '').split(/\r?\n/).map((uri) => uri.trim()).filter((uri) => uri) };
+                    uris: storedUris(e.uris || []) };
                 const id = await session.saveItem(v.vaultId, e.item, body);
                 await session.loadItems(v);
                 this.edit = Object.assign(e, { open: false, fields: {}, notes: '' });
