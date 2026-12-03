@@ -84,10 +84,10 @@ feature("a packer packs the picked shipment into two cartons with their weights 
 feature("Zizi's invoice is final at pack, so reopening the package is refused and it stays closed", {
     expect() {
         const page = pages[1280]
-        // the refusal is the expected notification of a refused transition; its status is 500 because the framework
-        // answers every JSON transition response with errors as a 500 (impl-warehouse F418), until that is changed
+        // the refusal is the expected notification of a refused transition, answered 400: a refusal, not a fault
+        // (impl-warehouse F418, mr-moqui MD5-5)
         page.allowProblems(/INVOICE_FINALIZED/)
-        page.allowProblems(/500 Internal Server Error .*reopenPackage/)
+        page.allowProblems(/400 Bad Request .*reopenPackage/)
         page.goto("/qapps/Warehouse/Shipping/Pack?shipmentId=BOSS_WH_SHIP_PACK").status == 200
         waitForText(page, "Pack demo hinge")
         page.getByRole("button", {name: "Reopen", exact: true}).first().click()
