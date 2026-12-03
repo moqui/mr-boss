@@ -460,7 +460,7 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
                 sourceText: '', dayList: [], weekList: [], failedParts: []}
             const part = (name, run) => {
                 ec.message.pushErrors()
-                try { run(); if (ec.message.hasError()) throw new Error(ec.message.getErrorsString()) } catch (err) {
+                try { run(); if (ec.message.hasError()) throw Object.assign(new Error(ec.message.getErrorsString()), ec.message.errorMark()) } catch (err) {
                     overview.failedParts.push(name)
                     ec.logger.error(`Person ${partyId}: ${name} left out: ${err && err.message ? err.message : err}`)
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
