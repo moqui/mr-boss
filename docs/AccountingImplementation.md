@@ -521,12 +521,13 @@ application (mr-mantle AccountingImplementation, "Base-currency posting (P20)");
 
 Tests run through Moqui's JavaScript runners; Node is not a test dependency.
 
-- Regression suite (`test/Accounting/`): AccountingAccess (the app's one access spec: roles, organization
-  scope and isolation, with paired positive and negative cases), AccountingOutputs, AccountingReceivables, AccountingSettlement, AccountingPayments, AccountingPaymentFiles,
+- Regression suite (`test/Accounting/`): the access specs, with paired positive and negative cases, AccountingAccess
+  (who opens the app, organization scope and isolation), AccountingAccessWrites (each permission's writes) and
+  AccountingAccessChoices (the sections and choices each role is offered), AccountingOutputs, AccountingReceivables, AccountingSettlement, AccountingPayments, AccountingPaymentFiles,
   AccountingIssuedFiles, AccountingPaymentGateway, AccountingPaymentRefunds, AccountingPaymentTransfers,
   AccountingPayables, AccountingMatching, AccountingPaymentRuns, AccountingBanking, AccountingPeriodClose,
   AccountingTax, AccountingBudgets, AccountingValuation and AccountingCollections (returns and setup in
-  AccountingAccess); Projects' Billing and ClientBilling; the golden-path browser walk AccountingReceivablesWalk.
+  AccountingAccessWrites); Projects' Billing and ClientBilling; the golden-path browser walk AccountingReceivablesWalk.
 - Acceptance suite (`test/acceptance/Accounting/`, `test/acceptance/client/Accounting/`), run when asked: AccountingAccessWalk,
   AccountingServerStatic (the screens marked server-static), one screen sweep per mode, and the other browser walks,
   one live-client pass each: ledger, settings, settlement, payments, gateway, payables, matching, payment runs,
@@ -535,7 +536,7 @@ Tests run through Moqui's JavaScript runners; Node is not a test dependency.
 
 ```sh
 ./moq test --nobuild mr-boss --spec AccountingReceivables,AccountingSettlement,AccountingPayments,AccountingPaymentGateway,AccountingPaymentRefunds,AccountingPaymentTransfers
-./moq test --nobuild mr-boss --spec AccountingPayables,AccountingMatching,AccountingPaymentRuns,AccountingBanking,AccountingPeriodClose,AccountingTax,AccountingAccess
+./moq test --nobuild mr-boss --spec AccountingPayables,AccountingMatching,AccountingPaymentRuns,AccountingBanking,AccountingPeriodClose,AccountingTax,AccountingAccess,AccountingAccessWrites,AccountingAccessChoices
 ./moq test --nobuild mr-boss --spec AccountingCollections
 ./moq test --nobuild mr-boss --spec AccountingValuation
 ./moq test --nobuild mr-boss --spec AccountingBudgets

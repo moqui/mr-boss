@@ -69,6 +69,40 @@ function refusal(service, parameters) {
     }
 }
 
+// The message a call is refused with (an error message or a thrown error), or "" when it succeeds (artifact authz off for the call itself, so the service's
+// own permission check is what refuses).
+function accessRefusal(service, p) {
+    ec.message.pushErrors()
+    try {
+        ec.service.sync().name(service).parameters(p).disableAuthz().requireNewTransaction(true).call()
+        return ec.message.hasError() ? ec.message.getErrorsString() : ""
+    } catch (error) {
+        return String(error.message)
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+// The rows that do not hold, one line each: [name, actual, expected], where expected "" is a success (an empty
+// refusal), true a condition, a RegExp a pattern and any other text a text the refusal must contain.
+function mismatches(rows) {
+    const holds = (actual, expected) =>
+        expected === ""
+            ? actual === ""
+            : expected === true
+              ? actual === true
+              : expected instanceof RegExp
+                ? expected.test(String(actual))
+                : String(actual).includes(expected)
+    return rows
+        .filter(([, actual, expected]) => !holds(actual, expected))
+        .map(
+            ([name, actual, expected]) =>
+                name + ": expected " + (expected === "" ? "success" : String(expected)) + ", got " + actual
+        )
+        .join("\n")
+}
+
 function page(path, parameters = {}, mode = "qvt") {
     const renderer = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Accounting.xml").renderMode(mode)
     if (mode === "qvt") renderer.withStaticData()
@@ -353,6 +387,8 @@ function routeFixtures() {
     selectOrganization,
     call,
     refusal,
+    accessRefusal,
+    mismatches,
     page,
     invoiceTabs,
     customerTabs,
