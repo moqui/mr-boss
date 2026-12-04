@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Not available"/>
                     <box-body>
                         <label type="p" text="This payslip is not available to you."/>
-                        <link url="${listUrl}" url-type="plain" text="Back to payslips" link-type="anchor"/>
+                        <link url="${listUrl}" text="Back to payslips" link-type="anchor"/>
                     </box-body>
                 </container-box>
             </widgets>
@@ -129,12 +129,12 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
                         <container style="col-12 col-md row q-gutter-md">
-                            <link url="${listUrl}" url-type="plain" text="Payslips" link-type="anchor" icon="sym_o_arrow_back"/>
-                            <link url="${runUrl}" url-type="plain" text="Its pay run" link-type="anchor" icon="sym_o_payments"
+                            <link url="${listUrl}" text="Payslips" link-type="anchor" icon="sym_o_arrow_back"/>
+                            <link url="${runUrl}" text="Its pay run" link-type="anchor" icon="sym_o_payments"
                                     parameter-map="{payrollRunId:slip.payrollRunId, step:'approval'}" condition="slip.payrollRunId"/>
                             <link url="." text="The original slip" link-type="anchor" icon="sym_o_receipt_long"
                                     parameter-map="{payslipId:slip.correctsPayslipId}" condition="correction"/>
-                            <link url="${runUrl}" url-type="plain" text="Correction in progress" link-type="anchor" icon="sym_o_edit_note"
+                            <link url="${runUrl}" text="Correction in progress" link-type="anchor" icon="sym_o_edit_note"
                                     parameter-map="{payrollRunId:openCorrectionRunId, step:'review'}" condition="openCorrectionRunId"/>
                         </container>
                         <container style="col-12 col-md-auto row q-gutter-sm m-record-actions">
@@ -297,7 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="kindText"><default-field title="Obligation"><display/></default-field></field>
                                             <field name="invoiceId">
                                                 <default-field title="Invoice">
-                                                    <link url="${invoiceDetailUrl}" url-type="plain" text="${invoiceId}" link-type="anchor"
+                                                    <link url="${invoiceDetailUrl}" text="${invoiceId}" link-type="anchor"
                                                             parameter-map="{invoiceId:invoiceId}" condition="invoiceId"/>
                                                 </default-field>
                                             </field>

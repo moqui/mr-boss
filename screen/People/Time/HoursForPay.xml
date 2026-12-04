@@ -134,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                     </form-single>
                 </container-dialog>
-                <link url="${adjustmentsUrl}" url-type="plain" text="Pay adjustments" icon="sym_o_tune" link-type="anchor-button"
+                <link url="${adjustmentsUrl}" text="Pay adjustments" icon="sym_o_tune" link-type="anchor-button"
                         condition="adjustmentsUrl &amp;&amp; canPrepare"/>
             </container>
         </container>
@@ -303,7 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-list name="SheetRows" list="sheetRows" skip-form="true" paginate="false">
                                             <field name="weekText">
                                                 <default-field title="Timesheet">
-                                                    <link url="${timesheetUrl}" url-type="plain" text="${weekText}" link-type="anchor"
+                                                    <link url="${timesheetUrl}" text="${weekText}" link-type="anchor"
                                                             parameter-map="{timesheetId:timesheetId}" condition="timesheetUrl"/>
                                                     <label text="${weekText}" type="span" condition="!timesheetUrl"/>
                                                 </default-field>
@@ -317,7 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-list name="LeaveRows" list="leaveRows" skip-form="true" paginate="false">
                                             <field name="text">
                                                 <default-field title="Leave">
-                                                    <link url="${leaveUrl}" url-type="plain" text="${text}" link-type="anchor"
+                                                    <link url="${leaveUrl}" text="${text}" link-type="anchor"
                                                             parameter-map="{leaveRequestId:leaveRequestId}" condition="leaveUrl"/>
                                                     <label text="${text}" type="span" condition="!leaveUrl"/>
                                                 </default-field>
@@ -326,7 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-list>
                                     </widgets>
                                 </section>
-                                <link url="${attendanceUrl}" url-type="plain" text="Resolve attendance" icon="sym_o_fact_check" link-type="anchor-button"
+                                <link url="${attendanceUrl}" text="Resolve attendance" icon="sym_o_fact_check" link-type="anchor-button"
                                         condition="attendanceUrl &amp;&amp; employment.unresolvedDays?.length"/>
                                 <section name="InputRowsSection" condition="inputRows.length">
                                     <widgets>

@@ -46,9 +46,10 @@ along with this software (see the LICENSE.md file). If not, see
                         expectedRevision:expectedRevision, supplierPartyId:canEditAgreement == 'Y' ? supplierPartyId || null : null,
                         quantity:canEditAgreement == 'Y' ? quantity || null : null,
                         requiredByDate:canEditAgreement == 'Y' ? requiredByDate || null : null,
-                        leadTimeDays:leadTimeDays || null, vendorFacilityId:vendorFacilityId || null,
+                        leadTimeDays:manufacturing.capabilities.plan ? leadTimeDays || null : null,
+                        vendorFacilityId:manufacturing.capabilities.plan ? vendorFacilityId || null : null,
                         priceBasisNote:canEditPrice == 'Y' ? priceBasisNote ?? '' : null,
-                        changeReason:changeReason || null}"/>
+                        changeReason:manufacturing.capabilities.plan ? changeReason || null : null}"/>
             <message type="success">Outside processing agreement saved</message>
         </actions>
         <default-response url=".">

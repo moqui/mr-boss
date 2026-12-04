@@ -195,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="QualificationList" list="qualifications" skip-form="true" paginate="true">
                             <field name="personName">
                                 <conditional-field condition="employee360Url" title="Person">
-                                    <link url="${employee360Url}" url-type="plain" text="${personName}" link-type="anchor" parameter-map="{partyId:partyId}"/>
+                                    <link url="${employee360Url}" text="${personName}" link-type="anchor" parameter-map="{partyId:partyId}"/>
                                 </conditional-field>
                                 <default-field title="Person"><display/></default-field>
                             </field>

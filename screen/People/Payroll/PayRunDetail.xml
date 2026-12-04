@@ -210,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Not available"/>
                     <box-body>
                         <label type="p" text="This pay run is not available to you."/>
-                        <link url="${runsUrl}" url-type="plain" text="Back to pay runs" link-type="anchor"/>
+                        <link url="${runsUrl}" text="Back to pay runs" link-type="anchor"/>
                     </box-body>
                 </container-box>
             </widgets>
@@ -234,12 +234,12 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
                         <container style="col-12 col-md row q-gutter-md">
-                            <link url="${runsUrl}" url-type="plain" text="Pay runs" link-type="anchor" icon="sym_o_arrow_back"/>
+                            <link url="${runsUrl}" text="Pay runs" link-type="anchor" icon="sym_o_arrow_back"/>
                             <label text="${runInfo.readinessText}" type="span" style="text-caption"/>
                             <!-- P26: the run's payslips, once approved, and a correction run's original slip -->
-                            <link url="${payslipsUrl}" url-type="plain" text="Payslips (${runInfo.payslipCount})" link-type="anchor"
+                            <link url="${payslipsUrl}" text="Payslips (${runInfo.payslipCount})" link-type="anchor"
                                     icon="sym_o_receipt_long" parameter-map="{payrollRunId:payrollRunId}" condition="runInfo.payslipCount"/>
-                            <link url="${payslipDetailUrl}" url-type="plain" text="Corrects payslip ${runInfo.correctsPayslipId}" link-type="anchor"
+                            <link url="${payslipDetailUrl}" text="Corrects payslip ${runInfo.correctsPayslipId}" link-type="anchor"
                                     icon="sym_o_edit_note" parameter-map="{payslipId:runInfo.correctsPayslipId}" condition="runInfo.correctsPayslipId"/>
                         </container>
                         <container style="col-12 col-md-auto">
@@ -262,7 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="row items-center q-gutter-sm">
                             <label type="span" style="text-caption"
                                     text="The results of the group's external processor, imported in payroll exchange ${runInfo.exchangeBatchId}: they are not calculated here. Ask for approval, then finalize, as for any run."/>
-                            <link url="${exchangeUrl}" url-type="plain" text="Payroll exchange" link-type="anchor" icon="sym_o_sync_alt"
+                            <link url="${exchangeUrl}" text="Payroll exchange" link-type="anchor" icon="sym_o_sync_alt"
                                     parameter-map="{payrollExchangeBatchId:runInfo.exchangeBatchId}"/>
                         </container>
                     </widgets>
@@ -372,9 +372,9 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Prepare inputs"><submit confirmation="Prepare the pay inputs of ${runInfo.periodText}?"/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <link url="${hoursUrl}" url-type="plain" text="Hours for pay" icon="sym_o_more_time" link-type="anchor-button" condition="hoursUrl"
+                                <link url="${hoursUrl}" text="Hours for pay" icon="sym_o_more_time" link-type="anchor-button" condition="hoursUrl"
                                         parameter-map="{payrollGroupId:runInfo.payrollGroupId, timePeriodId:runInfo.timePeriodId}"/>
-                                <link url="${adjustmentsUrl}" url-type="plain" text="Pay adjustments" icon="sym_o_tune" link-type="anchor-button" condition="adjustmentsUrl"/>
+                                <link url="${adjustmentsUrl}" text="Pay adjustments" icon="sym_o_tune" link-type="anchor-button" condition="adjustmentsUrl"/>
                             </box-toolbar>
                             <box-body>
                                 <dashboard min-width="140">
@@ -562,7 +562,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <form-list name="SettlementObligations" list="obligationRows" skip-form="true" paginate="false">
                                                     <field name="invoiceId">
                                                         <default-field title="Invoice">
-                                                            <link url="${invoiceDetailUrl}" url-type="plain" text="${invoiceId}" link-type="anchor"
+                                                            <link url="${invoiceDetailUrl}" text="${invoiceId}" link-type="anchor"
                                                                     parameter-map="{invoiceId:invoiceId}" condition="invoiceId"/>
                                                         </default-field>
                                                     </field>

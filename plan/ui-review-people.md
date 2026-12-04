@@ -1,6 +1,6 @@
 # IronStone BOSS — UI review: People
 
-Prepare the first live review of People from its [app root](../screen/People.xml) at `/qapps/People`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. **All live outcomes are pending.**
+Prepare the first live review of People from its [app root](../screen/People.xml) at `/qapps/People`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. The December 4 live outcomes are in §5.
 
 ## 1. Scope and setup
 
@@ -352,20 +352,24 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 | Activity | Current status | Result, evidence and finding |
 |---|---|---|
-| PPL-01 — Hire an employee and request a transfer | pending | — |
-| PPL-02 — Move a candidate through hiring | pending | — |
-| PPL-03 — Approve leave without losing shift context | pending | — |
-| PPL-04 — Submit and settle an expense claim | pending | — |
-| PPL-05 — Reconcile a preview pay run | pending | — |
-| PPL-06 — Complete and release an employee review | pending | — |
-| PPL-07 — Explain the workforce shown to a manager | pending | — |
-| PPL-08 — Keep an employee concern within its audience | pending | — |
-| PPL-09 — Clock a shift from a registered kiosk | pending | — |
-| PPL-10 — Deliver an issued payslip to its employee | pending | — |
-| PPL-S — Supporting inspection | pending | — |
+| PPL-01 — Hire an employee and request a transfer | exercised / partial | people.hr verified an empty name search, hired a synthetic employee into Store Operations and asked for a transfer to Merchandising. Employee360 identified Hannah Okafor as the waiting approver. The confirmation cancellation and self-service comparison remain open. |
+| PPL-02 — Move a candidate through hiring | exercised / partial | people.recruiter recorded Reese Review against the staged Review associate opening. Reopening the applicant showed Received. Opening and canceling Schedule interview preserved that state. Completed interview, offer and hire remain open. |
+| PPL-03 — Approve leave without losing shift context | exercised / partial | The no-policy preview explained the missing assignment. Once five days were allocated, Tomas requested December 30 and Hannah approved. Tomas saw four days, asked to cancel, and Hannah approved the cancellation. After reload the balance returned to five days. The terminal calendar was inspected. The overlapping-shift comparison remains open. |
+| PPL-04 — Submit and settle an expense claim | exercised / partial | Tomas submitted claim 100051 with $12 and $8 expenses. Hannah returned it with the reason “Attach the synthetic receipt.” Tomas reopened the returned claim with both lines and its $20 total intact. Attachment, resubmission, print and settlement remain open. |
+| PPL-05 — Reconcile a preview pay run | exercised / partial | people.payroll created the December Walk monthly staff preview. Calculation processed four employees, three calculated and Leon named in error for missing salary. Gross $4,490.00, net $4,400.20. PPL-UI-001 fixed list-to-run and return navigation. Held adjustments and independent payslip comparison remain open. |
+| PPL-06 — Complete and release an employee review | exercised / partial | Tomas and Hannah submitted separate assessments. Hannah finalized, HR approved, Hannah released, and Tomas reopened and acknowledged the released review. The employee view before approval withheld the reviewer’s assessment. Development-goal follow-through and narrow skills matrix remain open. The terminal matrix was inspected at 120 columns. |
+| PPL-07 — Explain the workforce shown to a manager | exercised / partial | people.hr compared rendered headcount with the linked CSV bytes. Both showed Retail at 7 people initially, 8 finally, 1 join and 0 exits, with average 7.5 and 0.0% turnover. The empty department, manager and detail-return variants remain open. |
+| PPL-08 — Keep an employee concern within its audience | exercised / partial | Tomas filed case 100012. The handler saved a confidential note and assigned Check workstation availability to the directory reader standing in for IT. That reader opened task 100021 from Commons Tasks without the case note. The manager, HR, Admin and IT case lists omitted the dossier. A second unrelated manager and an attached file remain open. |
+| PPL-09 — Clock a shift from a registered kiosk | exercised / partial | people.hr issued a disposable employee badge from Employee360. After reload the HR user had Print badge and Revoke. Attendance explained its device/import prerequisites. No registered tablet with an active shift or physical scanner was exercised; badge data and PINs were not retained. |
+| PPL-10 — Deliver an issued payslip to its employee | exercised | Payroll and Tomas each opened the issued November original and correction. Tomas saw $235.20 original net, $58.80 correction and $294.00 net effect, and returned to Self-service from both. The two notification texts named the period without an amount. A separate fixture showed Hannah had no issued slip and Tomas downloaded his issued PDF. |
+| PPL-S — Supporting inspection | exercised / partial | HR logged a synthetic Employee360 note; the text persisted after reload. A separate reader session reached the directory but the initial selection opened a different employee. A same-record reader and attachment or map comparison remain open. |
 
-No live findings recorded. Assign `PPL-UI-001` to the first observed finding and retain its activity, route, role, expected and observed result, evidence and retest outcome.
+**PPL-UI-001 — P1, fixed and retested December 4.** In Pay runs, `people.payroll` selected Walk monthly staff, run 100000. The list rendered `//People/Payroll/PayRunDetail` as a plain URL. Chromium interpreted People as a hostname and left the application. The detail’s Pay runs link had the same defect. People’s shared screen paths now use the screen URL resolver on the affected links, including the corresponding claims, leave, review and payslip links. The same operator subsequently opened the run and returned to the list on the original host. The approver’s HTML regression checks the route and run identifier. [Before and after](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/PPL-routing.json) · [Related regression results](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/targeted-regressions.txt).
 
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
+
+## Live review · December 4, 2026
+
+Framework `5ecb33cae`, mr-boss `e8a8f1d9`, Mantle `8bf3624c`. A fresh disposable demo database was loaded with local email capture. The review used named roles in Chromium at 1920 × 1080 unless a different size is stated. [Run receipts](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/PPL.md).

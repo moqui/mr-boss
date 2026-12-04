@@ -132,7 +132,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="prPrimary" from="!pr ? null : pr.canSubmit ? 'submit' : pr.approval?.canDecide ? 'approve'
                         : pr.canSource ? 'source' : null"/>
                 <set field="prDecision" from="pr ? {requestId:requestId, sourceRevision:pr.sourceRevision,
-                        operationKey:'request-' + requestId + '-' + pr.sourceRevision + '-' + ec.user.userId} : {}"/>
+                        operationKey:'request-' + ec.resource.digestText(JSON.stringify([requestId, pr.sourceRevision,
+                            ec.user.userId]), 'sha256').slice(0, 32)} : {}"/>
             </actions>
             <widgets>
                 <section name="PurchasingRequestMissing" condition="!pr">
@@ -215,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 map="prDecision">
                                             <field name="requestId"><default-field><hidden/></default-field></field>
                                             <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                            <field name="operationKey"><default-field><hidden/></default-field></field>
                                             <field name="decision" from="'refuse'"><default-field><hidden/></default-field></field>
                                             <field name="reason">
                                                 <default-field title="Reason" required="true"><text-area rows="2"/></default-field>

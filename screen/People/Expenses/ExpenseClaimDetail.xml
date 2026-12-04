@@ -188,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Not available"/>
                     <box-body>
                         <label type="p" text="This expense claim is not available to you."/>
-                        <link url="${claimsUrl}" url-type="plain" text="Back to expense claims" link-type="anchor" condition="claimsUrl"/>
+                        <link url="${claimsUrl}" text="Back to expense claims" link-type="anchor" condition="claimsUrl"/>
                     </box-body>
                 </container-box>
             </widgets>
@@ -212,7 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
                         <container style="col-12 col-md row q-gutter-md">
-                            <link url="${claimsUrl}" url-type="plain" text="Expense claims" link-type="anchor" icon="sym_o_arrow_back"
+                            <link url="${claimsUrl}" text="Expense claims" link-type="anchor" icon="sym_o_arrow_back"
                                     condition="claimsUrl"/>
                             <label text="Submitted ${claim.submittedDateText}" type="span" style="text-caption" condition="claim.submittedDateText"/>
                             <label text="${claim.statusText}: ${claim.decisionReason}" type="span" style="text-caption text-warning"

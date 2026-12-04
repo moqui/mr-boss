@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="RunList" list="runRows" skip-form="true" paginate="true">
                             <field name="groupName">
                                 <default-field title="Pay group">
-                                    <link url="${detailUrl}" url-type="plain" text="${groupName}" link-type="anchor" parameter-map="{payrollRunId:payrollRunId}"/>
+                                    <link url="${detailUrl}" text="${groupName}" link-type="anchor" parameter-map="{payrollRunId:payrollRunId}"/>
                                 </default-field>
                             </field>
                             <field name="periodText"><default-field title="Period"><display/></default-field></field>

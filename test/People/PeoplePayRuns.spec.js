@@ -6,7 +6,7 @@
 // the same parameters, Services' group missing to Retail's payroll, the screens) is PeoplePayrollAccess's. The usable-when walk is the
 // acceptance PeoplePayRunsUsable. Run: ./moq test mr-boss --spec PeoplePayRuns
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
-const {ids, users, asUser, system, invoke, page} = lib
+const {ids, users, asUser, system, invoke, page, deviceRequest} = lib
 const S = "mantle.humanres.PayrollRunServices."
 const prefix = "PPL_SPEC_PRN"
 const inesEmp = "BOSS_PPL_INES_EMP"
@@ -153,7 +153,9 @@ feature(
 
 feature("PayRuns' one html render as the payroll approver, and payroll exceptions on Today for the payroll operator alone", {
     when() {
-        const rendered = asUser(users.payApprover, () => page("Payroll/PayRuns", {payrollGroupId: state.group}, "html"))
+        const rendered = asUser(users.payApprover, () =>
+            deviceRequest("apps/People/Payroll/PayRuns", {payrollGroupId: state.group, lastStandalone: "-2"}, null, "html")
+        )
         const today = user =>
             Array.from(
                 asUser(user, () => system(() => invoke("ironstone.people.ContextServices.get#TodayItems", {}))).items || []
@@ -164,16 +166,19 @@ feature("PayRuns' one html render as the payroll approver, and payroll exception
             status: rendered.status,
             errors: rendered.errors,
             listsRun: rendered.output.includes("Spec salaried staff"),
+            runHref: rendered.output.match(/href="([^"]*PayRunDetail[^"]*)"/)?.[1],
             // shown disabled with the access it needs, not offered
             offersNew: rendered.output.includes("New pay run") && !rendered.output.includes('aria-label="New pay run: Needs'),
             payrollToday: today(users.payroll),
             approverToday: today(users.payApprover)
         }
     },
-    then({status, errors, listsRun, offersNew, payrollToday, approverToday}) {
+    then({status, errors, listsRun, runHref, offersNew, payrollToday, approverToday}) {
         status == 200
         errors.length == 0
         listsRun
+        runHref.startsWith("/apps/People/Payroll/PayRunDetail?") || runHref.startsWith("/qapps/People/Payroll/PayRunDetail?")
+        runHref.includes("payrollRunId=" + state.runId)
         !offersNew
         payrollToday.some(title => title.includes("Spec salaried staff") && title.includes("in error"))
         // no amount and no person in the item

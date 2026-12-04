@@ -7,7 +7,9 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 ## Next pass · December 4, 2026
 
-Source baseline **mr-boss `320ea2e8`**. Start with **WH-23 and WH-35 first, then receiving, dispatch, handheld work and the other pending activities**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+The [December 4 live results](#december-4-2026-live-review) record each activity visited, the evidence and the branches still open.
+
+Source baseline **mr-boss `320ea2e8`**. Start with **WH-23 and WH-35 first, then receiving, dispatch, handheld work and the other pending activities**. Before December 4 this file had a source inventory and no recorded live pass. Plan a first walk of every activity in §4. Start with the changed paths listed here.
 
 Prepare the actors from [groups and root grants](../data/BossSetupData01GroupsAndLaunchers.xml), [area grants](../data/BossSetupData04WarehouseAndManufacturing.xml), [Mantle permissions](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/44Warehouse.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
@@ -1123,6 +1125,49 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Warehouse 
 
 **December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
+### December 4, 2026 live review
+
+Framework `5ecb33cae`, mr-boss `e8a8f1d9`, mr-mantle `8bf3624c`. Disposable demo database and local mail capture. Screenshots and JSON receipts in the [supply review evidence](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/supply/). Interactive Chrome sessions used the default light theme at 1920 × 1080 unless a row states otherwise. The existing browser regressions use their declared 1280px widths. Open branches retain their original activity IDs.
+
+| Activity | Result this pass | Evidence |
+| --- | --- | --- |
+| WH-23 | Exercised / partial. Warehouse administrator opened the carrier-binding dialog and canceled. On packed shipment BOSS_WH_SHIP_SHIP, TEST_SHIPPING quoted 14, 28.4 and 52 USD. Choosing NA_LOCAL gave a shipment-specific refusal. The bound account was masked. Foreign gateway, empty-rate, carton edit, printer and return-to-shipment branches remain open. | `wh23-{carriers,synthetic-rates,local-rates}.json` |
+| WH-35 | Exercised / partial. Facility administrator and shipper opened the same Retail Warehouse map, saw the correct facility and the no-saved-location message, then returned to the same facility. The administrator could choose a point and the shipper had a read-only view. Retail East also returned correctly. Other facility boundaries and the saved-coordinate case remain. | `wh35-{facility,ship,east}-map-result.json` |
+| WH-10 | Exercised / partial. Receiver opened BOSS_WH_PO twice from the ordinary dialog. Purchasing prepared shipment 100054 for fresh PO 100051:01 and Warehouse reopened exactly 100054 on the shared instance. On the rebuilt isolated instance the corrected standalone New receipt created shipment 100051 for BOSS_WH_PO and reopened the same shipment. Supplier evidence and other recovery remain. | WH-UI-001; `pur19-wh10-handoff.json`, `wh10-quick-{created,reopened}.json`, `supply-regressions.txt` |
+| WH-01 | Exercised / partial. `warehouse.read` followed the Receiving card to receipts and BOSS_PUR_RCV_SHIP. Facility selection, assignments and recovery remain. | `wh01.json`, `wh01-trail.txt` |
+| WH-02 | Exercised / partial. `warehouse.facility` opened ZIRET_WH from Facilities and inspected the facility overview. Disposable facility edits, equipment and location closure remain. | `wh02.json`, `wh02-trail.txt` |
+| WH-03 | Inspected. `warehouse.planner` inspected the stock-policy page with facility and organization selectors. Dated changes and their consumers remain. | `wh03.json`, `wh03-trail.txt` |
+| WH-04 | Exercised / partial. `warehouse.read` opened equipment asset EQUIP_AB4_1 and its Reservations tab. Quantity reconciliation, movement and ownership branches remain. | `wh04.json`, `wh04-trail.txt` |
+| WH-05 | Inspected. `warehouse.quality` inspected Lots and the available tracking controls. Lot trace, edit and expiry branches remain. | `wh05.json`, `wh05-trail.txt` |
+| WH-06 | Exercised / partial. `warehouse.move` opened empty East tote BOSS_WH_TOTE_E1, inspected Move container and dismissed it. Loading and moving its contents remain. | `wh06.json`, `wh06-trail.txt` |
+| WH-07 | Inspected. `warehouse.move` inspected Move stock with no facility chosen. Stock movement, persistence and mixed-selection recovery remain. | `wh07.json`, `wh07-trail.txt` |
+| WH-08 | Exercised / partial. Stock adjuster entered Found +1 for DEMO_RM_1A in ZIRET_WH with a comment, previewed 495.8 to 496.8 and posted physical inventory 100051. Reload retained 496.8 and the ADJUSTED audit row. Other adjustment types and recovery remain. | `../production/wh08-{raw-preview,posted,audit-reload}.json` |
+| WH-09 | Inspected. `warehouse.move` inspected Repack stock and toggled its recent repacks. A facility choice, conversion and its quantity effect remain. | `wh09.json`, `wh09-trail.txt` |
+| WH-11 | Exercised / partial. `warehouse.receive` followed BOSS_PUR_RCV_SHIP to Receive. Entry fields and lines opened for the same receipt. Posting accepted/rejected quantities, serials and lots remains. | `wh11.json`, `wh11-trail.txt` |
+| WH-12 | Exercised / partial. `warehouse.receive` opened Finish receipt on BOSS_PUR_RCV_SHIP and inspected its choices without finishing that shared record. Close versus backorder requires separate partially received fixtures. | `wh12.json`, `wh12-trail.txt` |
+| WH-13 | Exercised / partial. `warehouse.inspect` opened draft production inspection BOSS_MFG_INSP. It named Demo Product One-One, run BOSS_MFG_RUN_Q and Assembly line A. Recording, independent verification and disposition remain. | `wh13.json`, `wh13-trail.txt` |
+| WH-14 | Inspected. `warehouse.move` inspected Put away stock before selecting the working facility. Placement suggestions and resulting inventory remain. | `wh14.json`, `wh14-trail.txt` |
+| WH-15 | Exercised / partial. Warehouse counter opened the Due view and New count, then started planned blind count BOSS_WH_COUNT. The system created one line from its location scope. Creating another count and canceling remain. | `wh15-trail.txt`, `wh16-started.json` |
+| WH-16 | Exercised / partial. Counter entered 10 and a comment for lot SEAL-2026-A. Submitted the one-line blind count, then saw the In Validation message and the link back to the count. Scan, import and mixed-row recovery remain. | `wh16-{entry,count-saved}.json`, `wh17-count-submitted.json` |
+| WH-17 | Exercised / partial. Counter submitted 10 for lot SEAL-2026-A. The independent reviewer compared the snapshot of 36 and saw zero moved since and variance −26. One line was approved. The stock adjuster posted one adjustment. Reload showed Complete and the result on the same line. Recount and concurrent-movement recovery remain. | `wh17-{checked,post}-{messages,persist}.json` |
+| WH-18 | Exercised / partial. `warehouse.picksupervisor` opened Morning picks from Picklists and inspected its overdue In Planning state. Creating a shipment, assigning a wave and reservation checks remain. | `wh18.json`, `wh18-trail.txt` |
+| WH-19 | Exercised / partial. Picker entered one at location 01020201 against Morning picks. Reload showed one picked, two remaining, zero short. Shortage and put-back branches remain. | `wh19-{picked,persist}.json` |
+| WH-20 | Exercised / partial. Mover opened Retail pick-face suggestions with zero suggestions and zero outside reservations. Quick move transferred one DEMO_SA_2A from bulk location 01010502 into pick face 01010501. On independent navigation, Stock movements showed the paired −1 and +1 with cross-references for move 100056. Suggested quantities and handheld work remain. | `../production/wh20-{retail,quick-posted,movement-reload}.json` |
+| WH-21 | Exercised / partial. Packer created Package 1, packed four hinges in two batches of two, and received WEIGHT_REQUIRED from Complete pack. The packer entered weight 2, saved, and retried. Reload showed Packed, four packed, zero left, one package and finalized invoice 100052. Reopening and split-pack branches remain. | `wh21-{packed-persist,pack-close-messages,weight,final-persist}.json` |
+| WH-22 | Exercised / partial. `warehouse.pack` opened the kit shipment and selected Pack. BOSS_WH_SHIP_KIT showed one left to pack. Component consumption and resulting costs remain. | `wh22.json`, `wh22-trail.txt` |
+| WH-24 | Exercised / partial. `warehouse.ship` opened BOSS_WH_SHIP_SHIP and selected Ship. Packed status showed two packages with Test Carrier Ground Parcel. Label receipts, retry, print and final dispatch remain. | `wh24.json`, `wh24-trail.txt` |
+| WH-25 | Inspected. `warehouse.ship` inspected Package tracking’s initially empty In transit find. A tracked shipment and delivery evidence remain. | `wh25.json`, `wh25-trail.txt` |
+| WH-26 | Exercised / partial. `warehouse.receive` opened BOSS_WH_RMA and selected Receive. Shipment BOSS_WH_RMA_SHIP identified Joe Q Public, the Retail Warehouse and the return. Actual receipt, inspection and settlement remain. | `wh26.json`, `wh26-trail.txt` |
+| WH-27 | Exercised / partial. `warehouse.quality` opened BOSS_WH_SRET and selected Send back. Shipment BOSS_WH_SRET_SHIP displayed the supplier Ziddleman. Inventory issue and dispatch remain. | `wh27.json`, `wh27-trail.txt` |
+| WH-28 | Exercised / partial. Mover inspected BOSS_WH_SHIP_TRANSFER. The standalone New transfer was disabled even after selecting the Retail working facility, while the ordinary transfer dialog worked. On the rebuilt server the mover used the standalone form to create and reopen Retail Warehouse → Assembly line A transfer 100052. Dispatch and partial receiving on this transfer remain. | WH-UI-001; `wh28-quick-{compare,after-compare,submit,persist}.json` |
+| WH-29 | Exercised / partial. Planner approved BOSS_WH_REQ. Reload showed four requested, four approved, zero allocated, four remaining and requirement 100001. On the rebuilt instance the Warehouse reader used the corrected standalone New stock request to create and reopen 100011. Allocation remains. | WH-UI-001; `wh29-approve-persist.json`, `wh29-quick-{compare,after-compare,persist}.json` |
+| WH-30 | Exercised / partial. `warehouse.move` opened BOSS_WH_SHIP_SUB and inspected the subcontract dispatch from the Retail Warehouse. Moving component custody and receiving output remain. | `wh30.json`, `wh30-trail.txt` |
+| WH-31 | Inspected. `warehouse.issue` saw the no-selection instruction on Material issue and receipt. An authorized run handoff with actual material requirements is needed to exercise posting. | `wh31.json`, `wh31-trail.txt` |
+| WH-32 | Exercised / partial. `warehouse.read` followed Stock at date from the report index and opened Operations history. Dated product quantities, source evidence and export still need reconciliation. | `wh32.json`, `wh32-trail.txt` |
+| WH-33 | Exercised / partial. Warehouse receiver opened Handheld Receive in Chrome and in the actual remote 120 × 40 terminal. Both offered receipt selection. Other tasks, constrained touch viewport, scans and postings remain. | `wh33.json`, `wh33-tui.txt` |
+| WH-34 | Exercised / partial. `warehouse.read` opened EQUIP_AB4_1 and selected its Files tab. Evidence upload/version and output bytes remain. | `wh34.json`, `wh34-trail.txt` |
+| WH-36 | Inspected. `warehouse.read` opened BOSS_PUR_RCV_SHIP on the Warehouse side. The Purchasing source order was verified separately under PUR-31. Other app handoffs, Back/Forward and modes remain. | `wh36.json`, `wh36-trail.txt` |
+
 ### Activity coverage ledger
 
 **Pending** means not reviewed; **inspected** means source/render/visual inspection only; **exercised** means steps
@@ -1133,47 +1178,46 @@ research and document review do not advance this ledger; record actual modes and
 
 | Activity | Status | Outcome / recovery / mode gaps | Evidence / findings |
 | --- | --- | --- | --- |
-| WH-01 — Workday/facility | pending | All live variants unreviewed | — |
-| WH-02 — Facilities/equipment | pending | All live variants unreviewed | — |
-| WH-03 — Policies/pools/reservations | pending | All live variants unreviewed | — |
-| WH-04 — Stock/asset/product context | pending | All live variants unreviewed | — |
-| WH-05 — Lots/serials/traceability | pending | All live variants unreviewed | — |
-| WH-06 — Containers | pending | All live variants unreviewed | — |
-| WH-07 — Moves/bulk relocation | pending | All live variants unreviewed | — |
-| WH-08 — Adjustments/scrap | pending | All live variants unreviewed | — |
-| WH-09 — Repack | pending | All live variants unreviewed | — |
-| WH-10 — Prepare receipt/supplier | pending | All live variants unreviewed | — |
-| WH-11 — Receive tracked/ad-hoc stock | pending | All live variants unreviewed | — |
-| WH-12 — Finish/backorder receipt | pending | All live variants unreviewed | — |
-| WH-13 — Quality/template/disposition | pending | All live variants unreviewed | — |
-| WH-14 — Putaway/rules | pending | All live variants unreviewed | — |
-| WH-15 — Plan/start count | pending | All live variants unreviewed | — |
-| WH-16 — Count/import | pending | All live variants unreviewed | — |
-| WH-17 — Review/recount/post | pending | All live variants unreviewed | — |
-| WH-18 — Outbound/picklist preparation | pending | All live variants unreviewed | — |
-| WH-19 — Pick/short/put-back | pending | All live variants unreviewed | — |
-| WH-20 — Pick-face replenishment | pending | All live variants unreviewed | — |
-| WH-21 — Pack/reopen | pending | All live variants unreviewed | — |
-| WH-22 — Kit assembly | pending | All live variants unreviewed | — |
-| WH-23 — Carton/carrier/printer setup | pending | Synthetic provider/local sink prerequisites | — |
-| WH-24 — Label/print/ship | pending | Provider attempts and actual artifacts unverified | — |
-| WH-25 — Delivery/document continuity | pending | All live variants unreviewed | — |
-| WH-26 — Customer RMA | pending | Authorization/quality/settlement continuation unreviewed | — |
-| WH-27 — Supplier return | pending | Physical/financial continuation unreviewed | — |
-| WH-28 — Transfer | pending | All live variants unreviewed | — |
-| WH-29 — Stock request | pending | All live variants unreviewed | — |
-| WH-30 — Subcontract custody/output | pending | Run/service acceptance/accrual continuation unreviewed | — |
-| WH-31 — Production stock | pending | Output/quality/cost-close continuation unreviewed | — |
-| WH-32 — Reports/valuation | pending | All live variants and artifact contents unreviewed | — |
-| WH-33 — Handheld | pending | All live/device variants unreviewed | — |
-| WH-34 — Evidence/outputs | pending | All live variants and artifact contents unreviewed | — |
-| WH-35 — Access/isolation | pending | No matrix or refusal outcome inferred | — |
-| WH-36 — Cross-app/mode reconciliation | pending | Depends on prior activity continuations | — |
+| WH-01 — Workday/facility | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh01.json`, `wh01-trail.txt` |
+| WH-02 — Facilities/equipment | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh02.json`, `wh02-trail.txt` |
+| WH-03 — Policies/pools/reservations | inspected | See the December 4 row for the observed steps and remaining branches. | `wh03.json`, `wh03-trail.txt` |
+| WH-04 — Stock/asset/product context | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh04.json`, `wh04-trail.txt` |
+| WH-05 — Lots/serials/traceability | inspected | See the December 4 row for the observed steps and remaining branches. | `wh05.json`, `wh05-trail.txt` |
+| WH-06 — Containers | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh06.json`, `wh06-trail.txt` |
+| WH-07 — Moves/bulk relocation | inspected | See the December 4 row for the observed steps and remaining branches. | `wh07.json`, `wh07-trail.txt` |
+| WH-08 — Adjustments/scrap | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `../production/wh08-{raw-preview,posted,audit-reload}.json` |
+| WH-09 — Repack | inspected | See the December 4 row for the observed steps and remaining branches. | `wh09.json`, `wh09-trail.txt` |
+| WH-10 — Prepare receipt/supplier | exercised / partial | See the December 4 row for the observed steps and remaining branches. | WH-UI-001; `pur19-wh10-handoff.json`, `wh10-quick-{created,reopened}.json`, `supply-regressions.txt` |
+| WH-11 — Receive tracked/ad-hoc stock | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh11.json`, `wh11-trail.txt` |
+| WH-12 — Finish/backorder receipt | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh12.json`, `wh12-trail.txt` |
+| WH-13 — Quality/template/disposition | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh13.json`, `wh13-trail.txt` |
+| WH-14 — Putaway/rules | inspected | See the December 4 row for the observed steps and remaining branches. | `wh14.json`, `wh14-trail.txt` |
+| WH-15 — Plan/start count | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh15-trail.txt`, `wh16-started.json` |
+| WH-16 — Count/import | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh16-{entry,count-saved}.json`, `wh17-count-submitted.json` |
+| WH-17 — Review/recount/post | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh17-{checked,post}-{messages,persist}.json` |
+| WH-18 — Outbound/picklist preparation | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh18.json`, `wh18-trail.txt` |
+| WH-19 — Pick/short/put-back | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh19-{picked,persist}.json` |
+| WH-20 — Pick-face replenishment | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `../production/wh20-{retail,quick-posted,movement-reload}.json` |
+| WH-21 — Pack/reopen | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh21-{packed-persist,pack-close-messages,weight,final-persist}.json` |
+| WH-22 — Kit assembly | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh22.json`, `wh22-trail.txt` |
+| WH-23 — Carton/carrier/printer setup | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh23-{carriers,synthetic-rates,local-rates}.json` |
+| WH-24 — Label/print/ship | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh24.json`, `wh24-trail.txt` |
+| WH-25 — Delivery/document continuity | inspected | See the December 4 row for the observed steps and remaining branches. | `wh25.json`, `wh25-trail.txt` |
+| WH-26 — Customer RMA | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh26.json`, `wh26-trail.txt` |
+| WH-27 — Supplier return | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh27.json`, `wh27-trail.txt` |
+| WH-28 — Transfer | exercised / partial | See the December 4 row for the observed steps and remaining branches. | WH-UI-001; `wh28-quick-{compare,after-compare,submit,persist}.json` |
+| WH-29 — Stock request | exercised / partial | See the December 4 row for the observed steps and remaining branches. | WH-UI-001; `wh29-approve-persist.json`, `wh29-quick-{compare,after-compare,persist}.json` |
+| WH-30 — Subcontract custody/output | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh30.json`, `wh30-trail.txt` |
+| WH-31 — Production stock | inspected | See the December 4 row for the observed steps and remaining branches. | `wh31.json`, `wh31-trail.txt` |
+| WH-32 — Reports/valuation | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh32.json`, `wh32-trail.txt` |
+| WH-33 — Handheld | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh33.json`, `wh33-tui.txt` |
+| WH-34 — Evidence/outputs | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh34.json`, `wh34-trail.txt` |
+| WH-35 — Access/isolation | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `wh35-{facility,ship,east}-map-result.json` |
+| WH-36 — Cross-app/mode reconciliation | inspected | See the December 4 row for the observed steps and remaining branches. | `wh36.json`, `wh36-trail.txt` |
 
 ### Findings register
 
-No runtime/UI defect has been established by this planning work. The review pass records findings with Owner /
-correction / retest empty; the refinement pass fills them in. Number later findings **WH-UI-001** onward with the
+The December 4 review confirmed a shared blocking defect. Number later findings with the
 guide's fields and severities ([record, fix and verify](../../../../../docs/dev/UI-Review.md#record-fix-and-verify)): P1
 blocks work or makes essential information unusable, P2 causes substantial friction or misleading presentation, P3 is
 a localized refinement. Distinguish observed failures, source suspicions and design judgments. Stock, financial or
@@ -1181,7 +1225,7 @@ access corruption takes priority regardless of the screen's visual quality.
 
 | ID | Severity / status | Actor, activity and step | Route / mode / theme / viewport | Reproduction, impact and evidence | Owner / correction / retest |
 | --- | --- | --- | --- | --- | --- |
-| — | No observed findings yet | — | — | Static concerns below are investigation inputs | — |
+| WH-UI-001 | P1 / fixed and retested | Warehouse mover, receiver and reader, WH-28/10/29. Manufacturing Report downtime reproduced the same issue. | Warehouse → New transfer / New receipt / New stock request, QVT/light/1920 × 1080 | Every control was disabled on the standalone quick forms. The same actors could use the regular dialogs. Mover selected the Retail working facility and retried with the same result. See `wh{28,10,29}-quick-compare.json`, `wh28-quick-selected.png`. | Framework server-static generation now excludes its private assembled-form attribute from widget keys. The included-section regression and existing per-user and per-row controls passed. On isolated 8195 the same actors created transfer 100052 and stock request 100011 and opened receipt 100051 twice. The same Manufacturing actor submitted downtime stop 100000. See `wh{28,10,29}-quick-after-compare.json`, the individual activity receipts and production’s `mfg21-direct-posted`. |
 
 Source concerns to carry into later execution, without treating them as observed defects:
 

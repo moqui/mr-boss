@@ -88,6 +88,9 @@ feature("RequestDetail in Purchasing: the approver's one html render shows Appro
         rendered.output.includes("Approve")
         rendered.output.includes("Demo Product One-One")
         rendered.output.includes("Waiting for one approval")
+        // Each decision submits a reusable key within Purchasing's 40-character operation limit.
+        const decisionKeys = rendered.output.match(/name="operationKey"[^>]*value="request-[0-9a-f]{32}"/g) || []
+        decisionKeys.length == 2
     }
 })
 

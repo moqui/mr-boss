@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             newCycle = {organizationPartyId: single}
             newTemplate = {organizationPartyId: single, selfAssessment: 'Y'}
             findValues = {show: showing}
-            reviewsUrl = sharedLinks?.['Performance/Reviews'] || '/qapps/People/Performance/Reviews'
+            reviewsUrl = sharedLinks?.['Performance/Reviews'] || '//People/Performance/Reviews'
             emptyText = canSetUp ? (templates.length ? ec.l10n.localize('No review cycle yet. New cycle sets one up for an employer or a unit.')
                 : ec.l10n.localize('No review cycle yet. Add a template under Templates first: the steps a review asks and its release.'))
                 : ec.l10n.localize('No review cycle is open.')
@@ -209,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="CycleList" list="cycles" skip-form="true" paginate="true">
                             <field name="cycleName">
                                 <default-field title="Cycle">
-                                    <link url="${reviewsUrl}" url-type="plain" text="${cycleName}" link-type="anchor"
+                                    <link url="${reviewsUrl}" text="${cycleName}" link-type="anchor"
                                             parameter-map="{reviewCycleId:reviewCycleId, show:'all'}"/>
                                 </default-field>
                             </field>

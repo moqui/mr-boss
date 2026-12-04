@@ -299,6 +299,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${balanceText}" type="span" style="text-no-wrap text-weight-medium"/>
                         </default-field>
                     </field>
+                    <field name="findButton">
+                        <header-field title="Find">
+                            <submit/>
+                        </header-field>
+                    </field>
                     <columns type="mobile">
                         <column>
                             <field-ref name="orderId"/>

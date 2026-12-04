@@ -220,7 +220,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{workEffortId:workEffortId}" condition="shareLocationShown" disable-condition="!canShareLocation"
                                     disable-message="${workOrder.overdue ? 'The work order is past its planned end: schedule it again to share your location' : 'Only the technician assigned to this work order shares their location with its customer'}"/>
                             <button-menu text="More" icon="more_horiz">
-                                <link url="Instructions" text="Print work order" icon="sym_o_print" target-window="_blank"
+                                <link url="/apps/Maintenance/WorkOrders/WorkOrderDetail/Instructions" url-type="plain"
+                                        link-type="anchor-button" text="Print work order" icon="sym_o_print" target-window="_blank"
                                         parameter-map="printParameters"/>
                                 <link url="calendarFile" text="Add to calendar (.ics)" icon="sym_o_event" link-type="anchor"
                                         parameter-map="{workEffortId:workEffortId}" condition="workOrder.estimatedStartText"/>

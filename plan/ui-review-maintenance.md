@@ -1,6 +1,6 @@
 # IronStone BOSS — UI review: Maintenance
 
-Prepare the first live review of Maintenance from its [app root](../screen/Maintenance.xml) at `/qapps/Maintenance`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. **All live outcomes are pending.**
+Prepare the first live review of Maintenance from its [app root](../screen/Maintenance.xml) at `/qapps/Maintenance`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. See §5 for the December 4 live outcomes.
 
 ## 1. Scope and setup
 
@@ -269,19 +269,23 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 | Activity | Current status | Result, evidence and finding |
 |---|---|---|
-| MNT-01 — Complete a corrective work order | pending | — |
-| MNT-02 — Share a technician’s location | pending | — |
-| MNT-03 — Triage a request against the right asset | pending | — |
-| MNT-04 — Generate work from a due plan | pending | — |
-| MNT-05 — Resolve a booking conflict | pending | — |
-| MNT-06 — Explain the cost of completed work | pending | — |
-| MNT-07 — Restore equipment after a production outage | pending | — |
-| MNT-08 — Account for parts issued to a repair | pending | — |
-| MNT-09 — Return a customer repair to the case agent | pending | — |
-| MNT-S — Supporting inspection | pending | — |
+| MNT-01 — Complete a corrective work order | exercised / partial | maint.planner created corrective order 100015 for Room 101 Huddle and assigned the technician. maint.tech started it, recorded one hour, dismissed completion once and then completed it as Repaired. maint.supervisor closed it; Closed survived reload. The closed order’s More menu offered Print work order, Facility and All work orders. On the report route it explained that 100015 is not a customer repair. The technician also retested the corrected Print work order button. The standalone document included the closed order, room, technician and completion signoff. Time correction and alternate technician remain open. Evidence: mnt01-approved, mnt01-time, mnt01-complete, mnt01-closed, mnt01-more.png, mnt01-report, mnt01-instructions-menu, mnt01-instructions-corrected. |
+| MNT-02 — Share a technician’s location | exercised / partial | The assigned technician first received NO_PLANNED_END. On a freshly scheduled review visit, the technician chose approximate sharing and supplied a simulated location. The page showed the active share, stop time and link waiting in the mail queue. Stop sharing returned the form to its initial state. Customer view and background/device variants remain open. Evidence: mnt02-no-planned-end, mnt02-scheduled-active, mnt02-scheduled-stopped. |
+| MNT-03 — Triage a request against the right asset | exercised / partial | maint.requester filed a loose Room 101 display bracket from Commons. maint.planner found request 100015, issued it, and saw approved order 100019 and Room 101 Huddle linked from the request. Asset, map and read-only recovery remain open. Evidence: mnt03-filed, mnt03-reported-request, mnt03-issued. |
+| MNT-04 — Generate work from a due plan | exercised / partial | The planner confirmed Generate on the overdue AHU-2 filter occurrence for November 14. The due list replaced Generate with Open 100023 and said the work order was still open for that occurrence. This record was explicitly ad hoc. An approved-procedure checklist and unapproved revision remain open. Evidence: mnt04-filter-plan, mnt04-generate-only, mnt04-generated. |
+| MNT-05 — Resolve a booking conflict | exercised / partial | Booking user opened Book for Room 101, saw approval, the two-hour limit and 90-day horizon, and cancelled. Resource manager followed the booking policy. Actual terminal calendar viewed at 120×40. Conflict and reschedule remain open. Evidence: mnt05-book, mnt05-book-cancel, mnt05-policy-detail, mnt05-calendar-terminal.txt. |
+| MNT-06 — Explain the cost of completed work | exercised / partial | Cost reader followed the cost report to closed order 100015. Detail distinguished no recorded cost from one hour awaiting approval. Period, policy and approved rate branches remain open. Evidence: mnt06-cost, mnt06-cost-drill. |
+| MNT-07 — Restore equipment after a production outage | exercised / partial | John reported Services compressor stop 100000, requested maintenance 100052 and ended the production stop. The separate outage remained open. The supervisor tried Restore with no disposition and received DISPOSITION_REQUIRED. Selecting Available for use and recording readiness ended the same outage; the Restored filter retained the source and dates. A linked work-order completion/follow-up remains open. Evidence: mfg21-fault-reported, mnt07-linked-outage, mnt07-maintenance-request, mfg21-ended-stop, mnt07-required, mnt07-restored. |
+| MNT-08 — Account for parts issued to a repair | exercised / partial | On compressor work order 100022 the technician issued one suggested intake filter from BOSS_MNT_STOCK_FILTER, then returned 0.25. The posting listed both movements and 0.75 returnable. Cost and Warehouse drill-through and excessive-return recovery remain open. Evidence: mnt08-compressor-order, mnt08-suggested, mnt08-issued, mnt08-returned. |
+| MNT-09 — Return a customer repair to the case agent | exercised / partial | On a local org without a default currency the agent saved USD 120 with consent after CS-UI-002 was fixed. A fresh run with a repair team and capture-only sender linked repair 100051, work order 100022, to mnt.spec.local.tech. The technician started it, completed it as Repaired/Available and stored the report. The agent dismissed one send, then queued it. The open case timeline showed the report email and its attachment notice. The agent resolved the case, and reload retained Resolved. Parts on this repair and independent mail-capture content inspection remain open. Evidence: mnt09-currency-before.txt, mnt09-currency-reloaded, mnt09-assigned-local, mnt09-local-completed, mnt09-local-stored, mnt09-local-send-cancel, mnt09-local-sent, mnt09-case-before-close, mnt09-case-resolved. |
+| MNT-S — Supporting inspection | exercised / partial | Technician inspected Conversation and Files on 100015. Conversation retained the technician’s one-hour entry and status transitions from Approved through Closed; Files showed zero files. Upload/reply/return, reader and map pairs remain open. Evidence: mnt-s-files, mnt-s-conversation. |
 
-No live findings recorded. Assign `MNT-UI-001` to the first observed finding and retain its activity, route, role, expected and observed result, evidence and retest outcome.
+**MNT-UI-001 — P1, fixed and verified.** On closed 100015, maint.tech chose More → Print work order. The Material page at 1920 × 1080 showed only the shell, order header and footer. The link now opens the standalone instructions. On the same order the technician saw the organization, room, assignee, Closed status, procedure explanation and completion signoff. Evidence: mnt01-instructions-menu, mnt01-instructions-corrected and regressions.txt. The same link issue affected Manufacturing’s MFG-UI-003.
+
+The charge-currency blocker on MNT-09 is recorded by the owning application as CS-UI-002. See the [Customer Service findings](ui-review-customer-service.md) and MNT-09 above.
 
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
+
+December 4, 2026 — Live Material review at 1920 × 1080 with Ziziwork Services on disposable demo data, framework `5ecb33cae`, mr-boss `e8a8f1d9`. Evidence stems refer to `2026-12-04-boss/production/` (PNG and JSON). [Verified job instructions](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/mnt01-instructions-corrected.txt) · [Regression results](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/regressions.txt).

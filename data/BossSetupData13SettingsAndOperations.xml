@@ -137,6 +137,9 @@ along with this software (see the LICENSE.md file). If not, see
     <artifactGroups artifactGroupId="BOSS_ADM_INTEGRATIONS_OPS" description="Admin system messages">
         <artifacts artifactName="component://mr-boss/screen/Admin/Integrations.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="N"/>
+        <!-- The Material shell loads this parent tab panel before its permitted child. -->
+        <artifacts artifactName="component://mr-boss/screen/Admin/Integrations.xml/actions" artifactTypeEnumId="AT_XML_SCREEN_TRANS"
+                inheritAuthz="N"/>
         <artifacts artifactName="component://mr-boss/screen/Admin/Integrations/SystemMessages.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="Y"/>
         <artifacts artifactName="component://mr-boss/screen/Admin/Integrations/SystemMessageDetail.xml" artifactTypeEnumId="AT_XML_SCREEN"
@@ -228,6 +231,9 @@ along with this software (see the LICENSE.md file). If not, see
         beat the area's deny of the root group, with the root's filter sets. -->
     <artifactGroups artifactGroupId="BOSS_ADM_DATA_BACKUPS" description="Admin backups">
         <artifacts artifactName="component://mr-boss/screen/Admin/Data.xml" artifactTypeEnumId="AT_XML_SCREEN"
+                inheritAuthz="N"/>
+        <!-- The Material shell loads this parent tab panel before its permitted child. -->
+        <artifacts artifactName="component://mr-boss/screen/Admin/Data.xml/actions" artifactTypeEnumId="AT_XML_SCREEN_TRANS"
                 inheritAuthz="N"/>
         <artifacts artifactName="component://mr-boss/screen/Admin/Data/Backups.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="Y"/>

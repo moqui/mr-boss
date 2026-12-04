@@ -7,7 +7,9 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 ## Next pass · December 4, 2026
 
-Source baseline **mr-boss `320ea2e8`**. Start with **PUR-30 first to establish which organization each actor can see, then the pending request, order, receiving and bill handoffs**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+The [December 4 live results](#december-4-2026-live-review) record each activity visited, the evidence and the branches still open.
+
+Source baseline **mr-boss `320ea2e8`**. Start with **PUR-30 first to establish which organization each actor can see, then the pending request, order, receiving and bill handoffs**. Before December 4 this file had a source inventory and no recorded live pass. Plan a first walk of every activity in §4. Start with the changed paths listed here.
 
 Prepare the actors from [groups and root grants](../data/BossSetupData01GroupsAndLaunchers.xml), [area grants](../data/BossSetupData05PurchasingAndCustomerService.xml), [buyer permissions](../data/BossSetupData04WarehouseAndManufacturing.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/40Purchasing.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
@@ -1098,6 +1100,44 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Purchasing
 
 **December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
+### December 4, 2026 live review
+
+Framework `5ecb33cae`, mr-boss `e8a8f1d9`, mr-mantle `8bf3624c`. Disposable demo database and local mail capture. Screenshots and JSON receipts in the [supply review evidence](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/supply/). Interactive Chrome sessions used the default light theme at 1920 × 1080 unless a row states otherwise. The existing browser regressions use their declared 1280px widths. Open branches retain their original activity IDs.
+
+| Activity | Result this pass | Evidence |
+| --- | --- | --- |
+| PUR-30 | Exercised / partial. Buyer and filter-only administrator could choose Retail or Returns Center. A second actor with the filter and all-organizations grants could choose eight, including Services. After the P1 fix all three applied a selected organization, opened a matching order, and returned to the filtered list. The Services reader had two orders with totals withheld. Other boundaries remain. | PUR-UI-001; `pur30-{buyer,filter,combined}-{options,filtered,back}.json`, `pur30-services-orders.json` |
+| PUR-01 | Exercised / partial. Buyer followed the Draft orders card to Brightline restock (BOSS_PUR_PO_A). Back restored the Draft filter. Other roles, shortcuts and recovery remain open. | `pur01-{draft-filter,order,back}.json` |
+| PUR-11 | Exercised / partial. The buyer created a draft for Ziddleman, added two DEMO_1_1 at the supplier price and placed it. Additional pricing and recovery branches remain open. | `supply-regressions.txt` |
+| PUR-12 | Exercised / partial. A separate purchasing approver opened that order, approved its current revision and saw one approval. Budget, policy-band and rejection paths remain open. | `supply-regressions.txt` |
+| PUR-13 | Exercised / partial. The buyer sent the approved revision and saw the Sent revision and supplier order address. The retained document bytes and retry remain open. | `supply-regressions.txt` |
+| PUR-02 | Exercised / partial. Purchasing buyer created Supply Review Fasteners Dec 4 (100052) from New supplier. Reload preserved Retail scope and Pending approval. Duplicate and profile editing remain. | `pur02-supplier-{saved,reopened}.json` |
+| PUR-03 | Exercised / partial. `purchasing.approve` opened Northwind Packaging from Suppliers and selected Buying profile. Its history showed Pending approval. The decision and dated restrictions remain. | `pur03.json`, `pur03-trail.txt` |
+| PUR-04 | Inspected. `purchasing.buyer` inspected the supplier-offer view and buying-organization explanation. Price explanation and offer edits remain. | `pur04.json`, `pur04-trail.txt` |
+| PUR-05 | Exercised / partial. Requester created and submitted 100013 with three DEMO_1_1. A separate approver was initially blocked by PUR-UI-002, then approved it after correction. Two more submitted requests verified independent approval (100017) and reasoned refusal (100018), both persisted. Revision and multi-step approval branches remain. | PUR-UI-002; `pur05-{line-persist,submit-persist,review-decision-messages}.json`, `pur05-final-{approve,refuse}-{result,persist}.json` |
+| PUR-06 | Exercised / partial. `purchasing.buyer` opened BOSS_PUR_REQ_A and selected Create purchase order. Sourcing grouped line 01, quantity 12 and USD 108, under Ziddleman. Conversion and retries remain. | `pur06.json`, `pur06-trail.txt` |
+| PUR-07 | Exercised / partial. Buyer created RFQ 100014 with a five-day window, added three DEMO_1_1, invited Ziddleman and used the local mail capture to send it. Reload showed Sent and zero of one suppliers answered. Multiple recipients, failed addresses and downstream responses remain. | `pur07-{rfq-reopened,item-persist,invite-persist,sent-persist}.json` |
+| PUR-08 | Exercised / partial. `purchasing.buyer` opened and canceled Enter a supplier’s quote. The form offered RFQ, supplier reference, currency and file intake. Submission and price publication remain. | `pur08.json`, `pur08-trail.txt` |
+| PUR-09 | Inspected. `purchasing.buyer` opened Spring reset widgets. Its one invited supplier had yet to answer. Comparable offers and FX recovery remain. | `pur09.json`, `pur09-trail.txt` |
+| PUR-10 | Inspected. `purchasing.buyer` inspected the sent Spring reset RFQ in the pre-response state. Award needs priced offers and a quantity allocation. | `pur10.json`, `pur10-trail.txt` |
+| PUR-14 | Exercised / partial. Buyer cloned BOSS_PUR_PO_A to 100057 with 25 units at USD 10.00 and canceled the new draft with a reason. Reload showed revision 4, 25 canceled and USD 0.00, no approvals, receipts or bills, and a direct draft-to-canceled history. The status strip misleadingly checked unvisited stages. Hold/release and closing remain. | PUR-UI-003; `../production/pur14-{clone,clone-cancelled}.json` |
+| PUR-15 | Exercised / partial. `purchasing.buyer` followed the acknowledgement queue to BOSS_PUR_PO_ACK. The sent fastener order offered Record acknowledgement, Send reminder and Change order. Actual revision and acknowledgement remain. | `pur15.json`, `pur15-trail.txt` |
+| PUR-16 | Exercised / partial. `purchasing.buyer` opened BOSS_PUR_AGR_A, saw its USD 1,000.00 limit, zero released and USD 1,000.00 remaining. Release, approval and capacity recovery remain. | `pur16.json`, `pur16-trail.txt` |
+| PUR-17 | Inspected. `purchasing.planner` inspected the Retail East supply-plan selection and Show plan action. The Manufacturing reviewer reserved the Retail production plan for the subcontract handoff. | `pur17.json`, `pur17-trail.txt` |
+| PUR-18 | Exercised / partial. `purchasing.planner` opened and canceled New rule. The dialog offered product, facility, minimum, maximum, order method and reason. Rule, schedule and consumer verification remain. | `pur18.json`, `pur18-trail.txt` |
+| PUR-19 | Exercised / partial. Buyer opened Expected receipt for fresh retail PO 100051:01. Purchasing created expected shipment 100054. Warehouse receiver opened New receipt for that order and got the same shipment. Both detail pages survived reload. The earlier late BOSS_PUR_RCV_SHIP showed separate receipt quantities. Posting and pegging remain. | `pur19-expected-persist.json`, `wh10-purchasing-persist.json`, `pur19-wh10-handoff.json` |
+| PUR-20 | Inspected. `purchasing.buyer` inspected the Open purchase-receipt inspection queue. Opening a qualifying inspection, recording, verification and disposition remain. | `pur20.json`, `pur20-trail.txt` |
+| PUR-21 | Exercised / partial. Manufacturing converted one coating service for work order 100016, operation 100017 to PO 100052:01. Purchasing placed it, independently approved revision 2 and sent it to local capture. Manufacturing received 0.25 on the linked dispatch, after correcting a missing component. Purchasing reopened the same service line and saw 1 ordered, 0.25 accepted and USD 3.00. Separate non-stock acceptance remains. | `pur21-{place,approve,issue}-persist.json`, `pur21-service-acceptance-persist.json` |
+| PUR-22 | Inspected. `purchasing.buymatch` inspected Held bills and the other exception filters. No bill appeared in the default filter. A matched bill, exception and finance resolution remain. | `pur22.json`, `pur22-trail.txt` |
+| PUR-23 | Exercised / partial. `purchasing.buyer` opened Brightline’s supplier profile and selected Drop-ship. Demand routing and external delivery confirmation remain. | `pur23.json`, `pur23-trail.txt` |
+| PUR-24 | Exercised / partial. `purchasing.buyer` opened New supplier return and inspected eligible receipt, lot, reason, quantity and credit fields. Dismissed it. Authorization and settlement remain. | `pur24.json`, `pur24-trail.txt` |
+| PUR-25 | Exercised / partial. `purchasing.buyer` opened Evaluate suppliers and inspected organization, supplier and dates. Dismissed it. Scoring, metric drill-down and risk remain. | `pur25.json`, `pur25-trail.txt` |
+| PUR-26 | Exercised / partial. `purchasing.read` followed the tracker’s Workshop fasteners line to the same BOSS_PUR_REQ_A:01 request. Spend reconciliation, reporting outputs and other status branches remain. | `pur26.json`, `pur26-trail.txt` |
+| PUR-27 | Exercised / partial. `purchasing.admin` opened Buying policy for Retail, inspected current defaults and policy history. Approval gate showed No and unapproved suppliers Warn. Global changes and consumers remain. | `pur27.json`, `pur27-trail.txt` |
+| PUR-28 | Inspected. `purchasing.buyer` followed the Ziddleman supplier link to its Retail buying profile. External quote, acknowledgement and upload outcomes remain. | `pur28.json`, `pur28-trail.txt` |
+| PUR-29 | Inspected. `purchasing.buyer` opened the Fastener restock order and its Documents and emails section, which reported no retained PDF. File, discussion and version checks remain. | `pur29.json`, `pur29-trail.txt` |
+| PUR-31 | Exercised / partial. Purchasing buyer and reader opened Ziddleman’s View map, saw the supplier’s name and no saved location, then returned to the same supplier. The new supplier without an address offered no map. Reader followed BOSS_PUR_RCV_SHIP to its source order and inspected Receipts in the 120 × 40 terminal. The PUR-19/WH-10 handoff preserved one fresh shipment. Saved-coordinate, other navigation and output branches remain. | `pur31-{buyer,reader,new}-map-result.json`, `pur31-tui.txt`, `pur19-wh10-handoff.json` |
+
 ### Activity coverage ledger
 
 **Pending** means not reviewed; **inspected** means source/render/visual inspection only; **exercised** means steps
@@ -1108,42 +1148,41 @@ research and document review do not advance this ledger; record actual modes and
 
 | Activity | Status | Outcome / recovery / mode gaps | Evidence / findings |
 | --- | --- | --- | --- |
-| PUR-01 — Workday and scope | pending | All live variants unreviewed | — |
-| PUR-02 — Supplier identity/profile | pending | All live variants unreviewed | — |
-| PUR-03 — Supplier approval/restriction | pending | All live variants unreviewed; Stop branch needs PUR-27's row | — |
-| PUR-04 — Product/price explanation | pending | All live variants unreviewed; needs a prepared Retail supplier-price editor | — |
-| PUR-05 — Purchase request | pending | All live variants unreviewed | — |
-| PUR-06 — Request sourcing | pending | All live variants unreviewed | — |
-| PUR-07 — RFQ issue | pending | All live variants unreviewed | — |
-| PUR-08 — Supplier quote/price | pending | All live variants unreviewed | — |
-| PUR-09 — Offer comparison | pending | All live variants unreviewed | — |
-| PUR-10 — Award/losing invitations | pending | All live variants unreviewed; award approval needs PUR-27's rows | — |
-| PUR-11 — Purchase order | pending | All live variants unreviewed | — |
-| PUR-12 — Approval/budget | pending | Gate-on row and a Retail budget required | — |
-| PUR-13 — Issue and retained evidence | pending | Requires local PDF/mail prerequisites | — |
-| PUR-14 — Hold/cancel/remainder/clone | pending | All live variants unreviewed | — |
-| PUR-15 — Revision/acknowledgement | pending | All live variants unreviewed | — |
-| PUR-16 — Agreement/release | pending | All live variants unreviewed | — |
-| PUR-17 — Supply plan/conversion | pending | All live variants unreviewed | — |
-| PUR-18 — Reorder/schedule | pending | All live variants unreviewed | — |
-| PUR-19 — Receipt/reservation | pending | All live variants unreviewed | — |
-| PUR-20 — Quality/disposition | pending | All live variants unreviewed; needs prepared quality buyers | — |
-| PUR-21 — Service/subcontract acceptance | pending | Requires owner-side physical evidence | — |
-| PUR-22 — Bill/match resolution | pending | Needs prepared Retail AP/approver | — |
-| PUR-23 — Drop-ship delivery | pending | Synthetic external evidence and customer outcome required | — |
-| PUR-24 — Supplier return/settlement | pending | Warehouse and finance continuations pending | — |
-| PUR-25 — Scorecard/risk | pending | All live variants unreviewed | — |
-| PUR-26 — Reports and source trace | pending | All live variants unreviewed | — |
-| PUR-27 — Policy consumers | pending | All live variants unreviewed | — |
-| PUR-28 — PASS Supplier handoff | pending | Requires explicitly configured local public-site fixture | — |
-| PUR-29 — Evidence/discussion | pending | All live variants unreviewed | — |
-| PUR-30 — Access/isolation | pending | Paired checks throughout; no matrix inferred | — |
-| PUR-31 — Continuity/mode reconciliation | pending | Depends on earlier unresolved continuations | — |
+| PUR-01 — Workday and scope | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur01-{draft-filter,order,back}.json` |
+| PUR-02 — Supplier identity/profile | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur02-supplier-{saved,reopened}.json` |
+| PUR-03 — Supplier approval/restriction | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur03.json`, `pur03-trail.txt` |
+| PUR-04 — Product/price explanation | inspected | See the December 4 row for the observed steps and remaining branches. | `pur04.json`, `pur04-trail.txt` |
+| PUR-05 — Purchase request | exercised / partial | See the December 4 row for the observed steps and remaining branches. | PUR-UI-002; `pur05-{line-persist,submit-persist,review-decision-messages}.json`, `pur05-final-{approve,refuse}-{result,persist}.json` |
+| PUR-06 — Request sourcing | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur06.json`, `pur06-trail.txt` |
+| PUR-07 — RFQ issue | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur07-{rfq-reopened,item-persist,invite-persist,sent-persist}.json` |
+| PUR-08 — Supplier quote/price | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur08.json`, `pur08-trail.txt` |
+| PUR-09 — Offer comparison | inspected | See the December 4 row for the observed steps and remaining branches. | `pur09.json`, `pur09-trail.txt` |
+| PUR-10 — Award/losing invitations | inspected | See the December 4 row for the observed steps and remaining branches. | `pur10.json`, `pur10-trail.txt` |
+| PUR-11 — Purchase order | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `supply-regressions.txt` |
+| PUR-12 — Approval/budget | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `supply-regressions.txt` |
+| PUR-13 — Issue and retained evidence | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `supply-regressions.txt` |
+| PUR-14 — Hold/cancel/remainder/clone | exercised / partial | See the December 4 row for the observed steps and remaining branches. | PUR-UI-003; `../production/pur14-{clone,clone-cancelled}.json` |
+| PUR-15 — Revision/acknowledgement | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur15.json`, `pur15-trail.txt` |
+| PUR-16 — Agreement/release | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur16.json`, `pur16-trail.txt` |
+| PUR-17 — Supply plan/conversion | inspected | See the December 4 row for the observed steps and remaining branches. | `pur17.json`, `pur17-trail.txt` |
+| PUR-18 — Reorder/schedule | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur18.json`, `pur18-trail.txt` |
+| PUR-19 — Receipt/reservation | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur19-expected-persist.json`, `wh10-purchasing-persist.json`, `pur19-wh10-handoff.json` |
+| PUR-20 — Quality/disposition | inspected | See the December 4 row for the observed steps and remaining branches. | `pur20.json`, `pur20-trail.txt` |
+| PUR-21 — Service/subcontract acceptance | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur21-{place,approve,issue}-persist.json`, `pur21-service-acceptance-persist.json` |
+| PUR-22 — Bill/match resolution | inspected | See the December 4 row for the observed steps and remaining branches. | `pur22.json`, `pur22-trail.txt` |
+| PUR-23 — Drop-ship delivery | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur23.json`, `pur23-trail.txt` |
+| PUR-24 — Supplier return/settlement | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur24.json`, `pur24-trail.txt` |
+| PUR-25 — Scorecard/risk | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur25.json`, `pur25-trail.txt` |
+| PUR-26 — Reports and source trace | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur26.json`, `pur26-trail.txt` |
+| PUR-27 — Policy consumers | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur27.json`, `pur27-trail.txt` |
+| PUR-28 — PASS Supplier handoff | inspected | See the December 4 row for the observed steps and remaining branches. | `pur28.json`, `pur28-trail.txt` |
+| PUR-29 — Evidence/discussion | inspected | See the December 4 row for the observed steps and remaining branches. | `pur29.json`, `pur29-trail.txt` |
+| PUR-30 — Access/isolation | exercised / partial | See the December 4 row for the observed steps and remaining branches. | PUR-UI-001; `pur30-{buyer,filter,combined}-{options,filtered,back}.json`, `pur30-services-orders.json` |
+| PUR-31 — Continuity/mode reconciliation | exercised / partial | See the December 4 row for the observed steps and remaining branches. | `pur31-{buyer,reader,new}-map-result.json`, `pur31-tui.txt`, `pur19-wh10-handoff.json` |
 
 ### Findings register
 
-No runtime/UI defect has been established by this planning work. The review pass records findings with Owner /
-correction / retest empty; the refinement pass fills them in. Number later findings **PUR-UI-001** onward with the
+The December 4 review fixed and retested the following blocking findings. Number later findings with the
 guide's fields and severities ([record, fix and verify](../../../../../docs/dev/UI-Review.md#record-fix-and-verify)): P1
 blocks work or makes essential information unusable, P2 causes substantial friction or misleading presentation, P3 is
 a localized refinement. Distinguish observed failures, source suspicions and design judgments. Data corruption or
@@ -1151,7 +1190,9 @@ unauthorized disclosure takes priority regardless of appearance.
 
 | ID | Severity / status | Actor, activity and step | Route / mode / theme / viewport | Reproduction, impact and evidence | Owner / correction / retest |
 | --- | --- | --- | --- | --- | --- |
-| — | No observed findings yet | — | — | Source concerns below are investigation inputs | — |
+| PUR-UI-001 | P1 / fixed and retested | Buyer, filter-only administrator and all-organizations holder, PUR-30 | Purchasing → Orders → Purchase orders, QVT/light/1920 × 1080 | Selecting an organization in Find Options offered no submit. Enter did not apply it and the list stayed unfiltered. See `pur30-{buyer,filter,combined}-no-submit.png`. | BOSS PurchaseOrders.xml now declares the standard Find submit. All three actors applied their allowed selection, opened a matching order and returned to the same filter. See `pur30-{buyer,filter,combined}-{filtered,back}.json`. PurchasingOrdersWalk passed. |
+| PUR-UI-002 | P1 / fixed and retested | Independent approver, PUR-05, approve a submitted one-line request | Purchasing → Requests → Request details, QVT/light/1920 × 1080 | Approving 100013 repeatedly returned HTTP 400 OPERATION_KEY_REQUIRED, even with the optional budget reason blank. The form created a hidden retry key from the request, source revision and actor that exceeded the 40-character service limit. Request stayed Submitted. `pur05-review-decision-messages.json` | BOSS PurchasingRequestDetail.xml now hashes those same identifiers into a bounded key and submits it for both decisions. The previously blocked approval succeeded. Fresh requests 100017 and 100018 confirmed independent Approve and Refuse both posted HTTP 200 and persisted. PurchasingRequests passed 4/4. See `pur05-final-{approve,refuse}-{result,persist}.json`. |
+| PUR-UI-003 | P2 / open | Buyer, PUR-14, cancel a fresh order clone directly from draft | Purchasing → Orders → Order details, QVT/light | On reopened order 100057 the progress strip marks Placed by Customer, Approved, Sent and Completed with checkmarks. The same page says Not sent yet and history shows the direct draft-to-canceled transition. The buyer cannot rely on those checkmarks to know which milestones occurred. See `../production/pur14-clone-cancelled.json` and its screenshot. | BOSS Purchasing order detail. Recorded for follow-up. |
 
 Source concerns to carry into later execution, without treating them as observed defects:
 

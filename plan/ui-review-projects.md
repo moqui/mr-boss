@@ -13,7 +13,7 @@ Prepare the actors from [current grants](../data/BossSetupData02Projects.xml), [
 
 Use the [dated evidence archive](../../../../../../mr-moqui-info/ui-review/README.md) to resolve the former staging paths in §6.
 
-**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**Current results are in the December 4 bounded batch record in §6.** Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -908,6 +908,20 @@ assert new runtime failures. Historical finding identifiers remain historical re
 | Stale demo dates and optional Git | BossProjectsDemoData files and Time/Resource/CodeDemoServices | PR-01, 07–09, 13–22 | Resolved setup prerequisite: environment.json and retained fixture files identify the disposable runtime and dates; historical/current time windows were deliberately selected. Actual local Git clone/push/review/merge/tag/Docs operations proved capability rather than treating absent demo content as a defect |
 
 ### Bounded batch record
+
+**December 4, 2026 — current pass.** Framework `5ecb33cae`, mr-boss `e8a8f1d9`, disposable demo database, Material 1920 × 1080. Evidence stems refer to `2026-12-04-boss/production/` (PNG and JSON). [Project Home return](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/pr01-home-return.json) · [Regression results](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/regressions.txt).
+
+| Activity | Current result | Evidence |
+| --- | --- | --- |
+| PR-01 | Spot check passed. Joe Developer opened IRON-3, “Expand and collapse rows,” from his seven open items. Browser Back restored Projects Home, the same item, and the same count. | pr01-home, pr01-item, pr01-home-return |
+| PR-02 / PR-UI-038 | Live retest passed for a non-draft project. Opening the wizard Start route for IRON explicitly identified In Progress and offered Open the project. No wizard-step editing controls appeared. | pr02-wizard-guard |
+| PR-12 | Partial. John followed the new ACME request BOSS_DEMO_PREQ_ACME2 to its Projects detail, then opened the same request through Commons. Both named the same customer issue. Separately, the SUPP public intake accepted a synthetic submission at 390 × 844 and returned receipt 100016. Both staff views showed the entered subject and unverified sender. The form was restored to its original disabled state. Confirmation, captured reply and mail intake remain open. | pr12-requests, pr12-staff-request, pr12-commons-request, pr12-receipt.png, pr12-unconfirmed-staff, pr12-unconfirmed-commons |
+| PR-13 | Partial. Joe opened the iron repository, README.md and commit history from the two repositories under Mine. The terminal Files view loaded at 120×40 and the phone browser opened README.md at 390 × 844. The Dev AIDE file handoff, separate remote and administration remain open. | pr13-repos, pr13-iron, pr13-commits, pr13-readme, pr13-phone-file, pr14-diff-terminal.txt |
+| PR-14 | Partial. Joe followed open MR !1 for IRON-3, saw checks Passed and the pending reviewer, then opened Changes and its code diff. The 120×40 terminal showed added keyboard handling in the same change; the 390 × 844 browser also opened Changes. Review decision, head change and merge on separate branches remain open. | pr14-queue, pr14-overview, pr14-changes, pr14-phone-changes, pr14-diff-terminal.txt |
+| PR-15 | Partial. Joe’s personal Git access showed no SSH keys. A disposable manager with BOSS_USERS and BOSS_PROJECT_MANAGER opened Code settings and saw Changed in Admin on each SSH group row. On the same page John saw Revoke for the manager and team groups. Credential lifecycle, transport and protected-branch changes remain open. | pr15-access, pr15-settings, pr15-limited-manager |
+| PR-19 / PR-UI-040 | Live retest passed for the manager view. Staff on the requested Acme design allocation showed Candidate, Fit, Free hours, Skill and role, Cost, and an unlabeled action column. The non-rate counterpart remains open. | pr19-allocations, pr19-staff-headings-dialog.txt |
+| PR-23 / PR-UI-039 | Live retest passed on an isolated Services organization. Offering General Office changed its class from m-muted to text-weight-medium and raised the offered count from eight to nine. Stop offering restored m-muted and eight. | pr23-work-types, pr23-offered, pr23-restored |
+
 
 **Planning baseline:** current source and existing design/implementation/research records were inspected; the local
 inventory, shared mounts, activities, roles and verification map were prepared. No runtime was started, no browser

@@ -1,6 +1,6 @@
 # IronStone BOSS — UI review: Marketing
 
-Prepare the first live review of Marketing from its [app root](../screen/Marketing.xml) at `/qapps/Marketing`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. **All live outcomes are pending.**
+Prepare the first live review of Marketing from its [app root](../screen/Marketing.xml) at `/qapps/Marketing`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. The December 4 live outcomes are recorded in §5.
 
 ## 1. Scope and setup
 
@@ -345,20 +345,30 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 | Activity | Current status | Result, evidence and finding |
 |---|---|---|
-| MKT-01 — Approve and deliver a campaign send | pending | — |
-| MKT-02 — Plan a campaign and check its schedule | pending | — |
-| MKT-03 — Build an audience with consent | pending | — |
-| MKT-04 — Follow one enrollment into Sales | pending | — |
-| MKT-05 — Verify a promotion and its published content | pending | — |
-| MKT-06 — Register an attendee and collect a response | pending | — |
-| MKT-07 — Explain campaign performance | pending | — |
-| MKT-08 — Release the winner of a send experiment | pending | — |
-| MKT-09 — Respect SMS consent at dispatch | pending | — |
-| MKT-10 — Follow a campaign link to its reported visit | pending | — |
-| MKT-S — Supporting inspection | pending | — |
+| MKT-01 — Approve and deliver a campaign send | exercised / partial | The three-role send walk completed with one eligible recipient. The dispatcher reopened the Completed send and its recipient detail, where the same masked address showed Handed off and Sent. The capture mailbox content and uncertain-handoff recovery remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-01-delivery.json) |
+| MKT-02 — Plan a campaign and check its schedule | exercised / partial | The author created campaign 100000, saved dates and requested approval. A separate approver refused it with a reason, and the decision history survived reload. The actual terminal calendar was also opened. Resubmission, approval and checking the same campaign on the calendar remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-02-refused.json) |
+| MKT-03 — Build an audience with consent | exercised / partial | Opened Garden newsletter, inspected its consent counts and followed an individual member. Mixed-file import and the public preference change remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-03-member.json) |
+| MKT-04 — Follow one enrollment into Sales | exercised / partial | Opened the welcome automation and followed one masked enrollment. The related Sales lead and a stopped enrollment remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-04-enrollment.json) |
+| MKT-05 — Verify a promotion and its published content | exercised / partial | Opened a Spring campaign as the author. A campaign with the promotion grant and public destination remains open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-05.json) |
+| MKT-06 — Register an attendee and collect a response | exercised / partial | Opened the Spring planting webinar’s registration setup and checked published dates and capacity. Registration, check-in and the survey response remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-06.json) |
+| MKT-07 — Explain campaign performance | exercised / partial | Opened Delivery analysis from the reports catalogue and read its period and transport-acceptance basis. The administrator’s recipient drill and empty-period comparison remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-07-drill.json) |
+| MKT-08 — Release the winner of a send experiment | exercised / partial | Opened the Spring sale subject test from Sends. Releasing separate samples, waiting for the observation window and releasing a winner remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-08-detail.json) |
+| MKT-09 — Respect SMS consent at dispatch | exercised / partial | Opened the Retail sending profile from Settings to inspect transport readiness. The dedicated SMS number, previewed cost, local handoff and STOP exercise remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-09-profile.json) |
+| MKT-10 — Follow a campaign link to its reported visit | exercised / partial | Opened the Garden newsletter tracking link and inspected its destination and click counts. Public visits under distinct consent and report reconciliation remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-10.json) |
+| MKT-S — Supporting inspection | exercised / partial | Opened a campaign as the author. Attachment or conversation entry, reader comparison and mapped and unmapped addresses remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-S.json) |
 
 No live findings recorded. Assign `MKT-UI-001` to the first observed finding and retain its activity, route, role, expected and observed result, evidence and retest outcome.
 
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
+
+### December 4 live batch
+
+The customer-operations review used mr-boss `e8a8f1d9`, framework `5ecb33cae` and the disposable server on port 8191 with captured mail. The MarketingSendWalk regression walk passed in headless Chrome at 1280 × 1000 as marketing.author, marketing.approver and marketing.dispatch. The [run summary](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/golden.log) and [named walk result](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/golden/TEST-mr-boss.client.MarketingSendWalk.xml) identify the observed path. Other modes and recovery branches remain open where the activity ledger names them.
+
+Role-specific Chrome sessions used the same disposable database. Each linked browser record gives its login, route, viewport and observed steps. Names and values are demo data. A worklist or configuration screen viewed without performing the activity is marked inspected. Material evidence is at 1920 × 1080 unless the record says otherwise.
+
+The real terminal client opened [campaign calendar at 120 × 40](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/MKT-02-terminal.txt). The captures show the controls and renderer text at that width. The remaining terminal interactions are open.
+
+[Customer operations evidence index](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/manifest.md).

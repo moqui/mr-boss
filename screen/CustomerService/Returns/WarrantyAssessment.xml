@@ -321,8 +321,20 @@ along with this software (see the LICENSE.md file). If not, see
                                     <default-field><hidden/></default-field>
                                 </field>
                                 <field name="chargeEstimate">
-                                    <default-field title="Charge estimate" tooltip="A chargeable repair (partly covered or rejected), in the organization's currency">
+                                    <default-field title="Charge estimate" tooltip="A chargeable repair (partly covered or rejected)">
                                         <text-line size="10"/>
+                                    </default-field>
+                                </field>
+                                <field name="chargeCurrencyUomId">
+                                    <default-field title="Charge currency" tooltip="Leave empty to use the organization's accounting currency">
+                                        <drop-down allow-empty="true">
+                                            <entity-options key="${uomId}" text="${uomId} · ${description}">
+                                                <entity-find entity-name="moqui.basic.Uom" cache="true">
+                                                    <econdition field-name="uomTypeEnumId" value="UT_CURRENCY_MEASURE"/>
+                                                    <order-by field-name="uomId"/>
+                                                </entity-find>
+                                            </entity-options>
+                                        </drop-down>
                                     </default-field>
                                 </field>
                                 <field name="customerConsentRef">
@@ -339,7 +351,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-ref name="reason"/>
                                     <field-ref name="termsText"/>
                                     <field-row><field-ref name="overrideCoverageEndDate"/><field-ref name="overrideReason"/></field-row>
-                                    <field-row><field-ref name="chargeEstimate"/><field-ref name="customerConsentRef"/></field-row>
+                                    <field-row><field-ref name="chargeEstimate"/><field-ref name="chargeCurrencyUomId"/></field-row>
+                                    <field-ref name="customerConsentRef"/>
                                     <field-ref name="nextDueDate"/>
                                     <field-ref name="submitButton"/>
                                 </field-layout>

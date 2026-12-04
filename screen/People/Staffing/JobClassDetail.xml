@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="${sharedLinks['Staffing/JobClasses']}" text="Job classes" link-type="anchor" icon="sym_o_arrow_back"/>
                             <link url="${sharedLinks['Staffing/Positions']}" text="Positions of this class" link-type="anchor"
                                     parameter-map="{emplPositionClassId:jobClass.emplPositionClassId}" condition="jobClass.positionCount != null"/>
-                            <link url="${matrixUrl}" url-type="plain" text="Skills matrix" link-type="anchor" condition="matrixUrl"
+                            <link url="${matrixUrl}" text="Skills matrix" link-type="anchor" condition="matrixUrl"
                                     parameter-map="{emplPositionClassId:jobClass.emplPositionClassId}"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">

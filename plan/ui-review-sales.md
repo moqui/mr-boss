@@ -1,6 +1,6 @@
 # IronStone BOSS — UI review: Sales
 
-Prepare the first live review of Sales from its [app root](../screen/Sales.xml) at `/qapps/Sales`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. **All live outcomes are pending.**
+Prepare the first live review of Sales from its [app root](../screen/Sales.xml) at `/qapps/Sales`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. The December 4 live outcomes are recorded in §5.
 
 ## 1. Scope and setup
 
@@ -269,19 +269,29 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 | Activity | Current status | Result, evidence and finding |
 |---|---|---|
-| SAL-01 — Qualify a lead and win the opportunity | pending | — |
-| SAL-02 — Resolve a duplicate customer | pending | — |
-| SAL-03 — Price a quote and obtain approval | pending | — |
-| SAL-04 — Release an order and follow fulfillment | pending | — |
-| SAL-05 — Follow a subscription from its agreement | pending | — |
-| SAL-06 — Explain the pipeline forecast | pending | — |
-| SAL-07 — Quote two lines of an RFQ | pending | — |
-| SAL-08 — Apply a commercial change filed in Customer Service | pending | — |
-| SAL-09 — Explain a negotiated price | pending | — |
-| SAL-S — Supporting inspection | pending | — |
+| SAL-01 — Qualify a lead and win the opportunity | exercised / partial | The rep created a lead, qualified it against Wingtip Traders, changed the stage to Discovery and closed it Won. Home lookup, cancelled qualification and second-rep comparison remain open. See December 4 batch. |
+| SAL-02 — Resolve a duplicate customer | exercised / partial | Opened Contoso Labs and inspected its contact panel. A staged duplicate pair, merge preview, cancellation and survivor verification remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-02.json) |
+| SAL-03 — Price a quote and obtain approval | exercised / partial | Opened the existing Wingtip quote to inspect its lines and total. New product pricing, exception approval and public issue remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-03-draft.json) |
+| SAL-04 — Release an order and follow fulfillment | exercised / partial | The rep filtered the order worklist to Held. A permitted released order with shipment and invoice links is needed for the full handoff. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-04-hold.json) |
+| SAL-05 — Follow a subscription from its agreement | inspected | The reader’s subscription list explained store contracts and storeless orders and reported no subscriptions in scope. An eligible record is needed for detail and follow-up. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-05.json) |
+| SAL-06 — Explain the pipeline forecast | inspected | The manager’s forecast explained that no deal closes in the selected period. Period changes, forecast drill and target comparison remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-06.json) |
+| SAL-07 — Quote two lines of an RFQ | exercised / partial | The rep opened Wingtip’s RFQ, reviewed the preselected lines and created quote 100053. Its Wingtip identity persisted on reload. Separate two-line/remaining-line drafts, decline and captured mail remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-07-quote.json) |
+| SAL-08 — Apply a commercial change filed in Customer Service | exercised / partial | The approver switched from To decide to All on the order-change list. An open case-originated proposal is still needed for decision and application. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-08-all.json) |
+| SAL-09 — Explain a negotiated price | exercised / partial | Opened Contoso supply terms as the agreement holder and inspected the active dated agreement. Quote-price comparisons before and after ending a disposable agreement remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-09.json) |
+| SAL-S — Supporting inspection | exercised / partial | Opened Contoso Labs and followed its contact record. File, conversation and address map continuations remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-S.json) |
 
 No live findings recorded. Assign `SAL-UI-001` to the first observed finding and retain its activity, route, role, expected and observed result, evidence and retest outcome.
 
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
+
+### December 4 live batch
+
+The customer-operations review used mr-boss `e8a8f1d9`, framework `5ecb33cae` and the disposable server on port 8191 with captured mail. The SalesPipelineWalk regression walk passed in headless Chrome at 1280 × 1000 as sales.rep. The [run summary](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/golden.log) and [named walk result](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/golden/TEST-mr-boss.client.SalesPipelineWalk.xml) identify the observed path. Other modes and recovery branches remain open where the activity ledger names them.
+
+Role-specific Chrome sessions used the same disposable database. Each linked browser record gives its login, route, viewport and observed steps. Names and values are demo data. A worklist or configuration screen viewed without performing the activity is marked inspected. Material evidence is at 1920 × 1080 unless the record says otherwise.
+
+The real terminal client opened [Forecast and Sales Summary at 120 × 40](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/SAL-06-terminal.txt). The captures show the controls and renderer text at that width. The remaining terminal interactions are open.
+
+[Customer operations evidence index](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/manifest.md).

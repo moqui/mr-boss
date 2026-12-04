@@ -8,7 +8,7 @@
 // adjusting payroll's, HR refused with the same parameters, Services' group missing to Retail's payroll, the screens) is
 // PeoplePayrollAccess's. The usable-when walk is the acceptance PeoplePayInputsUsable. Run: ./moq test mr-boss --spec PeoplePayInputs
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
-const {ids, users, asUser, system, invoke, page} = lib
+const {ids, users, asUser, system, invoke, page, deviceRequest} = lib
 const S = "mantle.humanres.PayrollInputServices."
 const choices = "ironstone.people.ContextServices.get#Choices"
 const options = (user, parameters) => asUser(user, () => invoke(choices, parameters)).options
@@ -128,9 +128,10 @@ feature(
     {
         when() {
             const rendered = asUser(users.payroll, () =>
-                page(
-                    "Time/HoursForPay",
-                    {payrollGroupId: state.group, timePeriodId: state.march, partyRelationshipId: employmentId},
+                deviceRequest(
+                    "apps/People/Time/HoursForPay",
+                    {payrollGroupId: state.group, timePeriodId: state.march, partyRelationshipId: employmentId, lastStandalone: "-2"},
+                    null,
                     "html"
                 )
             )
@@ -147,7 +148,9 @@ feature(
                 "Prepared"
             ])
                 if (!out.includes(text)) problems.push("no " + text)
-            if (!out.includes("TimesheetDetail")) problems.push("no link to the timesheet")
+            const timesheetHref = /href="([^"]*TimesheetDetail\?[^"]*)"/.exec(out)?.[1] || ""
+            if (!/^\/q?apps\/People\/Time\/TimesheetDetail\?/.test(timesheetHref) || !timesheetHref.includes("timesheetId=" + state.timesheetId))
+                problems.push("no mounted link to the prepared timesheet")
             const week = /2026-03-0\d to 2026-03-\d\d/.exec(out)
             if (!week) problems.push("week text: " + (out.match(/[^>]{0,40}TimesheetDetail[^<]{0,120}/) || [""])[0])
             return {
@@ -159,7 +162,7 @@ feature(
         },
         then({status, errors, problems, prepared}) {
             status == 200
-            errors == []
+            errors.length == 0
             problems == []
             prepared == [ids.reportPartyId + " done"]
         }

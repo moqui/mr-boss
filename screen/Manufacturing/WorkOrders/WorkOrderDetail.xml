@@ -165,9 +165,11 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="!actionRows.length"/>
                             </container-dialog>
                             <button-menu text="More" icon="more_horiz">
-                                <link url="Traveler" text="Print traveler" icon="sym_o_print" target-window="_blank"
+                                <link url="/apps/Manufacturing/WorkOrders/WorkOrderDetail/Traveler" url-type="plain"
+                                        link-type="anchor-button" text="Print traveler" icon="sym_o_print" target-window="_blank"
                                         parameter-map="printParameters"/>
-                                <link url="PickSheet" text="Print pick sheet" icon="sym_o_print" target-window="_blank"
+                                <link url="/apps/Manufacturing/WorkOrders/WorkOrderDetail/PickSheet" url-type="plain"
+                                        link-type="anchor-button" text="Print pick sheet" icon="sym_o_print" target-window="_blank"
                                         parameter-map="printParameters"/>
                                 <link url="${sharedLinks['BillsOfMaterials/Product360']}" text="Product" icon="sym_o_inventory_2"
                                         parameter-map="{productId:run.productId}" condition="run.productId"/>

@@ -7,11 +7,11 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 ## Next pass · December 4, 2026
 
-Source baseline **mr-boss `320ea2e8`**. Start with **MFG-31–32 first for plant and record context, then the pending operations from work release through production cost close**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+Source baseline **mr-boss `320ea2e8`**. Start with **MFG-31–32 first for plant and record context, then the pending operations from work release through production cost close**. The source inventory guided the first live pass. The activity ledger in §6 records its results and the remaining branches.
 
 Prepare the actors from [groups and root grants](../data/BossSetupData01GroupsAndLaunchers.xml), [area grants](../data/BossSetupData04WarehouseAndManufacturing.xml), [Mantle permissions](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/24Manufacturing.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
-**Current coverage is pending.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**December 4 coverage is in §6.** The decisions in §7 were made in November for the planned first pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -26,7 +26,7 @@ This follows [Products](ui-review-products.md) and the
 Manufacturing review: inventory, activities, coverage, findings, decisions and bounded execution notes.
 
 **November planning status: planning only.** Written 2026-11-10 America/Chicago in the four-app documentation batch and checked against
-source on 2026-11-11 (§6). All live activity and mode coverage is pending. No review runtime, browser or terminal
+source on 2026-11-11 (§6). At that date all live activity and mode coverage was pending. No review runtime, browser or terminal
 walkthrough, test, build, production mutation or commit was performed to write or check it. Historical implementation
 results and existing tests are starting points; they do not establish review outcomes.
 
@@ -1139,43 +1139,42 @@ research and document review do not advance this ledger; record actual modes and
 
 | Activity | Status | Outcome / recovery / mode gaps | Evidence / findings |
 | --- | --- | --- | --- |
-| MFG-01 — Workday/plant scope | pending | All live variants unreviewed, including area denials | — |
-| MFG-02 — BOM release | pending | All live variants unreviewed | — |
-| MFG-03 — Routing/templates/instructions | pending | All live variants unreviewed | — |
-| MFG-04 — Product/explosion/compare | pending | All live variants unreviewed | — |
-| MFG-05 — Work centers/equipment | pending | Rate edit needs the admin or a composed identity | — |
-| MFG-06 — Policy/reasons | pending | All live variants unreviewed | — |
-| MFG-07 — Draft/clone | pending | All live variants unreviewed | — |
-| MFG-08 — Release/lifecycle | pending | All live variants unreviewed | — |
-| MFG-09 — Material stage/issue/return | pending | Warehouse handoff and count/stock variants unreviewed | — |
-| MFG-10 — Partial/secondary output | pending | All live variants unreviewed | — |
-| MFG-11 — Loss/reconciliation/completion | pending | All live variants unreviewed | — |
-| MFG-12 — Inspection templates | pending | All live variants unreviewed | — |
-| MFG-13 — Inspection/disposition | pending | Full and handheld mounts unreviewed | — |
-| MFG-14 — Substitution/amendment | pending | All live variants unreviewed | — |
-| MFG-15 — Split/backorder | pending | Backorder-and-complete needs a composed identity | — |
-| MFG-16 — Cancel/close out | pending | Fact-bearing cancellation needs a supervisor with `STOCK_ISSUE` | — |
-| MFG-17 — Supported kit reversal | pending | Requires a prepared kit on hand and the owner's forward repost flags | — |
-| MFG-18 — Station/scan | pending | Browser and actual terminal board unreviewed | — |
-| MFG-19 — Instructions/operation execution | pending | All live variants unreviewed | — |
-| MFG-20 — Labor/machine time | pending | Approval, correction and valuation continuations unreviewed | — |
-| MFG-21 — Downtime/maintenance | pending | All live variants unreviewed | — |
-| MFG-22 — Scheduling/capacity | pending | Timeline, calendar and both terminal twins unreviewed | — |
-| MFG-23 — Supply plan | pending | All live variants unreviewed | — |
-| MFG-24 — Suggestion conversion | pending | Make conversion and Purchasing buy handoff unreviewed | — |
-| MFG-25 — Outside-processing procurement | pending | Buyer/Purchasing continuation unreviewed | — |
-| MFG-26 — Subcontract custody/output | pending | Warehouse/service-acceptance continuations unreviewed | — |
-| MFG-27 — Cost facts/review request | pending | All live variants unreviewed | — |
-| MFG-28 — Cost close/adjustment | pending | Financial scope, successful posting and recovery unreviewed | — |
-| MFG-29 — Reports/drill | pending | All live variants unreviewed | — |
-| MFG-30 — Outputs | pending | Actual bytes/pages/labels and terminal delegation unreviewed | — |
-| MFG-31 — Evidence/approvals | pending | All live variants unreviewed | — |
-| MFG-32 — Boundaries/continuity/modes | pending | Paired checks and remaining-mode reconciliation unreviewed | — |
+| MFG-01 — Workday/plant scope | exercised / partial | manufacturing.plan followed the Late counter from Ziziwork Retail Warehouse to the filtered list, opened Welded frames (BOSS_MFG_RUN_Q) and used Back. Other roles, plant switching, recovery and shell shortcuts remain open. | mfg01-home, mfg01-late, mfg01-overdue-run, mfg01-return |
+| MFG-02 — BOM release | exercised / partial | manufacturing.method opened the released Line A pilot assembly for DEMO_1_1 and compared its commit date and component sequence. Draft, import and new release not exercised. | mfg02-boms, mfg02-released-bom |
+| MFG-03 — Routing/templates/instructions | exercised / partial | The method engineer followed Line A assembly to its released two-operation routing, checked sequence 10 Assemble and sequence 20 Test and pack. Authoring, release and replacement instructions remain open. | mfg03-routings, mfg03-released-routing |
+| MFG-04 — Product/explosion/compare | exercised / partial | The engineer opened Explosion on the pilot BOM. For quantity one it showed DEMO_SA_1 (1), DEMO_SA_2 (2) and DEMO_RM_1 (4.20). Buildable quantity said Unavailable with no selected facility. Dated comparison, cost roll-up and recovery remain open. | mfg02-released-bom, mfg04-explosion |
+| MFG-05 — Work centers/equipment | exercised / partial | manufacturing.resource followed Assembly Bot 4 1234 to equipment identity EQUIP_AB4_1 and its availability and record timeline. Capacity, alternates and rates remain open. | mfg05-equipment, mfg05-robot |
+| MFG-06 — Policy/reasons | exercised / partial | The resource administrator inspected the Retail source for Manual issue and opened Change consumption. No policy write was submitted. Effective-date changes, consuming orders and reason lifecycle remain open. | mfg06-policy, mfg06-cancel |
+| MFG-07 — Draft/clone | exercised / partial | manufacturing.plan selected the pilot BOM for DEMO_1_1 on line A, reviewed the one-unit draft (75 producible, no short components) and created work order 100016. Clone, recovery and remaining modes are open. | mfg07-method, mfg07-review, mfg07-draft |
+| MFG-08 — Release/lifecycle | exercised / partial | Planner released order 100016. The Operations tab showed Assemble ready on line A and Test and pack waiting for Assemble on line B. Supervisor started the released order; revision 3 was In Progress. Shortage and recovery remain open. | mfg08-released, mfg08-operations, mfg08-started |
+| MFG-09 — Material stage/issue/return | exercised / partial | manufacturing.material compared component needs to stock on 100016 and issued one Demo Sub Assembly One from DEMO_SA_1A. Posted movements showed one issue and the unused return showed one returnable. Stage, return and shortage variants remain open. | mfg09-components, mfg09-issue-dialog, mfg09-issued |
+| MFG-10 — Partial/secondary output | exercised / partial | Material handler entered 0.25 good on the one-unit review order and reloaded Quantities. The detail showed 0.25 good, 0.75 remaining and one quantity event. Secondary, held and labeled receipts remain open. | mfg10-record-dialog, mfg10-partial-receipt |
+| MFG-11 — Loss/reconciliation/completion | exercised / partial | The material handler recorded 0.1 of the issued Demo Sub Assembly One as scrap, selected Damaged in handling and gave a note. The supervisor approved the waiting row. Reload showed Recorded and “Scrap cost event, no stock movement.” Target changes and operational completion remain open. | mfg11-handler-options, mfg11-recorded-loss, mfg11-approval, mfg11-approved-loss |
+| MFG-12 — Inspection templates | exercised / partial | The quality administrator followed Weld check to the published in-process template and its Weld bead even characteristic. Draft/publish and gate application remain open. The filter caption showed Draft alongside a Published row. | mfg12-templates, mfg12-published; MFG-UI-001 |
+| MFG-13 — Inspection/disposition | exercised / partial | manufacturing.inspect opened draft BOSS_MFG_INSP for Weld, with sample size two and the history of the template and inspector. The shared seed stayed intact. Submitting readings, verifier decision and output release require a separate inspection. | mfg13-inspections, mfg13-in-process |
+| MFG-14 — Substitution/amendment | exercised / partial | The planner opened the current-method remap on the running 100016. Three materials and both operations were kept; Assemble retained In Progress. The screen explained that the current method changed no remaining lines. A changed revision, request and approvals remain open. | mfg14-planner-remap, mfg14-changes |
+| MFG-15 — Split/backorder | exercised / partial | On running 100016 the planner allocated 0.25 of 0.5 remaining. Disposition showed 0.25 output, 0.5 subassembly and 1.05 raw material moving, the already issued material and in-progress Assemble staying. Confirming a split/backorder and checking its child remain open. | mfg15-split, mfg15-allocation, mfg15-disposition |
+| MFG-16 — Cancel/close out | exercised / partial | On unused draft 100020 the supervisor opened Lifecycle, recorded the cancellation reason and confirmed. A reload showed Cancelled with the recorded history. Fact-bearing close-out remains open. | mfg16-draft-lifecycle, mfg16-cancelled |
+| MFG-17 — Supported kit reversal | inspected | The seeded disassembly form distinguishes reversing a pick assembly on hand from unbuilding produced output. Preview and reversal require a prepared assembly and policy. | mfg17-disassembly |
+| MFG-18 — Station/scan | exercised / partial | Operator selected Assemble on the station and opened operation 100017. The station also explained why Pack was blocked by the pending Weld inspection. Actual station TUI inspected at 120×40. Scan ambiguity, keyboard and constrained display variants remain open. | mfg18-station, mfg18-assemble, mfg18-station-terminal.txt |
+| MFG-19 — Instructions/operation execution | exercised / partial | Operator compared readiness and released instructions, started Assemble on 100017, and saw operation In Progress and the operator timer running. Signed-off instructions, completion and restart recovery remain open. | mfg19-checks, mfg19-instructions, mfg19-start, mfg19-running, mfg18-station-terminal.txt |
+| MFG-20 — Labor/machine time | exercised / partial | Operator started the personal timer with Assemble, stopped it, and verified “No timer of yours is running.” Record machine runtime opened separately with equipment, mode, from and through. Machine posting, correction and approval remain open. | mfg20-run-time, mfg19-running, mfg20-timer-stop, mfg20-machine-dialog |
+| MFG-21 — Downtime/maintenance | exercised / partial | John reported Services compressor fault 100000 in the regular dialog; Maintenance received the same outage and remained open after the production stop ended. The standalone Report downtime originally disabled What happened. Following shared fix WH-UI-001 on port 8195, John entered text on the same Services line/compressor and submitted a Retail line-A changeover through the corrected shortcut. The toast confirmed stop 100000 on that separate database. Other scheduling and operation variants remain open. | mfg21-direct-before, mfg21-normal-form, mfg21-fault-reported, mnt07-linked-outage, mfg21-ended-stop, mfg21-direct-corrected, mfg21-direct-posted, mfg21-direct-retest.txt; WH-UI-001 |
+| MFG-22 — Scheduling/capacity | exercised / partial | Scheduler followed Assemble from Production schedule to operation 100017 on 100016, then Capacity to Assembly line A. Inspected 120×40 schedule and resource calendar TUI. No capacity change or dated move submitted. | mfg22-assemble, mfg22-center, mfg22-calendar-terminal.txt |
+| MFG-23 — Supply plan | exercised / partial | After coordinating with Purchasing, the planner recalculated ZIRET_WH. Revision 1 covered December 4 to March 4 and showed one unit of outside processing with its due date, operation source and vendor. Other supply types, exclusions and rescheduling remain open. | mfg23-plan, mfg23-parameters, mfg23-calculated |
+| MFG-24 — Suggestion conversion | exercised / partial | manufacturing.buyer converted the outside-processing row using the selected suggestion, then followed its resulting linked PO. No make suggestion was present; making a draft work order and its demand relationship remain open. | mfg25-buyer-plan, mfg25-converted, mfg25-buyer-order |
+| MFG-25 — Outside-processing procurement | exercised / partial | manufacturing.plan requested one Filter coating service for operation 100017, order 100016. Buyer converted requirement 100000 into draft PO 100052:01. PUR-21 then placed, approved and issued revision 2 through local capture. Remaining agreement/recovery and modes open. | mfg25-requested, mfg25-confirm-draft, mfg25-converted, mfg25-buyer-order; PUR-21 |
+| MFG-26 — Subcontract custody/output | exercised / partial | On PO 100052:01, Warehouse moved owned components to Ziddleman custody on shipments 100052 and 100053. A 0.25 receipt first named the missing 0.5 DEMO_SA_2. After replenishment, the retry posted 0.25 output and service. Manufacturing and Purchasing independently showed 0.25 accepted of 1; finance saw the USD 0.75 cost event awaiting close. Quality/rejected output, unused return and bill matching remain open. | mfg26-dispatched, mfg26-receive-attempt, mfg26-replenished, mfg26-output-received, mfg26-manufacturing-acceptance, mfg27-receipt-costs; PUR-21 |
+| MFG-27 — Cost facts/review request | exercised / partial | The finance reader on 100016 saw USD 0.88 material, USD −0.38 output, USD 0.75 outside processing and USD 1.25 still in WIP. The outside-processing event for 0.25 of the service awaited cost close; the output and material lines linked their posted movements. No approved estimate was in effect at release. Completed-order review and labor/rate checks remain open. | mfg27-costs, mfg27-receipt-costs |
+| MFG-28 — Cost close/adjustment | exercised / partial | Cost-close user previewed the accounting date for 100016. It reported completion was required and zero WIP before, absorbed, overhead, scrap and variance. Completed-run posting, reversal and adjustment remain open. | mfg28-close, mfg28-preview |
+| MFG-29 — Reports/drill | exercised / partial | The cost reader selected Work order status in Reports, inspected target, good and remaining quantity, then opened row 100016 as the source order. Other measures, exports and scoped totals remain open. | mfg29-report-index, mfg29-status, mfg29-source |
+| MFG-30 — Outputs | exercised / partial | On 100016, Print traveler and Print pick sheet originally opened only the order header. After MFG-UI-003, the same planner clicked both commands. Each opened its own complete printable document. The traveler listed operations, instructions and components; the pick sheet listed materials, quantities and source locations. Labels, PDF pages and schedule snapshot remain open. | mfg30-traveler-menu, mfg30-picksheet-menu, mfg30-traveler-corrected, mfg30-picksheet-corrected; MFG-UI-003 |
+| MFG-31 — Evidence/approvals | exercised / partial | Operator persisted a note on 100016 and found it after reload. The Services reader opened Services kits and its own notes. Retail reader opened Files and Conversation on Assembly line A. TUI showed work order notes and operations. File transfer, approvals and notices remain open. | mfg31-saved-note, mfg31-services-notes, mfg31-facility-files, mfg31-facility-conversation, mfg31-order-terminal.txt |
+| MFG-32 — Boundaries/continuity/modes | exercised / partial | Retail reader opened Assembly line A from Centers. View map named the line, said no location was recorded and offered Locate me. Closing returned to the same facility. Mapped facility, additional actor/owner pairs and handoffs remain open. | mfg32-center, mfg32-map-dialog, mfg32-center-return |
 
 ### Findings register
 
-No runtime/UI defect has been established by this planning work. The review pass records findings with Owner /
-correction / retest empty; the refinement pass fills them in. Number later findings **MFG-UI-001** onward with the
+The December 4 review records observed findings below. Confirmed P1 findings include correction and retest evidence. Number later findings **MFG-UI-001** onward with the
 guide's fields and severities ([record, fix and verify](../../../../../docs/dev/UI-Review.md#record-fix-and-verify)): P1
 blocks work or makes essential information unusable, P2 causes substantial friction or misleading presentation, P3 is
 a localized refinement. Distinguish observed failures, source suspicions and design judgments. Stock, authority or
@@ -1183,7 +1182,9 @@ financial-history corruption takes priority regardless of visual severity.
 
 | ID | Severity / status | Actor, activity and step | Route / mode / theme / viewport | Reproduction, impact and evidence | Owner / correction / retest |
 | --- | --- | --- | --- | --- | --- |
-| — | No observed findings yet | — | — | Source concerns below are investigation inputs | — |
+| MFG-UI-001 | P2 / observed | manufacturing.qualityadmin, MFG-12: select Weld check | Quality/InspectionTemplates, Material light, 1920 × 1080 | The table filter reads “State: Draft” directly above the Published Weld check row, whose detail also says Published. The selected template link carries QtPublished. A reviewer could mistake a released inspection rule for a draft. Evidence: mfg12-published. | Inspection templates / shared filter caption; recorded for follow-up. |
+| MFG-UI-002 | **P1 / fixed and verified** | manufacturing.buyer, MFG-25: change only Price basis after the planner has set a custody facility | Subcontracting/SubcontractDetail, operation 100017 on 100016, PO 100052:01, Material light 1920 × 1080 | Save resubmitted the prefilled custody facility, so the service required PRODUCTION_PLAN. The authorized price change disappeared after reload. See mfg25-price-before.png and mfg25-price-before.txt. | The Manufacturing edit form and transition now restrict lead time, custody and reason to the planner. The buyer saved the price basis on the same agreement; reload retained the note and Ziddleman custody. See mfg25-price-reloaded. ManufacturingSubcontracting reproduced the failure before the fix and passed 7/7 after it. |
+| MFG-UI-003 | **P1 / fixed and verified** | manufacturing.plan, MFG-30, order 100016: More → Print traveler or Print pick sheet | WorkOrders/WorkOrderDetail, Material light 1920 × 1080 | Both buttons routed inside the app shell and showed only the order header. Neither operations nor pick instructions appeared. Evidence: mfg30-traveler-menu and mfg30-picksheet-menu. | The commands now link to the standalone print documents. The same planner opened both from More in new tabs and read the order, operations, source locations and quantities. Evidence: mfg30-traveler-corrected, mfg30-picksheet-corrected and regressions.txt. MNT-UI-001 records the shared cause in Maintenance. |
 
 Source concerns to carry into execution, labelled as source suspicions and not observed defects:
 
@@ -1210,6 +1211,9 @@ Source concerns to carry into execution, labelled as source suspicions and not o
   calendar; inspect the real launch and supported modes before diagnosing a blank board.
 
 ### Bounded batch record
+
+December 4, 2026 — Live Material review, Chromium at 1920 × 1080, framework `5ecb33cae`, mr-boss `e8a8f1d9`, disposable demo data. Evidence stems in this run refer to `2026-12-04-boss/production/` (PNG and JSON). Only the observed branches are credited. [Verified traveler](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/mfg30-traveler-corrected.txt) · [Regression results](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/regressions.txt).
+
 
 | Batch | Scope | Evidence / verification | Outcome / continuation |
 | --- | --- | --- | --- |

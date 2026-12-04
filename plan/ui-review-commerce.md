@@ -7,11 +7,11 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 ## Next pass · December 4, 2026
 
-Source baseline **mr-boss `320ea2e8`**. Start with **COM-01, COM-27–28 and COM-33 first, then the pending store, publication, order and recovery walks**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+Source baseline **mr-boss `320ea2e8`**. Start with **COM-01, COM-27–28 and COM-33 first, then the pending store, publication, order and recovery walks**. This file had a source inventory and no live pass before December 4. Plan a first walk of every activity in §4. Start with the changed paths listed here.
 
 Prepare the actors from [current grants](../data/BossSetupData06CommerceAndAdmin.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/14CommerceStores.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
-**Current coverage is pending.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**December 4 live coverage is recorded in §6.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -970,39 +970,39 @@ record partial branches rather than marking the whole activity complete. Public 
 
 | Activity | Applicable modes | Live coverage | Required evidence focus |
 | --- | --- | --- | --- |
-| COM-01 | M/T/S | Pending | Scoped launcher, picker, Home and provider results |
-| COM-02 | M/T/S | Pending | New store, readiness, identity and site read |
-| COM-03 | M/T/S | Pending | Dated bindings, staff scope, registered checks/history |
-| COM-04 | M/T/S | Pending | Group/clone preview/result, CSV/print bytes |
-| COM-05 | M/T/S/P | Pending | Effective checkout policy and public form/server agreement |
-| COM-06 | M/T/S/P | Pending | Rate boundary, no-delivery and public quote |
-| COM-07 | M/T/S/P | Pending | Gateway/tax scope, masking and authoritative offer |
-| COM-08 | M/T/S | Pending | Store-specific assortment and catalog return path |
-| COM-09 | M/T/S/P | Pending | Shared category impact, drag/key/form movement |
-| COM-10 | M/T/S/P | Pending | Catalog/document context and actual permitted bytes |
-| COM-11 | M/T/S/P | Pending | Price/availability basis and CSV/XLSX boundaries |
-| COM-12 | M/T/S/P | Pending | Paid access/offer version and consent prerequisite |
-| COM-13 | M/T/S/P | Pending | Publication batch outcomes and public withdrawal |
-| COM-14 | M/T/S/P | Pending | Version/route/schedule/public content isolation |
-| COM-15 | M/T/S/P | Pending | Navigation/redirect state and retained customer context |
-| COM-16 | M/T/S | Pending | Draft import/identity and permission-specific actions |
-| COM-17 | M/T/S | Pending | Saved composition/settings/assets and stale recovery |
-| COM-18 | M/T/S | Pending | Source digest, file operations and safe diagnostics |
-| COM-19 | M/T/S/P | Pending | Preview host/origin/token and synthetic private context |
-| COM-20 | M/T/S/P | Pending | Release/restore/export and BOSS-free public operation |
-| COM-21 | M/T/S/P | Pending | Typed promotion/code rule and placement limits |
-| COM-22 | M/T/S/P | Pending | Moderation/reply/photo and public privacy |
-| COM-23 | M/T/S/P | Pending | Physical/digital evidence, reorder and internal note |
-| COM-24 | M/T/S/P | Pending | Uncertain/stuck payment resolution without duplicate effect |
-| COM-25 | M/T/S/P | Pending | Consent, captured mail and explicit bounded restore |
-| COM-26 | M/T/S/P | Pending | Return/Support ownership and guest capability boundaries |
-| COM-27 | M/T/S/P | Pending | Scoped customer overview and hidden-child refusals |
-| COM-28 | M/T/S/P | Pending | Billing/access distinction and safe renewal recovery |
-| COM-29 | M/T/S | Pending | Connector/message identity, redaction and independent retry |
-| COM-30 | M/T/S | Pending | Staged digest, commit identity and per-order outcomes |
-| COM-31 | M/T/S/P | Pending | Built/active/public feed bytes and withdrawal |
-| COM-32 | M/T/S | Pending | Report/Home/source reconciliation and CSV |
-| COM-33 | M/T/S/P | Pending | Complete inherited/helper/output scope and evidence |
+| COM-01 | M/T/S | exercised / partial | The manager followed the December order count to Online sales and returned to Home on desktop and at 390 × 844 in confirmed dark mode. The original appearance setting was restored. Other roles, denied context and keyboard remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-01-appearance.json) |
+| COM-02 | M/T/S | exercised / partial | The manager created store 100000 and reloaded its detail. Readiness distinguished its inherited USD/locale from missing site, notices, payment, delivery and support setup. Reader and duplicate branches remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-02-saved.json) |
+| COM-03 | M/T/S | exercised / partial | The manager added Ziziwork Retail East Warehouse to disposable store 100000. The association survived reload; staff, notices, date conflicts and ending a binding remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-03-bind.json) |
+| COM-04 | M/T/S | exercised / partial | The preview of store 100000 counted one facility and named it for approval. After acknowledging the reference, the manager cloned it to 100001; the new store persisted without a site. Store groups, unsupported copies and output remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-04-saved.json) |
+| COM-05 | M/T/S/P | inspected | Retail checkout readiness identified its missing local rate while tax and the Local Test payment binding were ready. Policy changes and effective-date checks remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-05.json) |
+| COM-06 | M/T/S/P | exercised / partial | Entered cart value 50 and weight 2 in the rate simulator for the disposable store and submitted Quote. An active carrier with a configured rate, zone boundaries and the Shop price comparison remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-06-simulator.json) |
+| COM-07 | M/T/S/P | exercised / partial | Opened the tax preview from checkout settings. Payment enrollment and a checkout against a chosen tax address remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-07.json) |
+| COM-08 | M/T/S | exercised / partial | Opened Demo with Variants from the Retail assortment and returned. Adding or changing a disposable product remains open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-08-item.json) |
+| COM-09 | M/T/S/P | exercised / partial | Opened the alternate forms for the Retail category tree and returned; also inspected the actual terminal form. Category changes and observing the second store remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-09-form.json) |
+| COM-10 | M/T/S/P | exercised / partial | Opened Sales.png from catalog documents, inspected its document detail and returned. Downloaded content and the owning Products mount remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-10-doc.json) |
+| COM-11 | M/T/S/P | exercised / partial | Calculated the Retail sales price of DEMO_1_1 at quantity one. The dated USD 18.99 base was selected, and the explanation distinguished candidates against the customer and effective dates. Inventory and CSV/XLSX reconciliation remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-11-calculated.json) |
+| COM-12 | M/T/S/P | exercised / partial | Followed a digital product from the assortment. Paid-resource binding and renewal terms remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-12.json) |
+| COM-13 | M/T/S/P | exercised / partial | Selected DEMO_PA in the Retail assortment. The preview showed one unpublished product ready, the actor published it with a reason, and the list showed Published. The complementary withdrawal left its stored status Withdrawn. Variant, schedule, public catalogue and cross-store checks remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-13-withdraw.json) |
+| COM-14 | M/T/S/P | exercised / partial | Opened the Returns policy page and its content, then returned to Pages. Drafting, scheduling and publishing remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-14.json) |
+| COM-15 | M/T/S/P | exercised / partial | Opened Main menu in the Retail site navigation editor. Draft, publication and a public redirect remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-15-menu.json) |
+| COM-16 | M/T/S | exercised / partial | Opened the Retail theme and inspected its draft and published release. Creating and importing a separate draft remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-16.json) |
+| COM-17 | M/T/S | Exercised / partial | The designer moved the home hero below products and saved the draft revision. Settings, assets, translations and stale-save recovery remain open. See December 4 batch. |
+| COM-18 | M/T/S | exercised / partial | Opened the Retail theme’s source editor as the developer and returned to Theme detail. File operations and diagnostics remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-18.json) |
+| COM-19 | M/T/S/P | Exercised / partial | The saved draft acknowledged the phone preview on its preview host. Expiry, other identities and widths remain open. See December 4 batch. |
+| COM-20 | M/T/S/P | Exercised / partial | The publisher validated and released the saved draft. Restore, export and independent public verification remain open. See December 4 batch. |
+| COM-21 | M/T/S/P | exercised / partial | Opened an existing promotion and inspected its rule and order-use ledger. Creation and checkout discount reconciliation remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-21.json) |
+| COM-22 | M/T/S/P | inspected | The merchandiser’s review queue was empty. A submitted buyer review is needed for moderation and reply. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-22.json) |
+| COM-23 | M/T/S/P | exercised / partial | Opened the held order for Joe Q Public. The detail explained the delivery-address hold and named its owner as responsible for release. Fulfillment and reorder remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-23.json) |
+| COM-24 | M/T/S/P | inspected | The administrator’s store cart list showed no open carts. A placement with an uncertain outcome is needed for recovery. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-24.json) |
+| COM-25 | M/T/S/P | inspected | The operator’s stores showed no open carts. A consenting customer with an eligible abandoned cart is needed for recovery. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-25.json) |
+| COM-26 | M/T/S/P | exercised / partial | Followed a store request to its service case and returned. RMA handoff and settlement remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-26.json) |
+| COM-27 | M/T/S/P | exercised / partial | Opened Joe Q Public from the customer list, inspected verified-account state and related orders, cases and subscriptions, and returned. The guest row was distinguishable. Second-store and account-change branches remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-27.json) |
+| COM-28 | M/T/S/P | inspected | The subscription operator saw the billing, paid-through and access columns and an explicit empty-store result. No contract was available to open, cancel or retry. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-28.json) |
+| COM-29 | M/T/S | exercised / partial | Opened Ziziwork Marketplace orders from Integrations to inspect its intake state. Binding and exception recovery remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-29-detail.json) |
+| COM-30 | M/T/S | exercised / partial | Staged a two-order CSV. The preview identified one new order and one unknown product before commit. The batch applied the valid order as 100055 and retained ITEM_UNKNOWN on the other order for retry. Duplicate replay and correction of the rejected order remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-30-mixed.json) |
+| COM-31 | M/T/S/P | inspected | The channel operator found no product feed. Creation, build, download and publication remain open. [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-31.json) |
+| COM-32 | M/T/S | exercised / partial | Home and Reports both opened Online sales. The manager downloaded the report as a 917-byte CSV with 18 nonblank-or-interior lines including report title and period. Underlying order and cross-report reconciliation remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-32-export-receipt.json) |
+| COM-33 | M/T/S/P | exercised / partial | Opened the guest customer’s address map and returned to Joe & Joe’s Distributing. It named the customer and explicitly said no position was set; the verified Joe Q Public record offered no map. A Retail warehouse map likewise retained store context. A positioned customer pin, file and public handoffs remain open. [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-33-guest.json) |
 
 ### Findings register
 
@@ -1077,3 +1077,13 @@ verification and remaining prerequisites. Do not turn this document into an unbo
 | All live coverage pending | Source/document review and existing test assertions do not establish runtime/provider/device or user activity results |
 | Future verification follows current suite rules | Focused regressions for rules/fixed bugs; scenarios/sweeps in acceptance with explicit execution authority; no budget increase or new acceptance authorization here |
 | Deferred capabilities stay separate | Liquid/marketplace/git themes, POS, advanced B2B, loyalty, gift/store credit and click-and-collect are not built to satisfy this review |
+
+### December 4 live batch
+
+The customer-operations review used mr-boss `e8a8f1d9`, framework `5ecb33cae` and the disposable server on port 8191 with captured mail. The CommerceThemesWalk regression walk passed in headless Chrome at 1280 × 1000 as commerce.designer and commerce.publisher. The [run summary](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/golden.log) and [named walk result](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/golden/TEST-mr-boss.client.CommerceThemesWalk.xml) identify the observed path. Other modes and recovery branches remain open where the activity ledger names them.
+
+Role-specific Chrome sessions used the same disposable database. Each linked browser record gives its login, route, viewport and observed steps. Names and values are demo data. A worklist or configuration screen viewed without performing the activity is marked inspected. Material evidence is at 1920 × 1080 unless the record says otherwise.
+
+The real terminal client opened [Retail categories at 120 × 40](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-09-terminal.txt), [theme selection at 120 × 40](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/COM-18-terminal.txt). The captures show the controls and renderer text at that width. The remaining terminal interactions are open.
+
+[Customer operations evidence index](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/manifest.md).

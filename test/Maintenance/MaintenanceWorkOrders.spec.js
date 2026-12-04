@@ -42,6 +42,7 @@ feature("WorkOrderDetail shows the technician their assigned work order and thei
         header.output.includes("A supervisor cancels started work")
         // P19: the print, the calendar file and, for its assigned technician, the video call
         header.output.includes("Print work order")
+        header.output.includes("/apps/Maintenance/WorkOrders/WorkOrderDetail/Instructions?")
         header.output.includes("Add to calendar (.ics)")
         header.output.includes("Add video call")
         time.errors.length == 0

@@ -1,6 +1,6 @@
 # IronStone BOSS — UI review: Insights
 
-Prepare the first live review of Insights from its [app root](../screen/Insights.xml) at `/qapps/Insights`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. **All live outcomes are pending.**
+Prepare the first live review of Insights from its [app root](../screen/Insights.xml) at `/qapps/Insights`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. The December 4 live outcomes are in §5.
 
 ## 1. Scope and setup
 
@@ -252,17 +252,23 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 | Activity | Current status | Result, evidence and finding |
 |---|---|---|
-| INS-01 — Copy and edit a dashboard | pending | — |
-| INS-02 — Build a report and explain a result | pending | — |
-| INS-03 — Schedule a report and inspect delivery | pending | — |
-| INS-04 — Trace an alert to its metric | pending | — |
-| INS-05 — Present an approved view | pending | — |
-| INS-06 — Admit a dataset with the correct scope | pending | — |
-| INS-07 — Recover one failed digest delivery | pending | — |
-| INS-S — Supporting inspection | pending | — |
+| INS-01 — Copy and edit a dashboard | exercised / partial | insights.author copied the shared board, added Orders per day, saved and reopened the copy. The panel reported Not available for its pending dataset. A reader and the author each reopened the original fixture board. Cancellation during an unsaved edit remains open. |
+| INS-02 — Build a report and explain a result | exercised / partial | The author filtered Inventory to BOSS_MFG_LINE_A and counted two records, 100055 and 100051. A separately saved Inventory count reopened from the library with no data for its last-24-hours range. The owning-app drill, zero-row filter and restricted export remain open. |
+| INS-03 — Schedule a report and inspect delivery | exercised / partial | The distributor saved a Monday 06:00 two-recipient PDF schedule. A personal run with Skip when empty was skipped. Send now on the permitted schedule and a selective retry delivered both recipients’ PDFs to a local mailbox. Timed dispatch and the CalcGrid profile branch remain open. |
+| INS-04 — Trace an alert to its metric | exercised / partial | The author copied, tested and activated Campaign complaints or failures spike. The scheduler recorded No data for deliveries > 5 and sent one in-app alert. After acknowledgement a new session showed one entry under Earlier. Data readiness was inspected. A positive threshold crossing, source drill and later hourly duplicate check remain open. |
+| INS-05 — Present an approved view | exercised / partial | The flow editor inspected the Customer and Internal flow maps and expanded an owned step. The author saved a Management board playlist, shared it with wall displays and opened full-screen board 1 of 1. The reader’s playlist register was empty. Device registration, multi-board order, a missing panel and linked Knowledge story remain open. |
+| INS-06 — Admit a dataset with the correct scope | exercised / partial | insights.steward inspected the ownerPartyId scope, rebuilt the pending mantle-inventory index and admitted it. The detail changed from Needs review to Admitted. The ordinary reader was refused the steward detail route. A comparison of visible scoped dashboard rows and the unbuilt-index refusal remain open. |
+| INS-07 — Recover one failed digest delivery | exercised / partial | The distributor sent the seven-day digest. A loopback relay rejected Author with SMTP 550 and accepted Reader. After the synthetic mailbox was repaired, retrying Author alone left Author at two attempts and Reader at one. Capture confirmed one PDF per person, and each reopened their own receipt. Paused-schedule handoff and an out-of-scope recipient on this digest remain open. |
+| INS-S — Supporting inspection | inspected | The reviewer expanded the first Internal flow step and checked its actions. No linked Knowledge story was available on the template or that step. A cross-app attachment or reply remains open. |
 
-No live findings recorded. Assign `INS-UI-001` to the first observed finding and retain its activity, route, role, expected and observed result, evidence and retest outcome.
+**INS-UI-001 — P2, open, December 4.** On a schedule with two permitted recipients and an unconfigured report From address, the first send failed. The server recorded that it skipped the second send because the first error persisted. The UI showed Not known and offered Reconcile for that unattempted delivery. With a valid sender, a recipient-specific SMTP refusal left the second recipient deliverable and individual retry worked. [Run receipt](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/insights/group-outcomes.json) · [Local relay comparison](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/insights/smtp-capture.json).
 
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
+
+## Live review · December 4, 2026
+
+Framework `5ecb33cae`, mr-boss `e8a8f1d9`, Mantle `8bf3624c`. A fresh disposable demo database was loaded with local email capture. The review used named roles in Chromium at 1920 × 1080 unless a different size is stated. [Run receipts](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/INS.md).
+
+[Report, schedule, alert, playlist and digest evidence](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/insights/README.md).

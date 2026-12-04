@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Not available"/>
                             <box-body>
                                 <label type="p" text="Invoice ${invoiceId} is not available: it is no expense claim of an employer whose expenses you manage, nor a pay obligation of an employer whose payroll you read."/>
-                                <link url="${sharedLinks['Payroll/Rates']}" url-type="plain" link-type="anchor" text="Back to payroll"/>
+                                <link url="${sharedLinks['Payroll/Rates']}" link-type="anchor" text="Back to payroll"/>
                             </box-body>
                         </container-box>
                     </widgets>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container>
                             </container>
                             <container style="row items-center q-gutter-sm m-record-actions">
-                                <link url="${sharedLinks['Expenses/ExpenseClaimDetail']}" url-type="plain" text="Open the claim"
+                                <link url="${sharedLinks['Expenses/ExpenseClaimDetail']}" text="Open the claim"
                                         link-type="anchor-button" icon="sym_o_receipt_long" parameter-map="{invoiceId:invoiceId}"/>
                             </container>
                         </container>
@@ -110,10 +110,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container>
                             </container>
                             <container style="row items-center q-gutter-sm m-record-actions">
-                                <link url="${sharedLinks['Payroll/PayRunDetail']}" url-type="plain" text="Open the pay run"
+                                <link url="${sharedLinks['Payroll/PayRunDetail']}" text="Open the pay run"
                                         link-type="anchor-button" icon="sym_o_payments"
                                         parameter-map="{payrollRunId:peopleObligation.obligation.payrollRunId, step:'settlement'}"/>
-                                <link url="${sharedLinks['Payroll/PayslipDetail']}" url-type="plain" text="Open the payslip"
+                                <link url="${sharedLinks['Payroll/PayslipDetail']}" text="Open the payslip"
                                         link-type="anchor-button" icon="sym_o_receipt_long" condition="peopleObligation.obligation.payslipId"
                                         parameter-map="{payslipId:peopleObligation.obligation.payslipId}"/>
                             </container>

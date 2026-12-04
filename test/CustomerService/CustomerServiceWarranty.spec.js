@@ -112,6 +112,7 @@ feature(
             assessment.output.includes("Coverage until " + endText)
             assessment.output.includes(ids.warrantyFeatureId)
             assessment.output.includes("Decide")
+            assessment.output.includes("Charge currency")
             !assessment.output.includes("Warranty claim not available")
             list.errors == []
             list.output.includes(made.requestId)

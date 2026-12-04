@@ -174,6 +174,29 @@ feature("a run planner without the buyer grant sees no purchase price on the scr
     }
 })
 
+feature("a buyer can save the price basis of an ordered subcontract with a planner's custody facility", {
+    when() {
+        const agreement = find("mantle.work.production.ProductionSubcontract", {operationWorkEffortId: state.operationId}).one()
+        const errors = post(users.buyer, "Subcontracting/SubcontractDetail/storeSubcontract", {
+            workEffortId: state.operationId,
+            productionSubcontractId: agreement.productionSubcontractId,
+            expectedRevision: agreement.revision,
+            operationKey: "spec-p14-buyer-price-basis",
+            canEditAgreement: "N",
+            canEditPrice: "Y",
+            vendorFacilityId: agreement.vendorFacilityId,
+            priceBasisNote: "Per coated unit"
+        })
+        const saved = find("mantle.work.production.ProductionSubcontract", {operationWorkEffortId: state.operationId}).one()
+        return {errors, saved}
+    },
+    then({errors, saved}) {
+        errors == ""
+        saved.priceBasisNote == "Per coated unit"
+        saved.vendorFacilityId == ids.vendorFacilityId
+    }
+})
+
 feature("the demo places the draft order for the buyer, not for the planner", {
     when() {
         const D = "ironstone.manufacturing.DemoServices.place#SubcontractOrder"

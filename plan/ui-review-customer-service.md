@@ -7,11 +7,11 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 ## Next pass · December 4, 2026
 
-Source baseline **mr-boss `320ea2e8`**. Start with **CS-02 and CS-34 first, then case intake, resolution, returns and the remaining pending activities**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+Source baseline **mr-boss `320ea2e8`**. Start with **CS-02 and CS-34 first, then case intake, resolution, returns and the remaining pending activities**. This file had a source inventory and no live pass before December 4. Plan a first walk of every activity in §4. Start with the changed paths listed here.
 
 Prepare the actors from the [groups and launcher grant](../data/BossSetupData01GroupsAndLaunchers.xml), the [area grants and permissions](../data/BossSetupData05PurchasingAndCustomerService.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/52ServiceCases.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
-**Current coverage is pending.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**December 4 live coverage is recorded in §6.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -1198,54 +1198,49 @@ research and document review do not advance this ledger; record actual modes and
 
 | Activity | Status | Outcome / recovery / mode gaps | Evidence / findings |
 | --- | --- | --- | --- |
-| CS-01 — Workday/scope | pending | Multi-organization user to prepare | — |
-| CS-02 — Customer/contact lookup | pending | All live variants unreviewed | — |
-| CS-03 — New case/template | pending | All live variants unreviewed; F185 to check | — |
-| CS-04 — Case work/status/task | pending | Commons/Projects counterparts unreviewed | — |
-| CS-05 — Conversation/audience | pending | Mail capture and local forum site required | — |
-| CS-06 — Team assignment | pending | Concurrent intake/hours and expired member to prepare | — |
-| CS-07 — Saved/bulk replies | pending | Delivery/retry branches unreviewed | — |
-| CS-08 — Service clocks | pending | Holiday, fresh cases and scan job required | — |
-| CS-09 — Intake/held submissions | pending | Inbound mail is a prepared message; token fixtures required | — |
-| CS-10 — Merge | pending | Consumes one of Joe's cases: use copies | — |
-| CS-11 — Split | pending | All live variants unreviewed | — |
-| CS-12 — Resolve/reopen/follow-up | pending | Reopen-window and auto-close job fixtures required | — |
-| CS-13 — Defaults/queues/statuses | pending | Configuration restore required | — |
-| CS-14 — Template authoring/history | pending | Browser and customer variants unreviewed | — |
-| CS-15 — Order/shipment/invoice | pending | Retained/captured output unreviewed | — |
-| CS-16 — Product/availability | pending | Readiness/history/CSV/XLSX unreviewed | — |
-| CS-17 — Cancel/substitute | pending | Short pick (WH-19 or prepared) and in-process packed copy required | — |
-| CS-18 — Commercial handoff/holds | pending | Compare the Customer Service filer, Sales approver and Sales change operator | — |
-| CS-19 — Return request/policy | pending | Own delivered order of several units required | — |
-| CS-20 — RMA/exception/label | pending | Test carrier and mail capture required | — |
-| CS-21 — Return receipt/quality | pending | Settlement flag change and disposer grant need agreement | — |
-| CS-22 — Settlement/refund | pending | Refund/receiptless holders and a gateway-paid order to prepare | — |
-| CS-23 — Warranty/repair | pending | Expired coverage to prepare | — |
-| CS-24 — Knowledge/send | pending | Audience/public-link variants unreviewed | — |
-| CS-25 — Article draft/feedback | pending | Redaction/history variants unreviewed | — |
-| CS-26 — Feedback form/policy | pending | Invitation job and mail capture required | — |
-| CS-27 — Response/follow-up | pending | Needs CS-26's fresh invitation | — |
-| CS-28 — Reports/exports | pending | Depends on W3–W6 data; F193/F195/F212 to check | — |
-| CS-29 — Case summary | pending | Chromium/PDF and mail capture required | — |
-| CS-30 — Files/discussion | pending | Audience/download/terminal unreviewed | — |
-| CS-31 — Support invite/settings | pending | Served PASS public site required | — |
-| CS-32 — Public help/case | pending | Public browser, remote and guest order-link variants unreviewed | — |
-| CS-33 — Public return/cancel | pending | Immediate-cancel policy and guest order to prepare | — |
-| CS-34 — Access/isolation | pending | Paired checks throughout; no matrix inferred | — |
-| CS-35 — Cross-app/mode reconciliation | pending | Depends on earlier activity receipts | — |
+| CS-01 — Workday/scope | exercised / partial | Followed the agent’s Home queue to the case list and returned. Multi-organization and other-role comparisons remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-01.json) |
+| CS-02 — Customer/contact lookup | exercised / partial | The reader searched Joe, distinguished Joe Public from the distributing company and opened Joe Public. Both the reader and the receivables-capable actor initially saw an unavailable Contact pane; choosing Overview loaded the service overview (CS-UI-003). No synthetic identification value was observed for comparison. Address-map and contact maintenance remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-02-overview-reader.json) |
+| CS-03 — New case/template | exercised / partial | The service agent created a uniquely named case for Joe Public through the duplicate warning and saw its Support queue. Template answers, source variants and cancellation remain open. | December 4 batch |
+| CS-04 — Case work/status/task | exercised / partial | Opened the assigned thermostat case and returned to the case list. Work-item creation, completion and assignment remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-04-detail.json) |
+| CS-05 — Conversation/audience | exercised / partial | The agent posted an internal note to review case 100011 and saw the exact text on reload. Dana separately posted a public reply on the portal runtime (CS-32). Comparing both audiences for the same case and captured delivery remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-05-posted.json) |
+| CS-06 — Team assignment | exercised / partial | Opened the Support assignment rule and submitted its preview. A staged unassigned case, concurrent intake and expiry remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-06-preview.json) |
+| CS-07 — Saved/bulk replies | exercised / partial | Opened the Need more details saved reply and inspected its proposed actions. Previewing it on a case, batch application and recovery remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-07-saved.json) |
+| CS-08 — Service clocks | exercised / partial | Followed the Support aggregate from SLA compliance to the underlying cases, then returned to the report. A timed pause, correction and subsequent scan remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-08-scope.json) |
+| CS-09 — Intake/held submissions | exercised / partial | Followed a channel session to BOSS_CS_CASE_THERMO and returned. Held intake recovery and delivered mail remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-09-linked.json) |
+| CS-10 — Merge | exercised / partial | Opened All permitted, then the thermostat case as manager. Comparing two staged duplicates and verifying merged history remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-10-pair.json) |
+| CS-11 — Split | exercised / partial | Opened an assigned case as the agent. Splitting a distinct issue and checking the linked history remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-11.json) |
+| CS-12 — Resolve/reopen/follow-up | exercised / partial | The agent resolved the new case and found it through Recently resolved. Reopening case 100011 with a reason changed its status from Resolved to In progress and survived reload on the staff runtime. Final closure, auto-close timing and follow-up remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-12-complete.json) |
+| CS-13 — Defaults/queues/statuses | exercised / partial | Followed Settings to service defaults as the administrator and returned. Calendar, queue and status edits remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-13.json) |
+| CS-14 — Template authoring/history | exercised / partial | Opened the Defective product template as administrator. Publishing a second version and verifying an older case’s answers remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-14-version.json) |
+| CS-15 — Order/shipment/invoice | exercised / partial | Searched by the held-order ID as the order desk. Shipment, invoice, contact and cross-app details remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-15-find.json) |
+| CS-16 — Product/availability | exercised / partial | Selected CS-THERMO in the service actor’s availability picker. The result identified the product and offered its record and stock at a past date. Substitution and an eligible dated alternative remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-16-availability.json) |
+| CS-17 — Cancel/substitute | exercised / partial | Opened the order search as the service agent. A staged cancel or substitution and the resulting line state remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-17.json) |
+| CS-18 — Commercial handoff/holds | inspected | The agent saw an empty order-change list. A proposed, approved and applied commercial change remains open with SAL-08. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-18.json) |
+| CS-19 — Return request/policy | exercised / partial | Selected Joe Public and delivered order BOSS_CS_SO_DELIVERED. The result exposed CS-THERMO and CS-FILTER return lines and their policy. The customer’s one-unit request and confirmation are in CS-33 on the portal runtime. Staff confirmation and exception handling remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-19-lines.json) |
+| CS-20 — RMA/exception/label | exercised / partial | Opened BOSS_WH_RETURN as the return authorizer and confirmed its Requested state, destination and item counters. RMA authorization and issue remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-20.json) |
+| CS-21 — Return receipt/quality | exercised / partial | Opened the returns worklist with the warehouse-capable service actor. A return authorized with receivable lines is needed to test inspection. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-21.json) |
+| CS-22 — Settlement/refund | exercised / partial | Opened the returns worklist with the receivables-capable service actor. An eligible received return and settlement evidence remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-22.json) |
+| CS-23 — Warranty/repair | exercised / partial | On MNT_SPEC_LOCAL_CLAIM, the local service agent reopened Decide and successfully saved the USD 120 estimate and consent after CS-UI-002. The previous decision stayed in history. Separate warranty coverage, replacement and repair continuations remain open. | [Verified customer decision](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/mnt09-consented.json) |
+| CS-24 — Knowledge/send | inspected | Inspected the agent’s knowledge area. Selecting a published answer and checking its delivered content remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-24.json) |
+| CS-25 — Article draft/feedback | exercised / partial | Followed article feedback to Thermostat reads the wrong temperature and returned. Creating a draft from a resolved case and disposing of feedback remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-25-review.json) |
+| CS-26 — Feedback form/policy | exercised / partial | Opened Retail case feedback from the form list to inspect its published version. Publishing a changed version and scheduling an invitation remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-26-published.json) |
+| CS-27 — Response/follow-up | exercised / partial | Followed CSAT results from the manager’s report catalogue and returned. Customer response and assigned follow-up remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-27-csat.json) |
+| CS-28 — Reports/exports | exercised / partial | Opened Case volumes from the report catalogue, inspected the Support queue counts and returned. Source-record and CSV reconciliation remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-28.json) |
+| CS-29 — Case summary | exercised / partial | Opened the assigned case as the agent. Previewing, issuing and checking a captured outward summary remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-29.json) |
+| CS-30 — Files/discussion | exercised / partial | Opened the assigned case as the agent. A disposable attachment and reply, download, and reader comparison remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-30.json) |
+| CS-31 — Support invite/settings | exercised / partial | Searched for Joe as a manager and opened the distributing company. Invitation, captured receipt and return through PASS remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-31.json) |
+| CS-32 — Public help/case | exercised / partial | On the portal runtime Dana submitted a case for Joe & Joe’s Distributing, reopened it from My cases and sent a reply. The receipt, customer identity and reply remained visible. The anonymous and customer administrator entries were also observed. Guest order links, files, paging and later lifecycle remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-32-saved.json) |
+| CS-33 — Public return/cancel | exercised / partial | Joe chose the delivered thermostat order, saw returnable quantities and submitted one unit with a synthetic PNG. Return 100000 appeared in My returns as Requested 1, received 0, Credit. Submitting without required evidence produced CS-UI-001. Cancellation, guest and refund branches remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-33-saved.json) |
+| CS-34 — Access/isolation | exercised / partial | Compared the reader, support manager, receivables-capable return user and Services user through Home and ordinary customer search. Retail roles found two Joe matches and could open Joe Public; Services found none. The reader had no Home quick-create control. Masked-identification evidence, queue changes and additional capabilities remain open. | [Live record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-34-reader.json) |
+| CS-35 — Cross-app/mode reconciliation | exercised / partial | Followed Joe’s customer search to the customer overview and checked the orders handoff. Other consuming apps and render modes remain open. | [Browser record](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-35.json) |
 
 ### Findings register
 
-No runtime/UI defect has been established by this planning work. The review pass records findings with Owner /
-correction / retest empty; the refinement pass fills them in. Number later findings **CS-UI-001** onward with the
-guide's fields and severities ([record, fix and verify](../../../../../docs/dev/UI-Review.md#record-fix-and-verify)): P1
-blocks work or makes essential information unusable, P2 causes substantial friction or misleading presentation, P3 is
-a localized refinement. Distinguish observed failures, source suspicions and design judgments. A private-data,
-authority or transaction-integrity failure takes priority regardless of visual quality.
-
-| ID | Severity / status | Actor, activity and step | Route / mode / theme / viewport | Reproduction, observed impact and evidence | Owner / correction / retest |
+| ID | Severity / status | Actor, activity and step | Route / mode / viewport | Reproduction, observed impact and evidence | Owner / correction / retest |
 | --- | --- | --- | --- | --- | --- |
-| — | No observed findings yet | — | — | Source concerns below are investigation inputs | — |
+| CS-UI-001 | P2 / open | Joe, CS-33, submit an eligible thermostat line from order `BOSS_CS_SO_DELIVERED` without its required photo | PASS Support, RequestReturn, Chrome 1280 × 900 | The browser displayed HTTP 500 and dropped the form. The service logged “Add a photo or document of the goods.” The page should identify the missing evidence and preserve the selected line and reason. [Missing evidence](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-33-submit.json). | PASS Support owns the customer response. With a synthetic PNG the same order produced return 100000, visible in My returns. The incomplete-submission branch remains open. [Successful submission](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-33-saved.json). |
+| CS-UI-002 | P1 / verified fixed | CS-23 and Maintenance MNT-09, local service agent `mnt.spec.local.agent`, organization `MNT_SPEC_LOCAL_ORG` | CustomerService/Returns/WarrantyAssessment, claim `MNT_SPEC_LOCAL_CLAIM` | Decide with a 120 estimate and consent failed with CURRENCY_REQUIRED for an organization without an accounting currency. The dialog provided no currency input. [Before](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/mnt09-currency-before.txt). | The BOSS WarrantyAssessment form now offers Charge currency and preserves the organization default. The same agent selected USD and saved. The new $120 decision, consent and superseded history were displayed. CustomerServiceWarranty failed before the change and passed after it. [Verified decision](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/mnt09-consented.json). |
+| CS-UI-003 | P2 / open | CS-02 and CS-34, service reader and receivables-capable service actor, open Joe Public from the ordinary Customers search | CustomerService/Customers/Customer360, Chrome 1920 × 1080 | The customer header loads above “Contact is not offered here.” Opening the visible Overview tab on the same customer immediately shows the expected service details. The first navigation should open ServiceOverview, the configured conditional default. [Reader](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-02-overview-reader.json) · [Second role](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-02-overview-ar.json). | BOSS shared Customer360 and the framework’s handling of its conditional default. The precise cause and correction remain open. |
 
 Source concerns to carry into later execution, none of them reproduced:
 
@@ -1336,3 +1331,15 @@ dates) in the first live batch and whenever an instance is added, as Products di
   (`sales.approver`, `sales.change`), so CS-18 needs no temporary `SALES_APPROVE` holder.
 - **Acceptance selection.** The November automation-selection and test-cadence decisions (user decisions, 2026-11-11 and 2026-11-27) are superseded by §5 and the current repository rules: use those when selecting any later run.
 - **Commit checks.** Follow the current pre-commit checks for the files changed (§5).
+
+### December 4 live batch
+
+The customer-operations review used mr-boss `e8a8f1d9`, framework `5ecb33cae` and the disposable server on port 8191 with captured mail. The CustomerServiceCasesWalk regression walk passed in headless Chrome at 1280 × 1000 as customerservice.agent. The [run summary](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/golden.log) and [named walk result](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/golden/TEST-mr-boss.client.CustomerServiceCasesWalk.xml) identify the observed path. Other modes and recovery branches remain open where the activity ledger names them.
+
+Role-specific Chrome sessions used the same disposable database. Each linked browser record gives its login, route, viewport and observed steps. Names and values are demo data. A worklist or configuration screen viewed without performing the activity is marked inspected. Material evidence is at 1920 × 1080 unless the record says otherwise.
+
+The separate portal listener on port 8192 used ZIZI_PORTAL bound to its demo organization. The first listener returned “Public hostname not found” at the portal hostname. Dana, Morgan and Joe used public accounts on the second listener. IDs from the two disposable databases are independent.
+
+The real terminal client opened [customer search at 120 × 40](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/CS-02-terminal.txt). The captures show the controls and renderer text at that width. The remaining terminal interactions are open.
+
+The [four-role review](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/customer/manifest.md#customer-service-roles) identifies the separate CS-34 receipts.

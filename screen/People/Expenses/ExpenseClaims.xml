@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row q-gutter-sm">
                 <link url="." text="New claim" icon="sym_o_add" link-type="anchor-button" btn-type="primary" parameter-map="{newClaim:'Y'}"
                         condition="newClaim != 'Y' &amp;&amp; canClaim"/>
-                <link url="${advancesUrl}" url-type="plain" text="Advances" icon="sym_o_payments" link-type="anchor-button"
+                <link url="${advancesUrl}" text="Advances" icon="sym_o_payments" link-type="anchor-button"
                         condition="advancesUrl"/>
             </container>
         </container>

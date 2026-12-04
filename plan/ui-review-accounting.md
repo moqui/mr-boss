@@ -13,7 +13,7 @@ Prepare the actors from [finance grants](../data/BossAccountingSetupData.xml), [
 
 The [review archive index](../../../../../../mr-moqui-info/ui-review/README.md) has no dedicated Accounting entry. The November Accounting paths in §6 remain historical references with unlocated evidence. Keep the findings and their recorded outcomes.
 
-**Current coverage is pending.** The execution decisions recorded in §7 for the November runs apply to those runs; the November acceptance and cadence decisions are superseded by the current repository rules (§5). Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+[December 4 live outcomes](#live-review--december-4-2026) are recorded below. The execution decisions recorded in §7 for the November runs apply to those runs; the November acceptance and cadence decisions are superseded by the current repository rules (§5). Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -1353,3 +1353,18 @@ dates) in the first live batch and whenever an instance is added, as Products di
   `BOSS_ACCT_ORG` standard cost, valuation/production close blockers and a second currency's documents.
 - **Acceptance selection.** The November automation-selection and test-cadence decisions (user decisions, 2026-11-11 and 2026-11-27) are superseded by §5 and the current repository rules: use those when selecting any later run.
 - **Commit checks.** Follow the current pre-commit checks for the files changed (§5).
+
+## Live review · December 4, 2026
+
+Framework `5ecb33cae`, mr-boss `e8a8f1d9`, Mantle `8bf3624c`. A fresh disposable demo database was loaded with local email capture. The review used named roles in Chromium at 1920 × 1080 unless a different size is stated. [Run receipts](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/ACC.md).
+
+The Payables map comparison used a synthetic point on Accounting Demo Supplier. Finance AP opened the named map from a bill, saw the recorded coordinates and returned to the same supplier. Demo Consultant, Demo Contractor and Accounting Demo Freight had no View map action in this fixture. [Map receipt](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/ACC-mapped-supplier.png).
+
+| Activity | December outcome | What was observed and what remains |
+|---|---|---|
+| ACC-04 | exercised | finance.gl opened posted journal 100000 from the first ledger page, saw its posted state and audit history, and returned to the same page of entries. December spot check passed. |
+| ACC-05 | exercised | john.doe saved a write-off tolerance of 5 and toggled self-approval. After reload the toggle remained On and the tolerance remained 5. Original Off and blank tolerance were restored and reloaded. finance.admin had no self-approval radio control. |
+| ACC-11 | exercised / partial | finance.ap placed a hold on the $240 BOSS_ACCT_BILL_REVIEW and asked for release. finance.approve independently released it. After reload the bill showed Received and its hold history named Finance Approve with the reason “Evidence reviewed.” Final bill approval remains open. |
+| ACC-14 | exercised / partial | finance.ap and finance.approve compared proposed run 100000, its $120 included bill and excluded suppliers. The independent approver approved it and the reloaded header showed Approved. Treasury execution, files and recovery remain open. |
+| ACC-21 | exercised / partial | finance.admin saw a $125 invoice and a payroll bank-line blocker alongside 14 clear checks. On staged closed October 2025, Tab then Enter and pointer both opened Reopen; Escape preserved Closed. ArrowDown focused the wrapper and Enter closed the menu without opening the form. ACC-UI-041 remains P2. |
+| ACC-25 | exercised / partial | finance.tax ran 1099 preparation for FY2026 in the actual 120 × 40 terminal. One $750 statement was made, one vendor failed and two were not reported. The footer duplicated the counts and clipped the end. Messages showed the full reason that Demo Consultant had no taxpayer identification number. ACC-UI-028 remains P3. |

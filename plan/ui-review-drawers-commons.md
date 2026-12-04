@@ -13,7 +13,7 @@ Prepare the actors from the [groups and Commons/Comms grants](../data/BossSetupD
 
 Use the [dated evidence archive](../../../../../../mr-moqui-info/ui-review/README.md) to resolve the former staging paths in §6.
 
-**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+[December 4 live outcomes](#live-review--december-4-2026) are recorded below. Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -1288,3 +1288,25 @@ Actual browser media/recording, external provider/device success, disconnected r
 #### Waves 4–8 — technical review follow-up
 
 A source review of the Wave 4–8 commits corrected their implementation without changing a finding's outcome. Chat, Inbox and Compose dates use the user's zone *and* language again: `moqui.l10n.formatZoned` (Intl, user locale and zone) with `dayKey`/`dayNumber`, in place of fixed English patterns that had lost localized names and 24-hour clocks (023/035). Consent text comes from the consent service instead of being scraped from chip HTML (038). The Account factor list leaves out codes sent from a factor. Appearance save keeps its rendered marker, now that the static form's action is confirmed to be the same cached `/apps` URL from every shell (037). The static section preparation is `statics/prepare.rs`; the TUI multi-choice check is one session helper, and JSON choice lists of numbers initialize too (036/039). Marble's My Account factor list was checked and does not carry an authenticator secret; a regression spec now guards it.
+
+**DC-UI-046 — P3, open, December 4.** Joe chose Private contact in the vault’s New item dialog. The item title and the contact’s name both had the visible and accessible label “Name”. Entering both values saved the contact and it reappeared after locking and reopening. A user navigating by label cannot distinguish the two fields. [Observed labels and retest](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/DC-observations.json).
+
+## Live review · December 4, 2026
+
+Framework `5ecb33cae`, mr-boss `e8a8f1d9`, Mantle `8bf3624c`. A fresh disposable demo database was loaded with local email capture. The review used named roles in Chromium at 1920 × 1080 unless a different size is stated. [Run receipts](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/DC.md).
+
+| Activity | December outcome | What was observed and what remains |
+|---|---|---|
+| DC-01 | exercised | Joe selected Commons and Comms in All applications and reached Commons Home and Comms Inbox. Back returned to the prior app. This is the December launcher spot check. |
+| DC-02 | exercised / partial | Joe selected text on Home, opened Create → Task and cancelled. From a Contacts record the same drawer offered Activity and linked a new task to Accounting Demo Freight. Today also opened. Browser-extension payload and keyboard return remain open. |
+| DC-07 | exercised / partial | Joe created a disposable private contact, locked and reopened its vault, then followed normal navigation to Contacts. The private name appeared in the combined list. Back → Lock → Forward to the same Contacts list removed it. Ordinary directory entries remained available. Mobile contact actions remain open. |
+| DC-09 | exercised / partial | Joe opened Calendar, saw the dated recurring event, then inspected bookable rooms and equipment in Schedules. The approver handoff and attendee view of a changed private occurrence remain open. |
+| DC-10 | exercised / partial | Joe inspected Calendars and Sync. A disposable DAV credential was created and its scope survived reload, then it was revoked and the row disappeared. Calendar publication and a separate sync client remain open. |
+| DC-11 | exercised / partial | Joe inspected the personal and versioned drives, created review-receipt.txt in My files, then selected it and opened its Share dialog. A second-user revision, restore, trash and linked attachment remain open. |
+| DC-12 | exercised / partial | Joe created a public link for review-receipt.txt. An anonymous browser saw the named file and Download. Joe confirmed Revoke, and a reload of the original link no longer showed the file. Anonymous upload, end-date enforcement and comparing downloaded bytes remain open. No link value was retained. |
+| DC-18 | exercised / partial | Joe opened Chat at 390 × 900 and saw direct and team conversations in the 120-column terminal. My stickers showed no packs and explained its file limits. JMP required a chat bridge ID and the instance had no configured carrier. Sticker send and retry remain open. |
+| DC-21 | exercised / partial | Joe opened Account and Sync, created a disposable DAV app password and verified its Calendars, contacts and files purpose after reload. Revocation removed the device row after reload. No credential value was retained. Comparing old and active sessions remains open. |
+| DC-22 | exercised / partial | Joe moved between Commons and Comms and returned to Home. The cross-app return worked under an ordinary staff identity. Role changes and the remaining launcher and panel cases are open. |
+| DC-23 | exercised / partial | Joe created a disposable single-secret vault and saved a synthetic login. He then created a private-contact item, locked the vault, reopened it using the secret and followed normal navigation to the merged Contacts list. The terminal showed guidance for vault keys and contacts. Native autofill remains open. DC-UI-046 records two Name fields in the contact editor. |
+| DC-24 | exercised / partial | Joe created Review handoff board in Knowledge, drew a rectangle in Comms, saved a version and returned to Knowledge. Open the board reopened the same board and its Version history. Reader comparison remains open. |
+| DC-19 | inspected | Joe opened Calls and its history and recording links. No call was active or ringing and carrier calling was unavailable. A prepared call with a presenter and attendee is required to check Presenter controls. |

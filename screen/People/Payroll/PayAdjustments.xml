@@ -196,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field-layout>
                     </form-single>
                 </container-dialog>
-                <link url="${hoursUrl}" url-type="plain" text="Hours for pay" icon="sym_o_more_time" link-type="anchor-button" condition="hoursUrl"/>
+                <link url="${hoursUrl}" text="Hours for pay" icon="sym_o_more_time" link-type="anchor-button" condition="hoursUrl"/>
             </container>
         </container>
         <section name="NotOpen" condition="!adjustmentsFound">

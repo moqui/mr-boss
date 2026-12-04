@@ -1,6 +1,6 @@
 # IronStone BOSS — UI review: Admin
 
-Prepare the first live review of Admin from its [app root](../screen/Admin.xml) at `/qapps/Admin`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. **All live outcomes are pending.**
+Prepare the first live review of Admin from its [app root](../screen/Admin.xml) at `/qapps/Admin`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. The December 4 live outcomes are in §5.
 
 ## 1. Scope and setup
 
@@ -255,19 +255,28 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 | Activity | Current status | Result, evidence and finding |
 |---|---|---|
-| ADM-01 — End a membership and a session | pending | — |
-| ADM-02 — Review a grant and manage a recovery key | pending | — |
-| ADM-03 — Inspect an organization and revise a setting | pending | — |
-| ADM-04 — Follow a queued message to its destination | pending | — |
-| ADM-05 — Explain an import and its audit trail | pending | — |
-| ADM-06 — Follow a framework administration handoff | pending | — |
-| ADM-07 — Replace a staff invitation and complete enrollment | pending | — |
-| ADM-08 — Route a failed order to its owner | pending | — |
-| ADM-09 — Recover an organization vault with its holders | pending | — |
-| ADM-S — Supporting inspection | pending | — |
+| ADM-01 — End a membership and a session | exercised / partial | admin.admin ended Walk Staff’s Purchasing membership with a reason and signed out the fixture session. The retained membership and session state passed the 1280 × 1000 browser assertions. Cancellation and an unaffected second session remain open. |
+| ADM-02 — Review a grant and manage a recovery key | exercised / partial | admin.access opened the dated Admin review of 12 groups. The summary identified a privileged Access administrator with a sealed grant, and individual rights showed “Change · Sealed.” Recovery-key setup also requires an enrolled holder and personal key. A threshold operation and its cancellation remain open. |
+| ADM-03 — Inspect an organization and revise a setting | exercised / partial | admin.configure opened Ziziwork Retail & Wholesale, returned to Organizations, and opened its inherited Constitution and Customize control. A saved, restored local edit and a mapped address remain open. |
+| ADM-04 — Follow a queued message to its destination | exercised / partial | admin.integrations opened Connections and Message types. After the ADM-UI-001 repair, admin.operations followed a staged transport from its queue to its status history. Provider delivery was not verified. |
+| ADM-05 — Explain an import and its audit trail | exercised / partial | admin.data opened Imports and inspected its supported transfer types. After ADM-UI-001, admin.backup opened Backups and saw the empty archive list. Mixed import results, retry and archive recovery remain open. |
+| ADM-06 — Follow a framework administration handoff | exercised | admin.admin saw the instance-administrator explanation beside Agent definitions, A2A tasks and Gateway client keys. From the same page john.doe followed Models and endpoints into System and returned to the Agents table. No provider call was made. |
+| ADM-07 — Replace a staff invitation and complete enrollment | exercised / partial | admin.identity sent a locally captured invitation for a synthetic Retail staff member, reopened the Invitations list and selected Resend. The same invitation remained after reload. Enrollment, invalidation of the first link and factor registration remain open. |
+| ADM-08 — Route a failed order to its owner | exercised / partial | admin.operations followed failed transport 100003 through its status history. The queue explained that recovery also needs COMMERCE_CHANNEL_OPERATE. The Commerce owner saw the corresponding channel, two failures and its recovery entry. Retry and isolation of the other failed order remain open. |
+| ADM-09 — Recover an organization vault with its holders | exercised / partial | The disposable Admin screen showed no recovery keys and offered New recovery key. The 120-column terminal explained the browser and local CLI paths. A maker, enrolled holders and a recoverable disposable vault are still required for the threshold walk. |
+| ADM-S — Supporting inspection | inspected | admin.configure opened the Retail organization and its setup and contact panels. This record offered no map. A mapped address, attachment and reader comparison remain open. |
 
-No live findings recorded. Assign `ADM-UI-001` to the first observed finding and retain its activity, route, role, expected and observed result, evidence and retest outcome.
+### ADM-UI-001 · P1 · fixed and verified
+
+The Operations operator could not open System messages or Mail queue. The Backup operator could not open Backups. At 1920 × 1080, all three Material routes displayed an authorization error in place of the work area. The shell fetched the Admin root, then received HTTP 403 on the parent area’s `actions` request before it could display the permitted child.
+
+The three specialist artifact groups now grant only the corresponding parent’s `actions` transition, with inheritance off. On a freshly loaded database the same operators reopened their assigned screens. All three parent requests returned HTTP 200. System messages and Mail queue showed their filter and list controls, and Backups displayed “No archive yet.” The focused `AdminAreaPanels` regression failed with 403 on the original data and passed on the corrected data. [System messages before](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/SystemMessages-before.json) · [after](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/SystemMessages-after.json) · [Mail queue after](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/MailQueue-after.json) · [Backups after](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/Backups-after.json).
+
 
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
+
+## Live review · December 4, 2026
+
+Framework `5ecb33cae`, mr-boss `e8a8f1d9`, Mantle `8bf3624c`. A fresh disposable demo database was loaded with local email capture. The review used named roles in Chromium at 1920 × 1080 unless a different size is stated. [Run receipts](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/ADM.md).

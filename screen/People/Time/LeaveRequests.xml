@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row q-gutter-sm">
                 <link url="." text="Request leave" icon="sym_o_add" link-type="anchor-button" btn-type="primary" parameter-map="{request:'Y'}"
                         condition="request != 'Y'"/>
-                <link url="${calendarUrl}" url-type="plain" text="Team calendar" icon="sym_o_calendar_month" link-type="anchor-button"
+                <link url="${calendarUrl}" text="Team calendar" icon="sym_o_calendar_month" link-type="anchor-button"
                         condition="calendarUrl"/>
             </container>
         </container>

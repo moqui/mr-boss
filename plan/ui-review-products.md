@@ -7,6 +7,8 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 ## Next pass · December 4, 2026
 
+The [December 4 live results](#december-4-2026-live-review) record each activity visited, the evidence and the branches still open.
+
 Source baseline **mr-boss `320ea2e8`**. Start with **PRD-07, PRD-15, PRD-22–24 and the unresolved branches in the November 16 ledger**. The dated results in §6 belong to earlier runs. For a spot check, use PRD-01. Find the previously exercised catalog product and return to the filtered list. This checks the ordinary lookup alongside the changed cost and price branches.
 
 Prepare the actors from [groups and root grants](../data/BossSetupData01GroupsAndLaunchers.xml) (with the Prices and SupplierPrices grants), [area grants and permissions](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/28Products.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order.
@@ -858,6 +860,20 @@ phone or terminal walks in acceptance. Do not recreate ProductsShots or add scre
 
 **December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
+### December 4, 2026 live review
+
+Framework `5ecb33cae`, mr-boss `e8a8f1d9`, mr-mantle `8bf3624c`. Disposable demo database and local mail capture. Screenshots and JSON receipts in the [supply review evidence](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/supply/). Interactive Chrome sessions used the default light theme at 1920 × 1080 unless a row states otherwise. The existing browser regressions use their declared 1280px widths. Open branches retain their original activity IDs.
+
+| Activity | Result this pass | Evidence |
+| --- | --- | --- |
+| PRD-01 | Exercised / spot check passed. Catalog reader followed Virtual to the Services work shirt BOSS_PRD_VIRT. Browser Back returned to the virtual filter with the product still listed. | `prd01-{filtered,product,return}.json` |
+| PRD-07 | Exercised / partial. Services price reader selected BOSS_PRD_OWN, saw USD 15.00 and followed its row history. On the Retail side the price editor found the Contoso USD 17.50 negotiated DEMO_1_1 price. The row identified BOSS_SAL_AGR_CONTOSO, offered History and directed edits to its agreement. Organization filter, later-page discovery and bulk branches remain. | `prd07-{sample-price,sample-history,retail-agreement}.json`, `temporary-price-role-restore.json` |
+| PRD-15 | Exercised / partial. Independent reviewer approved the Services BOSS_COST_SAMPLE draft at USD 6.25. The author cloned it to 100000; their approval was refused with self-approval off and persisted after enabling the dated exception. Policy restored. The inventory accountant followed the approved estimate to valuation, where the disabled Accounting setting explained why preview was unavailable. Approved PDF and print returned HTTP 200. No valuation posting was performed this run. | `prd15-independent-persist.json`, `prd15-author-{disabled,enabled}-reopen.json`, `prd15-author-policy-off.json`, `prd15-finance-{outputs,revalue}.json`, `prd15-approved.pdf`, `prd15-tui.txt` |
+| PRD-24 | Exercised / partial. Scoped Services price readers opened BOSS_PRICE_LIST under Sales/Agreements and Commerce/Merchandising. Each mounted print and PDF link returned HTTP 200. Both PDFs contained the Services list, currency and BOSS_PRD_OWN. A Sales agreement keeper without price authority received the expected explanation. Sales and Maintenance opened Product360 for DEMO_1_1 and BOSS_PRD_OWN without a Chatter error. Other handoffs and modes remain. | `prd24-{Sales,Commerce}-outputs.json`, `prd24-{Sales,Commerce}.pdf`, `prd24-{sales-without-price,sales-product,maint-services}.json` |
+| PRD-02 | Exercised / partial. Catalog editor created and activated a new draft and assigned its SKU and customer code. Lookup by the customer code found the same product. Other historical branches retain their dated status. | `supply-regressions.txt` |
+| PRD-22 | Exercised / partial. A temporary permission holder enabled dated cost self-approval. The ordinary catalog administrator saw the protected value read-only, changed Packaging to Disabled and saved. The holder reopened and saw both intended values. Both original settings were restored and confirmed after reload. The cost-approval consumer was exercised under PRD-15. Other consumers remain. | PRD-UI-041; `prd22-{policy-enabled,other-saved,holder-reread,final-restore}.json` |
+| PRD-23 | Exercised / partial. Searching “catalog sample” as catalog.reader returned the Services sample BOSS_PRD_OWN. Role-specific tabs were checked under PRD-24. Other role and scope branches remain. | `prd23-catalog-scope.json` |
+
 ### Activity coverage ledger
 
 **Pending** means not reviewed; **inspected** means source/render/visual inspection only; **exercised** means steps
@@ -939,6 +955,7 @@ leads separate until investigated.
 | PRD-UI-033 / observed / P2 | PRD-07 Standard correction | Standard unreferenced sales price | Duplicate hidden start dates became an array and refused valid correction | followup standard-final; ProductsPricing red/green | BOSS | Keep one canonical hidden date; disable display auto-hidden duplicate |15 Pricing checks; Standard2/2 plus actual terminal12.50→12.75;98c86d78 |
 | PRD-UI-034 / observed / P2 | PRD-22 terminal settings | Catalog administrator; consecutive saves | Successful save retained old as-of view/token; reload showed old policy and next save was stale | followup-20261110 tui-settings baseline/after; followup-engineering settings-redirect red/green | BOSS | Explicitly clear successful Catalog/Variant/Pricing response dates with supported empty-string expression |14 Catalog checks; actual Catalog/Variant consecutive saves and restored values;454e5092 |
 | PRD-UI-035 / observed / P2 | PRD-13 terminal routing release | Approver on unused disposable routing100055 | Save/F5 showed prior released operation name; fresh Go showed persisted new release | followup-20261110 tui-routing; followup-engineering routing-redirect-lead | BOSS | Supported explicit empty-date expression on nine successful routing authoring responses |21 Methods checks; actual subsequent release/F5 shows new name,1released/0draft without fresh Go;0ccbe6b4 |
+| PRD-UI-041 / observed / P2 / open | PRD-22 dated settings history | catalog.admin, Catalog settings, Material light, 1920 × 1080 | After a second dated change, Effective from and Through show epoch milliseconds such as `1796399597507` and `1796399599772`. The current policy header shows a readable local date, but an editor must convert the history values to compare when previous policies applied. | `prd22-other-saved.png`, `prd22-holder-reread.json` | BOSS Products settings history | Recorded for follow-up. |
 
 ### Static leads
 

@@ -117,8 +117,8 @@ along with this software (see the LICENSE.md file). If not, see
             selfStep = stepRows.find(row => row.stepKindEnumId == 'RskSelf') || null
             managerStep = stepRows.find(row => row.stepKindEnumId == 'RskManager') || null
             readsFiles = !!(found?.isReviewer || found?.isDevelop || (found?.isSelf && ['PrvReleased', 'PrvAcknowledged'].includes(review?.statusEnumId)))
-            reviewsUrl = sharedLinks?.['Performance/Reviews'] || '/qapps/People/Performance/Reviews'
-            goalsUrl = sharedLinks?.['Performance/Goals'] || '/qapps/People/Performance/Goals'
+            reviewsUrl = sharedLinks?.['Performance/Reviews'] || '//People/Performance/Reviews'
+            goalsUrl = sharedLinks?.['Performance/Goals'] || '//People/Performance/Goals'
             releaseUrl = '/apps/People/Performance/ReviewRelease'
             revisionMap = {performanceReviewId: performanceReviewId, expectedRevision: review?.revision}
         ]]></script>
@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Not available"/>
                     <box-body>
                         <label type="p" text="This review is not available to you."/>
-                        <link url="${reviewsUrl}" url-type="plain" text="Back to reviews" link-type="anchor"/>
+                        <link url="${reviewsUrl}" text="Back to reviews" link-type="anchor"/>
                     </box-body>
                 </container-box>
             </widgets>
@@ -154,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
                         <container style="col-12 col-md row q-gutter-md">
-                            <link url="${reviewsUrl}" url-type="plain" text="Reviews" link-type="anchor" icon="sym_o_arrow_back"/>
+                            <link url="${reviewsUrl}" text="Reviews" link-type="anchor" icon="sym_o_arrow_back"/>
                             <label text="Overall rating: ${review.ratingText}" type="span" style="text-caption" condition="review.ratingText"/>
                             <label text="Released ${review.releasedText}" type="span" style="text-caption" condition="review.releasedText"/>
                             <label text="Acknowledged ${review.acknowledgedText}" type="span" style="text-caption" condition="review.acknowledgedText"/>
@@ -469,7 +469,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Goals"/>
                     <box-body>
                         <label type="p" text="The goals agreed in this review, and the person's goals, are on Goals."/>
-                        <link url="${goalsUrl}" url-type="plain" text="Goals of this review" link-type="anchor" icon="sym_o_flag"
+                        <link url="${goalsUrl}" text="Goals of this review" link-type="anchor" icon="sym_o_flag"
                                 parameter-map="{performanceReviewId:performanceReviewId}"/>
                     </box-body>
                 </container-box>

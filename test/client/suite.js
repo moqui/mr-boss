@@ -17,6 +17,7 @@ suite(
         "CommerceThemesWalk",
         "InsightsDashboardsWalk",
         "AdminUsersWalk",
+        "AdminAreaPanels",
         "PeopleHireWalk",
         "MaintenanceWorkOrdersWalk",
         "SalesPipelineWalk",

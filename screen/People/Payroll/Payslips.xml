@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm">
             <container style="col"><label text="Payslips" type="h5"/></container>
             <container style="col-auto row q-gutter-sm">
-                <link url="${runsUrl}" url-type="plain" text="Pay runs" link-type="anchor-button" icon="sym_o_payments"/>
+                <link url="${runsUrl}" text="Pay runs" link-type="anchor-button" icon="sym_o_payments"/>
             </container>
         </container>
         <label type="p" style="text-caption m-muted" text="An approved pay run's results are its payslips. While a pay group is in preview mode its slips are previews: payroll's alone, never issued and never paid."/>
@@ -116,10 +116,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="SlipList" list="slipRows" skip-form="true" paginate="true">
                             <field name="personName">
                                 <conditional-field condition="historical" title="Employee">
-                                    <link url="${detailUrl}" url-type="plain" text="${personName}" link-type="anchor" parameter-map="{legacyKey:legacyKey}"/>
+                                    <link url="${detailUrl}" text="${personName}" link-type="anchor" parameter-map="{legacyKey:legacyKey}"/>
                                 </conditional-field>
                                 <default-field title="Employee">
-                                    <link url="${detailUrl}" url-type="plain" text="${personName}" link-type="anchor" parameter-map="{payslipId:payslipId}"/>
+                                    <link url="${detailUrl}" text="${personName}" link-type="anchor" parameter-map="{payslipId:payslipId}"/>
                                 </default-field>
                             </field>
                             <field name="periodText"><default-field title="Period"><display/></default-field></field>

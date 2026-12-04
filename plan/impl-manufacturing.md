@@ -2211,6 +2211,8 @@ and service names, and `Shared/SupplyPlanning`, which Purchasing mounts when it 
 
 ### P14 — Subcontracting
 
+December 4 review (MFG-UI-002): a buyer can edit price basis on an existing agreement with custody. The form and its transition omit planner-only values for a buyer. The ordered subcontract and ManufacturingSubcontracting regression verified the change.
+
 Design §7 SubcontractOperations, SubcontractDetail, Supplier360, OrderDetail and ShipmentDetail; crosscut
 CX-SUBCONTRACT; review §4.1 steps 26–31.
 

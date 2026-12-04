@@ -321,7 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{payrollExchangeBatchId:batch.payrollExchangeBatchId, part:'file'}" condition="batch.files"/>
                             <link url="exchangeFile" text="Download manifest" icon="sym_o_description" link-type="anchor" target-window="_blank"
                                     parameter-map="{payrollExchangeBatchId:batch.payrollExchangeBatchId, part:'manifest'}" condition="batch.files?.manifest"/>
-                            <link url="${payRunUrl}" url-type="plain" text="Pay run ${batch.payrollRunId}" icon="sym_o_payments" link-type="anchor"
+                            <link url="${payRunUrl}" text="Pay run ${batch.payrollRunId}" icon="sym_o_payments" link-type="anchor"
                                     parameter-map="{payrollRunId:batch.payrollRunId}" condition="batch.payrollRunId"/>
                         </container>
                     </container>

@@ -120,6 +120,8 @@ feature("a planner reviews a draft of DEMO_1_1 with what is producible now, crea
         detail.errors.length == 0
         detail.output.includes("Release")
         detail.output.includes("Lifecycle")
+        detail.output.includes("/apps/Manufacturing/WorkOrders/WorkOrderDetail/Traveler?")
+        detail.output.includes("/apps/Manufacturing/WorkOrders/WorkOrderDetail/PickSheet?")
         released == ""
         runOf(workEffortId).statusId == "WeApproved"
         operations.errors.length == 0
