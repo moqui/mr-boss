@@ -270,6 +270,10 @@ feature("a state change queued offline with what the client saw: a mail or inter
         const mailConflict = state(Object.assign({ seen: { isRead: false } }, lunch), "unread")
         const mailStill = one("moqui.basic.email.EmailMessage", { emailMessageId: "BOSS_DEMO_MAIL_LUNCH" }).isRead
         const mailDone = state(Object.assign({ seen: { isRead: true } }, lunch), "unread")
+        // read online since the client's mirror saw it unread: the read the mirror queued is done, not a conflict
+        state(lunch, "read")
+        const mailAlready = state(Object.assign({ seen: { isRead: false } }, lunch), "read")
+        state(lunch, "unread")
         // labels compare only the labels the action changes: one put on elsewhere is not a conflict
         state(lunch, "labels", { addLabelIds: "BOSS_DEMO_MAIL_L_NEWS" })
         const labelDone = state(Object.assign({ seen: { labelIds: [] } }, lunch), "labels", { addLabelIds: "BOSS_DEMO_MAIL_L_FOLLOWUP" })
@@ -282,6 +286,8 @@ feature("a state change queued offline with what the client saw: a mail or inter
             roleTypeId: "MessageTo" })
         const internalDone = state(Object.assign({ seen: { isFlagged: false } }, im4), "flag")
         state(im4, "unflag")
+        // unflagged on the server already: the unflag queued from what the client saw is done
+        const internalAlready = state(Object.assign({ seen: { isFlagged: true } }, im4), "unflag")
         // a reply came since the newest message the client saw: a read does not take it unseen
         const newer = state({ store: "internal", threadId: "BOSS_DEMO_MAIL_IM1", seen: { latestMessageId: "BOSS_DEMO_MAIL_IM1" } }, "read")
         // one message of that thread: its own newest is itself, whatever replies came
@@ -293,7 +299,7 @@ feature("a state change queued offline with what the client saw: a mail or inter
         // what the user does not see is not found, not a conflict
         const unseen = state({ store: "internal", threadId: "BOSS_NO_SUCH_IM", seen: { isRead: false } }, "read")
         const unseenMail = state({ store: "email", threadId: "BOSS_NO_SUCH_MAIL", seen: { isRead: false } }, "read")
-        return { mailConflict, mailStill, mailDone, labelDone, labelConflict, internalConflict, internalStill, internalDone, newer, oneMessage, ended, unseen, unseenMail }
+        return { mailConflict, mailStill, mailDone, mailAlready, internalAlready, labelDone, labelConflict, internalConflict, internalStill, internalDone, newer, oneMessage, ended, unseen, unseenMail }
     },
     then(v) {
         v.mailConflict.status == 200
@@ -302,6 +308,10 @@ feature("a state change queued offline with what the client saw: a mail or inter
         v.mailConflict.json.failedList[0].current.isRead == true
         v.mailStill == "Y"
         v.mailDone.json.updatedCount == 1
+        v.mailAlready.json.updatedCount == 1
+        v.mailAlready.json.failedList.length == 0
+        v.internalAlready.json.updatedCount == 1
+        v.internalAlready.json.failedList.length == 0
         v.labelDone.json.updatedCount == 1
         v.labelConflict.json.failedList[0].reason == "conflict"
         v.labelConflict.json.failedList[0].current.labelIds.includes("BOSS_DEMO_MAIL_L_FOLLOWUP")

@@ -619,7 +619,9 @@ along with this software (see the LICENSE.md file). If not, see
             which the client shows (the server's change wins). A thread's state is as the Inbox shows it (a flag's on the
             message it flags, labels only those the action adds or removes). Mail is checked by
             EmailClientServices.check#SeenState, an internal message by check#InternalSeenState. close and reopen take no
-            seen. A clientRef makes the request once (org.moqui.comms.InboxServices.run#Operation).
+            seen. A target whose only difference is the action's own field, with the server already at the action's result (a
+            read of a thread read since), is done, not a conflict. A clientRef makes the request once
+            (org.moqui.comms.InboxServices.run#Operation).
         </description>
         <in-parameters>
             <parameter name="targetList" type="List"/>
@@ -656,14 +658,34 @@ along with this software (see the LICENSE.md file). If not, see
             const internalOnly = {spam: 'Spam is for mail', notSpam: 'Spam is for mail', move: 'Internal messages have no folders',
                 deleteForever: 'Internal messages are archived, not deleted'}
             const labelIds = action === 'labels' ? asList(addLabelIdList).concat(asList(removeLabelIdList)) : null
-            // a target with seen whose state changed on the server since: named as a conflict with the state now, and left as it is.
-            // The check runs in its own transaction, with no error for a target not found (the action then says so)
+            // a target with seen whose state changed on the server since: named as a conflict with the state now, and left as it is;
+            // one already at the action's result is done (true either way: the action is not called). The check runs in its own
+            // transaction, with no error for a target not found (the action then says so)
+            // a conflict only in the action's own field, with the server already at the action's result (the client's mirror was
+            // older than the server, which made the same change since): done, not a conflict. A newer message stays a conflict
+            const millisOf = (value) => value == null || value === '' ? null : (typeof value === 'object' && typeof value.getTime === 'function' ? value.getTime() : Number(value))
+            const RESULTS = {read: ['isRead', (now) => now.isRead === true], unread: ['isRead', (now) => now.isRead === false],
+                flag: ['isFlagged', (now) => now.isFlagged === true], unflag: ['isFlagged', (now) => now.isFlagged === false],
+                archive: ['archived', (now) => now.archived === true], unarchive: ['archived', (now) => now.archived === false],
+                snooze: ['snoozedThruDate', (now) => now.snoozedThruDate != null && Number(now.snoozedThruDate) === millisOf(snoozedThruDate)],
+                unsnooze: ['snoozedThruDate', (now) => now.snoozedThruDate == null],
+                move: ['emailFolderId', (now) => Array.isArray(now.emailFolderIdList) && now.emailFolderIdList.length === 1 && String(now.emailFolderIdList[0]) === String(emailFolderId)]}
+            const alreadyDone = (check) => {
+                const result = RESULTS[action]
+                const different = Array.from(check.differentList || [])
+                return !!result && !!check.current && different.length === 1 && different[0] === result[0] && result[1](check.current)
+            }
             const seenConflict = (checkService, checked, target, key) => {
                 if (!target.seen || typeof target.seen !== 'object') return false
                 const check = ec.service.sync().name(checkService).parameters(Object.assign({seen: target.seen, onlyLabelIds: labelIds}, checked))
                         .requireNewTransaction(true).call() || {}
                 if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                 if (!check.conflict) return false
+                if (alreadyDone(check)) {
+                    updatedCount++
+                    doneKeys.push(key)
+                    return true
+                }
                 failedList.push({key: key, message: ec.l10n.localize('Changed on the server'), reason: 'conflict', current: check.current})
                 return true
             }
