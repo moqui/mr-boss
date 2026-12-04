@@ -55,7 +55,7 @@ spec({
     },
     cleanupSpec() {
         login("john.doe")
-        if (ownId) sys(() => call("org.moqui.mail.EmailClientServices.delete#EmailAccount", { emailAccountId: ownId, deleteLocalCopies: true }))
+        if (ownId) sys(() => { call("org.moqui.mail.EmailClientServices.delete#EmailAccount", { emailAccountId: ownId, deleteLocalCopies: true }); ec.factory.waitWorkerPoolEmpty(50) })
         sys(() => call("ironstone.comms.MailDemoServices.load#MailSettingsDemo", {}))
         for (const key of ["MAIL_READING_PANE", "MAIL_MARK_READ_SECONDS", "MAIL_UNDO_SECONDS", "MAIL_ARCHIVE_NEXT", "MAIL_REMOTE_IMAGES",
                 "MAIL_CONVERSATION", "MAIL_DEFAULT_ACCOUNT", "MAIL_SIGNATURE_PLACEMENT", "MAIL_SWIPE_LEFT", "MAIL_SWIPE_RIGHT"]) ec.user.setPreference(key, null)
