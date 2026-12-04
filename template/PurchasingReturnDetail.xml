@@ -112,6 +112,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <actions>
                         <set field="rh" from="returnHeader"/>
                         <set field="replaceKey" from="'return-replace-' + ec.user.randomString(20)"/>
+                        <set field="authorizationUrl" from="'/apps/Purchasing/Returns/ReturnAuthorization?renderMode=html-print&amp;lastStandalone=true&amp;returnId='
+                                + encodeURIComponent(returnId)"/>
                     </actions>
                     <widgets>
                         <context record-entity="mantle.order.return.ReturnHeader" record-id="${returnId}"
@@ -174,9 +176,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                         </form-single>
                                     </container-dialog>
-                                    <link url="${sharedLinks['Returns/ReturnAuthorization']}" text="Print authorization"
-                                            link-type="anchor-button" icon="sym_o_print" target-window="_blank"
-                                            parameter-map="{returnId:returnId, renderMode:'html-print'}"/>
+                                    <link url="${authorizationUrl}" url-type="plain" text="Print authorization"
+                                            link-type="anchor-button" icon="sym_o_print" target-window="_blank"/>
                                     <link url="purchasingCancelReturn" text="Cancel return" link-type="hidden-form"
                                             condition="rh.canCancel" parameter-map="{returnId:returnId}"
                                             confirmation="Cancel return ${returnId}? Nothing has been sent back or credited."/>

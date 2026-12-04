@@ -143,10 +143,13 @@ feature(
     "QuoteComparison's and Award's one html render; no award yet on the quote; a declined quote stays out of Purchase orders",
     {
         when() {
-            const compared = asUser(users.buyer, () => page("Sourcing/QuoteComparison", {requestId: state.requestId}, "html"))
             const item = Array.from(
                 ec.entity.find("mantle.request.RequestItem").condition("requestId", state.requestId).disableAuthz().list()
             )[0]
+            const compared = asUser(users.buyer, () =>
+                page("Sourcing/QuoteComparison", {requestId: state.requestId, requestItemSeqId: item.requestItemSeqId, quantity: 3}, "html")
+            )
+            const exportLinks = Array.from(compared.output.matchAll(/href="([^"]*comparison(?:Csv|Print)\?[^"]*)"/g), match => match[1])
             const allocationsText = [state.quoteId, state.lineSeqId, item.requestItemSeqId, "5"].join(":")
             const award = asUser(users.buyer, () => page("Sourcing/Award", {requestId: state.requestId, allocationsText}, "html"))
             const awards = asUser(users.buyer, () =>
@@ -171,13 +174,15 @@ feature(
                 .condition("orderId", state.otherQuoteId)
                 .disableAuthz()
                 .one()
-            return {compared, award, awards, closedIds: Array.from(closed.orderRows || []).map(row => row.orderId), marked}
+            return {compared, exportLinks, award, awards, closedIds: Array.from(closed.orderRows || []).map(row => row.orderId), marked}
         },
-        then({compared, award, awards, closedIds, marked}) {
+        then({compared, exportLinks, award, awards, closedIds, marked}) {
             compared.errors.join(" | ") == ""
             compared.output.includes("Compare quotes")
             compared.output.includes("Awaiting the supplier")
             compared.output.includes("8.75")
+            exportLinks.length == 2
+            exportLinks.every(link => link.includes("quantity=3") && link.includes("requestItemSeqId=01"))
             award.errors.join(" | ") == ""
             award.output.includes("Review the award")
             award.output.includes("Place 1 quote")

@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- people with a vault key the user may reach, to add as a member or send an item to: [{value (userId), label}];
         holders=true: those who also hold VAULT_RECOVERY, to split a recovery key to -->
-    <transition name="userChoices" method="get" read-only="true">
+    <transition name="userChoices" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.VaultPeopleServices.search#VaultPeople')
                 .parameters({term: term || '', recoveryHolders: String(holders) === 'true'}).call()
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the groups a recovery key may be kept for (they hold VAULT_RECOVERY): [{value, label}] -->
-    <transition name="groupChoices" method="get" read-only="true">
+    <transition name="groupChoices" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.VaultPeopleServices.search#RecoveryGroups').parameter('term', term || '').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? [] : Array.from(out?.optionList || []))

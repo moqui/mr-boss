@@ -114,6 +114,7 @@ feature("ReturnDetail shows the eligible receipts and the item by receipt; the b
         render.errors == []
         render.output.includes("Supplier return " + state.returnId)
         render.output.includes("Eligible receipts")
+        render.output.replace(/&amp;/g, "&").includes("/apps/Purchasing/Returns/ReturnAuthorization?renderMode=html-print&lastStandalone=true&returnId=" + state.returnId)
         render.output.includes("Receipt " + state.fixture.assetReceiptId)
         before.returnHeader.canAuthorize == true
         before.eligibleRows.some(row => row.assetReceiptId == state.fixture.assetReceiptId && row.eligibleQuantity == 3)

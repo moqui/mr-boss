@@ -179,3 +179,21 @@ feature("a recovery key's holders and the recovery groups are not told to a user
         groups.length == 0
     }
 })
+
+feature("the recovery register answers the holder and group pickers' POST searches", {
+    when() {
+        login("admin.access")
+        const lookup = (transition, parameters) => {
+            const response = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml")
+                .render("Security/RecoveryKeys/" + transition, parameters, "post")
+            return {status: response.status, output: String(response.output || "").trim()}
+        }
+        return {people: lookup("userChoices", {holders: "true", term: "vault"}), groups: lookup("groupChoices", {term: "vault"})}
+    },
+    then({people, groups}) {
+        people.status == 200
+        groups.status == 200
+        Array.isArray(JSON.parse(people.output))
+        Array.isArray(JSON.parse(groups.output))
+    }
+})

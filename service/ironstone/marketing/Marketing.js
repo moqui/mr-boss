@@ -1236,6 +1236,24 @@ const choiceSources = {
         )
     },
     // P3: the email templates a list's policy or binding may name (Comms' templates arrive in P6), by id or description
+    automationFormPublications: (userScope, term, selected, p) => {
+        if (!userScope.capabilities.sendEdit) return []
+        const ids = choiceOrganizations(userScope, p)
+        if (!ids.length) return []
+        const forms = ec.resource.script("component://mr-mantle/service/mantle/marketing/MarketingForms.js")
+        const inScope = () => find("mantle.party.FormPublication")
+            .condition("organizationPartyId", "in", ids)
+            .condition("purposeEnumId", "in", forms.PUBLICATION_PURPOSES)
+        let query = inScope()
+        if (term) query = query.condition(textCondition(["publicationId", "titleText"], term))
+        const option = row => ({value: row.publicationId, label: row.titleText || row.publicationId})
+        const options = Array.from(query.orderBy("titleText,publicationId").limit(choiceLimit).list()).map(option)
+        if (selected && !options.some(row => row.value === selected)) {
+            const row = inScope().condition("publicationId", selected).one()
+            if (row) options.push(option(row))
+        }
+        return options
+    },
     // P16 review: the registration events of the organization named, by name, for a campaign author's "Link an event" (the link is
     // C.store#CampaignAssociation's, which checks the campaign's edit and the event's organization again)
     registrationEvents: (userScope, term, selected, p) => {

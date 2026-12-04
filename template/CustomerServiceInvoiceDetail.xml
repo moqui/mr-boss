@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'invoice', recordId:invoiceId, capability:'invoiceCredit'}"/>
             <service-call name="mantle.account.InvoiceServices.send#Invoice" out-map="sent"
-                    in-map="{invoiceId:invoiceId, operationKey:operationKey, toAddresses:(toAddresses || null), note:(note || null)}"/>
+                    in-map="{invoiceId:invoiceId, copyOnly:true, lastUpdatedStamp:lastUpdatedStamp, operationKey:operationKey, toAddresses:(toAddresses || null), note:(note || null)}"/>
             <script>if (!ec.message.hasError()) ec.message.addMessage('A copy of invoice ' + invoiceId + ' went to '
                     + (sent.successCount || 0) + ' of ' + Array.from(sent.recipientResults || []).length + ' recipients',
                     sent.failureCount ? 'warning' : 'success')</script>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ServiceInvoiceFound" condition="serviceInvoice">
                     <actions>
                         <set field="si" from="serviceInvoice.invoice"/>
-                        <set field="copyValue" from="{invoiceId:invoiceId, toAddresses:'', note:'',
+                        <set field="copyValue" from="{invoiceId:invoiceId, toAddresses:'', note:'', lastUpdatedStamp:si.lastUpdatedStamp,
                                 operationKey:'invoice-copy-' + ec.user.randomString(24)}"/>
                     </actions>
                     <widgets>
@@ -88,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="ServiceInvoiceCopyForm" transition="serviceInvoiceCopy" map="copyValue">
                                         <field name="invoiceId"><default-field><hidden/></default-field></field>
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
+                                        <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                         <field name="toAddresses">
                                             <default-field title="To" tooltip="The customer's billing addresses when empty">
                                                 <text-line size="40"/>

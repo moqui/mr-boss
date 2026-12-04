@@ -359,3 +359,51 @@ feature("CaseDetail's Customer Service section and NewCase's duplicate warning r
         newCase.output.includes("What kind of product is it?")
     }
 })
+
+feature("the mounted case correction persists the manager's due time and reason", {
+    when() {
+        const requestId = asUser(users.agent, () =>
+            invoke("mantle.request.SupportCaseServices.create#Case", {
+                organizationPartyId: ids.organizationId,
+                customerPartyId: ids.customerId,
+                requestTypeEnumId: "RqtSupport",
+                requestCategoryId: ids.supportQueueId,
+                requestName: "Clock correction regression"
+            }).requestId,
+            false
+        )
+        const episode = system(() =>
+            ec.entity.find("mantle.request.support.CaseSlaEpisode").condition({requestId, clockEnumId: "SlcFirstResponse"}).one()
+        )
+        const dueDate = new Date(Date.now() + 86400000)
+        const reason = "Customer agreed to tomorrow's deadline"
+        const response = asUser(users.manager, () =>
+            ec.screen.makeTest().rootScreen("component://mr-boss/screen/CustomerService.xml").render(
+                "Cases/CaseDetail/correctCaseSla", {requestId, caseSlaEpisodeId: episode.caseSlaEpisodeId, dueDate, reason}, "post"
+            )
+        )
+        const events = system(() =>
+            ec.entity.find("mantle.request.support.CaseSlaEvent").condition({requestId, eventTypeEnumId: "SetCorrection"}).list()
+        )
+        return {errors: Array.from(response.errorMessages || []), events, reason, due: Number(dueDate)}
+    },
+    then({errors, events, reason, due}) {
+        errors.length == 0
+        events.length == 1
+        events[0].reasonText == reason
+        Number(events[0].dueDate) == due
+    }
+})
+
+feature("the service administrator can see queue creation and editing with populated offered types", {
+    when() {
+        return asUser(users.admin, () => lib.page("Settings/Queues", {organizationPartyId: ids.organizationId}))
+    },
+    then(result) {
+        result.status == 200
+        result.errors.length == 0
+        result.output.includes("New queue")
+        result.output.includes("EditQueue")
+        result.output.includes("Support")
+    }
+})

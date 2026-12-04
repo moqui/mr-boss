@@ -338,6 +338,7 @@ function supplierContext(p) {
               }
             : null,
         purchasingCapabilities: {
+            buy: !!capabilities.buy,
             profileEdit: !!capabilities.profileEdit,
             approve: !!capabilities.approve,
             termsEdit: !!capabilities.termsEdit,

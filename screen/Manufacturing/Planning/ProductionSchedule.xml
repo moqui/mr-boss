@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                 title: row.operationName + ' ' + t('to') + ' ' + row.toFacilityName + ' ' + row.toStartText + ' – ' + row.toEndText,
                 text: row.operationName + ' ' + t('to') + ' ' + row.toFacilityName + ' ' + row.toStartText + ' – ' + row.toEndText + ' · ' + row.statusText
                     + ' · ' + t('asked by') + ' ' + row.requestedByName + (row.reason ? ': ' + row.reason : '')}))
-            const snapshotUrl = web + '/Planning/ScheduleSnapshot?renderMode=html-print&lastStandalone=true&plantId=' + encodeURIComponent(plant || '')
+            const snapshotUrl = '/apps/Manufacturing/Planning/ScheduleSnapshot?renderMode=html-print&lastStandalone=true&plantId=' + encodeURIComponent(plant || '')
                 + '&fromDay=' + encodeURIComponent(fromDay || '') + '&days=' + span
             const resource = {title: t('Production schedule'), laneTitle: t('Work center'), laneLabel: t('Work center'),
                 emptyText: t('No work center at this plant. A resource administrator adds one in Work centers.'),

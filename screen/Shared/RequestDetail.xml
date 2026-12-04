@@ -108,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="updateCase" location="component://mr-boss/template/CustomerServiceCaseDetail.xml"/>
     <transition-include name="transitionCase" location="component://mr-boss/template/CustomerServiceCaseDetail.xml"/>
     <transition-include name="setCaseTags" location="component://mr-boss/template/CustomerServiceCaseDetail.xml"/>
+    <transition-include name="correctCaseSla" location="component://mr-boss/template/CustomerServiceCaseDetail.xml"/>
     <!-- Customer Service P12: the case's Knowledge tab (template/CustomerServiceKnowledge.xml) -->
     <transition-include name="searchArticles" location="component://mr-boss/template/CustomerServiceKnowledge.xml"/>
     <transition-include name="linkArticle" location="component://mr-boss/template/CustomerServiceKnowledge.xml"/>

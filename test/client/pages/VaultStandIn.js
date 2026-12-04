@@ -24,7 +24,7 @@
         const parts = path.split("/").filter((p) => p).map(decodeURIComponent);
         const me = store.keys[store.user];
         if (path === "/personalKey" && method === "GET") return me ? Object.assign({ hasKey: true, userId: store.user, fetchAllowed: true }, me) : { hasKey: false, userId: store.user, fetchAllowed: true };
-        if (path === "/personalKey" && method === "POST") {
+        if ((path === "/personalKey" || path === "/personalKey/replace") && method === "POST") {
             store.keys[store.user] = { personalKeyId: body.personalKeyId, public: body.public, passphraseWrap: body.passphraseWrap, recoveryWrap: body.recoveryWrap };
             return { personalKeyId: body.personalKeyId };
         }

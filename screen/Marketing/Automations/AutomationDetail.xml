@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="decisionRef" from="{marketingAutomationId:marketingAutomationId, targetRevision:automation.automationRevision}"/>
         <set field="ruleValues" from="{marketingAutomationId:marketingAutomationId, expectedRevision:automation.revision, automationName:automation.automationName,
                 description:automation.description, contactListId:automation.contactListId, sendingProfileId:automation.sendingProfileId,
-                triggerEnumId:automation.triggerEnumId, triggerSegmentId:automation.triggerSegmentId, productStoreId:automation.productStoreId,
+                triggerEnumId:automation.triggerEnumId, triggerSegmentId:automation.triggerSegmentId, formPublicationId:automation.formPublicationId, productStoreId:automation.productStoreId,
                 registrationPolicyId:automation.registrationPolicyId, goalSegmentId:automation.goalSegmentId, reentryEnumId:automation.reentryEnumId, reentryCooldownDays:automation.reentryCooldownDays,
                 timeZone:automation.timeZone}"/>
         <!-- P22: an automation of a list of phone numbers sends text messages: its send steps are Send SMS -->
@@ -208,8 +208,17 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <option key="AtrStaff" text="Staff enrollment with evidence"/>
                                                     <option key="AtrOrderPlaced" text="Order placed"/>
                                                     <option key="AtrCartAbandoned" text="Cart abandoned"/>
+                                                    <option key="AtrFormSubmitted" text="Form answered"/>
                                                     <option key="AtrRegistered" text="Registered for an event"/>
                                                     <option key="AtrAttended" text="Attended an event"/>
+                                                </drop-down>
+                                            </default-field>
+                                        </field>
+                                        <field name="formPublicationId">
+                                            <default-field title="Form publication" tooltip="For a form trigger, choose the publication whose identified respondents are enrolled">
+                                                <drop-down allow-empty="true">
+                                                    <dynamic-options transition="choices" server-search="true" min-length="0"
+                                                            parameter-map="{choice:'automationFormPublications', organizationPartyId:automation.organizationPartyId, selected:automation.formPublicationId}"/>
                                                 </drop-down>
                                             </default-field>
                                         </field>

@@ -1277,7 +1277,23 @@ function makeSession() {
                 createdDate: row.createdDate, recoveryOn: row.recoveryOn, headerCipher: row.headerCipher || '' });
         });
     }
-    async function refreshChecks() { S.keyChecks = ((await api('GET', '/keyChecks')).keyCheckList || []).map((row) => Vue.markRaw(row)); }
+    function signersToCompare(entries) {
+        const signers = new Set();
+        for (const entry of entries || []) {
+            let userId = entry.signer_user_id;
+            if (isRecoveryMember(userId)) {
+                const key = S.recoveryKeys.find((row) => row.recoveryKeyId === userId.slice(RECOVERY_PREFIX.length));
+                userId = key && key.record.maker_user_id;
+            }
+            if (userId && userId !== S.personal.userId) signers.add(userId);
+        }
+        return Array.from(signers);
+    }
+    async function refreshChecks() {
+        const checks = (await api('GET', '/keyChecks')).keyCheckList || [];
+        // The worker verifies a comparison against the active personal key that signed it.
+        S.keyChecks = checks.filter((row) => row.checker_key_id === S.personal.personalKeyId).map((row) => Vue.markRaw(row));
+    }
     async function refreshDeliveries() {
         S.deliveries = (await api('GET', '/deliveries')).deliveryList || [];
         await names(S.deliveries.map((d) => d.delivery && d.delivery.sender_id));
@@ -1941,7 +1957,7 @@ function makeSession() {
     });
 
     return { S, api, init, refresh, refreshVaults, refreshDeliveries, refreshChecks, refreshRecoveryKeys, refreshRecoverySessions, names, unlock,
-        changePassphrase, unlockWithCode, strongReady, makeKey, saveKey, discardKey, checked, publicKeyOf, fingerprintOf, storeCheck, openVault, loadItems,
+        changePassphrase, unlockWithCode, strongReady, makeKey, saveKey, discardKey, checked, publicKeyOf, fingerprintOf, storeCheck, signersToCompare, openVault, loadItems,
         itemBody, saveItem, deleteItem, prepareGenerated, discardPrepared, makeVault, deleteVault, renameVault, setMember, recoveryOn, removeMember, replaceRecovery,
         fileDelivery, sendItem, exportVault, readExport, importItems, makeRecoveryKey, startRecovery, deliverShare, finishRecovery, cancelRecovery, myHolder,
         lock, touch, copy, typeOf, vault, anyOpen, lastOpened, openRow, parseBody, refreshMemory, rememberKey, restoreKey, forgetMemory, watchLeave, keepsOpen, INFO_TYPE,
@@ -2249,8 +2265,7 @@ module.exports = {
                 const message = messageOf(err);
                 this.unlockForm.error = /does not open/.test(message) ? (v.lockEnumId === SINGLE ? t('That does not open this vault') : t('That passphrase does not open your vault key')) : message;
                 if (/has been checked|has not been checked/.test(message)) {
-                    const me = this.S.personal.userId;
-                    this.unlockForm.check = Array.from(new Set((v.entries || []).map((entry) => entry.signer_user_id).filter((id) => id && id !== me)));
+                    this.unlockForm.check = session.signersToCompare(v.entries);
                     await session.names(this.unlockForm.check);
                 }
             } finally {
@@ -3003,7 +3018,7 @@ module.exports = {
                 this.recovery.error = /was not started here/.test(message) ? t('This recovery was started in another tab, or before this tab locked: cancel it and start it again') : message;
                 if (/has been checked|has not been checked/.test(message)) {
                     const open = await session.api('GET', '/recoveries/' + encodeURIComponent(row.recoverySessionId)).catch(() => null);
-                    const ids = Array.from(new Set(((open && open.entries) || []).map((entry) => entry.signer_user_id).filter((id) => id && !isRecoveryMember(id) && id !== this.S.personal.userId)));
+                    const ids = session.signersToCompare(open && open.entries);
                     await session.names(ids);
                     this.recovery.check = ids;
                 }

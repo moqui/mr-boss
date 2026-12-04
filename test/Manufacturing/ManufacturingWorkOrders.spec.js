@@ -89,6 +89,10 @@ feature("a planner reviews a draft of DEMO_1_1 with what is producible now, crea
             )
         )
         const workEffortId = draft(2)
+        const labels = asUser(users.plan, () => [
+            lib.page("WorkOrders/WorkOrderDetail/Quantities", {workEffortId, lastStandalone: "true"}, "qvt"),
+            lib.page("WorkOrders/WorkOrderDetail/ByProducts", {workEffortId, lastStandalone: "true"}, "qvt")
+        ])
         const detail = asUser(users.plan, () => lib.page("WorkOrders/WorkOrderDetail", {workEffortId}, "html"))
         const released = act(users.plan, workEffortId, "release")
         const operations = asUser(users.read, () =>
@@ -109,14 +113,17 @@ feature("a planner reviews a draft of DEMO_1_1 with what is producible now, crea
                     .list()
             )
         )
-        return {review, workEffortId, detail, released, operations, list, traveler, picks, notices}
+        return {review, workEffortId, detail, labels, released, operations, list, traveler, picks, notices}
     },
-    then({review, workEffortId, detail, released, operations, list, traveler, picks, notices}) {
+    then({review, workEffortId, detail, labels, released, operations, list, traveler, picks, notices}) {
         review.errors.length == 0
         review.output.includes("Producible now")
         review.output.includes("BOSS_MFG_BOM_PILOT")
         review.output.includes("Create draft")
         !!workEffortId
+        labels.every(result => result.errors.length == 0)
+        labels.every(result => result.output.includes("/apps/Manufacturing/WorkOrders/WorkOrderDetail/OutputLabels?"))
+        labels[1].output.includes("kind=secondary")
         detail.errors.length == 0
         detail.output.includes("Release")
         detail.output.includes("Lifecycle")

@@ -58,3 +58,34 @@ feature("EnrollmentDetail shows a participant's step history to the audience man
         enrollment.output.includes("Stop")
     }
 })
+
+feature("a form trigger keeps its scoped publication when the author creates and edits a draft automation", {
+    when() {
+        const choices = user => asUser(user, () => lib.invoke("ironstone.marketing.ContextServices.get#Choices", {
+            choice: "automationFormPublications", term: "no matching title", selected: ids.leadPublicationId
+        }).options)
+        const change = (path, values) => asUser(users.author, () =>
+            ec.screen.makeTest().rootScreen("component://mr-boss/screen/Marketing.xml").render(path, values, "post"))
+        const name = "Form trigger " + Date.now()
+        const created = change("Automations/Automations/createAutomation", {
+            automationName: name, marketingCampaignId: ids.runningCampaignId, contactListId: ids.gardenListId,
+            sendingProfileId: ids.retailProfileId, triggerEnumId: "AtrFormSubmitted", formPublicationId: ids.leadPublicationId
+        })
+        const automation = () => lib.system(() => ec.entity.find("mantle.marketing.automation.MarketingAutomation").condition("automationName", name).one())
+        const draft = automation()
+        const first = draft.formPublicationId
+        const revision = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js").ms(draft.lastUpdatedStamp)
+        const edited = change("Automations/AutomationDetail/storeEnrollmentRule", {
+            marketingAutomationId: draft.marketingAutomationId, expectedRevision: revision, triggerEnumId: "AtrFormSubmitted",
+            contactListId: ids.gardenListId, formPublicationId: ids.invitedPublicationId
+        })
+        return {created: Array.from(created.errorMessages || []), edited: Array.from(edited.errorMessages || []), first,
+            second: automation().formPublicationId, own: choices(users.author), other: choices(users.otherAuthor)}
+    },
+    then({created, edited, first, second, own, other}) {
+        created.length == 0 && edited.length == 0
+        first == ids.leadPublicationId && second == ids.invitedPublicationId
+        own.some(row => row.value === ids.leadPublicationId)
+        !other.some(row => row.value === ids.leadPublicationId)
+    }
+})

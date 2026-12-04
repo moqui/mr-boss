@@ -62,6 +62,7 @@ feature("Recurring orders shows a monthly base to its keeper; Subscriptions show
         subscriptions.output.includes("Subscriptions")
         subscriptions.output.includes("Wingtip Traders")
         subscriptions.output.includes("No billing link")
+        subscriptions.output.includes('name="findButton"')
         subscriptions.output.includes(made.sourceOrderId)
         !subscriptions.output.includes("Renews before")
         subscriptions.output.includes("Follow up")

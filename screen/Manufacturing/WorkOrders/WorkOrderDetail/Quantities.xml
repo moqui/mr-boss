@@ -310,7 +310,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="../SplitWorkOrder" text="Backorder remainder" icon="sym_o_call_split" link-type="anchor-button"
                             parameter-map="{workEffortId:workEffortId, mode:'backorder', complete:'true'}"
                             condition="can.complete &amp;&amp; manufacturing.capabilities.plan"/>
-                    <link url="../OutputLabels" text="Labels" icon="sym_o_label" target-window="_blank" parameter-map="labelParameters"/>
+                    <link url="/apps/Manufacturing/WorkOrders/WorkOrderDetail/OutputLabels" url-type="plain"
+                            link-type="anchor-button" text="Labels" icon="sym_o_label" target-window="_blank" parameter-map="labelParameters"/>
                 </container>
 
                 <container-box>

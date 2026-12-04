@@ -262,19 +262,32 @@ feature("a removal the server refuses leaves no key version behind; a manager's 
             await s.saveItem(vaultId, item, {v: 1, type: "login", name: "Shared login", fields: {username: "team", password: "p2"}})
             await s.loadItems(v)
             const body = await s.itemBody(vaultId, itemId)
+            const removal = {keyVersion: v.keyVersion, name: v.name, members: v.memberList.map((member) => member.userId)}
+            // A recovery entry is signed by the split key. Its maker is the person the member can compare.
+            s.S.recoveryKeys = [{recoveryKeyId: "rk-team", record: {maker_user_id: "U2"}}]
+            const signers = s.signersToCompare([{signer_user_id: "U1"}, {signer_user_id: "recovery:rk-team"}, {signer_user_id: "U2"}])
+            // A comparison belongs to the key that signed it. Replacing our own key asks us to compare U2 again.
+            await s.makeKey("the replacement user's long pass phrase")
+            await s.saveKey()
+            const checkedBeforeComparison = s.checked("U2", changed.public)
+            await s.storeCheck(changed, await s.fingerprintOf(changed.public))
+            const checkedAfterComparison = s.checked("U2", changed.public)
             other.terminate()
-            return {rewrapped, sent: store.membersSent, refused, keyVersion: v.keyVersion, name: v.name, password: body.fields.password,
-                itemKeyVersion: store.items[itemId].itemKeyVersion, members: v.memberList.map((m) => m.userId)}
+            return {checkedBeforeComparison, checkedAfterComparison, rewrapped, sent: store.membersSent, refused, signers, removal, password: body.fields.password,
+                itemKeyVersion: store.items[itemId].itemKeyVersion}
         })
     },
-    then({rewrapped, sent, refused, keyVersion, name, password, itemKeyVersion, members}) {
+    then({checkedBeforeComparison, checkedAfterComparison, rewrapped, sent, refused, signers, removal, password, itemKeyVersion}) {
+        checkedBeforeComparison == false
+        checkedAfterComparison == true
         rewrapped == ["U1"]
         sent[sent.length - 1].rewraps == ["U1"]
         refused.includes("changed since")
-        keyVersion == 2
-        members == ["U1"]
+        signers == ["U2"]
+        removal.keyVersion == 2
+        removal.members == ["U1"]
         // the header was sealed again under the new key version, and the item key made new at its first write after it
-        name == "Team"
+        removal.name == "Team"
         password == "p2"
         itemKeyVersion == 2
     }

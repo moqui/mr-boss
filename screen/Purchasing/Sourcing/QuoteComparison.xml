@@ -81,8 +81,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'rfq', recordId:requestId}"/>
             <service-call name="mantle.order.SourcingServices.compare#SupplierQuotes" out-map="exported"
-                    in-map="{requestId:requestId, displayCurrencyUomId:(displayCurrencyUomId || null), fxDate:(fxDate || null),
-                        output:'csv'}"/>
+                    in-map="{requestId:requestId, requestItemSeqId:requestItemSeqId, quantity:quantity,
+                        displayCurrencyUomId:(displayCurrencyUomId || null), fxDate:(fxDate || null), output:'csv'}"/>
             <script>ec.web.sendTextResponse(exported.csvText, 'text/csv', exported.fileName)</script>
         </actions>
         <default-response type="none"/>
@@ -92,8 +92,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'rfq', recordId:requestId}"/>
             <service-call name="mantle.order.SourcingServices.compare#SupplierQuotes" out-map="printed"
-                    in-map="{requestId:requestId, displayCurrencyUomId:(displayCurrencyUomId || null), fxDate:(fxDate || null),
-                        output:'print'}"/>
+                    in-map="{requestId:requestId, requestItemSeqId:requestItemSeqId, quantity:quantity,
+                        displayCurrencyUomId:(displayCurrencyUomId || null), fxDate:(fxDate || null), output:'print'}"/>
             <script>
                 const bytes = ec.resource.xslFoTransform(printed.printHtml, null, null, 'application/pdf')
                 ec.web.response.setContentType('application/pdf')
@@ -166,7 +166,8 @@ along with this software (see the LICENSE.md file). If not, see
                     displayCurrencyUomId:basisValue.displayCurrencyUomId, fxDate:basisValue.fxDay,
                     quantity:quantity || chosenDemand?.comparedQuantity}"/>
             <set field="exportParameters" from="{requestId:requestId, displayCurrencyUomId:basisValue.displayCurrencyUomId,
-                    fxDate:basisValue.fxDay}"/>
+                    fxDate:basisValue.fxDay, requestItemSeqId:(chosenComparison?.basis ? chosenSeqId : null),
+                    quantity:(chosenComparison?.basis ? quantity : null)}"/>
             <set field="csvUrl" from="sri.buildUrl('comparisonCsv').addParameters(exportParameters).getUrlWithParams()"/>
             <set field="printUrl" from="sri.buildUrl('comparisonPrint').addParameters(exportParameters).getUrlWithParams()"/>
             <set field="canAward" from="!!purchasing.capabilities.buy"/>
