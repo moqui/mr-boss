@@ -71,6 +71,8 @@ spec({
                 call("org.moqui.mail.EmailClientServices.delete#EmailAccount", { emailAccountId: account.emailAccountId, deleteLocalCopies: true })
                 ec.message.clearErrors()
             }
+            // an account deleted with its mail goes on a service worker once its removal commits
+            ec.factory.waitWorkerPoolEmpty(50)
             ec.entity.find("moqui.basic.email.EmailOAuthProvider").condition("oauthProviderEnumId", PROVIDER).deleteAll()
             ec.entity.find("moqui.basic.Enumeration").condition("enumId", PROVIDER).deleteAll()
         })

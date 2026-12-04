@@ -71,6 +71,8 @@ spec({
                 call("org.moqui.mail.EmailClientServices.delete#EmailAccount", { emailAccountId: account.emailAccountId, deleteLocalCopies: true })
                 ec.message.clearErrors()
             }
+            // an account deleted with its mail goes on a service worker once its removal commits
+            ec.factory.waitWorkerPoolEmpty(50)
             ec.entity.find("moqui.basic.email.EmailOAuthProvider").condition("oauthProviderEnumId", PROVIDER).deleteAll()
             ec.entity.find("moqui.basic.Enumeration").condition("enumId", PROVIDER).deleteAll()
         })
@@ -592,6 +594,8 @@ feature("remove: keeping the mail here takes the account out of the lists; delet
         const kept = post("Account/removeAccount", { emailAccountId: sharedId, deleteLocalCopies: "N" })
         const keptRow = sys(() => ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", sharedId).one())
         const deleted = post("Account/removeAccount", { emailAccountId: personalId, deleteLocalCopies: "Y" })
+        // its mail and the account go on a service worker once the removal commits
+        sys(() => ec.factory.waitWorkerPoolEmpty(50))
         const deletedCount = sys(() => ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", personalId).count())
         const messageCount = sys(() => ec.entity.find("moqui.basic.email.EmailMessage").condition("emailAccountId", personalId).count())
         const list = render("List", {})
@@ -623,6 +627,8 @@ feature("removed accounts: listed to their owner with the mail kept, deleted wit
         login("john.doe")
         const inUse = json("Removed/deleteRemoved", { emailAccountId: "BOSS_DEMO_MAIL_ACCT" }, "post")
         const deleted = json("Removed/deleteRemoved", { emailAccountId: sharedId }, "post")
+        // its mail and the account go on a service worker once the deletion commits
+        sys(() => ec.factory.waitWorkerPoolEmpty(50))
         const left = sys(() => ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", sharedId).count())
         const demo = sys(() => ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", "BOSS_DEMO_MAIL_ACCT").one())
         return { component, listed, joeListed, inUse, deleted, left, demo, after: json("Removed/removedData", {}), list: render("List", {}) }
@@ -636,7 +642,7 @@ feature("removed accounts: listed to their owner with the mail kept, deleted wit
         v.inUse.errors.includes("not found")
         v.demo.statusId != "EasRemoved"
         v.deleted.errors == ""
-        v.deleted.json.messageInfos[0].message.includes("deleted with its mail")
+        / deleted(; its \d+ messages are being deleted here)?$/.test(v.deleted.json.messageInfos[0].message)
         v.left == 0
         !v.after.json.removedList.some((account) => account.emailAccountId == sharedId)
         v.list.errors == ""
