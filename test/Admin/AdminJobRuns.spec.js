@@ -230,6 +230,10 @@ feature("the operator pauses, resumes and asks for a run; a topic's default and 
             operationKey: "spec-adm-job-run"
         })
         out.lockMoved = Number(row(LOCK, {jobName: jobs.registered}).lastRunTime) < Number(before.lastRunTime)
+        // read at once: the request ran nothing itself, and the scheduler's next pass (a catch-up one comes within a second
+        // when due jobs waited) may take the job due from then on
+        out.lockHolder = row(LOCK, {jobName: jobs.registered}).jobRunId ?? null
+        out.runsAfterRequest = system(() => find(RUN, {jobName: jobs.registered}).count())
         out.state = jobRevision(jobs.registered).state
         // a topic: the configuration administrator's default, the operator's subscription
         const topicRevision = () => String(Number(row(TOPIC, {topic: topicId}).lastUpdatedStamp))
@@ -267,8 +271,8 @@ feature("the operator pauses, resumes and asks for a run; a topic's default and 
         out.paused == "Y" && out.resumed == "N"
         row(JOB, {jobName: jobs.plain}).paused == "N"
         out.direct.paused == "N" && out.direct.description != "Spec: changed directly"
-        out.lockMoved && row(LOCK, {jobName: jobs.registered}).jobRunId == null && out.state == "requested"
-        system(() => find(RUN, {jobName: jobs.registered}).count()) == 0
+        out.lockMoved && out.lockHolder == null && out.state == "requested"
+        out.runsAfterRequest == 0
         out.operatorDefault == "N" && row(TOPIC, {topic: topicId}).showAlert == "Y"
         row(TOPIC, {topic: topicId}).isPrivate == "Y"
         out.configureSubscribed == null
