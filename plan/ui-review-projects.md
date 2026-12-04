@@ -5,6 +5,16 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **PR-12–15, the remaining recovery and mode branches in the November ledger, and shared request visibility**. The dated results in §6 belong to earlier runs. For a spot check, use PR-01. Open an assigned work item from Home and return. This samples everyday navigation alongside the changed request and repository paths.
+
+Prepare the actors from [current grants](../data/BossSetupData02Projects.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/30Projects.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order.
+
+Use the [dated evidence archive](../../../../../../mr-moqui-info/ui-review/README.md) to resolve the former staging paths in §6.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review and refine Projects through the work of project managers, delivery teams, developers, consultants and their
@@ -33,9 +43,9 @@ review record.
   [crosscut design](design-crosscut.md) and [Commons design](design-drawers-commons.md): archetypes, shared records,
   calendar, knowledge, Chatter, approvals, files and shell contracts.
 - Current `screen/Projects.xml`, `screen/Projects/`, mounted `screen/Shared/` and `screen/Commons/` screens,
-  `screen/RequestIntake.xml` and its `.qvue` / `.tui.json` templates, `MoquiConf.xml`, `data/BossSetupData.xml`,
-  `data/BossUsersDemoData.xml` (group grants), `data/BossProjectsDemoData*.xml` and `service/ironstone/projects/`;
-  the demo accounts themselves in mr-mantle `data/ZbaOrganizationDemoData.xml` and webroot
+  `screen/RequestIntake.xml` and its `.qvue` / `.tui.json` templates, `MoquiConf.xml`, `data/BossSetupData02Projects.xml`,
+  `data/demo/42Users.xml` (group grants), `data/demo/30Projects.xml through data/demo/35ProjectReportsAndResources.xml` and `service/ironstone/projects/`;
+  the demo accounts themselves in mr-mantle `data/30-demo/20Organizations.xml` and webroot
   `data/WebrootSecurityDemoData.xml`. Current mounts and capabilities take precedence over historical tables when
   deciding what can be exercised.
 - [Git hosting](../../../../../docs/interfaces/Git-Hosting.md), [revision management](../../../../../docs/data/Revision-Management.md)
@@ -111,9 +121,9 @@ acceptance fixtures belong to their own reviews.
 | Payroll-sensitive role | Narrow `PAYROLL_VIEW` / `PAYROLL_EDIT` fixture if worker pay is reviewed; `TIME_ENTRY_RATE` alone does not confer employee pay visibility. Pair the ordinary manager's restricted presentation with an authorized result |
 | Anonymous requester | Token-only session for `/r/<token>`, separate from every authenticated session; retain no live token in notes |
 
-`BossUsersDemoData.xml` grants the Projects groups only. The accounts come from other components' demo data:
+`data/demo/42Users.xml` grants the Projects groups only. The accounts come from other components' demo data:
 `john.doe` from webroot `WebrootSecurityDemoData.xml`, the developers and client contacts from mr-mantle
-`ZbaOrganizationDemoData.xml`. Check both are loaded before relying on a role.
+`data/30-demo/20Organizations.xml`. Check both are loaded before relying on a role.
 
 Use IRON and its work hierarchy/sprints, ACME and child ACMEAPP, separate-client BLUTH, restricted HIRE, service
 project SUPP and template TPLWEB as starting points, then create disposable records for changes. IRON-SP-1/2/3 give
@@ -197,6 +207,14 @@ Container review includes navigation and default-child selection. The rows below
 this is not a claim that every definition or recovery variant passed interactively. Unstated manual modes remain
 unverified. ProjectsServerStatic/ProjectsTui provide separate server render inspection, not browser interaction
 evidence. §6 is the only activity-status ledger.
+
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**Projects.** 137 static route instances, including 124 instances of 114 app-local definitions. The UI and runtime extensions still need observation.
+
+The source route names are stable. Prioritize changed request, time and repository behavior under the existing routes; the role-specific ClientHours entry still comes from setup data.
 
 ### Local routes
 
@@ -283,7 +301,7 @@ verify its actual resolved helper URL in the running app rather than inferring r
 | `PD/Docs`, `PD/KnowledgeTui` | `Commons/Knowledge.xml`, `Commons/KnowledgeTui.xml` | PR-04, 09; project space and linked pages |
 | `PD/Docs/Spaces`, `PD/Docs/SpaceDetail`, `PD/Docs/Review` | `Commons/Knowledge/Spaces.xml`, `Commons/Knowledge/SpaceDetail.xml`, `Commons/Knowledge/Review.xml` | PR-04; inherited children; inspect project return and actual access |
 | `PD/Time`, `PD/Time/EditEntry` | `Projects/Time/TimeEntries.xml`, `Projects/Time/TimeEntries/EditEntry.xml` | PR-16, 18, 24–25; internal project-fixed time and inherited edit child; refused to clients |
-| `PD/ClientHours` | `Projects/Projects/ProjectDetail/ClientHours.xml` | PR-24–25; `BossSetupData.xml` supplies the `BOSS_PROJECT_CLIENT`-only Hours tab through `SubscreensItem`; distinct from internal Time, subject to project hours sharing |
+| `PD/ClientHours` | `Projects/Projects/ProjectDetail/ClientHours.xml` | PR-24–25; `BossSetupData02Projects.xml` supplies the `BOSS_PROJECT_CLIENT`-only Hours tab through `SubscreensItem`; distinct from internal Time, subject to project hours sharing |
 | `PD/Money/CreateInvoice` | `Projects/Billing/Unbilled/CreateInvoice.xml` | PR-21; selected project sources |
 | `Projects/Resources/PersonDetail/EditAllocation` | `Projects/Resources/Allocations/EditAllocation.xml` | PR-19; person context |
 | `Projects/Code/RepositoryDetail/MergeRequests` | `Projects/Code/MergeRequests.xml` | PR-14; repository fixed |
@@ -489,6 +507,8 @@ print/export output where offered. Unsupported variants remain explicit rather t
 
 ### PR-12 — Receive public and local email intake
 
+**Next pass.** Submit a synthetic public request with an unconfirmed sender, then open it in Projects and in Commons as authorized staff. Look for the unverified-sender indication in [Request detail](../screen/Shared/RequestDetail.xml); compare the requester’s view before and after confirmation.
+
 - **Actor/start:** manager/triager and anonymous requester, disposable intake token, allowed file and local mail fixture.
 - **Objective/steps:** project intake and Settings/Intake → enable/configure → anonymous `/r/<token>` submit → inspect
   on-screen confirmation → staff triage; with an intake account and confirmation enabled, separately inspect the
@@ -509,6 +529,8 @@ print/export output where offered. Unsupported variants remain explicit rather t
   browser-delegation notice separately, with no anonymous terminal submission flow.
 
 ### PR-13 — Browse and maintain a project repository
+
+**Next pass.** Follow the Dev AIDE hosting handoff back to the offered project repository and file where the integration is configured. Record the destination, revision and return path. Leave it blocked if the required workspace or host is unavailable.
 
 - **Actor/start:** developer and repository lead, verified local `iron`/`acme-portal` fixtures and disposable remote;
   separate Git administrator (`ADMIN`) for the administrative subcases.
@@ -544,6 +566,8 @@ print/export output where offered. Unsupported variants remain explicit rather t
   alone proves no terminal interaction.
 
 ### PR-15 — Manage Git access and repository controls
+
+**Next pass.** In [Code settings](../screen/Projects/Settings/Code.xml) compare a manager of one project with a prepared administrator of every affected project. For a multi-organization group, check the availability and result of the SSH access change, then restore the disposable group’s starting state.
 
 - **Actor/start:** developer and repository lead with the required repository rights, project manager for
   Settings/Code, disposable credential and local repository/remote; keep PR-13's separate `ADMIN` fixture limited to
@@ -750,7 +774,7 @@ walk for Projects and place additional complete journeys, phone/access walks and
 - Keep focused rules/bug regressions in the owning component. Render a screen at most once per mode across regression,
   combining checks; a second mode needs its own custom template. No regression screen sweeps, role×mode matrices,
   screenshot baselines or duplicate full journeys. An acceptance sweep is at most one per app per mode.
-- Respect current BOSS regression budgets, **264 seconds server / 57 seconds client** in `test/budget`. A regression
+- Use the current [BOSS regression budget](../test/budget). A regression
   spec over 15 seconds fails; reduce duplication or move scenario coverage to acceptance instead of raising a budget.
   No budget increase is authorized.
 - Lint changed screens with `moqui lint --screens <report-file>` using a separate output report: the argument is
@@ -769,6 +793,8 @@ walk for Projects and place additional complete journeys, phone/access walks and
   and genuine product defects distinct. No silent skip closes coverage.
 
 ## 6. Coverage, findings and running record
+
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
 ### Activity coverage ledger
 
@@ -1026,7 +1052,7 @@ The coordinator and three reviewers restarted at PR-01 against a fresh BOSS/Mant
 They used separate browser contexts and distinct disposable records. Material measurements include 1920 × 1080
 and 390 × 844. Terminal evidence comes from the current remote TUI client. See `environment.txt` for revisions,
 ports and prerequisites. Evidence paths below are relative to
-[the ignored Projects repeat evidence directory](../../../../../plans/ui-refinement-evidence/boss-projects/review-2026-11-16/).
+[the archived Projects repeat evidence directory](../../../../../../mr-moqui-info/ui-review/2026-11-09-boss-projects/review-2026-11-16/).
 Each row records a current representative and the branches still open.
 
 | Activity | Current result and evidence | Remaining branches |

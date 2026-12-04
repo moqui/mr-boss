@@ -1,0 +1,363 @@
+# IronStone BOSS — UI review: Marketing
+
+Prepare the first live review of Marketing from its [app root](../screen/Marketing.xml) at `/qapps/Marketing`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. **All live outcomes are pending.**
+
+## 1. Scope and setup
+
+[Sales](ui-review-sales.md) receives captured leads. [Commerce](ui-review-commerce.md) handles store offers. Public preferences and event registration belong to PASS. Check the staff result when the public actor returns.
+
+Use the [design](design-marketing.md) for intent and the [implementation record](impl-marketing.md) for ownership. Prepare separate disposable records for activities that change state. Start from [42Users](../data/demo/42Users.xml), [80Marketing](../data/demo/80Marketing.xml). Check the [browser walk](../test/client/Marketing/MarketingSendWalk.spec.js) and [client suite fixtures](../test/client/suite.js) for the first activity. Record the actual login, organization, record and date before starting.
+
+## 2. Activities
+
+Start with **MKT-01** using the client fixture above. Prepare fresh records for the recovery branches. Record the current result in §5.
+
+### MKT-01 — Approve and deliver a campaign send
+
+- **Start.** `marketing.author`, `marketing.approver` and `marketing.dispatch`, campaign BOSS_MKT_CMP_SPRING, template BOSS_MKT_TPL_NEWS, one eligible synthetic recipient and a local capture mailbox.
+- **Actions.** Create the send, prepare it, check eligible count, request approval, approve as the second actor and release as dispatcher. Follow the recipient detail to the delivery outcome.
+- **Expected result.** Draft, approval, release and recipient outcome remain distinguishable. Compare the app’s sent count with the captured message.
+- **Recovery.** Exercise an uncertain handoff on a separate prepared send. Reconcile the attempt before retrying so the recipient receives it only once.
+
+### MKT-02 — Plan a campaign and check its schedule
+
+- **Start.** `marketing.author` and `marketing.approver`, a dated draft campaign with a budget.
+- **Actions.** Open Campaigns, set its schedule and submit its plan. Review the decision and locate the campaign on Calendar.
+- **Expected result.** The approved dates, budget and campaign identity agree in detail and calendar.
+- **Recovery.** Return a draft for revision and move between browser and terminal calendar views at the dates shown.
+
+### MKT-03 — Build an audience with consent
+
+- **Start.** `marketing.audience`, a disposable list and an import containing eligible, duplicate and suppressed contacts.
+- **Actions.** Preview the import, inspect member details, resolve the duplicate and preview the segment. Open a customer and follow its address map.
+- **Expected result.** Counts can be traced to named inclusion and suppression reasons. Consent and customer scope survive the drill.
+- **Recovery.** Correct a rejected row and confirm an already accepted contact has one membership. Follow a prepared PASS preference change back to eligibility.
+
+### MKT-04 — Follow one enrollment into Sales
+
+- **Start.** `marketing.author` and `marketing.sales`, a prepared automation with an eligible contact and a lead rule.
+- **Actions.** Open the automation, inspect its enrollment and next step, follow the resulting lead and identify the receiving Sales account or rep.
+- **Expected result.** Enrollment history explains the outcome and the Sales handoff identifies the same contact.
+- **Recovery.** Inspect a stopped or suppressed enrollment and confirm the reason before considering a retry.
+
+### MKT-05 — Verify a promotion and its published content
+
+- **Start.** `marketing.author` with a campaign, dated promotion and draft content.
+- **Actions.** Open the campaign’s promotion and content, follow their store/publication references, and inspect the tracking link’s destination.
+- **Expected result.** Campaign, offer dates and public destination agree. Store checkout and publication can be traced to their owners.
+- **Recovery.** Inspect expired content or an unissued offer and verify its state is clear before following any public link.
+
+### MKT-06 — Register an attendee and collect a response
+
+- **Start.** `marketing.events`, a demo event with registration and a survey distribution using synthetic answers.
+- **Actions.** Follow registration to check-in, locate the attendee, check in once and inspect the survey response from its distribution.
+- **Expected result.** Attendance and response are separate records with the correct event, contact and audience.
+- **Recovery.** Try an already checked-in attendee and a closed distribution. The PASS public page is a separate handoff.
+
+### MKT-07 — Explain campaign performance
+
+- **Start.** `marketing.analyst` and `marketing.admin`, a campaign with both eligible and suppressed recipients.
+- **Actions.** Open Delivery Analysis and Campaign Performance, set the same period, follow the counts to recipients and inspect campaign defaults.
+- **Expected result.** Each total has an identifiable period and delivery basis. Reader and administrator controls match their grants.
+- **Recovery.** Use an empty period and a restricted audience. Distinguish no matches from a missing grant.
+
+### MKT-08 — Release the winner of a send experiment
+
+- **Start.** `marketing.author`, `marketing.approver` and `marketing.dispatch`, two variants and a synthetic audience with one withdrawn recipient.
+- **Actions.** Define sample sizes, prepare, approve and release both samples. After the observation window, review the outcome and release the winner.
+- **Expected result.** The winning delivery is distinguishable from each sample and excludes the withdrawn recipient.
+- **Recovery.** Reopen the result after release and check that a second confirmation adds no delivery. Record the time window in evidence. [Source and fixture](../test/acceptance/Marketing/MarketingExperimentScenario.spec.js).
+
+### MKT-09 — Respect SMS consent at dispatch
+
+- **Start.** `marketing.admin` and `marketing.dispatch`, a local SMS capture, a bound Retail messaging number and a consenting test contact.
+- **Actions.** Prepare a text send, inspect the segment count at approval, release to capture, then record the contact’s STOP and inspect eligibility for the next send.
+- **Expected result.** The withdrawn contact drops out of the next audience. The readiness message names a missing messaging number for an unconfigured organization.
+- **Recovery.** Use the local provider’s refused or unavailable state. Keep the delivery branch blocked without a capture. [Source and fixture](../test/acceptance/Marketing/MarketingSmsScenario.spec.js).
+
+### MKT-10 — Follow a campaign link to its reported visit
+
+- **Start.** `marketing.author` and `marketing.analyst`, a synthetic landing page, tracked link and two recipients with different consent.
+- **Actions.** Preview the address and QR code, follow the link to the public site, then open the matching campaign report. Compare the consenting and direct-link paths.
+- **Expected result.** The eligible visit is counted once and a recipient who declined tracking is not identified. Commerce can show the store-level result.
+- **Recovery.** Reload the landing page and compare the original count. Record the public-side prerequisite separately. [Source and fixture](../test/acceptance/Marketing/MarketingTrackingScenario.spec.js).
+
+### MKT-S — Supporting inspection
+
+Inspect the listed dialogs, hidden routes, embedded screens and custom render variants as part of their parent activity. For the shared conversation and file panels, open a permitted Marketing record, follow an attachment or reply and return to that record. Compare a reader’s available controls. The [drawers and Commons plan](ui-review-drawers-commons.md) owns the shared controls.
+
+Open View map on a permitted address, facility or asset. Check the label, available actions and return path with a mapped and an unmapped record. Keep the app entry here and use the [framework Maps review](../../../../../plans/ui-review-maps.md) for the map controls.
+
+## 3. Screen and mount inventory
+
+Routes below are relative to `/qapps/Marketing`. Each group names its activities. A route with a different source name is a mount; its listed owner supplies the screen. A mounted subtree belongs to the same supporting inspection as its entry. Follow links visible to the named actor, including Back and an unavailable-record branch. For dialogs check the opening control, focus, validation, cancellation and return.
+
+### Marketing · MKT-01
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `/` | [Marketing.xml](../screen/Marketing.xml) | Open the default child `Home` and return to the area. |
+
+### Audiences · MKT-03
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Audiences` | [Audiences.xml](../screen/Marketing/Audiences.xml) | Open the default child `Lists` and return to the area. |
+| `Audiences/AudienceImport` | [AudienceImport.xml](../screen/Marketing/Audiences/AudienceImport.xml) | Dialogs — Apply · Render modes — html, qvt, tui |
+| `Audiences/AudienceMerge` | [AudienceMerge.xml](../screen/Marketing/Audiences/AudienceMerge.xml) | Dialogs — Merge |
+| `Audiences/AudiencePreview` | [AudiencePreview.xml](../screen/Marketing/Audiences/AudiencePreview.xml) | Render modes — html, qvt, tui |
+| `Audiences/Consent` | [screen/Comms/Consent.xml](../screen/Comms/Consent.xml) | Open the default child `List` and return to the area. Inherited entries include `Contact`, `List`. Inspect the available descendants in the consuming role. |
+| `Audiences/ListDetail` | [ListDetail.xml](../screen/Marketing/Audiences/ListDetail.xml) | Dialogs — Add members, Edit list, Archive, Edit, Bind a template, End · Render modes — html, qvt, tui |
+| `Audiences/Lists` | [Lists.xml](../screen/Marketing/Audiences/Lists.xml) | Dialogs — New list · Render modes — html, qvt, tui |
+| `Audiences/MemberDetail` | [MemberDetail.xml](../screen/Marketing/Audiences/MemberDetail.xml) | Dialogs — Confirm with evidence, Withdraw · Render modes — html, qvt, tui |
+| `Audiences/SegmentDetail` | [SegmentDetail.xml](../screen/Marketing/Audiences/SegmentDetail.xml) | Dialogs — Edit segment, Duplicate, Archive, Classification, Geography, Dimension bounds, Remove, Add a condition, Add a member, End · Render modes — html, qvt, tui |
+| `Audiences/Segments` | [Segments.xml](../screen/Marketing/Audiences/Segments.xml) | Dialogs — New segment · Render modes — html, qvt, tui |
+| `Audiences/Suppressions` | [screen/Shared/Suppressions.xml](../screen/Shared/Suppressions.xml) | Dialogs — Add a suppression, End · Render modes — html, qvt, tui |
+
+### Automations · MKT-04
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Automations` | [Automations.xml](../screen/Marketing/Automations.xml) | Open the default child `Automations` and return to the area. |
+| `Automations/AutomationDetail` | [AutomationDetail.xml](../screen/Marketing/Automations/AutomationDetail.xml) | Dialogs — Request approval, Approve, Resume / Activate, Edit enrollment rule, Enroll a person, Pause, End, Add step, Change · Render modes — html, qvt, tui |
+| `Automations/Automations` | [Automations.xml](../screen/Marketing/Automations/Automations.xml) | Dialogs — New automation · Render modes — html, qvt, tui |
+| `Automations/EnrollmentDetail` | [EnrollmentDetail.xml](../screen/Marketing/Automations/EnrollmentDetail.xml) | Dialogs — Stop · Render modes — html, qvt, tui |
+
+### Calendar · MKT-02
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Calendar` | [Calendar.xml](../screen/Marketing/Calendar.xml) | Render modes — html,qvt, qvue, tui · [Calendar.qvue](../screen/Commons/Calendar.qvue) |
+
+### CalendarTui · MKT-02
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `CalendarTui` | [CalendarTui.xml](../screen/Marketing/CalendarTui.xml) | Inspect `CampaignAgenda`. |
+
+### Campaigns · MKT-02
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Campaigns` | [Campaigns.xml](../screen/Marketing/Campaigns.xml) | Open the default child `Campaigns` and return to the area. |
+| `Campaigns/Approvals` | [Approvals.xml](../screen/Marketing/Campaigns/Approvals.xml) | Open the default child `Notifications` and return to the area. |
+| `Campaigns/Approvals/Notifications` | [screen/Commons/Notifications.xml](../screen/Commons/Notifications.xml) | Dialogs — Refuse · Render modes — qvt, tui |
+| `Campaigns/CampaignDetail` | [CampaignDetail.xml](../screen/Marketing/Campaigns/CampaignDetail.xml) | Dialogs — Request approval, Approve, Start, Complete, Duplicate, Cancel campaign, Edit, Add, Change organization, End, Edit budget, Record a cost, Reverse, Link a list or segment, New send, New automation, Link content, New link, Link a promotion, New event, Link an event · Render modes — html, qvt, tui |
+| `Campaigns/CampaignPlan` | [CampaignPlan.xml](../screen/Marketing/Campaigns/CampaignPlan.xml) | Inspect `PlanParties`, `PlanCosts`, `PlanLinks`, `PlanDecisions`. |
+| `Campaigns/Campaigns` | [Campaigns.xml](../screen/Marketing/Campaigns/Campaigns.xml) | Dialogs — New campaign · Render modes — html, qvt, tui |
+
+### Chatter · MKT-S
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html,qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue) Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
+
+### Contacts · MKT-03
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Contacts` | [Contacts.xml](../screen/Marketing/Contacts.xml) | Open the default child `ContactDetail` and return to the area. |
+| `Contacts/ContactDetail` | [ContactDetail.xml](../screen/Marketing/Contacts/ContactDetail.xml) | Dialogs — Add to list |
+
+### Content · MKT-05, MKT-10
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Content` | [Content.xml](../screen/Marketing/Content.xml) | Open the default child `Content` and return to the area. |
+| `Content/BlogPostDetail` | [BlogPostDetail.xml](../screen/Marketing/Content/BlogPostDetail.xml) | Dialogs — Link to campaign, Add to category · Render modes — html, qvt, tui |
+| `Content/BlogPosts` | [BlogPosts.xml](../screen/Marketing/Content/BlogPosts.xml) | Dialogs — New post, New from page · Render modes — html, qvt, tui |
+| `Content/Content` | [Content.xml](../screen/Marketing/Content/Content.xml) | Dialogs — Link content · Render modes — html, qvt, tui |
+| `Content/ContentDetail` | [ContentDetail.xml](../screen/Marketing/Content/ContentDetail.xml) | Dialogs — Create draft send · Render modes — html, qvt, tui |
+| `Content/Knowledge` | [screen/Commons/Knowledge.xml](../screen/Commons/Knowledge.xml) | Render modes — qvue, tui · [Knowledge.qvue](../screen/Commons/Knowledge.qvue) Inherited entries include `Review`, `SpaceDetail`, `Spaces`. Inspect the available descendants in the consuming role. |
+| `Content/KnowledgeTui` | [screen/Commons/KnowledgeTui.xml](../screen/Commons/KnowledgeTui.xml) | Inspect `KnowledgeTuiSetupForm`, `KnowledgeTuiLinkedPages`, `KnowledgeTuiSpaces`, `KnowledgeTuiChildren`. |
+| `Content/LandingPages` | [screen/Shared/Pages.xml](../screen/Shared/Pages.xml) | Dialogs — New page · Render modes — html, qvt, tui |
+| `Content/PageDetail` | [screen/Shared/PageDetail.xml](../screen/Shared/PageDetail.xml) | Dialogs — Request review, Review · Render modes — html, qvt, tui Inherited entries include `PageContent`, `PageHistory`, `PagePublication`, `PageRoute`, `PageText`. Inspect the available descendants in the consuming role. |
+| `Content/TrackingLinkDetail` | [TrackingLinkDetail.xml](../screen/Marketing/Content/TrackingLinkDetail.xml) | Dialogs — Edit link · Render modes — html, qvt, tui |
+| `Content/TrackingLinks` | [TrackingLinks.xml](../screen/Marketing/Content/TrackingLinks.xml) | Dialogs — New link · Render modes — html, qvt, tui |
+
+### Customers · MKT-03
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Customers` | [Customers.xml](../screen/Marketing/Customers.xml) | Open the default child `Customer360` and return to the area. |
+| `Customers/Customer360` | [screen/Shared/Customer360.xml](../screen/Shared/Customer360.xml) | Dialogs — View map Inherited entries include `Activities`, `Agreements`, `Contact`, `Credit`, `Files`, `FinanceDetails`, `InsightsRecord`, `Money`, `Orders`, `SalesAgreements`, `SalesContacts`, `SalesInvoices`, `SalesOrders`, `SalesOverview`, `SalesQuotes`, `ServiceActivities`, `ServiceBilling`, `ServiceCases`, `ServiceDeliveredItems`, `ServiceOrders`, `ServiceOverview`, `ServiceReturns`, `ServiceStatistics`. Inspect the available descendants in the consuming role. |
+
+### Events · MKT-06
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Events` | [Events.xml](../screen/Marketing/Events.xml) | Open the default child `Events` and return to the area. |
+| `Events/CheckIn` | [CheckIn.xml](../screen/Marketing/Events/CheckIn.xml) | Dialogs — Check in / Admit anyway · Render modes — html, qvt, tui |
+| `Events/EventDetail` | [screen/Commons/Calendar/EventDetail.xml](../screen/Commons/Calendar/EventDetail.xml) | Dialogs — With a note, Send invitations (count) / Send again, Cancel event / Delete, Restore this event · Render modes — qvt, tui |
+| `Events/Events` | [Events.xml](../screen/Marketing/Events/Events.xml) | Dialogs — New event · Render modes — html, qvt, tui |
+| `Events/RegistrationDetail` | [RegistrationDetail.xml](../screen/Marketing/Events/RegistrationDetail.xml) | Dialogs — Give a seat / Confirm, Correct or substitute, Send again, New entry code, Cancel registration · Render modes — html, qvt, tui |
+| `Events/RegistrationSetup` | [RegistrationSetup.xml](../screen/Marketing/Events/RegistrationSetup.xml) | Dialogs — New offer, Publish, Edit offer, Add video call, Close registration, New ticket type, Edit, End, Choose questions, New notice · Render modes — html, qvt, tui |
+| `Events/Registrations` | [Registrations.xml](../screen/Marketing/Events/Registrations.xml) | Dialogs — New registration · Render modes — html, qvt, tui |
+
+### Home · MKT-02
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Home` | [Home.xml](../screen/Marketing/Home.xml) | Dialogs — New campaign |
+
+### Leads · MKT-04
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Leads` | [Leads.xml](../screen/Marketing/Leads.xml) | Open the default child `Leads` and return to the area. |
+| `Leads/Accounts` | [screen/Sales/Accounts/Accounts.xml](../screen/Sales/Accounts/Accounts.xml) | Dialogs — New account, New person, Add to list (evidenced) · Render modes — qvt, tui |
+| `Leads/LeadRuleDetail` | [LeadRuleDetail.xml](../screen/Marketing/Leads/LeadRuleDetail.xml) | Dialogs — End, Try again · Render modes — html, qvt, tui |
+| `Leads/LeadRules` | [LeadRules.xml](../screen/Marketing/Leads/LeadRules.xml) | Dialogs — New lead rule · Render modes — html, qvt, tui |
+| `Leads/Leads` | [screen/Sales/Pipeline/Leads.xml](../screen/Sales/Pipeline/Leads.xml) | Dialogs — New lead, Add to list (evidenced), Qualify · Render modes — html, qvt, tui |
+
+### LocalMap · MKT-03
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `LocalMap` | [screen/Shared/LocalMap.xml](../screen/Shared/LocalMap.xml) | Embeds [LocalMap](../../../base/tools/screen/Maps/LocalMap.xml) |
+
+### LogNote · MKT-07
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `LogNote` | [LogNote.xml](../screen/Marketing/LogNote.xml) | Inspect `LogNoteForm`. |
+
+### Newsletters · MKT-01
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Newsletters` | [Newsletters.xml](../screen/Marketing/Newsletters.xml) | Supporting inspection. |
+
+### Promotions · MKT-05
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Promotions` | [Promotions.xml](../screen/Marketing/Promotions.xml) | Open the default child `Promotions` and return to the area. |
+| `Promotions/PromoCodeDetail` | [screen/Shared/PromoCodeDetail.xml](../screen/Shared/PromoCodeDetail.xml) | Dialogs — Add customer · Render modes — html, qvt, tui |
+| `Promotions/PromoCodes` | [screen/Shared/PromoCodes.xml](../screen/Shared/PromoCodes.xml) | Dialogs — Generate codes, New code · Render modes — html, qvt, tui |
+| `Promotions/PromotionDetail` | [screen/Shared/PromotionDetail.xml](../screen/Shared/PromotionDetail.xml) | Dialogs — Link to a campaign, Set, Add product · Render modes — html, qvt, tui |
+| `Promotions/Promotions` | [screen/Shared/Promotions.xml](../screen/Shared/Promotions.xml) | Dialogs — New promotion · Render modes — html, qvt, tui |
+
+### QuickCreate · MKT-01
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `QuickCreate` | [QuickCreate.xml](../screen/Marketing/QuickCreate.xml) | Supporting inspection. |
+| `QuickCreate/NewCampaign` | [NewCampaign.xml](../screen/Marketing/QuickCreate/NewCampaign.xml) | Supporting inspection. |
+| `QuickCreate/NewEvent` | [NewEvent.xml](../screen/Marketing/QuickCreate/NewEvent.xml) | Supporting inspection. |
+| `QuickCreate/NewList` | [NewList.xml](../screen/Marketing/QuickCreate/NewList.xml) | Supporting inspection. |
+| `QuickCreate/NewSend` | [NewSend.xml](../screen/Marketing/QuickCreate/NewSend.xml) | Supporting inspection. |
+
+### RecordFiles · MKT-S
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html,qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue) Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
+
+### Reports · MKT-07, MKT-10
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Reports` | [Reports.xml](../screen/Marketing/Reports.xml) | Open the default child `Catalog` and return to the area. |
+| `Reports/Attribution` | [Attribution.xml](../screen/Marketing/Reports/Attribution.xml) | Dialogs — Correct |
+| `Reports/AudienceGrowth` | [AudienceGrowth.xml](../screen/Marketing/Reports/AudienceGrowth.xml) | Inspect `ReportOptions`, `AudienceChanges`, `OptOutReasons`. |
+| `Reports/CampaignPerformance` | [CampaignPerformance.xml](../screen/Marketing/Reports/CampaignPerformance.xml) | Inspect `ReportOptions`, `Performance`. |
+| `Reports/Catalog` | [Catalog.xml](../screen/Marketing/Reports/Catalog.xml) | Inspect `MarketingReportCatalog`. |
+| `Reports/DeliveryAnalysis` | [DeliveryAnalysis.xml](../screen/Marketing/Reports/DeliveryAnalysis.xml) | Inspect `ReportOptions`, `DeliveryMeasures`, `EngagementMeasures`, `VariantMeasures`. |
+
+### Segments · MKT-03
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Segments` | [Segments.xml](../screen/Marketing/Segments.xml) | Supporting inspection. |
+
+### SendMessage · MKT-07
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `SendMessage` | [SendMessage.xml](../screen/Marketing/SendMessage.xml) | Inspect `SendMessageForm`. |
+
+### Sends · MKT-01, MKT-08, MKT-09
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Sends` | [Sends.xml](../screen/Marketing/Sends.xml) | Open the default child `Sends` and return to the area. |
+| `Sends/CampaignDelivery` | [screen/Shared/CampaignDelivery.xml](../screen/Shared/CampaignDelivery.xml) | Dialogs — Retry failures · Render modes — html, qvt, tui |
+| `Sends/Compose` | [Compose.xml](../screen/Marketing/Sends/Compose.xml) | Dialogs — Send a test, Attach a file, Remove · Render modes — qvt,html, tui |
+| `Sends/ExperimentDetail` | [ExperimentDetail.xml](../screen/Marketing/Sends/ExperimentDetail.xml) | Dialogs — Set up the test, Choose the winner, Release the winner, Edit the setup, Choose again, Remove the test, Edit, Test · Render modes — html, qvt, tui |
+| `Sends/MessageTemplateDetail` | [screen/Shared/MessageTemplateDetail.xml](../screen/Shared/MessageTemplateDetail.xml) | Dialogs — Publish, End · Render modes — qvt,html, tui |
+| `Sends/MessageTemplates` | [screen/Shared/MessageTemplates.xml](../screen/Shared/MessageTemplates.xml) | Dialogs — New template · Render modes — html, qvt, tui |
+| `Sends/RecipientDetail` | [RecipientDetail.xml](../screen/Marketing/Sends/RecipientDetail.xml) | Dialogs — Reconcile, Retry · Render modes — html, qvt, tui |
+| `Sends/SendDetail` | [SendDetail.xml](../screen/Marketing/Sends/SendDetail.xml) | Dialogs — Prepare, Request approval, Approve, Release, Resume, Prepare again, Edit topic and sender, Duplicate, Pause, Cancel send, Edit audience, Schedule, Set up an A/B test · Render modes — html, qvt, qvt,html, tui |
+| `Sends/Sends` | [Sends.xml](../screen/Marketing/Sends/Sends.xml) | Dialogs — New send · Render modes — html, qvt, tui |
+
+### Settings · MKT-07, MKT-09
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Settings` | [Settings.xml](../screen/Marketing/Settings.xml) | Open the default child `Index` and return to the area. |
+| `Settings/Adoption` | [Adoption.xml](../screen/Marketing/Settings/Adoption.xml) | Inspect `AdoptionRecords`. |
+| `Settings/CampaignDefaults` | [CampaignDefaults.xml](../screen/Marketing/Settings/CampaignDefaults.xml) | Inspect `PolicyScope`, `MarketingPolicy`, `PolicyPreviewChoice`, `PolicyPreview`. |
+| `Settings/Index` | [Index.xml](../screen/Marketing/Settings/Index.xml) | Render modes — html, qvt, tui |
+| `Settings/LeadSources` | [screen/Sales/Settings/LeadSources.xml](../screen/Sales/Settings/LeadSources.xml) | Dialogs — New source, Rename, Map a source, Set |
+| `Settings/SendingProfiles` | [screen/Shared/SendingProfiles.xml](../screen/Shared/SendingProfiles.xml) | Render modes — html, qvt, tui |
+| `Settings/Vocabularies` | [Vocabularies.xml](../screen/Marketing/Settings/Vocabularies.xml) | Dialogs — Offer a value, End |
+
+### Surveys · MKT-06
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Surveys` | [Surveys.xml](../screen/Marketing/Surveys.xml) | Open the default child `Surveys` and return to the area. |
+| `Surveys/ResponseDetail` | [screen/Shared/SurveyResponseDetail.xml](../screen/Shared/SurveyResponseDetail.xml) | Dialogs — Follow up |
+| `Surveys/Responses` | [screen/Shared/SurveyResponses.xml](../screen/Shared/SurveyResponses.xml) | Inspect `ResponseFind`, `ResponseCounts`, `ResponseChoices`, `PublicationResponseList`. |
+| `Surveys/SurveyDetail` | [screen/Shared/SurveyFormDetail.xml](../screen/Shared/SurveyFormDetail.xml) | Dialogs — Publish, Rename, Add question, Edit, End · Render modes — html, qvt, tui |
+| `Surveys/SurveyDistribution` | [SurveyDistribution.xml](../screen/Marketing/Surveys/SurveyDistribution.xml) | Dialogs — New publication, Publish, New invitation send, Close · Render modes — html, qvt, tui |
+| `Surveys/Surveys` | [screen/Shared/SurveyForms.xml](../screen/Shared/SurveyForms.xml) | Dialogs — New (label depends on form type) · Render modes — html, qvt, tui |
+
+### Forms and dialogs supplied by templates
+
+Inspect the shared form or dialog through the listed areas and their activities above. The template owns its fields and layout.
+
+| Source | Consuming areas |
+|---|---|
+| [ContactRecord.xml](../template/ContactRecord.xml) | Contacts |
+| [MarketingAudiences.xml](../template/MarketingAudiences.xml) | Audiences, QuickCreate |
+| [MarketingAutomations.xml](../template/MarketingAutomations.xml) | Automations, Campaigns |
+| [MarketingCampaigns.xml](../template/MarketingCampaigns.xml) | Campaigns, Home, QuickCreate |
+| [MarketingContent.xml](../template/MarketingContent.xml) | Campaigns, Content |
+| [MarketingEvents.xml](../template/MarketingEvents.xml) | Campaigns, Events, QuickCreate |
+| [MarketingSegments.xml](../template/MarketingSegments.xml) | Audiences |
+| [MarketingSends.xml](../template/MarketingSends.xml) | Campaigns, QuickCreate, Sends |
+| [MarketingTracking.xml](../template/MarketingTracking.xml) | Campaigns, Content |
+
+## 4. Verification and design reconciliation
+
+The first activity uses [MarketingSendWalk](../test/client/Marketing/MarketingSendWalk.spec.js) as a fixture and navigation reference. Related scenario sources are [MarketingDispatchScenario](../test/acceptance/Marketing/MarketingDispatchScenario.spec.js), [MarketingSmsScenario](../test/acceptance/Marketing/MarketingSmsScenario.spec.js), [MarketingRegistrationScenario](../test/acceptance/Marketing/MarketingRegistrationScenario.spec.js), [MarketingTrackingScenario](../test/acceptance/Marketing/MarketingTrackingScenario.spec.js). See the [suite inventory](../test/README.md) for other scenarios and the distinction between regression and acceptance.
+
+Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check the main desktop flow at 1920 × 1080 in light and dark themes. Sample keyboard, 1280 px and 390 px where an activity’s layout or controls change. Exercise custom terminal views in the terminal. Capture the measured viewport or terminal width, role, before and after states, and persisted result. For delivery, inspect the captured output. Record a missing device, provider, fixture or renderer against the affected branch.
+
+| Design-only candidates | Disposition |
+|---|---|
+| Offline event check-in, a branching journey canvas and multi-touch attribution | Deferred in the [implementation record](impl-marketing.md#7-later). Reconcile a subsequently mounted route when the inventory changes. |
+
+## 5. Coverage and findings
+
+| Activity | Current status | Result, evidence and finding |
+|---|---|---|
+| MKT-01 — Approve and deliver a campaign send | pending | — |
+| MKT-02 — Plan a campaign and check its schedule | pending | — |
+| MKT-03 — Build an audience with consent | pending | — |
+| MKT-04 — Follow one enrollment into Sales | pending | — |
+| MKT-05 — Verify a promotion and its published content | pending | — |
+| MKT-06 — Register an attendee and collect a response | pending | — |
+| MKT-07 — Explain campaign performance | pending | — |
+| MKT-08 — Release the winner of a send experiment | pending | — |
+| MKT-09 — Respect SMS consent at dispatch | pending | — |
+| MKT-10 — Follow a campaign link to its reported visit | pending | — |
+| MKT-S — Supporting inspection | pending | — |
+
+No live findings recorded. Assign `MKT-UI-001` to the first observed finding and retain its activity, route, role, expected and observed result, evidence and retest outcome.
+
+## 6. Batch record
+
+December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.

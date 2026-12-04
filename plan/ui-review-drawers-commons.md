@@ -5,6 +5,16 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **DC-02, DC-07, DC-09–12, DC-18, DC-21–22 and new DC-23–24**. The dated results in §6 belong to earlier runs. For a spot check, use DC-01. Open Home from another app and return through the launcher. This samples shell continuity after the Vault and Boards entries changed.
+
+Prepare the actors from [current grants](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/18Commons.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+
+Use the [dated evidence archive](../../../../../../mr-moqui-info/ui-review/README.md) to resolve the former staging paths in §6.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review and refine the implemented BOSS experience through complete user activities, beginning with the suite shell,
@@ -99,7 +109,7 @@ rebuild is required, including embedded renderer changes. Check that browser ass
 stale-template problem. Use separate browser profiles or hostnames for identities; cookies are not isolated by port.
 
 Prepare these named fixture roles; record actual IDs and permissions in execution evidence, never credentials. Start
-from the existing demo users and groups (`data/BossUsersDemoData.xml`, `data/BossSetupData.xml`) and record each gap
+from the existing demo users and groups (`data/demo/42Users.xml`, `data/BossSetupData03CommonsAndPermissions.xml`) and record each gap
 that needs a new fixture:
 
 - **Staff A / Staff B:** two internal `BOSS_USERS` members (`BOSS_USERS` opens Commons, Comms and the Records drive;
@@ -194,6 +204,29 @@ Rows not updated by execution remain **pending**, with evidence **—**. Updated
 TUI and Standard branches from deferred or unsupported variants. An exercised/partial row does not certify all
 variants listed in its source inventory. DC-22 samples access boundaries across the whole inventory in addition to
 the primary activity IDs. This inventory holds screen/mode status; §6 holds the only activity status.
+
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**Commons.** 69 static route instances, including 55 instances of 55 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `Contacts` | `VaultContacts` | DC-01, DC-09, DC-21–24 |
+| `(root)` | `LocalMap`, `People`, `ReportProblem`, `Vault` | DC-01, DC-09, DC-21–24 |
+| `People` | `Employee360`, `MyInterview`, `MyPayslip`, `SelfService` | DC-01, DC-09, DC-21–24 |
+| `Settings/Account` | `VerifyEmail`, `VerifySms`, `VerifyTotp` | DC-01, DC-09, DC-21–24 |
+| `Settings` | `VaultKey` | DC-01, DC-09, DC-21–24 |
+
+**Comms.** 70 static route instances, including 7 instances of 7 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `(root)` | `Boards` | DC-18–21, DC-24 |
+| `Boards` | `Board`, `BoardTui` | DC-18–21, DC-24 |
+| `Calls` | `PresenterCall` | DC-18–21, DC-24 |
+| `Settings` | `JmpCommands`, `Stickers` | DC-18–21, DC-24 |
 
 ### Commons routes
 
@@ -415,6 +448,8 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
 
 ### DC-02 — Work with drawers and Assist
 
+**Next pass.** From a page with a title and selected text, open Quick create in the shell and inspect the proposed title, address and selection. Cancel, then open it from an ordinary BOSS record and check that the prior selection has cleared.
+
 - **Actor/start:** Staff A on a disposable record, with tray data and a local Assist fixture; Staff B for the live-call repeat.
 - **Objective/steps:** open app drawer, tray and Assist → switch tray tabs → change record → inspect Assist context and
   available history/rules/canvas controls → run/cancel a safe fixture and exercise its approval/refusal UI →
@@ -473,6 +508,8 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
 
 ### DC-07 — Manage contacts
 
+**Next pass.** Visit Contacts → Vault contacts as the owner of an unlocked disposable vault. Compare the private contact with an ordinary address-book entry. Lock the vault, revisit the contact list and check what remains visible.
+
 - **Actor/start:** Staff A/B, private/shared contact books, directory contacts; contact administrator for directory edits.
 - **Objective/steps:** create private contact → edit primary email/phone/address → add to book/group → find as recipient
   → inspect related work/messages → export vCard/CSV and print card/contact sheet where offered.
@@ -495,6 +532,8 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
   targeted keyboard/zoom wizard, inspect exported error/result data if offered.
 
 ### DC-09 — Arrange a meeting
+
+**Next pass.** From a pending resource booking, follow the approver’s handoff to [Maintenance booking requests](../screen/Maintenance/Scheduling/BookingRequests.xml) or the Commons approvals inbox, then check the result on the original booking. For a restricted recurring meeting, change one occurrence and view it as another attendee. Check that the blocked time appears as Busy without the private details.
 
 - **Actor/start:** Staff A organizer/B invitee, shared calendars, bookable room/equipment, conflicting booking and two zones.
 - **Objective/steps:** create event → attendees/free-busy → resource booking → invitation → second-user RSVP → change
@@ -596,6 +635,8 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
 
 ### DC-18 — Collaborate in chat
 
+**Next pass.** Open a board from a note or Knowledge item at Comms/Boards/Board, make one identifiable change and return to the originating item. See DC-24 for the mounted editor.
+
 - **Actor/start:** Staff A/B in permitted direct, group and record rooms; restricted room and encryption/device fixtures.
 - **Objective/steps:** tray → room/direct message → mention/thread/attachment/reaction/poll → forward → create linked
   task/request/event → full Chat → Files/Threads panes → disconnect/reconnect → inspect device/encryption recovery.
@@ -607,6 +648,8 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
   targeted keyboard message actions, narrow composer and zoom.
 
 ### DC-19 — Call and follow up
+
+**Next pass.** For DC-19 open the presenter call view in a prepared call. For DC-18 and DC-21 inspect the sticker settings and, where configured, JMP commands from Comms Settings. Record any unavailable device or provider with the affected branch.
 
 - **Actor/start:** Staff A/B, local call/media fixtures, a calendar meeting, voicemail/recording/history fixtures,
   guest link and a permitted queue/handling configuration.
@@ -635,6 +678,8 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
 
 ### DC-21 — Manage personal settings
 
+**Next pass.** On Account, compare the listed sessions with the user’s active sessions, including an older one. In Sync, create a disposable DAV or SFTP app password and check that its purpose is visible. Revoke it before ending the activity.
+
 - **Actor/start:** Staff A with recorded original preferences and local email/SMS/TOTP verification fixtures.
 - **Objective/steps:** profile/photo → theme/timezone/preferences → topic settings → configured verification method →
   reopen/re-login and inspect resulting shell/account behavior; restore original harmless preferences.
@@ -656,6 +701,19 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
   neighboring app. Confirm refusal is due to access, not missing required parameters.
 - **Screens/modes:** representative inventory entries from every ownership boundary; browser/TUI/public shell,
   targeted keyboard/phone/zoom. This is an acceptance/manual walk, not a regression route-by-role matrix.
+
+### DC-23 — Set up, use and lock a personal vault
+
+- **Actor and fixture.** A Commons user with a disposable vault key, synthetic login and private contact. Use Settings → Vault key for setup, then open Vault. Record whether the vault module and device key store are available.
+- **Steps and result.** Create a synthetic login, close and reopen it, check its website match choice, lock the vault and unlock again. Check Contacts → Vault contacts with the same key. With a prepared passkey item, inspect the read-only detail and the New item choices. Record which actions the browser and terminal actually offer.
+- **Recovery.** Cancel an edit and try the locked and unavailable-module states. Only use synthetic inputs. Record the messages and item types in evidence, omitting key, recovery code and item values. Native autofill and device memory require the corresponding device.
+- **Routes and modes.** [Vault](../screen/Commons/Vault.xml) and [Vault contacts](../screen/Commons/Contacts/VaultContacts.xml) each have QVue and terminal templates. [Vault key](../screen/Commons/Settings/VaultKey.xml) has a terminal template. **Pending** in each mode. [VaultLock](../test/client/Commons/VaultLock.spec.js) supplies examples for private-contact visibility, website matching, export and lock behavior. Use a separate device fixture for native autofill.
+
+### DC-24 — Reopen a whiteboard from its source
+
+- **Actor and fixture.** Two staff members with different access to a disposable board linked from Knowledge or Notes. Start in the item that links to it.
+- **Steps and result.** Open the board in Comms, identify its title, add a mark as an editor, return to the item and reopen it. The same board and mark should appear.
+- **Recovery and ownership.** Follow the link with a reader and with an unavailable board. Record the message and return path. Comms mounts the framework editor at [Boards](../screen/Comms.xml). The [Basic Comms review](../../../../../plans/ui-review-basic-comms.md) owns editor detail. **Pending**.
 
 ## 5. Existing checks and future verification
 
@@ -738,6 +796,8 @@ Resolve coverage gaps when implementing the relevant batch; this documentation c
 
 ## 6. Coverage, findings and running record
 
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
+
 ### Activity coverage ledger
 
 Status meanings: **pending** = not reviewed; **inspected** = source/render/visual inspection only; **exercised** = steps
@@ -769,6 +829,8 @@ mode gaps, so a successful wide-browser happy path cannot close untested TUI or 
 | DC-20 | exercised, partial | Alex demo scoped News unsubscribe, staff marketing-email withdrawal/evidence and restoration preserve memberships/history; expired anonymous route inspected. PASS selected approve/refuse, public approved-only topic, empty queue, repeat-decision and public-role/other-org refusals verified. Formatted review dates and all five narrow-admin TUI consent statuses retested. Full active anonymous layout/idempotence/export/verification-mail and remaining modes stay gaps. | wave-7 consent/moderation/expired-route evidence; wave-8/DC-UI-038-after; DC-UI-031/038 |
 | DC-21 | exercised, partial | Own dark/Pacific/profile/photo persistence and corrected display name, topic off/reload/restore, digest-hour setting and TOTP invalid→valid verification were exercised. TOTP factor removed; profile/name/photo/US-Eastern and light/comfortable preferences restored in retained after states; original calendar weekdays preserved. Specific retests 032–039 pass, including Appearance save/return in Material, TUI and native Standard. Email/SMS/expiry and remaining mode/recovery variants unverified; final gates and cleanup audit passed. | wave-7 settings/profile/notification/TOTP; wave-8/profile-restored, totp-factor-removed, preferences-light-restored, tui-appearance-comfortable-restored and finding after evidence; DC-UI-032–039 |
 | DC-22 | exercised, partial | Restricted Sheldon client sees Projects only, permitted ACME-1 addressed message and Standard detail; wrong BLUTH-1/Commons root refused. Other-org shared task/request/mail/mailbox/call/room and public-only moderator internal entry refused, paired with permitted operations. Private Chat source→task→Inbox and revoke checks persist; anonymous file/guest links and expired unsubscribe sampled. Broader client/specialist/root/picker/panel/session and full mode matrices remain partial. | prior access-pair evidence; wave-5 other-org mail/mailbox; wave-6 guest/call; wave-7 public-role/expired-unsubscribe; wave-8/client-*, chat-* |
+| DC-23 — Personal vault | pending | New activity for the next pass. | — |
+| DC-24 — Whiteboard handoff | pending | New activity for the next pass. | — |
 
 ### Findings register
 
@@ -1026,7 +1088,7 @@ The coordinator and two subsystem reviewers exercised the current Drawers, Commo
 BOSS and Mantle on loopback port 57941 and moderation on a separate BOSS/Mantle/PASS database on 57943.
 Staff used separate browser contexts and named fixture roles. The exact runtime, listener and revision record is
 in `environment.txt`. Evidence below is relative to
-[the ignored review evidence directory](../../../../../plans/ui-refinement-evidence/boss-drawers-commons/review-2026-11-16/).
+[the archived review evidence directory](../../../../../../mr-moqui-info/ui-review/2026-11-16-boss-drawers-commons/review-2026-11-16/).
 Material was measured at 1920 × 1080 and 390 × 844, with 375 px of usable content on the measured phone tray.
 The terminal evidence uses an actual TUI client. Each row is a current representative. Remaining branches
 below stay open independently of the historical ledger.

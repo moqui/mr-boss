@@ -5,6 +5,14 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **MFG-31–32 first for plant and record context, then the pending operations from work release through production cost close**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+
+Prepare the actors from [current grants](../data/BossSetupData04WarehouseAndManufacturing.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/24Manufacturing.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review and refine Manufacturing through the work of method engineers, planners, operators, supervisors, quality
@@ -17,7 +25,7 @@ This follows [Products](ui-review-products.md) and the
 [document convention](design-doc-guide.md#ui-review-and-refinement-phase); it is the plan and running record of the
 Manufacturing review: inventory, activities, coverage, findings, decisions and bounded execution notes.
 
-**Status: planning only.** Written 2026-11-10 America/Chicago in the four-app documentation batch and checked against
+**November planning status: planning only.** Written 2026-11-10 America/Chicago in the four-app documentation batch and checked against
 source on 2026-11-11 (§6). All live activity and mode coverage is pending. No review runtime, browser or terminal
 walkthrough, test, build, production mutation or commit was performed to write or check it. Historical implementation
 results and existing tests are starting points; they do not establish review outcomes.
@@ -35,11 +43,11 @@ results and existing tests are starting points; they do not establish review out
 - [Application practices](../../../../../docs/dev/Practices-App-Dev.md), [style guide](style-guide.md),
   [crosscut design](design-crosscut.md), and current Products, Warehouse, Purchasing, Accounting, Projects and
   [Maintenance](impl-maintenance.md) contracts where they supply methods, physical movements, service purchase orders,
-  financial authority, time records or the planned adoption of maintenance records.
+  financial authority, time records or the [Maintenance workflow](ui-review-maintenance.md).
 - `screen/Manufacturing.xml`, `screen/Manufacturing/`, its mounted `screen/Shared/` sources and descendants,
   the eight `template/Manufacturing*.xml`, the Warehouse transfer/quality templates it reaches, `service/ironstone/manufacturing/`,
-  Products' `SharedContext.js`, `data/BossSetupData.xml` (the `BOSS_MFG_<Area>` artifact groups), `data/BossUsersDemoData.xml`,
-  `data/BossManufacturingDemoData.xml`, `data/BossWarehouseDemoData.xml` and Mantle `ZcaProductDemoData.xml`.
+  Products' `SharedContext.js`, `data/BossSetupData04WarehouseAndManufacturing.xml` (the `BOSS_MFG_<Area>` artifact groups), `data/demo/42Users.xml`,
+  `data/demo/24Manufacturing.xml`, `data/demo/44Warehouse.xml` and Mantle `data/30-demo/40Catalog.xml`.
 - Current Manufacturing regression and acceptance specs, `ManufacturingSpecLib.js`, `ManufacturingStandaloneLib.js` and
   the client suite registrations; Mantle's `test/work`, `test/product` and `test/ledger` production specs. Current
   source takes precedence over older proposed routes, superseded role descriptions and broad "Later" paragraphs.
@@ -62,7 +70,7 @@ count or introducing a new board.
 | Subcontract demand, agreement, service PO and shipment | Manufacturing owns operational demand/status; Purchasing owns placement/approval/change and acceptance evidence (`Purchasing/Orders/OrderDetail`); Warehouse owns dispatch/return and the output receipt (`Warehouse/Transfers/SubcontractShipmentDetail`). Mantle's `receive#SubcontractOutput` atomically records custody issues, output receipt, service acceptance and accrual under `STOCK_ISSUE` |
 | Cost estimates, actual WIP, requested review and cost close | Manufacturing owns operational facts and review requests; Accounting owns financial authority and costing policies; shared ProductionCostClose and Mantle `mantle.ledger.ProductionCostServices` own preview, posting and return-to-production |
 | Time and follow-up tasks | Projects' timesheet services and Commons request/task screens; production operations remain production work, never ordinary tasks or calendar events |
-| Maintenance requests from downtime | Mantle `request#ProductionMaintenance` makes an AssetMaintenance (`AsMntCreated`) and an `RqtMaintenance` Request shown through Manufacturing's RequestDetail/WorkItemDetail mounts. The Maintenance app (`screen/Maintenance`) is a placeholder with its grant commented out; adopting these records is [impl-maintenance](impl-maintenance.md)'s later work |
+| Maintenance requests from downtime | Mantle `request#ProductionMaintenance` makes an AssetMaintenance (`AsMntCreated`) and an `RqtMaintenance` Request shown through Manufacturing's RequestDetail/WorkItemDetail mounts. Follow the equipment stop into [Maintenance downtime](../screen/Maintenance/Equipment/Downtime.xml). Maintenance owns the work order and restoration decision |
 | Chatter, RecordFiles, approvals, notifications, palette and Today | Existing Commons/shared surfaces; inspect Manufacturing identity, audience and return routes without repeating a complete Commons review |
 | Timeline, calendar, station, handheld widgets, print and TUI | Existing framework/Projects/Commons components plus Manufacturing's adapters; shared causes belong at their owner |
 
@@ -220,8 +228,7 @@ Preserve a baseline and clone or create disposable records; record which of thes
 - Across reviews: PUR-21 places MFG-25's draft before MFG-26 dispatches and reads its acceptance after MFG-26's
   receipt (in separate runtimes this review places it as `purchasing.buyer` as setup); MFG-27's requested review on
   one completed run is ACC-24's queue entry, and MFG-28 closes a different run.
-- A maintenance request from downtime leaves an open AssetMaintenance, which blocks assigning that equipment to a run
-  (`EQUIPMENT_BLOCKED`); no built Manufacturing surface is known to complete it (to verify at execution). Use
+- Use a disposable outage to trace assignment while the equipment is down and after the supervisor restores it. Use
   `EQUIP_AB4_2` or disposable equipment for MFG-21 and keep `EQUIP_AB4_1` for MFG-07/22.
 - MFG-06 policy changes and MFG-17's forward repost flags change later releases and postings for the whole
   organization: serialize them, restore policy before Wave 2, and set the flags only for MFG-17's batch.
@@ -303,6 +310,19 @@ Paths below are relative to `/qapps/Manufacturing`, with `/apps/Manufacturing` f
 There are **70 local XML screens including the root** (plus `ShopFloor/Station.qvue` and `Station.tui.json`), and many
 more route instances through shared descendants. The same source mounted twice is two consuming contexts. Section
 roots and their defaults are included; a trailing `/` may render the default child instead of its parent.
+
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**Manufacturing.** 184 static route instances, including 70 instances of 70 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `BillsOfMaterials/Product360` | `SpareParts` | MFG-21, MFG-31–32 |
+| `(root)` | `LocalMap` | MFG-21, MFG-31–32 |
+| `WorkCenters/EquipmentDetail` | `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule` | MFG-21, MFG-31–32 |
+| `WorkCenters/FacilityDetail` | `Certifications`, `Equipment`, `Rooms`, `WorkOrders` | MFG-21, MFG-31–32 |
 
 ### Local routes
 
@@ -416,7 +436,7 @@ mode are truthful limitations to record, not missing features.
 | ProductionCostClose/CostingPolicies formerly deferred | Built: the Cost close tab and `Accounting/Inventory/ProductionCostClose`; ProductionSettings links to `/qapps/Accounting/Settings/CostingPolicies` only for `ACCOUNTING_ADMIN` |
 | impl §7 still lists Purchasing's supply-plan mount, its buy conversion and Purchasing placing the service PO as later | Built since (`Purchasing/Replenishment/SupplyPlanning`, Purchasing's order workflow); review the current handoff. Warehouse has no SupplyPlanning mount and Mantle refuses transfer conversion (`METHOD_NOT_CONVERTED`), so transfer adoption is still later |
 | `ManufacturingIsolationWalk` and `ManufacturingCostIsolationWalk` in impl §8 | Their coverage is in `ManufacturingAccessWalk`; no files with those names exist |
-| Maintenance adoption of the AssetMaintenance and requests downtime makes (impl §7); design's Nov 11 rule that only maintenance in process or an open outage blocks equipment | The Maintenance app is unbuilt; current source blocks assigning equipment with any open, due AssetMaintenance (`openMaintenance`, `EQUIPMENT_BLOCKED`). Review the current rule; the new one is Maintenance's to build |
+| Maintenance adoption of the AssetMaintenance and requests downtime makes (impl §7); design's Nov 11 rule that only maintenance in process or an open outage blocks equipment | Maintenance now handles the outage, work order, follow-up and explicit restoration. Use [MaintenanceOutageWalk](../test/acceptance/Maintenance/MaintenanceOutageWalk.spec.js) as the fixture reference for MFG-21. |
 | AssemblyViewer, WallDisplay, Nonconformances, Gauges, DemandForecasts, MasterSchedule, FiniteSchedule, CustomerMaterialJobs, Batches/BatchDetail | Unmounted designed work remains deferred, with no live activity falsely assigned to it |
 | General unbuild, merging compatible drafts, variant-applicability editor, WhereUsed replacement revisions, compare ChangeNotices navigation, component reservation/production pick mode, deferred cost posting | Remain separate unless current source establishes a built path; supported kit reversal and actual amendment input are reviewed as implemented |
 | Shared station identity switching and device credentials | Deferred; review the authenticated operator's own timer and session, not an invented kiosk sign-in flow |
@@ -773,6 +793,8 @@ brief functional/output/fallback check. Record unattempted modes and recovery br
 
 ### MFG-21 — Report downtime and follow maintenance without conflating completion
 
+**Next pass.** Match the production stop to the asset in [Maintenance](ui-review-maintenance.md). Start and finish the repair, leave a follow-up, then have a supervisor restore the equipment with a reason. Return to Manufacturing and check availability before assigning it again.
+
 - **Actor/start:** `manufacturing.operate` (report, end, request maintenance) and `.supervise` (approve, correct); a
   line, `EQUIP_AB4_2` or disposable equipment (§2), a reason with an approval threshold, a non-equipment stop and a
   follow-up task of the request.
@@ -968,6 +990,8 @@ brief functional/output/fallback check. Record unattempted modes and recovery br
 
 ### MFG-31 — Keep evidence and approval decisions on the right record
 
+**Next pass.** From a permitted manufacturing record open the conversation and file panels. Prepare a second plant and a different record kind. Compare availability for the same actor and verify the displayed record identity after returning. Use [Manufacturing root](../screen/Manufacturing.xml) to locate the mounted panels.
+
 - **Actor/start:** scoped operators, method/quality approvers and a reader; two similar run/operation/method records,
   allowed/forbidden attachments and a notification whose record changes state after it is opened.
 - **Objective/steps:** WorkOrderDetail/Notes, facility/supplier Conversation/Documents or shared files → add permitted
@@ -986,6 +1010,8 @@ brief functional/output/fallback check. Record unattempted modes and recovery br
   browser/actual TUI with upload/output delegation and focus return; direct twin access is in MFG-32.
 
 ### MFG-32 — Reconcile access, neighboring apps and remaining modes
+
+**Next pass.** Open View map on a permitted facility or mapped asset. Follow any available record link and return to the original plant context. Pair the plant-restricted actor with an authorized actor using the same records; record any missing fixture as a pending branch.
 
 - **Actor/start:** narrow Manufacturing users, `manufacturing.services`, the `BOSS_P17_ORG` standalone users where
   borrowed, and explicit Warehouse/Purchasing/Accounting/Products counterparts; otherwise-valid positive/negative
@@ -1087,30 +1113,21 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Manufactur
 - **While working.** From the mr-moqui root on a built binary: `./moq test mr-boss --spec ManufacturingSchedule
   --nobuild`, the owning Mantle spec when its rule changes, and the golden path
   `./moq test-client mr-boss --serve --spec ManufacturingWorkOrdersWalk --nobuild`.
-- **Before a commit (user decision, 2026-11-11).** Before each commit, in either pass, run only the local, focused
-  checks for what changed: the specs it touched, the owning Mantle spec, the golden path and lint, as listed here. Run
-  `./moq test-apps` once at the end of the refinement pass, and `./moq test-framework` as well if the pass changed
-  framework code (a shared renderer/widget correction, under the building skill). Never `cargo test`, framework specs
-  or `test-all` for application work. Commits follow the user's execution authorization.
-- **Acceptance (user decisions, 2026-11-11 and 2026-11-27).** Along the way, in either pass, run the focused acceptance
-  walks and fixture specs of what is being reviewed or changed; an added or changed acceptance test always runs, alone.
-  A component's whole acceptance suite runs only with the user's permission: at the end, after the final
-  `./moq test-apps`, ask before running the full acceptance suites of the application components
-  (`./moq accept mr-mantle mr-boss mr-pass mr-marble`), or `./moq accept-all` if framework code changed.
-  A focused walk runs as `./moq accept mr-boss --spec ManufacturingShopFloorWalk`.
+- **Before committing a refinement.** Follow the current [repository checks](../../../../../docs/Build-Test.md#before-a-commit) for the files changed.
+- **Acceptance.** Existing scenario and fixture specs are references for the reviewer. Run one when the user asks or when it was added or changed, in which case only that spec runs. Each full component suite needs permission for that run.
 - **Rendering.** The sweeps stay in acceptance (AppStructure, TuiRender, ServerStatic). Across regression a screen
   renders at most once per mode with all its checks, in a second mode only where it has its own qvt/tui template
   (Station, ProductionSchedule, ResourceCalendar and the `render-mode` screens of §3). No role × route × mode matrix,
   second golden path, Mantle rule retested through a BOSS wrapper or screenshot baseline.
-- **Budgets.** BOSS `test/budget` 264 s server / 57 s client, Mantle 393 s server; a component over 1.5 times its
-  budget or one regression spec over 15 s fails the run. Cut duplication or move a scenario to acceptance; no budget
-  is raised without the user's agreement.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), compared with the baseline; Markdown-only edits need none.
 - **Evidence** stays in ignored `plans/ui-refinement-evidence/boss-manufacturing/` in the framework repository, with
   persisted quantity/time/cost facts and redacted outputs; never commit screenshots, credentials or captured mail.
 
 ## 6. Coverage, findings and running record
+
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
 ### Activity coverage ledger
 
@@ -1180,9 +1197,7 @@ Source concerns to carry into execution, labelled as source suspicions and not o
 - **Operation dates after release (historical, impl F55/F112).** Release copies the run's dates to every operation,
   so fresh runs show overlapping operations and predecessor conflicts until scheduled; judge whether the schedule and
   Capacity make that understandable.
-- **Equipment left blocked (source suspicion).** A maintenance request from downtime leaves an open AssetMaintenance
-  that blocks equipment assignment, and no built Manufacturing surface was found that completes it; confirm the path
-  (if any) before treating a blocked robot as a fixture problem or a defect.
+- **Equipment restoration.** Recheck equipment availability before and after supervisor restoration in Maintenance. Ending the production stop alone leaves the outage open.
 - **Locked-day receipt repost (historical, impl-manufacturing F121; open in impl-accounting §7 "From Manufacturing
   P9").** With `postingGuardEnabled` and the forward flags off, the legacy receipt repost under a hard lock loses the
   posted history. MFG-17 runs with both flags on; do not reproduce this outside a disposable owner and a bounded batch.
@@ -1258,9 +1273,5 @@ dates) in the first live batch and whenever an instance is added, as Products di
   disposable runtime are allowed (user decision, 2026-11-11); the coordinator sequences them and restores the changes.
 - **Prepared fixtures (decided):** prepared users may be created for testing (user decision, 2026-11-11): §2's
   composite identities (including `retail.manufacturing.gl`), and the kit and forward repost flags for MFG-17.
-- **Automation selection (decided):** focused acceptance walks and fixture specs along the way, and the full
-  application acceptance run after the final `./moq test-apps` (§5; user decision, 2026-11-11). The client suite's
-  server also loads Products, Warehouse, Accounting and Insights fixtures.
-- **Test cadence (decided):** local, focused checks before each commit in either pass, and one `./moq test-apps`
-  (with `./moq test-framework` if framework code changed) at the end of the refinement pass (§5; user decision,
-  2026-11-11).
+- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Commit checks.** Follow the current pre-commit checks for the files changed (§5).

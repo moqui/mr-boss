@@ -1,0 +1,287 @@
+# IronStone BOSS — UI review: Maintenance
+
+Prepare the first live review of Maintenance from its [app root](../screen/Maintenance.xml) at `/qapps/Maintenance`. The inventory and activities were checked against mr-boss `320ea2e8` on December 4, 2026. **All live outcomes are pending.**
+
+## 1. Scope and setup
+
+[Purchasing](ui-review-purchasing.md) owns the purchase and [Warehouse](ui-review-warehouse.md) the stock issue. [Manufacturing](ui-review-manufacturing.md) owns production equipment availability. Retain the asset and work order IDs through each handoff.
+
+Use the [design](design-maintenance.md) for intent and the [implementation record](impl-maintenance.md) for ownership. Prepare separate disposable records for activities that change state. Start from [42Users](../data/demo/42Users.xml), [22MaintenanceAssets](../data/demo/22MaintenanceAssets.xml), [62MaintenanceWork](../data/demo/62MaintenanceWork.xml). Check the [browser walk](../test/client/Maintenance/MaintenanceWorkOrdersWalk.spec.js) and [client suite fixtures](../test/client/suite.js) for the first activity. Record the actual login, organization, record and date before starting.
+
+## 2. Activities
+
+Start with **MNT-01** using the client fixture above. Prepare fresh records for the recovery branches. Record the current result in §5.
+
+### MNT-01 — Complete a corrective work order
+
+- **Start.** `maint.planner`, `maint.tech` and `maint.supervisor`, facility BOSS_MNT_ROOM_101 and a unique work description.
+- **Actions.** Create the work order for the room, assign the technician, start work, record time, complete it and have the supervisor close it. Reopen the intervention report.
+- **Expected result.** The same facility, assignee, time entry and closed status survive reload and agree with the report.
+- **Recovery.** Cancel completion once and correct the time entry. Verify that a different technician cannot complete the assigned task.
+
+### MNT-02 — Share a technician’s location
+
+- **Start.** `maint.tech`, an assigned customer visit, disposable customer link and an open customer repair and a browser or Android device able to request location.
+- **Actions.** From the assigned work order open Share location, choose approximate or exact location and an expiry within the visit, review consent, start sharing, inspect the permitted customer view and stop sharing.
+- **Expected result.** The customer view reflects the active visit and ceases showing a live position after stop.
+- **Recovery.** Deny device permission, confirm the share stops and the customer link stays unsent, leave the screen and return. Record native/device behavior as blocked when no device can supply it.
+
+### MNT-03 — Triage a request against the right asset
+
+- **Start.** `maint.requester` and `maint.planner`, a facility and equipment record in the same organization.
+- **Actions.** File a request, open its asset and facility, inspect the map, and issue work from the request. Follow the new order back to the asset.
+- **Expected result.** The request, location, asset and order stay linked to the same organization.
+- **Recovery.** Use a record with no map point and try a reader who cannot change the location. Return to the original request.
+
+### MNT-04 — Generate work from a due plan
+
+- **Start.** `maint.author`, `maint.approver` and `maint.planner`, a due plan with a procedure revision.
+- **Actions.** Inspect instructions and required resources, approve a disposable revision, open Due maintenance and generate the next work order. Inspect history and the work checklist.
+- **Expected result.** The work refers to the approved procedure and the due occurrence appears in its history.
+- **Recovery.** Revisit the same occurrence and check for duplicate generated work. Try an unapproved revision.
+
+### MNT-05 — Resolve a booking conflict
+
+- **Start.** `maint.booking` and `maint.resources`, one bookable resource with an existing reservation and a blackout.
+- **Actions.** Find the resource on the calendar, request overlapping time, inspect the policy and move the request to an available slot.
+- **Expected result.** The calendar identifies the resource, conflict and new time consistently.
+- **Recovery.** Cancel the replacement request once and check the original booking. Inspect the terminal calendar’s representation of the same interval.
+
+### MNT-06 — Explain the cost of completed work
+
+- **Start.** `maint.cost` and `maint.admin`, a closed work order with recorded labor or parts.
+- **Actions.** Open the maintenance cost report for the order’s period, drill to its work, and compare recorded time, parts and cost basis. Inspect the relevant work policy.
+- **Expected result.** Report and work detail agree on the record, measure and currency.
+- **Recovery.** Select an empty period and repeat the drill as a reader without cost access. Leave missing rates as an explicit prerequisite.
+
+### MNT-07 — Restore equipment after a production outage
+
+- **Start.** `manufacturing.operate`, `maint.tech` and `maint.supervisor`, a running production fixture and a disposable compressor.
+- **Actions.** Report the equipment-fault stop in Manufacturing. In Maintenance find the outage, start and finish the repair with a follow-up and end the production stop. Have the supervisor restore the asset.
+- **Expected result.** One outage connects the two apps. The completed repair and the explicit restoration remain separate and Manufacturing reflects availability after restoration.
+- **Recovery.** Try restoration without its reason. Reopen the asset and verify its state before submitting the reason. Cross-reference MFG-21. [Source and fixture](../test/acceptance/Maintenance/MaintenanceOutageWalk.spec.js).
+
+### MNT-08 — Account for parts issued to a repair
+
+- **Start.** `maint.planner` and an assigned technician with the stock grant, a compressor work order and two available filters.
+- **Actions.** Add suggested parts, issue two filters, return one and inspect usage and cost on the order. Follow the stock reference to Warehouse.
+- **Expected result.** The work order shows one used and the stock movement accounts for the returned unit.
+- **Recovery.** Try a larger return than was issued and reconcile the original quantities after the refusal. [Source and fixture](../test/acceptance/Maintenance/MaintenancePartsWalk.spec.js).
+
+### MNT-09 — Return a customer repair to the case agent
+
+- **Start.** `customerservice.agent`, `maint.tech` and `maint.supervisor`, an open case, customer consent and a disposable repair.
+- **Actions.** Capture consent, open the repair, record parts and completion, then have the supervisor close the work order. The agent reviews the intervention report before closing the case.
+- **Expected result.** The case stays open after technician completion. The agent can locate the same repair and report from the case.
+- **Recovery.** Check that cancelling the proposed customer communication leaves the case open and inspect the actual local capture before recording delivery. [Source and fixture](../test/acceptance/Maintenance/MaintenanceCustomerRepairWalk.spec.js).
+
+### MNT-S — Supporting inspection
+
+Inspect the listed dialogs, hidden routes, embedded screens and custom render variants as part of their parent activity. For the shared conversation and file panels, open a permitted Maintenance record, follow an attachment or reply and return to that record. Compare a reader’s available controls. The [drawers and Commons plan](ui-review-drawers-commons.md) owns the shared controls.
+
+Open View map on a permitted address, facility or asset. Check the label, available actions and return path with a mapped and an unmapped record. Keep the app entry here and use the [framework Maps review](../../../../../plans/ui-review-maps.md) for the map controls.
+
+## 3. Screen and mount inventory
+
+Routes below are relative to `/qapps/Maintenance`. Each group names its activities. A route with a different source name is a mount; its listed owner supplies the screen. A mounted subtree belongs to the same supporting inspection as its entry. Follow links visible to the named actor, including Back and an unavailable-record branch. For dialogs check the opening control, focus, validation, cancellation and return.
+
+### Maintenance · MNT-01
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `/` | [Maintenance.xml](../screen/Maintenance.xml) | Open the default child `Home` and return to the area. |
+
+### Chatter · MNT-S
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html,qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue) Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
+
+### Equipment · MNT-03, MNT-07
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Equipment` | [Equipment.xml](../screen/Maintenance/Equipment.xml) | Open the default child `Find` and return to the area. |
+| `Equipment/AssetTags` | [AssetTags.xml](../screen/Maintenance/Equipment/AssetTags.xml) | Render modes — html, html-print, qvt, tui |
+| `Equipment/Downtime` | [Downtime.xml](../screen/Maintenance/Equipment/Downtime.xml) | Dialogs — Record outage |
+| `Equipment/Employee360` | [screen/Shared/Employee360.xml](../screen/Shared/Employee360.xml) | Dialogs — Edit personal information, View map, Add resume line, Approve, Refuse, Withdraw (label depends on state), Request access again, Issue letter, Issue a new badge / Issue badge, Reset PIN, Revoke badge, Change salary / Set salary · Render modes — html, qvt, tui |
+| `Equipment/EquipmentDetail` | [screen/Shared/EquipmentDetail.xml](../screen/Shared/EquipmentDetail.xml) | Dialogs — Capitalize, Adjust book, Dispose, Repair acquire cost, Reverse · Render modes — html, qvt, tui Inherited entries include `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule`. Inspect the available descendants in the consuming role. |
+| `Equipment/EquipmentImport` | [EquipmentImport.xml](../screen/Maintenance/Equipment/EquipmentImport.xml) | Open the default child `Index` and return to the area. |
+| `Equipment/EquipmentImport/Index` | [screen/Shared/DataImport.xml](../screen/Shared/DataImport.xml) | Dialogs — Column defaults, Value mappings, Formats and clearing |
+| `Equipment/Find` | [Find.xml](../screen/Maintenance/Equipment/Find.xml) | Dialogs — New equipment, Print tags · Render modes — html, qvt, tui |
+| `Equipment/Product360` | [screen/Shared/Product360.xml](../screen/Shared/Product360.xml) | Dialogs — Clone · Render modes — html, qvt, tui Inherited entries include `Associations`, `BOM`, `Categories`, `Connections`, `Costs`, `Dimensions`, `Documents`, `Equipment`, `Features`, `History`, `Identifiers`, `InsightsRecord`, `KitComponents`, `Packaging`, `PaidAccess`, `Parties`, `Prices`, `PurchaseHistory`, `Replenishment`, `SpareParts`, `Stock`, `Summary`, `Suppliers`. Inspect the available descendants in the consuming role. |
+
+### Facilities · MNT-03
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Facilities` | [Facilities.xml](../screen/Maintenance/Facilities.xml) | Open the default child `Find` and return to the area. |
+| `Facilities/FacilityDetail` | [screen/Shared/FacilityDetail.xml](../screen/Shared/FacilityDetail.xml) | Dialogs — View map, Move, Edit facility · Render modes — html, qvt, tui Inherited entries include `BoxTypes`, `Certifications`, `Children`, `Conversation`, `Equipment`, `Files`, `InsightsRecord`, `Locations`, `Overview`, `Policies`, `Printers`, `Products`, `Rooms`, `Schedules`, `WorkCenter`, `WorkOrders`. Inspect the available descendants in the consuming role. |
+| `Facilities/Find` | [Find.xml](../screen/Maintenance/Facilities/Find.xml) | Render modes — html, qvt, tui |
+
+### Home · MNT-01
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Home` | [Home.xml](../screen/Maintenance/Home.xml) | Inspect `HomeFilters`, `CounterRows`, `MyWork`, `TeamWork`. |
+
+### LocalMap · MNT-03
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `LocalMap` | [screen/Shared/LocalMap.xml](../screen/Shared/LocalMap.xml) | Embeds [LocalMap](../../../base/tools/screen/Maps/LocalMap.xml) |
+
+### LogNote · MNT-06
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `LogNote` | [LogNote.xml](../screen/Maintenance/LogNote.xml) | Inspect `LogNoteForm`. |
+
+### Preventive · MNT-04
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Preventive` | [Preventive.xml](../screen/Maintenance/Preventive.xml) | Open the default child `Plans` and return to the area. |
+| `Preventive/DueMaintenance` | [DueMaintenance.xml](../screen/Maintenance/Preventive/DueMaintenance.xml) | Dialogs — Generate due work, Resolve · Render modes — html, qvt, tui |
+| `Preventive/Plans` | [Plans.xml](../screen/Maintenance/Preventive/Plans.xml) | Open the default child `Find` and return to the area. |
+| `Preventive/Plans/Find` | [Find.xml](../screen/Maintenance/Preventive/Plans/Find.xml) | Dialogs — New plan · Render modes — html, qvt, tui |
+| `Preventive/Plans/PlanDetail` | [PlanDetail.xml](../screen/Maintenance/Preventive/Plans/PlanDetail.xml) | Dialogs — End plan · Render modes — html, qvt, tui |
+| `Preventive/Plans/PlanDetail/DueHistory` | [DueHistory.xml](../screen/Maintenance/Preventive/Plans/PlanDetail/DueHistory.xml) | Dialogs — Decide, Correct · Render modes — html, qvt, tui |
+| `Preventive/Plans/PlanDetail/GeneratedWork` | [GeneratedWork.xml](../screen/Maintenance/Preventive/Plans/PlanDetail/GeneratedWork.xml) | Inspect `GeneratedWorkList`. |
+| `Preventive/Plans/PlanDetail/Schedule` | [Schedule.xml](../screen/Maintenance/Preventive/Plans/PlanDetail/Schedule.xml) | Dialogs — Edit terms · Render modes — html, qvt, tui |
+
+### Procedures · MNT-04
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Procedures` | [Procedures.xml](../screen/Maintenance/Procedures.xml) | Open the default child `Find` and return to the area. |
+| `Procedures/Find` | [Find.xml](../screen/Maintenance/Procedures/Find.xml) | Dialogs — New procedure · Render modes — html, qvt, tui |
+| `Procedures/ProcedureDetail` | [ProcedureDetail.xml](../screen/Maintenance/Procedures/ProcedureDetail.xml) | Dialogs — Request approval, Approve · Render modes — html, qvt, tui |
+| `Procedures/ProcedureDetail/Approval` | [Approval.xml](../screen/Maintenance/Procedures/ProcedureDetail/Approval.xml) | Dialogs — Approve, Refuse |
+| `Procedures/ProcedureDetail/Instructions` | [Instructions.xml](../screen/Maintenance/Procedures/ProcedureDetail/Instructions.xml) | Dialogs — Edit |
+| `Procedures/ProcedureDetail/Overview` | [Overview.xml](../screen/Maintenance/Procedures/ProcedureDetail/Overview.xml) | Dialogs — Edit |
+| `Procedures/ProcedureDetail/Resources` | [Resources.xml](../screen/Maintenance/Procedures/ProcedureDetail/Resources.xml) | Dialogs — Add requirement |
+| `Procedures/ProcedureDetail/Steps` | [Steps.xml](../screen/Maintenance/Procedures/ProcedureDetail/Steps.xml) | Dialogs — Add step, Edit, Waits for |
+| `Procedures/ProcedureDetail/Usage` | [Usage.xml](../screen/Maintenance/Procedures/ProcedureDetail/Usage.xml) | Inspect `ExecutionList`. |
+
+### RecordFiles · MNT-S
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html,qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue) Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
+
+### Reports · MNT-06
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Reports` | [Reports.xml](../screen/Maintenance/Reports.xml) | Open the default child `Overview` and return to the area. |
+| `Reports/MaintenanceCostReport` | [MaintenanceCostReport.xml](../screen/Maintenance/Reports/MaintenanceCostReport.xml) | Render modes — html-print |
+| `Reports/Overview` | [Overview.xml](../screen/Maintenance/Reports/Overview.xml) | Inspect `ReportOptions`, `ReportLinks`. |
+| `Reports/PreventiveComplianceReport` | [PreventiveComplianceReport.xml](../screen/Maintenance/Reports/PreventiveComplianceReport.xml) | Render modes — html, qvt, tui |
+| `Reports/WorkStatusReport` | [WorkStatusReport.xml](../screen/Maintenance/Reports/WorkStatusReport.xml) | Inspect `StatusOptions`, `StatusMeasures`, `StatusTotals`, `StatusRows`. |
+
+### Requests · MNT-03, MNT-09
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Requests` | [Requests.xml](../screen/Maintenance/Requests.xml) | Open the default child `Find` and return to the area. |
+| `Requests/Find` | [Find.xml](../screen/Maintenance/Requests/Find.xml) | Render modes — html, qvt, tui |
+| `Requests/RequestDetail` | [screen/Shared/RequestDetail.xml](../screen/Shared/RequestDetail.xml) | Dialogs — Comment, Reassign, Edit, Make work item, Link work item, Assign, Set project, Resolve, Convert to project · Render modes — qvt, tui |
+
+### Scheduling · MNT-05
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Scheduling` | [Scheduling.xml](../screen/Maintenance/Scheduling.xml) | Open the default child `Resources` and return to the area. |
+| `Scheduling/Blackouts` | [Blackouts.xml](../screen/Maintenance/Scheduling/Blackouts.xml) | Dialogs — Plan blackout |
+| `Scheduling/BookingRequests` | [BookingRequests.xml](../screen/Maintenance/Scheduling/BookingRequests.xml) | Dialogs — Deny |
+| `Scheduling/ResourceCalendar` | [ResourceCalendar.xml](../screen/Maintenance/Scheduling/ResourceCalendar.xml) | Render modes — html,qvt, qvue, tui · [Schedules.qvue](../screen/Commons/Calendar/Schedules.qvue) |
+| `Scheduling/ResourceCalendarTui` | [ResourceCalendarTui.xml](../screen/Maintenance/Scheduling/ResourceCalendarTui.xml) | Inspect `ResourceCalendarTuiResources`, `ResourceCalendarTuiIntervals`. |
+| `Scheduling/ResourcePolicyDetail` | [ResourcePolicyDetail.xml](../screen/Maintenance/Scheduling/ResourcePolicyDetail.xml) | Dialogs — Add approver, End |
+| `Scheduling/Resources` | [Resources.xml](../screen/Maintenance/Scheduling/Resources.xml) | Dialogs — Bookability |
+
+### SendMessage · MNT-06
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `SendMessage` | [SendMessage.xml](../screen/Maintenance/SendMessage.xml) | Inspect `SendMessageForm`. |
+
+### Settings · MNT-06
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `Settings` | [Settings.xml](../screen/Maintenance/Settings.xml) | Open the default child `SettingsHome` and return to the area. |
+| `Settings/Lookups` | [Lookups.xml](../screen/Maintenance/Settings/Lookups.xml) | Dialogs — Add value, Edit, Applies to, End · Render modes — html, qvt, tui |
+| `Settings/Readiness` | [Readiness.xml](../screen/Maintenance/Settings/Readiness.xml) | Render modes — html, qvt, tui |
+| `Settings/SettingsHome` | [SettingsHome.xml](../screen/Maintenance/Settings/SettingsHome.xml) | Inspect `SettingsFind`, `SettingRows`. |
+| `Settings/Teams` | [Teams.xml](../screen/Maintenance/Settings/Teams.xml) | Inspect `TeamsFind`, `TeamList`, `TeamMembers`, `TeamDefaults`. |
+| `Settings/WorkPolicy` | [WorkPolicy.xml](../screen/Maintenance/Settings/WorkPolicy.xml) | Inspect `PolicyOrganization`, `MaintenanceSettings`, `DatedPolicies`. |
+
+### WorkOrders · MNT-01, MNT-02, MNT-07, MNT-08, MNT-09
+
+| Route | Screen source | Inspect within the activity |
+|---|---|---|
+| `WorkOrders` | [WorkOrders.xml](../screen/Maintenance/WorkOrders.xml) | Open the default child `Find` and return to the area. |
+| `WorkOrders/Find` | [Find.xml](../screen/Maintenance/WorkOrders/Find.xml) | Dialogs — Assign, Schedule, Cancel · Render modes — html, qvt, tui |
+| `WorkOrders/InterventionReport` | [InterventionReport.xml](../screen/Maintenance/WorkOrders/InterventionReport.xml) | Dialogs — Store for the customer · Render modes — html,html-print,qvt, tui |
+| `WorkOrders/InventoryAvailability` | [screen/Shared/InventoryAvailability.xml](../screen/Shared/InventoryAvailability.xml) | Open the default child `Summary` and return to the area. Inherited entries include `Locations`, `Movements`, `Policy`, `Projection`, `Reservations`, `Summary`. Inspect the available descendants in the consuming role. |
+| `WorkOrders/MaterialIssueReceipt` | [screen/Shared/MaterialIssueReceipt.xml](../screen/Shared/MaterialIssueReceipt.xml) | Dialogs — Material source action, Backflush, Receive, Return |
+| `WorkOrders/NewWorkOrder` | [NewWorkOrder.xml](../screen/Maintenance/WorkOrders/NewWorkOrder.xml) | Inspect `NewWork`. |
+| `WorkOrders/OrderDetail` | [screen/Shared/OrderDetail.xml](../screen/Shared/OrderDetail.xml) | Dialogs — Send estimate for approval |
+| `WorkOrders/ShareLocation` | [ShareLocation.xml](../screen/Maintenance/WorkOrders/ShareLocation.xml) | Render modes — qvue, tui · [ShareLocation.qvue](../screen/Maintenance/WorkOrders/ShareLocation.qvue) |
+| `WorkOrders/WorkItemDetail` | [screen/Shared/WorkItemDetail.xml](../screen/Shared/WorkItemDetail.xml) | Dialogs — Reassign, Set due, Edit, Repeat rule / Repeat, Move to project, Add label, Add link, Create branch, Add time · Render modes — qvt, tui |
+| `WorkOrders/WorkOrderDetail` | [WorkOrderDetail.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail.xml) | Dialogs — Primary action for the current state, Lifecycle, Add video call · Render modes — html, qvt, tui |
+| `WorkOrders/WorkOrderDetail/Conversation` | [Conversation.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Conversation.xml) | Supporting inspection. |
+| `WorkOrders/WorkOrderDetail/Costs` | [Costs.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Costs.xml) | Inspect `CostTotals`, `CostProjects`, `CostSources`. |
+| `WorkOrders/WorkOrderDetail/Downtime` | [Downtime.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Downtime.xml) | Dialogs — Record outage |
+| `WorkOrders/WorkOrderDetail/Files` | [Files.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Files.xml) | Supporting inspection. |
+| `WorkOrders/WorkOrderDetail/History` | [History.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/History.xml) | Inspect `HistoryRows`. |
+| `WorkOrders/WorkOrderDetail/Instructions` | [Instructions.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Instructions.xml) | Render modes — html, html-print, qvt, tui |
+| `WorkOrders/WorkOrderDetail/Overview` | [Overview.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml) | Dialogs — Edit, Assign and schedule |
+| `WorkOrders/WorkOrderDetail/Parts` | [Parts.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml) | Dialogs — Add part, Edit |
+| `WorkOrders/WorkOrderDetail/Procedure` | [Procedure.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Procedure.xml) | Dialogs — Amend, Respond, Correct, Skip, Waive · Render modes — html, qvt, tui |
+| `WorkOrders/WorkOrderDetail/Purchasing` | [Purchasing.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml) | Dialogs — Request a purchase, Accept outside service, Link an order line |
+| `WorkOrders/WorkOrderDetail/Time` | [Time.xml](../screen/Maintenance/WorkOrders/WorkOrderDetail/Time.xml) | Dialogs — Record time |
+
+### Forms and dialogs supplied by templates
+
+Inspect the shared form or dialog through the listed areas and their activities above. The template owns its fields and layout.
+
+| Source | Consuming areas |
+|---|---|
+| [MaintenanceChecklistParts.xml](../template/MaintenanceChecklistParts.xml) | WorkOrders |
+| [MaintenanceDowntimeParts.xml](../template/MaintenanceDowntimeParts.xml) | Equipment, WorkOrders |
+| [MaintenanceParts.xml](../template/MaintenanceParts.xml) | Facilities |
+| [MaintenanceSchedulingParts.xml](../template/MaintenanceSchedulingParts.xml) | Scheduling |
+| [MaintenanceWorkOrderParts.xml](../template/MaintenanceWorkOrderParts.xml) | WorkOrders |
+
+## 4. Verification and design reconciliation
+
+The first activity uses [MaintenanceWorkOrdersWalk](../test/client/Maintenance/MaintenanceWorkOrdersWalk.spec.js) as a fixture and navigation reference. Related scenario sources are [MaintenancePreventiveWalk](../test/acceptance/Maintenance/MaintenancePreventiveWalk.spec.js), [MaintenancePurchaseWalk](../test/acceptance/Maintenance/MaintenancePurchaseWalk.spec.js), [MaintenanceDispatchWalk](../test/acceptance/Maintenance/MaintenanceDispatchWalk.spec.js), [MaintenanceCustomerRepairWalk](../test/acceptance/Maintenance/MaintenanceCustomerRepairWalk.spec.js). See the [suite inventory](../test/README.md) for other scenarios and the distinction between regression and acceptance.
+
+Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check the main desktop flow at 1920 × 1080 in light and dark themes. Sample keyboard, 1280 px and 390 px where an activity’s layout or controls change. Exercise custom terminal views in the terminal. Capture the measured viewport or terminal width, role, before and after states, and persisted result. For delivery, inspect the captured output. Record a missing device, provider, fixture or renderer against the affected branch.
+
+| Design-only candidates | Disposition |
+|---|---|
+| Technician kiosk, offline execution, calibration and fleet contracts | Deferred in the [implementation record](impl-maintenance.md#7-later). Reconcile a subsequently mounted route when the inventory changes. |
+
+## 5. Coverage and findings
+
+| Activity | Current status | Result, evidence and finding |
+|---|---|---|
+| MNT-01 — Complete a corrective work order | pending | — |
+| MNT-02 — Share a technician’s location | pending | — |
+| MNT-03 — Triage a request against the right asset | pending | — |
+| MNT-04 — Generate work from a due plan | pending | — |
+| MNT-05 — Resolve a booking conflict | pending | — |
+| MNT-06 — Explain the cost of completed work | pending | — |
+| MNT-07 — Restore equipment after a production outage | pending | — |
+| MNT-08 — Account for parts issued to a repair | pending | — |
+| MNT-09 — Return a customer repair to the case agent | pending | — |
+| MNT-S — Supporting inspection | pending | — |
+
+No live findings recorded. Assign `MNT-UI-001` to the first observed finding and retain its activity, route, role, expected and observed result, evidence and retest outcome.
+
+## 6. Batch record
+
+December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.

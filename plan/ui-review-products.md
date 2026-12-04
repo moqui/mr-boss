@@ -5,6 +5,16 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **PRD-07, PRD-15, PRD-22–24 and the unresolved branches in the November 16 ledger**. The dated results in §6 belong to earlier runs. For a spot check, use PRD-01. Find the previously exercised catalog product and return to the filtered list. This checks the ordinary lookup alongside the changed cost and price branches.
+
+Prepare the actors from [current grants](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/28Products.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order.
+
+Use the [dated evidence archive](../../../../../../mr-moqui-info/ui-review/README.md) to resolve the former staging paths in §6.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review and refine Products as its users work: catalog editors, price and supplier-price editors, method engineers,
@@ -36,7 +46,7 @@ its follow-up remain as historical evidence. Current findings await a separate r
   reconciled with current sources, especially the now-built neighboring app contexts.
 - Current `screen/Products.xml`, `screen/Products/`, their mounted `screen/Shared/` sources,
   `service/ironstone/products/`, `template/CatalogChoiceTransitions.xml`, `MoquiConf.xml`,
-  `data/BossSetupData.xml`, `data/BossUsersDemoData.xml` and `data/BossProductsDemoData.xml`.
+  `data/BossSetupData03CommonsAndPermissions.xml`, `data/demo/42Users.xml` and `data/demo/28Products.xml`.
 - Current Products regression/acceptance specs and client suite registrations; the owning Mantle catalog, price,
   method, cost, inventory, document and import services and specs. Current mounts and service capabilities take
   precedence over historical route, grant and “Later” tables.
@@ -115,7 +125,7 @@ loaded fixture before using them; a broadly privileged account cannot establish 
 | Sales-price reader and editor | `catalog.price.read` (the "sales-only reader" of PRD-11), `catalog.price.edit`: dated prices, lists, explanation and outputs |
 | Supplier-price reader and editor | `catalog.supplier.price.read`, `catalog.supplier.price.edit`: purchase-direction offers, separate from sales prices |
 | Cost reader, estimator and approver | `catalog.cost.read`, `catalog.cost.estimate`, `catalog.cost.approve`: standard estimates and approval separation; compose price read only for an explicit margin sample |
-| Catalog administrator | `catalog.admin` (`BOSS_PRODUCTS_ADMIN`): catalog/variant/pricing/identifier defaults, but also price edit, supplier-price edit, cost estimate and approve, and always-access to the Prices, Suppliers and Costs screens (`BossSetupData.xml:809-816`). Not a narrow role and not a substitute for system-wide unit authority |
+| Catalog administrator | `catalog.admin` (`BOSS_PRODUCTS_ADMIN`): catalog/variant/pricing/identifier defaults, but also price edit, supplier-price edit, cost estimate and approve, and always-access to the Prices, Suppliers and Costs screens (`BossSetupData03CommonsAndPermissions.xml:809-816`). Not a narrow role and not a substitute for system-wide unit authority |
 | Stock planner | `catalog.stock.plan` (`BOSS_WAREHOUSE_STOCK_PLANNER`): planning policy and product-specific tracking exceptions. No catalog-scoped stock manager is seeded (`BOSS_WH_MANAGER` is Retail); prepare one only if broader organization/facility defaults are exercised |
 | Method reader/editor/approver | `catalog.method.read`, `catalog.method`, `catalog.method.approve`: distinct Manufacturing permissions on Products' method surfaces |
 | Method resource administrator | `catalog.method.resource`: resource administration plus cost estimate and approve, so it is not a cost-free narrow counterpart |
@@ -132,7 +142,7 @@ recorded); a Services purchased item such as `BOSS_PRD_PACK` (ProductsCostWalk's
 approval path. Catalog-only users also need the root grant for a neighboring app before its linked transaction
 details are available.
 
-Products demo records (`data/BossProductsDemoData.xml`):
+Products demo records (`data/demo/28Products.xml`):
 
 - Owner boundary: `BOSS_PRD_OWN` (Services, active) and `BOSS_PRD_OTHER` (Retail; no status or currency).
 - Lifecycle: `BOSS_PRD_DRAFT`, `BOSS_PRD_OBSOLETE`.
@@ -245,6 +255,19 @@ and 43 below `Products/`, plus **one local QVue file**. Following explicit mount
 **74 distinct Shared XML definitions**, including context-excluded children; source existence is not proof of
 reachability or authority. All live route/mode coverage is pending and is recorded with the activities in §6.
 
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**Products.** 129 static route instances, including 45 instances of 44 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `Products/Product360` | `InsightsRecord`, `SpareParts` | PRD-12, PRD-20, PRD-24 |
+| `SupplierPrices/Supplier360` | `InsightsRecord` | PRD-12, PRD-20, PRD-24 |
+
+The route `Products/ProductImport/Index` now uses [DataImport.xml](../screen/Shared/DataImport.xml). Follow it under Products and check the return path (PRD-12, PRD-20, PRD-24).
+
 ### Local routes
 
 | Route prefix / source directory | XML definitions | Activities |
@@ -356,7 +379,7 @@ reach them from Home, links or direct URLs, which PRD-01 and PRD-21 navigation m
 | Other exports | CSV and XLSX: Products, Features, FeatureGroups and Categories lists, Prices, PriceListDetail effective rows, SupplierPrices. CSV only: CostRollup, CostHistory, StandardCosts, InventoryValuation, CatalogChecks, Units, Packaging, Labels, PriceExplain. The PriceLists list and PriceHistory have none | Respective activities |
 | Shell | Quick create product/category/feature; palette `search#Catalog` (labelled "Products"), `MantleProduct` and `#` identifier sources; `g p/g c/g f`; price-change and expiring-price notification topics. Products declares no `assist-prompt` (Admin, Commerce and Insights do), so Assist gets only generic page context | PRD-01, 07, 20–24 |
 | Home panels | Counters (Active SKUs, Variants, Missing price, Ending in 30 days, Incomplete → CatalogChecks with required-field error preset), Recently changed, capability-gated shortcuts, empty-catalog box and the Catalog tasks panel linking to Commons TaskDetail | PRD-01, 21 |
-| Insights/Admin entries | `Products.CatalogChecks`, `Products.PriceHistory`, `Products.CostHistory`, `Products.CostRollup`; ActiveSkus/Variants/EndingSoon attention; Admin catalog-health fix link and `products.settings` SettingsEntry → `Products/Settings/Index` (`BossSetupData.xml:2563-2566`) | PRD-21–22, 24 |
+| Insights/Admin entries | `Products.CatalogChecks`, `Products.PriceHistory`, `Products.CostHistory`, `Products.CostRollup`; ActiveSkus/Variants/EndingSoon attention; Admin catalog-health fix link and `products.settings` SettingsEntry → `Products/Settings/Index` (`BossSetupData03CommonsAndPermissions.xml:2563-2566`) | PRD-21–22, 24 |
 
 VariantBuilder allows only `vue,qvue,tui`, yet contains an `html,qvt` fallback link (`VariantBuilder.xml:57`).
 Check whether Standard can reach that link before claiming Standard support. Inline status/chart templates and shared
@@ -478,6 +501,8 @@ Standard means the brief functional/output/fallback check in §2. Unsupported va
 
 ### PRD-07 — Maintain effective sales prices and review a bulk change
 
+**Next pass.** On Prices with no product selected, apply the organization and product filters before inspecting price rows. Try a product outside the first result page and record how the configured product limit affects discovery.
+
 - **Actor/start:** price editor/reader, catalog-only reader, current/future/expired prices and quantity breaks.
 - **Objective/steps:** global Prices → add/schedule/correct/end → follow the row history and bulk links → product
   Prices tab → Products list selection → BulkPrice preview → inspect count/deltas/currency rounding → confirm → reopen
@@ -592,6 +617,8 @@ Standard means the brief functional/output/fallback check in §2. Unsupported va
 
 ### PRD-15 — Approve a standard estimate and inspect the finance handoff
 
+**Next pass.** Use two approvers and a draft standard cost. Record the catalog policy first. Compare independent approval with the preparer attempting approval of their own proposal under each policy. Trace the persisted decision and effective cost.
+
 - **Actor/start:** `catalog.cost.estimate`, separate `catalog.cost.approve` and the inventory accountant
   (`catalog.cost.gl`); draft/approved standards (`BOSS_COST_SAMPLE`) and disposable stock/accounting prerequisites.
 - **Objective/steps:** draft manual standard or PRD-14 result → edit allowed components → review → approve as the
@@ -692,6 +719,8 @@ Standard means the brief functional/output/fallback check in §2. Unsupported va
 
 ### PRD-22 — Change defaults and verify their consumers
 
+**Next pass.** In [catalog settings](../screen/Products/Settings/Index.xml) compare two authorized settings editors, only one with PRODUCT_COST_SELF_APPROVAL. Have the holder set the policy, then have the other editor save a different preference. Reload as the holder and confirm the stored self-approval value survived. Restore the original preferences.
+
 - **Actor/start:** catalog administrator and ordinary editor, organization defaults plus explicit product overrides.
 - **Objective/steps:** reach Settings from the Products menu and from Admin's `products.settings` entry →
   Settings/Index → change dated catalog defaults and the cost self-approval setting → new product and PRD-15 approval;
@@ -723,6 +752,8 @@ Standard means the brief functional/output/fallback check in §2. Unsupported va
   inspection, not a new matrix test.
 
 ### PRD-24 — Preserve cross-app continuity and reconcile remaining modes
+
+**Next pass.** In the Sales and Commerce price-list mounts follow print and PDF and return to the same list. Revisit PRD-UI-037–040 from the repeat ledger, including the cost-reader tabs and the Sales and Maintenance Product360 panels.
 
 - **Actor/start:** Products-only user and representative authorized neighboring-app identities on the same records.
 - **Objective/steps:** follow catalog Connections and authorized warehouse/purchasing/method/accounting/Commerce
@@ -807,7 +838,7 @@ phone or terminal walks in acceptance. Do not recreate ProductsShots or add scre
   per mode with all checks together; a second mode requires its own custom template. No regression screen sweeps,
   role×mode matrices, screenshot baselines or duplicate golden paths. Additional full journeys/access/phone walks
   belong in acceptance, named by activity before being written. Reuse the existing Products browser golden path.
-- Respect BOSS `test/budget`: **264 seconds server / 57 seconds client**; a regression spec over **15 seconds**
+- Use the current [BOSS regression budget](../test/budget). A regression spec over **15 seconds**
   fails. Remove duplication or move scenario coverage to acceptance; no budget increase is authorized. Observe
   Mantle's own current budget for rule changes there.
 - Lint changed screens with `moqui lint --screens <report-file>`; the argument is an output file that is overwritten,
@@ -824,6 +855,8 @@ phone or terminal walks in acceptance. Do not recreate ProductsShots or add scre
   product defects. A silent skip or historical result cannot close coverage.
 
 ## 6. Coverage, findings and running record
+
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
 ### Activity coverage ledger
 
@@ -1175,7 +1208,7 @@ Reviewed local review commits (the final verification-only commit follows this i
 
 The earlier requested pull-only merges were e5ee437f/9725a5bd/57aa89a9 (framework/BOSS/Mantle), with the other
 mr-repos fast-forwarded or already current. No push was performed. Local ignored evidence and exact environment
-metadata are indexed in [evidence-index.md](../../../../plans/ui-refinement-evidence/boss-products/evidence-index.md).
+metadata are indexed in [evidence-index.md](../../../../../../mr-moqui-info/ui-review/2026-11-09-boss-products/evidence-index.md).
 
 **Follow-up authorization and compatibility decisions, 2026-11-09 America/Chicago:** user requested completion of
 remaining locally verifiable gaps with the same three subagents, reviewed focused-test commits and full framework/apps
@@ -1344,7 +1377,7 @@ This pass used a fresh BOSS/Mantle database on loopback 57942, separate from Com
 The coordinator and Products reviewer used separate browser profiles and named catalog, price, stock,
 supplier, engineering, cost and finance actors. The normal catalog browser regression used its ordinary
 catalog editor. The exact runtime and revision record is in `environment.txt`. Evidence paths below are
-relative to [the ignored review evidence directory](../../../../../plans/ui-refinement-evidence/boss-products/review-2026-11-16/).
+relative to [the archived review evidence directory](../../../../../../mr-moqui-info/ui-review/2026-11-09-boss-products/review-2026-11-16/).
 Material measurements include 1920 px desktop, 1280 px and 390 px phone. Terminal checks use an actual
 client and key presses. A partial row records one current representative and names the open branches.
 

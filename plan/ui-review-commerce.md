@@ -5,6 +5,14 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **COM-01, COM-27–28 and COM-33 first, then the pending store, publication, order and recovery walks**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+
+Prepare the actors from [current grants](../data/BossSetupData06CommerceAndAdmin.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/14CommerceStores.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review Commerce as the staff workspace for running a store: establish what it sells and where, prepare the public
@@ -19,7 +27,7 @@ This follows [Accounting](ui-review-accounting.md), [Products](ui-review-product
 [Shop review](../../mr-pass/plan/ui-review-shop.md). Research preserves comparisons, design describes intended behavior,
 implementation records construction, and these two files hold the current review plan and later bounded execution record.
 
-**Status: planning only, 2026-11-10 America/Chicago.** All live activity and mode coverage is pending. Source inspection
+**November planning status: planning only, 2026-11-10 America/Chicago.** All live activity and mode coverage is pending. Source inspection
 and document review establish a plan, not a passed UI review. No runtime, browser walk, build, test or provider exercise
 was performed for this document. Documentation completion does not authorize acceptance execution.
 
@@ -41,7 +49,7 @@ was performed for this document. Documentation completion does not authorize acc
 | `screen/Commerce.xml`, `screen/Commerce/`, `screen/Shared/` | Root authorization/context, ten areas, explicit shared mounts, physical descendants, transitions and actual controls |
 | `template/CommerceParts.xml`, `CommerceReportParts.xml`, `CommerceOrderDetail.xml`, `CommerceCustomer360.xml`, `CommerceRequestDetail.xml`, `CommerceReturnDetail.xml` | Scoped choices, report outputs and Commerce-specific operational branches |
 | `service/ironstone/commerce/ContextServices.xml`, `Commerce.js`, `ReportingServices.xml`, `Reporting.js`, `DemoServices.xml`, `Demo.js` | Store scope, capabilities, palette/record/call links, report basis and repeatable fixture preparation |
-| `data/BossSetupData.xml`, `BossUsersDemoData.xml`, `BossCommerceDemoData.xml`, `BossZCommerceDemoData.xml`, `BossZZCommerceForumDemoData.xml`, `BossCommerceReportData.xml` | Groups/grants, staff restrictions, stores/sites, theme/catalog/order/subscription examples and report definitions |
+| `data/BossSetupData06CommerceAndAdmin.xml`, `data/demo/42Users.xml`, `data/demo/14CommerceStores.xml`, `data/demo/58CommerceSites.xml`, `data/demo/72CommerceForum.xml`, `data/BossAppReportData.xml` | Groups/grants, staff restrictions, stores/sites, theme/catalog/order/subscription examples and report definitions |
 | Mantle `service/mantle/product/StoreAdminServices.xml`, `StoreMerchandisingServices.xml`, `StorePromotionServices.xml`, `StoreChannelServices.xml` and their scripts | Dated settings, readiness, assortment/publication, moderation, promotion limits, intake/import/feed contracts |
 | Mantle `service/mantle/public/ThemeServices.xml` and implementation scripts | Pages/navigation, revision guards, theme authoring, preview isolation, immutable release/restore and public projections |
 | Mantle `service/mantle/order/StoreOperationsServices.xml`, `ShopOperationsServices.xml`, `ShopCartServices.xml`, `ShopCheckoutServices.xml` | Scoped staff reads, reorder, consent-based recovery, stuck placement and checkout/payment identity |
@@ -72,7 +80,7 @@ recorded in research, not fresh external verification or a request to reproduce 
 
 Current source supersedes historical “six placeholders,” “implementation future” and completed-phase deferrals.
 Pages, theme editing/release, reviews, recovery, subscriptions, channel import, feeds and reports are implemented.
-`BossSetupData.xml` now registers Commerce readiness/settings and capabilities; do not repeat old statements that
+[Admin registrations](../data/BossSetupData07InsightsAndAdminAccess.xml) and the [capability registry](../data/BossSetupData08CapabilityRegistry.xml) connect Commerce to the other apps; do not repeat old statements that
 Admin registrations are necessarily absent. Inspect an external owner's current registration before promising a link.
 There is no separate Commerce implementation guide in `docs/` to assume or link.
 
@@ -198,10 +206,23 @@ permission or call for repeating an already completed business operation.
 
 ## 3. Screen and surface inventory
 
-Inventory is a static route census, not evidence that every route is reachable or authorized. Current physical-child plus
-explicit-mount recursion produces **149 route instances: 57 local XML screens including the root, and 92 Shared instances**.
+Inventory is a static route census, not evidence that every route is reachable or authorized. Physical-child and explicit-mount recursion at `320ea2e8` produces **157 route instances: 56 local XML screens including the root, and 101 Shared instances**.
 Names below are relative to `/Commerce`; Material and Standard shell prefixes are applied at execution. A grouped row
 names every member and applies its mapping to every member. Hidden inherited children still require supporting inspection.
+
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**Commerce.** 157 static route instances, including 56 instances of 56 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `Customers/Customer360` | `SalesAgreements`, `SalesContacts`, `SalesInvoices`, `SalesOrders`, `SalesOverview`, `SalesQuotes` | COM-27–28, COM-33 |
+| `(root)` | `LocalMap` | COM-27–28, COM-33 |
+| `Merchandising/Product360` | `SpareParts` | COM-27–28, COM-33 |
+
+The route `Commerce/Customers/Subscriptions` now uses [Subscriptions.xml](../screen/Shared/Subscriptions.xml). Follow it under Commerce and check the return path (COM-27–28, COM-33).
 
 ### Local routes and first-level mounts
 
@@ -726,6 +747,8 @@ complete from one rendered screen or from a successful service response alone.
 
 ### COM-28 — Operate subscriptions while separating charge and access state
 
+**Next pass.** Enter as `commerce.subscriptions` through Customers → Subscriptions. This list now mounts [Shared/Subscriptions.xml](../screen/Shared/Subscriptions.xml) from [Customers](../screen/Commerce/Customers.xml). Open a contract, compare its charge, renewal order and paid-through access, then return to the same customer/store filter. Check the Sales Agreements entry separately in [Sales](ui-review-sales.md).
+
 - **Actor/start:** subscription operator, ordinary store operator denied for mutation, verified customer; prepaid, active,
   cancelled, declined/waiting, exhausted-retry and in-flight renewal examples.
 - **Entry/actions:** Customers → Subscriptions; filter store/customer/product/resource/state/next renewal. Open detail,
@@ -810,6 +833,8 @@ complete from one rendered screen or from a successful service response alone.
 - **Modes:** M/T/S with CSV bytes and narrow tables; bounded Insights registration/return checks only where currently mounted.
 
 ### COM-33 — Inspect evidence, hidden helpers and consuming-context boundaries
+
+**Next pass.** Open a mapped address from the scoped customer record. Check the record label and return to the same store/customer. Where the handoff leads to a public subscription or purchase, continue in the [Shop review](../../mr-pass/plan/ui-review-shop.md).
 
 - **Actor/start:** appropriate activity owner, reader, another store/customer, no-Commerce user, PASS public account and
   a legitimate second-app owner; known record, restricted record and missing record for each family.
@@ -926,8 +951,7 @@ For a later implementation correction:
   to regression. Keep the one Commerce browser golden path; put complete flows/matrices in acceptance.
 - Acceptance is `test/acceptance/` / `test/acceptance/client/`, executed only when requested or when its test is added/changed under
   the repository rule. This document changes no test and supplies no such permission.
-- Current BOSS regression budgets are **264 seconds server / 57 seconds client**, as recorded in `test/budget`; verify
-  current values at execution. A spec over **15 seconds** must be moved to acceptance or removed, not hidden by a budget
+- Use the current [BOSS regression budget](../test/budget). A spec over **15 seconds** must be moved to acceptance or removed, not hidden by a budget
   increase. No budget change is part of this review.
 - Before a future application commit, use required `./moq test-apps`; framework changes use their own required checks.
   Do not run framework tests, `cargo test` or `test-all` merely for a Commerce app change. Node is not a test dependency.
@@ -935,6 +959,8 @@ For a later implementation correction:
   and inspect authoritative state; independent failed batch items should not prevent unrelated items completing safely.
 
 ## 6. Coverage, findings and running record
+
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
 ### Pending activity ledger
 

@@ -5,6 +5,16 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **ACC-05, ACC-11, ACC-14, ACC-21 and ACC-25, with ACC-UI-028 and ACC-UI-041 carried forward**. The dated results in §6 belong to earlier runs. For a spot check, use ACC-04. Open a posted journal from the ledger and return. This samples a previously exercised GL path without consuming the outstanding approval fixture.
+
+Prepare the actors from [finance grants](../data/BossAccountingSetupData.xml), [finance accounts](../data/demo/10AccountingUsers.xml) and [app fixtures](../data/demo/56Accounting.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+
+The [review archive index](../../../../../../mr-moqui-info/ui-review/README.md) has no dedicated Accounting entry. The November Accounting paths in §6 remain historical references with unlocated evidence. Keep the findings and their recorded outcomes.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review and refine Accounting as finance staff work: establish an organization's books, invoice and collect, review
@@ -36,8 +46,8 @@ Accounting review: inventory, activities, coverage, findings, decisions and boun
 - Current `screen/Accounting.xml`, `screen/Accounting/`, mounted `screen/Shared/` sources, the ten
   `template/Accounting*.xml` parts, `service/ironstone/accounting/`, `MoquiConf.xml`,
   `data/BossAccountingSetupData.xml` (groups, permissions, artifact grants, notification topics),
-  `data/BossAccountingUsersDemoData.xml`, `data/BossZAccountingDemoData.xml`, `data/BossZSetupDemoData.xml`,
-  `data/BossZPortalDemoData.xml`, `data/BossUsersDemoData.xml` (neighbouring apps' finance-group users) and the demo
+  `data/demo/10AccountingUsers.xml`, `data/demo/56Accounting.xml`, `data/demo/71AccountingSetup.xml`,
+  `data/demo/64AccountingPortal.xml`, `data/demo/42Users.xml` (neighbouring apps' finance-group users) and the demo
   loader `service/ironstone/accounting/Demo.js`.
 - Current Accounting regression/acceptance specs and their client registrations; Mantle's accounting, ledger, tax,
   asset, production-cost, budget and external-access services and rule tests. Current sources take precedence over
@@ -106,8 +116,8 @@ specific to Accounting.
   are restored, or isolated in another organization, before another review's dependent activity. In separate runtimes
   a review prepares the other side of a handoff as setup without reviewing it. Orderings: "Records, dates and
   consumption" below.
-- **Fixtures.** Accounting's fixtures are its demo data: `BossAccountingUsersDemoData`, `BossZAccountingDemoData`
-  (`load#AccountingDemo`), `BossZSetupDemoData` (`load#SetupDemo`) and `BossZPortalDemoData` (`load#PortalDemo`).
+- **Fixtures.** Accounting's fixtures are its demo data: `data/demo/10AccountingUsers.xml`, `data/demo/56Accounting.xml`
+  (`load#AccountingDemo`), `data/demo/71AccountingSetup.xml` (`load#SetupDemo`) and `data/demo/64AccountingPortal.xml` (`load#PortalDemo`).
   `AccountingClientFixtures`, the client suites' server spec, only checks that theme assets are local. Other
   components' fixture specs (Manufacturing's, for a cost-close run) are acceptance fixtures and need the user's
   selection.
@@ -152,7 +162,7 @@ specific to Accounting.
 | `finance.admin` | Finance ADMIN: `ACCOUNTING_ADMIN`, `FISCAL_REOPEN` and every permission above except `PAYMENT_HOLD_RELEASE`; access to every Accounting section within its organization scope | Setup, Settings and policies, locks, reopen, repair and self-approval for Company and Startup. Holds both hold permissions for the same-user release check. Use as the refusal counterpart for Services and instance-wide actions. |
 | `john.doe` | Instance ADMIN with `ACCOUNTING_ALL_ORGANIZATIONS` | Positive counterpart for Services and the shared exchange-rate write. Use the narrow finance identities for daily work. |
 
-Neighbouring fixtures (`BossUsersDemoData`): `manufacturing.finance` (Retail; Manufacturing reader plus READ and,
+Neighbouring fixtures (`data/demo/42Users.xml`): `manufacturing.finance` (Retail; Manufacturing reader plus READ and,
 since ACC-UI-020, the Accounting launcher), `manufacturing.costclose` (Retail; Manufacturing reader plus APPROVE, posts from
 Manufacturing's Cost close tab), `purchasing.buymatch` (Retail; buyer plus MATCH), `customerservice.returnsar`
 (Retail; return authorizer plus AR), `insights.finance` (Retail; Insights plus READ and the Accounting launcher) and
@@ -304,12 +314,26 @@ Execution runs as the guide's [two separate passes](../../../../../docs/dev/UI-R
 ## 3. Screen and surface inventory
 
 Routes are relative to `/qapps/`. **B** means this component's `screen/`. Append a local name to its directory for
-the route and `.xml` for its source. There are **134 local XML definitions**: `Accounting.xml` and 133 below
-`Accounting/`. There is **no local Accounting QVue or `.tui.json` file**, but 50 local XML files carry `render-mode`
-sections: 49 with authored qvt/tui twins (76 pairs) and 16 with authored `html-print` text. Four mounted Shared
+the route and `.xml` for its source. There are **133 local XML definitions**: `Accounting.xml` and 132 below
+`Accounting/`. There is **no local Accounting QVue or `.tui.json` file**, and 51 local XML files carry render-mode text, including 50 with qvt and tui and 16 with html-print. Four mounted Shared
 sources (InvoiceMatch, EquipmentDetail, ProductionCostClose, Product360) and four templates (AccountingDocuments,
 AccountingParts, AccountingRecords, AccountingInventory) add their own tui text; Chatter and RecordFiles are QVue with
 terminal helpers. Each needs mode-specific inspection. Physical child sources do not establish access.
+
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**Accounting.** 226 static route instances, including 141 instances of 133 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `FixedAssets/EquipmentDetail` | `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule` | ACC-18, ACC-22, ACC-27, ACC-32 |
+| `(root)` | `LocalMap` | ACC-18, ACC-22, ACC-27, ACC-32 |
+| `Receivables/Customer360` | `SalesAgreements`, `SalesContacts`, `SalesInvoices`, `SalesOrders`, `SalesOverview`, `SalesQuotes` | ACC-18, ACC-22, ACC-27, ACC-32 |
+| `Records/Product360` | `SpareParts` | ACC-18, ACC-22, ACC-27, ACC-32 |
+
+The route `Accounting/Reports/SalesAnalysis` now uses [SalesAnalysis.xml](../screen/Sales/Reports/SalesAnalysis.xml). Follow it under Accounting and check the return path (ACC-18, ACC-22, ACC-27, ACC-32).
 
 ### Local routes
 
@@ -513,6 +537,8 @@ fixtures.
 
 ### ACC-05 — Change finance defaults and verify their consumers
 
+**Next pass.** In [Accounting preferences](../screen/Accounting/Settings/AccountingPreferences.xml) start with self-approval off. Compare a finance settings editor with another who also holds ACCOUNTING_SELF_APPROVAL. Verify who can enable the preference, reload and then restore it. Check the write-off tolerance survives saving another setting.
+
 - **Actor/start:** `finance.admin` (Settings is ADMIN-only), `finance.ap` for Supplier360/Terms
   (`SUPPLIER_TERMS_EDIT`) and a narrow consumer; a separate organization and captured prior settings.
 - **Objective/steps:** Settings → AccountingPreferences, PostingDefaults, PaymentTerms, PaymentMethods and
@@ -611,6 +637,8 @@ fixtures.
 
 ### ACC-11 — Intake a supplier bill and resolve its hold and approval
 
+**Next pass.** With a disposable bill, trace the difference between enabling the organization preference and having approval authority for this bill. Compare the preparer with an independent approver. Record the actor, hold and approval state after reload.
+
 - **Actor/start:** `finance.ap`; `finance.match` as reader; `finance.approve` releases holds and approves;
   `finance.admin` as the same-user release refusal; `BOSS_ACCT_BILL_REVIEW`, a prepared held bill (keep
   `BOSS_ACCT_BILL_HELD` for ACC-13/14/21), an approved order with accepted receipt and an expense bill.
@@ -655,6 +683,8 @@ fixtures.
   browser/TUI/Standard. Compare the shared layout with ACC-09 without repeating its complete role matrix.
 
 ### ACC-14 — Propose, approve and execute a supplier payment run
+
+**Next pass.** Prepare a small disposable payment run. With the policy from ACC-05 recorded, compare the preparer’s approval controls with an independent approver’s. Use the same run state for both observations.
 
 - **Actor/start:** `finance.ap` proposes → `finance.approve` approves → `finance.treasury` executes; `finance.admin`
   approving its own run is the self-approval refusal; `BOSS_ACCT_BILL_DUE`, `_DISCOUNT`, `_RUN`, a held and an
@@ -761,6 +791,8 @@ fixtures.
 
 ### ACC-21 — Resolve close blockers and protect a closed period
 
+**Next pass.** Revisit ACC-UI-041 on a closed disposable period. Open More by keyboard and inspect the accessible action list for Reopen period. Record focus, number of operable entries and whether Enter opens the expected confirmation; cancel it.
+
 - **Actor/start:** `finance.gl` investigates and resolves, `finance.approve` closes (`FISCAL_CLOSE`),
   `finance.admin` sets locks and exceptions and reopens (the only `FISCAL_REOPEN` holder); `BOSS_ACCT_CLOSE_PERIOD`
   with its draft-invoice and bank-line blockers plus prepared valuation and production blockers.
@@ -832,6 +864,8 @@ fixtures.
   production execution review.
 
 ### ACC-25 — Maintain tax inputs and inspect a retained statement
+
+**Next pass.** Revisit ACC-UI-028 in the actual terminal with a 1099 preparation batch containing a failed vendor. At 120 columns, compare the footer and Messages history for duplicate counts and the complete vendor/reason. Retain the width and observed text.
 
 - **Actor/start:** `finance.tax`; `finance.admin` for configuration that needs it; `finance.ar` finalizes the
   consuming invoice (it has no Tax access); `BOSS_ACCT_UT_TAX`, `BOSS_ACCT_TAXED`, `BOSS_ACCT_1099_VENDOR` (with a
@@ -1053,30 +1087,21 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Accounting
   --nobuild`, the owning Mantle spec when its rule changes, and the golden path
   `./moq test-client mr-boss --serve --spec AccountingReceivablesWalk --nobuild`. PDF specs need Chromium; the
   client suites set `email-client@capture-sends`.
-- **Before a commit (user decision, 2026-11-11).** Before each commit, in either pass, run only the local, focused
-  checks for what changed: the specs it touched, the owning Mantle spec, the golden path and lint, as listed here. Run
-  `./moq test-apps` once at the end of the refinement pass, and `./moq test-framework` as well if the pass changed
-  framework code (a shared renderer/widget correction, under the building skill). Never `cargo test`, framework specs
-  or `test-all` for application work. Commits follow the user's execution authorization.
-- **Acceptance (user decisions, 2026-11-11 and 2026-11-27).** Along the way, in either pass, run the focused acceptance
-  walks and fixture specs of what is being reviewed or changed; an added or changed acceptance test always runs, alone.
-  A component's whole acceptance suite runs only with the user's permission: at the end, after the final
-  `./moq test-apps`, ask before running the full acceptance suites of the application components
-  (`./moq accept mr-mantle mr-boss mr-pass mr-marble`), or `./moq accept-all` if framework code changed.
-  A focused walk runs as `./moq accept mr-boss --spec AccountingPaymentRunsWalk`.
+- **Before committing a refinement.** Follow the current [repository checks](../../../../../docs/Build-Test.md#before-a-commit) for the files changed.
+- **Acceptance.** Existing scenario and fixture specs are references for the reviewer. Run one when the user asks or when it was added or changed, in which case only that spec runs. Each full component suite needs permission for that run.
 - **Rendering.** AccountingScreens is the one sweep per mode and stays in acceptance. Across regression a screen
   renders at most once per mode with all its checks, in a second mode only where it has its own qvt/tui section (the
-  49 local files above). No role × mode matrix, duplicate golden path, Mantle rule retested through a BOSS wrapper
+  authored variants in §3). No role × mode matrix, duplicate golden path, Mantle rule retested through a BOSS wrapper
   or screenshot baseline.
-- **Budgets.** BOSS `test/budget` 264 s server / 57 s client, Mantle 393 s server, PASS 20 s / 9 s; a component
-  over 1.5 times its budget or one regression spec over 15 s fails the run. Cut duplication or move a scenario to
-  acceptance; no budget is raised without the user's agreement.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), compared with the baseline; Markdown-only edits need none.
 - **Evidence** stays in ignored `plans/ui-refinement-evidence/boss-accounting/` in the framework repository; never
   commit credentials, issued link tokens, private financial data, captured messages or screenshots.
 
 ## 6. Coverage, findings and running record
+
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
 ### Activity coverage ledger
 
@@ -1288,7 +1313,7 @@ continuations. Keep notes bounded and refer to evidence files rather than pastin
 - **Wave order (2026-11-11 check):** eight waves rather than Products' seven, so ACC-21's close follows the
   activities that resolve its blockers (22–26) and closes `BOSS_ACCT_CLOSE_PERIOD` only after nothing else posts in
   it; ACC-27 then explains the closed and open periods. Activity numbers are unchanged.
-- **Report ownership:** ACC-27 owns the catalog, the ledger/statement reports and SalesAnalysis; Aging,
+- **Report ownership:** ACC-27 owns the catalog, the ledger/statement reports and the Accounting entry to Sales’ SalesAnalysis; Aging,
   InvoiceReconciliation, StockTransactions and BudgetVariance belong to the activities whose data they explain, so
   ACC-27 stays one bounded batch.
 - **Retail scope:** ACC-24 and ACC-30 use the prepared Retail finance identities (§2), or for ACC-30 a disposable
@@ -1326,9 +1351,5 @@ dates) in the first live batch and whenever an instance is added, as Products di
 - **Prepared fixtures (decided):** prepared users and records may be created for testing (user decision, 2026-11-11):
   the Retail finance identities (§2), a multi-organization user, a held bill, a Projects billing editor, an approved
   `BOSS_ACCT_ORG` standard cost, valuation/production close blockers and a second currency's documents.
-- **Automation selection (decided):** focused acceptance walks and fixture specs along the way, and the full
-  application acceptance run after the final `./moq test-apps` (§5; user decision, 2026-11-11). The acceptance client
-  suite's server also loads Products, Warehouse, Manufacturing and Insights fixture specs.
-- **Test cadence (decided):** local, focused checks before each commit in either pass, and one `./moq test-apps`
-  (with `./moq test-framework` if framework code changed) at the end of the refinement pass (§5; user decision,
-  2026-11-11).
+- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Commit checks.** Follow the current pre-commit checks for the files changed (§5).

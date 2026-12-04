@@ -5,6 +5,14 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **PUR-30 first to establish which organization each actor can see, then the pending request, order, receiving and bill handoffs**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+
+Prepare the actors from [current grants](../data/BossSetupData05PurchasingAndCustomerService.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/40Purchasing.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review and refine Purchasing through the work of requesters, buyers, planners and approvers: identify a need, choose
@@ -18,7 +26,7 @@ This follows [Products](ui-review-products.md) and the
 [document convention](design-doc-guide.md#ui-review-and-refinement-phase); it is the plan and running record of the
 Purchasing review: inventory, activities, coverage, findings, decisions and bounded execution notes.
 
-**Status: planning only, 2026-11-10 America/Chicago; source recheck and revision 2026-11-11.** Written as part of the
+**November planning status: planning only, 2026-11-10 America/Chicago; source recheck and revision 2026-11-11.** Written as part of the
 four-app documentation batch. All live activity and mode coverage starts pending. No runtime, browser walkthrough,
 output generation, test run or business mutation was performed to write or revise it. Prior implementation results
 and available tests identify useful starting points; they do not establish a passed Purchasing review. This document
@@ -40,9 +48,9 @@ does not authorize construction of absent features; acceptance runs follow §5.
   `template/Purchasing*.xml` (21 files), `service/ironstone/purchasing/` (`Purchasing.js` maps permissions and area
   authorizations to capabilities), `service/ironstone/products/SharedContext.js` (Purchasing's Product360 tabs) and
   `MoquiConf.xml`. Shared source ownership and app context matter more than the physical filename.
-- `data/BossSetupData.xml` (groups, permissions, area authorizations), `BossUsersDemoData.xml` (users and
-  `BOSS_PUR_REQ_A`), `BossPurchasingDemoData.xml`, `BossZPurchasingPortalDemoData.xml` (runs
-  `service/ironstone/purchasing/SupplierPortalDemo.js`) over Accounting's `BossZPortalDemoData.xml`, and the existing
+- `data/BossSetupData05PurchasingAndCustomerService.xml` (groups, permissions, area authorizations), `data/demo/42Users.xml` (users and
+  `BOSS_PUR_REQ_A`), `data/demo/40Purchasing.xml`, `data/demo/66SupplierPortal.xml` (runs
+  `service/ironstone/purchasing/SupplierPortalDemo.js`) over Accounting's `data/demo/64AccountingPortal.xml`, and the existing
   Warehouse/Accounting/Manufacturing demo families.
 - Current BOSS Purchasing regression, acceptance and client registrations; Mantle purchase, sourcing, supplier,
   agreement, replenishment, receipt, return and portal services and specs; PASS Supplier pages and registrations.
@@ -79,7 +87,7 @@ organization's demand and competing suppliers' offers must not enter unauthorize
 Do not build absent features to complete the review. Lease administration, draft-order merging, vendor consignment,
 purchase-promotion quantity tiers (F140), recurring agreement releases (F134) and the other impl §7 items remain
 separate. Review current cross-app consumers even where the implementation's §7 still calls them later (Customer
-Service is built; Sales is still mostly placeholders). Actual supplier communication, carrier operations and
+Service is built; Sales now has its own [review](ui-review-sales.md)). Actual supplier communication, carrier operations and
 financial settlement are not fixtures: later execution uses disposable records, captured mail and local/synthetic
 external outcomes.
 
@@ -297,11 +305,22 @@ Execution runs as the guide's [two separate passes](../../../../../docs/dev/UI-R
 Routes are relative to `/qapps/`; Standard uses `/apps/`. **B** means this component's `screen/`; append `.xml` to
 local names for the source. Current source contains **54 local XML definitions**, `Purchasing.xml` and 53 below
 `Purchasing/`, with no local `.qvue` or `.tui.json`. Recursively following physical children and explicit mounts
-yields **129 route instances**: the 54 locals, 74 Shared-source instances and Commons Notifications. **21 local
+yields **131 route instances**: the 54 locals, 76 Shared-source instances and Commons Notifications. **21 local
 screens and 6 templates** carry `render-mode` sections (html/qvt/tui; the ReceiptDetail and ReturnDetail templates
 also html-print). Four screens are marked `server-static="qvt"`: the three quick creates and ProductFind. These are
 source inventory counts, not evidence that every descendant is admitted to every Purchasing user or visible in its
 menu; recompute after source changes.
+
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**Purchasing.** 131 static route instances, including 54 instances of 54 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `(root)` | `LocalMap` | PUR-30–31 |
+| `Products/Product360` | `SpareParts` | PUR-30–31 |
 
 ### Local routes and defaults
 
@@ -440,7 +459,7 @@ tabs or competitor data.
 | Requests/Suppliers/Agreements design paths | Containers resolve to PurchaseRequests, SupplierList and AgreementList; retain actual detail/helper paths |
 | Purchasing “all XML” | Local files are XML; shared Chatter/RecordFiles have QVue and terminal helpers, and authored inline modes remain in scope |
 | Supplier prices and catalog editing | No Purchasing group holds SUPPLIER_PRICE_EDIT; Purchasing Product360 deliberately restricts the master and sales-price action set |
-| “Other apps' contexts” in impl §7 | Customer Service is built and consumes shared screens; Sales is still mostly placeholders. Use current shared context/ownership, bounded handoffs and same-record return |
+| “Other apps' contexts” in impl §7 | Customer Service is built and consumes shared screens; Sales now has its own [review](ui-review-sales.md). Use current shared context/ownership, bounded handoffs and same-record return |
 | Supplier portal described as future | PASS Supplier is built (P16). Quote response, PO acknowledgement, drop-ship delivery report and bill upload are distinct scoped external operations |
 | SupplyPlanning buy/make/transfer design | Purchasing converts buy and outside suggestions; Manufacturing owns make; transfer suggestions are shown but Mantle refuses their conversion (`METHOD_NOT_CONVERTED`) and no Warehouse mount converts them (impl §7) |
 | Service versus subcontract receipt | Non-stock service acceptance uses `OrderServices.accept#ServiceItem`; subcontract acceptance is recorded by Manufacturing's `ProductionServices.receive#SubcontractOutput`, not a second manual PO acceptance |
@@ -959,6 +978,8 @@ actor table.
 
 ### PUR-30 — Reconcile permission, organization and context boundaries
 
+**Next pass.** Prepare a buyer with one organization, an administrator with the qualifying active-organization filter grant alone, and a non-system administrator with that grant plus PURCHASING_ALL_ORGANIZATIONS. Reopen the organization selector and compare accessible orders for the same pair of organizations. Record which organization survived Back. See [Purchasing scope](../service/ironstone/purchasing/Purchasing.js).
+
 - **Actor/start:** the §2 actors: narrow holder/non-holder pairs, `purchasing.services` against `BOSS_PUR_PO_SVC`,
   `BOSS_PUR_AGR_SVC` and `BOSS_PUR_SUP_SVC_ORG`, `manufacturing.buyer` (buyer grants, no root), the prepared
   standalone buyer-receiver/matcher and `ziddleman.billing`.
@@ -977,6 +998,8 @@ actor table.
   access/isolation activity. Broad automated coverage already lives in acceptance PurchasingAccessWalk.
 
 ### PUR-31 — Reconcile cross-app continuity and remaining modes
+
+**Next pass.** From a supplier address with a location, open View map, check the supplier and return to the same supplier record. Compare the same address in a read-only role.
 
 - **Actor/start:** selected owner/consumer pairs and the unresolved mode/branch ledger from PUR-01–30.
 - **Objective/steps:** follow each handoff below from cold entry, with one record identity, Back and a direct bookmark
@@ -1059,30 +1082,21 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Purchasing
 - **While working.** From the mr-moqui root on a built binary: `./moq test mr-boss --spec PurchasingRevisions
   --nobuild`, the owning Mantle spec when its rule changes, and the golden path
   `./moq test-client mr-boss --serve --spec PurchasingOrdersWalk --nobuild` (needs mail capture and the approver).
-- **Before a commit (user decision, 2026-11-11).** Before each commit, in either pass, run only the local, focused
-  checks for what changed: the specs it touched, the owning Mantle spec, the golden path and lint, as listed here. Run
-  `./moq test-apps` once at the end of the refinement pass, and `./moq test-framework` as well if the pass changed
-  framework code (a shared renderer/widget correction, under the building skill). Never `cargo test`, framework specs
-  or `test-all` for application work. Commits follow the user's execution authorization.
-- **Acceptance (user decisions, 2026-11-11 and 2026-11-27).** Along the way, in either pass, run the focused acceptance
-  walks and fixture specs of what is being reviewed or changed; an added or changed acceptance test always runs, alone.
-  A component's whole acceptance suite runs only with the user's permission: at the end, after the final
-  `./moq test-apps`, ask before running the full acceptance suites of the application components
-  (`./moq accept mr-mantle mr-boss mr-pass mr-marble`), or `./moq accept-all` if framework code changed.
-  A focused walk runs as `./moq accept mr-boss --spec PurchasingReceivingWalk`.
+- **Before committing a refinement.** Follow the current [repository checks](../../../../../docs/Build-Test.md#before-a-commit) for the files changed.
+- **Acceptance.** Existing scenario and fixture specs are references for the reviewer. Run one when the user asks or when it was added or changed, in which case only that spec runs. Each full component suite needs permission for that run.
 - **Rendering.** The app's sweeps are AppStructure and TuiRender in acceptance. Across regression a screen renders at
   most once per mode with all its checks, in tui as well only for the 21 screens and 6 templates with their own
   `render-mode` sections. No role × mode matrix, second golden path, Mantle rule retested through a BOSS wrapper or
   screenshot baseline.
-- **Budgets.** BOSS `test/budget` 264 s server / 57 s client, Mantle 393 s server, PASS 20 s / 9 s; a component
-  over 1.5 times its budget or one regression spec over 15 s fails the run. Cut duplication or move a scenario to
-  acceptance; no budget is raised without the user's agreement.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), compared with the baseline; Markdown-only edits need none.
 - **Evidence** stays in ignored `plans/ui-refinement-evidence/boss-purchasing/` in the framework repository; redact
   portal tokens and never commit screenshots, credentials or tokens.
 
 ## 6. Coverage, findings and running record
+
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
 ### Activity coverage ledger
 
@@ -1222,8 +1236,5 @@ dates) in the first live batch and whenever an instance is added, as Products di
   disposable runtime are allowed (user decision, 2026-11-11); the coordinator sequences them and restores the changes.
 - **Prepared fixtures (decided):** prepared users and records may be created for testing (user decision, 2026-11-11):
   §2's prepared Retail users, including the shared Retail finance identities, and a Retail budget.
-- **Automation selection (decided):** focused acceptance walks and fixture specs along the way, and the full
-  application acceptance run after the final `./moq test-apps` (§5; user decision, 2026-11-11).
-- **Test cadence (decided):** local, focused checks before each commit in either pass, and one `./moq test-apps`
-  (with `./moq test-framework` if framework code changed) at the end of the refinement pass (§5; user decision,
-  2026-11-11).
+- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Commit checks.** Follow the current pre-commit checks for the files changed (§5).

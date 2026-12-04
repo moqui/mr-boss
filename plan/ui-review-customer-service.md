@@ -5,6 +5,14 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **CS-02 and CS-34 first, then case intake, resolution, returns and the remaining pending activities**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+
+Prepare the actors from [current grants](../data/BossSetupData05PurchasingAndCustomerService.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/52ServiceCases.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review and refine Customer Service through the work of agents, order-desk operators, managers, return authorizers,
@@ -18,7 +26,7 @@ This follows [Products](ui-review-products.md) and the
 [document convention](design-doc-guide.md#ui-review-and-refinement-phase); it is the plan and running record of the
 Customer Service review: inventory, activities, coverage, findings, decisions and bounded execution notes.
 
-**Status: planning only, 2026-11-10 America/Chicago; checked against current source 2026-11-11 (§6 batch record).**
+**November planning status: planning only, 2026-11-10 America/Chicago; checked against current source 2026-11-11 (§6 batch record).**
 All live activity and mode coverage is pending. No runtime, browser or terminal walkthrough, test, build,
 application change or commit was performed to write or check it. Existing implementation results and tests do not
 establish live review outcomes.
@@ -36,15 +44,14 @@ establish live review outcomes.
   [framework review](../../../../../plans/archive/UI-Refinement.md).
 - [Application practices](../../../../../docs/dev/Practices-App-Dev.md), [style guide](style-guide.md),
   [crosscut design](design-crosscut.md), and the current Warehouse, Accounting, Products, Purchasing, Commerce,
-  Projects, Commons and PASS contracts at the bounded handoffs below. Sales is not built (its plan,
-  [impl-sales](impl-sales.md), has not started; `screen/Sales/` holds placeholders).
+  Projects, Commons and PASS contracts at the bounded handoffs below. Use the [Sales review](ui-review-sales.md) for the decision and application of commercial changes.
 - `screen/CustomerService.xml`, `screen/CustomerService/`, the mounted Shared/Commons sources and inherited
   children, `template/CustomerService*.xml` (17 templates), `service/ironstone/customerservice/` (its capability
-  map is `CustomerService.js`), `data/BossSetupData.xml`, `data/BossUsersDemoData.xml`, and the Customer Service
-  demo files `BossCustomerServiceDemoData.xml`, `BossXCustomerServiceHoursDemoData.xml`,
-  `BossYCustomerServiceCasesDemoData.xml`, `BossZCustomerServiceDemoData.xml`,
-  `BossZZCustomerServiceChannelDemoData.xml`, `BossZZCustomerServiceFeedbackDemoData.xml`,
-  `BossZZZCustomerServiceSupportDemoData.xml` and the dataset file `BossCustomerServiceReportData.xml`.
+  map is `CustomerService.js`), `data/BossSetupData05PurchasingAndCustomerService.xml`, `data/demo/42Users.xml`, and the Customer Service
+  demo files `data/demo/16CustomerService.xml`, `data/demo/50ServiceHours.xml`,
+  `data/demo/52ServiceCases.xml`, `data/demo/60ServiceOrdersAndKnowledge.xml`,
+  `data/demo/74ServiceChannels.xml`, `data/demo/76ServiceFeedback.xml`,
+  `data/demo/82SupportPortal.xml` and the dataset file `BossAppReportData.xml`.
 - Current BOSS regression and acceptance specs, their helper and client registrations; Mantle's request, order and
   return rule specs; PASS `screen/Support.xml`, `screen/Support/`, `Support/Support.js` and its Support fixtures,
   access and HTTP coverage (§5).
@@ -62,7 +69,7 @@ patterns, not fresh claims about third-party products or a requirement to copy t
 | Case lifecycle, templates, assignment, clocks, replies, relations, knowledge and feedback | Mantle request services/entities; business rules must work without BOSS |
 | Case detail and follow-up work | Shared RequestDetail/WorkItemDetail; Customer Service supplies its case presentation, status rules and record access; finishing work does not itself resolve the case |
 | Customers, contacts, orders, shipments and invoices | Shared screens and Customer Service templates; inspect the service context and its safe financial projection, not another complete Sales or Accounting review |
-| Order changes | Mantle `OrderChangeServices`: Customer Service applies cancel and substitute under `ORDER_CHANGE_APPROVE`/`ORDER_CHANGE_APPLY`; the commercial kinds (price, quantity increase, ship date, address, ship method, carrier) are filed here, decided only under `SALES_APPROVE` and applied only by the order's owner, Sales, which is not built (impl-customer-service F158, §7; impl-sales P9/P14) |
+| Order changes | Mantle `OrderChangeServices`: Customer Service applies cancel and substitute under `ORDER_CHANGE_APPROVE`/`ORDER_CHANGE_APPLY`; the commercial kinds (price, quantity increase, ship date, address, ship method, carrier) are filed here, decided only under `SALES_APPROVE` and applied only by the order's owner, [Sales](ui-review-sales.md), through OrderChangeDetail |
 | Return authorization, policy, warranty and customer evidence | Mantle `ReturnPolicyServices` and `WarrantyServices`; Customer Service owns the agent-facing process |
 | Physical return receipt, inspection and disposition | Warehouse's `receive#ReturnItems` and the quality services, offered on Customer Service's ReturnDetail to a `STOCK_RECEIVE`/`QUALITY_*` holder only when the return's organization settles returns separately; owning rules remain Warehouse/quality rules |
 | Credit, replacement and gateway refund | Mantle `ReturnServices` (`preview#ReturnSettlement`, `settle#Return`) and Accounting payment services; Customer Service exposes settlement only to the borrowed financial capability |
@@ -193,7 +200,7 @@ manager. Each write also checks its Mantle permission (`CustomerService.js` maps
 | Projects client contact | `sheldon.acme` | none in Customer Service | the root and every `ironstone.customerservice` service (FoundationWalk) |
 | public contacts | `dana@joesdist.example.com`, `morgan@joesdist.example.com`, `joe@public.com` (demo password `moqui`) | PASS accounts on `ZIZI_PORTAL`: Joe's Distributing contact, its customer administrator, Joe Q Public's own account (self relationship) | staff BOSS surfaces; a colleague's case for the contact |
 | guest order holder | unsigned-in session | `SalesOrder`/`OrderView` capability Shop keeps under `passShopOrders:<siteId>` for one order and site | MyCases, MyReturns, other orders and general case/return detail |
-| prepared | — | disposer (`BOSS_WAREHOUSE_QUALITY_MANAGER` added to `agentwh`, as the Returns walk does); refund holder and receiptless approver: `customerservice.returnsar` with temporary `BOSS_ACCOUNTING_TREASURY` / `BOSS_ACCOUNTING_APPROVE`, as listed with the shared [prepared Retail finance identities](ui-review-accounting.md#prepared-retail-finance-identities); a `SALES_APPROVE` holder only if the user authorizes it; an expired team member; a multi-organization service user | — |
+| prepared | — | disposer (`BOSS_WAREHOUSE_QUALITY_MANAGER` added to `agentwh`, as the Returns walk does); refund holder and receiptless approver: `customerservice.returnsar` with temporary `BOSS_ACCOUNTING_TREASURY` / `BOSS_ACCOUNTING_APPROVE`, as listed with the shared [prepared Retail finance identities](ui-review-accounting.md#prepared-retail-finance-identities); Sales’ seeded approver and change operator for CS-18; an expired team member; a multi-organization service user | — |
 
 Verify loaded memberships, permissions and organizations before interpreting a refusal. Pair each refusal with an
 otherwise-valid success by a holder and name the grant the refused fixture lacks; a validation error is not
@@ -313,10 +320,22 @@ Execution runs as the guide's [two separate passes](../../../../../docs/dev/UI-R
 
 Routes are relative to `/qapps/`. **B** means this component's `screen/`. Append a local name to its directory and
 `.xml` for its source. Current source has **49 local XML definitions**: the root, Home, nine containers and 38
-children. Recursive physical children plus explicit mounts give **135 route instances**: the 49 local ones, 80 from
+children. Recursive physical children plus explicit mounts give **143 route instances**: the 49 local ones, 88 from
 Shared and six from Commons. These are inventory candidates, not proof that every route is reachable by every actor.
 Customer Service has no app-local `.qvue` or `.tui.json`; inline variants and mounted custom components remain in
 scope.
+
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**CustomerService.** 143 static route instances, including 49 instances of 49 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `Availability/Product360` | `SpareParts` | CS-02, CS-34–35 |
+| `Customers/Customer360` | `SalesAgreements`, `SalesContacts`, `SalesInvoices`, `SalesOrders`, `SalesOverview`, `SalesQuotes` | CS-02, CS-34–35 |
+| `(root)` | `LocalMap` | CS-02, CS-34–35 |
 
 ### Local routes
 
@@ -430,7 +449,7 @@ configured Support mount, not `/qapps/CustomerService` children.
 | Menu: Reports → CSAT results | SatisfactionResults/ResponseDetail are out of the menu; ReportsHome's catalogue offers them to service management (F186) |
 | Approvals as an app area | Commons Notifications filtered to the two decision topics; it holds no decision of its own |
 | CaseDetail Items tab and internal template answers in the internal summary (impl §7, F218, F219) | Inspect the current absence or limited output as a boundary; do not promise either |
-| Commercial order-change kinds applied by the order owner | Sales is not built and no BOSS group holds `SALES_APPROVE` (F158); Customer Service files and routes them only (CS-18) |
+| Commercial order-change kinds applied by the order owner | CS-18 files and routes them to Sales. The Sales approver decides and the change operator applies. |
 | Other app contexts listed as future in impl §7 | Commerce's ReturnDetail opens Customer Service; Insights reads the service-clock datasets and InsightsRecord; inspect current bounded links |
 | Availability projection beyond the older Products/Warehouse baseline (CX-AVAILABILITY, F31) | Read current readiness/provenance; unready is not zero, and quantity is not a reservation or ship-date promise |
 | Knowledge suggestions and external sources | Wiki sources, multilingual suggestions, draft/internal labels and feedback are built; index ranking (F107) and external sources remain §7 |
@@ -463,6 +482,8 @@ actor table.
   keyboard and 390px samples. CS-28 supplies the detailed metric reconciliation.
 
 ### CS-02 — Identify the customer and reach the right contact record
+
+**Next pass.** Open Customers → Customer360 → Service overview for a customer with a synthetic identification. Compare a prepared RECEIVABLE_EDIT holder with a service reader for the same customer. The holder sees a masked identification and the reader sees no identification value. Open the address map if available, then return to the same customer.
 
 - **Actor/start:** agent, reader and foreign agent; `CustJqp`, `JoeDist` with its contacts, shared `ORG_ACME`
   and `BOSS_CS_CUST_OTHER`, with similar names and one email/phone matching several contacts.
@@ -744,17 +765,14 @@ actor table.
 
 - **Actor/start:** agent (files), manager (`ORDER_CHANGE_APPROVE` only), order desk (withdraw/hold release as
   offered); a price, quantity-increase, ship-date, address or shipping proposal on a Retail order with an
-  independent hold. No seeded user holds `SALES_APPROVE` and Sales is not built (F158).
+  independent hold. Use `sales.approver` to decide and `sales.change` to apply the approved proposal in Sales.
 - **Objective/steps:** file the commercial kind with reason and source revision → inspect its impact, state, the
   `OrderChangeApproval` routing and the stated next responsible party → as manager attempt the decision and read the
-  refusal → withdraw the proposal or release its Change hold with the dedicated grant. With a temporary prepared
-  `SALES_APPROVE` holder in Retail (allowed, §7), decide it and confirm Customer Service still offers no apply.
+  refusal → withdraw the proposal or release its Change hold with the dedicated grant. On a second proposal, follow the handoff to Sales → Orders and have the two Sales actors decide and apply it.
 - **Expected:** approval is not application, service-manager authority is not commercial approval, and the
   proposal's state and owner are clear. Withdrawing or releasing the Change hold does not clear another hold.
-  Customer Service never claims a commercial change was applied; the missing owner continuation is recorded as a
-  boundary (impl-sales P14), not a defect of this app.
-- **Recovery:** stale revision, wrong kind/authority, changed order state, canceled withdrawal. A notice nobody can
-  act on (no seeded `SALES_APPROVE` holder) is recorded as observed before the temporary holder is prepared.
+  Customer Service never claims a commercial change was applied; after Sales applies it, reopen the service order and compare the revised amount and remaining holds.
+- **Recovery:** stale revision, wrong kind/authority, changed order state, canceled withdrawal. Use a picked line for the conflict branch. The [Sales scenario](../test/acceptance/Sales/SalesChangeScenarios.spec.js) identifies the fixture and resulting order state.
 - **Screens/modes:** OrderChanges, OrderChangeDetail, source OrderDetail and Notifications; browser/TUI/Standard
   and context-preserving Back. This is not a Sales review.
 
@@ -1026,6 +1044,8 @@ actor table.
 
 ### CS-34 — Reconcile permission, organization, queue and audience boundaries
 
+**Next pass.** Repeat the paired Service overview check using the same organization and customer. Record the role, visibility of the identification section, and whether other case information remained usable. See [ServiceOverview](../screen/Shared/Customer360/ServiceOverview.xml).
+
 - **Actor/start:** every §2 actor pair; the foreign agent, the Privacy queue, a prepared expired team/customer
   relation, public contacts and `sheldon.acme`.
 - **Objective/steps:** follow each permitted activity's normal entry, then its direct route/transition,
@@ -1064,7 +1084,7 @@ actor table.
 | Return authorization of a return Warehouse requests | Warehouse WH-26 (NewReturn as receiver) | CS-20 authorization and label |
 | Return receipt and quality | Warehouse WH-26: Warehouse-context receipt of `BOSS_WH_RMA` and read-only settlement | CS-21: receipt of CS-20's return on ReturnDetail by `customerservice.agentwh` |
 | Return settlement and refund (`settle#Return`) | Accounting ACC-28 on its own `BOSS_ACCT_RETURN` (`finance.ar`/`finance.approve`) | CS-22: `customerservice.returnsar` and the prepared refund/receiptless holders |
-| Commercial change decision and application | Sales (not built; impl-sales P9 decides, P14 applies) | CS-18 files and routes only |
+| Commercial change decision and application | [Sales](ui-review-sales.md) decides and applies | CS-18 files and routes only |
 | Customer-safe product, stock and price | Products Product360 stock and price explanation (PRD-12, PRD-09) | CS-16 |
 | Case through Commons request view and Projects triage | Commons/Projects reviews | CS-04 |
 | Mail-to-case, chat-to-case, call context | Comms/Chat (drawers-commons review) | CS-05, CS-09 |
@@ -1150,25 +1170,14 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Customer S
   --nobuild`, the owning Mantle rule spec when its rule changes, and the golden path
   `./moq test-client mr-boss --serve --spec CustomerServiceCasesWalk --nobuild`. Support page changes are mr-pass's
   (`SupportAccess`).
-- **Before a commit (user decision, 2026-11-11).** Before each commit, in either pass, run only the local, focused
-  checks for what changed: the specs it touched, the owning Mantle spec, the golden path and lint, as listed here. Run
-  `./moq test-apps` once at the end of the refinement pass, and `./moq test-framework` as well if the pass changed
-  framework code (a shared renderer/widget correction, under the building skill). Never `cargo test`, framework specs
-  or `test-all` for application work. Commits follow the user's execution authorization.
-- **Acceptance (user decisions, 2026-11-11 and 2026-11-27).** Along the way, in either pass, run the focused acceptance
-  walks and fixture specs of what is being reviewed or changed; an added or changed acceptance test always runs, alone.
-  A component's whole acceptance suite runs only with the user's permission: at the end, after the final
-  `./moq test-apps`, ask before running the full acceptance suites of the application components
-  (`./moq accept mr-mantle mr-boss mr-pass mr-marble`), or `./moq accept-all` if framework code changed.
-  A focused walk runs as `./moq accept mr-boss --spec CustomerServiceReturnsWalk`;
-  public HTTP scenarios belong to mr-pass.
+- **Before committing a refinement.** Follow the current [repository checks](../../../../../docs/Build-Test.md#before-a-commit) for the files changed.
+- **Acceptance.** Existing scenario and fixture specs are references for the reviewer. Run one when the user asks or when it was added or changed, in which case only that spec runs. Each full component suite needs permission for that run.
+- Public HTTP scenarios for the customer-side handoffs belong to mr-pass.
 - **Rendering.** Business rules stay in Mantle, app context and projection in BOSS, and the single browser golden
   path stays. Across regression a screen renders at most once per mode with all its checks, in a second mode only
   for its own `render-mode` section. No regression screen sweep, role × route × mode matrix, second golden path or
   screenshot baseline; full journeys and access/phone walks belong in acceptance.
-- **Budgets.** BOSS `test/budget` 264 s server / 57 s client, Mantle 393 s server, PASS 20 s / 9 s; a component
-  over 1.5 times its budget or one regression spec over 15 s fails the run. Cut duplication or move a scenario to
-  acceptance; no budget is raised without the user's agreement.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), compared with the baseline; Markdown-only edits need none.
 - **Evidence** stays in ignored `plans/ui-refinement-evidence/boss-customer-service/` in the framework repository,
@@ -1176,6 +1185,8 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Customer S
   never tokens, capability values or customer data in the plan.
 
 ## 6. Coverage, findings and running record
+
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
 ### Activity coverage ledger
 
@@ -1204,7 +1215,7 @@ research and document review do not advance this ledger; record actual modes and
 | CS-15 — Order/shipment/invoice | pending | Retained/captured output unreviewed | — |
 | CS-16 — Product/availability | pending | Readiness/history/CSV/XLSX unreviewed | — |
 | CS-17 — Cancel/substitute | pending | Short pick (WH-19 or prepared) and in-process packed copy required | — |
-| CS-18 — Commercial handoff/holds | pending | No `SALES_APPROVE` holder seeded; decision branch needs the temporary holder | — |
+| CS-18 — Commercial handoff/holds | pending | Compare the Customer Service filer, Sales approver and Sales change operator | — |
 | CS-19 — Return request/policy | pending | Own delivered order of several units required | — |
 | CS-20 — RMA/exception/label | pending | Test carrier and mail capture required | — |
 | CS-21 — Return receipt/quality | pending | Settlement flag change and disposer grant need agreement | — |
@@ -1247,12 +1258,10 @@ Source concerns to carry into later execution, none of them reproduced:
   before assigning a finding.
 - Return settlement and captured mail/label/summary actions may keep a successful inner business result when a later
   output or provider action fails; inspect records and messages before reading an overall success label or retrying.
-- Suspicion, from source: `SupportCaseUnassigned` has a link template (`BossSetupData.xml`) but no
+- Suspicion, from source: `SupportCaseUnassigned` has a link template ([notification topic](../data/BossSetupData05PurchasingAndCustomerService.xml)) but no
   `notification-topic` in `CustomerService.xml`'s shell providers, so the open Notifications tab may not reload live
   for it (docs/ui/Qvt-Client.md). Check in CS-06.
-- Suspicion, from source: commercial order-change proposals notify `SALES_APPROVE` holders, of whom none is seeded
-  (F158, open until Sales grants it); check in CS-18 what the filing agent is told and whether anything lingers
-  without an owner.
+- Check that the filing agent can identify the Sales owner and follow the result of CS-18 after the decision.
 - Public field dependencies, audience labels, expiry/reopen guidance and remote-authority failures need actual
   browser checks; operation-level support does not prove the control is present or usable.
 
@@ -1282,11 +1291,9 @@ continuations. Keep notes bounded and refer to evidence files rather than pastin
   (CS-35 here); the other review opens it only as far as the handoff.
 - **Actors are named by grant:** §2's table supplies each role term, its exact grants and the refusal it supplies.
   The order desk applies but does not file or decide; the manager invites and decides but cannot save policies; the
-  administrator is never a narrow negative. Missing holders (disposer, refund, receiptless, `SALES_APPROVE`) are
+  administrator is never a narrow negative. Missing holders (disposer, refund, receiptless) are
   prepared as temporary grants (allowed, §7), not assumed.
-- **Commercial order changes are a boundary:** with Sales unbuilt and no `SALES_APPROVE` holder (F158), CS-18 checks
-  filing, routing, refusal and holds; the decision branch runs on a temporary prepared grant, and no apply is
-  expected anywhere.
+- **Commercial order changes.** CS-18 covers filing and holds. The Sales owner decides and applies, and the service agent checks the returned state.
 - **Retail settlement default:** Retail does not settle returns separately, so CS-21/22 first observe the default
   (no Receive or Settle; Mantle receives at delivery) and then the prepared
   `returnSettlementRequired` setting the Returns walk uses, restored afterwards, or a prepared return of the
@@ -1324,10 +1331,7 @@ dates) in the first live batch and whenever an instance is added, as Products di
 - **Posting and mutation extent (decided):** postings and temporary setting, grant and policy changes in the
   disposable runtime are allowed (user decision, 2026-11-11); the coordinator sequences them and restores the changes.
 - **Prepared fixtures (decided):** prepared users and records may be created for testing (user decision, 2026-11-11):
-  the disposer, refund and receiptless grants, a temporary `SALES_APPROVE` holder, a gateway-paid order, an expired
+  the disposer, refund and receiptless grants, the seeded Sales approver, a gateway-paid order, an expired
   team member and a multi-organization service user.
-- **Automation selection (decided):** focused acceptance walks and fixture specs along the way, and the full
-  application acceptance run after the final `./moq test-apps` (§5; user decision, 2026-11-11).
-- **Test cadence (decided):** local, focused checks before each commit in either pass, and one `./moq test-apps`
-  (with `./moq test-framework` if framework code changed) at the end of the refinement pass (§5; user decision,
-  2026-11-11).
+- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Commit checks.** Follow the current pre-commit checks for the files changed (§5).

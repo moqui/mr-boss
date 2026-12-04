@@ -5,6 +5,14 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 [verification](#5-existing-checks-and-future-verification) · [running record](#6-coverage-findings-and-running-record) ·
 [decisions](#7-decisions).
 
+## Next pass · December 4, 2026
+
+Source baseline **mr-boss `320ea2e8`**. Start with **WH-23 and WH-35 first, then receiving, dispatch, handheld work and the other pending activities**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
+
+Prepare the actors from [current grants](../data/BossSetupData04WarehouseAndManufacturing.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/44Warehouse.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+
+**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+
 ## 1. Purpose, scope and sources
 
 Review Warehouse through the work of receiving, storing, counting, moving and fulfilling physical goods. Follow a
@@ -18,7 +26,7 @@ This follows [Products](ui-review-products.md) and the
 [document convention](design-doc-guide.md#ui-review-and-refinement-phase); it is the plan and running record of the
 Warehouse review: inventory, activities, coverage, findings, decisions and bounded execution notes.
 
-**Status: planning only.** First pass 2026-11-10, source-checked 2026-11-11 (America/Chicago), as part of the
+**November planning status: planning only.** First pass 2026-11-10, source-checked 2026-11-11 (America/Chicago), as part of the
 four-app documentation batch. All live activities and mode coverage start pending. No runtime was started, no stock
 or financial record was changed, and no tests or walkthroughs were run to write it. Historical implementation results,
 available tests and source inspection do not establish completed Warehouse review activities. This plan does not
@@ -39,7 +47,7 @@ start the live review; acceptance runs follow §5.
   and Accounting designs/contracts where their work enters or leaves Warehouse.
 - Current `screen/Warehouse.xml`, `screen/Warehouse/`, the mounted `screen/Shared/` sources and their children,
   `template/Warehouse*.xml`, `service/ironstone/warehouse/` (capabilities in `Warehouse.js`), `MoquiConf.xml`,
-  `data/BossSetupData.xml`, `data/BossUsersDemoData.xml`, `data/BossWarehouseDemoData.xml` and
+  `data/BossSetupData04WarehouseAndManufacturing.xml`, `data/demo/42Users.xml`, `data/demo/44Warehouse.xml` and
   `service/ironstone/warehouse/DemoServices.xml`.
 - Current BOSS Warehouse regression and acceptance specs, client suite registrations and fixture helpers;
   Mantle's shipment/stock, facility, quality, count, traceability, production, return, purchasing and ledger services
@@ -303,10 +311,23 @@ Execution runs as the guide's [two separate passes](../../../../../docs/dev/UI-R
 ## 3. Screen and surface inventory
 
 Paths below are relative to `/qapps/Warehouse`; Standard uses `/apps/Warehouse`. The source snapshot contains **89
-Warehouse XML screen files including the root**, with **190 recursively reachable route instances** when physical
+Warehouse XML screen files including the root**, with **207 static route instances** when physical
 children and explicit local/shared mounts are enumerated: 89 local instances, seven additional Handheld aliases and
-94 Shared-source instances. This is a source inventory, not a claim that every route appears in a menu or is admitted
+111 Shared-source instances. This is a source inventory, not a claim that every route appears in a menu or is admitted
 to every role. Recompute after source changes and include any runtime screen extensions in execution reconciliation.
+
+### Current mounts for the next pass
+
+The source census follows XML children and explicit mounts, counting the same definition once per mounted path. It includes hidden candidates. Use the consuming role to determine visibility.
+
+**Warehouse.** 207 static route instances, including 96 instances of 89 app-local definitions. The UI and runtime extensions still need observation.
+
+| Parent route | Additional children to inspect | Activity |
+|---|---|---|
+| `Inventory/Product360` | `SpareParts` | WH-23, WH-35–36 |
+| `(root)` | `LocalMap` | WH-23, WH-35–36 |
+| `Locations/EquipmentDetail` | `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule` | WH-23, WH-35–36 |
+| `Locations/FacilityDetail` | `Certifications`, `Equipment`, `Rooms`, `WorkOrders` | WH-23, WH-35–36 |
 
 ### Local routes and defaults
 
@@ -750,6 +771,8 @@ actor table.
 
 ### WH-23 — Configure cartons, carriers and local printer behavior
 
+**Next pass.** As a Warehouse administrator, open [Locations → Carriers](../screen/Warehouse/Locations/Carriers.xml) with an in-scope carrier binding and another organization’s gateway. Check the binding choices. Use a synthetic shipment with a known rate, then one for which the gateway returns none. Record the rate or the stated no-rate reason and return to the shipment.
+
 - **Actor/start:** facility administrator (box types, facility printers), Warehouse administrator (carriers),
   shipping manager (carrier refusal) and reader; test carrier and the failing local printer.
 - **Objective/steps:** Locations → BoxTypes → add/edit a carton and carrier code → FacilityDetail/BoxTypes → verify
@@ -956,6 +979,8 @@ actor table.
 
 ### WH-35 — Reconcile permission, organization and facility boundaries
 
+**Next pass.** Compare facility and shipping actors on the same facility and open View map on a permitted location. Confirm the map identifies the record and returns to that facility, including when no point has been saved.
+
 - **Actor/start:** the §2 actor pairs, `customerservice.agentwh` (capability without root), prepared
   second-organization users and valid records of both organizations.
 - **Objective/steps:** pair each selected positive activity with its meaningful refusal; check direct hidden/inherited
@@ -1080,26 +1105,14 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Warehouse 
   --nobuild`, the owning Mantle rule spec when that rule changes, and the golden path
   `./moq test-client mr-boss --serve --spec WarehouseReceivingWalk --nobuild`. Re-exercise changed activities and a
   representative second consumer of a shared fix.
-- **Before a commit (user decision, 2026-11-11).** Before each commit, in either pass, run only the local, focused
-  checks for what changed: the specs it touched, the owning Mantle spec, the golden path and lint, as listed here. Run
-  `./moq test-apps` once at the end of the refinement pass, and `./moq test-framework` as well if the pass changed
-  framework code (a shared renderer/widget correction, under the building skill). Never `cargo test`, framework specs
-  or `test-all` for application work. Commits follow the user's execution authorization.
-- **Acceptance (user decisions, 2026-11-11 and 2026-11-27).** Along the way, in either pass, run the focused acceptance
-  walks and fixture specs of what is being reviewed or changed; an added or changed acceptance test always runs, alone.
-  A component's whole acceptance suite runs only with the user's permission: at the end, after the final
-  `./moq test-apps`, ask before running the full acceptance suites of the application components
-  (`./moq accept mr-mantle mr-boss mr-pass mr-marble`), or `./moq accept-all` if framework code changed.
-  A focused walk runs as `./moq accept mr-boss --spec WarehouseTransfersWalk`.
-  WarehouseAccessWalk creates `BOSS_P18_ORG` data and
-  WarehouseReceiptFinishWalk adds stock; account for both in a shared runtime.
+- **Before committing a refinement.** Follow the current [repository checks](../../../../../docs/Build-Test.md#before-a-commit) for the files changed.
+- **Acceptance.** Existing scenario and fixture specs are references for the reviewer. Run one when the user asks or when it was added or changed, in which case only that spec runs. Each full component suite needs permission for that run.
+- **Fixture consumption.** WarehouseAccessWalk creates `BOSS_P18_ORG` data and WarehouseReceiptFinishWalk adds stock. Reserve separate records if either scenario is selected later.
 - **Rendering.** WarehouseReceivingWalk stays the only Warehouse golden path, and the sweeps stay in acceptance
   (AppStructure, TuiRender). Across regression a screen renders at most once per mode with all its checks, in a
   second mode only for the twenty-one `render-mode` screens and six templates of §3. No users × modes matrix, second
   golden path, Mantle rule retested through a BOSS wrapper or screenshot baseline.
-- **Budgets.** BOSS `test/budget` 264 s server / 57 s client, Mantle 393 s server; a component over 1.5 times its
-  budget or one regression spec over 15 s fails the run. Cut duplication or move a scenario to acceptance; no budget
-  is raised without the user's agreement.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), and `--qvt-static` for the 14 server-static screens, compared with the baseline;
   Markdown-only edits need none.
@@ -1107,6 +1120,8 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Warehouse 
   commit credentials, tokens, customer details, captured mail or screenshots.
 
 ## 6. Coverage, findings and running record
+
+**December 4 preparation.** Source checked at `320ea2e8`. The [next pass](#next-pass--december-4-2026) lists the priority activities. Record fresh outcomes here with the activity ID, actor, mode, observed result and evidence. Earlier dated outcomes retain their original scope.
 
 ### Activity coverage ledger
 
@@ -1266,8 +1281,5 @@ dates) in the first live batch and whenever an instance is added, as Products di
 - **Prepared fixtures (decided):** prepared users and records may be created for testing (user decision, 2026-11-11):
   a one-facility and a no-facility user, second-organization Warehouse users, the financial reader, and the consumable
   copies of §2.
-- **Automation selection (decided):** focused acceptance walks and fixture specs along the way, and the full
-  application acceptance run after the final `./moq test-apps` (§5; user decision, 2026-11-11).
-- **Test cadence (decided):** local, focused checks before each commit in either pass, and one `./moq test-apps`
-  (with `./moq test-framework` if framework code changed) at the end of the refinement pass (§5; user decision,
-  2026-11-11).
+- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Commit checks.** Follow the current pre-commit checks for the files changed (§5).
