@@ -3538,7 +3538,7 @@ updated F1, F3, F4, F8, F18, F20, F22 and F25.
 | F175 | P15: F165 and F103 are checked as a claim and a lock, not with concurrent threads | Accepted |
 | F176 | P15 review: with a waiting topic's own box and its decline box both checked, it is declined then turned on | Accepted |
 | F177 | P15 review: CommerceIsolationWalk makes a BOSS_COM_DIGITAL theme draft each run and never removes it | Later |
-| F178 | Final: CustomerServiceAssignmentWalk (round robin, an agent outside their hours) and CustomerServiceOrdersWalk (StockAtDate's as-of day) fail in the evening, US Central (after 00:00 UTC): each compares a local day or hour with a UTC one | Customer Service (acceptance walks) |
+| F178 | Final: CustomerServiceAssignmentWalk (round robin, an agent outside their hours) and CustomerServiceOrdersWalk (StockAtDate's as-of day) fail in the evening, US Central (after 00:00 UTC): each compares a local day or hour with a UTC one | Fixed in 6a4ed243 (Nov 7): an around-the-clock calendar and Chicago's weekday in the assignment walk, the as-of day computed once in the orders walk |
 
 ## 7. Later
 
