@@ -60,7 +60,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const types = ec.entity.find('moqui.security.vault.VaultItemType').orderBy('sequenceNum').disableAuthz().useCache(true).list()
             const fields = ec.entity.find('moqui.security.vault.VaultItemTypeField').orderBy('sequenceNum').disableAuthz().useCache(true).list()
-            const kinds = {VfText: 'text', VfSecret: 'secret', VfUrl: 'url', VfTotp: 'totp', VfMultiLine: 'multi-line', VfDate: 'date', VfFileName: 'file-name'}
+            const kinds = {VfText: 'text', VfSecret: 'secret', VfUrl: 'url', VfTotp: 'totp', VfMultiLine: 'multi-line', VfDate: 'date', VfFileName: 'file-name',
+                VfPasskey: 'passkey'}
             const itemTypes = Array.from(types).map((type) => ({id: type.vaultItemTypeId, label: ec.l10n.localize(type.description || type.vaultItemTypeId),
                 fields: Array.from(fields).filter((field) => field.vaultItemTypeId === type.vaultItemTypeId).map((field) => ({name: field.fieldName,
                     label: ec.l10n.localize(field.label || field.fieldName), kind: kinds[field.fieldKindEnumId] || 'text', masked: field.masked === 'Y'}))}))

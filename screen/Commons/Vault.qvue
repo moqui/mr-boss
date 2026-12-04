@@ -429,8 +429,10 @@ along with this software (see the LICENSE.md file). If not, see
         <div class="q-gutter-y-sm">
             <q-select v-if="!edit.item" v-model="edit.type" outlined dense emit-value map-options :options="typeOptions" :label="t('Type')"></q-select>
             <q-input v-model="edit.name" outlined dense autocomplete="off" :label="t('Name')"></q-input>
-            <template v-for="field in (typeOf(edit.type) || {fields: []}).fields" :key="field.name">
-                <q-input v-if="field.kind === 'multi-line'" v-model="edit.fields[field.name]" outlined dense autogrow autocomplete="off" type="textarea" :label="field.label"
+            <!-- a passkey's key is the vault module's alone, never shown or typed; its other fields are the site's, read only -->
+            <template v-for="field in editFieldsOf(edit.type)" :key="field.name">
+                <q-input v-if="edit.type === 'passkey'" v-model="edit.fields[field.name]" outlined dense readonly :label="field.label"></q-input>
+                <q-input v-else-if="field.kind === 'multi-line'" v-model="edit.fields[field.name]" outlined dense autogrow autocomplete="off" type="textarea" :label="field.label"
                         :input-class="field.masked && !edit.show[field.name] ? 'boss-vault-masked' : ''">
                     <template v-if="field.masked" v-slot:append><q-icon :name="edit.show[field.name] ? 'sym_o_visibility_off' : 'sym_o_visibility'" class="cursor-pointer" @click="edit.show[field.name] = !edit.show[field.name]"></q-icon></template></q-input>
                 <q-input v-else v-model="edit.fields[field.name]" outlined dense autocomplete="off" :type="field.masked && !edit.show[field.name] ? 'password' : (field.kind === 'date' ? 'date' : 'text')" :label="field.label">
@@ -2015,7 +2017,8 @@ module.exports = {
         writableOpen() { return this.openVaults.filter((v) => this.writable(v)); },
         writableOptions() { return this.writableOpen.map((v) => ({ value: v.vaultId, label: v.name || t('Vault') })); },
         openOptions() { return this.openVaults.map((v) => ({ value: v.vaultId, label: v.name || t('Vault') })); },
-        typeOptions() { return ((this.S.config && this.S.config.itemTypes) || []).map((type) => ({ value: type.id, label: type.label })); },
+        // a passkey is made by a site's request in the desktop app (mr-moqui plans/Autofill-Tools.md §3.13), never here
+        typeOptions() { return ((this.S.config && this.S.config.itemTypes) || []).filter((type) => type.id !== 'passkey').map((type) => ({ value: type.id, label: type.label })); },
         matchOptions() { return MATCH_MODES.map((mode) => ({ value: mode, label: this.matchLabel(mode) })); },
         roleOptions() { return [{ value: 'read', label: t('Read') }, { value: 'write', label: t('Write') }, { value: 'manage', label: t('Manage') }]; },
         lockOptions() {
@@ -2157,10 +2160,12 @@ module.exports = {
             return isNaN(date.getTime()) ? String(value) : date.toLocaleDateString();
         },
         safeUrl(value) { const text = String(value || '').trim(); return /^https?:\/\//i.test(text) ? text : (/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(text) ? 'https://' + text : null); },
+        // the fields the edit dialog shows: not a passkey's key
+        editFieldsOf(typeId) { return ((session.typeOf(typeId) || { fields: [] }).fields).filter((field) => field.kind !== 'passkey'); },
         fieldsOf(item) {
             const type = session.typeOf(item.type);
             const out = [];
-            for (const field of type ? type.fields : []) {
+            for (const field of type ? type.fields.filter((one) => one.kind !== 'passkey') : []) {
                 if (field.masked) out.push(Object.assign({}, field, { value: null }));
                 else if (item.shown[field.name] != null) out.push(Object.assign({}, field, { value: item.shown[field.name] }));
             }
