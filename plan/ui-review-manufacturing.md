@@ -9,9 +9,9 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 Source baseline **mr-boss `320ea2e8`**. Start with **MFG-31–32 first for plant and record context, then the pending operations from work release through production cost close**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
 
-Prepare the actors from [current grants](../data/BossSetupData04WarehouseAndManufacturing.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/24Manufacturing.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+Prepare the actors from [groups and root grants](../data/BossSetupData01GroupsAndLaunchers.xml), [area grants](../data/BossSetupData04WarehouseAndManufacturing.xml), [Mantle permissions](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/24Manufacturing.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
-**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**Current coverage is pending.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -321,8 +321,8 @@ The source census follows XML children and explicit mounts, counting the same de
 |---|---|---|
 | `BillsOfMaterials/Product360` | `SpareParts` | MFG-21, MFG-31–32 |
 | `(root)` | `LocalMap` | MFG-21, MFG-31–32 |
-| `WorkCenters/EquipmentDetail` | `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule` | MFG-21, MFG-31–32 |
-| `WorkCenters/FacilityDetail` | `Certifications`, `Equipment`, `Rooms`, `WorkOrders` | MFG-21, MFG-31–32 |
+| `WorkCenters/EquipmentDetail` | `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule` | MFG-05, MFG-21, MFG-31–32 |
+| `WorkCenters/FacilityDetail` | `Certifications`, `Equipment`, `Rooms`, `WorkOrders` | MFG-05, MFG-21, MFG-31–32 |
 
 ### Local routes
 
@@ -436,7 +436,7 @@ mode are truthful limitations to record, not missing features.
 | ProductionCostClose/CostingPolicies formerly deferred | Built: the Cost close tab and `Accounting/Inventory/ProductionCostClose`; ProductionSettings links to `/qapps/Accounting/Settings/CostingPolicies` only for `ACCOUNTING_ADMIN` |
 | impl §7 still lists Purchasing's supply-plan mount, its buy conversion and Purchasing placing the service PO as later | Built since (`Purchasing/Replenishment/SupplyPlanning`, Purchasing's order workflow); review the current handoff. Warehouse has no SupplyPlanning mount and Mantle refuses transfer conversion (`METHOD_NOT_CONVERTED`), so transfer adoption is still later |
 | `ManufacturingIsolationWalk` and `ManufacturingCostIsolationWalk` in impl §8 | Their coverage is in `ManufacturingAccessWalk`; no files with those names exist |
-| Maintenance adoption of the AssetMaintenance and requests downtime makes (impl §7); design's Nov 11 rule that only maintenance in process or an open outage blocks equipment | Maintenance now handles the outage, work order, follow-up and explicit restoration. Use [MaintenanceOutageWalk](../test/acceptance/Maintenance/MaintenanceOutageWalk.spec.js) as the fixture reference for MFG-21. |
+| Maintenance adoption of the AssetMaintenance and requests downtime makes (impl §7); design's Nov 11 rule that only maintenance in process or an open outage blocks equipment | Maintenance now handles the outage, work order, follow-up and explicit restoration. Current source matches the Nov 11 rule: only maintenance in process or an open outage blocks assignment (`EQUIPMENT_BLOCKED`). Use [MaintenanceOutageWalk](../test/acceptance/Maintenance/MaintenanceOutageWalk.spec.js) as the fixture reference for MFG-21. |
 | AssemblyViewer, WallDisplay, Nonconformances, Gauges, DemandForecasts, MasterSchedule, FiniteSchedule, CustomerMaterialJobs, Batches/BatchDetail | Unmounted designed work remains deferred, with no live activity falsely assigned to it |
 | General unbuild, merging compatible drafts, variant-applicability editor, WhereUsed replacement revisions, compare ChangeNotices navigation, component reservation/production pick mode, deferred cost posting | Remain separate unless current source establishes a built path; supported kit reversal and actual amendment input are reviewed as implemented |
 | Shared station identity switching and device credentials | Deferred; review the authenticated operator's own timer and session, not an invented kiosk sign-in flow |
@@ -793,7 +793,7 @@ brief functional/output/fallback check. Record unattempted modes and recovery br
 
 ### MFG-21 — Report downtime and follow maintenance without conflating completion
 
-**Next pass.** Match the production stop to the asset in [Maintenance](ui-review-maintenance.md). Start and finish the repair, leave a follow-up, then have a supervisor restore the equipment with a reason. Return to Manufacturing and check availability before assigning it again.
+**Next pass.** Match the production stop to the asset in [Maintenance](ui-review-maintenance.md). Start and finish the repair, leave a follow-up, then have a Maintenance supervisor (or resource administrator; `manufacturing.supervise` cannot) restore the equipment with its disposition; while the follow-up is open, Restore asks for the reason. Return to Manufacturing and check availability before assigning it again.
 
 - **Actor/start:** `manufacturing.operate` (report, end, request maintenance) and `.supervise` (approve, correct); a
   line, `EQUIP_AB4_2` or disposable equipment (§2), a reason with an approval threshold, a non-equipment stop and a
@@ -1119,7 +1119,7 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Manufactur
   renders at most once per mode with all its checks, in a second mode only where it has its own qvt/tui template
   (Station, ProductionSchedule, ResourceCalendar and the `render-mode` screens of §3). No role × route × mode matrix,
   second golden path, Mantle rule retested through a BOSS wrapper or screenshot baseline.
-- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched. A regression spec over 15 seconds fails the run: move it to acceptance or delete it. No budget is raised without the user's agreement.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), compared with the baseline; Markdown-only edits need none.
 - **Evidence** stays in ignored `plans/ui-refinement-evidence/boss-manufacturing/` in the framework repository, with
@@ -1197,7 +1197,7 @@ Source concerns to carry into execution, labelled as source suspicions and not o
 - **Operation dates after release (historical, impl F55/F112).** Release copies the run's dates to every operation,
   so fresh runs show overlapping operations and predecessor conflicts until scheduled; judge whether the schedule and
   Capacity make that understandable.
-- **Equipment restoration.** Recheck equipment availability before and after supervisor restoration in Maintenance. Ending the production stop alone leaves the outage open.
+- **Equipment restoration.** Recheck equipment availability before and after supervisor restoration in Maintenance. Ending an equipment-fault stop alone leaves its outage open.
 - **Locked-day receipt repost (historical, impl-manufacturing F121; open in impl-accounting §7 "From Manufacturing
   P9").** With `postingGuardEnabled` and the forward flags off, the legacy receipt repost under a hard lock loses the
   posted history. MFG-17 runs with both flags on; do not reproduce this outside a disposable owner and a bounded batch.
@@ -1273,5 +1273,5 @@ dates) in the first live batch and whenever an instance is added, as Products di
   disposable runtime are allowed (user decision, 2026-11-11); the coordinator sequences them and restores the changes.
 - **Prepared fixtures (decided):** prepared users may be created for testing (user decision, 2026-11-11): §2's
   composite identities (including `retail.manufacturing.gl`), and the kit and forward repost flags for MFG-17.
-- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Acceptance selection.** The November automation-selection and test-cadence decisions (user decisions, 2026-11-11 and 2026-11-27) are superseded by §5 and the current repository rules: use those when selecting any later run.
 - **Commit checks.** Follow the current pre-commit checks for the files changed (§5).

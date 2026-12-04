@@ -9,9 +9,9 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 Source baseline **mr-boss `320ea2e8`**. Start with **WH-23 and WH-35 first, then receiving, dispatch, handheld work and the other pending activities**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
 
-Prepare the actors from [current grants](../data/BossSetupData04WarehouseAndManufacturing.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/44Warehouse.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+Prepare the actors from [groups and root grants](../data/BossSetupData01GroupsAndLaunchers.xml), [area grants](../data/BossSetupData04WarehouseAndManufacturing.xml), [Mantle permissions](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/44Warehouse.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
-**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**Current coverage is pending.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -324,10 +324,10 @@ The source census follows XML children and explicit mounts, counting the same de
 
 | Parent route | Additional children to inspect | Activity |
 |---|---|---|
-| `Inventory/Product360` | `SpareParts` | WH-23, WH-35–36 |
-| `(root)` | `LocalMap` | WH-23, WH-35–36 |
-| `Locations/EquipmentDetail` | `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule` | WH-23, WH-35–36 |
-| `Locations/FacilityDetail` | `Certifications`, `Equipment`, `Rooms`, `WorkOrders` | WH-23, WH-35–36 |
+| `Inventory/Product360` | `SpareParts` | WH-35–36 |
+| `(root)` | `LocalMap` | WH-02, WH-35 |
+| `Locations/EquipmentDetail` | `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule` | WH-02, WH-35–36 |
+| `Locations/FacilityDetail` | `Certifications`, `Equipment`, `Rooms`, `WorkOrders` | WH-02, WH-35–36 |
 
 ### Local routes and defaults
 
@@ -979,7 +979,7 @@ actor table.
 
 ### WH-35 — Reconcile permission, organization and facility boundaries
 
-**Next pass.** Compare facility and shipping actors on the same facility and open View map on a permitted location. Confirm the map identifies the record and returns to that facility, including when no point has been saved.
+**Next pass.** Compare facility and shipping actors on the same facility and open View map on a permitted facility (FacilityDetail or the equipment header; a bin location has no map). Confirm the map identifies the record and returns to that facility, including when no point has been saved.
 
 - **Actor/start:** the §2 actor pairs, `customerservice.agentwh` (capability without root), prepared
   second-organization users and valid records of both organizations.
@@ -1112,7 +1112,7 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Warehouse 
   (AppStructure, TuiRender). Across regression a screen renders at most once per mode with all its checks, in a
   second mode only for the twenty-one `render-mode` screens and six templates of §3. No users × modes matrix, second
   golden path, Mantle rule retested through a BOSS wrapper or screenshot baseline.
-- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched. A regression spec over 15 seconds fails the run: move it to acceptance or delete it. No budget is raised without the user's agreement.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), and `--qvt-static` for the 14 server-static screens, compared with the baseline;
   Markdown-only edits need none.
@@ -1281,5 +1281,5 @@ dates) in the first live batch and whenever an instance is added, as Products di
 - **Prepared fixtures (decided):** prepared users and records may be created for testing (user decision, 2026-11-11):
   a one-facility and a no-facility user, second-organization Warehouse users, the financial reader, and the consumable
   copies of §2.
-- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Acceptance selection.** The November automation-selection and test-cadence decisions (user decisions, 2026-11-11 and 2026-11-27) are superseded by §5 and the current repository rules: use those when selecting any later run.
 - **Commit checks.** Follow the current pre-commit checks for the files changed (§5).

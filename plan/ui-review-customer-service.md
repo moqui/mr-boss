@@ -9,9 +9,9 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 Source baseline **mr-boss `320ea2e8`**. Start with **CS-02 and CS-34 first, then case intake, resolution, returns and the remaining pending activities**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
 
-Prepare the actors from [current grants](../data/BossSetupData05PurchasingAndCustomerService.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/52ServiceCases.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+Prepare the actors from the [groups and launcher grant](../data/BossSetupData01GroupsAndLaunchers.xml), the [area grants and permissions](../data/BossSetupData05PurchasingAndCustomerService.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/52ServiceCases.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
-**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**Current coverage is pending.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -47,7 +47,7 @@ establish live review outcomes.
   Projects, Commons and PASS contracts at the bounded handoffs below. Use the [Sales review](ui-review-sales.md) for the decision and application of commercial changes.
 - `screen/CustomerService.xml`, `screen/CustomerService/`, the mounted Shared/Commons sources and inherited
   children, `template/CustomerService*.xml` (17 templates), `service/ironstone/customerservice/` (its capability
-  map is `CustomerService.js`), `data/BossSetupData05PurchasingAndCustomerService.xml`, `data/demo/42Users.xml`, and the Customer Service
+  map is `CustomerService.js`), `data/BossSetupData01GroupsAndLaunchers.xml` (groups and launcher), `data/BossSetupData05PurchasingAndCustomerService.xml` (area grants and permissions), `data/demo/42Users.xml`, and the Customer Service
   demo files `data/demo/16CustomerService.xml`, `data/demo/50ServiceHours.xml`,
   `data/demo/52ServiceCases.xml`, `data/demo/60ServiceOrdersAndKnowledge.xml`,
   `data/demo/74ServiceChannels.xml`, `data/demo/76ServiceFeedback.xml`,
@@ -200,7 +200,7 @@ manager. Each write also checks its Mantle permission (`CustomerService.js` maps
 | Projects client contact | `sheldon.acme` | none in Customer Service | the root and every `ironstone.customerservice` service (FoundationWalk) |
 | public contacts | `dana@joesdist.example.com`, `morgan@joesdist.example.com`, `joe@public.com` (demo password `moqui`) | PASS accounts on `ZIZI_PORTAL`: Joe's Distributing contact, its customer administrator, Joe Q Public's own account (self relationship) | staff BOSS surfaces; a colleague's case for the contact |
 | guest order holder | unsigned-in session | `SalesOrder`/`OrderView` capability Shop keeps under `passShopOrders:<siteId>` for one order and site | MyCases, MyReturns, other orders and general case/return detail |
-| prepared | — | disposer (`BOSS_WAREHOUSE_QUALITY_MANAGER` added to `agentwh`, as the Returns walk does); refund holder and receiptless approver: `customerservice.returnsar` with temporary `BOSS_ACCOUNTING_TREASURY` / `BOSS_ACCOUNTING_APPROVE`, as listed with the shared [prepared Retail finance identities](ui-review-accounting.md#prepared-retail-finance-identities); Sales’ seeded approver and change operator for CS-18; an expired team member; a multi-organization service user | — |
+| prepared | — | disposer (`BOSS_WAREHOUSE_QUALITY_MANAGER` added to `agentwh`, as the Returns walk does); refund holder and receiptless approver: `customerservice.returnsar` with temporary `BOSS_ACCOUNTING_TREASURY` / `BOSS_ACCOUNTING_APPROVE`, as listed with the shared [prepared Retail finance identities](ui-review-accounting.md#prepared-retail-finance-identities); an expired team member; a multi-organization service user | — |
 
 Verify loaded memberships, permissions and organizations before interpreting a refusal. Pair each refusal with an
 otherwise-valid success by a holder and name the grant the refused fixture lacks; a validation error is not
@@ -483,7 +483,7 @@ actor table.
 
 ### CS-02 — Identify the customer and reach the right contact record
 
-**Next pass.** Open Customers → Customer360 → Service overview for a customer with a synthetic identification. Compare a prepared RECEIVABLE_EDIT holder with a service reader for the same customer. The holder sees a masked identification and the reader sees no identification value. Open the address map if available, then return to the same customer.
+**Next pass.** Open Customers → Customer360 → Overview for a customer with a synthetic identification. Compare `customerservice.returnsar` (a RECEIVABLE_EDIT holder through `BOSS_ACCOUNTING_AR`) with a service reader for the same customer. The holder sees a masked identification and the reader sees no identification value. Open the address map if available, then return to the same customer.
 
 - **Actor/start:** agent, reader and foreign agent; `CustJqp`, `JoeDist` with its contacts, shared `ORG_ACME`
   and `BOSS_CS_CUST_OTHER`, with similar names and one email/phone matching several contacts.
@@ -1177,7 +1177,7 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Customer S
   path stays. Across regression a screen renders at most once per mode with all its checks, in a second mode only
   for its own `render-mode` section. No regression screen sweep, role × route × mode matrix, second golden path or
   screenshot baseline; full journeys and access/phone walks belong in acceptance.
-- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched. A regression spec over 15 seconds fails the run: move it to acceptance or delete it. No budget is raised without the user's agreement.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), compared with the baseline; Markdown-only edits need none.
 - **Evidence** stays in ignored `plans/ui-refinement-evidence/boss-customer-service/` in the framework repository,
@@ -1331,7 +1331,8 @@ dates) in the first live batch and whenever an instance is added, as Products di
 - **Posting and mutation extent (decided):** postings and temporary setting, grant and policy changes in the
   disposable runtime are allowed (user decision, 2026-11-11); the coordinator sequences them and restores the changes.
 - **Prepared fixtures (decided):** prepared users and records may be created for testing (user decision, 2026-11-11):
-  the disposer, refund and receiptless grants, the seeded Sales approver, a gateway-paid order, an expired
-  team member and a multi-organization service user.
-- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+  the disposer, refund and receiptless grants, a temporary `SALES_APPROVE` holder, a gateway-paid order, an expired
+  team member and a multi-organization service user. The Sales approver and change operator are now seeded
+  (`sales.approver`, `sales.change`), so CS-18 needs no temporary `SALES_APPROVE` holder.
+- **Acceptance selection.** The November automation-selection and test-cadence decisions (user decisions, 2026-11-11 and 2026-11-27) are superseded by §5 and the current repository rules: use those when selecting any later run.
 - **Commit checks.** Follow the current pre-commit checks for the files changed (§5).

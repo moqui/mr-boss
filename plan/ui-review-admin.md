@@ -22,7 +22,7 @@ Start with **ADM-01** using the client fixture above. Prepare fresh records for 
 ### ADM-02 — Review a grant and manage a recovery key
 
 - **Start.** `admin.access` and a separately authorized key custodian, one scoped group and a disposable recovery-key fixture.
-- **Actions.** Open Access review, inspect a sealed grant and its explanation, then enter Security → Recovery keys under the custodian role. Record which operations are available to each.
+- **Actions.** Open Access review, inspect a sealed grant and how the review marks it (access explanation is deferred), then enter Security → Recovery keys under the custodian role. Record which operations are available to each.
 - **Expected result.** Sealed grants are marked and immutable in the review. The custodian sees the organization’s key holders, threshold and key state. ADM-09 covers the recovery itself.
 - **Recovery.** Cancel a key operation and verify its prior state. Record control labels and state only in the evidence.
 
@@ -31,7 +31,7 @@ Start with **ADM-01** using the client fixture above. Prepare fresh records for 
 - **Start.** `admin.configure`, an administered organization, a mapped address and a disposable application setting.
 - **Actions.** Open the organization, inspect its location and return. Review a config change or Constitution rule, check its group/level and save a disposable edit.
 - **Expected result.** The selected organization and setting are identifiable after reload and the rule appears in its intended group.
-- **Recovery.** Cancel one edit and restore the original value after a save. Compare a read-only administrator.
+- **Recovery.** Cancel one edit and restore the original value after a save. Compare `admin.reader`, who is refused Organizations and the Constitution.
 
 ### ADM-04 — Follow a queued message to its destination
 
@@ -43,15 +43,15 @@ Start with **ADM-01** using the client fixture above. Prepare fresh records for 
 ### ADM-05 — Explain an import and its audit trail
 
 - **Start.** `admin.data`, `admin.operations` and `admin.audit`, a disposable import with valid and rejected rows.
-- **Actions.** Open Imports, follow the run into job detail, inspect counts and rejected rows, then locate the corresponding event in the audit view.
+- **Actions.** Open Imports, open the run in its import detail, inspect counts and rejected rows, then locate the corresponding event in the audit view.
 - **Expected result.** Accepted rows remain identifiable and the reason for each rejected row is visible to its operator.
 - **Recovery.** Correct only rejected input and check for duplicate accepted rows. Inspect backup status with the appropriate backup role.
 
 ### ADM-06 — Follow a framework administration handoff
 
-- **Start.** `admin.admin` with delegated Agents access and a second user also granted Tools System access.
+- **Start.** `admin.admin` (the Agents area, without AgentAdmin or System) and an instance administrator in ADMIN (AgentAdmin and System).
 - **Actions.** From Agents home inspect Agent definitions, Gateway client keys and A2A tasks. Follow an authorized link to System, note the destination and return.
-- **Expected result.** A user with both grants reaches the intended framework screen. The delegated actor retains the correct BOSS entry and restrictions.
+- **Expected result.** The instance administrator follows the links into System and returns. For `admin.admin` each destination reads “Opens in System for instance administrators”, and the BOSS entry and restrictions remain.
 - **Recovery.** Compare the visible actions before and after returning to Agents. Record any unconfigured provider separately from a missing grant.
 
 ### ADM-07 — Replace a staff invitation and complete enrollment
@@ -64,13 +64,13 @@ Start with **ADM-01** using the client fixture above. Prepare fresh records for 
 ### ADM-08 — Route a failed order to its owner
 
 - **Start.** `admin.operations` and a Commerce operator, a failed synthetic channel order staged for recovery.
-- **Actions.** Open the recovery queue, find the order and its reported owner, then compare offered retry actions under the two roles. Reopen the order after the authorized recovery.
+- **Actions.** Open Integrations → System messages, find the order and its reported owner, then compare offered retry actions under the two roles. Reopen the order after the authorized recovery.
 - **Expected result.** The operator can identify the failed stage and only the actor with Commerce’s capability can retry it.
 - **Recovery.** Compare a second failed item with a different owner. Verify that recovering the first leaves the other item pending. [Source and fixture](../test/acceptance/Admin/AdminRecoveryUsable.spec.js).
 
 ### ADM-09 — Recover an organization vault with its holders
 
-- **Start.** A maker and enough disposable VAULT_RECOVERY holders for the chosen threshold, a recently signed-in member and a replacement vault key.
+- **Start.** A maker and enough disposable VAULT_RECOVERY holders for the chosen threshold, a recently signed-in member with a new personal key.
 - **Actions.** Open Security → Recovery keys. Compare fingerprints and start the recovery. Have the holders seal their shares. Finish in the starter’s session and inspect the used key’s state.
 - **Expected result.** The intended member regains access and the key is marked for replacement. Evidence records the roles, threshold and outcome.
 - **Recovery.** Cancel a separate recovery before threshold. Inspect the terminal guidance separately from the browser workflow. Use only disposable material. [Screen source](../screen/Admin/Security/RecoveryKeys.xml).
@@ -79,7 +79,7 @@ Start with **ADM-01** using the client fixture above. Prepare fresh records for 
 
 Inspect the listed dialogs, hidden routes, embedded screens and custom render variants as part of their parent activity. For the shared conversation and file panels, open a permitted Admin record, follow an attachment or reply and return to that record. Compare a reader’s available controls. The [drawers and Commons plan](ui-review-drawers-commons.md) owns the shared controls.
 
-Open View map on a permitted address, facility or asset. Check the label, available actions and return path with a mapped and an unmapped record. Keep the app entry here and use the [framework Maps review](../../../../../plans/ui-review-maps.md) for the map controls.
+Open View map on a permitted organization’s address in OrganizationDetail, the only Admin screen that offers it. Check the label, available actions and return path with a mapped and an unmapped record. Keep the app entry here and use the [framework Maps review](../../../../../plans/ui-review-maps.md) for the map controls.
 
 ## 3. Screen and mount inventory
 
@@ -122,7 +122,7 @@ Routes below are relative to `/qapps/Admin`. Each group names its activities. A 
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
-| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html,qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue) Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
+| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html, qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue). Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
 
 ### Data · ADM-05
 
@@ -160,13 +160,13 @@ Routes below are relative to `/qapps/Admin`. Each group names its activities. A 
 |---|---|---|
 | `LocalMap` | [screen/Shared/LocalMap.xml](../screen/Shared/LocalMap.xml) | Embeds [LocalMap](../../../base/tools/screen/Maps/LocalMap.xml) |
 
-### LogNote · ADM-06
+### LogNote · ADM-01
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
 | `LogNote` | [LogNote.xml](../screen/Admin/LogNote.xml) | Inspect `LogNoteForm`. |
 
-### Operations · ADM-05, ADM-08
+### Operations · ADM-S
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
@@ -196,7 +196,7 @@ Routes below are relative to `/qapps/Admin`. Each group names its activities. A 
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
-| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html,qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue) Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
+| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html, qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue). Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
 
 ### Security · ADM-02, ADM-09
 
@@ -214,7 +214,7 @@ Routes below are relative to `/qapps/Admin`. Each group names its activities. A 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
 | `Settings` | [Settings.xml](../screen/Admin/Settings.xml) | Open the default child `SettingsHome` and return to the area. |
-| `Settings/Constitution` | [Constitution.xml](../screen/Admin/Settings/Constitution.xml) | Dialogs — Customize, Reset, Add rule, Edit, Group and level, Add group, Add reference, Add note · Render modes — html,html-print,text, qvt, tui |
+| `Settings/Constitution` | [Constitution.xml](../screen/Admin/Settings/Constitution.xml) | Dialogs — Customize, Reset, Add rule, Edit, Group and level, Add group, Add reference, Add note · Render modes — html, html-print, text, qvt, tui |
 | `Settings/InstanceSettings` | [InstanceSettings.xml](../screen/Admin/Settings/InstanceSettings.xml) | Embeds [InstanceSettings](../../../base/tools/screen/System/Settings/InstanceSettings.xml) |
 | `Settings/Localization` | [Localization.xml](../screen/Admin/Settings/Localization.xml) | Embeds [Localization](../../../base/tools/screen/System/Settings/Localization.xml) |
 | `Settings/OrganizationDetail` | [OrganizationDetail.xml](../screen/Admin/Settings/OrganizationDetail.xml) | Dialogs — Change parent, View map, Edit contacts, Add member, Edit |

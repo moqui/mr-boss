@@ -13,7 +13,7 @@ Prepare the actors from [finance grants](../data/BossAccountingSetupData.xml), [
 
 The [review archive index](../../../../../../mr-moqui-info/ui-review/README.md) has no dedicated Accounting entry. The November Accounting paths in §6 remain historical references with unlocated evidence. Keep the findings and their recorded outcomes.
 
-**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**Current coverage is pending.** The execution decisions recorded in §7 for the November runs apply to those runs; the November acceptance and cadence decisions are superseded by the current repository rules (§5). Use the dated ledger to select remaining recovery and mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -537,7 +537,7 @@ fixtures.
 
 ### ACC-05 — Change finance defaults and verify their consumers
 
-**Next pass.** In [Accounting preferences](../screen/Accounting/Settings/AccountingPreferences.xml) start with self-approval off. Compare a finance settings editor with another who also holds ACCOUNTING_SELF_APPROVAL. Verify who can enable the preference, reload and then restore it. Check the write-off tolerance survives saving another setting.
+**Next pass.** In [Accounting preferences](../screen/Accounting/Settings/AccountingPreferences.xml) start with self-approval off. Compare a finance settings editor with a holder of ACCOUNTING_SELF_APPROVAL, which no finance bundle holds: `john.doe` (ADMIN, the only seeded holder) or a prepared grant. Verify who can enable the preference, reload and then restore it. Check the write-off tolerance survives saving another setting.
 
 - **Actor/start:** `finance.admin` (Settings is ADMIN-only), `finance.ap` for Supplier360/Terms
   (`SUPPLIER_TERMS_EDIT`) and a narrow consumer; a separate organization and captured prior settings.
@@ -1093,7 +1093,7 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Accounting
   renders at most once per mode with all its checks, in a second mode only where it has its own qvt/tui section (the
   authored variants in §3). No role × mode matrix, duplicate golden path, Mantle rule retested through a BOSS wrapper
   or screenshot baseline.
-- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched. A regression spec over 15 seconds fails the run: move it to acceptance or delete it. No budget is raised without the user's agreement.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), compared with the baseline; Markdown-only edits need none.
 - **Evidence** stays in ignored `plans/ui-refinement-evidence/boss-accounting/` in the framework repository; never
@@ -1351,5 +1351,5 @@ dates) in the first live batch and whenever an instance is added, as Products di
 - **Prepared fixtures (decided):** prepared users and records may be created for testing (user decision, 2026-11-11):
   the Retail finance identities (§2), a multi-organization user, a held bill, a Projects billing editor, an approved
   `BOSS_ACCT_ORG` standard cost, valuation/production close blockers and a second currency's documents.
-- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Acceptance selection.** The November automation-selection and test-cadence decisions (user decisions, 2026-11-11 and 2026-11-27) are superseded by §5 and the current repository rules: use those when selecting any later run.
 - **Commit checks.** Follow the current pre-commit checks for the files changed (§5).

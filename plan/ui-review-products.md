@@ -9,7 +9,7 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 Source baseline **mr-boss `320ea2e8`**. Start with **PRD-07, PRD-15, PRD-22–24 and the unresolved branches in the November 16 ledger**. The dated results in §6 belong to earlier runs. For a spot check, use PRD-01. Find the previously exercised catalog product and return to the filtered list. This checks the ordinary lookup alongside the changed cost and price branches.
 
-Prepare the actors from [current grants](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/28Products.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order.
+Prepare the actors from [groups and root grants](../data/BossSetupData01GroupsAndLaunchers.xml) (with the Prices and SupplierPrices grants), [area grants and permissions](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/28Products.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order.
 
 Use the [dated evidence archive](../../../../../../mr-moqui-info/ui-review/README.md) to resolve the former staging paths in §6.
 
@@ -125,7 +125,7 @@ loaded fixture before using them; a broadly privileged account cannot establish 
 | Sales-price reader and editor | `catalog.price.read` (the "sales-only reader" of PRD-11), `catalog.price.edit`: dated prices, lists, explanation and outputs |
 | Supplier-price reader and editor | `catalog.supplier.price.read`, `catalog.supplier.price.edit`: purchase-direction offers, separate from sales prices |
 | Cost reader, estimator and approver | `catalog.cost.read`, `catalog.cost.estimate`, `catalog.cost.approve`: standard estimates and approval separation; compose price read only for an explicit margin sample |
-| Catalog administrator | `catalog.admin` (`BOSS_PRODUCTS_ADMIN`): catalog/variant/pricing/identifier defaults, but also price edit, supplier-price edit, cost estimate and approve, and always-access to the Prices, Suppliers and Costs screens (`BossSetupData03CommonsAndPermissions.xml:809-816`). Not a narrow role and not a substitute for system-wide unit authority |
+| Catalog administrator | `catalog.admin` (`BOSS_PRODUCTS_ADMIN`): catalog/variant/pricing/identifier defaults, but also price edit, supplier-price edit, cost estimate and approve, and always-access to the Prices, Suppliers and Costs screens (permissions `BossSetupData03CommonsAndPermissions.xml:354-361`; Prices and SupplierPrices authz `BossSetupData01GroupsAndLaunchers.xml:345, 366`, Suppliers and Costs `BossSetupData03CommonsAndPermissions.xml:293, 323`). Not a narrow role and not a substitute for system-wide unit authority |
 | Stock planner | `catalog.stock.plan` (`BOSS_WAREHOUSE_STOCK_PLANNER`): planning policy and product-specific tracking exceptions. No catalog-scoped stock manager is seeded (`BOSS_WH_MANAGER` is Retail); prepare one only if broader organization/facility defaults are exercised |
 | Method reader/editor/approver | `catalog.method.read`, `catalog.method`, `catalog.method.approve`: distinct Manufacturing permissions on Products' method surfaces |
 | Method resource administrator | `catalog.method.resource`: resource administration plus cost estimate and approve, so it is not a cost-free narrow counterpart |
@@ -263,10 +263,10 @@ The source census follows XML children and explicit mounts, counting the same de
 
 | Parent route | Additional children to inspect | Activity |
 |---|---|---|
-| `Products/Product360` | `InsightsRecord`, `SpareParts` | PRD-12, PRD-20, PRD-24 |
-| `SupplierPrices/Supplier360` | `InsightsRecord` | PRD-12, PRD-20, PRD-24 |
+| `Products/Product360` | `InsightsRecord`, `SpareParts` | PRD-03, PRD-24 |
+| `SupplierPrices/Supplier360` | `InsightsRecord` | PRD-11, PRD-24 |
 
-The route `Products/ProductImport/Index` now uses [DataImport.xml](../screen/Shared/DataImport.xml). Follow it under Products and check the return path (PRD-12, PRD-20, PRD-24).
+The route `Products/ProductImport/Index` now uses [DataImport.xml](../screen/Shared/DataImport.xml). Follow it under Products and check the return path (PRD-20).
 
 ### Local routes
 
@@ -314,7 +314,7 @@ mounts/reused sources, not copies to implement. Check helper resolution through 
 | `Products/Chatter`, `Products/Chatter/ChatterTui` | `Shared/Chatter.xml`; ChatterTui is mounted by Shared Chatter, not by Products | PRD-16, 23–24 |
 | `Products/RecordFiles`, `Products/RecordFiles/RecordFilesTui` | `Shared/RecordFiles.xml`; RecordFilesTui is mounted by Shared RecordFiles | PRD-16, 23–24 |
 | `Products/InventoryValuation` | `Shared/InventoryValuation.xml` | PRD-15; hidden finance handoff |
-| `Products/CatalogChecks/Index`, `Products/Documents/Index`, `Products/Translations/Index`, `Products/ProductImport/Index` | `Shared/CatalogChecks.xml`, `Documents.xml`, `Translations.xml`, `ProductImport.xml` | PRD-16–17, 20–21 |
+| `Products/CatalogChecks/Index`, `Products/Documents/Index`, `Products/Translations/Index`, `Products/ProductImport/Index` | `Shared/CatalogChecks.xml`, `Documents.xml`, `Translations.xml`, `DataImport.xml` | PRD-16–17, 20–21 |
 | `Products/Prices/List` | `Shared/Prices.xml` | PRD-07 |
 | `Products/Prices/PriceLists/List`, `Products/Prices/PriceLists/PriceListDetail` | `Shared/PriceLists.xml`, `Shared/PriceListDetail.xml` | PRD-08–10 |
 | `Products/Prices/{PriceExplain,StandardCosts,CostRollup,CostHistory}/Index` | Matching `Shared/*.xml` | PRD-09, 14–15 |
@@ -371,7 +371,7 @@ reach them from Home, links or direct URLs, which PRD-01 and PRD-21 navigation m
 | Stock/method/cost dialogs | Facility/tracking policy; method revision/components/operations/approve; estimate components/approval/clone; valuation preview/post | PRD-12–15 |
 | Chatter and RecordFiles | Reused shared QVue components and terminal helpers; record audiences and recipient return | PRD-16 |
 | Price history | Local `PriceHistory.xml` qvt `chartHtml` and tui `chartTui`, parameters and underlying transaction statistics | PRD-09 |
-| Import | One staged `Shared/ProductImport.xml` surface, not five child routes: source, mapping/defaults/value mapping/formats, validate, apply, durable row results/retry; `sample` and `results` CSV | PRD-20 |
+| Import | One staged surface, `Products/ProductImport.xml` mounting `Shared/DataImport.xml` (formerly `Shared/ProductImport.xml`), not five child routes: source, mapping/defaults/value mapping/formats, validate, apply, row results with all-results and error CSVs and resume of a saved run; `sample` and `results` CSV. Products offers no Results-and-retry link (its mount's `detailLink` is null); retry of failed rows is Admin's ImportDetail | PRD-20 |
 | Price-list output | `effectiveOutput` HTML/PDF, effective-price CSV/XLSX and authored `html-print` header/layout | PRD-10 |
 | Cost outputs | `estimatePrint`, `approvedPdf`, roll-up/history and valuation CSV where offered | PRD-14–15 |
 | Managed documents | Preview/download, version compare/restore, conflict draft download and product `datasheet`; product/category content. Supplier Documents is a Party RecordFiles attachment entry | PRD-16–17 |
@@ -379,7 +379,7 @@ reach them from Home, links or direct URLs, which PRD-01 and PRD-21 navigation m
 | Other exports | CSV and XLSX: Products, Features, FeatureGroups and Categories lists, Prices, PriceListDetail effective rows, SupplierPrices. CSV only: CostRollup, CostHistory, StandardCosts, InventoryValuation, CatalogChecks, Units, Packaging, Labels, PriceExplain. The PriceLists list and PriceHistory have none | Respective activities |
 | Shell | Quick create product/category/feature; palette `search#Catalog` (labelled "Products"), `MantleProduct` and `#` identifier sources; `g p/g c/g f`; price-change and expiring-price notification topics. Products declares no `assist-prompt` (Admin, Commerce and Insights do), so Assist gets only generic page context | PRD-01, 07, 20–24 |
 | Home panels | Counters (Active SKUs, Variants, Missing price, Ending in 30 days, Incomplete → CatalogChecks with required-field error preset), Recently changed, capability-gated shortcuts, empty-catalog box and the Catalog tasks panel linking to Commons TaskDetail | PRD-01, 21 |
-| Insights/Admin entries | `Products.CatalogChecks`, `Products.PriceHistory`, `Products.CostHistory`, `Products.CostRollup`; ActiveSkus/Variants/EndingSoon attention; Admin catalog-health fix link and `products.settings` SettingsEntry → `Products/Settings/Index` (`BossSetupData03CommonsAndPermissions.xml:2563-2566`) | PRD-21–22, 24 |
+| Insights/Admin entries | `Products.CatalogChecks`, `Products.PriceHistory`, `Products.CostHistory`, `Products.CostRollup`; ActiveSkus/Variants/EndingSoon attention; Admin catalog-health fix link and `products.settings` SettingsEntry → `Products/Settings/Index` (`BossSetupData07InsightsAndAdminAccess.xml:262-266`) | PRD-21–22, 24 |
 
 VariantBuilder allows only `vue,qvue,tui`, yet contains an `html,qvt` fallback link (`VariantBuilder.xml:57`).
 Check whether Standard can reach that link before claiming Standard support. Inline status/chart templates and shared
@@ -719,7 +719,7 @@ Standard means the brief functional/output/fallback check in §2. Unsupported va
 
 ### PRD-22 — Change defaults and verify their consumers
 
-**Next pass.** In [catalog settings](../screen/Products/Settings/Index.xml) compare two authorized settings editors, only one with PRODUCT_COST_SELF_APPROVAL. Have the holder set the policy, then have the other editor save a different preference. Reload as the holder and confirm the stored self-approval value survived. Restore the original preferences.
+**Next pass.** In [catalog settings](../screen/Products/Settings/Index.xml) compare two authorized settings editors, only one with PRODUCT_COST_SELF_APPROVAL, which no seeded group holds (ADMIN included): prepare it by granting the permission to a disposable group. Have the holder set the policy, then have the other editor save a different preference. Reload as the holder and confirm the stored self-approval value survived. Restore the original preferences.
 
 - **Actor/start:** catalog administrator and ordinary editor, organization defaults plus explicit product overrides.
 - **Objective/steps:** reach Settings from the Products menu and from Admin's `products.settings` entry →

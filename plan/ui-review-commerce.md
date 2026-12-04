@@ -11,7 +11,7 @@ Source baseline **mr-boss `320ea2e8`**. Start with **COM-01, COM-27–28 and COM
 
 Prepare the actors from [current grants](../data/BossSetupData06CommerceAndAdmin.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/14CommerceStores.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
-**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**Current coverage is pending.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -80,7 +80,7 @@ recorded in research, not fresh external verification or a request to reproduce 
 
 Current source supersedes historical “six placeholders,” “implementation future” and completed-phase deferrals.
 Pages, theme editing/release, reviews, recovery, subscriptions, channel import, feeds and reports are implemented.
-[Admin registrations](../data/BossSetupData07InsightsAndAdminAccess.xml) and the [capability registry](../data/BossSetupData08CapabilityRegistry.xml) connect Commerce to the other apps; do not repeat old statements that
+[Admin registrations](../data/BossSetupData07InsightsAndAdminAccess.xml) register Commerce's store readiness and checkout settings, the [capability registry](../data/BossSetupData08CapabilityRegistry.xml) its capabilities, and the [attention](../data/BossSetupData11AttentionAndAdministration.xml) and [flow](../data/BossSetupData12DeliveryAlertsAndFlows.xml) data its providers and flow targets; do not repeat old statements that
 Admin registrations are necessarily absent. Inspect an external owner's current registration before promising a link.
 There is no separate Commerce implementation guide in `docs/` to assume or link.
 
@@ -747,7 +747,7 @@ complete from one rendered screen or from a successful service response alone.
 
 ### COM-28 — Operate subscriptions while separating charge and access state
 
-**Next pass.** Enter as `commerce.subscriptions` through Customers → Subscriptions. This list now mounts [Shared/Subscriptions.xml](../screen/Shared/Subscriptions.xml) from [Customers](../screen/Commerce/Customers.xml). Open a contract, compare its charge, renewal order and paid-through access, then return to the same customer/store filter. Check the Sales Agreements entry separately in [Sales](ui-review-sales.md).
+**Next pass.** Enter as `commerce.subscriptions` through Customers → Subscriptions. This list now mounts [Shared/Subscriptions.xml](../screen/Shared/Subscriptions.xml) from [Customers](../screen/Commerce/Customers.xml). Open a contract, compare its charge, renewal order and paid-through access, then return to the same customer/store filter. Check Sales' Agreements → Subscriptions, which mounts the same screen, separately in [Sales](ui-review-sales.md).
 
 - **Actor/start:** subscription operator, ordinary store operator denied for mutation, verified customer; prepaid, active,
   cancelled, declined/waiting, exhausted-retry and in-flight renewal examples.

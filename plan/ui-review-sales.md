@@ -70,7 +70,7 @@ Start with **SAL-01** using the client fixture above. Prepare fresh records for 
 
 ### SAL-09 — Explain a negotiated price
 
-- **Start.** `sales.agreement` and `sales.rep`, a customer agreement with two negotiated prices and a comparison product.
+- **Start.** `sales.agreement` and `sales.rep2` (Contoso Labs' representative, as in the fixture), a disposable agreement of Retail East with Contoso, two negotiated prices and a comparison product.
 - **Actions.** Activate the disposable agreement, prepare a quote and inspect its price explanation. End the agreement and compare a new quote.
 - **Expected result.** The new quote uses the current basis. The earlier quote retains its negotiated amount.
 - **Recovery.** Cancel ending the agreement once and confirm its effective period is unchanged. [Source and fixture](../test/acceptance/Sales/SalesAgreementUsable.spec.js).
@@ -96,10 +96,10 @@ Routes below are relative to `/qapps/Sales`. Each group names its activities. A 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
 | `Accounts` | [Accounts.xml](../screen/Sales/Accounts.xml) | Open the default child `Accounts` and return to the area. |
-| `Accounts/Accounts` | [Accounts.xml](../screen/Sales/Accounts/Accounts.xml) | Dialogs — New account, New person, Add to list (evidenced) · Render modes — qvt, tui |
+| `Accounts/Accounts` | [Accounts.xml](../screen/Sales/Accounts/Accounts.xml) | Dialogs — New account, New person, Add to list (evidenced; Marketing's bulk action, shown only to a holder of MARKETING_AUDIENCE_EDIT) · Render modes — qvt, tui |
 | `Accounts/ContactDetail` | [ContactDetail.xml](../screen/Sales/Accounts/ContactDetail.xml) | Dialogs — Add to an account |
 | `Accounts/Contacts` | [Contacts.xml](../screen/Sales/Accounts/Contacts.xml) | Dialogs — New contact |
-| `Accounts/Customer360` | [screen/Shared/Customer360.xml](../screen/Shared/Customer360.xml) | Dialogs — View map Inherited entries include `Activities`, `Agreements`, `Contact`, `Credit`, `Files`, `FinanceDetails`, `InsightsRecord`, `Money`, `Orders`, `SalesAgreements`, `SalesContacts`, `SalesInvoices`, `SalesOrders`, `SalesOverview`, `SalesQuotes`, `ServiceActivities`, `ServiceBilling`, `ServiceCases`, `ServiceDeliveredItems`, `ServiceOrders`, `ServiceOverview`, `ServiceReturns`, `ServiceStatistics`. Inspect the available descendants in the consuming role. |
+| `Accounts/Customer360` | [screen/Shared/Customer360.xml](../screen/Shared/Customer360.xml) | Dialogs — View map. Inherited entries include `Activities`, `Agreements`, `Contact`, `Credit`, `Files`, `FinanceDetails`, `InsightsRecord`, `Money`, `Orders`, `SalesAgreements`, `SalesContacts`, `SalesInvoices`, `SalesOrders`, `SalesOverview`, `SalesQuotes`, `ServiceActivities`, `ServiceBilling`, `ServiceCases`, `ServiceDeliveredItems`, `ServiceOrders`, `ServiceOverview`, `ServiceReturns`, `ServiceStatistics`. Inspect the available descendants in the consuming role. |
 | `Accounts/MergeAccounts` | [MergeAccounts.xml](../screen/Sales/Accounts/MergeAccounts.xml) | Dialogs — Compare |
 | `Accounts/MergeCompare` | [MergeCompare.xml](../screen/Sales/Accounts/MergeCompare.xml) | Inspect `MergeCompareRows`, `MergeAccountsForm`. |
 
@@ -122,7 +122,7 @@ Routes below are relative to `/qapps/Sales`. Each group names its activities. A 
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
-| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html,qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue) Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
+| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html, qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue). Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
 
 ### Home · SAL-01
 
@@ -155,13 +155,13 @@ Routes below are relative to `/qapps/Sales`. Each group names its activities. A 
 | `Orders/QuoteSend` | [QuoteSend.xml](../screen/Sales/Orders/QuoteSend.xml) | Inspect `QuoteSendRecipients`, `QuoteSendForm`. |
 | `Orders/ShipmentDetail` | [screen/Shared/ShipmentDetail.xml](../screen/Shared/ShipmentDetail.xml) | Supporting inspection. |
 
-### Pipeline · SAL-01
+### Pipeline · SAL-01, SAL-06
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
 | `Pipeline` | [Pipeline.xml](../screen/Sales/Pipeline.xml) | Open the default child `Opportunities` and return to the area. |
 | `Pipeline/Forecast` | [Forecast.xml](../screen/Sales/Pipeline/Forecast.xml) | Dialogs — Submit forecast, Allocate, Remove · Render modes — qvt, tui |
-| `Pipeline/Leads` | [Leads.xml](../screen/Sales/Pipeline/Leads.xml) | Dialogs — New lead, Add to list (evidenced), Qualify · Render modes — html, qvt, tui |
+| `Pipeline/Leads` | [Leads.xml](../screen/Sales/Pipeline/Leads.xml) | Dialogs — New lead, Add to list (evidenced; Marketing's bulk action, shown only to a holder of MARKETING_AUDIENCE_EDIT), Qualify · Render modes — html, qvt, tui |
 | `Pipeline/LogCall` | [LogCall.xml](../screen/Sales/Pipeline/LogCall.xml) | Inspect `LogCall`. |
 | `Pipeline/Opportunities` | [Opportunities.xml](../screen/Sales/Pipeline/Opportunities.xml) | Dialogs — New opportunity, Change stage · Render modes — html, qvt, tui |
 | `Pipeline/OpportunityDetail` | [OpportunityDetail.xml](../screen/Sales/Pipeline/OpportunityDetail.xml) | Dialogs — Qualify, New quote, Close, Reopen, Schedule activity, Change stage, Disqualify, Edit, Add contact, Change owner, Set team, Add · Render modes — html, qvt, tui |
@@ -176,7 +176,7 @@ Routes below are relative to `/qapps/Sales`. Each group names its activities. A 
 | `Products` | [Products.xml](../screen/Sales/Products.xml) | Open the default child `Product360` and return to the area. |
 | `Products/InventoryAvailability` | [screen/Shared/InventoryAvailability.xml](../screen/Shared/InventoryAvailability.xml) | Open the default child `Summary` and return to the area. Inherited entries include `Locations`, `Movements`, `Policy`, `Projection`, `Reservations`, `Summary`. Inspect the available descendants in the consuming role. |
 | `Products/PriceExplain` | [screen/Shared/PriceExplain.xml](../screen/Shared/PriceExplain.xml) | Inspect `PriceContext`, `PriceResult`, `PriceTrace`. |
-| `Products/Product360` | [screen/Shared/Product360.xml](../screen/Shared/Product360.xml) | Dialogs — Clone · Render modes — html, qvt, tui Inherited entries include `Associations`, `BOM`, `Categories`, `Connections`, `Costs`, `Dimensions`, `Documents`, `Equipment`, `Features`, `History`, `Identifiers`, `InsightsRecord`, `KitComponents`, `Packaging`, `PaidAccess`, `Parties`, `Prices`, `PurchaseHistory`, `Replenishment`, `SpareParts`, `Stock`, `Summary`, `Suppliers`. Inspect the available descendants in the consuming role. |
+| `Products/Product360` | [screen/Shared/Product360.xml](../screen/Shared/Product360.xml) | Dialogs — Clone · Render modes — html, qvt, tui. Inherited entries include `Associations`, `BOM`, `Categories`, `Connections`, `Costs`, `Dimensions`, `Documents`, `Equipment`, `Features`, `History`, `Identifiers`, `InsightsRecord`, `KitComponents`, `Packaging`, `PaidAccess`, `Parties`, `Prices`, `PurchaseHistory`, `Replenishment`, `SpareParts`, `Stock`, `Summary`, `Suppliers`. Inspect the available descendants in the consuming role. |
 
 ### QuickCreate · SAL-01
 
@@ -190,7 +190,7 @@ Routes below are relative to `/qapps/Sales`. Each group names its activities. A 
 | `QuickCreate/NewOpportunity` | [NewOpportunity.xml](../screen/Sales/QuickCreate/NewOpportunity.xml) | Supporting inspection. |
 | `QuickCreate/NewQuote` | [NewQuote.xml](../screen/Sales/QuickCreate/NewQuote.xml) | Supporting inspection. |
 
-### Quotes · SAL-03, SAL-07
+### Quotes · SAL-03, SAL-07, SAL-09
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
@@ -207,7 +207,7 @@ Routes below are relative to `/qapps/Sales`. Each group names its activities. A 
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
-| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html,qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue) Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
+| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html, qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue). Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
 
 ### Reports · SAL-06
 
@@ -217,7 +217,7 @@ Routes below are relative to `/qapps/Sales`. Each group names its activities. A 
 | `Reports/Catalogue` | [Catalogue.xml](../screen/Sales/Reports/Catalogue.xml) | Inspect `SalesReportCatalogue`. |
 | `Reports/PipelineAnalysis` | [PipelineAnalysis.xml](../screen/Sales/Reports/PipelineAnalysis.xml) | Inspect `PipelineReportOptions`, `PipelineMeasures`, `PipelineFunnelSteps`, `StageDurations`. |
 | `Reports/SalesAnalysis` | [SalesAnalysis.xml](../screen/Sales/Reports/SalesAnalysis.xml) | Inspect `SalesAnalysisOptions`, `SalesAnalysisRows`. |
-| `Reports/SalesSummary` | [SalesSummary.xml](../screen/Sales/Reports/SalesSummary.xml) | Dialogs — Summary Options · Render modes — html,vuet,qvt, tui · [SalesSummaryCharts.fancy](../screen/Sales/Reports/SalesSummaryCharts.fancy) · [SalesSummaryStats.fancy](../screen/Sales/Reports/SalesSummaryStats.fancy) |
+| `Reports/SalesSummary` | [SalesSummary.xml](../screen/Sales/Reports/SalesSummary.xml) | Dialogs — Summary Options · Render modes — html, vuet, qvt, tui · [SalesSummaryCharts.fancy](../screen/Sales/Reports/SalesSummaryCharts.fancy) · [SalesSummaryStats.fancy](../screen/Sales/Reports/SalesSummaryStats.fancy) |
 | `Reports/TargetAttainment` | [TargetAttainment.xml](../screen/Sales/Reports/TargetAttainment.xml) | Inspect `TargetOptions`, `TargetResults`, `UnassignedResults`. |
 | `Reports/WinLoss` | [WinLoss.xml](../screen/Sales/Reports/WinLoss.xml) | Inspect `OutcomeOptions`, `OutcomeResults`, `LossReasons`, `OutcomeDeals`. |
 
@@ -253,7 +253,7 @@ Inspect the shared form or dialog through the listed areas and their activities 
 | [SalesInvite.xml](../template/SalesInvite.xml) | Accounts |
 | [SalesOpportunityForms.xml](../template/SalesOpportunityForms.xml) | Pipeline, QuickCreate |
 | [SalesOrders.xml](../template/SalesOrders.xml) | Orders |
-| [SalesQuoteForms.xml](../template/SalesQuoteForms.xml) | Pipeline, QuickCreate, Quotes |
+| [SalesQuoteForms.xml](../template/SalesQuoteForms.xml) | Accounts, Pipeline, QuickCreate, Quotes |
 
 ## 4. Verification and design reconciliation
 

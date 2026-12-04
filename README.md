@@ -116,7 +116,7 @@ Read mr-moqui's [AGENTS.md](https://github.com/moqui/mr-moqui/blob/master/AGENTS
 - [`plan/`](plan/) has the designs. Start with the [initial design](plan/initial-design.md), the
   [document guide](plan/design-doc-guide.md), the [style guide](plan/style-guide.md) and the screens shared across
   apps ([design-crosscut](plan/design-crosscut.md)). Each app has `design-<app>.md`, `impl-<app>.md` (what is built,
-  and what is left), `research-<app>.md`, and for the apps reviewed so far `ui-review-<app>.md`
+  and what is left), `research-<app>.md` and `ui-review-<app>.md`, the review plan and its running record
   (the [convention](plan/design-doc-guide.md#ui-review-and-refinement-phase)).
 - [`docs/`](docs/) has implementation notes for Accounting, Manufacturing, Products and Warehouse.
 - [docs/security/Attack-Surface-Apps-BOSS.md](docs/security/Attack-Surface-Apps-BOSS.md) is the security map of the

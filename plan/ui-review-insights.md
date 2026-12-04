@@ -4,7 +4,7 @@ Prepare the first live review of Insights from its [app root](../screen/Insights
 
 ## 1. Scope and setup
 
-Reports can drill to [Accounting](ui-review-accounting.md), [Sales](ui-review-sales.md) and other source apps. Under Insights/Records the shared record exposes its InsightsRecord view. Follow the owning-app link to continue a permitted operational task.
+Reports can drill to [Accounting](ui-review-accounting.md), [Sales](ui-review-sales.md) and other source apps. Under Insights/Records each shared record exposes its read-only Insights view (Employee360 its Overview alone). Follow the owning-app link to continue a permitted operational task.
 
 Use the [design](design-insights.md) for intent and the [implementation record](impl-insights.md) for ownership. Prepare separate disposable records for activities that change state. Start from [42Users](../data/demo/42Users.xml). Check the [browser walk](../test/client/Insights/InsightsDashboardsWalk.spec.js) and [client suite fixtures](../test/client/suite.js) for the first activity. Record the actual login, organization, record and date before starting.
 
@@ -43,7 +43,7 @@ Start with **INS-01** using the client fixture above. Prepare fresh records for 
 ### INS-05 — Present an approved view
 
 - **Start.** `insights.flow` and a display reader, a permitted flow map, dashboard and playlist.
-- **Actions.** Follow the process story to a record, return to the flow, then open the playlist in Wall display.
+- **Actions.** Open a step’s process story (its Knowledge procedure, readable only by a user its page admits) and the step’s target, return to the flow, then open the playlist in Wall display.
 - **Expected result.** Selected steps, panel order and return navigation are consistent and the display exposes only its permitted content.
 - **Recovery.** Check a missing step target and an unavailable panel; verify the remaining playlist can still be read.
 
@@ -63,7 +63,7 @@ Start with **INS-01** using the client fixture above. Prepare fresh records for 
 
 ### INS-S — Supporting inspection
 
-Inspect the listed dialogs, hidden routes, embedded screens and custom render variants as part of their parent activity. For the shared conversation and file panels, open a permitted Insights record, follow an attachment or reply and return to that record. Compare a reader’s available controls. The [drawers and Commons plan](ui-review-drawers-commons.md) owns the shared controls.
+Inspect the listed dialogs, hidden routes, embedded screens and custom render variants as part of their parent activity. For the shared conversation and file panels, which no Insights screen shows but ProcessStory’s Knowledge pages, open a process story as a Commons user, follow an attachment or reply and return; check that a user without Commons is refused the panels. Compare a reader’s available controls. The [drawers and Commons plan](ui-review-drawers-commons.md) owns the shared controls.
 
 ## 3. Screen and mount inventory
 
@@ -99,7 +99,7 @@ Routes below are relative to `/qapps/Insights`. Each group names its activities.
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
-| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html,qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue) Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
+| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html, qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue). Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
 
 ### Dashboard · INS-01
 
@@ -131,10 +131,10 @@ Routes below are relative to `/qapps/Insights`. Each group names its activities.
 |---|---|---|
 | `Flows` | [Flows.xml](../screen/Insights/Flows.xml) | Open the default child `FlowMap` and return to the area. |
 | `Flows/FlowMap` | [FlowMap.xml](../screen/Insights/Flows/FlowMap.xml) | Dialogs — Copy for an organization |
-| `Flows/FlowMapEditor` | [FlowMapEditor.xml](../screen/Insights/Flows/FlowMapEditor.xml) | Dialogs — Add lane, Edit, Add step, Edit selected step |
+| `Flows/FlowMapEditor` | [FlowMapEditor.xml](../screen/Insights/Flows/FlowMapEditor.xml) | Dialogs — Add lane, Edit, Add step, Edit ‹step title› |
 | `Flows/FlowMaps` | [FlowMaps.xml](../screen/Insights/Flows/FlowMaps.xml) | Dialogs — Copy · Render modes — html, qvt, tui |
 | `Flows/ProcessStory` | [ProcessStory.xml](../screen/Insights/Flows/ProcessStory.xml) | Open the default child `Knowledge` and return to the area. |
-| `Flows/ProcessStory/Knowledge` | [screen/Commons/Knowledge.xml](../screen/Commons/Knowledge.xml) | Render modes — qvue, tui · [Knowledge.qvue](../screen/Commons/Knowledge.qvue) Inherited entries include `Review`, `SpaceDetail`, `Spaces`. Inspect the available descendants in the consuming role. |
+| `Flows/ProcessStory/Knowledge` | [screen/Commons/Knowledge.xml](../screen/Commons/Knowledge.xml) | Render modes — qvue, tui · [Knowledge.qvue](../screen/Commons/Knowledge.qvue). Inherited entries include `Review`, `SpaceDetail`, `Spaces`. Inspect the available descendants in the consuming role. |
 | `Flows/ProcessStory/KnowledgeTui` | [screen/Commons/KnowledgeTui.xml](../screen/Commons/KnowledgeTui.xml) | Inspect `KnowledgeTuiSetupForm`, `KnowledgeTuiLinkedPages`, `KnowledgeTuiSpaces`, `KnowledgeTuiChildren`. |
 
 ### Home · INS-01
@@ -171,7 +171,7 @@ Routes below are relative to `/qapps/Insights`. Each group names its activities.
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
-| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html,qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue) Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
+| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html, qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue). Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
 
 ### Records · INS-02
 
@@ -179,7 +179,7 @@ Routes below are relative to `/qapps/Insights`. Each group names its activities.
 |---|---|---|
 | `Records` | [Records.xml](../screen/Insights/Records.xml) | Open the default child `OrderDetail` and return to the area. |
 | `Records/Customer360` | [screen/Shared/Customer360.xml](../screen/Shared/Customer360.xml) | Read-only InsightsRecord view. Compare the record link with the owning app. |
-| `Records/Employee360` | [screen/Shared/Employee360.xml](../screen/Shared/Employee360.xml) | Read-only InsightsRecord view. Compare the record link with the owning app. |
+| `Records/Employee360` | [screen/Shared/Employee360.xml](../screen/Shared/Employee360.xml) | Read-only Overview, with the return to the report. Compare the record link with People. |
 | `Records/EquipmentDetail` | [screen/Shared/EquipmentDetail.xml](../screen/Shared/EquipmentDetail.xml) | Read-only InsightsRecord view. Compare the record link with the owning app. |
 | `Records/FacilityDetail` | [screen/Shared/FacilityDetail.xml](../screen/Shared/FacilityDetail.xml) | Read-only InsightsRecord view. Compare the record link with the owning app. |
 | `Records/InvoiceDetail` | [screen/Shared/InvoiceDetail.xml](../screen/Shared/InvoiceDetail.xml) | Read-only InsightsRecord view. Compare the record link with the owning app. |
@@ -200,7 +200,7 @@ Routes below are relative to `/qapps/Insights`. Each group names its activities.
 | `ReportBuilder/DatasetFields` | [DatasetFields.xml](../screen/Insights/ReportBuilder/DatasetFields.xml) | Embeds [DatasetFields](../../../base/tools/screen/Dashboards/DatasetFields.xml) |
 | `ReportBuilder/DatasetView` | [DatasetView.xml](../screen/Insights/ReportBuilder/DatasetView.xml) | Embeds [DatasetView](../../../base/tools/screen/Dashboards/DatasetView.xml) |
 | `ReportBuilder/Datasets` | [Datasets.xml](../screen/Insights/ReportBuilder/Datasets.xml) | Embeds [Datasets](../../../base/tools/screen/Dashboards/Datasets.xml) |
-| `ReportBuilder/Explore` | [tools/screen/Dashboards/Explore.xml](../../../base/tools/screen/Dashboards/Explore.xml) | Dialogs — Save search / add to dashboard, Full message, Exception, View document · Render modes — html,html-print, html,html-print,text, qvt, text, tui |
+| `ReportBuilder/Explore` | [tools/screen/Dashboards/Explore.xml](../../../base/tools/screen/Dashboards/Explore.xml) | Dialogs — Save search / add to dashboard, Full message, Exception, View document · Render modes — html, html-print, text, qvt, tui |
 | `ReportBuilder/Split` | [tools/screen/Dashboards/Split.xml](../../../base/tools/screen/Dashboards/Split.xml) | Inspect `CompareOptions`. |
 
 ### Reports · INS-02

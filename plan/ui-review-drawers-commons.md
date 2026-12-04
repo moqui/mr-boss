@@ -9,7 +9,7 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 Source baseline **mr-boss `320ea2e8`**. Start with **DC-02, DC-07, DC-09–12, DC-18, DC-21–22 and new DC-23–24**. The dated results in §6 belong to earlier runs. For a spot check, use DC-01. Open Home from another app and return through the launcher. This samples shell continuity after the Vault and Boards entries changed.
 
-Prepare the actors from [current grants](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/18Commons.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+Prepare the actors from the [groups and Commons/Comms grants](../data/BossSetupData01GroupsAndLaunchers.xml), the [Records drive](../data/BossSetupData03CommonsAndPermissions.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/18Commons.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
 Use the [dated evidence archive](../../../../../../mr-moqui-info/ui-review/README.md) to resolve the former staging paths in §6.
 
@@ -109,7 +109,7 @@ rebuild is required, including embedded renderer changes. Check that browser ass
 stale-template problem. Use separate browser profiles or hostnames for identities; cookies are not isolated by port.
 
 Prepare these named fixture roles; record actual IDs and permissions in execution evidence, never credentials. Start
-from the existing demo users and groups (`data/demo/42Users.xml`, `data/BossSetupData03CommonsAndPermissions.xml`) and record each gap
+from the existing demo users and groups (`data/demo/42Users.xml`, `data/BossSetupData01GroupsAndLaunchers.xml`, `data/BossSetupData03CommonsAndPermissions.xml`) and record each gap
 that needs a new fixture:
 
 - **Staff A / Staff B:** two internal `BOSS_USERS` members (`BOSS_USERS` opens Commons, Comms and the Records drive;
@@ -508,7 +508,7 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
 
 ### DC-07 — Manage contacts
 
-**Next pass.** Visit Contacts → Vault contacts as the owner of an unlocked disposable vault. Compare the private contact with an ordinary address-book entry. Lock the vault, revisit the contact list and check what remains visible.
+**Next pass.** As the owner of an unlocked disposable vault, open Contacts: the vault’s private contacts are merged into the list and marked (Private contacts, VaultContacts). Compare the private contact with an ordinary address-book entry. Lock the vault, revisit the contact list and check what remains visible.
 
 - **Actor/start:** Staff A/B, private/shared contact books, directory contacts; contact administrator for directory edits.
 - **Objective/steps:** create private contact → edit primary email/phone/address → add to book/group → find as recipient
@@ -705,9 +705,9 @@ Modes below use **browser** for Material in both default themes, **TUI** for fun
 ### DC-23 — Set up, use and lock a personal vault
 
 - **Actor and fixture.** A Commons user with a disposable vault key, synthetic login and private contact. Use Settings → Vault key for setup, then open Vault. Record whether the vault module and device key store are available.
-- **Steps and result.** Create a synthetic login, close and reopen it, check its website match choice, lock the vault and unlock again. Check Contacts → Vault contacts with the same key. With a prepared passkey item, inspect the read-only detail and the New item choices. Record which actions the browser and terminal actually offer.
+- **Steps and result.** Create a synthetic login, close and reopen it, check its website match choice, lock the vault and unlock again. Check the private contacts merged into Contacts with the same key. With a prepared passkey item, inspect the read-only detail and the New item choices. Record which actions the browser and terminal actually offer.
 - **Recovery.** Cancel an edit and try the locked and unavailable-module states. Only use synthetic inputs. Record the messages and item types in evidence, omitting key, recovery code and item values. Native autofill and device memory require the corresponding device.
-- **Routes and modes.** [Vault](../screen/Commons/Vault.xml) and [Vault contacts](../screen/Commons/Contacts/VaultContacts.xml) each have QVue and terminal templates. [Vault key](../screen/Commons/Settings/VaultKey.xml) has a terminal template. **Pending** in each mode. [VaultLock](../test/client/Commons/VaultLock.spec.js) supplies examples for private-contact visibility, website matching, export and lock behavior. Use a separate device fixture for native autofill.
+- **Routes and modes.** [Vault](../screen/Commons/Vault.xml) and [Vault contacts](../screen/Commons/Contacts/VaultContacts.xml) each have QVue and terminal templates. [Vault key](../screen/Commons/Settings/VaultKey.xml) shows the Vault QVue component and has its own terminal template. **Pending** in each mode. [VaultLock](../test/client/Commons/VaultLock.spec.js) supplies examples for private-contact visibility, website matching, export and lock behavior. Use a separate device fixture for native autofill.
 
 ### DC-24 — Reopen a whiteboard from its source
 

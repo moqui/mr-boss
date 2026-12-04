@@ -9,7 +9,7 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 Source baseline **mr-boss `320ea2e8`**. Start with **PR-12–15, the remaining recovery and mode branches in the November ledger, and shared request visibility**. The dated results in §6 belong to earlier runs. For a spot check, use PR-01. Open an assigned work item from Home and return. This samples everyday navigation alongside the changed request and repository paths.
 
-Prepare the actors from [current grants](../data/BossSetupData02Projects.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/30Projects.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order.
+Prepare the actors from [current grants](../data/BossSetupData02Projects.xml), [group memberships](../data/demo/42Users.xml) (accounts in webroot `WebrootSecurityDemoData.xml` and mr-mantle `data/30-demo/20Organizations.xml`) and [app fixtures](../data/demo/30Projects.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order.
 
 Use the [dated evidence archive](../../../../../../mr-moqui-info/ui-review/README.md) to resolve the former staging paths in §6.
 
@@ -44,7 +44,7 @@ review record.
   calendar, knowledge, Chatter, approvals, files and shell contracts.
 - Current `screen/Projects.xml`, `screen/Projects/`, mounted `screen/Shared/` and `screen/Commons/` screens,
   `screen/RequestIntake.xml` and its `.qvue` / `.tui.json` templates, `MoquiConf.xml`, `data/BossSetupData02Projects.xml`,
-  `data/demo/42Users.xml` (group grants), `data/demo/30Projects.xml through data/demo/35ProjectReportsAndResources.xml` and `service/ironstone/projects/`;
+  `data/demo/42Users.xml` (group grants), `data/demo/30Projects.xml` through `data/demo/35ProjectReportsAndResources.xml` and `service/ironstone/projects/`;
   the demo accounts themselves in mr-mantle `data/30-demo/20Organizations.xml` and webroot
   `data/WebrootSecurityDemoData.xml`. Current mounts and capabilities take precedence over historical tables when
   deciding what can be exercised.
@@ -121,7 +121,7 @@ acceptance fixtures belong to their own reviews.
 | Payroll-sensitive role | Narrow `PAYROLL_VIEW` / `PAYROLL_EDIT` fixture if worker pay is reviewed; `TIME_ENTRY_RATE` alone does not confer employee pay visibility. Pair the ordinary manager's restricted presentation with an authorized result |
 | Anonymous requester | Token-only session for `/r/<token>`, separate from every authenticated session; retain no live token in notes |
 
-`data/demo/42Users.xml` grants the Projects groups only. The accounts come from other components' demo data:
+For the Projects actors `data/demo/42Users.xml` adds only the group memberships. Their accounts come from other components' demo data:
 `john.doe` from webroot `WebrootSecurityDemoData.xml`, the developers and client contacts from mr-mantle
 `data/30-demo/20Organizations.xml`. Check both are loaded before relying on a role.
 
@@ -567,7 +567,7 @@ print/export output where offered. Unsupported variants remain explicit rather t
 
 ### PR-15 — Manage Git access and repository controls
 
-**Next pass.** In [Code settings](../screen/Projects/Settings/Code.xml) compare a manager of one project with a prepared administrator of every affected project. For a multi-organization group, check the availability and result of the SSH access change, then restore the disposable group’s starting state.
+**Next pass.** In [Code settings](../screen/Projects/Settings/Code.xml) compare a Projects manager who is not ADMIN with an administrator of every project (ADMIN in practice). With the demo’s several top-level organizations, SSH access is shared by them all: the manager sees each staff group’s SSH access as not changeable here and a direct change is refused, while ADMIN may change it. Check the availability and result, then restore the disposable group’s starting state.
 
 - **Actor/start:** developer and repository lead with the required repository rights, project manager for
   Settings/Code, disposable credential and local repository/remote; keep PR-13's separate `ADMIN` fixture limited to

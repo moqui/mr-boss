@@ -56,21 +56,21 @@ Start with **PPL-01** using the client fixture above. Prepare fresh records for 
 
 ### PPL-07 — Explain the workforce shown to a manager
 
-- **Start.** `people.analyst` and `people.admin`, an employer with employees in two departments.
-- **Actions.** Open Reports, select employer and period, follow an allowed employee record and return. Inspect the policy or organization setting that explains the scope.
-- **Expected result.** The drill retains the selected employer, period and visible headcount.
+- **Start.** `people.hr` (People Reports) and `people.admin`; `people.analyst` for the Insights workforce dashboard (the analyst opens no People screen). An employer with employees in two departments.
+- **Actions.** Open Reports, select employer and period, export the CSV and compare totals. Reports offers no drill to an employee, so open one from the directory separately and return. Inspect the policy or organization setting that explains the scope.
+- **Expected result.** The report and export keep the selected employer, period and visible headcount.
 - **Recovery.** Use an empty department and compare a restricted manager. Open View map only from an address their role may read.
 
 ### PPL-08 — Keep an employee concern within its audience
 
-- **Start.** `people.employee` and `people.case`, the employee’s account and a disposable request with synthetic notes.
+- **Start.** `people.employee`, `people.case` and `people.reader` (standing in for IT, as in the fixture), the employee’s account and a disposable request with synthetic notes.
 - **Actions.** File a concern through Grievances and find it in the intake queue. Add a note and ask IT for one follow-up task. Inspect the task as its assignee.
 - **Expected result.** The employee can follow their case and IT receives the task without case notes or files. The handler retains the case history.
-- **Recovery.** Compare the same dossier from an unrelated manager’s account and record the visible state. [Source and fixture](../test/acceptance/People/PeopleCasesUsable.spec.js).
+- **Recovery.** Compare the same dossier from the employee’s manager (`people.manager`), `people.hr` and `people.admin` and record the visible state; an unrelated manager needs a prepared account. [Source and fixture](../test/acceptance/People/PeopleCasesUsable.spec.js).
 
 ### PPL-09 — Clock a shift from a registered kiosk
 
-- **Start.** `people.hr`, `admin.access` and a Retail employee, registered disposable tablet identity, employee badge and active shift.
+- **Start.** `people.hr`, Admin’s identity operator (`admin.users.identity`, for the display account), `admin.access` and a Retail employee, registered disposable tablet identity, employee badge and active shift.
 - **Actions.** Issue the badge, open the permitted time kiosk, clock in and out and inspect attendance for the employee. Follow any device registration step to Admin.
 - **Expected result.** The event is attributed to the employee and the intended site. No previous employee’s details remain on the kiosk.
 - **Recovery.** Use a badge from another employer and a cancelled scan. Record the device type and whether a real scanner was available. [Source and fixture](../test/acceptance/People/PeopleKioskUsable.spec.js).
@@ -109,7 +109,7 @@ Routes below are relative to `/qapps/People`. Each group names its activities. A
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
-| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html,qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue) Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
+| `Chatter` | [screen/Shared/Chatter.xml](../screen/Shared/Chatter.xml) | Render modes — html, qvt, qvue, tui · [Chatter.qvue](../screen/Shared/Chatter.qvue). Inherited entries include `ChatterTui`. Inspect the available descendants in the consuming role. |
 
 ### Development · PPL-06
 
@@ -120,13 +120,13 @@ Routes below are relative to `/qapps/People`. Each group names its activities. A
 | `Development/AssessmentForms/FormDetail` | [screen/Shared/SurveyFormDetail.xml](../screen/Shared/SurveyFormDetail.xml) | Dialogs — Publish, Rename, Add question, Edit, End · Render modes — html, qvt, tui |
 | `Development/AssessmentForms/List` | [screen/Shared/SurveyForms.xml](../screen/Shared/SurveyForms.xml) | Dialogs — New (label depends on form type) · Render modes — html, qvt, tui |
 | `Development/Qualifications` | [Qualifications.xml](../screen/People/Development/Qualifications.xml) | Dialogs — Add qualification, Reject, Revoke, Change, Renew · Render modes — html, qvt, tui |
-| `Development/SkillsMatrix` | [SkillsMatrix.xml](../screen/People/Development/SkillsMatrix.xml) | Render modes — html,qvt, qvue, tui · [SkillsMatrix.qvue](../screen/People/Development/SkillsMatrix.qvue) |
+| `Development/SkillsMatrix` | [SkillsMatrix.xml](../screen/People/Development/SkillsMatrix.xml) | Render modes — html, qvt, qvue, tui · [SkillsMatrix.qvue](../screen/People/Development/SkillsMatrix.qvue) |
 | `Development/SkillsMatrixTui` | [SkillsMatrixTui.xml](../screen/People/Development/SkillsMatrixTui.xml) | Dialogs — Evaluate a skill, Find available |
 | `Development/Training` | [Training.xml](../screen/People/Development/Training.xml) | Dialogs — Schedule session, Ask for a place, New course, Change · Render modes — html, qvt, tui |
-| `Development/TrainingCertificate` | [TrainingCertificate.xml](../screen/People/Development/TrainingCertificate.xml) | Render modes — html,html-print,qvt, tui |
+| `Development/TrainingCertificate` | [TrainingCertificate.xml](../screen/People/Development/TrainingCertificate.xml) | Render modes — html, html-print, qvt, tui |
 | `Development/TrainingDetail` | [TrainingDetail.xml](../screen/People/Development/TrainingDetail.xml) | Dialogs — Ask for a place, Enroll a person, Change session, Cancel session, Approve, Refuse, Attendance · Render modes — html, qvt, tui |
 
-### Employees · PPL-01, PPL-08
+### Employees · PPL-01, PPL-08, PPL-09
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
@@ -140,7 +140,7 @@ Routes below are relative to `/qapps/People`. Each group names its activities. A
 | `Employees/EmploymentChange/Change` | [Change.xml](../screen/People/Employees/EmploymentChange/Change.xml) | Inspect `EmploymentChangeForm`. |
 | `Employees/EmploymentChange/ImpactAndConfirm` | [ImpactAndConfirm.xml](../screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml) | Render modes — html, qvt, tui |
 | `Employees/EmploymentLetter` | [EmploymentLetter.xml](../screen/People/Employees/EmploymentLetter.xml) | Render modes — html, html-print, qvt, tui |
-| `Employees/EquipmentDetail` | [screen/Shared/EquipmentDetail.xml](../screen/Shared/EquipmentDetail.xml) | Dialogs — Capitalize, Adjust book, Dispose, Repair acquire cost, Reverse · Render modes — html, qvt, tui Inherited entries include `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule`. Inspect the available descendants in the consuming role. |
+| `Employees/EquipmentDetail` | [screen/Shared/EquipmentDetail.xml](../screen/Shared/EquipmentDetail.xml) | Dialogs — Capitalize, Adjust book, Dispose, Repair acquire cost, Reverse · Render modes — html, qvt, tui. Inherited entries include `Assignments`, `Book`, `Conversation`, `Files`, `Hierarchy`, `Identity`, `InsightsRecord`, `Maintenance`, `Meters`, `Registrations`, `Schedule`. Inspect the available descendants in the consuming role. |
 | `Employees/Grievances` | [Grievances.xml](../screen/People/Employees/Grievances.xml) | Dialogs — Raise a concern · Render modes — html, qvt, tui |
 | `Employees/HireEmployee` | [HireEmployee.xml](../screen/People/Employees/HireEmployee.xml) | Open the default child `Identity` and return to the area. |
 | `Employees/HireEmployee/ConfirmHire` | [ConfirmHire.xml](../screen/People/Employees/HireEmployee/ConfirmHire.xml) | Render modes — html, qvt, tui |
@@ -216,7 +216,7 @@ Routes below are relative to `/qapps/People`. Each group names its activities. A
 | `Payroll/PayrollExchange` | [PayrollExchange.xml](../screen/People/Payroll/PayrollExchange.xml) | Dialogs — Reconcile / Reconcile again · Render modes — html, qvt, tui |
 | `Payroll/PayslipDetail` | [PayslipDetail.xml](../screen/People/Payroll/PayslipDetail.xml) | Dialogs — Issue statement, Correct pay · Render modes — html, qvt, tui |
 | `Payroll/Payslips` | [Payslips.xml](../screen/People/Payroll/Payslips.xml) | Render modes — html, qvt, tui |
-| `Payroll/Rates` | [screen/Projects/Billing/Rates.xml](../screen/Projects/Billing/Rates.xml) | Dialogs — Which rate, New rate, Edit the rate |
+| `Payroll/Rates` | [screen/Projects/Billing/Rates.xml](../screen/Projects/Billing/Rates.xml) | Dialogs — Which rate, New rate, Edit the rate (icon) |
 
 ### Performance · PPL-06
 
@@ -229,14 +229,14 @@ Routes below are relative to `/qapps/People`. Each group names its activities. A
 | `Performance/ReviewForms` | [ReviewForms.xml](../screen/People/Performance/ReviewForms.xml) | Open the default child `List` and return to the area. |
 | `Performance/ReviewForms/FormDetail` | [screen/Shared/SurveyFormDetail.xml](../screen/Shared/SurveyFormDetail.xml) | Dialogs — Publish, Rename, Add question, Edit, End · Render modes — html, qvt, tui |
 | `Performance/ReviewForms/List` | [screen/Shared/SurveyForms.xml](../screen/Shared/SurveyForms.xml) | Dialogs — New (label depends on form type) · Render modes — html, qvt, tui |
-| `Performance/ReviewRelease` | [ReviewRelease.xml](../screen/People/Performance/ReviewRelease.xml) | Render modes — html,html-print,qvt, tui |
+| `Performance/ReviewRelease` | [ReviewRelease.xml](../screen/People/Performance/ReviewRelease.xml) | Render modes — html, html-print, qvt, tui |
 | `Performance/Reviews` | [Reviews.xml](../screen/People/Performance/Reviews.xml) | Render modes — html, qvt, tui |
 
 ### RecordFiles · PPL-S
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
-| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html,qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue) Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
+| `RecordFiles` | [screen/Shared/RecordFiles.xml](../screen/Shared/RecordFiles.xml) | Render modes — html, qvt, qvue, tui · [RecordFiles.qvue](../screen/Shared/RecordFiles.qvue). Inherited entries include `RecordFilesTui`. Inspect the available descendants in the consuming role. |
 
 ### Reports · PPL-07
 
@@ -244,7 +244,7 @@ Routes below are relative to `/qapps/People`. Each group names its activities. A
 |---|---|---|
 | `Reports` | [Reports.xml](../screen/People/Reports.xml) | Render modes — csv, html, qvt, tui |
 
-### SelfService · PPL-04
+### SelfService · PPL-03, PPL-04, PPL-05, PPL-10
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
@@ -268,14 +268,14 @@ Routes below are relative to `/qapps/People`. Each group names its activities. A
 | `Settings/Preferences` | [Preferences.xml](../screen/People/Settings/Preferences.xml) | Dialogs — Change |
 | `Settings/SettingsHome` | [SettingsHome.xml](../screen/People/Settings/SettingsHome.xml) | Render modes — html, qvt, tui |
 
-### Staffing · PPL-02, PPL-09
+### Staffing · PPL-02
 
 | Route | Screen source | Inspect within the activity |
 |---|---|---|
 | `Staffing` | [Staffing.xml](../screen/People/Staffing.xml) | Open the default child `Positions` and return to the area. |
 | `Staffing/ApplicantDetail` | [ApplicantDetail.xml](../screen/People/Staffing/ApplicantDetail.xml) | Dialogs — Create offer, Schedule interview, Move to stage, Edit application, Choose what the panel reads, Change, Cancel · Render modes — html, qvt, tui |
 | `Staffing/ApplicantPipeline` | [ApplicantPipeline.xml](../screen/People/Staffing/ApplicantPipeline.xml) | Dialogs — Add application, Move to stage · Render modes — html, qvt, tui |
-| `Staffing/InterviewsCalendar` | [InterviewsCalendar.xml](../screen/People/Staffing/InterviewsCalendar.xml) | Render modes — html,qvt, qvue, tui · [Calendar.qvue](../screen/Commons/Calendar.qvue) |
+| `Staffing/InterviewsCalendar` | [InterviewsCalendar.xml](../screen/People/Staffing/InterviewsCalendar.xml) | Render modes — html, qvt, qvue, tui · [Calendar.qvue](../screen/Commons/Calendar.qvue) |
 | `Staffing/InterviewsCalendar/EventDetail` | [screen/Commons/Calendar/EventDetail.xml](../screen/Commons/Calendar/EventDetail.xml) | Dialogs — With a note, Send invitations (count) / Send again, Cancel event / Delete, Restore this event · Render modes — qvt, tui |
 | `Staffing/InterviewsCalendarTui` | [InterviewsCalendarTui.xml](../screen/People/Staffing/InterviewsCalendarTui.xml) | Inspect `InterviewAgenda`. |
 | `Staffing/JobClassDetail` | [JobClassDetail.xml](../screen/People/Staffing/JobClassDetail.xml) | Dialogs — Edit profile, Add skill, Change · Render modes — html, qvt, tui |
@@ -312,15 +312,15 @@ Routes below are relative to `/qapps/People`. Each group names its activities. A
 | `Time/LeavePolicyDetail` | [LeavePolicyDetail.xml](../screen/People/Time/LeavePolicyDetail.xml) | Dialogs — Assign, Run accrual, Edit terms, Close policy, Add step, Change, End, Add blocked days, Cancel · Render modes — html, qvt, tui |
 | `Time/LeaveRequestDetail` | [LeaveRequestDetail.xml](../screen/People/Time/LeaveRequestDetail.xml) | Dialogs — Approve, Refuse, Withdraw, Ask to cancel, Cancel leave · Render modes — html, qvt, tui |
 | `Time/LeaveRequests` | [LeaveRequests.xml](../screen/People/Time/LeaveRequests.xml) | Render modes — html, qvt, tui |
-| `Time/MyTime` | [screen/Projects/Time/MyTime.xml](../screen/Projects/Time/MyTime.xml) | Render modes — html,qvt, qvue, tui · [MyTime.qvue](../screen/Projects/Time/MyTime.qvue) |
+| `Time/MyTime` | [screen/Projects/Time/MyTime.xml](../screen/Projects/Time/MyTime.xml) | Render modes — html, qvt, qvue, tui · [MyTime.qvue](../screen/Projects/Time/MyTime.qvue) |
 | `Time/MyTimeTui` | [screen/Projects/Time/MyTimeTui.xml](../screen/Projects/Time/MyTimeTui.xml) | Dialogs — Start timer, Log time, Return, Reopen, Edit |
-| `Time/ShiftRoster` | [ShiftRoster.xml](../screen/People/Time/ShiftRoster.xml) | Render modes — html,qvt, qvue, tui · [Timeline.qvue](../screen/Projects/WorkItems/Timeline.qvue) |
+| `Time/ShiftRoster` | [ShiftRoster.xml](../screen/People/Time/ShiftRoster.xml) | Render modes — html, qvt, qvue, tui · [Timeline.qvue](../screen/Projects/WorkItems/Timeline.qvue) |
 | `Time/ShiftRosterPrint` | [ShiftRosterPrint.xml](../screen/People/Time/ShiftRosterPrint.xml) | Supporting inspection. |
 | `Time/ShiftRosterTui` | [ShiftRosterTui.xml](../screen/People/Time/ShiftRosterTui.xml) | Dialogs — Shift, Remove shift · Render modes — html, qvt, tui |
-| `Time/TeamCalendar` | [TeamCalendar.xml](../screen/People/Time/TeamCalendar.xml) | Render modes — html,qvt, qvue, tui · [Calendar.qvue](../screen/Commons/Calendar.qvue) |
+| `Time/TeamCalendar` | [TeamCalendar.xml](../screen/People/Time/TeamCalendar.xml) | Render modes — html, qvt, qvue, tui · [Calendar.qvue](../screen/Commons/Calendar.qvue) |
 | `Time/TeamCalendarTui` | [TeamCalendarTui.xml](../screen/People/Time/TeamCalendarTui.xml) | Inspect `TeamAgenda`. |
 | `Time/TeamTimesheet` | [screen/Projects/Time/TeamTimesheet.xml](../screen/Projects/Time/TeamTimesheet.xml) | Render modes — html-print, qvt, tui |
-| `Time/TimeEntries` | [screen/Projects/Time/TimeEntries.xml](../screen/Projects/Time/TimeEntries.xml) | Dialogs — Log time, Move, Work type, Time entry selected entry · Render modes — qvt, tui Inherited entries include `EditEntry`. Inspect the available descendants in the consuming role. |
+| `Time/TimeEntries` | [screen/Projects/Time/TimeEntries.xml](../screen/Projects/Time/TimeEntries.xml) | Dialogs — Log time, Move, Work type, Edit entry (icon; titled Time entry ‹id›) · Render modes — qvt, tui. Inherited entries include `EditEntry`. Inspect the available descendants in the consuming role. |
 | `Time/TimeImport` | [TimeImport.xml](../screen/People/Time/TimeImport.xml) | Render modes — html, qvt, tui |
 | `Time/TimesheetDetail` | [screen/Projects/Time/TimesheetDetail.xml](../screen/Projects/Time/TimesheetDetail.xml) | Dialogs — Return, Reopen · Render modes — qvt, tui |
 | `Time/TimesheetPrint` | [screen/Projects/Time/TimesheetPrint.xml](../screen/Projects/Time/TimesheetPrint.xml) | Render modes — html-print, qvt, tui |
@@ -334,7 +334,8 @@ Inspect the shared form or dialog through the listed areas and their activities 
 
 | Source | Consuming areas |
 |---|---|
-| [PeopleClock.xml](../template/PeopleClock.xml) | Time |
+| [PeopleClock.xml](../template/PeopleClock.xml) | SelfService, Settings, Time |
+| [PeopleEmergencyContacts.xml](../template/PeopleEmergencyContacts.xml) | Employees, SelfService |
 | [PeopleRoster.xml](../template/PeopleRoster.xml) | Time |
 
 ## 4. Verification and design reconciliation

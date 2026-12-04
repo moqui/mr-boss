@@ -9,9 +9,9 @@ Contents: [scope and sources](#1-purpose-scope-and-sources) · [method](#2-revie
 
 Source baseline **mr-boss `320ea2e8`**. Start with **PUR-30 first to establish which organization each actor can see, then the pending request, order, receiving and bill handoffs**. This file has a source inventory and no earlier live pass on record. Plan a first walk of every activity in §4. Start with the changed paths listed here.
 
-Prepare the actors from [current grants](../data/BossSetupData05PurchasingAndCustomerService.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/40Purchasing.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
+Prepare the actors from [groups and root grants](../data/BossSetupData01GroupsAndLaunchers.xml), [area grants](../data/BossSetupData05PurchasingAndCustomerService.xml), [buyer permissions](../data/BossSetupData04WarehouseAndManufacturing.xml), [staff accounts](../data/demo/42Users.xml) and [app fixtures](../data/demo/40Purchasing.xml). See the [test inventory](../test/README.md) for current spec locations. The numbered demo files load in filename order. For the app’s hidden `LocalMap` mount, open View map from a permitted record with a location, then from one without coordinates. Check the record title, offered actions and Back in the consuming app. The [Maps plan](../../../../../plans/ui-review-maps.md) covers the framework controls.
 
-**Current coverage is pending.** Execution decisions recorded for November apply to those runs. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
+**Current coverage is pending.** The decisions in §7 were made in November for the planned first pass; confirm them before this pass. Use the activity ledger to track the first observed result and any remaining recovery or mode branches. Record a fresh outcome against the existing activity ID, with its role, fixture, viewport or terminal width and evidence. Add a finding only for an observed problem. The [review guide](../../../../../docs/dev/UI-Review.md) defines the evidence and coverage states for this pass.
 
 ## 1. Purpose, scope and sources
 
@@ -48,7 +48,7 @@ does not authorize construction of absent features; acceptance runs follow §5.
   `template/Purchasing*.xml` (21 files), `service/ironstone/purchasing/` (`Purchasing.js` maps permissions and area
   authorizations to capabilities), `service/ironstone/products/SharedContext.js` (Purchasing's Product360 tabs) and
   `MoquiConf.xml`. Shared source ownership and app context matter more than the physical filename.
-- `data/BossSetupData05PurchasingAndCustomerService.xml` (groups, permissions, area authorizations), `data/demo/42Users.xml` (users and
+- `data/BossSetupData01GroupsAndLaunchers.xml` (groups, root authz), `data/BossSetupData05PurchasingAndCustomerService.xml` (area authorizations, some permissions), `data/BossSetupData04WarehouseAndManufacturing.xml` (buyer and administrator permissions), `data/BossSetupAllOrganizationsData.xml` (PURCHASING_ALL_ORGANIZATIONS), `data/demo/42Users.xml` (users and
   `BOSS_PUR_REQ_A`), `data/demo/40Purchasing.xml`, `data/demo/66SupplierPortal.xml` (runs
   `service/ironstone/purchasing/SupplierPortalDemo.js`) over Accounting's `data/demo/64AccountingPortal.xml`, and the existing
   Warehouse/Accounting/Manufacturing demo families.
@@ -1088,7 +1088,7 @@ tests](../../../../../docs/Build-Test.md#rendering-screens-in-tests). Purchasing
   most once per mode with all its checks, in tui as well only for the 21 screens and 6 templates with their own
   `render-mode` sections. No role × mode matrix, second golden path, Mantle rule retested through a BOSS wrapper or
   screenshot baseline.
-- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched.
+- **Budgets.** Use the current [regression budget](../test/budget) and the budget of each other component touched. A regression spec over 15 seconds fails the run: move it to acceptance or delete it. No budget is raised without the user's agreement.
 - **Lint.** `moqui lint --screens <report-file>` for changed screens (the argument is an overwritten output report,
   never a screen path), compared with the baseline; Markdown-only edits need none.
 - **Evidence** stays in ignored `plans/ui-refinement-evidence/boss-purchasing/` in the framework repository; redact
@@ -1236,5 +1236,5 @@ dates) in the first live batch and whenever an instance is added, as Products di
   disposable runtime are allowed (user decision, 2026-11-11); the coordinator sequences them and restores the changes.
 - **Prepared fixtures (decided):** prepared users and records may be created for testing (user decision, 2026-11-11):
   §2's prepared Retail users, including the shared Retail finance identities, and a Retail budget.
-- **Acceptance selection.** Use §5 and the current repository rules when selecting any later run.
+- **Acceptance selection.** The November automation-selection and test-cadence decisions (user decisions, 2026-11-11 and 2026-11-27) are superseded by §5 and the current repository rules: use those when selecting any later run.
 - **Commit checks.** Follow the current pre-commit checks for the files changed (§5).
