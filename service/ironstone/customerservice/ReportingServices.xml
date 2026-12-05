@@ -49,61 +49,20 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="periodStart" from="new Date(Number(ec.user.nowTimestamp) - days * 86400000)"/>
             <set field="periodText" from="ec.l10n.format(periodStart, 'd MMM yyyy') + ' – ' + ec.l10n.format(ec.user.nowTimestamp, 'd MMM yyyy')"/>
             <set field="asOfText" from="ec.l10n.format(ec.user.nowTimestamp, 'd MMM yyyy HH:mm')"/>
-            <set field="measures" from="[
-                    {key: 'open', label: 'Open', icon: 'sym_o_inbox'},
-                    {key: 'overdue', label: 'Overdue', icon: 'sym_o_schedule'},
-                    {key: 'unassigned', label: 'Unassigned', icon: 'sym_o_person_off'},
-                    {key: 'slaCompliance', label: 'SLA compliance', icon: 'sym_o_verified'},
-                    {key: 'firstResponse', label: 'First response', icon: 'sym_o_reply'},
-                    {key: 'resolution', label: 'Resolution', icon: 'sym_o_task_alt'},
-                    {key: 'csat', label: 'CSAT', icon: 'sym_o_sentiment_satisfied'}
-                ].map((measure) =&gt; Object.assign(measure, {configured: false, valueText: null, denominatorText: null,
-                    changeText: null}))"/>
             <!-- the panels of design §1 by role: My cases (A, M, D), Team queues (A, M), Returns awaiting approval (R, M),
                 Approvals waiting (M, R); each shows once its phase builds its records (P2, P9, P10) -->
             <set field="panels" from="{myCases: !!(can.caseEdit || can.orderChangeApply), teamQueues: !!can.caseEdit,
                     awaitingReturns: !!(can.returnAuthorize || can.returnExceptionApprove), approvalsWaiting: !!can.approvals}"/>
-            <!-- P2: open, overdue and unassigned cases of the user's queues now (CaseServices.get#QueueCounts) -->
-            <service-call name="ironstone.customerservice.CaseServices.get#QueueCounts" in-map="{appRoot:appRoot}" out-map="caseCounts"/>
-            <script><![CDATA[
-                const counted = {open: caseCounts.openCount, overdue: caseCounts.overdueCount, unassigned: caseCounts.unassignedCount}
-                const queueText = (caseCounts.queueRows || []).length + ' ' + ec.l10n.localize('queues') + ', ' + ec.l10n.localize('now')
-                for (const measure of measures) if (Object.hasOwn(counted, measure.key))
-                    Object.assign(measure, {configured: true, valueText: String(counted[measure.key] ?? 0), denominatorText: queueText})
-            ]]></script>
-            <!-- P4: SLA compliance, first response and resolution over the clocks decided in the period (Cases.js slaMeasures);
-                not configured until one of the user's organizations has a service level policy -->
-            <script><![CDATA[
-                const levels = ec.resource.script('component://mr-boss/service/ironstone/customerservice/Cases.js').execute('slaMeasures', {periodDays: days})
-                if (levels.configured) for (const measure of measures) if (levels[measure.key])
-                    Object.assign(measure, levels[measure.key])
-            ]]></script>
-            <!-- P13: CSAT, the share of the period's answers in the top two scores of their form's scale (Feedback.js
-                csatMeasure); not configured until one of the user's organizations has a feedback delivery policy -->
-            <script><![CDATA[
-                const satisfaction = ec.resource.script('component://mr-boss/service/ironstone/customerservice/Feedback.js').execute('csatMeasure', {periodDays: days})
-                if (satisfaction.configured) for (const measure of measures) if (measure.key === 'csat')
-                    Object.assign(measure, satisfaction.csat)
-            ]]></script>
-            <!-- P14: the My and Team split (design Home, Frappe's "My Stats"): for a user who works cases in queues, their own
-                cases' open and overdue counts and service levels beside the team's (their queues and cases, the figures above),
-                each a count in the query (Home reads no unbounded scan); the counts now have no previous period (F-P14-4) -->
+            <!-- the measures from their providers (Reporting.js dashboardMeasures): P2 open, overdue and unassigned cases of the
+                user's queues now; P4 SLA compliance, first response and resolution; P13 CSAT; P14 the My and Team split for a user
+                who works cases in queues (design Home, Frappe's "My Stats"), each a count in the query (Home reads no unbounded
+                scan; the counts have no previous period, F-P14-4). A provider that fails is logged and its measures say
+                Unavailable, the rest still shown (CS-UI-008). -->
             <set field="split" from="!!(can.caseEdit &amp;&amp; shared.queueIds?.length &amp;&amp; ec.user.userAccount?.partyId)"/>
-            <script><![CDATA[
-                if (split) {
-                    const casesJs = ec.resource.script('component://mr-boss/service/ironstone/customerservice/Cases.js')
-                    const mine = casesJs.execute('myCounts', {})
-                    const myLevels = casesJs.execute('slaMeasures', {periodDays: days, myOnly: true})
-                    const myOf = {open: String(mine.openCount), overdue: String(mine.overdueCount)}
-                    for (const key of ['slaCompliance', 'firstResponse', 'resolution'])
-                        if (myLevels.configured && myLevels[key]) myOf[key] = myLevels[key].valueText
-                    for (const measure of measures) {
-                        measure.myText = Object.hasOwn(myOf, measure.key) ? myOf[measure.key] : null
-                        measure.teamText = measure.configured ? measure.valueText : null
-                    }
-                }
-            ]]></script>
-            <set field="splitRows" from="split ? measures.filter((measure) =&gt; measure.myText != null) : []"/>
+            <set field="dashboardOut" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Reporting.js')
+                    .dashboardMeasures({periodDays: days, split: split})"/>
+            <set field="measures" from="dashboardOut.measures"/>
+            <set field="splitRows" from="dashboardOut.splitRows"/>
             <!-- later phases: each measures its records here, in the user's scope -->
         </actions>
     </service>

@@ -2,9 +2,9 @@
 // against the rate, shows a cancelled one apart and never a clock a merge ended; response times time a done clock in business
 // and elapsed time, and a small case by hand (a weekend and a pause on a spec calendar: median and p90); the export is the same
 // rows; return amounts only for a price or accounting reader; the catalogue offers CSAT results to service management only; the
-// shipped service dataset and its breach alert template load; and one qvt render of each report screen and Customer360's
-// Service tab. The access rules are CustomerServiceRecordAccess's; the scenarios (a merge counted once, a manager of one team, open
-// returns) CustomerServiceReportsWalk (acceptance).
+// shipped service dataset and its breach alert template load; Home's measures with a failing provider (CS-UI-008); and one
+// qvt render of each report screen and Customer360's Service tab. The access rules are CustomerServiceRecordAccess's; the
+// scenarios (a merge counted once, a manager of one team, open returns) CustomerServiceReportsWalk (acceptance).
 // Run: ./moq test mr-boss --spec CustomerService/CustomerServiceReports
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib
@@ -254,6 +254,44 @@ feature("response times by hand: median and p90 in business time (the clock's ca
         total.elapsedP90Minutes == 3960
         total.elapsedP90Text == "2 d 18 h"
         total.openCount == 0
+    }
+})
+
+// CS-UI-008: Home's measures with the queue count failing: it is logged and its measures say Unavailable, and the service levels,
+// CSAT and the agent's own split still answer, with no error left for Home's panels (My cases, Team queues) to stop on
+feature("Home's measures with a failing queue count still give the other providers' measures and no error", {
+    when() {
+        const reporting = ec.resource.script("component://mr-boss/service/ironstone/customerservice/Reporting.js")
+        const providers = reporting.dashboardProviders.map(provider =>
+            provider.name === "queue counts"
+                ? Object.assign({}, provider, {
+                      fill() {
+                          throw new Error("queue counts are down")
+                      }
+                  })
+                : provider
+        )
+        return asUser(users.agent, () => {
+            const out = reporting.dashboardMeasures({periodDays: 30, split: true}, providers)
+            return {
+                measures: Object.fromEntries(Array.from(out.measures).map(measure => [measure.key, measure])),
+                splitKeys: Array.from(out.splitRows).map(measure => measure.key),
+                hasError: ec.message.hasError(),
+                full: invoke(R + "get#ServiceDashboard", {})
+            }
+        })
+    },
+    then({measures, splitKeys, hasError, full}) {
+        measures.open.valueText == "Unavailable"
+        measures.unassigned.valueText == "Unavailable"
+        measures.csat.configured == true
+        measures.csat.valueText != "Unavailable"
+        measures.slaCompliance.valueText != "Unavailable"
+        splitKeys.includes("open")
+        hasError == false
+        // the dashboard itself, every provider answering
+        full.panels.myCases == true
+        Array.from(full.measures).every(measure => measure.valueText != "Unavailable")
     }
 })
 

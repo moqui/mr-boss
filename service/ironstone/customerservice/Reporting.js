@@ -1256,10 +1256,101 @@ function catalogue() {
     }
 }
 
+// ===== Home's measures (get#ServiceDashboard) =====
+// Each provider fills its measures in the user's scope. One that fails is logged by its name and its measures say Unavailable,
+// so Home still shows the rest and its panels (CS-UI-008: a failed queue count took the agent's cases and queues with it).
+const dashboardMeasureRows = [
+    {key: "open", label: "Open", icon: "sym_o_inbox"},
+    {key: "overdue", label: "Overdue", icon: "sym_o_schedule"},
+    {key: "unassigned", label: "Unassigned", icon: "sym_o_person_off"},
+    {key: "slaCompliance", label: "SLA compliance", icon: "sym_o_verified"},
+    {key: "firstResponse", label: "First response", icon: "sym_o_reply"},
+    {key: "resolution", label: "Resolution", icon: "sym_o_task_alt"},
+    {key: "csat", label: "CSAT", icon: "sym_o_sentiment_satisfied"}
+]
+const dashboardProviders = [
+    // P2: open, overdue and unassigned cases of the user's queues now
+    {
+        name: "queue counts",
+        keys: ["open", "overdue", "unassigned"],
+        fill(measures) {
+            const counts = cases().execute("queueCounts", {})
+            const counted = {open: counts.openCount, overdue: counts.overdueCount, unassigned: counts.unassignedCount}
+            const queueText = (counts.queueRows || []).length + " " + L("queues") + ", " + L("now")
+            for (const measure of measures)
+                if (Object.hasOwn(counted, measure.key))
+                    Object.assign(measure, {configured: true, valueText: String(counted[measure.key] ?? 0), denominatorText: queueText})
+        }
+    },
+    // P4: SLA compliance, first response and resolution over the clocks decided in the period; not configured until one of
+    // the user's organizations has a service level policy
+    {
+        name: "service levels",
+        keys: ["slaCompliance", "firstResponse", "resolution"],
+        fill(measures, p) {
+            const levels = cases().execute("slaMeasures", {periodDays: p.periodDays})
+            if (levels.configured) for (const measure of measures) if (levels[measure.key]) Object.assign(measure, levels[measure.key])
+        }
+    },
+    // P13: CSAT, the share of the period's answers in the top two scores of their form's scale; not configured until one of the
+    // user's organizations has a feedback delivery policy
+    {
+        name: "CSAT",
+        keys: ["csat"],
+        fill(measures, p) {
+            const satisfaction = ec.resource
+                .script("component://mr-boss/service/ironstone/customerservice/Feedback.js")
+                .execute("csatMeasure", {periodDays: p.periodDays})
+            if (satisfaction.configured) for (const measure of measures) if (measure.key === "csat") Object.assign(measure, satisfaction.csat)
+        }
+    },
+    // P14: the My and Team split, for a user who works cases in queues: their own cases' open and overdue counts and service
+    // levels beside the team's (the figures above), each a count in the query
+    {
+        name: "my and team split",
+        keys: [],
+        fill(measures, p) {
+            if (!p.split) return
+            const mine = cases().execute("myCounts", {})
+            const myLevels = cases().execute("slaMeasures", {periodDays: p.periodDays, myOnly: true})
+            const myOf = {open: String(mine.openCount), overdue: String(mine.overdueCount)}
+            for (const key of ["slaCompliance", "firstResponse", "resolution"])
+                if (myLevels.configured && myLevels[key]) myOf[key] = myLevels[key].valueText
+            for (const measure of measures) {
+                measure.myText = Object.hasOwn(myOf, measure.key) ? myOf[measure.key] : null
+                measure.teamText = measure.configured ? measure.valueText : null
+            }
+        }
+    }
+]
+function dashboardMeasures(p, providers = dashboardProviders) {
+    const measures = dashboardMeasureRows.map(row =>
+        Object.assign({}, row, {configured: false, valueText: null, denominatorText: null, changeText: null})
+    )
+    for (const provider of providers) {
+        ec.message.pushErrors()
+        try {
+            provider.fill(measures, p)
+            if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+        } catch (error) {
+            ec.logger.error("Customer Service Home: the " + provider.name + " did not answer: " + error)
+            for (const measure of measures)
+                if (provider.keys.includes(measure.key))
+                    Object.assign(measure, {configured: true, valueText: L("Unavailable"), denominatorText: L("not read just now")})
+        } finally {
+            ec.message.clearErrors()
+            ec.message.popErrors()
+        }
+    }
+    return {measures, splitRows: p.split ? measures.filter(measure => measure.myText != null) : []}
+}
+
 const operations = {slaCompliance, responseTimes, caseVolumes, returnAnalysis, customerStatistics, serviceAgreements, catalogue}
 ;({
     catalogueEntries,
     reportQueues,
+    dashboardProviders,
+    dashboardMeasures,
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Customer Service report operation " + op)
         return operations[op](parameters || {})
