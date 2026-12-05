@@ -1,0 +1,76 @@
+## Work items: types, workflows and views
+
+A work item is a piece of work in a project: a task, a bug, a feature, a document. Its key is the project's key and a
+number (**IRON-12**). Commons shows the same record as a task. Work items nest to any depth: an item with sub-items
+is a parent, and its numbers are shown with the roll-up of its sub-items beside its own.
+
+### Types
+
+The type says what kind of work it is, with its icon in the lists, boards and backlog. Settings › Work item types
+(managers) chooses the types offered and their order, with **Offer**, **Stop offering**, **Up**, **Down** and
+**Icon**; **New type** adds one of the organization's own. A project may offer its own choice of types in its
+settings.
+
+### Status and workflows
+
+A work item moves along its project's work item flow:
+
+- **Default**: In Planning, Approved, In Progress, On Hold, Complete, Closed, Cancelled.
+- **Development**: the same with **In Review** and **In Testing** between In Progress and Complete, and moves back
+  (Return, Back to Review) when a review or a test sends the work back.
+
+The detail shows the stages with the next move as its main button, and Hold and Cancel beside it. A move the flow
+does not have is refused with the flow's message, on the board too. A done item keeps a **Resolution** (Completed,
+Won't Complete, Duplicate and others), set in **Edit**. In a project whose settings say so, a merge request moves its
+items to In Review when opened and to Complete when merged, and a commit with a fixes keyword completes its item.
+
+Settings › Workflows (managers) shows each flow with the projects using it, its moves (**Add or rename a move**,
+**Remove**) and the work statuses with their sequence and color.
+
+### Finding work
+
+The list's chips are **Open**, **Assigned to me**, **Reported by me**, **Watching**, **Unassigned**, **Due this
+week**, **Overdue**, **Recently changed**, **Done** and **All**. **Find** narrows by text or key, project, type,
+status, priority band, assignee, milestone, release, sprint, label, an item it is under, top-level only, due, visibility
+and repeating; saved finds keep a find, and typing a key offers to open that item. The totals of estimated, remaining
+and actual hours of the find show above the rows.
+
+The views show the same find:
+
+- **List**, with columns to choose, CSV and XLSX export, and due and priority changed in place.
+- **Board**, by status along each item's flow, or grouped by assignee, priority, sprint, milestone or release; a drag
+  sets that field.
+- **Calendar**, by due date; a drag moves the due date.
+- **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted. A drag, or
+  Tab and Shift+Tab, moves an item under another or back up.
+
+**Peek** opens a row beside the list on a wide screen, with **Open full** for the whole detail.
+
+The add row at the top takes type, title, assignee, project and sprint. Selected rows take **Assign**, **Unassign**,
+**Status**, **Priority**, **Due**, **Milestone**, **Release**, **Sprint**, **Label**, **Unlabel**, **Visibility**,
+**Move to project**, **Move under** and **Delete** (the item's owner or a manager). Each item changes on its own: one
+refused is named and the others go on. A project's Work items tab is this list with the project fixed.
+
+### The work item
+
+Above the title is the item's path: the project and each item above it. The facts row shows assignees, due,
+priority, the estimate (and with sub-items), milestone, release, sprint, labels and the repeat rule.
+
+- **Start timer** or **Stop timer**, **Assign to me**, **Edit** (every field, the due date, the parent and plan items
+  included) and **Reassign**; under **More**, **Repeat**, **Watch**, **Move to project** (with its sub-items), Create
+  branch (when the project uses code), Clone, Convert to request and Delete.
+- **Delete** is for the owner or the project's manager, and is refused for an item with time logged, sub-items,
+  comments or files: cancel it instead.
+- **Repeat** makes the next item when one is completed or cancelled, counted from the due date or the day it is
+  completed; **Stop repeating** keeps the items made.
+
+The tabs are **Overview** (description, details, labels, requests, linked records, people and the conversation),
+**Sub-items** (the subtree with its roll-ups and an add row), **Links** (blocks, is blocked by, relates to,
+duplicates and others; a dependency has a lag in working days), **Development** (branches, merge requests, commits
+and tags, when the project uses code), **Time** (your entries and everyone's on the item) and **Files**.
+
+### Visibility and who may change it
+
+**General** shares an item with the project's client, **Work group** keeps it internal, and **Restricted** keeps it to
+its people and the project's managers. The project's team, the item's owner and its assignees change it; others who
+see it read it. A client contact sees the items shared with them, without bulk changes, adding, time or links.

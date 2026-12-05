@@ -1,0 +1,72 @@
+## Contacts and contact books
+
+Contacts are people and organizations. The **Directory** is the contacts of the business (customers, suppliers,
+employees, their contacts), the same ones every other app shows. A **contact book** is a named collection of
+contacts, with **groups** inside it. A **personal contact** is one that is only in your own books: nobody else sees it,
+in Contacts or in any other app, and it is left out of the duplicate scan.
+
+### The list
+
+The list sits beside the open contact. **Show** chooses **All contacts**, **My contacts**, **Directory**, one of your
+books, **Recently contacted** or **Not in a group**; a book shows its groups as chips. The search line finds by name,
+email, phone or organization, and the letters jump through the alphabet. On a phone the list shows alone until you
+choose a contact.
+
+Selecting rows offers **Add to group**, **Add to book**, **Remove from this book** (in a book you may change),
+**Export vCard**, **Export CSV**, **Merge two** (exactly two selected) and **Delete**. **Print** prints the list as
+found as a contact sheet of up to 200 rows. **New contact** adds one, **Import** reads contacts from a CSV or vCard
+file, and **Find duplicates** opens Duplicates.
+
+While one of your vaults is open, its private contacts are listed too, marked as private. They are decrypted in
+your browser only and never reach the server's search, mail address completion or a phone's contacts.
+
+### A contact
+
+The header shows the photo, name, organization and title, and a star that marks a favorite. A personal contact says
+**Private** and which book it is in. The actions:
+
+- **Email** opens a message to the contact's email; **Chat** opens a chat with a contact who is a user.
+- **New event** and **New task** open quick create, linked to the contact.
+- Under **More**: **Add to a book or group**, **Merge with…**, **Add a photo** or **Change photo** (PNG, JPEG, GIF
+  or WebP, at most 5 MB), **Export vCard**, **Print** (a printed card), **Link to a directory party** for a personal
+  contact, and **Delete**.
+
+The tabs are **Overview** (names, contact info with purposes, addresses with **View map**, organization and title,
+relationships, books and groups, notes; for an employee a read-only directory card, the employee record being in
+People), **Activity** (messages and notes), **Calendar** (events with the contact), **Tasks**, **Requests**, **Files**
+and **Consent**. The contact info's purposes say what each email, phone or address is for; **Show expired** lists the
+ones that ended.
+
+### Books and sharing
+
+Settings > Contact books lists your books and the ones shared with you. **New book** makes one, **Personal (only I see
+it)** or **Shared (I choose who sees it)**; one of them is your default, where new personal contacts go. A book's
+**Groups** are edited there. A shared book's **Share** gives a user or a user group **View and export**, **Edit
+members and groups** or **Manage the book and its shares**; **Stop sharing** takes it back. Deleting a book (not your
+default) removes its groups and shares; deleting a group leaves its contacts in the book.
+
+Where this server offers it, a phone or contacts app signed in with your username and an app password (Settings >
+Sync) reads the books from the address shown there. A contact made or changed on the device is a personal contact
+of yours; a shared book is read on the device and changed here.
+
+**Link to a directory party** makes a personal contact one your organization sees, or merges it into a directory
+contact that is the same person or organization.
+
+### Duplicates and merging
+
+Duplicates (for contact admins) lists possible pairs among the directory, by reason: **Same email**, **Same phone**,
+**Same name**, **Same address** or **Same identification**, with a score; **Run the scan** looks again. Narrow it by
+reason, book and **Minimum score**. Each pair is marked **Not a duplicate**, or opened with **Compare**.
+
+**Compare and merge** shows both side by side. Choose which one to **Keep** and, for each field both have, which value
+to keep, then **Merge**. The kept contact gets the other's emails, phones, addresses, books, groups, relationships,
+tasks, requests and messages; the other is disabled. A merge cannot be undone, and is refused with its reason when the
+two are of different kinds or of different organizations.
+
+### Who may change contacts
+
+You change and delete your own personal contacts. Directory contacts are changed, merged and deleted by contact
+admins; anyone else reads them. A Sales account editor also changes the names, emails, phones and addresses of a
+contact of one of their accounts; an organization of your own business is changed only by a settings administrator.
+A contact that other records refer to is disabled and taken out of its books rather than removed, and one with a user
+account is not deleted. Another person's personal contact is not available.

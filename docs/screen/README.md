@@ -19,3 +19,23 @@ also says how a document is written.
   [adjustments](warehouse/Adjustments.md)
 - **Manufacturing:** [prints and exports](manufacturing/Manufacturing-Outputs.md)
 - **Products:** [product import](products/Product-Import.md)
+- **Commons:** [overview](commons/Commons-Overview.md), [notifications and approvals](commons/Notifications-Approvals.md)
+  (also on every app's Approvals), [tasks](commons/Tasks.md), [calendar and events](commons/Calendar-Events.md),
+  [contacts](commons/Contacts.md), [files and drives](commons/Files-Drives.md), [vault](commons/Vault.md)
+- **Comms:** [Comms in BOSS](comms/Comms-in-BOSS.md), [consent](comms/Consent.md); the help of the Inbox, chat, calls
+  and mail settings is basic-comms', in mr-moqui's `runtime/components/base/basic-comms/docs/screen/`
+- **Admin:** [overview](admin/Admin-Overview.md), [users and invitations](admin/Users-Invitations.md),
+  [offboarding](admin/Offboarding.md), [groups and access](admin/Groups-Access.md)
+- **Insights:** [overview](insights/Insights-Overview.md), [dashboards](insights/Dashboards.md),
+  [report builder](insights/Report-Builder.md), [scheduled reports](insights/Scheduled-Reports.md)
+- **Projects:** [overview](projects/Projects-Overview.md), [projects](projects/Projects-Lifecycle.md),
+  [work items](projects/Work-Items.md), [time and timesheets](projects/Time-Timesheets.md) (also under People)
+- **People:** [overview](people/People-Overview.md), [self-service](people/Self-Service.md),
+  [hiring and employment changes](people/Hire-Employment-Change.md), [leave](people/Leave.md),
+  [expenses](people/Expenses.md), [payroll](people/Payroll.md)
+- **Marketing:** [overview](marketing/Marketing-Overview.md), [campaigns](marketing/Campaigns.md),
+  [sends](marketing/Sends.md), [audiences and consent](marketing/Audiences-Consent.md)
+- **Commerce:** [overview](commerce/Commerce-Overview.md), [store setup](commerce/Store-Setup.md),
+  [checkout settings](commerce/Checkout-Settings.md), [orders and carts](commerce/Orders-Carts.md)
+- **Maintenance:** [overview](maintenance/Maintenance-Overview.md), [work orders](maintenance/Work-Orders.md),
+  [doing the work](maintenance/Doing-The-Work.md), [requests](maintenance/Maintenance-Requests.md)

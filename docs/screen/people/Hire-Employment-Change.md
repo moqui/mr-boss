@@ -1,0 +1,64 @@
+## Hiring, transfers and separations
+
+An employment is a person's work for one employer, from a start date to an end date or open-ended. Its terms (department,
+position, manager and work location) change by dated employment changes, so the history keeps each one. Hiring and
+changing employments is for HR officers of the employer; pay is set separately by payroll.
+
+### Employees
+
+**Employees** lists the people of the employers you read by their work identity: name, employer, job title, department,
+manager, location, work email and phone, and their state. Find by **Name**, **Employer**, **Manager** and **As of**; HR
+may also include ended employments and sees when each started and ended. A person opens their employee record.
+
+### Hire employee
+
+**Hire employee** (on Employees, on People's Home and in the quick create) is a wizard of three steps. It keeps a draft
+as you go, so **Back** loses nothing, and a hire left unfinished is resumed the next time; **Discard it** starts again.
+
+1. **Identity**: the **Employer**, then find the person first. Someone already known (a contractor, a former employee,
+   an applicant, a person another employer employs) is hired as they are, not made again. Only when no one found is
+   them, give a new person's first and last name, preferred name, work email and phone, and tick **A new person**.
+   **Accepted offers to hire from** lists the offers ready to hire; **Start from the offer** fills the hire from one.
+2. **Employment terms**: **Starts**, **Ends** (empty for an open-ended employment), **Department**, **Position**,
+   **Manager** and **Work location**. A position brings its department.
+3. **Confirm**: the plan (a new employment, or a rehire beside the earlier one, which stays as it was), the terms, the
+   person's other relationships with the employer, and what to settle **Before hiring**: a person already employed
+   there, a seat taken, a manager who is not an employee. A hire that cannot be made as it is says so. Add a **Note** and
+   choose **Request an account** to have Admin invite the person to their work email with access to BOSS and their
+   self-service; leave it off for someone who only needs to be paid.
+
+**Hire** makes it once, even if pressed twice, and opens the employee record. The employer's onboarding checklists start.
+
+### Employment changes
+
+On the employee record, **Change employment** offers **Transfer** (department, position, manager, work location),
+**Manager change**, **Leave of absence** (with **Returns on** when known), **Return from leave** and **Separation** (the
+**Type**, the **Reason for leaving** and the day it **Ends on**). Each takes the date it applies from and a note; a
+transfer or a separation needs a **Why**. **Impact and confirm** shows the terms **Now** and **From the date**, **What
+else moves** (the seat left and the one taken; for a separation the reports left with no manager and the units left with
+no lead) and **Who decides**.
+
+A manager change, a leave and a return are applied with **Apply**. A transfer and a separation **Ask for approval**:
+the person's manager decides unless the employer's approval rules name someone else, and the last approval applies it.
+The record's **Employment changes** lists each with its state: **Waiting for approval**, **Applied**, **Refused**,
+**Superseded** or **Withdrawn**. An approver may **Approve** or **Refuse** there (with a reason; the employment stays as
+it is). HR may **Withdraw** a change set for a later date before it takes effect. **Issue letter** stores the
+change's letter, which the person then finds in their self-service.
+
+### Separations, equipment and access
+
+A separation ends the employment on its date. Each piece of equipment the person holds gets a return task, assigned to
+the HR officer who asked for the separation; ending the person's assignment on the equipment, to a custodian of the
+employer, completes it. The record's **Assigned equipment** lists what is held and the open return task. Admin is asked
+to end the person's access at the employer; a person still employed by another employer keeps that access. If an access
+request fails, **Request access again** retries it without making a second account or invitation.
+
+### Checklists
+
+**Checklists** holds each employer's templates: the tasks a hire, a transfer or a separation starts after it is made.
+**New checklist** names one and what **Starts with** it. **Add step** sets the **Task**, **What to do**, **Who does it**
+(the employee, their manager, the HR officer, IT or a named person), when it is **Due** (days after the date; negative
+for before), **Required** or optional, what it **Links to** (IT access, an equipment return or an exit interview), **Who
+sees it** (staff only, or the employee too) and **Protected: kept off phones**. **Rename**, **Edit** and **End** change
+templates and steps; nothing is deleted, and an ended template or step starts in no new checklist while those already
+started stay. HR officers read and change checklists; the employee sees their own tasks in their self-service.

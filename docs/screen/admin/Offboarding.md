@@ -1,0 +1,70 @@
+## Offboarding and account lifecycle
+
+When someone leaves, or leaves one organization, their account goes through a lifecycle operation: **Disable**,
+**Organization removal** or **Restore**. Each is reviewed before it is done, recorded with who asked, when and why, and
+made of steps that each stand on their own. Nothing is deleted: memberships, history and records stay.
+
+### Choosing the operation
+
+Start one from the **Lifecycle** box of the user's page, or several from Users' **Disable users**.
+
+- **Disable**: the person leaves. With no **Access ends** date it acts at once: signed out everywhere, keys, app
+  passwords, SSH keys and phones revoked, and the account disabled. With a date, sign-in stops at that date.
+- **Remove from organization**: the person leaves one of your organizations but still works for another. Only that
+  organization's relationships end, now or at the date; their account, other access and owned resources stay. When no
+  organization is left, they are also signed out and their group memberships end, and what they own waits for a new
+  owner.
+- **Restore**: enables a disabled account and clears its end date. Nothing revoked comes back: the person makes new keys
+  and app passwords, and ended memberships and paused schedules stay as they are.
+
+**Review** shows what the operation does: the live sessions that end and credentials revoked, and what the account owns
+that waits for a new owner, by app. **Confirm** (with the operation's name) starts it and opens the operation. A refusal
+shows its reason instead:
+
+- your own account;
+- an account that also works for an organization you do not administer, without instance-wide identity authority;
+- an account in a privileged group you are not in, or holding a sealed permission you do not hold;
+- a change that would leave no administrator who can still sign in.
+
+**Disable users** reviews each chosen person on its own and runs one operation for each allowed one; the refused are
+named and left as they are.
+
+### What waits for a new owner
+
+A disable, or a removal that leaves no organization, hands on what the person owned that others rely on. Shared drives,
+shared calendars, shared contact books and shared mail accounts wait for a new owner. Open project assignments, sales
+and maintenance work, marketing campaigns and People approvals wait to be reassigned. Report schedules and business
+alerts are paused at once and wait for a new owner; a transferred schedule stays paused until its new owner resumes it.
+Personal drives, calendars, contact books and mail accounts are never handed on.
+
+An app you may not read for this account shows in the review with its reason, and its resources stay with the account.
+
+### Lifecycle operations
+
+The **Lifecycle** tab lists the operations of your organizations: account, kind, scope (the whole account, or one
+organization), when it takes effect, who asked and when, source (Admin, or People for a hire or separation), state,
+progress and what waits. A hire in People that asked for an account adds a **Provisioning** operation. Find by
+**Organization**, **Kind**, **State** (the first three below) and the requested dates. States:
+
+- **Scheduled**: the date has not come yet.
+- **Needs attention**: a step failed or a resource waits for a new owner.
+- **Completed**: its date has come and no step failed or waits.
+- **Withdrawn**: HR withdrew the separation before its date, and the steps not done are skipped.
+
+### An operation
+
+The operation shows the **Request** (account, kind, scope, takes effect, requested by, source, reason, state) and its
+**Steps**: owner app, step and resource, state (**Done**, **Waiting for a new owner**, **Waiting for an identity
+operator** on a People request, **Failed**, **Skipped**), attempts, outcome and when.
+
+- **Retry** runs a failed step again once its cause is fixed. A failed step never undoes the access already revoked.
+- **Transfer** hands a waiting resource to a **New owner**: someone of your organizations other than you who can sign
+  in. The owning app checks that they may own it, and refuses with its reason otherwise. Some assignments can be moved
+  only by someone with authority in that app; the step then stays failed until such a person transfers it.
+
+### Who may do what
+
+Lifecycle operations are for identity operators and the Admin administrator, for the staff of the organizations they
+administer. Disabling or restoring an account that also works elsewhere needs instance-wide identity authority. The
+identity operators of the organization are notified when a People hire or separation waits for them; no other notice is
+sent when an operation completes or needs attention: check the Lifecycle tab.

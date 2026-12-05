@@ -1,0 +1,71 @@
+## Calendar and events
+
+The calendar shows the events of the calendars you turn on, and every event you are on: an invitation, or an event
+another app scheduled with you (an interview, a training session, leave). Times show in your own time zone, which you
+set in Settings > Account.
+
+### The calendar
+
+The rail lists **My calendars**, **Shared with me** and **Subscriptions** (feeds read from another calendar app),
+each with its color and a check box; a calendar shared as free/busy only shows when it is busy, not what. **Also
+show** adds **My tasks** (each on its due day) and **Declined events**. Each calendar's menu has **Export as .ics**;
+**Settings and sharing** opens Settings > Calendars, where you make calendars, share them (**See only when I am
+busy**, **See all the details**, **Make changes to events** or **Make changes and share**), subscribe to a feed's
+address, import an .ics file and set up a phone or desktop app.
+
+The header has **Today**, previous and next, the views **Day**, **Work week**, **Week**, **Month** and **Agenda**,
+**Search events**, and in its menu **Find a time** and **Print**. Keys: `t` today, `d` `x` `w` `m` `a` the views, `n`
+or `j` next, `p` or `k` previous, `c` a new event, `/` search.
+
+### The quick event
+
+A click or a drag on an empty time opens the quick event: **Title**, **Starts** and **Ends** (or **All day** with its
+**Last day**), **Calendar**, **Meeting room**, **Invite people**, **Repeat**, **Reminder** and **Location or link**.
+An end before the start is refused. **More options** saves it and opens the whole event.
+
+A click on an event shows its summary, with **Join** for a video call and the **Going?** answer; **Open** or **Open
+and edit** opens the event. Dragging an event moves it and dragging its edge changes its length. When you organize
+an event with attendees you are asked whether to **Send an update to the attendees**; when it repeats, which events
+change. When a room or equipment of the event is booked by another event at the new time, you choose **Keep the old
+time** or **Change anyway**.
+
+### An event
+
+The event's header shows its calendar, status, when and how it repeats, where, the organizer and your answer. The
+tabs are **Overview** (When, Repeat, Where with the rooms and equipment, Details with who sees it and the linked
+records), **Attendees**, **Reminders**, **Files** and **Chatter**.
+
+- **Who sees it**: its people and calendars, everyone, its work group, or private to the people on it and its
+  calendar's editors.
+- **Reminders** are your own, by notification or email, for the people on the event.
+- **Duplicate**, **Export .ics** and **Cancel event** (**Delete** for an event with no attendees that does not
+  repeat). A cancelled event can be brought back with **Restore this event**.
+
+### Invitations and answers
+
+On **Attendees**, **Invite** adds people, or email addresses (someone new becomes one of your contacts), each
+required or optional; with **Send the invitations now** checked they go at once. **Send invitations** sends to those
+who have not had the latest: people with a user get a notification, the others an email with the invitation (.ics)
+attached; the rest get nothing. An attendee answers **Yes**, **Maybe** or **No**, or **With a note** to the organizer,
+who is told of each answer.
+
+### Repeating events
+
+**Repeat** is daily, weekly on chosen days, monthly (on the same day, the same weekday or the last weekday) or yearly,
+every so many, ending never, after a number of times or on a day. A change to one occurrence asks **This event**,
+**This and following** or **All events**, and whether to tell the attendees; a changed repeat rule applies to the whole
+series. An occurrence changed on its own says so, with **Open the series**. A repeating event keeps its time of day
+in its own time zone (shown in its caption), across daylight-saving changes; people in other zones see it in theirs.
+
+### Rooms and equipment
+
+**Book a room** and **Book equipment** on the Where box show whether each is free at the event's time. One with an
+approver waits for the approval; the others are booked at once. A booking's **Cancel the booking** frees it. Calendar >
+Rooms and equipment shows the schedules of the rooms and equipment and books them.
+
+### Who may change an event
+
+The organizer and the editors of a calendar that holds the event change it, book for it and send its invitations.
+Attendees see it, answer and keep their own reminders. An event an app keeps (an interview, a training session,
+leave) shows read only, saying which app changes it; the organizer of an interview or a training
+session still books its rooms here. An event you are not on and is in no calendar you see is not available.

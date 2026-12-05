@@ -172,4 +172,168 @@
             docTitle="Manufacturing prints and exports" docLocation="component://mr-boss/docs/screen/manufacturing/Manufacturing-Outputs.md"/>
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Products/ProductImport.xml" docIndex="200"
             docTitle="Product import" docLocation="component://mr-boss/docs/screen/products/Product-Import.md"/>
+
+    <!-- The stock request detail (Shared/RequestDetail.xml, which Transfers mounts) has no row of its own: see plan/Documentation.md §2 -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Transfers.xml" docIndex="200"
+            docTitle="Transfers and stock requests" docLocation="component://mr-boss/docs/screen/warehouse/Transfers-Requests.md"/>
+
+    <!-- Projects (docs/screen/projects) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/Home.xml" docIndex="200"
+            docTitle="Projects overview" docLocation="component://mr-boss/docs/screen/projects/Projects-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/Projects.xml" docIndex="200"
+            docTitle="Projects: creating, team, health and status" docLocation="component://mr-boss/docs/screen/projects/Projects-Lifecycle.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/WorkItems.xml" docIndex="200"
+            docTitle="Work items: types, workflows and views" docLocation="component://mr-boss/docs/screen/projects/Work-Items.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/WorkItems/List.xml" docIndex="200"
+            docTitle="Work items: types, workflows and views" docLocation="component://mr-boss/docs/screen/projects/Work-Items.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/Time/MyTime.xml" docIndex="200"
+            docTitle="My time, timesheets and approval" docLocation="component://mr-boss/docs/screen/projects/Time-Timesheets.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/Time/Timesheets.xml" docIndex="200"
+            docTitle="My time, timesheets and approval" docLocation="component://mr-boss/docs/screen/projects/Time-Timesheets.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/Time/TimesheetDetail.xml" docIndex="200"
+            docTitle="My time, timesheets and approval" docLocation="component://mr-boss/docs/screen/projects/Time-Timesheets.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/Time/TimeEntries.xml" docIndex="200"
+            docTitle="My time, timesheets and approval" docLocation="component://mr-boss/docs/screen/projects/Time-Timesheets.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Projects/Time/Import.xml" docIndex="200"
+            docTitle="My time, timesheets and approval" docLocation="component://mr-boss/docs/screen/projects/Time-Timesheets.md"/>
+
+    <!-- People (docs/screen/people) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Home.xml" docIndex="200"
+            docTitle="People overview" docLocation="component://mr-boss/docs/screen/people/People-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/MyTeam.xml" docIndex="200"
+            docTitle="People overview" docLocation="component://mr-boss/docs/screen/people/People-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Approvals.xml" docIndex="200"
+            docTitle="People overview" docLocation="component://mr-boss/docs/screen/people/People-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/PeopleSelfService.xml" docIndex="200"
+            docTitle="Your own employment, requests and payslips" docLocation="component://mr-boss/docs/screen/people/Self-Service.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/PeopleMyPayslip.xml" docIndex="200"
+            docTitle="Your own employment, requests and payslips" docLocation="component://mr-boss/docs/screen/people/Self-Service.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/PeopleMyInterview.xml" docIndex="200"
+            docTitle="Your own employment, requests and payslips" docLocation="component://mr-boss/docs/screen/people/Self-Service.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Employees/List.xml" docIndex="200"
+            docTitle="Hiring, transfers and separations" docLocation="component://mr-boss/docs/screen/people/Hire-Employment-Change.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Employees/HireEmployee.xml" docIndex="200"
+            docTitle="Hiring, transfers and separations" docLocation="component://mr-boss/docs/screen/people/Hire-Employment-Change.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Employees/EmploymentChange.xml" docIndex="200"
+            docTitle="Hiring, transfers and separations" docLocation="component://mr-boss/docs/screen/people/Hire-Employment-Change.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Employees/ChecklistTemplates.xml" docIndex="200"
+            docTitle="Hiring, transfers and separations" docLocation="component://mr-boss/docs/screen/people/Hire-Employment-Change.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Time/LeaveRequests.xml" docIndex="200"
+            docTitle="Leave requests, balances and policies" docLocation="component://mr-boss/docs/screen/people/Leave.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Time/LeaveRequestDetail.xml" docIndex="200"
+            docTitle="Leave requests, balances and policies" docLocation="component://mr-boss/docs/screen/people/Leave.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Time/LeaveBalances.xml" docIndex="200"
+            docTitle="Leave requests, balances and policies" docLocation="component://mr-boss/docs/screen/people/Leave.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Time/LeaveAllocations.xml" docIndex="200"
+            docTitle="Leave requests, balances and policies" docLocation="component://mr-boss/docs/screen/people/Leave.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Time/LeavePolicies.xml" docIndex="200"
+            docTitle="Leave requests, balances and policies" docLocation="component://mr-boss/docs/screen/people/Leave.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Time/LeavePolicyDetail.xml" docIndex="200"
+            docTitle="Leave requests, balances and policies" docLocation="component://mr-boss/docs/screen/people/Leave.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Time/HolidayCalendars.xml" docIndex="200"
+            docTitle="Leave requests, balances and policies" docLocation="component://mr-boss/docs/screen/people/Leave.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Time/TeamCalendar.xml" docIndex="200"
+            docTitle="Leave requests, balances and policies" docLocation="component://mr-boss/docs/screen/people/Leave.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Expenses.xml" docIndex="200"
+            docTitle="Expense claims and advances" docLocation="component://mr-boss/docs/screen/people/Expenses.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/People/Payroll.xml" docIndex="200"
+            docTitle="Pay runs, payslips and corrections" docLocation="component://mr-boss/docs/screen/people/Payroll.md"/>
+
+    <!-- Marketing (docs/screen/marketing) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Marketing/Home.xml" docIndex="200"
+            docTitle="Marketing overview" docLocation="component://mr-boss/docs/screen/marketing/Marketing-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Marketing/Calendar.xml" docIndex="200"
+            docTitle="Marketing overview" docLocation="component://mr-boss/docs/screen/marketing/Marketing-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Marketing/Campaigns.xml" docIndex="200"
+            docTitle="Campaigns, budget and approval" docLocation="component://mr-boss/docs/screen/marketing/Campaigns.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Marketing/Sends.xml" docIndex="200"
+            docTitle="Sends, approval and delivery" docLocation="component://mr-boss/docs/screen/marketing/Sends.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Marketing/Audiences.xml" docIndex="200"
+            docTitle="Lists, segments, consent and suppressions" docLocation="component://mr-boss/docs/screen/marketing/Audiences-Consent.md"/>
+
+    <!-- Commerce (docs/screen/commerce) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commerce/Home.xml" docIndex="200"
+            docTitle="Commerce overview" docLocation="component://mr-boss/docs/screen/commerce/Commerce-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commerce/Stores.xml" docIndex="200"
+            docTitle="Stores, readiness, staff and facilities" docLocation="component://mr-boss/docs/screen/commerce/Store-Setup.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commerce/Settings.xml" docIndex="200"
+            docTitle="Checkout, shipping, payment and tax settings" docLocation="component://mr-boss/docs/screen/commerce/Checkout-Settings.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commerce/Orders.xml" docIndex="200"
+            docTitle="Store orders, carts and recovery" docLocation="component://mr-boss/docs/screen/commerce/Orders-Carts.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commerce/Reports/CartRecovery.xml" docIndex="200"
+            docTitle="Store orders, carts and recovery" docLocation="component://mr-boss/docs/screen/commerce/Orders-Carts.md"/>
+
+    <!-- Maintenance (docs/screen/maintenance) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Maintenance/Home.xml" docIndex="200"
+            docTitle="Maintenance overview" docLocation="component://mr-boss/docs/screen/maintenance/Maintenance-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Maintenance/WorkOrders.xml" docIndex="200"
+            docTitle="Work order lifecycle" docLocation="component://mr-boss/docs/screen/maintenance/Work-Orders.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml" docIndex="200"
+            docTitle="Procedure steps, time, parts and purchases" docLocation="component://mr-boss/docs/screen/maintenance/Doing-The-Work.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Maintenance/Requests.xml" docIndex="200"
+            docTitle="Reporting a problem and triage" docLocation="component://mr-boss/docs/screen/maintenance/Maintenance-Requests.md"/>
+
+    <!-- Admin (docs/screen/admin) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Admin/Home.xml" docIndex="200"
+            docTitle="Admin overview" docLocation="component://mr-boss/docs/screen/admin/Admin-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Admin/Users.xml" docIndex="200"
+            docTitle="Users, invitations and sessions" docLocation="component://mr-boss/docs/screen/admin/Users-Invitations.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Admin/Users/LifecycleOperations.xml" docIndex="200"
+            docTitle="Offboarding and account lifecycle" docLocation="component://mr-boss/docs/screen/admin/Offboarding.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Admin/Users/LifecycleDetail.xml" docIndex="200"
+            docTitle="Offboarding and account lifecycle" docLocation="component://mr-boss/docs/screen/admin/Offboarding.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Admin/Users/UserDetail.xml" docIndex="200"
+            docTitle="Offboarding and account lifecycle" docLocation="component://mr-boss/docs/screen/admin/Offboarding.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Admin/Access.xml" docIndex="200"
+            docTitle="Groups, capabilities and access review" docLocation="component://mr-boss/docs/screen/admin/Groups-Access.md"/>
+
+    <!-- Insights (docs/screen/insights) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/Home.xml" docIndex="200"
+            docTitle="Insights overview" docLocation="component://mr-boss/docs/screen/insights/Insights-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/Dashboards.xml" docIndex="200"
+            docTitle="Dashboards and panels" docLocation="component://mr-boss/docs/screen/insights/Dashboards.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/Dashboard.xml" docIndex="200"
+            docTitle="Dashboards and panels" docLocation="component://mr-boss/docs/screen/insights/Dashboards.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/DashboardEditor.xml" docIndex="200"
+            docTitle="Dashboards and panels" docLocation="component://mr-boss/docs/screen/insights/Dashboards.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/PanelDetail.xml" docIndex="200"
+            docTitle="Dashboards and panels" docLocation="component://mr-boss/docs/screen/insights/Dashboards.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/Drill.xml" docIndex="200"
+            docTitle="Dashboards and panels" docLocation="component://mr-boss/docs/screen/insights/Dashboards.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/Playlists.xml" docIndex="200"
+            docTitle="Dashboards and panels" docLocation="component://mr-boss/docs/screen/insights/Dashboards.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/ReportBuilder.xml" docIndex="200"
+            docTitle="Explore, analysis and datasets" docLocation="component://mr-boss/docs/screen/insights/Report-Builder.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/ScheduledReports.xml" docIndex="200"
+            docTitle="Scheduled reports and the management digest" docLocation="component://mr-boss/docs/screen/insights/Scheduled-Reports.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Insights/ManagementDigest.xml" docIndex="200"
+            docTitle="Scheduled reports and the management digest" docLocation="component://mr-boss/docs/screen/insights/Scheduled-Reports.md"/>
+
+    <!-- Commons (docs/screen/commons) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Home.xml" docIndex="200"
+            docTitle="Commons overview" docLocation="component://mr-boss/docs/screen/commons/Commons-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Notifications.xml" docIndex="200"
+            docTitle="Notifications and approvals" docLocation="component://mr-boss/docs/screen/commons/Notifications-Approvals.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Settings/Notifications.xml" docIndex="200"
+            docTitle="Notifications and approvals" docLocation="component://mr-boss/docs/screen/commons/Notifications-Approvals.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Tasks.xml" docIndex="200"
+            docTitle="Tasks" docLocation="component://mr-boss/docs/screen/commons/Tasks.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Calendar.xml" docIndex="200"
+            docTitle="Calendar and events" docLocation="component://mr-boss/docs/screen/commons/Calendar-Events.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Calendar/EventDetail.xml" docIndex="200"
+            docTitle="Calendar and events" docLocation="component://mr-boss/docs/screen/commons/Calendar-Events.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Contacts.xml" docIndex="200"
+            docTitle="Contacts and contact books" docLocation="component://mr-boss/docs/screen/commons/Contacts.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Files.xml" docIndex="200"
+            docTitle="Files, drives and sharing" docLocation="component://mr-boss/docs/screen/commons/Files-Drives.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Vault.xml" docIndex="200"
+            docTitle="Vault and vault key" docLocation="component://mr-boss/docs/screen/commons/Vault.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commons/Settings/VaultKey.xml" docIndex="200"
+            docTitle="Vault and vault key" docLocation="component://mr-boss/docs/screen/commons/Vault.md"/>
+
+    <!-- Comms in BOSS (docs/screen/comms; the basic-comms screens' own help is basic-comms') -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Comms.xml" docIndex="200"
+            docTitle="Comms in BOSS" docLocation="component://mr-boss/docs/screen/comms/Comms-in-BOSS.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Comms/Consent.xml" docIndex="200"
+            docTitle="Consent and unsubscribe" docLocation="component://mr-boss/docs/screen/comms/Consent.md"/>
 </entity-facade-xml>

@@ -1,0 +1,80 @@
+## Users, invitations and sessions
+
+Users holds the staff accounts of the organizations you administer. Its tabs are **Users**, **Invitations**,
+**Sessions** and **Lifecycle** (disabling and restoring accounts, in its own help). An account that also works for an
+organization you do not administer shows only your organizations, the others counted and never named; a change to the
+whole account (its email, username, sign-in or credentials) then needs instance-wide identity authority.
+
+### Users
+
+Find by **Name or email**, **Organization** and **State**: **Active**, **Access ends** (an end date is set), **Locked**
+(too many failed sign-ins), **Disabled** or **Ended**. A user's name opens their page.
+
+- **Invite users** is the usual way to add staff.
+- **New staff account** is the exception: it makes the person, their organization membership and an account with no
+  password, and mails a reset password so the person sets their own. No password is chosen by an administrator.
+- **New display account** is for a shared screen, not a person: no password or email, and nothing signs it in. A device
+  registered in Security › Devices runs as it.
+
+IronStone BOSS users, the group that opens Commons and Comms, is always included in what a new account gets.
+
+### Inviting staff
+
+**Invite users** takes the **Email**, the **First name** and **Last name** of a new person, the **Organization**, what
+they **Works as** (Employee, Agent or Member), the **Access** (the registered bundles you may assign; privileged and
+sealed access is never offered), when the **Link expires after** (3, 7, 14 or 30 days; 7 by default) and a **Note in the
+email**. **Send invitation** mails a link that works once. A second invitation of the same address to the same
+organization is refused while one is pending: resend that one. **Invite from a file**, on Invitations, invites many from
+a file and needs data import access too.
+
+When the instance has no mail server, Invitations shows the acceptance link once, as text with a copy button, for you to
+pass on yourself. It is never shown again; Resend makes a new one.
+
+### Invitations
+
+Each invitation shows the person, address, organization, access, state, expiry, when it was sent and by whom. States are
+**Pending**, **Accepted**, **Revoked** and **Expired**. On a pending or expired one, **Resend** mails a new link and the
+earlier one stops working; **Revoke** withdraws it.
+
+The person opening the link sees who invited them, the organization and the access, then their account: **Accept
+invitation** when signed in with the invited address, **Sign in** when an account already has it, **Sign out** first
+when signed in as someone else, or **Create account and accept** with the invited address. When the access needs a
+second factor, they set up an authenticator app next. A used, revoked, expired or replaced link shows "This invitation
+is no longer valid".
+
+### A user's page
+
+The header shows the state and markers such as **Password change required**, **IP limited**, **Shared identity** (works
+for an organization you do not administer) and **No password yet**, and an employee record link for those People lets
+see it.
+
+- **Account**: email, username, **Allowed IPs** (empty allows any), **Password change required**, locale and time zone.
+- **Organizations**: **Add organization** gives a dated membership of one of yours; **End** ends it from a date and
+  keeps it on record. The account and other organizations are unchanged.
+- **Access**: **Add access** gives a registered bundle from a date; **End** ends a membership and keeps it on record.
+- **Credentials**, **Sessions and history**: below. **Lifecycle**: disabling, removal and restoring.
+
+### Sign-in problems
+
+- **Send password reset** mails a reset password that can only set a new one; the current password stays valid.
+- **Reset** on a factor ends it; the user enrols a new one at the next sign-in.
+- **Release sign-in lock** appears when failed sign-ins locked the account.
+- **Revoke** on a key, app password, SSH key or phone ends that one; **Revoke all access** signs the user out everywhere
+  and revokes all of them, and the account stays enabled.
+- **Sign out** ends one session; **Sign out everywhere** ends them all. The next request goes to the sign-in page.
+
+Admin never sets or shows a password, factor secret or recovery code. Each action asks for confirmation. A disabled or
+ended account is restored through its lifecycle, not here.
+
+### Sessions
+
+Sessions lists where the staff of your organizations are signed in, by user, organization, signed in now or the last 7
+days, with the device, address, start and last seen. **Sign out** ends the selected sessions; a session of an account
+you may not change is counted as not yours to end, and the others end.
+
+### Who may do what
+
+Users is for identity operators and the Admin administrator; inviting and changing accounts needs identity management
+access. Adding or ending group access needs access management. **Login as** shows only for an instance administrator
+given that right, which no Admin role includes; it needs a sign-in in the last few minutes and asks for confirmation. It
+is refused for an account in a privileged group you are not in, or holding a sealed permission you do not hold.
