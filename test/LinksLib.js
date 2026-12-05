@@ -19,14 +19,20 @@ function webPage(app, path, parameters = {}, mode = "qvt") {
 // the tag of a rendered link whose href's path ends with the screen path given (from the app root in a render from the app's
 // root, or from /apps or /qapps), with its href's &amp; decoded; "" when there is none. An href that starts with // (a screen
 // path written as a plain URL, PPL-UI-001) is not a link to the screen. With {subscreens: true} the path may be followed by
-// the default subscreens the resolver appends (Customer360/ServiceOverview), so a caller opts in to deeper paths.
+// the default subscreens the resolver appends (Customer360/ServiceOverview), so a caller opts in to deeper paths. With
+// {query: "renderMode=html-print"} the href's parameters must hold that text, which tells a print link from the screen's other
+// links to the same screen.
 const escaped = text => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 const linkTo = (output, path, options = {}) =>
     (String(output)
         .replace(/&amp;/g, "&")
         .match(
             new RegExp(
-                '<[^<>]*href="(?:/[^/"?][^"?]*)?/' + escaped(path) + (options.subscreens ? "(?:/[^/\"?]+)*" : "") + '(?:\\?[^"]*)?"[^<>]*>'
+                '<[^<>]*href="(?:/[^/"?][^"?]*)?/' +
+                    escaped(path) +
+                    (options.subscreens ? "(?:/[^/\"?]+)*" : "") +
+                    (options.query ? '\\?(?=[^"]*' + escaped(options.query) + ')[^"]*' : '(?:\\?[^"]*)?') +
+                    '"[^<>]*>'
             )
         ) || [""])[0]
 

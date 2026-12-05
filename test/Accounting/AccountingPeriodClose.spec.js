@@ -3,6 +3,7 @@
 // its results; the invoice reconciliation report runs for the period. The close, reopen and runs themselves are tested
 // in mr-mantle's AccountingPeriodClose and AccountingProjectCost.
 const helper = () => ec.resource.script("component://mr-boss/test/Accounting/AccountingSpecLib.js")
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const period = {timePeriodId: "BOSS_ACCT_CLOSE_PERIOD"}
 // The demo organization's fiscal month of today.
 function currentMonth() {
@@ -123,12 +124,14 @@ feature("through the app mount, the approver's bank item is unlinked and the fin
             approverBank: linkOf(approver, "Payroll account: 1 lines"),
             approverInvoice: linkOf(approver, "Invoice BOSS_ACCT_CLOSE_INVOICE"),
             adminBank: linkOf(admin, "Payroll account: 1 lines"),
+            approverPrint: linkTo(approver, "Accounting/PeriodClose/PeriodCloseDetail", {query: "renderMode=html-print"}),
             approver
         }
     },
-    then({approverBank, approverInvoice, adminBank, approver}) {
+    then({approverBank, approverInvoice, adminBank, approverPrint, approver}) {
         approver.includes("Payroll account: 1 lines not on a finished statement")
-        approver.includes("PeriodClose/PeriodCloseDetail?renderMode=html-print&amp;timePeriodId=" + period.timePeriodId)
+        approverPrint.includes("timePeriodId=" + period.timePeriodId)
+        approverPrint.includes('target="_blank"')
         !approverBank.includes("BankAccountDetail") && approverBank.includes("disabled")
         approverInvoice.includes("InvoiceDetail")
         adminBank.includes("BankAccountDetail")
