@@ -4,8 +4,8 @@
 // tree a level at a time, a page with its links, backlinks, history, tags, files and review; a new page, including one
 // named in Chinese, edit with a version
 // note and a save that met another, history and compare, restore, publish, rename, move, a tree drop, delete; search; tags,
-// files, watch and linked records; spaces made, cloned and shared. Joe Developer may not read the restricted page or the
-// members-only space, and Bob Developer, who reads the handbook, may not change it (the wiki's rule, IronStone R21, R28;
+// files, watch and linked records; spaces made, cloned and shared; a space kept in a folder. Joe Developer may not read
+// the restricted page or the members-only space, and Bob Developer, who reads the handbook, may not change it (the wiki's rule, IronStone R21, R28;
 // john.doe is ADMIN, so the refusals are other users'). Authorization stays on.
 // Run: ./moq test mr-boss --spec Knowledge
 const commons = "component://mr-boss/screen/Commons.xml"
@@ -662,5 +662,36 @@ feature("the terminal's space links open the space's home, not the open page's p
         spaceUrls == ['"url":"/apps/Commons/Knowledge?wikiSpaceId=BOSSENG"']
         output.includes("See also [Travel](/apps/Commons/Knowledge?wikiSpaceId=BOSSKB&pagePath=Policies%2FTravel).")
         !output.includes("[[")
+    },
+})
+
+// a space kept in a folder of the server (the demo's plan spaces, PLANS_BOSS on mr-boss's plan/): the tree lists its folders
+// as pages and not a folder's README.md, which is the folder page's text (WikiServices get#WikiPageFile, WikiPageName.js)
+feature("a space kept in a folder: its folders are pages, its README.md the home page's text, its storage files on the server", {
+    when() {
+        const dir = `spec-knowledge-folder-${RUN}`
+        const put = (path, text) => sys(() => ec.resource.getLocationReference(`runtime://tmp/${dir}/${path}`).putText(text))
+        put("README.md", "# Folder home\n")
+        put("Notes.md", "# Notes\n")
+        put("archive/Old.md", "# Old\n")
+        sys(() => {
+            const row = ec.entity.makeValue("moqui.resource.wiki.WikiSpace")
+            row.setFields({ wikiSpaceId: `SPKF${RUN}`, description: "Spec folder space", rootPageLocation: `runtime://tmp/${dir}` }, true, null, null)
+            row.create()
+        })
+        try {
+            return { setup: get("setup"), top: get("children", { wikiSpaceId: `SPKF${RUN}`, pagePath: "" }),
+                home: page({ wikiSpaceId: `SPKF${RUN}`, pagePath: "" }), archive: page({ wikiSpaceId: `SPKF${RUN}`, pagePath: "archive" }) }
+        } finally {
+            sys(() => ec.resource.makeChangeSet("runtime://tmp").delete(dir).commit(null))
+        }
+    },
+    then({ setup, top, home, archive }) {
+        setup.json.spaceList.some((space) => space.wikiSpaceId === `SPKF${RUN}` && space.storage === "files" && space.storageText === "Files on the server")
+        setup.json.spaceList.some((space) => space.wikiSpaceId === "PLANS_BOSS" && space.storage === "files" && space.canUpdate)
+        names(top).slice().sort() == ["Notes", "archive"]
+        top.json.childList.find((child) => child.name === "archive").hasChildren
+        home.exists && home.folderPage && home.title == "Folder home"
+        archive.exists && archive.folderPage && archive.text == ""
     },
 })

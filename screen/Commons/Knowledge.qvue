@@ -775,7 +775,7 @@ module.exports = {
         editStateText() { return this.saving ? this.t('Saving…') : this.editDirty ? this.t('Not saved yet') : (this.savedAt ? this.t('Saved') + ' ' + this.savedAt : ''); },
         historyCaption() {
             const count = this.history.versions.length;
-            const where = this.history.storage === 'git' ? this.t('commits in git') : this.t('versions in database files');
+            const where = this.history.storage === 'git' ? this.t('commits in git') : this.history.storage === 'db' ? this.t('versions in database files') : this.t('versions');
             return count + ' ' + where + ' · ' + this.t('choose two to compare them');
         },
         outlineTop() { return this.outline.reduce((low, entry) => Math.min(low, entry.level), 6); },
@@ -972,7 +972,9 @@ module.exports = {
             link.preventDefault();
             this.go(href);
         },
-        // a link target as index#WikiPageLinks reads it: wiki:SPACE/path or wiki:path, or a path from the page's parent; null for a URL
+        // a link target as index#WikiPageLinks reads it: wiki:SPACE/path or wiki:path, or a path from the page's parent (a
+        // folder page's own path: its text is the README.md in its folder; in a space kept in a folder a folder's README.md
+        // is the folder's page); null for a URL
         resolveTarget(raw, page) {
             const target = String(raw || '').replace(/[?#].*$/, '');
             if (!target) return null;
@@ -985,11 +987,13 @@ module.exports = {
                 parts = normalizeParts(parts);
             } else {
                 if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/') || target.startsWith('\\')) return null;
-                const parent = page.parentPath ? page.parentPath.split('/') : [];
+                const from = page.folderPage ? page.pagePath : page.parentPath;
+                const parent = from ? from.split('/') : [];
                 parts = normalizeParts(parent.concat(target.split('/').map(decodePart)));
             }
             if (parts == null) return null;
             if (parts.length) parts[parts.length - 1] = parts[parts.length - 1].replace(/\.(md|markdown|html?|txt)$/i, '');
+            if (page.folderSpace && spaceId === page.wikiSpaceId && parts.length && parts[parts.length - 1].toLowerCase() === 'readme') parts.pop();
             return { wikiSpaceId: spaceId, pagePath: parts.join('/') };
         },
         scrollTo(id) {
