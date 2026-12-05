@@ -25,7 +25,6 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="appRoot"/>
             <parameter name="linkBase"/>
             <parameter name="webBase"/>
-            <parameter name="printBase"/>
             <parameter name="sharedLinks" type="Map"/>
             <parameter name="productTabs" type="List"/>
             <parameter name="connectionTypes" type="List"/>

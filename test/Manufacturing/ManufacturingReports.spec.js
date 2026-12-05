@@ -57,6 +57,9 @@ feature("Home shows the plant's Kpis this month, each opening its report with th
         page.errors == []
         page.output.includes("On-time completion")
         page.output.includes("Scrap rate")
+        // the work order cards are screen paths beside Home, not literal /qapps URLs (R8)
+        /href="(?:\/[^\/"][^"]*)?\/WorkOrders\/Find\?late=Y"/.test(page.output)
+        !page.output.includes('href="/qapps/Manufacturing/WorkOrders/Find')
         page.output.includes("Left out without financial read: WIP value")
         // the planner's link to the plant's supply plan (SUPPLY_PLAN_RUN)
         page.output.includes("Supply planning")

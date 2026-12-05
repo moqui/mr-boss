@@ -33,7 +33,6 @@ along with this software (see the LICENSE.md file). If not, see
         <script>ec.message.clearErrors()</script>
         <set field="recordFound" from="!!storeRecord?.recordId"/>
         <set field="storeCan" from="commerce.capabilities"/>
-        <set field="storeTabUrl" from="(commerce.webBase || '/qapps/Commerce') + '/Stores/StoreDetail/'"/>
     </always-actions>
 
     <subscreens default-item="General" always-use-full-path="true"/>

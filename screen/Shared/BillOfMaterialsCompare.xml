@@ -33,7 +33,6 @@ along with this software (see the LICENSE.md file). If not, see
         <script>if(!sharedMountContext.capabilities.read)throw new Error('Catalog read access is required')</script>
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
-        <set field="printBase" from="sharedMountContext.printBase"/>
     </always-actions>
     <actions>
         <service-call name="ironstone.products.MethodServices.compare#BomDates" in-map="context" out-map="context" />

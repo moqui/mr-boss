@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="kpiStatus" from="home.kpiStatus || {}"/>
         <set field="kpiById" from="Object.fromEntries(kpis.map(kpi =&gt; [kpi.kpiId, kpi]))"/>
         <set field="kpiDetail" from="kpis.filter(kpi =&gt; kpi.detail).map(kpi =&gt; kpi.title + ': ' + kpi.detail).join(' · ')"/>
-        <set field="workOrdersLink" value="/qapps/Manufacturing/WorkOrders"/>
+        <set field="workOrdersLink" value="../WorkOrders"/>
         <if condition="lookupId">
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:lookupType, recordId:lookupId}"

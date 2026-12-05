@@ -7,6 +7,7 @@
 // Accounting reader for one feature.
 const lib = ec.resource.script("component://mr-boss/test/Warehouse/WarehouseSpecLib.js")
 const {ids, asUser, refusal, invoke, page} = lib
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const R = "ironstone.warehouse.ReportServices."
 const lotId = "BOSS_WH_LOT_SHEET"
 const september = {lotId, facilityId: ids.facilityId, fromDate: "2026-09-10", asOfDate: "2026-09-30"}
@@ -258,6 +259,9 @@ feature("Home has a card per queue, the Today source's items as Your work and th
         render.errors == []
         render.output.includes("Products in stock")
         render.output.includes("Counts/Counts")
+        // the cards are screen paths beside Home, not literal /qapps URLs (R8)
+        linkTo(render.output, "Inventory/Assets").includes("groupBy=product")
+        !render.output.includes("/qapps/Warehouse/")
         // the desk's scan or look up
         render.output.includes("Scan or type a code")
     }

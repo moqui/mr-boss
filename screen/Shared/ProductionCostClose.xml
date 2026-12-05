@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canPost" from="ec.user.hasPermission('PRODUCTION_COST_POST')"/>
         <set field="financialRead" from="canPreview || ec.user.hasPermission('ACCOUNTING_VIEW')"/>
         <set field="journalUrl" from="inAccounting ? sharedLinks['GeneralLedger/JournalEntryDetail']
-                : '/qapps/Accounting/GeneralLedger/JournalEntryDetail'"/>
+                : '//Accounting/GeneralLedger/JournalEntryDetail'"/>
         <!-- the queue, in Accounting with no run chosen -->
         <set field="queue" from="null"/>
         <if condition="inAccounting &amp;&amp; !workEffortId &amp;&amp; organizationPartyId">
@@ -547,7 +547,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="acctgTransId" hide="!closeInfo.financialRead">
                                         <conditional-field condition="acctgTransId">
-                                            <link url="${journalUrl}" url-type="plain" text="${acctgTransId}" link-type="anchor"
+                                            <link url="${journalUrl}" text="${acctgTransId}" link-type="anchor"
                                                     parameter-map="{recordId:acctgTransId, organizationPartyId:closeInfo.organizationPartyId}"/>
                                         </conditional-field>
                                         <default-field title="Journal entry">

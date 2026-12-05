@@ -38,7 +38,6 @@ along with this software (see the LICENSE.md file). If not, see
         <script>if(!sharedMountContext.capabilities.read)throw new Error('Catalog read access is required')</script>
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
-        <set field="printBase" from="sharedMountContext.printBase"/>
     </always-actions>
     <!-- in Purchasing (impl-purchasing P2, crosscut §3.21) the purchase direction only, for a supplier-price reader; in
         Customer Service (impl-customer-service P3, crosscut §3.5) the sales direction only, for a price reader -->

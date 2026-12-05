@@ -53,7 +53,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>if(!sharedMountContext.capabilities.read)throw new Error('Catalog read access is required')</script>
                 <set field="appRoot" from="sharedMountContext.appRoot"/>
                 <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
-                <set field="printBase" from="sharedMountContext.printBase"/>
                 <!-- Warehouse's mount (Warehouse/Receiving/Supplier360, crosscut §3.3 Warehouse row) has its own read: contact,
                     orders, receipts, rejections and returns, no price (ironstone.warehouse.ReceiptServices.get#SupplierReceiving) -->
                 <if condition="appRoot == 'Warehouse'">

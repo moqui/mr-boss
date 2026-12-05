@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="sales.capabilities"/>
         <set field="recordPartyId" from="partyId"/>
         <set field="inSplit" from="false"/>
-        <set field="recordBase" from="'/qapps' + sharedLinks['Accounts/ContactDetail'].slice(1)"/>
+        <set field="recordBase" from="sri.buildUrl('.').path"/>
     </actions>
     <widgets>
         <section name="SalesContactMissing" condition="!contactFound">

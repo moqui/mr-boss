@@ -34,7 +34,6 @@ along with this software (see the LICENSE.md file). If not, see
         <script>if(!sharedMountContext.capabilities.read)throw new Error('Catalog read access is required')</script>
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
-        <set field="printBase" from="sharedMountContext.printBase"/>
         <set field="product360Tabs" from="sharedMountContext.productTabs"/>
         <service-call name="ironstone.products.CatalogServices.get#CatalogRecord" in-map="{recordId:productId,checkOnly:true,appRoot:appRoot}" out-map="catalog"/>
         <set field="productFound" from="!!catalog.record"/>

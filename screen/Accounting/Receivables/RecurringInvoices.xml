@@ -333,7 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Recurring orders"/>
                     <!-- impl-sales P16 (design-sales §7, owner contract): Sales' Recurring orders is the one editor of recurrence -->
                     <box-toolbar>
-                        <link url="/qapps/Sales/Agreements/RecurringOrders" url-type="plain" text="Manage in Sales" icon="sym_o_event_repeat"
+                        <link url="//Sales/Agreements/RecurringOrders" text="Manage in Sales" icon="sym_o_event_repeat"
                                 link-type="anchor-button" condition="ec.user.hasPermission('SALES_RECURRENCE_MANAGE')"/>
                     </box-toolbar>
                     <box-body-nopad>

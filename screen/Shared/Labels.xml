@@ -19,7 +19,6 @@ along with this software (see the LICENSE.md file). If not, see
         <script>if(!sharedMountContext.capabilities.read)throw new Error('Catalog read access is required')</script>
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
-        <set field="printBase" from="sharedMountContext.printBase"/>
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
     <transition name="prepareLabels">
@@ -227,7 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section-iterate>
                 <section name="LabelActions" condition="!stale &amp;&amp; labelRows.length &gt; 0">
                     <widgets>
-                        <link text="Open print layout" url="${printBase}/Units/Labels/printable" parameter-map="{operationKey:operationKey,inputFingerprint:inputFingerprint}" target-window="_blank" />
+                        <link text="Open print layout" url="printable" parameter-map="{operationKey:operationKey,inputFingerprint:inputFingerprint}" target-window="_blank" />
                         <form-single name="RenderLabels" transition="renderLabels">
                             <field name="operationKey">
                                 <default-field>
@@ -249,7 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <section name="LabelArtifact" condition="artifactAvailable">
                     <widgets>
-                        <link text="Download rendered PDF" url="${printBase}/Units/Labels/download" parameter-map="{operationKey:operationKey}" target-window="_blank" />
+                        <link text="Download rendered PDF" url="download" parameter-map="{operationKey:operationKey}" target-window="_blank" />
                         <form-single name="PrintLabels" transition="printLabels">
                             <field name="operationKey">
                                 <default-field>

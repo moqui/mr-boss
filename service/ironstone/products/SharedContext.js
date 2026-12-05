@@ -89,7 +89,6 @@ function warehouseContext() {
         appRoot: "Warehouse",
         linkBase: "//Warehouse",
         webBase: "/qapps/Warehouse",
-        printBase: "/apps/Warehouse",
         sharedLinks: {
             "": "//Warehouse/Inventory",
             "Products/Product360": "//Warehouse/Inventory/Product360",
@@ -140,7 +139,6 @@ function manufacturingContext() {
         appRoot: "Manufacturing",
         linkBase: "//Manufacturing",
         webBase: "/qapps/Manufacturing",
-        printBase: "/apps/Manufacturing",
         sharedLinks: Object.fromEntries(
             Object.entries(manufacturingPaths).map(([key, path]) => [key, "//Manufacturing/" + path])
         ),
@@ -209,7 +207,6 @@ function purchasingContext() {
         appRoot: "Purchasing",
         linkBase: "//Purchasing",
         webBase: "/qapps/Purchasing",
-        printBase: "/apps/Purchasing",
         sharedLinks: Object.fromEntries(Object.entries(purchasingPaths).map(([key, path]) => [key, "//Purchasing/" + path])),
         productTabs: catalogRead
             ? purchasingTabs.filter(
@@ -289,7 +286,6 @@ function customerServiceContext() {
         appRoot: "CustomerService",
         linkBase: "//CustomerService",
         webBase: "/qapps/CustomerService",
-        printBase: "/apps/CustomerService",
         sharedLinks: Object.fromEntries(
             Object.entries(customerServicePaths).map(([key, path]) => [key, "//CustomerService/" + path])
         ),
@@ -349,7 +345,6 @@ function salesContext() {
         appRoot: "Sales",
         linkBase: "//Sales",
         webBase: "/qapps/Sales",
-        printBase: "/apps/Sales",
         sharedLinks: Object.fromEntries(Object.entries(salesPaths).map(([key, path]) => [key, "//Sales/" + path])),
         productTabs: read ? salesTabs.filter(tab => tab !== "Prices" || capabilities.priceRead) : [],
         connectionTypes: [],
@@ -423,7 +418,6 @@ function commerceContext() {
         appRoot: "Commerce",
         linkBase: "//Commerce",
         webBase: "/qapps/Commerce",
-        printBase: "/apps/Commerce",
         sharedLinks: Object.fromEntries(Object.entries(commercePaths).map(([key, path]) => [key, "//Commerce/" + path])),
         productTabs: read ? commerceTabs.filter(tab => tab !== "Prices" || capabilities.priceRead) : [],
         connectionTypes: [],
@@ -479,7 +473,6 @@ function maintenanceContext() {
         appRoot: "Maintenance",
         linkBase: "//Maintenance",
         webBase: "/qapps/Maintenance",
-        printBase: "/apps/Maintenance",
         sharedLinks: {
             "": "//Maintenance/Equipment",
             "Products/Product360": "//Maintenance/Equipment/Product360",
@@ -513,7 +506,6 @@ function context(p) {
         appRoot,
         linkBase: "//" + appRoot,
         webBase: "/qapps/" + appRoot,
-        printBase: "/apps/" + appRoot,
         sharedLinks,
         productTabs: read ? productTabs : [],
         connectionTypes:

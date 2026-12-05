@@ -42,7 +42,6 @@ feature("shared catalog routing derives the Products context and grants", {
     then(r) {
         r.appRoot == "Products"
         r.sharedLinks["Products/Product360"] == "//Products/Products/Product360"
-        r.printBase == "/apps/Products"
         r.productTabs.includes("Summary")
         !r.productTabs.includes("Forged")
         r.capabilities.costRead == false

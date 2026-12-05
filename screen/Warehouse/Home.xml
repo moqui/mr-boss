@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                 shipping:'Shipping/Ship', returns:'Returns/Returns', transfers:'Transfers/Transfers',
                 counts:'Counts/Counts'}"/>
         <set field="queueRows" from="queueRows.map(row =&gt; Object.assign({}, row, {
-                link: '/qapps/Warehouse/' + queueLinks[row.operation],
+                link: '../' + queueLinks[row.operation],
                 cardText: [['ready', row.readyCount], ['waiting', row.waitingCount], ['late', row.lateCount],
                     ['backorder', row.backorderCount]].filter(entry =&gt; entry[1] != null)
                     .map(entry =&gt; entry[1] + ' ' + entry[0]).join(' · ') || 'Unavailable'}))"/>
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-list name="QueueRows" list="queueRows" skip-form="true" paginate="false">
                     <field name="title">
                         <default-field title="Operation">
-                            <link url="${link}" text="${title}" link-type="anchor" url-type="plain"/>
+                            <link url="${link}" text="${title}" link-type="anchor"/>
                         </default-field>
                     </field>
                     <field name="readyText" align="right">
@@ -209,13 +209,13 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Stock at ${warehouse.facilityName}" type="h6"/>
                 <dashboard min-width="170">
                     <number-card title="Products in stock" value="${indicatorText.productCount}" icon="sym_o_inventory_2"
-                            size="sm" link="/qapps/Warehouse/Inventory/Assets?groupBy=product"/>
+                            size="sm" link="../Inventory/Assets?groupBy=product"/>
                     <number-card title="Stock lines on hold" value="${indicatorText.onHoldCount}" icon="sym_o_pause_circle"
-                            size="sm" link="/qapps/Warehouse/Inventory/Assets?statusId=AstOnHold"/>
+                            size="sm" link="../Inventory/Assets?statusId=AstOnHold"/>
                     <number-card title="Stock lines in quarantine" value="${indicatorText.quarantineCount}"
-                            icon="sym_o_block" size="sm" link="/qapps/Warehouse/Inventory/Assets?statusId=AstQuarantine"/>
+                            icon="sym_o_block" size="sm" link="../Inventory/Assets?statusId=AstQuarantine"/>
                     <number-card title="Reports" value="Stock at date, history, valuation" icon="sym_o_bar_chart" size="sm"
-                            link="/qapps/Warehouse/Reports/ReportIndex"/>
+                            link="../Reports/ReportIndex"/>
                 </dashboard>
             </widgets>
         </section>

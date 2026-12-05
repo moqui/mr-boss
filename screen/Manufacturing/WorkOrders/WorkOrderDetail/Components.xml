@@ -154,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <link url="../MaterialIssueReceipt" text="Issue and return" icon="sym_o_input" link-type="anchor-button"
                                 parameter-map="{workEffortId:workEffortId}" condition="canIssue"/>
-                        <link url="/qapps/Warehouse/Transfers/Move" url-type="plain" text="Stage stock" icon="sym_o_move_down"
+                        <link url="//Warehouse/Transfers/Move" text="Stage stock" icon="sym_o_move_down"
                                 link-type="anchor-button" parameter-map="stageParameters" condition="canStage"/>
                     </box-toolbar>
                     <box-body-nopad>

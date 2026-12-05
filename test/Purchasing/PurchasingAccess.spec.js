@@ -14,6 +14,7 @@
 // Run: ./moq test mr-boss --spec PurchasingAccess
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, shell, page} = lib
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const access = "ironstone.purchasing.AccessServices."
 // a refusal of a user without Purchasing: the service is not authorized for them, or it refuses them
 const refused = message => /PURCHASING_UNAVAILABLE|is not authorized/.test(message)
@@ -174,6 +175,9 @@ feature("Home shows the reader's counters, no work yet, spend with supplier pric
         // P3: the purchase order counts are the list groups'
         output.includes("Draft orders")
         output.includes("Approved, not sent")
+        // the counters are screen paths beside Home, not literal /qapps URLs (R8)
+        linkTo(output, "Orders/PurchaseOrders").includes("view=draft")
+        !output.includes("/qapps/Purchasing/")
         output.includes("Nothing is waiting for you.")
         // P15: the spend summary, its committed amounts (supplier prices) withheld from the reader
         output.includes("Committed and billed, last three months")

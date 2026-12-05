@@ -49,10 +49,9 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="findings" from="(readyOut?.findings || []).map((row) =&gt; Object.assign({}, row,
                     {stateText: row.ready ? 'Ready' : row.severity == 'warning' ? 'Check' : 'To fix',
                      stateColor: row.ready ? 'positive' : row.severity == 'warning' ? 'warning' : 'negative',
-                     fixUrl: fixTabs[row.fix] ? storeTabUrl + fixTabs[row.fix] + '?productStoreId=' + encodeURIComponent(productStoreId)
-                        : row.fix == 'checkout' &amp;&amp; storeCan.settings ? (commerce.webBase || '/qapps/Commerce') + '/Settings/CheckoutSettings?productStoreId=' + encodeURIComponent(productStoreId) : ''}))"/>
+                     fixUrl: fixTabs[row.fix] ? '../' + fixTabs[row.fix] + '?productStoreId=' + encodeURIComponent(productStoreId)
+                        : row.fix == 'checkout' &amp;&amp; storeCan.settings ? '../../../Settings/CheckoutSettings?productStoreId=' + encodeURIComponent(productStoreId) : ''}))"/>
             <set field="generalValues" from="Object.assign({}, general, {expectedLastUpdatedStamp: general.lastUpdatedStamp, changeReason: ''})"/>
-            <set field="reservationUrl" from="'/qapps/Warehouse/Settings/ReservationPolicies/StoreReservation?productStoreId=' + encodeURIComponent(productStoreId)"/>
             <!-- the locales read here, not in the widget: a widget expression reads only the browser host's ec (server-static) -->
             <set field="localeOptions" from="ec.l10n.getAvailableLocales()"/>
         </if>
@@ -77,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="message"><default-field title="Finding"><display/></default-field></field>
                         <field name="fixUrl">
                             <default-field title="">
-                                <link url="${fixUrl}" url-type="plain" text="Fix" icon="sym_o_build" link-type="anchor"
+                                <link url="${fixUrl}" text="Fix" icon="sym_o_build" link-type="anchor"
                                         condition="!ready &amp;&amp; fixUrl"/>
                             </default-field>
                         </field>
@@ -216,7 +215,8 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Reservation"/>
                 <box-toolbar>
-                    <link url="${reservationUrl}" url-type="plain" text="Open in Warehouse" icon="sym_o_open_in_new" link-type="anchor"/>
+                    <link url="//Warehouse/Settings/ReservationPolicies/StoreReservation" text="Open in Warehouse" icon="sym_o_open_in_new"
+                            link-type="anchor" parameter-map="{productStoreId: productStoreId}"/>
                 </box-toolbar>
                 <box-body>
                     <label type="p" style="text-caption m-muted" text="Warehouse sets how this store's orders reserve stock."/>

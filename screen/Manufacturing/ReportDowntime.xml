@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
                         workEffortId: workEffortId || null, operationWorkEffortId: operationWorkEffortId || null, reasonCode: reasonCode,
                         fromDate: fromDate || null, thruDate: thruDate || null, description: description || null}).call()?.result || {}
                 const id = reported.productionDowntimeId
-                const url = id ? '/qapps/Manufacturing/WorkCenters/Downtime?productionDowntimeId=' + encodeURIComponent(id)
-                        + (reported.suggestMaintenance ? '&_openDialog=MaintenanceDialog' : '') : null
+                const url = id ? sri.buildUrl('../WorkCenters/Downtime').addParameters(Object.assign({productionDowntimeId: id},
+                        reported.suggestMaintenance ? {_openDialog: 'MaintenanceDialog'} : {})).getUrlWithParams() : null
                 ec.web.sendJsonResponse(ec.message.hasError() ? {} : {productionDowntimeId: id, url: url,
                     messageInfos: [{type: 'success', link: url, message: 'Stop ' + id + ' reported'
                         + (reported.suggestMaintenance ? '; open it to request maintenance' : '')}]})

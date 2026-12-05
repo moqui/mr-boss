@@ -269,7 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <container style="row items-center q-gutter-x-sm q-mb-xs">
                                     <label text="From work order" type="span" style="m-muted"/>
-                                    <link url="/qapps/Maintenance/WorkOrders/WorkOrderDetail" url-type="plain" link-type="anchor"
+                                    <link url="//Maintenance/WorkOrders/WorkOrderDetail" link-type="anchor"
                                             text="${prWork.workEffortId} · ${prWork.workEffortName}" parameter-map="{workEffortId:prWork.workEffortId}"
                                             condition="prWork.canOpen"/>
                                     <label text="${prWork.workEffortId}" type="span" style="text-mono" condition="!prWork.canOpen"/>

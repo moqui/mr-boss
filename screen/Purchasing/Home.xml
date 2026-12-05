@@ -68,28 +68,28 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <dashboard min-width="170">
             <number-card title="Unsourced requests" value="${counterText.unsourcedCount}" icon="sym_o_add_task" size="sm"
-                    link="/qapps/Purchasing/Requests"/>
+                    link="../Requests"/>
             <number-card title="RFQs due" value="${counterText.quoteDueCount}" icon="sym_o_request_quote" size="sm"
-                    link="/qapps/Purchasing/Sourcing/QuoteRequests?view=due" condition="can.listRead"/>
+                    link="../Sourcing/QuoteRequests?view=due" condition="can.listRead"/>
             <number-card title="Quotes to compare" value="${counterText.quoteCompareCount}" icon="sym_o_compare_arrows"
-                    size="sm" link="/qapps/Purchasing/Sourcing/QuoteRequests" condition="can.listRead"/>
+                    size="sm" link="../Sourcing/QuoteRequests" condition="can.listRead"/>
             <number-card title="Quotes expiring" value="${counterText.quoteExpiringCount}" icon="sym_o_timer" size="sm"
-                    link="/qapps/Purchasing/Sourcing/Quotes?view=expiring" condition="can.listRead"/>
+                    link="../Sourcing/Quotes?view=expiring" condition="can.listRead"/>
             <number-card title="Shortfalls" value="${counterText.shortfallCount}" icon="sym_o_production_quantity_limits"
-                    size="sm" link="/qapps/Purchasing/Replenishment" condition="can.replenishment"/>
+                    size="sm" link="../Replenishment" condition="can.replenishment"/>
             <number-card title="Approvals waiting" value="${counterText.approvalCount}" icon="sym_o_approval" size="sm"
-                    link="/qapps/Purchasing/Approvals" condition="can.approvals"/>
+                    link="../Approvals" condition="can.approvals"/>
             <!-- P3: the purchase orders still draft, and approved but not sent -->
             <number-card title="Draft orders" value="${counterText.draftCount}" icon="sym_o_edit_note" size="sm"
-                    link="/qapps/Purchasing/Orders/PurchaseOrders?view=draft" condition="can.listRead"/>
+                    link="../Orders/PurchaseOrders?view=draft" condition="can.listRead"/>
             <number-card title="Approved, not sent" value="${counterText.unsentCount}" icon="sym_o_outgoing_mail" size="sm"
-                    link="/qapps/Purchasing/Orders/PurchaseOrders?view=unsent" condition="can.listRead"/>
+                    link="../Orders/PurchaseOrders?view=unsent" condition="can.listRead"/>
             <number-card title="Unacknowledged orders" value="${counterText.unacknowledgedCount}" icon="sym_o_mark_email_unread"
-                    size="sm" link="/qapps/Purchasing/Orders/Acknowledgements?view=unacknowledged" condition="can.listRead"/>
+                    size="sm" link="../Orders/Acknowledgements?view=unacknowledged" condition="can.listRead"/>
             <number-card title="Late receipts" value="${counterText.lateCount}" icon="sym_o_schedule" size="sm"
-                    link="/qapps/Purchasing/Receiving/Receipts?view=late" condition="can.listRead"/>
+                    link="../Receiving/Receipts?view=late" condition="can.listRead"/>
             <number-card title="Held bills" value="${counterText.heldCount}" icon="sym_o_block" size="sm"
-                    link="/qapps/Purchasing/Bills/MatchExceptions?view=held" condition="can.listRead"/>
+                    link="../Bills/MatchExceptions?view=held" condition="can.listRead"/>
         </dashboard>
         <!-- P14a: the shortfalls are the open buy suggestions of the current supply plans, as of the latest one -->
         <label text="Shortfalls as of the supply plan of ${planRunText}" type="p" style="text-caption m-muted"
@@ -153,7 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Spend"/>
                     <box-toolbar>
-                        <link url="/qapps/Purchasing/Performance/Spend" url-type="plain" text="Spend report" link-type="anchor"
+                        <link url="../Performance/Spend" text="Spend report" link-type="anchor"
                                 parameter-map="{groupBy:'month'}"/>
                     </box-toolbar>
                     <box-body>
