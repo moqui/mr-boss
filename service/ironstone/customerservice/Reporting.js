@@ -1323,20 +1323,26 @@ const dashboardProviders = [
         }
     }
 ]
-function dashboardMeasures(p, providers = dashboardProviders) {
+// Each provider in a transaction of its own, so a failed query (which aborts its transaction) leaves the next ones theirs.
+function dashboard(p) {
     const measures = dashboardMeasureRows.map(row =>
         Object.assign({}, row, {configured: false, valueText: null, denominatorText: null, changeText: null})
     )
-    for (const provider of providers) {
+    for (const provider of dashboardProviders) {
         ec.message.pushErrors()
         try {
-            provider.fill(measures, p)
-            if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+            ec.transaction.runRequireNew(null, "Customer Service Home: the " + provider.name, () => {
+                provider.fill(measures, p)
+                if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+            })
         } catch (error) {
             ec.logger.error("Customer Service Home: the " + provider.name + " did not answer: " + error)
-            for (const measure of measures)
+            for (const measure of measures) {
                 if (provider.keys.includes(measure.key))
                     Object.assign(measure, {configured: true, valueText: L("Unavailable"), denominatorText: L("not read just now")})
+                // the split filled partway is no split
+                if (provider.name === "my and team split") Object.assign(measure, {myText: null, teamText: null})
+            }
         } finally {
             ec.message.clearErrors()
             ec.message.popErrors()
@@ -1345,12 +1351,21 @@ function dashboardMeasures(p, providers = dashboardProviders) {
     return {measures, splitRows: p.split ? measures.filter(measure => measure.myText != null) : []}
 }
 
-const operations = {slaCompliance, responseTimes, caseVolumes, returnAnalysis, customerStatistics, serviceAgreements, catalogue}
+const operations = {
+    slaCompliance,
+    responseTimes,
+    caseVolumes,
+    returnAnalysis,
+    customerStatistics,
+    serviceAgreements,
+    catalogue,
+    dashboard
+}
 ;({
     catalogueEntries,
     reportQueues,
+    // the providers of Home's measures, by name (CustomerServiceReports swaps one for a provider that fails)
     dashboardProviders,
-    dashboardMeasures,
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Customer Service report operation " + op)
         return operations[op](parameters || {})

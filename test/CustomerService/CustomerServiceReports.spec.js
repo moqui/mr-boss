@@ -257,41 +257,55 @@ feature("response times by hand: median and p90 in business time (the clock's ca
     }
 })
 
-// CS-UI-008: Home's measures with the queue count failing: it is logged and its measures say Unavailable, and the service levels,
-// CSAT and the agent's own split still answer, with no error left for Home's panels (My cases, Team queues) to stop on
-feature("Home's measures with a failing queue count still give the other providers' measures and no error", {
+// CS-UI-008: Home's dashboard with the queue count failing: it is logged and its measures say Unavailable, and the service
+// levels, CSAT and the agent's own split still answer, with no error left. The spec swaps the queue count provider of the
+// Reporting.js module it loads for one that throws and calls that module's dashboard operation itself: get#ServiceDashboard
+// loads the module again (it is not kept from the spec's load), so a swap does not reach a call of the service. Home's panels
+// are the service's own, read before the providers; the service is called once with every provider answering.
+feature("Home's dashboard with a failing queue count still gives the other providers' measures and no error", {
     when() {
         const reporting = ec.resource.script("component://mr-boss/service/ironstone/customerservice/Reporting.js")
-        const providers = reporting.dashboardProviders.map(provider =>
-            provider.name === "queue counts"
-                ? Object.assign({}, provider, {
-                      fill() {
-                          throw new Error("queue counts are down")
-                      }
-                  })
-                : provider
-        )
-        return asUser(users.agent, () => {
-            const out = reporting.dashboardMeasures({periodDays: 30, split: true}, providers)
-            return {
-                measures: Object.fromEntries(Array.from(out.measures).map(measure => [measure.key, measure])),
-                splitKeys: Array.from(out.splitRows).map(measure => measure.key),
-                hasError: ec.message.hasError(),
-                full: invoke(R + "get#ServiceDashboard", {})
-            }
-        })
+        const queueCounts = reporting.dashboardProviders.find(provider => provider.name === "queue counts")
+        const fill = queueCounts.fill
+        let swapped = false
+        queueCounts.fill = () => {
+            swapped = true
+            throw new Error("queue counts are down")
+        }
+        let failing, hasError
+        try {
+            failing = asUser(users.agent, () => {
+                const out = reporting.execute("dashboard", {periodDays: 30, split: true})
+                hasError = ec.message.hasError()
+                return out
+            })
+        } finally {
+            queueCounts.fill = fill
+        }
+        const answering = asUser(users.agent, () => invoke(R + "get#ServiceDashboard", {}))
+        const byKey = out => Object.fromEntries(Array.from(out.measures || []).map(measure => [measure.key, measure]))
+        return {
+            swapped,
+            failing: byKey(failing),
+            hasError,
+            splitKeys: Array.from(failing.splitRows || []).map(measure => measure.key),
+            answering: Array.from(answering.measures || []),
+            answeringPanels: answering.panels
+        }
     },
-    then({measures, splitKeys, hasError, full}) {
-        measures.open.valueText == "Unavailable"
-        measures.unassigned.valueText == "Unavailable"
-        measures.csat.configured == true
-        measures.csat.valueText != "Unavailable"
-        measures.slaCompliance.valueText != "Unavailable"
+    then({swapped, failing, hasError, splitKeys, answering, answeringPanels}) {
+        swapped == true
+        failing.open.valueText == "Unavailable"
+        failing.unassigned.valueText == "Unavailable"
+        failing.csat.configured == true
+        failing.csat.valueText != "Unavailable"
+        failing.slaCompliance.valueText != "Unavailable"
         splitKeys.includes("open")
         hasError == false
         // the dashboard itself, every provider answering
-        full.panels.myCases == true
-        Array.from(full.measures).every(measure => measure.valueText != "Unavailable")
+        answeringPanels.myCases == true
+        answeringPanels.teamQueues == true
+        answering.every(measure => measure.valueText != "Unavailable")
     }
 })
 

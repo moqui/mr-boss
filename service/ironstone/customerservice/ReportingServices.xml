@@ -53,14 +53,14 @@ along with this software (see the LICENSE.md file). If not, see
                 Approvals waiting (M, R); each shows once its phase builds its records (P2, P9, P10) -->
             <set field="panels" from="{myCases: !!(can.caseEdit || can.orderChangeApply), teamQueues: !!can.caseEdit,
                     awaitingReturns: !!(can.returnAuthorize || can.returnExceptionApprove), approvalsWaiting: !!can.approvals}"/>
-            <!-- the measures from their providers (Reporting.js dashboardMeasures): P2 open, overdue and unassigned cases of the
+            <!-- the measures from their providers (Reporting.js dashboard): P2 open, overdue and unassigned cases of the
                 user's queues now; P4 SLA compliance, first response and resolution; P13 CSAT; P14 the My and Team split for a user
                 who works cases in queues (design Home, Frappe's "My Stats"), each a count in the query (Home reads no unbounded
                 scan; the counts have no previous period, F-P14-4). A provider that fails is logged and its measures say
                 Unavailable, the rest still shown (CS-UI-008). -->
             <set field="split" from="!!(can.caseEdit &amp;&amp; shared.queueIds?.length &amp;&amp; ec.user.userAccount?.partyId)"/>
             <set field="dashboardOut" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Reporting.js')
-                    .dashboardMeasures({periodDays: days, split: split})"/>
+                    .execute('dashboard', {periodDays: days, split: split})"/>
             <set field="measures" from="dashboardOut.measures"/>
             <set field="splitRows" from="dashboardOut.splitRows"/>
             <!-- later phases: each measures its records here, in the user's scope -->
