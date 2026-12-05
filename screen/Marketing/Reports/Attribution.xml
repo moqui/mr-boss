@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="AttributionSummary" list="summaryRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="campaignName">
                                 <conditional-field title="Campaign" condition="campaignPath &amp;&amp; marketingCampaignId">
-                                    <link url="${campaignPath}" url-type="plain" text="${campaignName}" link-type="anchor" parameter-map="{marketingCampaignId:marketingCampaignId}"/>
+                                    <link url="${campaignPath}" text="${campaignName}" link-type="anchor" parameter-map="{marketingCampaignId:marketingCampaignId}"/>
                                 </conditional-field>
                                 <default-field title="Campaign"><display/></default-field>
                             </field>
