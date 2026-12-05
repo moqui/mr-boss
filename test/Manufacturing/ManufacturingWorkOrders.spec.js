@@ -206,8 +206,12 @@ feature("Product360's Open runs link, the palette and record links open the work
     }
 })
 
-// one kit of DEMO_PA (DEMO_1_1 x1, DEMO_2_1 x2) packed on a pick assembly at Retail's plant, with Accounting's forward repost
-// flags on for Retail while the action runs (a kit is reversed only with dated deltas), as mr-mantle's SupportedAssembly does
+// one kit of the spec's own kit product (part A x1, part B x2, at 2 USD each, so the kit is received at 6) packed on a pick
+// assembly in the spec's own Retail facility, so no stock or work of the demo plant's changes; with Accounting's forward
+// repost flags and kit cost from components on for Retail while the action runs (a kit is reversed only with dated deltas),
+// as mr-mantle's SupportedAssembly does. Its components are back in stock in that facility after the reversal.
+const KIT = "BOSS_MFG_SPEC_KIT",
+    KIT_FACILITY = "BOSS_MFG_SPEC_KITS"
 function withKit(action) {
     // Retail's preference row (its own, else the one it inherits)
     const preference = system(
@@ -228,18 +232,46 @@ function withKit(action) {
     try {
         const kitId = system(() => {
             const call = (name, parameters) => ec.service.sync().name(name).parameters(parameters).call() || {}
+            call("create#mantle.facility.Facility", {
+                facilityId: KIT_FACILITY,
+                facilityName: "Spec kit room",
+                facilityTypeEnumId: "FcTpWarehouse",
+                ownerPartyId: "ORG_ZIZI_RETAIL"
+            })
+            const product = (productId, productTypeEnumId) =>
+                call("create#mantle.product.Product", {
+                    productId,
+                    productName: productId,
+                    productTypeEnumId,
+                    assetTypeEnumId: "AstTpInventory",
+                    ownerPartyId: "ORG_ZIZI_RETAIL"
+                })
+            product(KIT, "PtPickAssembly")
+            for (const [part, quantity] of [
+                [KIT + "_A", 1],
+                [KIT + "_B", 2]
+            ]) {
+                product(part, "PtAsset")
+                call("create#mantle.product.ProductAssoc", {
+                    productId: KIT,
+                    toProductId: part,
+                    productAssocTypeEnumId: "PatMfgBom",
+                    fromDate: "0",
+                    quantity
+                })
+            }
             const effort = call("create#mantle.work.effort.WorkEffort", {
                 workEffortTypeEnumId: "WetTask",
                 purposeEnumId: "WepPickAssembly",
                 statusId: "WeInProgress",
                 ownerPartyId: "ORG_ZIZI_RETAIL",
-                facilityId: ids.plantId,
+                facilityId: KIT_FACILITY,
                 workEffortName: "Spec kit assembly"
             }).workEffortId
             for (const [productId, typeEnumId, quantity] of [
-                ["DEMO_PA", "WeptProduce", 1],
-                ["DEMO_1_1", "WeptConsume", 1],
-                ["DEMO_2_1", "WeptConsume", 2]
+                [KIT, "WeptProduce", 1],
+                [KIT + "_A", "WeptConsume", 1],
+                [KIT + "_B", "WeptConsume", 2]
             ]) {
                 call("create#mantle.work.effort.WorkEffortProduct", {
                     workEffortId: effort,
@@ -253,7 +285,7 @@ function withKit(action) {
                 const assetId = call("mantle.product.AssetServices.receive#Asset", {
                     productId,
                     quantity,
-                    facilityId: ids.plantId,
+                    facilityId: KIT_FACILITY,
                     ownerPartyId: "ORG_ZIZI_RETAIL",
                     assetTypeEnumId: "AstTpInventory",
                     statusId: "AstAvailable",
@@ -263,10 +295,8 @@ function withKit(action) {
                 call("mantle.product.AssetServices.issue#AssetToWorkEffort", {assetId, workEffortId: effort, quantity})
             }
             call("mantle.work.ManufacturingServices.produce#AvailableAssemblies", {workEffortId: effort})
-            return ec.entity
-                .find("mantle.product.receipt.AssetReceipt")
-                .condition({workEffortId: effort, productId: "DEMO_PA"})
-                .one()?.assetId
+            return ec.entity.find("mantle.product.receipt.AssetReceipt").condition({workEffortId: effort, productId: KIT}).one()
+                ?.assetId
         })
         return action(kitId)
     } finally {
@@ -286,36 +316,54 @@ function postKit(parameters) {
 
 feature("Disassembly shows a German user's half kit as 0,5 and reverses it; after the last unit it does not preview it again", {
     when() {
-        return withKit(kitId =>
-            asUser(users.supervise, () => {
-                const locale = ec.user.locale
-                ec.user.setLocale("de_DE")
-                try {
-                    // MFG-UI-007: the heading and the confirmation's quantity are in the user's locale, which reads it back
-                    const preview = lib.page("WorkOrders/Disassembly", {assetId: kitId, quantity: "0,5"}, "html")
-                    const previewKey = system(() =>
-                        invoke(P + "preview#SupportedAssemblyReversal", {assetId: kitId, quantity: "0,5"})
-                    ).reversal?.previewKey
-                    const half = postKit({assetId: kitId, quantity: "0,5", previewKey, operationKey: key(), reason: "Returned"})
-                    const halfLeft = system(() =>
-                        String(ec.entity.find("mantle.product.asset.Asset").condition({assetId: kitId}).one().quantityOnHandTotal)
-                    )
-                    // MFG-UI-004: the last unit reversed, the page opens without the kit (and a new operation key)
-                    const lastKey = system(() => invoke(P + "preview#SupportedAssemblyReversal", {assetId: kitId})).reversal
-                        ?.previewKey
-                    const last = postKit({
-                        assetId: kitId,
-                        quantity: "0,5",
-                        previewKey: lastKey,
-                        operationKey: key(),
-                        reason: "Returned"
-                    })
-                    return {kitId, preview, half, halfLeft, last}
-                } finally {
-                    ec.user.setLocale(locale)
-                }
-            })
-        )
+        // the supervisor reads values too while this runs (Accounting's read group), so the preview shows the kit's value
+        const finance = {userGroupId: "BOSS_ACCOUNTING_READ", userId: "BOSS_MFG_SUPERVISE", fromDate: ec.user.nowTimestamp}
+        system(() => invoke("create#moqui.security.UserGroupMember", finance))
+        try {
+            return run()
+        } finally {
+            system(() => invoke("delete#moqui.security.UserGroupMember", finance))
+        }
+        function run() {
+            return withKit(kitId =>
+                asUser(users.supervise, () => {
+                    const locale = ec.user.locale
+                    ec.user.setLocale("de_DE")
+                    try {
+                        // MFG-UI-007: the heading and the confirmation's quantity are in the user's locale, which reads it back
+                        const preview = lib.page("WorkOrders/Disassembly", {assetId: kitId, quantity: "0,5"}, "html")
+                        const previewKey = system(() =>
+                            invoke(P + "preview#SupportedAssemblyReversal", {assetId: kitId, quantity: "0,5"})
+                        ).reversal?.previewKey
+                        const half = postKit({
+                            assetId: kitId,
+                            quantity: "0,5",
+                            previewKey,
+                            operationKey: key(),
+                            reason: "Returned"
+                        })
+                        const halfLeft = system(() =>
+                            String(
+                                ec.entity.find("mantle.product.asset.Asset").condition({assetId: kitId}).one().quantityOnHandTotal
+                            )
+                        )
+                        // MFG-UI-004: the last unit reversed, the page opens without the kit (and a new operation key)
+                        const lastKey = system(() => invoke(P + "preview#SupportedAssemblyReversal", {assetId: kitId})).reversal
+                            ?.previewKey
+                        const last = postKit({
+                            assetId: kitId,
+                            quantity: "0,5",
+                            previewKey: lastKey,
+                            operationKey: key(),
+                            reason: "Returned"
+                        })
+                        return {kitId, preview, half, halfLeft, last}
+                    } finally {
+                        ec.user.setLocale(locale)
+                    }
+                })
+            )
+        }
     },
     then({kitId, preview, half, halfLeft, last}) {
         !!kitId
@@ -323,6 +371,8 @@ feature("Disassembly shows a German user's half kit as 0,5 and reverses it; afte
         preview.output.includes("Preview: 0,5 of")
         !preview.output.includes("Preview: 0.5 of")
         preview.output.includes('value="0,5"')
+        // the half kit's value and its components', money in the user's locale: half a kit received at 6 USD
+        preview.output.match(/Kit value [^<]*3,00[^<]*, components [^<]*3,00/) != null
         half.errors == ""
         Number(halfLeft) == 0.5
         half.redirect.includes("WorkOrders/Disassembly")
