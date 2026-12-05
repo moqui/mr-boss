@@ -80,8 +80,8 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the expiry extension alone is the quality manager's: the other fields are a stock adjuster's (correct#LotMetadata
             refuses them without STOCK_ADJUST), shown read-only to whoever may only extend the expiry (WH-UI-003) -->
         <set field="canCorrectAll" from="!!warehouse.capabilities.adjust"/>
-        <set field="correctAllMessage" from="'Correcting the lot number, manufacturer or manufactured date, or bringing the ' +
-                'expiry forward, needs stock adjustment access, which an administrator can grant.'"/>
+        <set field="correctAllMessage" from="'Correcting the lot number, manufacturer or manufactured date, bringing the expiry ' +
+                'forward or setting one on a lot that has none needs stock adjustment access, which an administrator can grant.'"/>
         <!-- the operation key of this page's correction form (a token, not a record id) -->
         <set field="correctOperationKey" from="'lot-' + ec.user.randomString(24)"/>
     </actions>
