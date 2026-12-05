@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <span class="text-subtitle2">{{selectedKeys.length}} {{t('selected')}}</span>
                         <q-space></q-space>
                         <template v-if="view === 'trash'">
-                            <q-btn v-if="trashCanWrite" unelevated dense no-caps class="m-btn-tonal" icon="sym_o_restore_from_trash" :label="t('Restore')" @click="restoreSelected"></q-btn>
+                            <q-btn v-if="selectedRows.length && selectedRows.every(row => row.canRestore)" unelevated dense no-caps class="m-btn-tonal" icon="sym_o_restore_from_trash" :label="t('Restore')" @click="restoreSelected"></q-btn>
                             <q-btn v-if="trashCanWrite" unelevated dense no-caps class="m-btn-tonal text-negative" icon="sym_o_delete_forever" :label="isPhone ? undefined : t('Delete forever')"
                                     @click="deleteForeverSelected"></q-btn>
                         </template>
@@ -731,9 +731,9 @@ module.exports = {
             return drive && !drive.isRecords ? drive : null;
         },
         usageDriveId() { return this.usageDrive ? this.usageDrive.driveId : null; },
-        trashDrives() { return this.rail.drives.filter((drive) => !drive.isRecords && drive.canWrite); },
-        trashDriveId() { return this.view === 'trash' ? this.driveId : ((this.currentRailDrive && !this.currentRailDrive.isRecords && this.currentRailDrive.canWrite) ? this.driveId : this.rail.personalDriveId); },
-        trashCanWrite() { return !!(this.trashDrive && this.trashDrive.canWrite); },
+        trashDrives() { return this.rail.drives.filter((drive) => drive.isRecords || drive.canWrite); },
+        trashDriveId() { return this.view === 'trash' ? this.driveId : ((this.currentRailDrive && (this.currentRailDrive.isRecords || this.currentRailDrive.canWrite)) ? this.driveId : this.rail.personalDriveId); },
+        trashCanWrite() { return !!(this.trashDrive && !this.trashDrive.isRecords && this.trashDrive.canWrite); },
         isRecordsView() { return this.view === 'drive' && !!(this.drive && this.drive.driveKindEnumId === 'RdkRecords'); },
         canWriteHere() { return this.view === 'drive' && !!(this.folder && this.folder.canWrite) && !this.isRecordsView; },
         canUploadHere() { return this.view === 'drive' && !!(this.folder && this.folder.canUpload) && !this.isRecordsView; },
@@ -1026,6 +1026,7 @@ module.exports = {
         },
         captionOf(row) {
             const parts = [];
+            if (row.fileOnly) parts.push(t('File only: reattach it to the record after restoring.'));
             if (row.recordTypeLabel) parts.push(row.recordTypeLabel + ' ' + row.recordId);
             if (row.description) parts.push(row.description);
             if (row.contentTypeLabel) parts.push(row.contentTypeLabel);
@@ -1108,7 +1109,8 @@ module.exports = {
             const actions = [];
             const add = (key, label, icon, danger) => actions.push({ key, label, icon, danger: !!danger });
             if (this.view === 'trash') {
-                if (this.trashCanWrite) { add('restore', t('Restore'), 'sym_o_restore_from_trash'); add('deleteForever', t('Delete forever'), 'sym_o_delete_forever', true); }
+                if (row.canRestore) add('restore', row.fileOnly ? t('Restore file only') : t('Restore'), 'sym_o_restore_from_trash');
+                if (this.trashCanWrite) add('deleteForever', t('Delete forever'), 'sym_o_delete_forever', true);
                 return actions;
             }
             if (this.view === 'sharedByMe') {

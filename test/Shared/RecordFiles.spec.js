@@ -14,7 +14,7 @@ const task = { recordEntity: "mantle.work.effort.WorkEffort", recordId: "BOSS_DE
 let uploadedKey
 
 function call_(name, parameters, method) {
-    const str = ec.screen.makeTest().rootScreen(commons).render(`RecordFiles/${name}`, parameters || {}, method || null)
+    const str = ec.screen.makeTest().rootScreen(commons).render(name.includes("/") ? name : `RecordFiles/${name}`, parameters || {}, method || null)
     let json = null
     try { json = JSON.parse(str.output) } catch (err) { json = null }
     ec.message.clearErrors()
@@ -186,19 +186,154 @@ feature("a product's file is downloaded only from its own content folder or as a
     },
 })
 
-feature("remove takes the file's row and the file away", {
+feature("Records trash restores the request content, its original key and its versions, only for a file editor", {
     when() {
-        const row = list("mantle.request.RequestContent", { requestId: "BOSS_DEMO_REQUEST" }).find((item) => String(item.contentLocation || "").endsWith("/room-rules.txt"))
-        const removed = call_("remove", Object.assign({ contentKey: uploadedKey }, request), "post")
-        return { removed, rows: list("mantle.request.RequestContent", { requestContentId: row.requestContentId }).length,
-            exists: sys(() => ec.resource.getLocationReference(row.contentLocation).getExists()) }
+        const target = {recordEntity: request.recordEntity, recordId: "BOSS_PUR_REQ_A"}
+        const name = "restore-request-file.txt"
+        call_("upload", {...target, description: "Reviewed attachment", contentTypeEnumId: "RqCntInternal",
+            contentFile: uploadedFile(name, "first version")}, "post")
+        const file = fileNamed(call_("filesData", target), name)
+        const key = JSON.parse(file.contentKey)
+        const before = list("mantle.request.RequestContent", key)[0]
+        call_("uploadVersion", {...target, drivePath: file.drivePath, contentFile: uploadedFile(name, "second version"), versionNote: "edited"}, "post")
+        const removed = call_("remove", {...target, contentKey: file.contentKey}, "post")
+        const removedRows = list("mantle.request.RequestContent", key).length
+        const trash = list("moqui.resource.ResourceTrash", {driveId: "BOSS_RECORDS", path: file.drivePath})[0]
+        const show = () => (call_("Files/rows", {driveId: "BOSS_RECORDS", view: "trash"}).json.fileList || []).find(r => r.trashId === trash.trashId)
+        const restore = () => call_("Files/restore", {trashId: trash.trashId}, "post")
+        login("purchasing.read")
+        let readerSees, readerRestore
+        try { readerSees = !!show(); readerRestore = restore() } finally { login("john.doe") }
+        const available = !!show()
+        // An occupied destination refuses the move and must leave both the attachment relation and its trash unchanged.
+        const location = sys(() => ec.resource.getLocationReference(before.contentLocation))
+        sys(() => location.putText("another file"))
+        const collision = restore()
+        const afterCollision = {saved: sys(() => location.getText()), rows: list("mantle.request.RequestContent", key).length,
+            trashed: list("moqui.resource.ResourceTrash", {trashId: trash.trashId}).length}
+        sys(() => location.delete())
+        const restored = restore()
+        const after = list("mantle.request.RequestContent", key)[0]
+        const versions = call_("versions", {...target, drivePath: file.drivePath}).json.versionList
+        const first = ec.screen.makeTest().rootScreen(commons).render("RecordFiles/driveDownload",
+            {...target, drivePath: file.drivePath, versionName: versions[versions.length - 1].versionName}, null).output
+        return {removed, removedRows, readerSees, readerRestore, available, collision, afterCollision, restored, before, after,
+            listed: fileNamed(call_("filesData", target), name), text: sys(() => location.getText()), first,
+            remaining: list("moqui.resource.ResourceTrash", {trashId: trash.trashId}).length}
     },
-    then({ removed, rows, exists }) {
-        removed.status == 200
-        removed.errors == ""
-        message(removed) == "Removed room-rules.txt"
-        rows == 0
-        !exists
+    then({removed, removedRows, readerSees, readerRestore, available, collision, afterCollision, restored, before, after, listed, text, first, remaining}) {
+        removed.errors == "" && removedRows == 0 && available
+        !readerSees && readerRestore.errors != ""
+        collision.errors != "" && afterCollision.saved == "another file" && afterCollision.rows == 0 && afterCollision.trashed == 1
+        restored.errors == "" && listed.contentKey == JSON.stringify({requestContentId: before.requestContentId})
+        after.contentTypeEnumId == before.contentTypeEnumId && after.userId == before.userId && after.description == before.description
+        text == "second version" && String(first) == "first version" && remaining == 0
+    },
+})
+
+feature("a pre-snapshot deletion allows file-only recovery for a drive manager or a matching path edit share", {
+    when() {
+        const file = fileNamed(call_("filesData", request), "room-rules.txt")
+        call_("remove", {...request, contentKey: file.contentKey}, "post")
+        const trash = list("moqui.resource.ResourceTrash", {driveId: "BOSS_RECORDS", path: file.drivePath})[0]
+        sys(() => {
+            trash.restoreServiceName = null
+            trash.attachmentRecordEntity = null
+            trash.attachmentRecordId = null
+            trash.attachmentRowJson = null
+            trash.update()
+        })
+        const row = () => (call_("Files/rows", {view: "trash", driveId: "BOSS_RECORDS"}).json.fileList || []).find(r => r.trashId == trash.trashId)
+        const restore = () => call_("Files/restore", {trashId: trash.trashId}, "post")
+        const readerSees = !!row(), denied = restore()
+        const membership = sys(() => ec.entity.makeValue("moqui.resource.ResourceDriveMember").setAll({driveMemberId:"BOSS_TEST_TRASH_MANAGE",
+            driveId:"BOSS_RECORDS", userId:ec.user.userId, permissionEnumId:"RdpManage", fromDate:new Date(0)}).create())
+        let managerOffered
+        try { managerOffered = row() } finally { sys(() => membership.delete()) }
+        const share = sys(() => ec.entity.makeValue("moqui.resource.ResourceShare").setAll({shareId:"BOSS_TEST_TRASH_PATH_EDIT",
+            driveId:"BOSS_RECORDS", sharedWithUserId:ec.user.userId, permissionEnumId:"RspEdit", path:file.drivePath + ".other"}).create())
+        try {
+            const otherShareSees = !!row()
+            sys(() => { share.path = file.drivePath; share.update() })
+            const scopedOffered = row(), restored = restore()
+            return {readerSees, denied, managerOffered, otherShareSees, scopedOffered, restored, filePresent:!!fileNamed(call_("filesData", request), "room-rules.txt"),
+                bytes:sys(() => ec.resource.getLocationReference("dbresource://mantle/content/" + file.drivePath).getText())}
+        } finally { sys(() => share.delete()) }
+    },
+    then({readerSees, denied, managerOffered, otherShareSees, scopedOffered, restored, filePresent, bytes}) {
+        !readerSees && denied.errors != "" && !otherShareSees
+        managerOffered.fileOnly && scopedOffered.fileOnly && scopedOffered.canRestore && restored.errors == ""
+        bytes == "Book a room for an hour at most." && !filePresent
+    },
+})
+
+feature("a storage move that fails keeps the original request attachment and bytes", {
+    when() {
+        const brokenRoot = "dbresource://spec-boss-record-move"
+        return withConf("mantle@content-root", brokenRoot, () => {
+            const name = "attachment-under-test.txt"
+            const drive = sys(() => ec.entity.makeValue("moqui.resource.ResourceDrive").setAll({driveId:"BOSS_TEST_MOVE_FAILURE",
+                driveName:"Temporary test drive", driveKindEnumId:"RdkRecords", rootLocation:brokenRoot}).create())
+            try {
+                call_("upload", {...request, contentTypeEnumId:"RqCntInternal", contentFile:uploadedFile(name,"original bytes")}, "post")
+                const file = fileNamed(call_("filesData", request), name)
+                const row = list("mantle.request.RequestContent", JSON.parse(file.contentKey))[0]
+                // This damaged drive has a file where the storage operation requires a trash *directory*.
+                sys(() => ec.resource.getLocationReference(brokenRoot + "/.trash").putText("unrelated existing file"))
+                const removed = call_("remove", {...request, contentKey:file.contentKey}, "post")
+                return {removed, kept:!!fileNamed(call_("filesData", request), name),
+                    bytes:sys(() => ec.resource.getLocationReference(row.contentLocation).getText()),
+                    trash:list("moqui.resource.ResourceTrash", {driveId:drive.driveId}).length}
+            } finally { sys(() => drive.delete()) }
+        })
+    },
+    then({removed, kept, bytes, trash}) {
+        removed.errors != "" && kept && bytes == "original bytes" && trash == 0
+    },
+})
+
+feature("unrecoverable managed storage refuses removal; unlinking a shared external location leaves its bytes", {
+    when() {
+        const root = "runtime://tmp/boss-record-trash-spec"
+        const name = "store-policy.txt"
+        const managed = withConf("mantle@content-root", root, () => {
+            call_("upload", {...request, contentTypeEnumId:"RqCntInternal", contentFile:uploadedFile(name,"same shared contents")}, "post")
+            const file = fileNamed(call_("filesData", request), name)
+            const row = list("mantle.request.RequestContent", JSON.parse(file.contentKey))[0]
+            const remove = call_("remove", {...request, contentKey:file.contentKey}, "post")
+            return {remove, file, location:row.contentLocation, stillLinked:!!fileNamed(call_("filesData", request), name),
+                bytes:sys(() => ec.resource.getLocationReference(row.contentLocation).getText())}
+        })
+        // The location is now outside every configured content root: removing its reference must leave the shared file alone.
+        const unlinked = call_("remove", {...request, contentKey:managed.file.contentKey}, "post")
+        const ref = ec.resource.getLocationReference(managed.location)
+        const bytes = sys(() => ref.getText())
+        sys(() => ref.delete())
+        return {managed, unlinked, bytes, listed:!!fileNamed(call_("filesData", request), name)}
+    },
+    then({managed, unlinked, bytes, listed}) {
+        managed.remove.errors.includes("cannot retain") && managed.stillLinked && managed.bytes == "same shared contents"
+        unlinked.errors == "" && !listed && bytes == "same shared contents"
+    },
+})
+
+feature("purging an expired deleted attachment discards the saved association and bytes together", {
+    when() {
+        const file = fileNamed(call_("filesData", request), "room-list.txt")
+        const removed = call_("remove", {...request, contentKey:file.contentKey}, "post")
+        const trash = list("moqui.resource.ResourceTrash", {driveId:"BOSS_RECORDS", path:file.drivePath})[0]
+        const snapshot = JSON.parse(trash.attachmentRowJson), trashId = trash.trashId, location = trash.trashLocation
+        const purged = sys(() => {
+            trash.trashedDate = new Date(Date.now() - 35 * 86400000)
+            trash.update()
+            return call("org.moqui.resource.TrashServices.purge#Trash", {daysToKeep:30})
+        })
+        return {removed, snapshot, purged, rows:list("moqui.resource.ResourceTrash", {trashId}).length,
+            saved:sys(() => ec.resource.getLocationReference(location).getExists())}
+    },
+    then({removed, snapshot, purged, rows, saved}) {
+        removed.errors == "" && snapshot.requestId == request.recordId && snapshot.requestContentId
+        purged.deletedCount >= 1 && rows == 0 && !saved
     },
 })
 

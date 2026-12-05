@@ -442,6 +442,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
             <parameter name="contentKey" required="true"/>
+            <parameter name="lockContent" type="Boolean" default="false"><description>Lock the content row while validating a removal.</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="contentRow" type="Map"/>
@@ -467,7 +468,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.addError(ec.l10n.localize('Not a file of this record')); return }
                 let find = ec.entity.find(contentType.entityName)
                 for (const field of fields) find = find.condition(field, /Date$/.test(field) ? new Date(Number(key[field])) : String(key[field]))
-                const row = find.one()
+                const row = lockContent ? find.forUpdate(true).one() : find.one()
                 if (row == null || String(row[contentType.keyField]) !== String(recordId)) {
                     ec.message.addError(ec.l10n.localize('Not a file of this record')); return }
                 if (contentType.clientRequest && !contentType.clientContentTypeIds.includes(row[contentType.typeField])) {
@@ -591,8 +592,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
     <service verb="remove" noun="RecordFile">
-        <description>Removes a file from a record: its content row, then the file itself to the trash (TrashServices.trash#Location:
-            under the records drive's root, that drive's trash in Files; a file that cannot be moved is logged, the row is gone). Only the user who added it, or a user the record's authorization lets update the record.</description>
+        <description>Removes a file from a record: its managed file and version history move to trash with its content-row snapshot. Its attachment is then removed. Only the user who added it, or a user the record's authorization lets update the record.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -603,7 +603,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="message"/>
         </out-parameters>
         <actions>
-            <service-call name="ironstone.shared.RecordFilesServices.get#RecordFile" out-map="fileOut" in-map="{recordEntityName:recordEntityName, recordId:recordId, contentKey:contentKey}"/>
+            <service-call name="ironstone.shared.RecordFilesServices.get#RecordFile" out-map="fileOut" in-map="{recordEntityName:recordEntityName, recordId:recordId, contentKey:contentKey, lockContent:true}"/>
             <if condition="ec.message.hasError()">
                 <return/>
             </if>
@@ -612,47 +612,56 @@ along with this software (see the LICENSE.md file). If not, see
                 const row = fileOut.contentRow
                 fileName = fileOut.fileName || ec.l10n.localize('the file')
                 const entityName = ec.entity.makeValue(recordEntityName).getEntityName()
-                const mine = !!row.userId && row.userId === ec.user.userId
-                const instruction = entityName === 'mantle.work.effort.WorkEffort' && row.contentTypeEnumId === 'WectInstruction'
-                // SEC-BAP-95: check#MayChangeRecord (the owning app's rule, the record's owners and managers, else the user's own grant)
-                const mayChangeRecord = (rule, name) => !!ec.service.sync().name('ironstone.shared.ChatterServices.check#MayChangeRecord')
-                    .parameters({recordEntityName: name, recordId: recordId, contentType: rule}).call()?.mayChange
-                if (instruction || content.catalogCanChange === false || (!mine && !mayChangeRecord(content, entityName))) {
+                const fileTrash = ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js')
+                if (!fileTrash.mayChange(content, row, entityName, recordId)) {
                     ec.message.addError(ec.resource.expand('You may not remove ${fileName}', '', {fileName: fileName})); return }
                 const keys = {}
                 for (const field of content.pkFields) keys[field] = row[field]
+                // Only managed content storage follows the row into the trash, never a shared component image.
+                const roots = [ec.factory.getConfValue('mantle@content-root'), ec.factory.getConfValue('mantle@content-large-root'),
+                    'dbresource://mantle/content'].filter(Boolean).map(root => String(root).replace(/\/+$/, '') + '/')
+                const location = String(fileOut.contentLocation || '')
+                const managed = location && !location.includes('#') && !location.split('/').includes('..') && roots.some(root => location.startsWith(root))
+                // Some historical rows name a database file that no longer exists. Its permitted removal is only an
+                // unlink. A database lookup error or any failure moving an existing file must still abort the removal.
+                const missing = managed && location.startsWith('dbresource:') && ec.resource.getLastChange(location) == null
+                if (managed && !missing) {
+                    const result = ec.service.sync().name('org.moqui.resource.TrashServices.trash#Location')
+                        .parameters({location, requiredDriveKindEnumId: 'RdkRecords'}).call()
+                    if (ec.message.hasError()) return
+                    const trash = ec.entity.find('moqui.resource.ResourceTrash').condition('trashId', result.trashId).one()
+                    trash.restoreServiceName = 'ironstone.shared.RecordFilesServices.restore#RecordFile'
+                    trash.attachmentRecordEntity = entityName
+                    trash.attachmentRecordId = recordId
+                    trash.attachmentRowJson = JSON.stringify(row)
+                    trash.update()
+                }
                 ec.service.sync().name('delete#' + content.entityName).parameters(keys).call()
                 if (ec.message.hasError()) return
-                // only a file under Mantle's content roots is removed with its row, never another stored location (SEC-BAP-82)
-                const roots = [ec.factory.getConfValue('mantle@content-root'), ec.factory.getConfValue('mantle@content-large-root'),
-                    'dbresource://mantle/content'].filter((root) => root).map((root) => String(root).replace(/\/+$/, '') + '/')
-                const removable = (location) => !location.includes('#') && !location.split('/').includes('..')
-                    && roots.some((root) => location.startsWith(root))
-                if (fileOut.contentLocation && !removable(String(fileOut.contentLocation))) {
-                    ec.logger.warn(`Record files of ${entityName} ${recordId}: the row of ${fileOut.contentLocation} is removed, the file is not under the content root and is left`)
-                } else if (fileOut.contentLocation) {
-                    // to the trash (the records drive's, under its root), in a transaction of its own so a file that will not
-                    // go leaves the row's removal standing
-                    ec.message.pushErrors()
-                    try {
-                        const ref = ec.resource.getLocationReference(fileOut.contentLocation)
-                        if (ref && ref.getExists()) {
-                            ec.service.sync().name('org.moqui.resource.TrashServices.trash#Location').parameter('location', fileOut.contentLocation)
-                                .requireNewTransaction(true).call()
-                            if (ec.message.hasError()) throw new Error(ec.message.errorsString)
-                        }
-                    } catch (err) {
-                        ec.logger.warn(`Record files of ${entityName} ${recordId}: the row of ${fileOut.contentLocation} is removed, the file was not moved to the trash: ${err}`)
-                    } finally {
-                        ec.message.clearErrors()
-                        ec.message.popErrors()
-                    }
-                }
                 message = ec.resource.expand('Removed ${fileName}', '', {fileName: fileName})
             ]]></script>
         </actions>
     </service>
     <!-- ========== The record's folder in the records drive (Files, M8) ========== -->
+    <service verb="restore" noun="RecordFile" allow-remote="false">
+        <description>Restore the stored attachment and its original bytes and versions. The current user must still see
+            the original record and have the right to remove that attachment under its current content policy.</description>
+        <in-parameters><parameter name="trashId" required="true"/></in-parameters>
+        <out-parameters><parameter name="driveId"/><parameter name="path"/></out-parameters>
+        <actions><script><![CDATA[
+            const trash = ec.entity.find('moqui.resource.ResourceTrash').condition('trashId', trashId).forUpdate(true).one()
+            const files = ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js')
+            const attachment = files.recoverable(trash)
+            if (!attachment) { ec.message.addError(ec.l10n.localize('File is not available to restore')); return }
+            const drive = attachment.drive
+            const content = ec.entity.makeValue(attachment.content.entityName).setAll(attachment.row)
+            // Keep the attachment key and classification. A collision refuses the restore and leaves its trash copy intact.
+            content.create()
+            const restored = ec.resource.script('component://framework/service/org/moqui/resource/Trash.js').restoreDriveItem(trash, drive)
+            if (restored) { driveId = restored.driveId; path = restored.path }
+        ]]></script></actions>
+    </service>
+
     <service verb="check" noun="RecordDrivePath" allow-remote="false">
         <description>A path of the records drive that is in the record's own folder, for the versions, downloads and new
             versions of the record's files: the record must be one the user may see (get#RecordInfo, R5) and the path in the
