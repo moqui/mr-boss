@@ -9,7 +9,7 @@
 // shared item and evaluation transitions are not on the route, where Tools' own route takes them. A rule starts inactive
 // and Activate validates it; one evaluation tells each recipient separately on Insights' private topic, linking to
 // AlertDetail, with the value; each recipient reads their own state and delivery, and a reader of the rule outside its
-// audience reads no state; AlertDetail renders once (qvt) with each recipient's result; a shipped template is copied only
+// audience reads no state; AlertDetail renders once (qvt) with each recipient's result and its source's Data readiness link; a shipped template is copied only
 // over a dataset the caller reads, and a copy waits to be activated; and Admin's lifecycle finds the distributor's rule
 // through Insights' participant. The engine's rules are the framework's BusinessAlerts; the admitted sales dataset and its
 // orders are InsightsDatasets'. The "usable when" scenario is the acceptance InsightsAlertsUsable.
@@ -388,6 +388,8 @@ feature("one evaluation tells each recipient separately with the value; each rea
         !page.output.includes("Insights Services reader")
         // nothing of Tools' own: no contact point, silence, mute timing, shared item or evaluation
         !/Contact points|Add silence|Add mute timing|Use shared item|Evaluate now/.test(page.output)
+        // INS-UI-002: the rule's source opens its Data readiness entry, for an Insights reader
+        /href="[^"]*\/Insights\/Settings\/DataReadiness\?[^"]*source=mantle-sales-orders/.test(page.output)
     }
 })
 
