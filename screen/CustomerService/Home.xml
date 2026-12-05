@@ -68,8 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="approvalsWaiting" from="Array.from(approvalsOut?.notificationList || []).map((row) =&gt; ({
                 notificationMessageId: row.notificationMessageId, title: row.titleText || row.topicDescription || row.topic,
                 ageText: row.sentDate ? ec.l10n.format(row.sentDate, 'd MMM HH:mm') : '',
-                url: row.linkText || (row.recordEntityName == 'mantle.order.return.ReturnHeader'
-                    ? '/qapps/CustomerService/Returns/ReturnDetail?returnId=' + encodeURIComponent(row.recordId) : null)}))"/>
+                url: row.linkText || null,
+                returnId: !row.linkText &amp;&amp; row.recordEntityName == 'mantle.order.return.ReturnHeader' ? row.recordId : null}))"/>
         <set field="myCases" from="myCasesOut?.cases || []"/>
         <set field="teamQueues" from="queuesOut?.queueRows || []"/>
     </actions>
@@ -228,7 +228,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="title">
                                         <default-field title="Decision">
                                             <link url="${url}" url-type="plain" text="${title}" link-type="anchor" condition="url"/>
-                                            <label text="${title}" condition="!url"/>
+                                            <link url="../Returns/ReturnDetail" text="${title}" link-type="anchor" condition="!url &amp;&amp; returnId"
+                                                    parameter-map="{returnId:returnId}"/>
+                                            <label text="${title}" condition="!url &amp;&amp; !returnId"/>
                                         </default-field>
                                     </field>
                                     <field name="ageText"><default-field title="Since"><display/></default-field></field>

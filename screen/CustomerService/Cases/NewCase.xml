@@ -228,8 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 transaction="force-new" ignore-error="true"/>
                         <script>ec.message.clearErrors()</script>
                         <set field="suggestedArticles" from="Array.from(suggestOut?.articleList || []).map((row) =&gt; Object.assign({}, row,
-                                {url: '/qapps/CustomerService/Knowledge/Knowledge?wikiPageId=' + encodeURIComponent(row.wikiPageId),
-                                    note: [row.spaceName, row.internal ? ec.l10n.localize('internal') : '', row.published ? '' : ec.l10n.localize('draft'),
+                                {note: [row.spaceName, row.internal ? ec.l10n.localize('internal') : '', row.published ? '' : ec.l10n.localize('draft'),
                                         row.localeLanguage ? String(row.localeLanguage).toUpperCase() : ''].filter(Boolean).join(' · ')}))"/>
                     </actions>
                     <widgets>
@@ -241,7 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-list name="SuggestedArticles" list="suggestedArticles" skip-form="true" paginate="false">
                                             <field name="title">
                                                 <default-field title="Article">
-                                                    <link url="${url}" url-type="plain" text="${title}" link-type="anchor" target-window="_blank"/>
+                                                    <link url="../../Knowledge/Knowledge" text="${title}" link-type="anchor" target-window="_blank" parameter-map="{wikiPageId:wikiPageId}"/>
                                                     <label text="${note}" type="div" style="text-caption m-muted"/>
                                                 </default-field>
                                             </field>

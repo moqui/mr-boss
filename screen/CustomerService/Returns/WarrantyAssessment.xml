@@ -129,14 +129,14 @@ along with this software (see the LICENSE.md file). If not, see
             recipients and senders once a stored report can be sent -->
         <script><![CDATA[
             for (const repair of repairList) {
-                repair.workOrderUrl = null
+                repair.workOrderOpens = false
                 if (!repair.workEffortId) continue
                 ec.message.pushErrors()
                 try {
                     const checked = ec.service.sync().name('ironstone.maintenance.AccessServices.check#Record')
                             .parameters({appRoot: 'Maintenance', recordType: 'workOrder', recordId: repair.workEffortId}).call()
                     if (checked?.recordId && !ec.message.hasError())
-                        repair.workOrderUrl = '/qapps/Maintenance/WorkOrders/WorkOrderDetail?workEffortId=' + encodeURIComponent(repair.workEffortId)
+                        repair.workOrderOpens = true
                 } catch (error) {
                     // not a Maintenance user: no link
                 } finally {
@@ -524,8 +524,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                         text="${[ec.resource.expand('Work order $' + '{id} · $' + '{status}', '', {id: repair.workEffortId, status: repair.workStatusText}), repair.finishedText ? ec.resource.expand('finished $' + '{when}', '', {when: repair.finishedText}) : '',
                                                             repair.outcomeText, repair.assigneeName, repair.reportStored ? ec.l10n.localize('report stored') : ec.l10n.localize('no report stored yet')].filter(Boolean).join(' · ')}"/>
                                                 <container style="row items-center q-gutter-xs">
-                                                    <link url="${repair.workOrderUrl}" url-type="plain" text="Open work order" icon="sym_o_handyman"
-                                                            link-type="anchor-button" condition="repair.workOrderUrl"/>
+                                                    <link url="//Maintenance/WorkOrders/WorkOrderDetail" text="Open work order" icon="sym_o_handyman"
+                                                            link-type="anchor-button" condition="repair.workOrderOpens" parameter-map="{workEffortId:repair.workEffortId}"/>
                                                     <container-dialog id="SendReport_${repair.assetMaintenanceId}" button-text="Send intervention report"
                                                             icon="sym_o_send" width="560" title="Send the intervention report of repair ${repair.assetMaintenanceId}"
                                                             condition="repair.reportStored &amp;&amp; can.updateWork &amp;&amp; reportOptions.recipients.length">

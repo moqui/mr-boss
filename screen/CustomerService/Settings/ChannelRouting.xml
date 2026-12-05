@@ -335,7 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="q-pa-sm">
                             <label type="span" style="m-muted" condition="!routing.rules.length"
                                     text="No mail rule files into these queues yet. "/>
-                            <link url="/qapps/Comms/Settings/Rules" url-type="plain" text="Mail rules in Comms" link-type="anchor"/>
+                            <link url="//Comms/Settings/Rules" text="Mail rules in Comms" link-type="anchor"/>
                             <label type="div" style="text-caption m-muted"
                                     text="A rule's Make a request action with a queue as its value files that queue's mail."/>
                         </container>

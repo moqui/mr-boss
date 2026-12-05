@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="contactFound" from="!!serviceContact?.customerPartyId"/>
         <set field="recordPartyId" from="partyId"/>
         <set field="inSplit" from="false"/>
-        <set field="recordBase" value="/qapps/CustomerService/Customers/ContactDetail"/>
+        <set field="recordBase" from="sri.buildUrl('.').path"/>
         <set field="customerUrl" from="contactFound ? sharedLinks['Customers/Customer360'] : null"/>
     </actions>
     <widgets>

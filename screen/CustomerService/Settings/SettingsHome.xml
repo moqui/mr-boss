@@ -32,9 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="cfgOrganizationPartyId" from="cfg?.organizationPartyId"/>
         <set field="can" from="customerService.capabilities"/>
         <set field="linkRows" from="(cfg?.readiness || []).map((row) =&gt; Object.assign({}, row, {group: 'Work routing',
-                url: '/qapps/CustomerService/Settings/' + ({queues: 'Queues', teams: 'AgentTeams', types: 'CaseTypes',
-                    defaults: 'ServiceDefaults', statuses: 'StatusCategories', levels: 'ServiceLevelPolicies'})[row.key] + '?organizationPartyId='
-                    + encodeURIComponent(cfg.organizationPartyId), readyText: row.ready ? ec.l10n.localize('Ready') : ec.l10n.localize('To do'),
+                path: '../' + ({queues: 'Queues', teams: 'AgentTeams', types: 'CaseTypes',
+                    defaults: 'ServiceDefaults', statuses: 'StatusCategories', levels: 'ServiceLevelPolicies'})[row.key], readyText: row.ready ? ec.l10n.localize('Ready') : ec.l10n.localize('To do'),
                 readyColor: row.ready ? 'positive' : 'warning'}))"/>
     </actions>
     <widgets>
@@ -59,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="SettingLinks" list="linkRows" skip-form="true" paginate="false">
                             <field name="label">
                                 <default-field title="Setting">
-                                    <link url="${url}" url-type="plain" text="${label}" link-type="anchor"/>
+                                    <link url="${path}" text="${label}" link-type="anchor" parameter-map="{organizationPartyId:cfg.organizationPartyId}"/>
                                 </default-field>
                             </field>
                             <field name="text"><default-field title="Now"><display/></default-field></field>
@@ -84,8 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Case templates"/>
                     <box-body>
-                        <link url="/qapps/CustomerService/Settings/CaseTemplates?organizationPartyId=${cfg.organizationPartyId}" url-type="plain"
-                                text="Case templates" link-type="anchor"/>
+                        <link url="../CaseTemplates" text="Case templates" link-type="anchor" parameter-map="{organizationPartyId:cfg.organizationPartyId}"/>
                         <label type="div" style="text-caption m-muted" text="The fields a case of a queue asks for, customer-visible or internal, and when each shows or is required."/>
                     </box-body>
                 </container-box>
@@ -93,10 +91,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Assignment and replies"/>
                     <box-body>
-                        <link url="/qapps/CustomerService/Settings/AssignmentRules?organizationPartyId=${cfg.organizationPartyId}" url-type="plain"
-                                text="Assignment rules" link-type="anchor"/>
+                        <link url="../AssignmentRules" text="Assignment rules" link-type="anchor" parameter-map="{organizationPartyId:cfg.organizationPartyId}"/>
                         <label type="div" style="text-caption m-muted q-mb-sm" text="Which agent of a queue's team a new case goes to, and when no one can take it."/>
-                        <link url="/qapps/CustomerService/Settings/SavedReplies" url-type="plain" text="Saved replies" link-type="anchor"/>
+                        <link url="../SavedReplies" text="Saved replies" link-type="anchor"/>
                         <label type="div" style="text-caption m-muted" text="Reply texts with their case actions, personal, for a team or for every agent."/>
                     </box-body>
                 </container-box>
@@ -104,12 +101,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Knowledge and feedback"/>
                     <box-body>
-                        <link url="/qapps/CustomerService/Settings/KnowledgeSources?organizationPartyId=${cfg.organizationPartyId}" url-type="plain"
-                                text="Knowledge sources" link-type="anchor"/>
+                        <link url="../KnowledgeSources" text="Knowledge sources" link-type="anchor" parameter-map="{organizationPartyId:cfg.organizationPartyId}"/>
                         <label type="div" style="text-caption m-muted" text="The wiki spaces whose articles agents are offered and send to customers."/>
                         <!-- P13: the feedback forms; when they are sent is ServiceDefaults' Feedback delivery -->
-                        <link url="/qapps/CustomerService/Settings/FeedbackForms?organizationPartyId=${cfg.organizationPartyId}" url-type="plain"
-                                text="Feedback forms" link-type="anchor"/>
+                        <link url="../FeedbackForms" text="Feedback forms" link-type="anchor" parameter-map="{organizationPartyId:cfg.organizationPartyId}"/>
                         <label type="div" style="text-caption m-muted" text="The questions a customer answers once a case is resolved; Service defaults says when they are sent."/>
                     </box-body>
                 </container-box>
@@ -117,8 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Channels"/>
                     <box-body>
-                        <link url="/qapps/CustomerService/Settings/ChannelRouting?organizationPartyId=${cfg.organizationPartyId}" url-type="plain"
-                                text="Channel routing" link-type="anchor"/>
+                        <link url="../ChannelRouting" text="Channel routing" link-type="anchor" parameter-map="{organizationPartyId:cfg.organizationPartyId}"/>
                         <label type="div" style="text-caption m-muted"
                                 text="Which queue mail, the public form, the forum and chat file into, the acknowledgement, and what is held for review."/>
                     </box-body>
