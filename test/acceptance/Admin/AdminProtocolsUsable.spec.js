@@ -18,6 +18,7 @@
 // Run: ./moq accept mr-boss --spec AdminProtocolsUsable
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {users, asUser, system, invoke, page} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const C = "org.moqui.admin.ConfigurationServices."
 const O = "org.moqui.admin.OperationServices."
 const MESSAGE = "moqui.basic.email.EmailMessage"
@@ -89,7 +90,7 @@ feature("ProtocolsHome tells SMTP reception that is off, the web protocols and a
     when() {
         const out = {}
         out.read = asUser(users.integrations, () => invoke(C + "get#ProtocolReadiness"))
-        out.home = asUser(users.integrations, () => page("Protocols/Home"))
+        out.home = asUser(users.integrations, () => webPage("Admin", "Protocols/Home"))
         out.configuration = asUser(users.integrations, () => page("Protocols/ServerConfiguration", {protocolKey: "smtpIn"}))
         post(users.integrations, "Protocols/ServerConfiguration/runCheck", {
             checkProtocolKey: "smtpIn",
@@ -119,7 +120,8 @@ feature("ProtocolsHome tells SMTP reception that is off, the web protocols and a
         opened(out.home)
         out.home.output.includes("ProtocolReadiness") && out.home.output.includes("Mail reception")
         out.home.output.includes("smtp-server@enabled is false") && out.home.output.includes("Not in this build")
-        out.home.output.includes("Comms/Settings/MailAccounts") && out.home.output.includes("Protocols/MailRelays")
+        linkTo(out.home.output, "Comms/Settings/MailAccounts", {subscreens: true}) !== ""
+        linkTo(out.home.output, "Admin/Protocols/MailRelays") !== ""
         opened(out.configuration)
         out.configuration.output.includes("EffectiveProtocolSettings") &&
             out.configuration.output.includes("Gateway addresses allowed")
