@@ -1167,7 +1167,7 @@ Consent asserting the resolver's paths where they locked in /qapps strings. Left
 no resolver: Commons.xml openRecord's fallback to the /qapps shell, the eventUrl passed to Mantle for notifications and
 mail, Knowledge's board link from the comms@app-root setting, the m-record-card card-url, and the Commons services'
 palette, record, Today and notification URLs. Search's file hits, Git access and the Comms settings card have no
-regression render that shows them; activity retest pending. Review follow-up (the commit after 1ebf3c0f): the contact
+regression render that shows them; activity retest pending. Review follow-up (5c7c298b): the contact
 record's Chat, Email, consent, Marketing consent and quick create strings, Schedules' admin link and the Comms settings
 card (now a //Comms/Settings link) are offered only where the user may open that app, by the built URL's getDisableLink
 as a link is; openRead's default response is "." so the drawer's mount keeps its page. The contact record's Print stays
