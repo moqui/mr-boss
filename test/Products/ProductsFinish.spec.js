@@ -211,7 +211,15 @@ feature("resolved list and explanation output render in #mode", {
                 {priceListId: "BOSS_PRICE_LIST", productIds: "BOSS_PRD_OWN", runEffectivePrices: true},
                 mode
             ),
-            trace: render("Prices/PriceExplain", {productId: "BOSS_PRD_OWN", organizationPartyId: "ORG_ZIZI_SERVICES"}, mode)
+            // qvt: the shared screen itself, not the wrapper's subscreens placeholder that a fragment of its level is
+            trace: render(
+                "Prices/PriceExplain",
+                Object.assign(
+                    {productId: "BOSS_PRD_OWN", organizationPartyId: "ORG_ZIZI_SERVICES"},
+                    mode === "qvt" ? {lastStandalone: "true"} : {}
+                ),
+                mode
+            )
         }))
     },
     then({list, trace, mode}) {
@@ -219,5 +227,7 @@ feature("resolved list and explanation output render in #mode", {
         trace.errorMessages.length == 0
         if (mode !== "qvt") list.output.includes("BOSS_PRD_OWN")
         !trace.output.includes("SERV-SUPPLY-01")
+        // COM-UI-006: the trace's CSV export is offered in qvt too, as html offers it
+        mode !== "qvt" || /renderMode=csv/.test(trace.output)
     }
 })

@@ -325,7 +325,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Price explanation" />
                     <box-body>
-                        <form-list show-csv-button="true" name="PriceTrace" list="traceRows" skip-form="true" paginate="false">
+                        <!-- select-columns also brings the Export menu into the qvt toolbar, which the framework leaves out of an
+                            unpaginated list whose only tools are exports (COM-UI-006) -->
+                        <form-list show-csv-button="true" name="PriceTrace" list="traceRows" skip-form="true" paginate="false"
+                                select-columns="true">
                             <field name="sequence">
                                 <default-field title="Step">
                                     <display />
