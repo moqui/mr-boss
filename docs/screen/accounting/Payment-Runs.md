@@ -1,0 +1,65 @@
+## Payment Runs
+
+A payment run pays the organization's due supplier bills together, from one bank account, by ACH bank transfer or by
+check. It is proposed by payables staff, approved by a finance approver and executed by treasury. Payables > Payment
+runs lists the runs with their bank account, pay date, total, progress and status.
+
+### Statuses
+
+- **Proposed**: the run is being prepared; its bills can be changed.
+- **Approved**: a finance approver approved the bills and amounts as they stand. Changing the selection, or a change
+  to a paid supplier's bank details, sends the run back to Proposed, and the header says why.
+- **Executed**: every payment of the run is made and applied.
+- **Cancelled**: cancelled before it was executed.
+
+### Starting a run
+
+New run takes the bank account to pay from, ACH bank transfer or Check, Bills due through, the pay date and a note. The
+run selects the organization's approved bills open in its base currency and due through that date, and bills whose
+early-payment discount is still open on the pay date. Some bills are left out and listed with Why: a bill on hold, a
+bill already in another open run, and for ACH a supplier with no current bank account. A bill that is in a run cannot
+be put in another until that run's payment is applied or the run is cancelled.
+
+### The run
+
+The header shows the bank account (masked), the pay date and status, who approved it, and the one action the status
+calls for:
+
+- **Send for approval**: notifies the finance approvers.
+- **Approve run**: for a finance approver, refused while a bill in the run is on hold. The person who started the run
+  cannot approve it unless self approval is turned on, and then the approval is marked self-approved.
+- **Execute run**: for treasury, pays each supplier in the approved run. A pay date in the past is refused.
+- **Resume execution**: shown when an execution did not finish, with the reason in the header. Suppliers already paid
+  are not paid again.
+
+The totals are To pay, Bills, Discounts taken, Left out and Failed. Bills in the run lists each bill with its supplier,
+the bank account it pays to, due date, open amount, discount and the date the discount is open through, the amount to
+pay and, once executed, its payment (with the check number) and result. Leave out takes a bill out of the run with a
+reason; Put back returns one you left out.
+
+More holds Refresh selection (selects the due bills again), Download bank file (the same file each time it is
+downloaded), Import bank returns and Cancel run with a reason.
+
+### Execution and returns
+
+Each supplier is paid on its own: holds, approval, open amounts, discounts and bank account are read again first. A
+supplier that fails has the reason on its bills and the others keep their payments. A discount taken is applied to the
+bill as a prompt-payment credit before the payment. A check is numbered; an ACH run's bank file holds only the run's
+payments.
+
+Import bank returns takes the bank's NACHA return file, or its pasted contents. A returned payment is declined, its
+posting reversed, its bills marked Returned with the bank's reason and the discount credits on them cancelled.
+
+### Payment terms and discounts
+
+A bill's due dates and discounts come from its payment terms, set when it is approved. In Settings > Payment terms a
+term can have up to three portions, each a share of the total due some days after the bill date, with an optional
+early-payment discount within a number of days. New bills take the lines in effect; issued ones keep their own.
+
+### Payables workbench and settlement review
+
+The Payables workbench shows one supplier's open bills, with due dates, discounts and holds, beside its credits and
+payments. Add allocation applies a credit or payment to a bill, and Add discount or write-off adjusts what remains.
+Preview settlement opens the settlement review: the allocations, adjustments and each document's balance before and
+after. Confirm settlement applies it; if the selection changed after the review was prepared, go back and preview
+again. A review expires and is seen only by the person who prepared it.
