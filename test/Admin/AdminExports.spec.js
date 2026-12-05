@@ -13,6 +13,7 @@
 // Run: ./moq test mr-boss --spec AdminExports
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, page} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const T = "org.moqui.admin.DataTransferServices."
 const BATCH = "moqui.server.TransferBatch"
 const TARGET = "contactBookVCard"
@@ -73,7 +74,8 @@ spec({
                 passwordBase64: demo.passwordBase64,
                 passwordSetDate: demo.passwordSetDate
             })
-            for (const userGroupId of ["BOSS_USERS", "BOSS_ADMIN", "BOSS_ADMIN_DATA"])
+            // Insights' report author too, so the owner's place of a dataset's rows (Insights' Datasets) is a link for them
+            for (const userGroupId of ["BOSS_USERS", "BOSS_ADMIN", "BOSS_ADMIN_DATA", "BOSS_INSIGHTS", "BOSS_INSIGHTS_AUTHOR"])
                 make("moqui.security.UserGroupMember", {userGroupId, userId: exporter.userId, fromDate: 0})
             // a scheduled report's occurrence of another owner, with a delivery to its own recipient
             const now = Number(ec.user.nowTimestamp)
@@ -208,7 +210,8 @@ feature(
             out.backupList = serviceAs(users.backup, T + "find#ExportRuns")
             // the report behind a delivery: its recipient's alone
             out.report = serviceAs(users.data, "org.moqui.report.ReportServices.get#RecipientReport", {deliveryId})
-            out.exports = asUser(exporter.username, () => page("Data/Exports"))
+            // from the webroot, as the shell fetches it, so the owner routes' screen links (//Insights/...) resolve
+            out.exports = asUser(exporter.username, () => webPage("Admin", "Data/Exports"))
             out.wizard = asUser(exporter.username, () =>
                 page("Data/DataExport", {targetId: TARGET, scopeKey: bookId, review: "true"})
             )
@@ -241,7 +244,7 @@ feature(
                     target => target.targetId === "insightsDatasetRows" && target.ownerRoute === "insightsDatasets"
                 )
             )
-            assert(out.exports.output.includes("/qapps/Insights/ReportBuilder/Datasets"), "the owner's place is not linked")
+            assert(linkTo(out.exports.output, "Insights/ReportBuilder/Datasets") !== "", "the owner's place is not linked")
             assert(has(out.backupList.error, /ADMIN_TRANSFER_VIEW is required/), out.backupList.error)
             assert(
                 !out.report.contentBase64 && out.report.available !== true,

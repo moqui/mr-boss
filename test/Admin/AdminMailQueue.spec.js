@@ -10,7 +10,7 @@
 // Run: ./moq test mr-boss --spec AdminMailQueue
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {users, asUser, system, page} = lib
-const {webPage} = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const MESSAGE = "moqui.basic.email.EmailMessage"
 const SERVER = "moqui.basic.email.EmailServer"
 const CHECK = "moqui.server.ConnectionCheck"
@@ -96,9 +96,11 @@ feature(
     {
         when() {
             return {
-                // the three screens' one render each
-                queue: asUser(users.operations, () => page("Protocols/MailQueue", {emailServerId: serverId, state: "all"})),
-                // from the webroot, so that its links into Comms (//Comms/...) resolve as they do in the shell
+                // the three screens' one render each; the queue and home from the webroot, so that their links into Comms
+                // (//Comms/...) resolve as they do in the shell
+                queue: asUser(users.operations, () =>
+                    webPage("Admin", "Protocols/MailQueue", {emailServerId: serverId, state: "all"})
+                ),
                 home: asUser(users.integrations, () => webPage("Admin", "Protocols/Home")),
                 configuration: asUser(users.integrations, () => page("Protocols/ServerConfiguration", {protocolKey: "smtpIn"}))
             }
@@ -109,7 +111,7 @@ feature(
             queue.output.includes("Not sent") && queue.output.includes("May have been sent")
             // what each owner allows: the mail service's own is sent again or settled here, a mail account's is its sender's
             queue.output.includes("Send again") && queue.output.includes("Settle_" + ids.maybe)
-            queue.output.includes("/qapps/Comms/Settings/MailAccounts") && queue.output.includes("Mail account")
+            linkTo(queue.output, "Comms/Settings/MailAccounts", {subscreens: true}) !== "" && queue.output.includes("Mail account")
             queue.output.includes("(address)")
             // a settlement is shown as that, with its reason, and is offered nothing; no row reads Sent
             queue.output.includes(ids.settled) && queue.output.includes("Settled: reported delivered")
