@@ -81,6 +81,9 @@ default.
 
 ## Outputs (design §11)
 
+Where each output is on the screens and what it is for, as the user sees them, is in
+[screen/manufacturing/Manufacturing-Outputs.md](screen/manufacturing/Manufacturing-Outputs.md).
+
 | Output | Where |
 | --- | --- |
 | Traveler and pick sheet | `WorkOrderDetail/Traveler`, `WorkOrderDetail/PickSheet` |

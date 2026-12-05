@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<entity-facade-xml type="seed">
+    <!-- The screens' help (the header's help button and the terminal's F1): each row attaches a document to a screen, where
+        it shows on that screen and its subscreens, so a detail screen's covers each of its tabs and a shared screen's
+        (screen/Shared/) each app that mounts it. Mantle's references first (docIndex 100s), then the app's own (200s);
+        a screen lists them in docIndex order. How a document is written: mr-mantle docs/screen/README.md. -->
+    <!-- Mantle's references: order, invoice, payment, shipment and GL account class (mr-mantle docs/screen) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/OrderDetail.xml" docIndex="110"
+            docTitle="Order Statuses" docLocation="component://mr-mantle/docs/screen/order/Order-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Orders/Orders.xml" docIndex="110"
+            docTitle="Order Statuses" docLocation="component://mr-mantle/docs/screen/order/Order-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Quotes/Quotes.xml" docIndex="110"
+            docTitle="Order Statuses" docLocation="component://mr-mantle/docs/screen/order/Order-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml" docIndex="110"
+            docTitle="Order Statuses" docLocation="component://mr-mantle/docs/screen/order/Order-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Orders/Orders.xml" docIndex="110"
+            docTitle="Order Statuses" docLocation="component://mr-mantle/docs/screen/order/Order-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Commerce/Orders/Orders.xml" docIndex="110"
+            docTitle="Order Statuses" docLocation="component://mr-mantle/docs/screen/order/Order-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/OrderDetail.xml" docIndex="100"
+            docTitle="Order Roles and Parts" docLocation="component://mr-mantle/docs/screen/order/Order-Roles-Parts.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Orders/Orders.xml" docIndex="100"
+            docTitle="Order Roles and Parts" docLocation="component://mr-mantle/docs/screen/order/Order-Roles-Parts.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml" docIndex="100"
+            docTitle="Order Roles and Parts" docLocation="component://mr-mantle/docs/screen/order/Order-Roles-Parts.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/InvoiceDetail.xml" docIndex="100"
+            docTitle="Invoice Statuses" docLocation="component://mr-mantle/docs/screen/account/Invoice-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml" docIndex="100"
+            docTitle="Invoice Statuses" docLocation="component://mr-mantle/docs/screen/account/Invoice-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/BillDetail.xml" docIndex="100"
+            docTitle="Invoice Statuses" docLocation="component://mr-mantle/docs/screen/account/Invoice-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Receivables/Invoices.xml" docIndex="100"
+            docTitle="Invoice Statuses" docLocation="component://mr-mantle/docs/screen/account/Invoice-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/Bills.xml" docIndex="100"
+            docTitle="Invoice Statuses" docLocation="component://mr-mantle/docs/screen/account/Invoice-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Bills/BillList.xml" docIndex="100"
+            docTitle="Invoice Statuses" docLocation="component://mr-mantle/docs/screen/account/Invoice-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payments/Payments.xml" docIndex="100"
+            docTitle="Payment Statuses" docLocation="component://mr-mantle/docs/screen/account/Payment-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml" docIndex="100"
+            docTitle="Payment Statuses" docLocation="component://mr-mantle/docs/screen/account/Payment-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/ShipmentDetail.xml" docIndex="100"
+            docTitle="Shipment Statuses" docLocation="component://mr-mantle/docs/screen/shipment/Shipment-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Shipping/Shipments.xml" docIndex="100"
+            docTitle="Shipment Statuses" docLocation="component://mr-mantle/docs/screen/shipment/Shipment-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Receiving/Receipts.xml" docIndex="100"
+            docTitle="Shipment Statuses" docLocation="component://mr-mantle/docs/screen/shipment/Shipment-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Receiving/Receipts.xml" docIndex="100"
+            docTitle="Shipment Statuses" docLocation="component://mr-mantle/docs/screen/shipment/Shipment-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml" docIndex="100"
+            docTitle="GL Account Classes" docLocation="component://mr-mantle/docs/screen/account/GL-Account-Class.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml" docIndex="100"
+            docTitle="GL Account Classes" docLocation="component://mr-mantle/docs/screen/account/GL-Account-Class.md"/>
+
+    <!-- Accounting (docs/screen/accounting) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Home.xml" docIndex="200"
+            docTitle="Accounting overview" docLocation="component://mr-boss/docs/screen/accounting/Accounting-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Settings/Setup.xml" docIndex="200"
+            docTitle="Accounting setup and preferences" docLocation="component://mr-boss/docs/screen/accounting/Accounting-Setup.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml" docIndex="200"
+            docTitle="Accounting setup and preferences" docLocation="component://mr-boss/docs/screen/accounting/Accounting-Setup.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/Bills.xml" docIndex="200"
+            docTitle="Bills, approval and holds" docLocation="component://mr-boss/docs/screen/accounting/Bill-Approval-Holds.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/BillDetail.xml" docIndex="200"
+            docTitle="Bills, approval and holds" docLocation="component://mr-boss/docs/screen/accounting/Bill-Approval-Holds.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml" docIndex="200"
+            docTitle="Bills, approval and holds" docLocation="component://mr-boss/docs/screen/accounting/Bill-Approval-Holds.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Approvals.xml" docIndex="200"
+            docTitle="Bills, approval and holds" docLocation="component://mr-boss/docs/screen/accounting/Bill-Approval-Holds.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/InvoiceMatch.xml" docIndex="210"
+            docTitle="Invoice matching" docLocation="component://mr-boss/docs/screen/accounting/Invoice-Matching.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml" docIndex="210"
+            docTitle="Invoice matching" docLocation="component://mr-boss/docs/screen/accounting/Invoice-Matching.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml" docIndex="210"
+            docTitle="Invoice matching" docLocation="component://mr-boss/docs/screen/accounting/Invoice-Matching.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/PaymentRuns.xml" docIndex="200"
+            docTitle="Payment runs" docLocation="component://mr-boss/docs/screen/accounting/Payment-Runs.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml" docIndex="200"
+            docTitle="Payment runs" docLocation="component://mr-boss/docs/screen/accounting/Payment-Runs.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/SettlementReview.xml" docIndex="200"
+            docTitle="Payment runs" docLocation="component://mr-boss/docs/screen/accounting/Payment-Runs.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/PayablesWorkbench.xml" docIndex="200"
+            docTitle="Payment runs" docLocation="component://mr-boss/docs/screen/accounting/Payment-Runs.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml" docIndex="200"
+            docTitle="Payment runs" docLocation="component://mr-boss/docs/screen/accounting/Payment-Runs.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Receivables/Collections.xml" docIndex="200"
+            docTitle="Collections, credit and recurring invoices" docLocation="component://mr-boss/docs/screen/accounting/Collections-Credit.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Receivables/Dunning.xml" docIndex="200"
+            docTitle="Collections, credit and recurring invoices" docLocation="component://mr-boss/docs/screen/accounting/Collections-Credit.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml" docIndex="200"
+            docTitle="Collections, credit and recurring invoices" docLocation="component://mr-boss/docs/screen/accounting/Collections-Credit.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/Customer360/Credit.xml" docIndex="200"
+            docTitle="Collections, credit and recurring invoices" docLocation="component://mr-boss/docs/screen/accounting/Collections-Credit.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Banking/Reconciliations.xml" docIndex="200"
+            docTitle="Bank reconciliation" docLocation="component://mr-boss/docs/screen/accounting/Bank-Reconciliation.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Banking/StatementImport.xml" docIndex="200"
+            docTitle="Bank reconciliation" docLocation="component://mr-boss/docs/screen/accounting/Bank-Reconciliation.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml" docIndex="200"
+            docTitle="Bank reconciliation" docLocation="component://mr-boss/docs/screen/accounting/Bank-Reconciliation.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Banking/BankRules.xml" docIndex="200"
+            docTitle="Bank reconciliation" docLocation="component://mr-boss/docs/screen/accounting/Bank-Reconciliation.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Banking/UnmatchedTransactions.xml" docIndex="200"
+            docTitle="Bank reconciliation" docLocation="component://mr-boss/docs/screen/accounting/Bank-Reconciliation.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml" docIndex="200"
+            docTitle="Period close" docLocation="component://mr-boss/docs/screen/accounting/Period-Close.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/PeriodClose/Periods.xml" docIndex="200"
+            docTitle="Period close" docLocation="component://mr-boss/docs/screen/accounting/Period-Close.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml" docIndex="200"
+            docTitle="Period close" docLocation="component://mr-boss/docs/screen/accounting/Period-Close.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/FixedAssets.xml" docIndex="200"
+            docTitle="Fixed assets" docLocation="component://mr-boss/docs/screen/accounting/Fixed-Assets.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Budgets.xml" docIndex="200"
+            docTitle="Budgets" docLocation="component://mr-boss/docs/screen/accounting/Budgets.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Inventory.xml" docIndex="200"
+            docTitle="Inventory valuation and landed costs" docLocation="component://mr-boss/docs/screen/accounting/Inventory-Valuation.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Payables/LandedCosts.xml" docIndex="200"
+            docTitle="Inventory valuation and landed costs" docLocation="component://mr-boss/docs/screen/accounting/Inventory-Valuation.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Accounting/Settings/Currencies.xml" docIndex="200"
+            docTitle="Currencies and exchange rates" docLocation="component://mr-boss/docs/screen/accounting/Currencies.md"/>
+
+    <!-- Warehouse (docs/screen/warehouse) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Home.xml" docIndex="200"
+            docTitle="Warehouse overview" docLocation="component://mr-boss/docs/screen/warehouse/Warehouse-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Receiving/Receipts.xml" docIndex="200"
+            docTitle="Receiving" docLocation="component://mr-boss/docs/screen/warehouse/Receiving.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Receiving/Receive.xml" docIndex="200"
+            docTitle="Receiving" docLocation="component://mr-boss/docs/screen/warehouse/Receiving.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Receiving/Putaway.xml" docIndex="200"
+            docTitle="Putaway and putaway rules" docLocation="component://mr-boss/docs/screen/warehouse/Putaway.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml" docIndex="200"
+            docTitle="Putaway and putaway rules" docLocation="component://mr-boss/docs/screen/warehouse/Putaway.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Counts.xml" docIndex="200"
+            docTitle="Counts" docLocation="component://mr-boss/docs/screen/warehouse/Counts.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Picking.xml" docIndex="200"
+            docTitle="Picking" docLocation="component://mr-boss/docs/screen/warehouse/Picking.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Shipping/Pack.xml" docIndex="200"
+            docTitle="Packing" docLocation="component://mr-boss/docs/screen/warehouse/Packing.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Shipping/Ship.xml" docIndex="200"
+            docTitle="Shipping, labels and printers" docLocation="component://mr-boss/docs/screen/warehouse/Shipping-Labels.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml" docIndex="200"
+            docTitle="Shipping, labels and printers" docLocation="component://mr-boss/docs/screen/warehouse/Shipping-Labels.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Locations/Carriers.xml" docIndex="200"
+            docTitle="Shipping, labels and printers" docLocation="component://mr-boss/docs/screen/warehouse/Shipping-Labels.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Locations/Printers.xml" docIndex="200"
+            docTitle="Shipping, labels and printers" docLocation="component://mr-boss/docs/screen/warehouse/Shipping-Labels.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/QualityInspection.xml" docIndex="200"
+            docTitle="Inspection" docLocation="component://mr-boss/docs/screen/warehouse/Inspection.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/InspectionTemplates.xml" docIndex="200"
+            docTitle="Inspection" docLocation="component://mr-boss/docs/screen/warehouse/Inspection.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Inspection/Inspections.xml" docIndex="200"
+            docTitle="Inspection" docLocation="component://mr-boss/docs/screen/warehouse/Inspection.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Shared/ReturnDetail.xml" docIndex="200"
+            docTitle="Returns" docLocation="component://mr-boss/docs/screen/warehouse/Returns.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Returns/Returns.xml" docIndex="200"
+            docTitle="Returns" docLocation="component://mr-boss/docs/screen/warehouse/Returns.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Transfers/Transfers.xml" docIndex="200"
+            docTitle="Transfers and stock requests" docLocation="component://mr-boss/docs/screen/warehouse/Transfers-Requests.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Transfers/StockRequests.xml" docIndex="200"
+            docTitle="Transfers and stock requests" docLocation="component://mr-boss/docs/screen/warehouse/Transfers-Requests.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Settings/StockPolicies.xml" docIndex="200"
+            docTitle="Stock and reservation policies" docLocation="component://mr-boss/docs/screen/warehouse/Stock-Policies.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Settings/ReservationPolicies.xml" docIndex="200"
+            docTitle="Stock and reservation policies" docLocation="component://mr-boss/docs/screen/warehouse/Stock-Policies.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Inventory/Adjustments.xml" docIndex="200"
+            docTitle="Adjustments, scrap and repack" docLocation="component://mr-boss/docs/screen/warehouse/Adjustments.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Warehouse/Transfers/Repack.xml" docIndex="200"
+            docTitle="Adjustments, scrap and repack" docLocation="component://mr-boss/docs/screen/warehouse/Adjustments.md"/>
+
+    <!-- Manufacturing and Products -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Manufacturing/Home.xml" docIndex="200"
+            docTitle="Manufacturing prints and exports" docLocation="component://mr-boss/docs/screen/manufacturing/Manufacturing-Outputs.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Products/ProductImport.xml" docIndex="200"
+            docTitle="Product import" docLocation="component://mr-boss/docs/screen/products/Product-Import.md"/>
+</entity-facade-xml>

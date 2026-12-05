@@ -26,6 +26,9 @@ setup and activation); P4–P5 were reviewed and rebuilt on Mantle's services (R
 | Tax | Tax/TaxAuthorities, TaxRates (with the simulation), TaxStatements and TaxStatementDetail, for the tax group and finance administrators |
 | Budgets | Budgets/Budgets, BudgetDetail and BudgetControls, for the GL, reader, approver and finance admin groups; Reports/BudgetVariance |
 
+The app's areas and Home as the user sees them are in
+[screen/accounting/Accounting-Overview.md](screen/accounting/Accounting-Overview.md).
+
 All routes are under `/qapps/Accounting`. Record routes take `recordId`; reads, mutations, search choices, exports,
 record links and files validate their organizations and records on the server. Report navigation and print URLs
 retain organization, date/period, currency and dimension filters. Mantle's record reads return display text: dates in
@@ -101,6 +104,8 @@ Preferences and clone application refuse routine changes to the currency, fiscal
 history. Clone previews preserve destination conflicts, name mappings incompatible with the destination, and reject stale inputs. Mantle's invoice/order numbering
 fields remain authoritative; issued identities are not rewritten. Terms have portions and discounts (P8). Currency rates are dated,
 positive and source-labelled; malformed independent CSV rows are retained as failures while valid rows commit.
+What the user sees of the preferences and the copy is in
+[screen/accounting/Accounting-Setup.md](screen/accounting/Accounting-Setup.md).
 
 PaymentGatewayOrganization records are provisioned outside finance forms in Admin. Only active organization
 bindings are offered for a new method binding. Finance sees gateway IDs/descriptions and masked identifiers, never
@@ -142,6 +147,7 @@ has the contracts). Mantle decides every financial question; BOSS shapes its ans
 
 Mantle owns intake, approval, holds and the supplier profile ([mr-mantle AccountingImplementation](../../mr-mantle/docs/AccountingImplementation.md)
 "Payables"); the screens call it after the Accounting access check.
+What the user sees is in [screen/accounting/Bill-Approval-Holds.md](screen/accounting/Bill-Approval-Holds.md).
 
 - **Screen services.** `PayableScreenServices.xml` (with `Payables.js`): `find#Bills` over `find#Payables` with the
   queue tabs, `get#SupplierContext` over `get#SupplierFinance`, `get#OrderContext` and `get#ShipmentContext` for the
@@ -152,7 +158,8 @@ Mantle owns intake, approval, holds and the supplier profile ([mr-mantle Account
   incoming bill and Approve (`approve#Payable`) otherwise, Place hold beside it; a held bill shows its holds in a
   banner and has no Approve. The Holds tab releases (`release#InvoiceHold`, never by the placer) and asks for a
   release (`request#HoldRelease`). The other tabs are InvoiceDetail's, which read any invoice the user may see.
-- **ExpensePosting** lists a person's bills awaiting finance and approves each with its posting day.
+- **ExpensePosting** approves with `approve#Payable` and its posting day.
+  What the user sees is in [screen/accounting/Bill-Approval-Holds.md](screen/accounting/Bill-Approval-Holds.md).
 - **Supplier360** is Accounting's own 360 screen (Products' `Shared/Supplier360` keeps the buying context; a shared
   screen's tabs are the same for every mount, impl-accounting F135). Agreements and terms changes the supplier
   profile; Finance details is Customer360's template (`template/AccountingFinanceDetails.xml`) with side supplier.
@@ -194,6 +201,7 @@ public screen, group or token route; a customer or supplier contact is a PASS pu
 Mantle owns the match, its policy, the re-evaluation job and the legacy backfill (`InvoiceMatchServices`;
 [mr-mantle AccountingImplementation](../../mr-mantle/docs/AccountingImplementation.md) "Matching"); the screens call it
 after the Accounting access check and add no service of their own.
+What the user sees is in [screen/accounting/Invoice-Matching.md](screen/accounting/Invoice-Matching.md).
 
 - **Match tab.** BillDetail's Match tab is `Shared/InvoiceMatch` with the Accounting context (appRoot Accounting): the
   bill lines on the left and their order and receipt sources on the right, from `evaluate#InvoiceMatch`, with what each
@@ -202,11 +210,10 @@ after the Accounting access check and add no service of their own.
   that holds puts the bill on hold, and the approver releases it on the Holds tab. An applied match shows its result,
   whether it waits for re-evaluation, and Unapply match. The match group reads bills (`PAYABLE_VIEW`) and reaches
   Payables.
-- **LegacyMatches** (`Payables/LegacyMatches`, `INVOICE_MATCH`): preview the links the earlier bills' evidence
-  supports, with the ambiguous lines and those with no evidence, then Link bills; each bill is linked on its own.
-- **MatchPolicies** (`Settings/MatchPolicies`, finance admin): the policy rows in effect, or all with ended ones;
-  Change policy starts a row for the organization, a category or a product, End ends an override. It links to
-  LegacyMatches, since Settings is the administrator's.
+- **LegacyMatches** (`Payables/LegacyMatches`, `INVOICE_MATCH`): `preview#LegacyMatches`, then `apply#LegacyMatches`,
+  each bill on its own.
+- **MatchPolicies** (`Settings/MatchPolicies`, finance admin): `get#MatchPolicies`, `store#MatchPolicy` and
+  `end#MatchPolicy`. It links to LegacyMatches, since Settings is the administrator's.
 - **Demo.** BOSS_ACCT_ORG's policy (received basis, 2% on price, hold); BOSS_ACCT_PO_MATCH received in full (ten at 8);
   BOSS_ACCT_BILL_MATCH (six at 8) and BOSS_ACCT_BILL_PRICE (four at 9, outside the tolerance) wait for their match.
 
@@ -217,15 +224,15 @@ statements. Its screens call Mantle's `ReconciliationServices` and the deposit s
 contracts are in mr-mantle's AccountingImplementation, "Banking (P9)"); a transition that calls an older bank line
 service (`create#`, `reconcile#`, `unreconcile#`, `noReconcile#PaymentMethodTrans`, `match#PaymentMethodTransUnmatched`)
 or a financial account movement calls `check#BankAccess` or `check#FinancialAccountAccess` first.
+What the user sees is in [screen/accounting/Bank-Reconciliation.md](screen/accounting/Bank-Reconciliation.md).
 
 - **Screen services.** `BankServices.xml` holds the list reads (`find#Reconciliations`, `find#Rules`,
   `find#FinancialAccounts`, `get#FinancialAccount`); `Banking.js` the routes and the bank drop-downs of the shared
   choices transition (`bankAccounts`, `bankLineCandidates`, `depositReceipts`).
-- **Statements.** StatementImport reads a file or pasted text, shows each row as new, a duplicate or rejected, and
-  imports the new lines. ReconciliationDetail lists the period's lines in date order (a sequential list on terminal),
-  each matched, cleared or left unreconciled with a reason from its row, and Clear selected for several.
-- **Rules.** BankRules is under Banking, not Settings (impl-accounting §4). A rule suggests; one set to reconcile does
-  so only for an exact, unambiguous match (Apply rules on UnmatchedTransactions). Test shows what it would do.
+- **Statements.** StatementImport reviews (`review#StatementImport`) and then imports (`commit#StatementImport`);
+  ReconciliationDetail's lines are a sequential list on terminal.
+- **Rules.** BankRules is under Banking, not Settings (impl-accounting §4); Test is `test#Rule` and Apply rules on
+  UnmatchedTransactions is `apply#Rules`.
 - **Demo.** BOSS_ACCT_BANK, "Operating account", with three receipts into it, two open bank lines and a rule for the
   payment customer; the organization's stored-value accounts are assigned (impl-accounting F190).
 
@@ -233,6 +240,7 @@ or a financial account movement calls `check#BankAccess` or `check#FinancialAcco
 
 The close, its checklist and the period runs are Mantle's (`CloseServices`, `PeriodRunServices`; mr-mantle's
 AccountingImplementation, "Period close (P11)"); the screens call them after the Accounting access check.
+What the user sees is in [screen/accounting/Period-Close.md](screen/accounting/Period-Close.md).
 
 - **PeriodCloseDetail** shows `get#Checklist`: each row that is not clear with its count and items, each item linked to
   the screen that resolves it (an invoice, bill, payment, journal entry, bank account or period) where the user may open
@@ -252,6 +260,7 @@ AccountingImplementation, "Period close (P11)"); the screens call them after the
 The valuation, landed costs and cost repair are Mantle's (`InventoryReportServices`, `AssetBookServices`; mr-mantle's
 AccountingImplementation, "Valuation and landed costs (P13)"); the screens call them after the Accounting access check
 and add no service of their own.
+What the user sees is in [screen/accounting/Inventory-Valuation.md](screen/accounting/Inventory-Valuation.md).
 
 - **InventoryValuation** is Products' `Shared/InventoryValuation` with the Accounting context (appRoot Accounting, at
   `Accounting/Inventory/InventoryValuation`; `template/AccountingInventory.xml`): the organization, facility, product and
@@ -279,6 +288,7 @@ and add no service of their own.
 
 The books, classes and depreciation are Mantle's (`AssetBookServices`; mr-mantle's AccountingImplementation, "Fixed
 assets (P12)"); the screens call them after the Accounting access check.
+What the user sees is in [screen/accounting/Fixed-Assets.md](screen/accounting/Fixed-Assets.md).
 
 - **FixedAssets** lists `ironstone.accounting.AssetBookServices.find#Assets`: each fixed asset with its class, in-service
   day, cost, depreciation, net book, location and book state (not capitalized, in service, disposed); Run depreciation
@@ -314,6 +324,7 @@ and two IRS-registered suppliers paid this year, one without a taxpayer number.
 
 Mantle owns payment terms, due schedules and runs ([mr-mantle AccountingImplementation](../../mr-mantle/docs/AccountingImplementation.md)
 "Payment terms and payment runs"); the screens call it after the Accounting access check.
+What the user sees is in [screen/accounting/Payment-Runs.md](screen/accounting/Payment-Runs.md).
 
 - **Screen services.** `PaymentRunServices.xml` (with `PaymentRuns.js`): `find#Runs`, a page of the organization's runs
   with their masked bank account, dates, total and progress, and `get#RunContext` over `get#Run`, with the run's bills
@@ -330,8 +341,7 @@ Mantle owns payment terms, due schedules and runs ([mr-mantle AccountingImplemen
   and the draft applying them (ApplySupplierCredit), reviewed in Payables/SettlementReview. ReceivablesWorkbench and
   Receivables/SettlementReview are the same template with direction receivable; `Settlements.js` names each side's
   documents and screens. Each route screen sets `direction` in its `always-actions`, so its transitions run on its side.
-- **PaymentTerms** shows each term's portions and discounts; New payment term takes an optional discount, and Edit lines
-  saves up to three portions (`store#SettlementTerm` with `lines`).
+- **PaymentTerms** saves a term's portions and discounts through `store#SettlementTerm` with `lines`.
 - **Approvals** adds the PaymentRunApproval topic; a row opens the run.
 - **Access.** Treasury (`BOSS_ACCOUNTING_TREASURY`) reaches Payables and holds `PAYABLE_VIEW`: it executes runs and reads
   the bills they pay. Approvers hold `PAYMENT_RUN_APPROVE`.
@@ -344,6 +354,7 @@ Mantle owns payment terms, due schedules and runs ([mr-mantle AccountingImplemen
 Mantle owns order holds, credit, collections, dunning, recurring invoices and the aging
 ([mr-mantle AccountingImplementation](../../mr-mantle/docs/AccountingImplementation.md) "Collections, credit and recurring
 invoices (P10)"); the screens call it after the Accounting access check.
+What the user sees is in [screen/accounting/Collections-Credit.md](screen/accounting/Collections-Credit.md).
 
 - **Screen services.** `CollectionServices.xml` (`find#Work`, `find#DunningRuns`, `get#CollectionPolicies`),
   `RecurringServices.xml` (`find#Schedules`) and `HomeServices.get#TodayItems`, with `Collections.js`, which also holds
@@ -359,8 +370,8 @@ invoices (P10)"); the screens call it after the Accounting access check.
   sent or failed with a note (`resolve#DunningNotice`).
 - **CollectionPolicies** (finance admin): the reminder levels (`store#Level`) and the default credit policy
   (`store#Defaults`).
-- **RecurringInvoices**: the invoice schedules (New schedule, the next period's preview, Make draft now, Pause, Resume,
-  End) and the recurring sales orders with their last copy and the last run of the `create_RecurringOrders` job.
+- **RecurringInvoices**: the invoice schedules over `RecurringInvoiceServices`, and the recurring sales orders with the
+  last run of the `create_RecurringOrders` job.
 - **Customer360** gains Credit (`get#CustomerCreditStatus`; Set credit limit for a credit manager or the admin; the
   orders held for credit with Release hold) and Activities (`get#CustomerCollections`, with the contact and promise
   forms). **OrderDetail**'s Accounting context shows the hold banner (the open `OrderHoldReason` rows) with Release hold
@@ -383,8 +394,8 @@ Mantle owns the budget states, revisions, control policies and commitments (`man
 `budgetStatuses`, `commitmentStatuses` and the `BudgetType`, `BudgetControlStage` and `BudgetControlAction` enumerations
 are in `Accounting.js`.
 
-- **Budgets** lists the organization's budgets; New budget (budget editors) starts a draft on a fiscal year or quarter
-  and opens it.
+- **Budgets**: New budget is `create#Budget`.
+  What the user sees is in [screen/accounting/Budgets.md](screen/accounting/Budgets.md).
 - **BudgetDetail**: the record header with Approve budget (`BUDGET_APPROVE`, another user than the creator), the amounts
   of each account for the period and by sub period, Add account and Change on a draft
   (`store#BudgetItemsSubPeriods`), Revise with a reason once approved (`revise#Budget`, matrix form), the revisions with
@@ -453,6 +464,7 @@ order changes (P17)"); ReturnDetail calls them after the Accounting access check
 
 Mantle owns the setup run, the open items and activation (mr-mantle AccountingImplementation, "Setup and activation
 (P19)"); the Setup steps call `mantle.ledger.SetupServices` for finance administrators (the Settings grant).
+What the user sees is in [screen/accounting/Accounting-Setup.md](screen/accounting/Accounting-Setup.md).
 
 - **Setup** (`Settings/Setup`) is a wizard over its steps, the setup run being its draft: **Basis** (the chart template
   of an organization not set up, base currency, fiscal year start, costing basis, opening day and, once set up, the
@@ -474,6 +486,7 @@ Mantle owns the setup run, the open items and activation (mr-mantle AccountingIm
 
 Mantle converts every posting to the organization's base currency and books the realized exchange difference of an
 application (mr-mantle AccountingImplementation, "Base-currency posting (P20)"); no screen converts anything.
+What the user sees is in [screen/accounting/Currencies.md](screen/accounting/Currencies.md).
 
 - **Currencies** (`Settings/Currencies`, finance administrators) adds, with a rate provider chosen in
   AccountingPreferences (Exchange rate provider), **Fetch rates**: the currencies (empty for those of the organization's

@@ -28,6 +28,9 @@ shared screens or call its Mantle contracts extend the contracts below and this 
 | Returns | Returns (list; New return), ReturnDetail (`Shared/ReturnDetail`), ReturnReceipt and SupplierReturnShipment (`Shared/ShipmentDetail`), ReturnSlip (print) (P14); open to every Warehouse user, each action's Mantle service checks its permission |
 | Inspection | Inspections (list and board by status or inspector; Reassign) and InspectionTemplates (`Shared/InspectionTemplates`), TemplatePrint (P8); for the inspect and quality manager groups only (below). QualityInspection (`Shared/QualityInspection`) and InspectionCertificate are at the root (`Warehouse/QualityInspection`), hidden from the menu and open to every Warehouse user |
 
+The areas and who may do what, as the user sees them, are in
+[screen/warehouse/Warehouse-Overview.md](screen/warehouse/Warehouse-Overview.md).
+
 All routes are under `/qapps/Warehouse`. The root (`screen/Warehouse.xml`) runs `get#SharedContext` in its always-actions
 into `warehouse` (capabilities, the selected facility, `sharedLinks`) and sets `appRoot` to `Warehouse`. Shared screen
 parts are in `template/WarehouseParts.xml`: the `choices` and `selectFacility` transitions and the `FacilityPicker`
@@ -188,7 +191,8 @@ record of its owner's or facility owner's organizations under an organization fi
   shows on Home too: assigned counts (P10), inspections (P8), loads open from an earlier day (P11); there is no putaway
   assignment record (F42). `indicators` counts the selected facility's products in stock and stock lines on hold and in
   quarantine (never a quantity summed across units). QueueFilters has the facility only (owner and horizon: impl-warehouse
-  §5).
+  §5). What each queue's counts mean to the user is in
+  [screen/warehouse/Warehouse-Overview.md](screen/warehouse/Warehouse-Overview.md).
 
 
 ## Facilities and locations (P2)
@@ -215,7 +219,8 @@ The blockers (F43): stock (`AstTpInventory`, `AstTpSupplies` or no type) with on
 no `actualEndOfLife` and is not counted by quantity with nothing on hand; a container; a reservation with `quantityNotIssued` above zero on an asset there; a count line
 there on a count not `PIComplete`; a `ProductFacilityLocation` naming it. `store#ProductFacilityPolicy` takes
 `removeLocation` with `locationSeqId` to remove a product's location policy, and refuses a new policy at a closed
-location. The shipping-dock location type is `FltShipDock` (F8).
+location. The shipping-dock location type is `FltShipDock` (F8). What the user sees of a refused close is in
+[screen/warehouse/Stock-Policies.md](screen/warehouse/Stock-Policies.md).
 
 **For later phases.** P5's move, P7's receive and P9's putaway guards call `check#FacilityLocationOpen` on the
 destination inside their operation (`receive#Asset` and `move#Asset` do not read `thruDate`). P9 adds its putaway rule to
@@ -283,7 +288,8 @@ Mantle owns the policy and every write; BOSS reads, shapes and posts to it.
 Screens: `Warehouse/Settings` (Index, StockPolicies, ReservationPolicies, AssetPools) and FacilityDetail's Policies tab
 (`screen/Shared/FacilityDetail/Policies.xml`, parameters `facilityId` and `appRoot`). The forms and change transitions
 are in `template/WarehousePolicyParts.xml`; a change transition calls `check#Record` of the facility with `policyManage`
-(`policyPlan` for a product exception) and then the Mantle service. Every Warehouse user reads; managers change.
+(`policyPlan` for a product exception) and then the Mantle service. What the user sees is in
+[screen/warehouse/Stock-Policies.md](screen/warehouse/Stock-Policies.md).
 
 ## Posting guard and moves (P5)
 
@@ -421,6 +427,8 @@ receives a move to another facility as a transfer.
 
 ## Adjustments, scrap and repack (P6)
 
+What the user sees is in [screen/warehouse/Adjustments.md](screen/warehouse/Adjustments.md).
+
 The entry points of `mantle.shipment.WarehouseTaskServices` for P6, written on StockPosting.js's steps; the bucket, lot and
 pack rules are `service/mantle/shipment/StockAdjustments.js` (`bucketOf`, `assetsOf`, `plan`, `previewOf`,
 `postingOrganizations`, `lotScope`, `repackPlan`).
@@ -454,6 +462,8 @@ A scrap's PhysicalInventory is not a count record (`Warehouse.js` `recordOf`), s
 leave it out; P10's count lists leave out `scrapIndicator` Y the same way.
 
 ## Receiving (P7)
+
+What the user sees is in [screen/warehouse/Receiving.md](screen/warehouse/Receiving.md).
 
 **Mantle** (mr-mantle `service/mantle/shipment/WarehouseTaskServices.xml` on StockPosting.js and `Receiving.js`; spec
 `test/Warehouse/WarehouseReceiving.spec.js`). Each entry point takes the steps of "Posting guard and moves" (`posting.begin` accepts a
@@ -513,6 +523,8 @@ from ClosePurchaseOrders; Manufacturing's ReceiveOutput uses `generate#TrackingI
 
 ## Putaway (P9)
 
+What the user sees is in [screen/warehouse/Putaway.md](screen/warehouse/Putaway.md).
+
 **Mantle** (`mantle.facility.PutawayServices`, script `service/mantle/facility/Putaway.js`; the entry point
 `mantle.shipment.WarehouseTaskServices.putaway#Stock`; mr-mantle spec `test/Warehouse/WarehousePutaway.spec.js`).
 
@@ -566,6 +578,8 @@ There is no putaway Today source: putaway has no assignment record (F42); its qu
 
 ## Counts (P10)
 
+What the user sees is in [screen/warehouse/Counts.md](screen/warehouse/Counts.md).
+
 Mantle owns counts (`mantle.product.InventoryCountServices`, `InventoryCounts.js`; the schedule in
 `mantle.facility.WarehousePolicyServices`, `CountSchedule.js`); BOSS reads and shapes through `ironstone.warehouse.CountServices`
 (`Counts.js`) with the user's facilities, and posts through `template/WarehouseCountParts.xml`'s transitions, each
@@ -600,6 +614,8 @@ where P8 and P11 add their sources. HandheldCount's scan is `CountServices.resol
 anyone else (F242).
 
 ## Picking (P11)
+
+What the user sees is in [screen/warehouse/Picking.md](screen/warehouse/Picking.md).
 
 **Mantle.** The pick entry points of `mantle.shipment.WarehouseTaskServices` (`service/mantle/shipment/Picking.js`), written on
 StockPosting.js's steps; a pick moves no value (stock is issued at pack), so none checks the fiscal period. Lock order: the
@@ -660,6 +676,8 @@ shipment); P13 ships; Customer Service's `apply#OrderChange` cancels a balance t
 for Put back, and its substitution replaces the line that Pick then picks; P15 picks a transfer's origin leg with the same entry
 points (ShpTpTransfer is outgoing at its origin).
 ## Packing (P12)
+
+What the user sees is in [screen/warehouse/Packing.md](screen/warehouse/Packing.md).
 
 **Mantle.** The pack entry points of `mantle.shipment.WarehouseTaskServices` (`service/mantle/shipment/Packing.js`), written on
 StockPosting.js's steps; the shipment is Picking.js's `shipmentOf` (an outgoing shipment of a facility of the user's
@@ -724,6 +742,8 @@ breakdowns cancel the oldest issuances first, so with one component issued at di
 difference (F283, §7).
 
 ## Shipping, labels and printers (P13)
+
+What the user sees is in [screen/warehouse/Shipping-Labels.md](screen/warehouse/Shipping-Labels.md).
 
 **Mantle** (mr-mantle `service/mantle/shipment/Shipping.js`, `entity/ShippingGatewayEntities.xml`; spec
 `test/Warehouse/WarehouseShipping.spec.js`). The shipment is an outgoing shipment of a facility of the user's organizations (its first route
@@ -803,6 +823,8 @@ recovered); ZPL with FacilityPrinter's format is §7; packages for transfers (§
 
 ## Inspection (P8)
 
+What the user sees is in [screen/warehouse/Inspection.md](screen/warehouse/Inspection.md).
+
 Crosscut CX-QUALITY (design-crosscut §3.19, design-warehouse WH-QUALITY), built in Mantle for every app; Warehouse's context
 on the two shared screens.
 
@@ -881,6 +903,7 @@ settles (`settle#Return`); Warehouse never settles. The organization must settle
 `get#ReturnSettlementMode` and say why there is no Receive (impl-warehouse §5 asks about that path). The demo RMA is of the
 Ziziwork Returns Center (`BOSS_WH_RETURNS`, a child of ORG_ZIZI_RETAIL so Retail's warehouse users work it, its own preference
 with D11 on through `store#Preferences`); Retail itself, whose returns Mantle's own flows test, keeps D11 off (F326).
+Who does what in each app, as the user sees it, is in [screen/warehouse/Returns.md](screen/warehouse/Returns.md).
 
 **Mantle** (mr-mantle `service/mantle/shipment/ReturnStock.js`; spec `test/Warehouse/WarehouseReturns.spec.js`):
 
@@ -902,9 +925,10 @@ the product), and the receipt names it. The match base (`get#SourceInspectionSta
 `inspectionRemovedQuantity` (scrap and what Return to supplier sent back; the rest is still held, F325). `request#ReturnLabel` calls
 the carrier inside its transaction; P13's provider-request records must commit first and ask before a retry (F331).
 
-**The return's hold** (the P9 open question, §4): a return received through ReturnReceipt is quarantined with its inspection, and
-the inspection's disposition releases it (Release to AstAvailable, Scrap, Return to customer); there is no putaway release of a
-return. Stock received on hold outside the guard (Accounting's receipt, AstOnHold with no location) stays on hold until an
+**The return's hold** (the P9 open question, §4): a return received through ReturnReceipt is AstQuarantine with its
+inspection, and only `dispose#Inspection` releases it, never putaway; what the user sees is in
+[screen/warehouse/Returns.md](screen/warehouse/Returns.md). Stock received on hold outside the guard (Accounting's receipt,
+AstOnHold with no location) stays on hold until an
 inspection of the asset (`create#Inspection` from the asset) is disposed.
 
 **BOSS.** `ironstone.warehouse.ReturnServices` (`Returns.js`, reads only, limited in the query to the user's facilities, or for a
@@ -930,6 +954,8 @@ Purchasing's NewSupplierReturn calls `find#ReturnableReceipts` and `add#ReceiptT
 (`ship#SupplierReturn` of what is issued) and a return's putaway after release are §7.
 
 ## Transfers, requests and the subcontract dispatch (P15)
+
+What the user sees is in [screen/warehouse/Transfers-Requests.md](screen/warehouse/Transfers-Requests.md).
 
 **Mantle** (mr-mantle `service/mantle/shipment/WarehouseTaskServices.xml` on StockPosting.js and `Transfers.js`;
 `service/mantle/request/RequestServices.xml` on `InventoryRequests.js`; `entity/WarehouseTransferEntities.xml`; spec
