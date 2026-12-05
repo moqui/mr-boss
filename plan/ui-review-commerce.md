@@ -1059,6 +1059,8 @@ P1 blocks work or makes essential information unusable; P2 causes substantial fr
 Keep later execution notes bounded by wave: sources/runtime/fixtures, activity/mode evidence, findings/corrections,
 verification and remaining prerequisites. Do not turn this document into an unbounded command transcript.
 
+**December 5, R8 links follow-up.** The store readiness Fix links are paths beside General and Open in Warehouse a //Warehouse path with the store (d8463623); the customer links of CartDetail and the order, request and return details resolve through sharedLinks (9b733635; CommerceOrders renders CartDetail from the web root and checks the link carries the customer). The theme editor's JSON keeps the app's webBase.
+
 ## 7. Decisions
 
 | Decision | Rationale / later boundary |

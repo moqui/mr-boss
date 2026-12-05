@@ -1322,6 +1322,8 @@ before/after evidence; persisted outcomes and inspected artifacts; exact checks,
 design/implementation updates; commits when made; temporary grants, settings and policy rows restored; unresolved
 continuations. Keep notes bounded and refer to evidence files rather than pasting logs or tokens.
 
+**December 5, R8 links follow-up.** The pick, putaway and count sheets are paths beside their screens and the transfer sheet, receipt document and return slip are new Warehouse sharedLinks, all opened in html-print in a new window (084e904e; WarehouseCounts checks the count sheet); Home's queue cards, queue list and stock cards are paths beside Home (d8463623; WarehouseReports). The other sheets wait for the activity retest.
+
 ## 7. Decisions
 
 - **Planning record and method:** planning only, written 2026-11-10, checked against source and reconciled with the

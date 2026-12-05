@@ -1297,6 +1297,8 @@ before/after evidence; persisted outcomes and inspected artifacts; exact checks,
 design/implementation updates; commits when made; temporary grants, settings and policy rows restored; unresolved
 continuations. Keep notes bounded and refer to evidence files rather than pasting logs or tokens.
 
+**December 5, R8 links follow-up.** The report prints (TrialBalance, GeneralLedger, BudgetVariance and the reports of AccountingReportParts) link to the report's own print view with its options; InvoiceDetail's and BillDetail's Print is the print screen's sharedLinks link in html-print, where it was the html page at a /apps address; the print screens build their own qvt and tui link with the resolver (084e904e; AccountingOutputs checks BillDetail's, BillPrint's and JournalEntryDetail's). Download PDF stays a `/fop/apps` URL built from the sharedLinks path: `/fop` has no resolver form. RecurringInvoices' Manage in Sales is a //Sales path (d8463623). The report prints other than the checked ones wait for the activity retest.
+
 ## 7. Decisions
 
 - **Planning record and method:** planning only, written 2026-11-10, checked against source and reconciled with the

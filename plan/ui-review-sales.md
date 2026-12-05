@@ -282,6 +282,8 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 **SAL-UI-001 · P1 · fixed and verified.** Under Sales → Agreements → Subscriptions, the reader chose Orders with no store, but Find Options offered only Close and Clear Parameters. Closing left both rows visible. The Sales list now declares the Find submit. The reader applied the source, reloaded to one native subscription, and cleared it to restore both records. The SalesRecurrence regression checks the rendered control. [Before](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss-continuation/coordinator/SAL-05-filter-red.json) · [After](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss-continuation/coordinator/SAL-05-filter-green.json)
 
+**December 5, R8 links follow-up.** WinLoss', PipelineAnalysis' and SalesAnalysis' Print are links to the report's own print view with its options (084e904e; SalesReports checks PipelineAnalysis'); ContactDetail's record base and Customer360's New contact come from the resolver (d8463623); the account's palette link names SalesOverview (ccb7605c, SalesAccounts). The services' /qapps record, palette and Today URLs stay: they are read outside a render. WinLoss' and SalesAnalysis' prints have no regression check of their link and wait for the activity retest.
+
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
