@@ -400,7 +400,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="resultStatus">
                                                 <default-field title="">
                                                     <label text="${{TO_SEND: 'Will be sent', RECIPIENT_REQUIRED: 'No address: not sent',
-                                                            RECIPIENT_INVALID: 'Invalid address: not sent'}[resultStatus] || resultStatus}" type="span"/>
+                                                            RECIPIENT_INVALID: 'Invalid address: not sent',
+                                                            SENDER_REQUIRED: 'No address to send from: not sent'}[resultStatus] || resultStatus}" type="span"/>
                                                 </default-field>
                                             </field>
                                             <columns type="mobile">

@@ -125,6 +125,12 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.email.EmailTemplate emailTemplateId="MANTLE_PURCHASE_ORDER_EMAIL" emailServerId="BOSS_PURCHASING_DEMO"/>
     <!-- P9: the reminders to acknowledge an order (send#PurchaseReminder) go to the same sink -->
     <moqui.basic.email.EmailTemplate emailTemplateId="MANTLE_PURCHASE_REMINDER" emailServerId="BOSS_PURCHASING_DEMO"/>
+    <!-- the address Retail's purchasing mail (orders, reminders, RFQs and regret notices) is sent from: its order email, which
+        Mantle's sends require (SENDER_REQUIRED without it) -->
+    <mantle.party.contact.ContactMech contactMechId="ORG_ZIZI_RTL_PUR" contactMechTypeEnumId="CmtEmailAddress"
+            infoString="purchasing.biziwork.retail@test.com"/>
+    <mantle.party.contact.PartyContactMech partyId="ORG_ZIZI_RETAIL" contactMechId="ORG_ZIZI_RTL_PUR"
+            contactMechPurposeId="EmailOrder" fromDate="1265184000000"/>
     <!-- P11: the requests for quotation sent to suppliers (send#QuoteRequest) go to the same sink -->
     <moqui.basic.email.EmailTemplate emailTemplateId="MANTLE_RFQ_EMAIL" emailServerId="BOSS_PURCHASING_DEMO"/>
     <!-- P12: the regret notices to the suppliers not awarded (close#QuoteRequest) go to the same sink -->
