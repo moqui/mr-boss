@@ -190,6 +190,8 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         const placeholder = sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition({ rootWorkEffortId: "ACME" })
                 .condition("partyId", "is-null", null).list())[0].workEffortAllocationId)
         const staff = render("apps/Projects/Resources/Allocations/Staff", { workEffortAllocationId: placeholder })
+        // Staff as joe.developer, who may open the candidates without the rate or staffing, in the terminal (its tui texts)
+        const joeStaff = as("joe.developer", () => render("apps/Projects/Resources/Allocations/Staff", { workEffortAllocationId: placeholder }, "tui"))
         const edit = render("apps/Projects/Resources/Allocations/EditAllocation", {})
         const tabs = {}
         for (const tab of ["Overview", "Allocations", "WorkItems", "Time", "Capacity"]) tabs[tab] = render(`apps/Projects/Resources/PersonDetail/${tab}`, { partyId: "EX_PRJ_ANA" })
@@ -206,9 +208,9 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         const bob = as("bob.developer", () => render("apps/Projects/Resources/PersonDetail", { partyId: "EX_PRJ_ANA" }))
         const unrelated = as("bob.developer", () => render("apps/Projects/Resources/PersonDetail", {partyId:"BOSS_RESOURCE_UNSHARED"}))
         const bobAccess=as("bob.developer",()=>sys(()=>call("ironstone.projects.ResourceServices.get#PersonAccess",{partyId:"EX_PRJ_ANA"})))
-        return { requested, staff, edit, tabs, joeTime, bob, unrelated, bobAccess }
+        return { requested, staff, joeStaff, edit, tabs, joeTime, bob, unrelated, bobAccess }
     },
-    then({ requested, staff, edit, tabs, joeTime, bob, unrelated, bobAccess }) {
+    then({ requested, staff, joeStaff, edit, tabs, joeTime, bob, unrelated, bobAccess }) {
         requested.status == 200
         !requested.broken
         requested.output.includes("Requested · 2")
@@ -222,6 +224,13 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         staff.output.indexOf("Ana Designer") < staff.output.indexOf("Joe Developer")
         // the candidates' Cost and action columns are headed by their conditional-field titles, not "Rate Text" (PR-UI-040)
         !staff.output.includes("Rate Text") && !staff.output.includes("Staff Link")
+        staff.output.includes("Cost") && staff.output.includes("staffPartyId")
+        // without the rate there is no Cost column over empty cells, and without staffing no action column (PR-UI-040)
+        joeStaff.status == 200
+        !joeStaff.broken
+        joeStaff.output.includes("Ana Designer")
+        !joeStaff.output.includes('"title":"Cost"')
+        !joeStaff.output.includes('"fields":["staffLink"]')
         edit.output.includes("Hours a week")
         Object.values(tabs).every((tab) => tab.status == 200 && !tab.broken && tab.errors == "")
         tabs.Overview.output.includes("UI design")
