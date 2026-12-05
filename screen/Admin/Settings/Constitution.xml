@@ -249,7 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
             otherLocales = (cons.localeList || []).filter(code => code != defaultLocale).map(code => ({code}))
             docLocaleOptions = (cons.localeList || []).map(code => ({code}))
             fallbackList = preview?.fallbackList || []
-            originsUrl = admin?.capabilities?.system ? '/qapps/Admin/System/Constitution/Origins' : ''
+            originsOpens = !!admin?.capabilities?.system
         ]]></script>
     </actions>
     <widgets>
@@ -594,7 +594,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <container-box><box-header title="Trusted reference origins"/><box-body>
                     <label type="p" text="The sites whose pages open inside the app as references are the instance's policy, set in System › Constitution › Origins by an instance administrator. An organization's document cannot add one; a reference to another site is refused on save."/>
-                    <link url="${originsUrl}" url-type="plain" text="Open System › Constitution › Origins" link-type="anchor" condition="originsUrl"/>
+                    <link url="../../System/Constitution/Origins" text="Open System › Constitution › Origins" link-type="anchor" condition="originsOpens"/>
                 </box-body></container-box>
             </widgets>
         </section>

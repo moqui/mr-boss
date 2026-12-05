@@ -26,18 +26,18 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="apps" from="{system: ec.artifactExecution.isPermittedOwn('component://tools/screen/System.xml'),
                 dashboards: ec.artifactExecution.isPermittedOwn('component://tools/screen/Dashboards.xml')}"/>
         <set field="destinations" from="[
-                {name: 'Overview', purpose: 'Service health, throughput and errors', app: 'system', url: '/qapps/system/Monitor'},
-                {name: 'Operations', purpose: 'Business operations and their outcomes', app: 'system', url: '/qapps/system/Monitor/Operations'},
-                {name: 'Traces', purpose: 'Requests and jobs as traces', app: 'system', url: '/qapps/system/Monitor/Traces'},
-                {name: 'Logs', purpose: 'Logs by service, level and trace', app: 'system', url: '/qapps/system/Monitor/Logs'},
-                {name: 'Errors', purpose: 'Errors grouped by cause', app: 'system', url: '/qapps/system/Monitor/Errors'},
-                {name: 'Sources', purpose: 'Telemetry sources and their keys', app: 'system', url: '/qapps/system/Monitor/Sources'},
-                {name: 'Checks', purpose: 'Synthetic checks and scrape targets', app: 'system', url: '/qapps/system/Monitor/Checks'},
-                {name: 'Releases', purpose: 'Releases and their regressions', app: 'system', url: '/qapps/system/Monitor/Releases'},
-                {name: 'Incidents', purpose: 'Incidents, their causes and timeline', app: 'system', url: '/qapps/system/Monitor/Incidents'},
-                {name: 'Recovery', purpose: 'Recovery actions and their approval', app: 'system', url: '/qapps/system/Monitor/Recovery'},
-                {name: 'Dashboards', purpose: 'Dashboards and reports', app: 'dashboards', url: '/qapps/dashboards'},
-                {name: 'Alerts', purpose: 'Alert rules, contact points and silences', app: 'dashboards', url: '/qapps/dashboards/Alerts'}
+                {name: 'Overview', purpose: 'Service health, throughput and errors', app: 'system', url: '//system/Monitor'},
+                {name: 'Operations', purpose: 'Business operations and their outcomes', app: 'system', url: '//system/Monitor/Operations'},
+                {name: 'Traces', purpose: 'Requests and jobs as traces', app: 'system', url: '//system/Monitor/Traces'},
+                {name: 'Logs', purpose: 'Logs by service, level and trace', app: 'system', url: '//system/Monitor/Logs'},
+                {name: 'Errors', purpose: 'Errors grouped by cause', app: 'system', url: '//system/Monitor/Errors'},
+                {name: 'Sources', purpose: 'Telemetry sources and their keys', app: 'system', url: '//system/Monitor/Sources'},
+                {name: 'Checks', purpose: 'Synthetic checks and scrape targets', app: 'system', url: '//system/Monitor/Checks'},
+                {name: 'Releases', purpose: 'Releases and their regressions', app: 'system', url: '//system/Monitor/Releases'},
+                {name: 'Incidents', purpose: 'Incidents, their causes and timeline', app: 'system', url: '//system/Monitor/Incidents'},
+                {name: 'Recovery', purpose: 'Recovery actions and their approval', app: 'system', url: '//system/Monitor/Recovery'},
+                {name: 'Dashboards', purpose: 'Dashboards and reports', app: 'dashboards', url: '//dashboards'},
+                {name: 'Alerts', purpose: 'Alert rules, contact points and silences', app: 'dashboards', url: '//dashboards/Alerts'}
             ].filter(destination =&gt; apps[destination.app])"/>
         <if condition="apps.system">
             <service-call name="org.moqui.monitor.MonitorServices.get#SourceStatus" out-map="status" transaction="force-new"
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-list name="MonitoringDestinations" list="destinations" skip-form="true" paginate="false">
                     <field name="name">
                         <default-field title="Tool">
-                            <link url="${url}" url-type="plain" text="${name}" link-type="anchor"/>
+                            <link url="${url}" text="${name}" link-type="anchor"/>
                         </default-field>
                     </field>
                     <field name="purpose"><default-field title="Purpose"><display/></default-field></field>
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-list name="OpenIncidents" list="incidents" skip-form="true" paginate="false">
                         <field name="title">
                             <default-field title="Incident">
-                                <link url="/qapps/system/Monitor/IncidentDetail" url-type="plain" text="${title || incidentId}" link-type="anchor"
+                                <link url="//system/Monitor/IncidentDetail" text="${title || incidentId}" link-type="anchor"
                                         parameter-map="{incidentId:incidentId}"/>
                             </default-field>
                         </field>

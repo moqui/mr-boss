@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                     condition="can.system"/>
             <!-- the framework's tools at their own app, shown by the user's own grant on its root (Tools Home lists each by
                 its permission) -->
-            <link url="/qapps/tools" url-type="plain" text="Tools" link-type="anchor-button" icon="sym_o_construction"
+            <link url="//tools" text="Tools" link-type="anchor-button" icon="sym_o_construction"
                     condition="toolsOpen"/>
         </container>
         <section name="Summaries" condition="can.overview">
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="checkedText"><default-field title="Checked"><display/></default-field></field>
                             <field name="fixUrl">
                                 <default-field title="">
-                                    <link url="${fixUrl}" url-type="plain" text="Fix" link-type="anchor" condition="fixUrl"/>
+                                    <link url="${fixUrl}" text="Fix" link-type="anchor" condition="fixUrl"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="checkedText"><default-field title="Checked"><display/></default-field></field>
                             <field name="fixUrl">
                                 <default-field title="">
-                                    <link url="${fixUrl}" url-type="plain" text="Fix" link-type="anchor" condition="fixUrl"/>
+                                    <link url="${fixUrl}" text="Fix" link-type="anchor" condition="fixUrl"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">

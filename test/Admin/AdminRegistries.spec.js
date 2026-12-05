@@ -11,6 +11,7 @@
 // Run: ./moq test mr-boss --spec AdminRegistries
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const registry = "org.moqui.admin.ReadinessServices."
 const adapter = "ironstone.admin.RegistryServices."
 const failingKey = "spec.registries.failing"
@@ -239,7 +240,8 @@ feature("the settings index lists each BOSS app's settings only to those its scr
 
 feature("Home shows the reader's shortcuts, what needs attention, the setup checks and the health cards", {
     when() {
-        return {home: asUser(users.reader, () => lib.page("Home"))}
+        // from the webroot, so that a fix place's //Admin path resolves as it does in the shell
+        return {home: asUser(users.reader, () => webPage("Admin", "Home"))}
     },
     then({home}) {
         home.status == 200
@@ -249,8 +251,10 @@ feature("Home shows the reader's shortcuts, what needs attention, the setup chec
         home.output.includes("The nightly database backup is paused")
         home.output.includes("Could not be checked: Spec failing check")
         // a fix place is a link only where it opens: the reader opens Operations, and not Integrations
-        home.output.includes("/qapps/Admin/Operations/JobDetail?jobName=backup_EmbeddedDatabase_daily")
-        !home.output.includes("/qapps/Admin/Integrations/ConnectionDetail")
+        // (a screen link the resolver gives, not a literal /qapps URL)
+        linkTo(home.output, "Admin/Operations/JobDetail").includes("jobName=backup_EmbeddedDatabase_daily")
+        !home.output.includes("/qapps/Admin/Operations/JobDetail")
+        linkTo(home.output, "Admin/Integrations/ConnectionDetail") == ""
         home.output.includes("Setup checks")
         home.output.includes("Outgoing mail")
         home.output.includes("Sign-in failures")
@@ -258,7 +262,7 @@ feature("Home shows the reader's shortcuts, what needs attention, the setup chec
         home.output.includes("Monitoring")
         home.output.includes("Settings")
         // the framework's Tools are linked only to a user their own grant opens them to (an Admin grant opens none)
-        !home.output.includes("/qapps/tools")
+        linkTo(home.output, "tools") == ""
         !home.output.includes("Not configured")
         !home.output.includes("Setup and health summaries are shown to administrative readers.")
     }

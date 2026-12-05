@@ -49,11 +49,11 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="OwnerLinks" condition="available">
             <widgets>
                 <container style="q-mb-sm">
-                    <link url="/qapps/Comms/Settings/MailAccounts" url-type="plain" text="Mail accounts in Comms" link-type="anchor-button" icon="sym_o_alternate_email"
+                    <link url="//Comms/Settings/MailAccounts" text="Mail accounts in Comms" link-type="anchor-button" icon="sym_o_alternate_email"
                             tooltip="A person's or a team's mail account, with its own server, is set up in that account"/>
-                    <link url="/qapps/Comms/Settings/TextBlocks" url-type="plain" text="Text blocks in Comms" link-type="anchor-button" icon="sym_o_notes"
+                    <link url="//Comms/Settings/TextBlocks" text="Text blocks in Comms" link-type="anchor-button" icon="sym_o_notes"
                             tooltip="The reusable texts of the mail a person writes"/>
-                    <link url="${voiceUrl}" url-type="plain" text="Voice" link-type="anchor-button" icon="sym_o_call" condition="voiceUrl"
+                    <link url="${voiceUrl}" text="Voice" link-type="anchor-button" icon="sym_o_call" condition="voiceUrl"
                             tooltip="Trunks, numbers, ring groups, menus and queues: the phone system's own screens"/>
                 </container>
             </widgets>

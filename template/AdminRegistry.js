@@ -9,8 +9,9 @@ const calls = ec.resource.script("component://framework/service/org/moqui/admin/
 const mounts = ec.resource.script("component://tools/template/AdminMount.js")
 const SERVICES = "org.moqui.admin.ReadinessServices."
 
-// A mount link's place as a path under /qapps with its query: another app's plain URL, a screen of an Admin area (the
-// routes are relative to one), or a framework app's screen path. Null for anything else.
+// A mount link's place as a path under the apps root with its query: another app's plain URL, a screen of an Admin area (the
+// routes are relative to one), or a framework app's screen path. Null for anything else. A place that opens is linked as a
+// screen path from the apps root (//<path>), which the screen's link resolves, not as a literal /qapps URL.
 function pathOf(link) {
     if (!link) return null
     const url = String(link.plain ? link.href : link.url)
@@ -33,7 +34,7 @@ function openUrls(places) {
     if (!paths.some(Boolean)) return paths.map(() => null)
     const found = calls.read("ironstone.admin.RegistryServices.get#OpenPaths", {paths})
     const open = Array.from(found.out?.open || [])
-    return paths.map((path, index) => (path && open[index] === true ? "/qapps/" + path : null))
+    return paths.map((path, index) => (path && open[index] === true ? "//" + path : null))
 }
 const scopeOf = organizationPartyId => (organizationPartyId ? {organizationPartyId} : null)
 // The checks with what Admin's screens read of each: the organization its scope names and its fix link where it opens.
@@ -80,7 +81,7 @@ function settings(find, fallback) {
     const entries = []
     for (const entry of Array.from(called.out.entries || [])) {
         const path = pathOf(mounts.link(routes, entry.destinationRoute))
-        if (path) entries.push(Object.assign({}, entry, {url: "/qapps/" + path}))
+        if (path) entries.push(Object.assign({}, entry, {url: "//" + path}))
     }
     called.out = Object.assign({}, called.out, {entries})
     return called

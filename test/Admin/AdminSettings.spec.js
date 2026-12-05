@@ -11,6 +11,7 @@
 // Run: ./moq test mr-boss --spec AdminSettings
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {users, asUser, invoke, page} = lib
+const {webPage} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const C = "org.moqui.admin.ConfigurationServices."
 const original = "Spec settings ${count} open"
 const directOriginal = "Spec settings created directly"
@@ -157,7 +158,8 @@ feature("the configuration administrator changes a preference and a translation;
 feature("ReferenceData links a kind to its owner only for a viewer the owner's screen opens to", {
     when() {
         return {
-            system: asUser(users.system, () => page("Settings/ReferenceData", {}, "html")),
+            // from the webroot, so that the owner's //Products path resolves as it does in the shell
+            system: asUser(users.system, () => webPage("Admin", "Settings/ReferenceData", {}, "html")),
             // the screen's list is the settings index's Reference data group: what it gives the configuration administrator
             configure: asUser(users.configure, () =>
                 Array.from(
@@ -168,7 +170,9 @@ feature("ReferenceData links a kind to its owner only for a viewer the owner's s
         }
     },
     then({system, configure}) {
-        system.errors.length == 0 && system.output.includes("Units of measure") && system.output.includes("/qapps/Products/Units")
+        system.errors.length == 0 && system.output.includes("Units of measure")
+        // the owner's screen is a screen link the resolver gives, not a literal /qapps URL
+        system.output.includes('href="/apps/Products/Units') && !system.output.includes("/qapps/Products/Units")
         system.output.includes("Currencies") && system.output.includes("Status flows")
         // an Admin user in no Products or Tools group is given neither kind
         !configure.includes("reference.units") && !configure.includes("reference.statusFlows")

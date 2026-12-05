@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-list name="ReferenceOwners" list="entries" skip-form="true" paginate="false">
                     <field name="title">
                         <default-field title="Kind">
-                            <link url="${url}" url-type="plain" text="${title}" link-type="anchor"/>
+                            <link url="${url}" text="${title}" link-type="anchor"/>
                         </default-field>
                     </field>
                     <field name="ownerApp"><default-field title="Owner"><display/></default-field></field>
