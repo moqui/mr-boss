@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('mantle.humanres.RecruitingServices.find#Interviews').parameters({start: start || '', end: end || ''}).call() || {}
             const failed = ec.message.hasError()
             ec.message.clearErrors()
-            const eventDetail = '/qapps/People/Staffing/InterviewsCalendar/EventDetail?workEffortId='
-            const applicant = '/qapps/People/Staffing/ApplicantDetail?employmentApplicationId='
+            const eventDetail = sri.buildUrl('EventDetail').path + '?workEffortId='
+            const applicant = sri.buildUrl('../ApplicantDetail').path + '?employmentApplicationId='
             const eventList = failed ? [] : Array.from(out.eventList || []).map(event => Object.assign({}, event, {url: event.attends
                 ? eventDetail + encodeURIComponent(event.workEffortId) : applicant + encodeURIComponent(event.employmentApplicationId)}))
             ec.web.sendJsonResponse({eventList, failedSources: failed ? ['interviews'] : [], skippedCalendarIdList: []})

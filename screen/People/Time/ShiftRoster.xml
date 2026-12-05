@@ -89,9 +89,9 @@ along with this software (see the LICENSE.md file). If not, see
                 filter: Array.from(roster.organizationOptions || []).length > 1 ? {name: 'organizationPartyId', label: t('Employer'),
                     value: roster.organizationPartyId || null, options: roster.organizationOptions, allowEmpty: true} : null,
                 days: roster.days, printLabel: t('Print'),
-                printUrl: (people?.webBase || '/qapps/People') + '/Time/ShiftRosterPrint?renderMode=html-print&lastStandalone=true&fromDay='
-                    + encodeURIComponent(roster.fromDay) + '&days=' + roster.days
-                    + (roster.organizationPartyId ? '&organizationPartyId=' + encodeURIComponent(roster.organizationPartyId) : ''),
+                printUrl: sri.buildUrl('../ShiftRosterPrint').addParameters(Object.assign({renderMode: 'html-print', lastStandalone: 'true',
+                    fromDay: roster.fromDay, days: String(roster.days)}, roster.organizationPartyId ? {organizationPartyId: roster.organizationPartyId} : {}))
+                    .getUrlWithParams(),
                 canCreate: !!roster.canRoster, createLabel: t('Add shift'), newHours: 8, keepLength: true,
                 fieldList: [{name: 'breakMinutes', label: t('Break (minutes)'), type: 'number', value: '0'},
                     {name: 'facilityId', label: t('Work location'), type: 'select', options: Array.from(roster.facilityOptions || [])}],

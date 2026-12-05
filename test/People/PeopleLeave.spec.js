@@ -135,7 +135,9 @@ feature(
         then({calendar, twin, list, other}) {
             const events = Array.from(calendar.eventList || [])
             const tomas = events.find(event => event.leaveRequestId === state.request)
-            tomas.title == "Tomas Lindqvist · Out (morning)" && !tomas.allDay && tomas.url.includes(state.request)
+            tomas.title == "Tomas Lindqvist · Out (morning)" && !tomas.allDay
+            // the request's path from the resolver, which the calendar opens in the shell, not a literal /qapps URL
+            tomas.url.endsWith("/Time/LeaveRequestDetail?leaveRequestId=" + state.request) && !tomas.url.includes("/qapps/")
             !JSON.stringify(events).includes(REASON) && !JSON.stringify(events).includes("Annual")
             // Ines's day waits for approval: not on the calendar
             !events.some(event => event.leaveRequestId === state.inesRequest)

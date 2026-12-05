@@ -76,6 +76,10 @@ feature(
             before.resource.title == "Shift roster" && before.resource.moveTransition == "moveShift" && before.resource.keepLength
             before.resource.fieldList.map(field => field.name).join() == "breakMinutes,facilityId"
             before.resource.legendList.map(item => item.kind).join() == "planned,holiday,leave,draft,conflict"
+            // its Print, the print view's address from the resolver (not a literal /qapps URL), with the roster's days
+            before.resource.printUrl.includes("/People/Time/ShiftRosterPrint?")
+            before.resource.printUrl.includes("renderMode=html-print")
+            before.resource.printUrl.includes("fromDay=") && !before.resource.printUrl.includes("/qapps/")
             const tomas = before.schedule.laneList.find(lane => lane.laneId == ids.employmentId)
             tomas.laneName == "Tomas Lindqvist" && tomas.selectable
             before.schedule.laneList.every(lane => lane.selectable && lane.laneId && lane.laneName)

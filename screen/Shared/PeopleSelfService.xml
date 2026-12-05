@@ -328,7 +328,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-list name="MyTasks" list="taskRows" skip-form="true" paginate="false">
                                     <field name="title">
                                         <default-field title="Task">
-                                            <link url="/qapps/Commons/Tasks/TaskDetail" url-type="plain" text="${title}" link-type="anchor"
+                                            <link url="//Commons/Tasks/TaskDetail" text="${title}" link-type="anchor"
                                                     parameter-map="{workEffortId:workEffortId}"/>
                                         </default-field>
                                     </field>
@@ -425,7 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-list name="MyLeaveRequests" list="leaveRequestRows" skip-form="true" paginate="false">
                                     <field name="datesText">
                                         <conditional-field condition="links?.leaveRequestsUrl" title="Days">
-                                            <link url="/qapps/People/Time/LeaveRequestDetail" url-type="plain" link-type="anchor"
+                                            <link url="//People/Time/LeaveRequestDetail" link-type="anchor"
                                                     text="${datesText}${partText ? ' (' + partText.toLowerCase() + ')' : ''}" parameter-map="{leaveRequestId:leaveRequestId}"/>
                                         </conditional-field>
                                         <default-field title="Days"><display text="${datesText}${partText ? ' (' + partText.toLowerCase() + ')' : ''}"/></default-field>

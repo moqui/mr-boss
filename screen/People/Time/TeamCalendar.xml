@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             const shifts = ec.service.sync().name('mantle.humanres.ScheduleServices.get#TeamShifts').parameters({start: start || '', end: end || ''}).call() || {}
             const shiftsFailed = ec.message.hasError()
             ec.message.clearErrors()
-            const detail = '/qapps/People/Time/LeaveRequestDetail?leaveRequestId='
+            const detail = sri.buildUrl('../LeaveRequestDetail').path + '?leaveRequestId='
             const absences = failed ? [] : Array.from(out.eventList || []).map(event => Object.assign({}, event,
                 {url: event.openable ? detail + encodeURIComponent(event.leaveRequestId) : null}))
             const shiftEvents = shiftsFailed ? [] : Array.from(shifts.eventList || []).map(event => Object.assign({}, event, {url: null}))
