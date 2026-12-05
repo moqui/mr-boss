@@ -428,9 +428,6 @@ along with this software (see the LICENSE.md file). If not, see
     <artifactGroups artifactGroupId="BOSS_ADM_PROTOCOLS_OPS" description="Admin protocols, mail queue and server configuration">
         <artifacts artifactName="component://mr-boss/screen/Admin/Protocols.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="N"/>
-        <!-- The Material shell loads this parent tab panel before its permitted child. -->
-        <artifacts artifactName="component://mr-boss/screen/Admin/Protocols.xml/actions" artifactTypeEnumId="AT_XML_SCREEN_TRANS"
-                inheritAuthz="N"/>
         <artifacts artifactName="component://mr-boss/screen/Admin/Protocols/Home.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="Y"/>
         <artifacts artifactName="component://mr-boss/screen/Admin/Protocols/MailQueue.xml" artifactTypeEnumId="AT_XML_SCREEN"
