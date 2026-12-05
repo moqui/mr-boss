@@ -3,6 +3,7 @@
 // evidence prints of the record screens (AccountingReportParts.xml's RecordPrint: the screen's own record in html-print).
 // Run: ./moq test mr-boss --spec AccountingOutputs
 const lib = ec.resource.script("component://mr-boss/test/Accounting/AccountingSpecLib.js")
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const bill = {invoiceId: "BOSS_ACCT_BILL"}
 spec({
     setupSpec() {
@@ -16,7 +17,8 @@ feature("AP prints a bill as the supplier issued it; the printed page has no for
             print: lib.page("Payables/BillPrint", bill, "html-print"),
             qvt: lib.page("Payables/BillPrint", bill, "qvt"),
             missing: lib.page("Payables/BillPrint", {invoiceId: "_NA_"}, "html"),
-            detail: lib.page("Payables/BillDetail", {recordId: bill.invoiceId}, "html"),
+            // from the web root, where Print's sharedLinks path resolves as in the browser
+            detail: webPage("Accounting", "Payables/BillDetail", {recordId: bill.invoiceId, lastStandalone: "-2"}, "html"),
             arPrint: lib.asUser("finance.ar", () => lib.page("Payables/BillPrint", bill, "html-print"))
         }))
     },
@@ -26,9 +28,13 @@ feature("AP prints a bill as the supplier issued it; the printed page has no for
         print.output.includes("Another Company Making Everything")
         !print.output.includes("<form")
         qvt.output.includes("Open the printable bill")
+        // the print screen's own link to its print view, built by the resolver (here from the app root), not a literal /apps path
+        /href="[^"]*\/Payables\/BillPrint\?[^"]*renderMode=html-print/.test(qvt.output)
+        !qvt.output.includes('href="/apps/Accounting/')
         missing.output.includes("Bill not available")
         // BillDetail's Print and Download PDF open the bill's print
-        detail.output.includes("Payables/BillPrint?invoiceId=BOSS_ACCT_BILL")
+        const billPrint = linkTo(detail.output, "Accounting/Payables/BillPrint")
+        billPrint.includes("invoiceId=BOSS_ACCT_BILL") && billPrint.includes("renderMode=html-print") && billPrint.includes('target="_blank"')
         detail.output.includes("/fop/apps/Accounting/Payables/BillPrint")
         !arPrint.output.includes("Another Company Making Everything")
     }
@@ -39,7 +45,9 @@ feature("the record screens print their record as evidence: a journal entry and 
     when() {
         return lib.asUser("finance.gl", () => ({
             // with its posting review open: the review and its confirmation name the books, the day and the amounts (ACC-UI-003)
-            entry: lib.page(
+            // from the web root, where the record print's sharedLinks path resolves as in the browser
+            entry: webPage(
+                "Accounting",
                 "GeneralLedger/JournalEntryDetail",
                 {
                     recordId: "BOSS_ACCT_ENTRY",
@@ -52,7 +60,8 @@ feature("the record screens print their record as evidence: a journal entry and 
         }))
     },
     then({entry, entryPrint, closePrint}) {
-        entry.output.includes("GeneralLedger/JournalEntryDetail?renderMode=html-print&amp;recordId=BOSS_ACCT_ENTRY")
+        const entryPrintLink = linkTo(entry.output, "Accounting/GeneralLedger/JournalEntryDetail")
+        entryPrintLink.includes("recordId=BOSS_ACCT_ENTRY") && entryPrintLink.includes("renderMode=html-print")
         entry.output.includes("Posts to the books of Accounting Demo Company on ")
         /Post Office expense review to Accounting Demo Company on \d{4}-\d{2}-\d{2}, \$[\d,.]+ each side\?/.test(entry.output)
         entryPrint.errors == []

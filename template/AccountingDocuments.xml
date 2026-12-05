@@ -300,10 +300,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- the document of the route's side: a bill is not printed as an invoice, nor an invoice as a bill -->
                 <set field="printAvailable"
                         from="!!invoiceOutput?.printHtml &amp;&amp; !!invoiceOutput.receivable == (documentKind != 'bills')"/>
+                <!-- this print screen's own print view, built by the resolver (a /qapps address is sent on to /apps) -->
                 <set field="printUrl"
-                        from="'/apps' + sharedLinks[printScreen].replace(/^\/\//, '/')
-                            + '?renderMode=html-print&amp;invoiceId=' + encodeURIComponent(invoiceId || recordId || '')
-                            + '&amp;organizationPartyId=' + encodeURIComponent(organizationPartyId || '')"/>
+                        from="sri.buildUrl('.').addParameters({renderMode: 'html-print', invoiceId: invoiceId || recordId || null,
+                            organizationPartyId: organizationPartyId || null}).getUrlWithParams()"/>
                 <set field="documentWord" from="documentKind == 'bills' ? 'bill' : 'invoice'"/>
                 <set field="printLinkText" from="'Open the printable ' + documentWord"/>
             </actions>

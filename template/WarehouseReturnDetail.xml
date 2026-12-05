@@ -366,8 +366,6 @@ along with this software (see the LICENSE.md file). If not, see
             <actions>
                 <set field="rs" from="returnShipment"/>
                 <set field="returnOpKey" from="'return-shipment-' + ec.user.randomString(24)"/>
-                <set field="slipUrl" from="'/apps/Warehouse/Returns/ReturnSlip?renderMode=html-print&amp;shipmentId='
-                        + encodeURIComponent(shipmentId)"/>
             </actions>
             <widgets>
                 <context record-entity="mantle.shipment.Shipment" record-id="${shipmentId}"
@@ -428,7 +426,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </widgets>
                             </section-iterate>
                             <button-menu text="More" icon="more_horiz">
-                                <link url="${slipUrl}" url-type="plain" target-window="_blank" icon="sym_o_print"
+                                <link url="${sharedLinks['Returns/ReturnSlip']}" target-window="_blank" icon="sym_o_print"
+                                        parameter-map="{shipmentId: shipmentId, renderMode: 'html-print'}"
                                         text="${rs.supplierReturn ? 'Print supplier-return slip' : 'Print RMA receiving slip'}"/>
                             </button-menu>
                         </container>

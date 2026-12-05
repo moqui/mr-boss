@@ -101,7 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
                     lastUpdatedStamp:receivable?.lastUpdatedStamp, operationKey:invoiceOperationKey}"/>
         <set field="customerParameters"
                 from="{customerPartyId:receivable?.customerPartyId, organizationPartyId:organizationPartyId}"/>
-        <!-- the printed invoice in the html webapp, and the same as a PDF -->
+        <!-- the printed invoice as a PDF: /fop is the PDF transform of a screen path under /apps, which has no resolver form, so the
+            path comes from sharedLinks (the Print link is a screen link) -->
         <set field="printPath"
                 from="sharedLinks['Receivables/InvoicePrint'].replace(/^\/\//, '/') + '?invoiceId='
                     + encodeURIComponent(invoiceId || '') + '&amp;organizationPartyId='
@@ -269,11 +270,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                 </form-single>
                             </container-dialog>
-                            <link url="/apps${printPath}"
+                            <link url="${sharedLinks['Receivables/InvoicePrint']}"
                                     text="Print"
                                     icon="sym_o_print"
                                     target-window="_blank"
-                                    url-type="plain"/>
+                                    parameter-map="{invoiceId:invoiceId, organizationPartyId:organizationPartyId, renderMode:'html-print'}"/>
                             <!-- View map (design-crosscut §3.32) of the invoice's billing address: the app's LocalMap with Mantle's
                                 transactionAddress adapter (the address on the invoice, read only; its location is chosen on the party's
                                 address, which the dialog links); offered only to a reader of the document by Mantle's rules, when it

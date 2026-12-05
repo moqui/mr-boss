@@ -7,6 +7,7 @@
 // database moqui test gives; its counts and stock ledger stay (they are immutable once posted).
 const lib = ec.resource.script("component://mr-boss/test/Warehouse/WarehouseSpecLib.js")
 const {asUser, invoke, page} = lib
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const productId = "BOSS_WH_P10_ITEM"
 const bin = "01020303"
 const one = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz().one()
@@ -115,6 +116,10 @@ feature("a counter plans and starts a blind count of a bin and enters it without
                 .quantityOnHand
         ) == 11
         detail.output.includes("1 of 1 lines counted")
+        // Print count sheet is a screen link to the sheet's print view in a new window, not a literal /apps URL (R8)
+        const countSheet = linkTo(detail.output, "Counts/CountSheet")
+        countSheet.includes("sheet=blind") && countSheet.includes("renderMode=html-print") && countSheet.includes('target="_blank"')
+        !detail.output.includes("/apps/Warehouse/Counts/CountSheet")
         !detail.output.includes("Expected")
         submitted == ""
         // entering a count changed no stock

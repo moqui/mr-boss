@@ -33,8 +33,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="receiveLines" from="lineRows.filter(row =&gt; row.inTransit &gt; 0)
                         .map(row =&gt; ({key: row.shipmentItemSourceId, text: row.productName + ' · ' + row.inTransit
                             + ' in transit'}))"/>
-                <set field="sheetUrl" from="'/apps/Warehouse/Transfers/TransferSheet?renderMode=html-print&amp;shipmentId='
-                        + encodeURIComponent(shipmentId)"/>
             </actions>
             <widgets>
                 <context record-entity="mantle.shipment.Shipment" record-id="${shipmentId}"
@@ -67,8 +65,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     ? ' · ' + transfer.rejected + ' rejected' : ''}"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
-                            <link url="${sheetUrl}" url-type="plain" text="Transfer sheet" icon="sym_o_print"
-                                    link-type="anchor-button" target-window="_blank"/>
+                            <link url="${sharedLinks['Transfers/TransferSheet']}" text="Transfer sheet" icon="sym_o_print"
+                                    link-type="anchor-button" target-window="_blank"
+                                    parameter-map="{shipmentId: shipmentId, renderMode: 'html-print'}"/>
                             <link url="${sharedLinks['Transfers/Transfers']}" text="Transfers" icon="sym_o_swap_horiz"
                                     link-type="anchor-button"/>
                         </container>

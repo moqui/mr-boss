@@ -88,8 +88,6 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="putawayOperationKey" from="'putaway-' + ec.user.randomString(24)"/>
         <set field="queueParams" from="{facilityId: putawayFacilityId || '', productId: productId || '',
                 locationSeqId: locationSeqId || ''}"/>
-        <set field="sheetUrl" from="'/apps/Warehouse/Receiving/PutawaySheet?renderMode=html-print&amp;facilityId=' +
-                encodeURIComponent(putawayFacilityId || '')"/>
     </actions>
     <widgets>
         <label text="Put away stock" type="h5" condition="!handheld"/>
@@ -174,8 +172,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Waiting to be put away in ${putaway.facilityName}"/>
                     <box-toolbar>
-                        <link url="${sheetUrl}" url-type="plain" text="Print putaway sheet" icon="sym_o_print"
-                                target-window="_blank" condition="queueRowsCount &gt; 0"/>
+                        <link url="../PutawaySheet" text="Print putaway sheet" icon="sym_o_print" target-window="_blank"
+                                condition="queueRowsCount &gt; 0" parameter-map="{facilityId: putawayFacilityId, renderMode: 'html-print'}"/>
                     </box-toolbar>
                     <box-body>
                         <form-single name="QueueFind" transition="." map="queueParams">

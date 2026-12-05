@@ -215,6 +215,8 @@ function sharedContext(p) {
         "Receiving/ReceiptDetail",
         "Receiving/Receive",
         "Receiving/Supplier360",
+        // the receipt's print, which the shared ShipmentDetail's Warehouse branch links
+        "Receiving/ReceiptDocument",
         // P9: putaway
         "Receiving/Putaway",
         "Locations/PutawayRules",
@@ -237,6 +239,7 @@ function sharedContext(p) {
         "Transfers/Transfers",
         "Transfers/TransferShipmentDetail",
         "Transfers/SubcontractShipmentDetail",
+        "Transfers/TransferSheet",
         "Transfers/StockRequests",
         "Transfers/RequestDetail",
         // P8: the inspection screens
@@ -248,6 +251,7 @@ function sharedContext(p) {
         "Returns/ReturnDetail",
         "Returns/ReturnReceipt",
         "Returns/SupplierReturnShipment",
+        "Returns/ReturnSlip",
         // P13: shipping, labels and printers
         "Shipping/Ship",
         "Shipping/PackageTracking",

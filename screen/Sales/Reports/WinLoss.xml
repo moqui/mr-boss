@@ -62,14 +62,13 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="dealListPageRangeLow" from="report?.dealListPageRangeLow || 0"/>
         <set field="dealListPageRangeHigh" from="report?.dealListPageRangeHigh || 0"/>
         <set field="dealPath" from="sharedLinks['Pipeline/OpportunityDetail'] || null"/>
-        <set field="printUrl" from="'/apps/Sales/Reports/WinLoss?' + Object.entries(Object.assign({renderMode: 'html-print'},
-                optionValues)).filter(entry =&gt; entry[1]).map(entry =&gt; entry[0] + '=' + encodeURIComponent(entry[1])).join('&amp;')"/>
+        <set field="printParameters" from="Object.assign({}, optionValues, {renderMode: 'html-print'})"/>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
             <container style="col"><label text="Win/loss" type="h5"/></container>
             <container style="col-auto">
-                <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" condition="report"/>
+                <link url="." parameter-map="printParameters" text="Print" icon="sym_o_print" target-window="_blank" condition="report"/>
             </container>
         </container>
         <form-single name="OutcomeOptions" transition="." map="optionValues">

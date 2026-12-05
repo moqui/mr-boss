@@ -39,11 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="organizationPartyId">
             <service-call name="mantle.ledger.FinanceReportServices.run#GeneralLedger" in-map="reportOptions" out-map="context"/>
         </if>
-        <set field="printUrl"
-                from="'/apps/Accounting/Reports/GeneralLedger?'
-                    + Object.entries(Object.assign({renderMode: 'html-print'},
-                    reportOptions)).filter(entry =&gt; entry[1]).map(entry =&gt; entry[0] + '='
-                    + encodeURIComponent(entry[1])).join('&amp;')"/>
+        <set field="printParameters" from="Object.assign({}, reportOptions, {renderMode: 'html-print'})"/>
         <set field="hasComparison" from="!!(compareFromDate || compareThruDate)"/>
         <!-- with a comparison each row names its period, so the export of both lists (one file, the same columns) and a
             sum of it keep the periods apart (ACC-UI-030) -->
@@ -69,8 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="General ledger" type="h5"/>
             </container>
             <container style="col-auto">
-                <link url="${printUrl}"
-                        url-type="plain"
+                <link url="."
+                        parameter-map="printParameters"
                         text="Print"
                         icon="sym_o_print"
                         target-window="_blank"

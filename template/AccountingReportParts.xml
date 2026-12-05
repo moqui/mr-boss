@@ -27,10 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="ReportHeader">
             <actions>
-                <set field="printUrl"
-                        from="'/apps/Accounting/Reports/' + reportScreen + '?' + Object.entries(Object.assign({renderMode:
-                            'html-print'}, reportOptions)).filter(entry =&gt; entry[1]).map(entry =&gt; entry[0] + '='
-                            + encodeURIComponent(entry[1])).join('&amp;')"/>
+                <set field="printParameters" from="Object.assign({}, reportOptions, {renderMode: 'html-print'})"/>
             </actions>
             <widgets>
                 <container style="row items-center q-col-gutter-sm">
@@ -38,8 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${reportTitle}" type="h5"/>
                     </container>
                     <container style="col-auto">
-                        <link url="${printUrl}"
-                                url-type="plain"
+                        <link url="."
+                                parameter-map="printParameters"
                                 text="Print"
                                 icon="sym_o_print"
                                 target-window="_blank"
@@ -108,13 +105,11 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="RecordPrint">
             <actions>
-                <set field="recordPrintUrl"
-                        from="'/apps' + sharedLinks[printScreen].replace(/^\/\//, '/') + '?' + Object.entries(Object.assign(
-                            {renderMode: 'html-print'}, printOptions)).filter(entry =&gt; entry[1]).map(entry =&gt; entry[0]
-                            + '=' + encodeURIComponent(entry[1])).join('&amp;')"/>
+                <set field="recordPrintParameters" from="Object.assign({}, printOptions, {renderMode: 'html-print'})"/>
             </actions>
             <widgets>
-                <link url="${recordPrintUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank"/>
+                <link url="${sharedLinks[printScreen]}" text="Print" icon="sym_o_print" target-window="_blank"
+                        parameter-map="recordPrintParameters"/>
             </widgets>
         </section>
     </widgets>

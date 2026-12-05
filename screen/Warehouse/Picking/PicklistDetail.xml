@@ -32,8 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true" in-map="{workEffortId:workEffortId}"/>
         <set field="found" from="!!found"/>
         <set field="finishKey" from="'finish-' + ec.user.randomString(24)"/>
-        <set field="sheetUrl" from="'/apps/Warehouse/Picking/PickSheet?renderMode=html-print&amp;workEffortId='
-                + encodeURIComponent(workEffortId)"/>
+        <set field="sheetParameters" from="{workEffortId: workEffortId, renderMode: 'html-print'}"/>
     </actions>
     <widgets>
         <section name="PicklistMissing" condition="!found">
@@ -112,9 +111,10 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                         <button-menu text="Print" icon="sym_o_print">
-                            <link url="${sheetUrl}" url-type="plain" text="Pick sheet" icon="sym_o_print" target-window="_blank"/>
-                            <link url="${sheetUrl + '&amp;combined=Y'}" url-type="plain" text="Pick and pack sheets"
-                                    icon="sym_o_print" target-window="_blank"/>
+                            <link url="../PickSheet" text="Pick sheet" icon="sym_o_print" target-window="_blank"
+                                    parameter-map="sheetParameters"/>
+                            <link url="../PickSheet" text="Pick and pack sheets" icon="sym_o_print" target-window="_blank"
+                                    parameter-map="Object.assign({combined: 'Y'}, sheetParameters)"/>
                         </button-menu>
                     </container>
                 </container>

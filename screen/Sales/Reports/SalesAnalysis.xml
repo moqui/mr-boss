@@ -82,8 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="groupTitle" from="{product: 'Product', customer: 'Customer', customerClass: 'Customer class'}[groupBy]"/>
         <set field="reportAsOf" from="report?.asOf"/>
         <set field="reportIncomplete" from="[report &amp;&amp; !report.complete ? report.incompleteReason : null, report?.costIncomplete].filter(Boolean)"/>
-        <set field="printUrl" from="'/apps/' + (appRoot || 'Sales') + '/Reports/SalesAnalysis?' + Object.entries(Object.assign({renderMode:
-                'html-print'}, reportOptions)).filter(entry =&gt; entry[1]).map(entry =&gt; entry[0] + '=' + encodeURIComponent(entry[1])).join('&amp;')"/>
+        <set field="printParameters" from="Object.assign({}, reportOptions, {renderMode: 'html-print'})"/>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -91,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Sales analysis" type="h5"/>
             </container>
             <container style="col-auto">
-                <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" condition="organizationPartyId"/>
+                <link url="." parameter-map="printParameters" text="Print" icon="sym_o_print" target-window="_blank" condition="organizationPartyId"/>
             </container>
         </container>
         <label text="Ordered by placed date, invoiced by book day, returns by entry; values in each document's currency, never added across currencies."

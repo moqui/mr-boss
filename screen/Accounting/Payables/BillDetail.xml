@@ -124,7 +124,8 @@ along with this software (see the LICENSE.md file). If not, see
             + row.placedDateText + ')').join('; ')"/>
         <!-- one primary action: send an incoming bill for approval, approve a received one -->
         <set field="approvePrimary" from="!!billActions.canApprove &amp;&amp; !billActions.canRequestApproval"/>
-        <!-- the printed bill in the html webapp, and the same as a PDF -->
+        <!-- the printed bill as a PDF: /fop is the PDF transform of a screen path under /apps, which has no resolver form, so the
+            path comes from sharedLinks (the Print link is a screen link) -->
         <set field="printPath"
                 from="sharedLinks['Payables/BillPrint'].replace(/^\/\//, '/') + '?invoiceId='
                     + encodeURIComponent(invoiceId || '') + '&amp;organizationPartyId='
@@ -260,11 +261,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                 </form-single>
                             </container-dialog>
-                            <link url="/apps${printPath}"
+                            <link url="${sharedLinks['Payables/BillPrint']}"
                                     text="Print"
                                     icon="sym_o_print"
                                     target-window="_blank"
-                                    url-type="plain"/>
+                                    parameter-map="{invoiceId:invoiceId, organizationPartyId:organizationPartyId, renderMode:'html-print'}"/>
                             <button-menu text="More" icon="more_horiz">
                                 <link url="/fop/apps${printPath}" text="Download PDF" url-type="plain" target-window="_blank"/>
                                 <link url="${sharedLinks['Payables/LandedCosts']}"

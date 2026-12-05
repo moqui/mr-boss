@@ -41,8 +41,6 @@ along with this software (see the LICENSE.md file). If not, see
                 expectedScopeVersion:count.scopeVersion, countModeEnumId:count.countModeEnumId,
                 blindIndicator:count.blind ? 'Y' : 'N', assigneePartyId:count.assigneePartyId, comments:count.comments,
                 plannedDate:count.plannedDate}, count.scope) : {}"/>
-        <set field="sheetBase"
-                from="'/apps/Warehouse/Counts/CountSheet?physicalInventoryId=' + encodeURIComponent(physicalInventoryId)"/>
     </actions>
     <widgets>
         <section name="CountNotAvailable" condition="!recordFound">
@@ -197,10 +195,11 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{physicalInventoryId:physicalInventoryId}"
                                 confirmation="Submit count ${physicalInventoryId} for review? Lines not counted stay
                                     uncounted."/>
-                        <link url="${sheetBase}&amp;sheet=blind" text="Print count sheet" icon="sym_o_print"
-                                target-window="_blank" url-type="plain"/>
-                        <link url="${sheetBase}&amp;sheet=variance" text="Print variance sheet" icon="sym_o_print"
-                                target-window="_blank" url-type="plain" condition="expectedShown"/>
+                        <link url="../CountSheet" text="Print count sheet" icon="sym_o_print" target-window="_blank"
+                                parameter-map="{physicalInventoryId: physicalInventoryId, sheet: 'blind', renderMode: 'html-print'}"/>
+                        <link url="../CountSheet" text="Print variance sheet" icon="sym_o_print" target-window="_blank"
+                                condition="expectedShown"
+                                parameter-map="{physicalInventoryId: physicalInventoryId, sheet: 'variance', renderMode: 'html-print'}"/>
                         <link url="cancelCount" link-type="hidden-form" text="Cancel count" icon="sym_o_cancel" btn-type="danger"
                                 condition="actions.canCancel" parameter-map="{physicalInventoryId:physicalInventoryId}"
                                 confirmation="Cancel count ${physicalInventoryId}? Nothing of it posts."/>

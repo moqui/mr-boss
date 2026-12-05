@@ -37,8 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <section name="WarehouseReceiptFound" condition="receiptFound">
                     <actions>
-                        <set field="printBaseUrl" from="'/apps/Warehouse/Receiving/ReceiptDocument?renderMode=html-print'
-                                + '&amp;shipmentId=' + encodeURIComponent(shipmentId)"/>
+                        <set field="receiptPrintParameters" from="{shipmentId: shipmentId, renderMode: 'html-print'}"/>
                     </actions>
                     <widgets>
                         <context record-entity="mantle.shipment.Shipment" record-id="${shipmentId}"
@@ -77,11 +76,11 @@ along with this software (see the LICENSE.md file). If not, see
                                         <link url="${sharedLinks['Receiving/Supplier360']}" text="Supplier"
                                                 icon="sym_o_storefront" condition="receipt.purchase"
                                                 parameter-map="{vendorPartyId:receipt.supplierPartyId}"/>
-                                        <link url="${printBaseUrl}" url-type="plain" text="Print receipt" icon="sym_o_print"
-                                                target-window="_blank" condition="receipt.receivedAny"/>
-                                        <link url="${printBaseUrl + '&amp;rejectedOnly=Y'}" url-type="plain"
-                                                text="Print rejected goods" icon="sym_o_print" target-window="_blank"
-                                                condition="receipt.rejectedAny"/>
+                                        <link url="${sharedLinks['Receiving/ReceiptDocument']}" text="Print receipt" icon="sym_o_print"
+                                                target-window="_blank" condition="receipt.receivedAny" parameter-map="receiptPrintParameters"/>
+                                        <link url="${sharedLinks['Receiving/ReceiptDocument']}" text="Print rejected goods"
+                                                icon="sym_o_print" target-window="_blank" condition="receipt.rejectedAny"
+                                                parameter-map="Object.assign({rejectedOnly: 'Y'}, receiptPrintParameters)"/>
                                     </button-menu>
                                 </container>
                             </container>
