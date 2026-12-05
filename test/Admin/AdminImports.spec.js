@@ -420,7 +420,10 @@ feature("Imports lists every target's runs with the owner's place and no row, as
         // its owner's place: the registration's key and the owner's parameters, linked by Admin's mount routes
         statement.ownerRoute == "accountingStatementImport"
         statement.ownerParameters.statementImportId == "SPEC_ADM_STATEMENT_" + run
-        linkTo(out.system.output, "Accounting/Banking/StatementImport").includes("statementImportId=SPEC_ADM_STATEMENT_" + run)
+        // this run's link among any other statement imports' (AccountingBanking leaves its own run)
+        linkTo(out.system.output, "Accounting/Banking/StatementImport", {
+            query: "statementImportId=SPEC_ADM_STATEMENT_" + run
+        }) != ""
         out.system.output.includes("spec-admin-statement.csv")
         out.system.output.includes("Open in Accounting")
         !JSON.stringify(out.systemList).includes("SPEC PRIVATE BANK LINE")
