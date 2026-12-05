@@ -187,25 +187,28 @@ along with this software (see the LICENSE.md file). If not, see
     <m-dialog v-model="form.open" :title="form.isNew ? t('New allocation') : t('Edit allocation')" width="560">
         <m-form :key="'alloc' + form.key" :action="action('saveAllocation')" :fields-initial="form.initial" @submitted="afterChange(form)" v-slot="formProps">
             <m-drop-down v-if="form.isNew" id="boss-alloc-project" name="allocWorkEffortId" v-model="formProps.fields.allocWorkEffortId"
-                    :options="(planner && planner.options && planner.options.requestProjectOptions) || []" :label="t('Project')" required></m-drop-down>
+                    :options="(planner && planner.options && planner.options.requestProjectOptions) || []" :label="t('Project')"
+                    :rules="[value => !!value || t('Pick the project')]"></m-drop-down>
             <div v-else class="text-body2 q-mb-sm">{{form.projectName}}<span v-if="form.who"> · {{form.who}}</span></div>
             <template v-if="form.isNew">
-                <q-toggle v-model="formProps.fields.placeholder" true-value="Y" false-value="N" dense :label="t('A role to staff (no person yet)')" class="q-mb-xs"></q-toggle>
+                <q-toggle v-model="formProps.fields.placeholder" @update:model-value="value => { if (value === 'Y') formProps.fields.partyId = ''; }"
+                        true-value="Y" false-value="N" dense :label="t('A role to staff (no person yet)')" class="q-mb-xs"></q-toggle>
                 <m-drop-down v-if="formProps.fields.placeholder !== 'Y'" id="boss-alloc-person" name="partyId" v-model="formProps.fields.partyId"
-                        :options="peopleOptions" :label="t('Person')"></m-drop-down>
+                        :options="peopleOptions" :label="t('Person')" :rules="[value => !!value || t('Pick a person')]"></m-drop-down>
             </template>
             <div class="row q-col-gutter-sm q-mt-none">
                 <div class="col-12 col-sm-6"><m-drop-down id="boss-alloc-role" name="allocRoleTypeId" v-model="formProps.fields.allocRoleTypeId" allow-empty
-                        :options="(planner && planner.roleOptions) || []" :label="t('Project role')"></m-drop-down></div>
+                        :options="(planner && planner.roleOptions) || []" :label="t('Project role')"
+                        :rules="[value => !form.isNew || formProps.fields.placeholder !== 'Y' || !!value || !!formProps.fields.allocSkillTypeEnumId || t('Choose a role or skill')]"></m-drop-down></div>
                 <div class="col-12 col-sm-6"><m-drop-down id="boss-alloc-skill" name="allocSkillTypeEnumId" v-model="formProps.fields.allocSkillTypeEnumId" allow-empty
                         :options="(planner && planner.options && planner.options.skillOptions) || []" :label="t('Skill')"></m-drop-down></div>
             </div>
             <div class="row q-col-gutter-sm q-mt-none">
-                <div class="col-6"><m-date-time v-model="formProps.fields.allocFromDate" name="allocFromDate" id="boss-alloc-from" type="date" :label="t('From')"></m-date-time></div>
-                <div class="col-6"><m-date-time v-model="formProps.fields.allocThruDate" name="allocThruDate" id="boss-alloc-thru" type="date" :label="t('Thru')"></m-date-time></div>
+                <div class="col-6"><m-date-time v-model="formProps.fields.allocFromDate" name="allocFromDate" id="boss-alloc-from" type="date" required :label="t('From')"></m-date-time></div>
+                <div class="col-6"><m-date-time v-model="formProps.fields.allocThruDate" name="allocThruDate" id="boss-alloc-thru" type="date" required :label="t('Thru')"></m-date-time></div>
             </div>
             <div class="row items-end q-col-gutter-sm q-mt-none">
-                <div class="col"><m-text-line v-model="formProps.fields.amount" name="amount" id="boss-alloc-amount" input-type="number"
+                <div class="col"><m-text-line v-model="formProps.fields.amount" name="amount" id="boss-alloc-amount" input-type="number" required
                         :label="formProps.fields.unit === 'pct' ? t('Percent of capacity') : t('Hours a week')"></m-text-line></div>
                 <div class="col-auto q-pb-sm"><q-btn-toggle v-model="formProps.fields.unit" dense no-caps unelevated toggle-color="primary"
                         :options="[{label: t('h a week'), value: 'h'}, {label: '%', value: 'pct'}]"></q-btn-toggle></div>
