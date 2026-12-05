@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<entity-facade-xml type="demo">
+    <!-- This component's plan/ folder as a folder space for Knowledge: each folder a page, its README.md the folder's text
+        (mr-moqui docs/data/Revision-Management.md, Folder spaces). Read by everyone, changed by administrators, whose
+        saves write the files in place. A development runtime only: a package has no plan/ (scripts/moq/desktop.sh). -->
+    <moqui.resource.wiki.WikiSpace wikiSpaceId="PLANS_BOSS" description="Plans: mr-boss" restrictView="N" restrictUpdate="Y"
+            rootPageLocation="component://mr-boss/plan"/>
+</entity-facade-xml>

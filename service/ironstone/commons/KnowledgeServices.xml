@@ -35,7 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A page by wikiPageId, or by its space and exact path (an old path of a moved page finds the page at its
             new place), with what the user may do (WikiServices.get#WikiPageAccess) checked against need: view (a page the user
             may not view is "Page not found"), update or admin (an administrator of the space, or the ADMIN group). A page that
-            has no file yet (a link to a page not made) is found with exists false; access is then the space's.</description>
+            has no file yet (a link to a page not made) is found with exists false; access is then the space's. A folder page
+            (folderPage, a folder of a space kept in a folder) exists when its folder does; its pageReference is its README.md.</description>
         <in-parameters>
             <parameter name="wikiPageId"/>
             <parameter name="wikiSpaceId"/>
@@ -52,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="wikiSpace" type="Map"/>
             <parameter name="pageReference" type="ResourceReference"/>
             <parameter name="exists" type="Boolean"/>
+            <parameter name="folderPage" type="Boolean"/>
             <parameter name="access" type="Map"/>
             <parameter name="isNotes" type="Boolean"/>
             <parameter name="isMyNotes" type="Boolean"/>
@@ -92,7 +94,8 @@ along with this software (see the LICENSE.md file). If not, see
             wikiPage = refOut.wikiPage ? refOut.wikiPage.getMap() : null
             wikiSpace = space.getMap()
             pageReference = ref
-            exists = !!(ref != null && ref.exists)
+            exists = !!(ref != null && refOut.exists)
+            folderPage = !!refOut.folderPage
             pageName = pagePath ? pagePath.substring(pagePath.lastIndexOf('/') + 1) : (space.description || wikiSpaceId)
             isNotes = String(wikiSpaceId).startsWith('NOTES_')
             isMyNotes = !!ec.user.userId && wikiSpaceId === 'NOTES_' + ec.user.userId
@@ -124,7 +127,8 @@ along with this software (see the LICENSE.md file). If not, see
             failedParts = []
             const L = (text) => ec.l10n.localize(text)
             const storageText = (access) => access.storage === 'git' ? (access.repositoryKind === 'remote' ? L('Git mirror (read only)')
-                    : access.repositoryKind === 'local' ? L('Git on disk') : L('Git in the database')) : L('Database files')
+                    : access.repositoryKind === 'local' ? L('Git on disk') : L('Git in the database'))
+                    : access.storage === 'db' ? L('Database files') : access.storage === 'files' ? L('Files on the server') : L('Other')
             const scope = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiViewScope').call() || {}
             const viewIds = new Set(Array.from(scope.viewSpaceIdList || []))
             for (const space of Array.from(ec.entity.find('moqui.resource.wiki.WikiSpace').orderBy('description,wikiSpaceId').list())) {
@@ -174,17 +178,18 @@ along with this software (see the LICENSE.md file). If not, see
             const rows = new Map()
             for (const row of Array.from(ec.entity.find('moqui.resource.wiki.WikiPage').condition('wikiSpaceId', ref.wikiSpaceId).list()))
                 rows.set(row.pagePath || '', row)
-            for (const childRef of Array.from(ref.pageReference.getChildren() || [])) {
-                if (!childRef.isFile()) continue
-                const fileName = String(childRef.getFileName())
-                if (fileName.startsWith('.')) continue
-                const dot = fileName.lastIndexOf('.')
-                const name = dot > 0 ? fileName.substring(0, dot) : fileName
+            // a space kept in a folder lists its folders as pages too, not a folder page's own README.md (WikiPageName.js)
+            const names = ec.resource.script('component://framework/service/org/moqui/resource/WikiPageName.js')
+            const folder = names.isFolderRoot(ref.wikiSpace.rootPageLocation)
+            const pageNameOf = names.namer()
+            for (const child of names.childPages(ref.pageReference, folder, pageNameOf)) {
+                if (!child.folder && !child.ref.isFile()) continue
+                if (String(child.fileName).startsWith('.')) continue
+                const name = child.name
                 const path = (base ? base + '/' : '') + name
                 const row = rows.get(path)
                 if (row && hidden.has(row.wikiPageId)) continue
-                let hasChildren = false
-                try { hasChildren = Array.from(childRef.getChildren() || []).some((child) => child.isFile()) } catch (err) { hasChildren = false }
+                const hasChildren = names.hasChildPages(child.ref, folder, pageNameOf)
                 childList.push({pagePath: path, name: name, wikiPageId: row ? row.wikiPageId : null, sequenceNum: row?.sequenceNum ?? 50,
                     restricted: row?.restrictView === 'Y', hasChildren: hasChildren})
             }
@@ -258,7 +263,9 @@ along with this software (see the LICENSE.md file). If not, see
             segments.forEach((segment, index) => { if (index < segments.length - 1) crumbs.push({label: segment, pagePath: segments.slice(0, index + 1).join('/')}) })
             page = {wikiPageId: ref.wikiPageId || null, wikiSpaceId: ref.wikiSpaceId, pagePath: path, pageName: ref.pageName,
                 parentPath: segments.length > 1 ? segments.slice(0, -1).join('/') : '', spaceDescription: space.description || ref.wikiSpaceId,
-                exists: !!ref.exists, isRoot: !path, isNotes: !!ref.isNotes, isMyNotes: !!ref.isMyNotes, canUpdate: !!ref.access.canUpdate,
+                exists: !!ref.exists, folderPage: !!ref.folderPage, isRoot: !path, isNotes: !!ref.isNotes, isMyNotes: !!ref.isMyNotes,
+                folderSpace: !!ec.resource.script('component://framework/service/org/moqui/resource/WikiPageName.js').isFolderRoot(space.rootPageLocation),
+                canUpdate: !!ref.access.canUpdate,
                 canAdmin: !!ref.access.canAdmin, storage: ref.access.storage, repositoryKind: ref.access.repositoryKind, readOnly: !!ref.access.readOnly,
                 restrictView: row?.restrictView === 'Y', restrictUpdate: row?.restrictUpdate === 'Y',
                 spaceRestrictView: space.restrictView === 'Y', spaceRestrictUpdate: space.restrictUpdate === 'Y',
@@ -298,7 +305,8 @@ along with this software (see the LICENSE.md file). If not, see
             page.viewShort = short(versionName)
             page.isPublished = !!page.publishedVersionName && page.publishedVersionName === current
             part('lastChange', () => {
-                const change = ec.resource.getLastChange(pageRef.location)
+                // a folder page with no README.md has no change yet
+                const change = pageRef.exists ? ec.resource.getLastChange(pageRef.location) : null
                 const millis = toMillis(change?.date)
                 page.lastChange = change ? {millis: millis, dateText: fmt(millis, 'MMM d, yyyy h:mm a'), userId: change.userId || null,
                     userName: userName(change.userId), note: change.note ? String(change.note).split('\n')[0] : null,
@@ -1564,7 +1572,8 @@ along with this software (see the LICENSE.md file). If not, see
             const scope = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiViewScope').call() || {}
             const viewIds = new Set(Array.from(scope.viewSpaceIdList || []))
             const storageText = (access) => access.storage === 'git' ? (access.repositoryKind === 'remote' ? L('Git mirror (read only)')
-                    : access.repositoryKind === 'local' ? L('Git on disk') : L('Git in the database')) : (access.storage === 'db' ? L('Database files') : L('Other'))
+                    : access.repositoryKind === 'local' ? L('Git on disk') : L('Git in the database'))
+                    : (access.storage === 'db' ? L('Database files') : access.storage === 'files' ? L('Files on the server') : L('Other'))
             for (const space of Array.from(ec.entity.find('moqui.resource.wiki.WikiSpace').orderBy('description,wikiSpaceId').list())) {
                 if (!viewIds.has(space.wikiSpaceId) || String(space.wikiSpaceId).startsWith('NOTES_')) continue
                 const access = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess').parameter('wikiSpaceId', space.wikiSpaceId).call() || {}
@@ -1686,7 +1695,7 @@ along with this software (see the LICENSE.md file). If not, see
                 isAdminGroup: ec.user.isInGroup('ADMIN')}
             space.storageText = space.storage === 'git' ? ec.resource.expand('Git repository ${repositoryId} (${kind})', '', {repositoryId: space.repositoryId,
                     kind: space.repositoryKind === 'remote' ? L('a read-only mirror') : space.repositoryKind === 'local' ? L('on disk') : L('in the database')})
-                    : space.storage === 'db' ? L('Database files') : L('Other')
+                    : space.storage === 'db' ? L('Database files') : space.storage === 'files' ? L('Files on the server') : L('Other')
             if (space.storage === 'git' && space.repositoryId) {
                 try {
                     const repo = ec.entity.find('moqui.resource.GitRepository').condition('repositoryId', space.repositoryId).disableAuthz().one()

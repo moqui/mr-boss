@@ -35,7 +35,8 @@ own hardware is a first purpose, not an extra: everything, files included, is in
 
 ## The apps
 
-Each is at `/qapps/<Name>` and has a design and a record of what is built in [`plan/`](plan/).
+Each is at `/qapps/<Name>` and has a design and a record of what is built in [`plan/`](plan/), which a development
+runtime's demo data makes the Knowledge space *Plans: mr-boss*.
 
 | App | What it covers | |
 |---|---|---|
