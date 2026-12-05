@@ -1267,6 +1267,15 @@ Source concerns to carry into later execution, none of them reproduced:
 - Public field dependencies, audience labels, expiry/reopen guidance and remote-authority failures need actual
   browser checks; operation-level support does not prove the control is present or usable.
 
+**December 5, R8 links follow-up.** Customer Service's literal /qapps links are screen links (76f8816e): SettingsHome's
+Work routing rows and setting links link the screens beside it with the organization; NewCase's suggested articles link
+../../Knowledge/Knowledge; ChannelRouting's Mail rules link //Comms/Settings/Rules; WarrantyAssessment's Open work order
+links //Maintenance/WorkOrders/WorkOrderDetail where check#Record opens it; Home's approvals waiting link a return
+without a notification link to ../Returns/ReturnDetail; Customers' ContactDetail takes its own path from
+sri.buildUrl('.'). Left: a notification's own link (a plain URL Mantle wrote) and the Customer Service services' /qapps
+palette, record and Today URLs. No regression render shows SettingsHome, the suggestions, a managed repair or such an
+approval; activity retest pending.
+
 ### Bounded batch record
 
 | Batch | Scope | Evidence / verification | Outcome / continuation |

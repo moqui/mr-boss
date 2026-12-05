@@ -273,6 +273,16 @@ The Operations operator could not open System messages or Mail queue. The Backup
 The three specialist artifact groups now grant only the corresponding parent’s `actions` transition, with inheritance off. On a freshly loaded database the same operators reopened their assigned screens. All three parent requests returned HTTP 200. System messages and Mail queue showed their filter and list controls, and Backups displayed “No archive yet.” The focused `AdminAreaPanels` regression failed with 403 on the original data and passed on the corrected data. [System messages before](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/SystemMessages-before.json) · [after](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/SystemMessages-after.json) · [Mail queue after](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/MailQueue-after.json) · [Backups after](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/Backups-after.json).
 
 
+**December 5, R8 links follow-up.** Admin's literal /qapps links are screen paths (506738e8): template/AdminRegistry.js
+answers a place that opens as //<path>, so Home's Fix links and health cards, OrganizationDetail's Fix, ReferenceData's
+owners and Protocols' Voice resolve through the screen URL resolver; Home's Tools links //tools, Monitoring's tools and
+incidents //system/Monitor and //dashboards, Protocols' mail accounts and text blocks //Comms/Settings, and
+Constitution's Origins ../../System/Constitution/Origins. Regressions: AdminRegistries' Home, AdminSettings'
+ReferenceData and AdminMailQueue's Protocols Home render from the webroot in place of their app-root render and check
+the links as screen links. Left: the /qapps URLs of Admin's services (palette rows, record links, Admin.js
+destinations), read outside a render. Monitoring and the Origins link have no regression render that shows them;
+activity retest pending.
+
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.

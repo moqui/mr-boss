@@ -263,6 +263,12 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 **INS-UI-001 — P2, open, December 4; not fixed December 5, it needs a framework change.** On a schedule with two permitted recipients and an unconfigured report From address, the first send failed. The server recorded that it skipped the second send because the first error persisted. The UI showed Not known and offered Reconcile for that unattempted delivery. With a valid sender, a recipient-specific SMTP refusal left the second recipient deliverable and individual retry worked. BOSS has no part of this to change: Scheduled reports mounts the framework's ReportDelivery screen by location, its Not known and Reconcile come from `template/ReportDelivery.js` (`RptDlvUncertain`, `uncertain`), and the record is the report engine's (`crates/moqui-report/src/delivery.rs`). The engine records a recipient it does not try after a failed check as skipped (`delivery-blocked`), and its settlement turns a delivery left at Sending into Not known, so the unattempted row was most likely left at Sending when the run stopped; the framework should record it as skipped with that reason and offer no Reconcile for it. [Run receipt](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/insights/group-outcomes.json) · [Local relay comparison](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/coordinator/insights/smtp-capture.json).
 
+**December 5, R8 links follow-up.** FlowMap's Print is a link to "." with the map, organization, counts and step in
+html-print in a new window, not a literal /apps URL (bf953beb); InsightsFlowMaps checks it on FlowMap's one render.
+Left: a step's Open link, the target URL FlowMaps.js builds, the report email's dashboard link
+(template/InsightsReportEmail.xml, an absolute address in mail), and the Insights services' /qapps palette, record and
+card URLs; activity retest pending.
+
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.

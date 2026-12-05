@@ -1155,6 +1155,20 @@ Each correction has a regression that failed before it. The live retest belongs 
 | DC-UI-044 | A message's Create a case, Add to my claim, Create application, Create lead and Create RFQ name the user permission their service checks (`SUPPORT_CASE_EDIT`, `PEOPLE_SELF_SERVICE`, `PEOPLE_RECRUIT_EDIT`, `SALES_OPPORTUNITY_EDIT`, `SALES_QUOTE_EDIT`), as do Mail's lead and RFQ and a voicemail's case and lead. The framework's new ext item `permission` leaves an action out for a user without it, a display gate only: the services still refuse. | `test/Comms/Chat` (joe.developer's message actions are task, request and event; john.doe's include the four), and the framework's `an_ext_item_with_a_permission_is_listed_only_for_a_user_who_holds_it`. | Ordinary staff's message menu, and a Sales or Customer Service user's. |
 | DC-UI-045 | The Reading and keys card's Preferences and Notifications are plain links to `//Commons/Settings/...`, so Standard and the terminal get them too (the qvt-only markup is gone). BasicComms' settings index has a Call handling card after Phone. | `test/Comms/MailSettings` (the index in Standard: both anchors under `/apps`, and the Call handling card and link). | The card's links in Standard and the terminal. |
 
+**December 5, R8 links follow-up.** Commons' literal /apps and /qapps paths are project-standard links (1f59926b):
+Search's file hits and All matching files link ../Files; EventDetail's Open the series links "." with the series and no
+instanceStart, and its tabs come from sri.buildUrl('.'); ResourceDetail's See its week links ../../Schedules; Account's
+Git access links //Projects/Code/GitAccess; Contacts' Print and the shared contact record's Print are screen links to
+the print views in html-print; the client strings (Contacts' and ContactDetail's recordBase, the quick create buttons,
+the contact record's Chat, Email and consent links, QuickCreate's screenUrl, ReportProblem's, Notes' and Schedules'
+links) come from sri.buildUrl; Notifications' openRead falls back to //Commons/Notifications. Regressions: Contacts
+(both Prints, by linkTo), Schedules (See its week), EventDetail (Open the series), with Contacts, Notes, Schedules and
+Consent asserting the resolver's paths where they locked in /qapps strings. Left, each needing an absolute address with
+no resolver: Commons.xml openRecord's fallback to the /qapps shell, the eventUrl passed to Mantle for notifications and
+mail, Knowledge's board link from the comms@app-root setting, the m-record-card card-url, and the Commons services'
+palette, record, Today and notification URLs. Search's file hits, Git access and the Comms settings card have no
+regression render that shows them; activity retest pending.
+
 #### Verification and scope
 
 The five Commons fixture features passed on the Commons database. The single selected moderation fixture passed

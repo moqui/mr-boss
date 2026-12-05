@@ -361,6 +361,15 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 **MKT-UI-002 — P2, fixed December 5 (mr-mantle f81b80e6, 83a9f8bc); regressions MarketingCalendar and Campaigns pass; activity retest pending.** Campaign edit labels the end date “Through,” and the approved campaign detail showed December 5 through 21. December 21 had no campaign on either the Material or terminal calendar. December 5–20 each showed the campaign. The calendar treats a midnight end as exclusive. Align the field and range wording with the calendar, or include the selected last day consistently. Mantle’s calendar now runs a campaign window through the day of its thru date, its Through day, for the Material and terminal calendars and the projected collection alike; a one-day campaign, From and Through the same day, is saved and approved, and Home’s Upcoming names a campaign’s end all through its last day. [Decision history and day-by-day calendars](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss-continuation/customer/MKT-02.json).
 
+**December 5, R8 links follow-up.** Marketing's remaining literal /qapps paths are screen paths (8ccd10be): the
+Newsletters and Segments redirects go to the resolver's path of Sends and Audiences › Segments; the shared
+SendingProfiles' fix places link //Admin/Protocols/MailRelays, //Comms/Settings/MailAccounts and //system/Voice/Numbers;
+the shared CampaignDelivery's Mail queue links //Admin/Protocols/MailQueue; Contacts' ContactDetail takes its own path
+from sri.buildUrl('.'). The redirects were checked by a render from the webroot that is not kept; no regression render
+shows them, the fix places or the Mail queue. Left: the device context's webBase, the eventUrl the campaign calendar
+passes to Mantle, and the Marketing services' /qapps URLs; the report prints of batch E (d53ede7b) were not redone;
+activity retest pending.
+
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.

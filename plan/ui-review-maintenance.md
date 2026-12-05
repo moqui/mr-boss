@@ -306,6 +306,18 @@ These rows extend the initial activity ledger after BOSS checkpoint `da9ca546`. 
 | MNT-S | The assigned repair technician logged a note on work order 100015, reloaded it, uploaded review-repair-report.txt, and downloaded all 52 original bytes after reopen. See mnts-posted-conversation, mnts-retained-file and mnts-download-result.txt. The actual terminal distinguishes the unrelated ordinary technician for that record. |
 
 
+**December 5, R8 links follow-up.** Maintenance's literal /apps and /qapps paths are screen links (eb2453a3):
+WorkStatusReport's Print links "." with its options in html-print; the Reports landing's cards and report list are
+screen paths from the landing with the options; Readiness's and Lookups' owners' places are //Accounting, //Admin,
+//Products and //tools paths; Teams links //People/Employees/OrgStructure, Requests' Report a problem
+//Commons/ReportProblem, WorkOrderDetail's Open the claim //CustomerService/Returns/WarrantyAssessment, and
+ResourceCalendar's booking message the event from sri.buildUrl. A link into an app the user lacks is named and not
+offered. Regressions: MaintenanceReports (the Print link and the Downtime card) and MaintenanceSettings (Readiness
+rendered from the webroot). Left: the QR codes of Instructions' print and AssetTags (an absolute address a phone scans),
+the video call's message text, ShareLocation's POST to /qapps/reportClientLocation, and the services' /qapps URLs.
+Teams, Lookups, Requests' Find, the claim link and the booking message have no regression render that shows them;
+activity retest pending.
+
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.

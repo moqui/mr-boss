@@ -368,6 +368,15 @@ Use the [framework review method](../../../../../docs/dev/UI-Review.md). Check t
 
 **PPL-UI-002 — P2, open, not reproduced December 5.** In PPL-S a separate reader session reached the directory, and its first selection opened a different employee. The record names neither the row chosen nor the employee opened. As `people.reader` and as `people.hr`, through the web root, every directory row’s link (seven rows) opened the Employee360 of the person it named in html, and the qvt render carries each row’s own `partyId` in its link. Retest in the browser with the row clicked, the employee opened and whether the list had just been filtered.
 
+**December 5, R8 links follow-up.** People's remaining literal /qapps paths come from the resolver (4ccfb203):
+TeamCalendar's and InterviewsCalendar's event URLs (Calendar.qvue opens them through setUrl), ShiftRoster's Print
+(sri.buildUrl('../ShiftRosterPrint') with the roster's days, not people.webBase), and Self-service's task and leave
+request links (//Commons/Tasks/TaskDetail, //People/Time/LeaveRequestDetail). Regressions: PeopleLeave (the absence's
+URL) and PeopleRoster (the Print address). Left: ExpenseClaimDetail's /fop/apps PDF (no resolver form and no sharedLinks
+key), Employee360's BadgePrint POST form, and the links People.js builds (get#SelfServiceContext, palette, record
+links). The interviews calendar and Self-service's two links have no regression check that shows them; the print links
+batch E converted (d53ede7b) and D2's plain //People links were not redone; activity retest pending.
+
 ## 6. Batch record
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
