@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field-layout>
                     </form-single>
                 </container-dialog>
-                <link url="${importUrl}" url-type="plain" text="Time import" icon="sym_o_upload_file" link-type="anchor-button" condition="importUrl"/>
+                <link url="${importUrl}" text="Time import" icon="sym_o_upload_file" link-type="anchor-button" condition="importUrl"/>
             </container>
         </container>
 

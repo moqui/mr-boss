@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="dueRowsPageRangeHigh" from="due?.dueWorkPageRangeHigh || 0"/>
         <set field="decisionCountText" from="String(myDecisions?.dueWorkCount || 0)"/>
         <set field="scope" from="{organizationPartyId: organizationPartyId || null, asOfDate: asOfDate || null}"/>
-        <set field="employeesLink" from="'/qapps/People/Employees' + (organizationPartyId &amp;&amp; homeFound ? '?organizationPartyId=' + encodeURIComponent(organizationPartyId) : '')"/>
+        <set field="employeesLink" from="(sharedLinks?.['Employees'] || '//People/Employees') + (organizationPartyId &amp;&amp; homeFound ? '?organizationPartyId=' + encodeURIComponent(organizationPartyId) : '')"/>
         <set field="scopeText" from="(organizationPartyId &amp;&amp; homeFound ? (people.organizationOptions.find(option =&gt; option.value === organizationPartyId)?.label || organizationPartyId)
                 : people.allOrganizations ? 'Every employer' : 'Your employers') + (homeFound ? ', as of ' + ec.l10n.format(home.asOfDate, 'yyyy-MM-dd') : '')"/>
     </actions>

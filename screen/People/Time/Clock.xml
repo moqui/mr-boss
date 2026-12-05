@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="ClockOff" condition="!clocking">
             <widgets>
                 <label type="p" text="Clocking is not on for your employment: HR turns it on where your work is recorded by the clock."/>
-                <link url="${leaveUrl}" url-type="plain" text="Request leave" link-type="anchor-button" icon="sym_o_event_busy"
+                <link url="${leaveUrl}" text="Request leave" link-type="anchor-button" icon="sym_o_event_busy"
                         parameter-map="{request:'Y'}" condition="leaveUrl"/>
             </widgets>
         </section>

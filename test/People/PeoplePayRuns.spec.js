@@ -1,7 +1,8 @@
 // People's pay run screens (impl-people P25; design-people §8 PayRuns, PayRunDetail): the payroll operator's one html render of
 // PayRunDetail's Calculate and review with Ines opened (her lines with their explanations, the progress, Leon in error with his
 // reason, Calculate offered), the payroll approver's one html render of PayRuns (the run, its errors, no New pay run for the
-// approver), and People's Today: the payroll exceptions are the payroll operator's alone. Mantle's rules (each employee in its own
+// approver), and People's Today: the payroll exceptions are the payroll operator's alone; no People screen writes a sharedLinks
+// screen path as a plain URL (PPL-UI-001). Mantle's rules (each employee in its own
 // unit, the split, the approval, consumed inputs) are Mantle's PayRuns; the access case (creating a run payroll's, HR refused with
 // the same parameters, Services' group missing to Retail's payroll, the screens) is PeoplePayrollAccess's. The usable-when walk is the
 // acceptance PeoplePayRunsUsable. Run: ./moq test mr-boss --spec PeoplePayRuns
@@ -184,5 +185,38 @@ feature("PayRuns' one html render as the payroll approver, and payroll exception
         // no amount and no person in the item
         payrollToday.every(title => !title.includes("4,000") && !title.includes("Leon"))
         approverToday.length == 0
+    }
+})
+
+// PPL-UI-001 and its R8 review: a People screen links another screen of the app through a sharedLinks value, a //People screen path
+// the screen URL resolver turns into the app's URL; written as url-type="plain" the browser reads People as a host name and leaves
+// the application (Goals' Back to the review, Clock's Request leave, Attendance's Time import, a claim's invoice were found so)
+feature("no People screen writes a sharedLinks screen path as a plain URL", {
+    when() {
+        const files = []
+        const walk = ref => {
+            for (const entry of Array.from(ref.getDirectoryEntries() || [])) {
+                if (entry.isDirectory()) walk(entry)
+                else if (String(entry.getLocation()).endsWith(".xml")) files.push(entry)
+            }
+        }
+        walk(ec.resource.getLocationReference("component://mr-boss/screen/People"))
+        for (const location of ["screen/Shared/PeopleSelfService.xml", "screen/Shared/PeopleMyInterview.xml"])
+            files.push(ec.resource.getLocationReference("component://mr-boss/" + location))
+        const problems = []
+        for (const file of files) {
+            const text = String(file.getText())
+            const linked = new Set()
+            // a name set from an expression that reads sharedLinks, in a script or a set
+            for (const found of text.matchAll(/(?:^|[\s;{(,])(\w+)\s*=(?!=)[^\n]*\bsharedLinks\b/gm)) linked.add(found[1])
+            for (const found of text.matchAll(/field="(\w+)"\s+from="[^"]*\bsharedLinks\b/g)) linked.add(found[1])
+            for (const found of text.matchAll(/<link\s+url="\$\{(\w+)\}"[^>]*?url-type="plain"/g))
+                if (linked.has(found[1])) problems.push(String(file.getLocation()).replace(/^.*\/screen\//, "") + ": " + found[1])
+        }
+        return {count: files.length, problems}
+    },
+    then({count, problems}) {
+        count > 50
+        problems == []
     }
 })

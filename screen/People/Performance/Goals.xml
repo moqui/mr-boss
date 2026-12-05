@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             newGoal = {goalPartyId: partyId || null, goalReviewId: performanceReviewId || null}
             findValues = {show: showing, state: stateShowing, partyId: partyId || null, performanceReviewId: performanceReviewId || null}
             scopeText = performanceReviewId ? ec.l10n.localize('The goals agreed in this review.') : partyId ? ec.l10n.localize('The goals of one person.') : ''
-            reviewUrl = performanceReviewId ? (sharedLinks?.['Performance/ReviewDetail'] || '/qapps/People/Performance/ReviewDetail') : null
+            reviewUrl = performanceReviewId ? (sharedLinks?.['Performance/ReviewDetail'] || '//People/Performance/ReviewDetail') : null
             emptyText = goalsError ? ec.l10n.localize('These goals are not available to you.')
                 : showing == 'team' ? ec.l10n.localize(stateShowing == 'closed' ? 'Your team has no goal closed yet.' : 'Your team has no goal open.')
                 : ec.l10n.localize(stateShowing == 'closed' ? 'No goal closed yet.' : 'No goal open. Add goal agrees one: what is measured, the target and when it is due.')
@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Goals" type="h5"/>
                 <label text="Agreed development and performance objectives, their measure and progress. A goal is not a task: it is in no task list." type="p" style="text-caption m-muted q-mb-none"/>
                 <label text="${scopeText}" type="p" style="text-caption q-mb-none" condition="scopeText"/>
-                <link url="${reviewUrl}" url-type="plain" text="Back to the review" link-type="anchor" icon="sym_o_arrow_back" condition="reviewUrl"
+                <link url="${reviewUrl}" text="Back to the review" link-type="anchor" icon="sym_o_arrow_back" condition="reviewUrl"
                         parameter-map="{performanceReviewId:performanceReviewId}"/>
             </container>
             <container style="col-auto row q-gutter-sm">

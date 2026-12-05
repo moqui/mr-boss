@@ -417,7 +417,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="${claim.financeStatusText}"/>
                                 <label type="p" style="text-caption m-muted" text="Settled through ${claim.reservedRouteText || claim.routeText}."
                                         condition="claim.routeText"/>
-                                <link url="${invoiceUrl}" url-type="plain" text="Open the claim's invoice" link-type="anchor"
+                                <link url="${invoiceUrl}" text="Open the claim's invoice" link-type="anchor"
                                         parameter-map="{invoiceId:claim.invoiceId}" condition="invoiceUrl"/>
                             </container>
                             <container style="col-12 col-md-6">
