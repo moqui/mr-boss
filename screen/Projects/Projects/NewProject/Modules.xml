@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box><box-header title="How it works"/><box-body>
                 <form-single name="ProjectModulesStep" transition="saveModules" map="modulesValue">
                     <field name="workEffortId"><default-field><hidden/></default-field></field>
-                    <field name="modules"><default-field title="Modules (the project's tabs beside Overview, Work items, Team and Files)"><check>
+                    <field name="modules"><default-field title="Modules" tooltip="The parts of Projects this project uses. Every tab stays on the page; a tab whose module is off says so or offers less."><check>
                         <option key="backlog" text="Backlog and sprints"/><option key="requests" text="Requests"/><option key="code" text="Code"/>
                         <option key="docs" text="Docs"/><option key="time" text="Time"/><option key="money" text="Money"/><option key="client" text="Client access"/></check></default-field></field>
                     <field name="estimateUnit"><default-field title="Estimates in"><radio><option key="hours" text="Hours"/><option key="points" text="Story points"/></radio></default-field></field>

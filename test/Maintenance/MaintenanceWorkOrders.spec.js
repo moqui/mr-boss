@@ -36,7 +36,7 @@ feature("WorkOrderDetail shows the technician their assigned work order and thei
     then({header, time}) {
         header.errors.length == 0
         header.output.includes("Air handler coil leak")
-        header.output.includes("In Progress")
+        header.output.includes("In progress")
         header.output.includes("Facilities maintenance")
         // the technician's lifecycle: Complete is open to them, Cancel names who may
         header.output.includes("Complete")

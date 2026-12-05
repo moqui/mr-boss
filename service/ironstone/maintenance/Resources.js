@@ -18,7 +18,8 @@ const FACILITY = "mantle.facility.Facility"
 const historyLimit = 20
 
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+// a status in Maintenance's words (MaintenanceAccess.js workStatusText: In planning, On hold)
+const statusText = statusId => maintenanceAccess.workStatusText(statusId)
 const roleText = roleTypeId => (roleTypeId ? one("mantle.party.RoleType", {roleTypeId})?.description || roleTypeId : "")
 const dateText = lib.dateText
 const dayText = value => (value == null || value === "" ? "" : lib.calendarDateText(value))
@@ -212,7 +213,6 @@ function maintenanceRecordRows(assetId) {
         ).map(row => [row.assetMaintenanceId, row.workEffortId])
     )
     const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
-    const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
     return records.map(row => {
         const workEffortId = orders.get(row.assetMaintenanceId) || null
         return {

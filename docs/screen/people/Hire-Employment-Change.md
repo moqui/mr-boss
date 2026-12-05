@@ -41,9 +41,9 @@ no lead) and **Who decides**.
 A manager change, a leave and a return are applied with **Apply**. A transfer and a separation **Ask for approval**:
 the person's manager decides unless the employer's approval rules name someone else, and the last approval applies it.
 The record's **Employment changes** lists each with its state: **Waiting for approval**, **Applied**, **Refused**,
-**Superseded** or **Withdrawn**. An approver may **Approve** or **Refuse** there (with a reason; the employment stays as
-it is). HR may **Withdraw** a change set for a later date before it takes effect. **Issue letter** stores the
-change's letter, which the person then finds in their self-service.
+**Superseded by a change** or **Withdrawn**. An approver may **Approve** or **Refuse** there (with a reason; the
+employment stays as it is). HR may **Withdraw** a change set for a later date before it takes effect. **Issue letter**
+stores the change's letter, which the person then finds in their self-service.
 
 ### Separations, equipment and access
 

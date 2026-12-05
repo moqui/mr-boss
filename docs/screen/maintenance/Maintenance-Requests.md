@@ -29,8 +29,8 @@ with that order's status, but not its time or cost.
 
 Requests is for planners and supervisors. It lists the open requests of your organizations by default, each with the
 problem, its equipment or facility ("Not named" when the report named none), who reported it, priority, when, the
-work order it was linked to and its status. **Untriaged** lists the requests not yet triaged; the Status filter calls
-it **Not triaged**, beside Reviewed, Rejected or cancelled, and Any status.
+work order it was linked to and its status. **Not triaged** lists the requests not yet triaged, as the Status filter's
+**Not triaged** does, beside Reviewed, Rejected or cancelled, and Any status.
 
 **Maintenance records with no work order** lists open maintenance records of your organizations that no work order
 covers, such as Manufacturing's requests for a stop. **Make a work order** triages the record's request, or makes a

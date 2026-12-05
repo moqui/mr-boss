@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Commerce Home (design-commerce §1.2, §3 Home; style-guide §3.1 Landing): HomeScope, the store selector (the user's stores,
     ironstone.commerce.ContextServices.get#Choices) and the period, the store checked by check#Record; WorkCards (approval,
-    payment holds, fulfillment, unpaid, carts, reviews, integration errors) and PeriodStrip (orders, net sales and top product
+    payment holds, fulfillment, unpaid, carts, reviews to decide, integration errors) and PeriodStrip (orders, net sales and top product
     for the period against the previous one), each "Not configured" until the phases that measure them (P8 the work, P11 the
     strip), never zero; visits are Marketing's tracking events of the stores' sites (impl-marketing P15), conversion waits for its
     attribution (impl-commerce §4). The first-use state
@@ -72,8 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="workCounts" from="work?.counts || {}"/>
+        <!-- unpaid is counted among the newest 500 submitted orders: with more, the count is at least that (N+) -->
         <set field="countText" from="Object.fromEntries(['toApprove', 'paymentHolds', 'toFulfill', 'unpaid', 'openCarts', 'stuckPlacements',
-                'noticeExceptions'].map(key => [key, workCounts[key] == null ? '—' : String(workCounts[key])]))"/>
+                'noticeExceptions'].map(key => [key, workCounts[key] == null ? '—' : String(workCounts[key]) + (key == 'unpaid' &amp;&amp; workCounts.unpaidCapped ? '+' : '')]))"/>
         <set field="recentOrders" from="work?.recentOrders || []"/>
         <!-- P14: the integration card, a channel operator's: channel message errors and failing or blocked feeds of the stores in
             scope over the last 30 days (mantle.product.StoreChannelServices.get#ChannelHealth), opening Channel health -->
@@ -84,6 +85,14 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="integrationText" from="!can.channelOperate ? '—' : health?.totals ? String(health.totals.attention) : '—'"/>
         <set field="integrationLink" from="can.channelOperate &amp;&amp; can.reports ? sharedLinks['Reports/ChannelHealth'] + (scope.productStoreId ? '?productStoreId=' + encodeURIComponent(scope.productStoreId) : '') : ''"/>
+        <!-- the reviews waiting for a decision in the stores in scope (find#Reviews, the Reviews list's service and its default
+            state), opening that list; a count that cannot be read shows a dash -->
+        <if condition="hasStores &amp;&amp; !(productStoreId &amp;&amp; !storeFound)">
+            <service-call name="mantle.product.StoreMerchandisingServices.find#Reviews" out-map="pendingReviews" transaction="force-new"
+                    ignore-error="true" in-map="{productStoreId:scope.productStoreId, statusId:'PrvwPending', pageIndex:0, pageSize:1}"/>
+            <script>ec.message.clearErrors()</script>
+        </if>
+        <set field="reviewsText" from="pendingReviews?.reviewsCount == null ? '—' : String(pendingReviews.reviewsCount)"/>
         <set field="ordersPath" from="sharedLinks['Orders/Orders']"/>
         <set field="storeQuery" from="scope.productStoreId ? '&amp;productStoreId=' + encodeURIComponent(scope.productStoreId) : ''"/>
     </actions>
@@ -151,7 +160,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     link="${can.orders ? ordersPath + '?attention=stuck' + storeQuery : ''}"/>
                             <number-card title="Notices not delivered" value="${countText.noticeExceptions}" icon="sym_o_mail_lock" size="sm"
                                     link="${can.orders ? ordersPath + '?attention=notice' + storeQuery : ''}"/>
-                            <number-card title="Reviews" value="Not configured" icon="sym_o_reviews" size="sm"/>
+                            <number-card title="Reviews to decide" value="${reviewsText}" icon="sym_o_reviews" size="sm"
+                                    link="${sharedLinks['Merchandising/Reviews'] + '?statusId=PrvwPending' + storeQuery}"/>
                             <number-card title="Integration errors" value="${integrationText}" icon="sym_o_sync_problem" size="sm"
                                     link="${integrationLink}"/>
                         </dashboard>

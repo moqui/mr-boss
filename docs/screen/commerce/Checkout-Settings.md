@@ -8,8 +8,9 @@ given Settings each change is disabled with "Needs store settings access, which 
 ### Readiness for purchase
 
 The strip at the top lists what a purchase needs, not ready first: payments, delivery, local rates, tax, the Terms page,
-the support queue and the sites' Support pages. Each is **Ready**, **Check** (a warning) or **Blocks checkout**, and the
-chip says **Checkout is ready** or how many things block it. The same findings show in the store's readiness.
+the support queue and the sites' Support pages. Each is **Ready**, **Check** (a warning) or **To fix** (it blocks
+checkout), and the chip says **Ready for checkout** or how many things there are to fix. The same findings show in the
+store's readiness.
 
 ### Checkout policy
 

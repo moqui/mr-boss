@@ -1997,8 +1997,8 @@ EquipmentDetail, Employee360's AssignedEquipment; PE-02, PE-19 (the `employees` 
     one); the receiving custodian is chosen at the return, an employee of the employer;
   - Settings is opened to the HR officers (ALWAYS) for Checklists and Employee import, so HR also opens Approval rules and Lookups,
     whose changes Mantle refuses without `PEOPLE_CONFIGURE` (P1's note foresaw an editor's group allowed there);
-  - a scheduled separation cannot be withdrawn (`NOT_WITHDRAWABLE`), and a report's assignment set for after a leaver's separation
-    keeps naming them;
+  - a scheduled separation is withdrawn by its own path (`withdrawSeparation`, the user's call of Nov 11; Employment.js
+    `withdrawableKinds`), and a report's assignment set for after a leaver's separation keeps naming them;
   - the import takes the department, position, manager and work location by id, a date as yyyy-MM-dd, and requests no account;
   - the exit interview is a link kind only until P16's forms;
   - the managed-work check adds one or two reads to each generic task write;
@@ -7802,7 +7802,8 @@ Design §8.2 (steps 6–7), §8.3, §9 (the payroll route), PayRunDetail's Final
 - **Mantle** PayrollObligation and `PayrollRunServices.finalize#Run` (under locks; draft invoices through
   `mantle.account` services, one per source and payee bucket, per-unit retry; refused for a group that is not
   live-enabled, which is every group in this build) and `get#Settlement`; the claim's payroll route (the original
-  invoice reserved, a settlement line and no second expense) and an advance's recovery input.
+  invoice reserved, a settlement line and no second expense; Mantle's only: no screen calls `reserve#ClaimSettlement`,
+  so every claim is settled through accounts payable as P15 built it) and an advance's recovery input.
 - **Recovery of an overpayment** (the user's call of Nov 12, 2026, on P26's finding): a correction whose net is negative (an
   overpayment) and a backdated separation (a period paid past the leaving day, recalculated by a correction once P26's
   `NOT_IN_GROUP` lets a correction of an employment the group no longer pays recover the period's pay) are recovered as a recovery

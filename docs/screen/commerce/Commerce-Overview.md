@@ -43,13 +43,15 @@ month (the default), this quarter or this year. **Show** applies them; the line 
 **Work to do** counts what needs a person, each card opening the matching list for a user of Orders:
 
 - **To approve**: placed orders not yet approved. **To fulfill**: approved orders to ship or deliver.
-- **Payment holds**: orders held for payment, which Accounting releases. **Unpaid**: open orders whose payment is not
-  received or only promised; the list it opens shows the unpaid ones.
+- **Payment holds**: orders held for payment, which Accounting releases. **Unpaid**: submitted orders whose payment is
+  not received, the same orders the list it opens shows: a promised payment is not counted, nor a cancelled or rejected
+  order. Like that list it looks through the newest 500 submitted orders; with more, it shows the count with a plus
+  (12+).
 - **Open carts**: carts not yet checked out. **Placements waiting**: carts that were paid but not placed as orders.
 - **Notices not delivered**: order emails to customers that failed or whose delivery is not known.
 - **Integration errors**: for a channel operator, channel message errors and failing or blocked feeds of the last 30
   days, opening Channel health.
-- **Reviews** says "Not configured": it does not count reviews yet.
+- **Reviews to decide**: customer reviews waiting for a merchandiser's decision, opening Reviews.
 
 A count that cannot be read shows a dash, and the other cards still count. **Recent orders** lists the newest submitted
 orders for a user of Orders.

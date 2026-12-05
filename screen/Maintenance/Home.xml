@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Maintenance Home (design-maintenance §3 Home, §1.2; style-guide §3.1 Landing; impl-maintenance P1): HomeFilters (the organization,
-    from those of the user's maintenance scope, a facility of it and the as-of date, each checked by
+    from those of the user's maintenance scope, and a facility of it, each checked by
     ironstone.maintenance.AccessServices.check#Record and shown "not available" when refused), the Counters of design §3 (open,
     unassigned, high priority, overdue PM, unknown meters, down resources) shown "Not configured" until the work orders, plans and
     downtime that answer them exist (mantle.work.MaintenanceReportServices.get#MaintenanceHome, P3, P5, P13), never zero, and the
@@ -29,7 +29,6 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
     <parameter name="facilityId"/>
-    <parameter name="asOfDate"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <actions>
         <set field="can" from="maintenance.capabilities"/>
@@ -46,10 +45,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="organizationRefused" from="!!organizationPartyId &amp;&amp; !organizationRecord?.recordId"/>
         <set field="facilityRefused" from="!!facilityId &amp;&amp; (!facilityRecord?.recordId
                 || (!!organizationPartyId &amp;&amp; facilityRecord.organizationPartyId !== organizationPartyId))"/>
-        <set field="scope" from="{organizationPartyId: organizationPartyId || null, facilityId: facilityId || null, asOfDate: asOfDate || null}"/>
+        <!-- the counts are of now: get#MaintenanceHome takes no date -->
+        <set field="scope" from="{organizationPartyId: organizationPartyId || null, facilityId: facilityId || null}"/>
         <set field="scopeText" from="[organizationRecord?.label || (maintenance.allOrganizations ? 'Every organization' : 'Your organizations'),
-                facilityRecord?.recordId &amp;&amp; !facilityRefused ? facilityRecord.label : null,
-                'as of ' + (asOfDate ? ec.l10n.format(asOfDate, 'yyyy-MM-dd') : 'today')].filter(Boolean).join(', ')"/>
+                facilityRecord?.recordId &amp;&amp; !facilityRefused ? facilityRecord.label : null].filter(Boolean).join(', ')"/>
         <!-- design §3's counters, none answered until its records exist: each is not configured, never zero -->
         <if condition="can.workRead &amp;&amp; !organizationRefused &amp;&amp; !facilityRefused">
             <service-call name="mantle.work.MaintenanceReportServices.get#MaintenanceHome" out-map="home" transaction="force-new"
@@ -104,13 +103,10 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="asOfDate">
-                        <default-field title="As of" tooltip="Today when empty"><date-time type="date"/></default-field>
-                    </field>
                     <field name="submitButton"><default-field title="Show"><submit/></default-field></field>
                     <field-layout>
                         <field-row><field-ref name="organizationPartyId"/><field-ref name="facilityId"/></field-row>
-                        <field-row><field-ref name="asOfDate"/><field-ref name="submitButton"/></field-row>
+                        <field-ref name="submitButton"/>
                     </field-layout>
                 </form-single>
                 <label text="This organization is not available to you." type="p" style="text-negative" condition="organizationRefused"/>

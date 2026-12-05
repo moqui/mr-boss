@@ -137,8 +137,10 @@ record covered by no scope. The setup is mr-boss `data/BossSetupMarketingData.xm
 `BOSS_MARKETING`, which carries `MARKETING_VIEW` and the root grant (`MANTLE_USER_ORG`, `MANTLE_PRIVATE_CONTACT`) with the
 `ironstone\.marketing\..*` service pattern; the table's grants, the author also `MESSAGE_TEMPLATE_VIEW`; the administrator
 `MARKETING_CONFIGURE` with every view and edit of the table, `MESSAGE_TEMPLATE_VIEW` and `MARKETING_ALL_ORGANIZATIONS`, and
-no approval, dispatch, template edit, sending configuration or suppression review; no Marketing group holds
-`MESSAGE_TEMPLATE_EDIT`, `MESSAGE_SENDING_CONFIGURE` or `MESSAGE_SUPPRESSION_REVIEW` (Comms' explicit grants). Settings is
+no approval or dispatch. Comms' explicit permissions came later, by Marketing role, each with the screen that uses it
+(the user's call of Nov 13; `BossSetupMarketingData.xml`): the administrator holds `MESSAGE_SUPPRESSION_REVIEW` since P3
+(Suppressions' End, so the administrator reviews and ends suppressions) and `MESSAGE_SENDING_CONFIGURE` since P6 (sending
+profiles), and the content author group `MESSAGE_TEMPLATE_EDIT` since P6. Settings is
 an area of its own (`BOSS_MKT_SETTINGS` denies the root user group). The filter rows are `MANTLE_USER_ORG_MCMP`, `_MSEG`
 and `_CLST` and their `MANTLE_ACTIVE_ORG` twins; a mailbox (ContactList of type `MAILBOX`) is left out of the list filter,
 the Inbox's own rules deciding it. The list services reach a list that is not a mailbox for a user who works for its owner,
@@ -375,7 +377,8 @@ Campaign flow remains Planned → Approved → In Progress → Completed, with t
 paths. Approval validates organization, dates, budget currency and required responsible parties.
 Start requires a valid approval; completion does not silently discard pending sends/enrollments.
 It either refuses with pending-work counts or follows an explicit confirmed stop-then-complete
-command. Cancellation stops pending operations and leaves sent/registered facts intact.
+command. (As built: completion refuses only while related campaigns are open; see the as-built
+note below.) Cancellation stops pending operations and leaves sent/registered facts intact.
 
 Budget approval is not a spend reservation or an automatic Accounting posting. Proposed
 CampaignCost rows record independently identified expense allocations or manual non-ledger costs.
@@ -406,8 +409,9 @@ change: the organization, parent, dates, currency, budget or a manager; never by
 author) and `revisedByUserId` (who made the current revision's material change, an author of it too: P2 review), and its dates, budget and currency are audit-logged. Every write names the revision it read (`expectedRevision`, the
 lastUpdatedStamp). A material change of an approved campaign ends its approval and returns it to Planned (a new flow transition,
 Approved → Planned); an in-progress campaign takes no material change (CAMPAIGN_IN_PROGRESS), a closed one none at all.
-Completion refuses with the pending work's counts (P2: open child campaigns; the sends and enrollments of later phases); the
-confirmed stop-then-complete command is not built. The organization's successor is refused while the campaign has costs, links or
+Completion is refused only while related (child) campaigns are open, with their count (PENDING_WORK); P8's sends and P11's
+enrollments added no pending work, so a campaign completes with its sends and enrollments open, and the confirmed
+stop-then-complete command is not built. The organization's successor is refused while the campaign has costs, links or
 child campaigns (ORGANIZATION_IN_USE). CampaignCost: a manual cost or one purchase invoice item (the invoice billed to the
 organization; PAYABLE_VIEW or ACCOUNTING_VIEW) or one posted ledger debit (ACCOUNTING_VIEW), each in Accounting's own scope of the
 organization, counted once by a campaign and within
@@ -881,7 +885,7 @@ send's is the send's) are content of the send: a change of the setup or a varian
 an approval covers the setup and both variants as prepared. Sender variants are not built (the profile is the send's). Preparation keeps each
 variant's content beside the send's and assigns every eligible person once, by their normalized address in the experiment's seeded
 order (the same audience prepared again assigns alike), to an equal sample of A or B or the remainder, held (CampaignRecipient
-`campaignExperimentVariantId`, `experimentRemainder`; state "Held for the winner"); identical variants and a sample that gives a variant
+`campaignExperimentVariantId`, `experimentRemainder`; state "Held for the A/B winner"); identical variants and a sample that gives a variant
 or the remainder no one are refused. The release sends the samples only (the audience limit and the one-person team's count read the
 whole audience); once they settle the send is "Sample sent", a state of its own. A dispatcher chooses the winner with a reason once the
 observation period from the sample's sending has passed (chosen again until released) and releases it once, naming the winner read

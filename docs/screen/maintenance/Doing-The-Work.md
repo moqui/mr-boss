@@ -1,7 +1,7 @@
 ## Procedure steps, time, parts and purchases on a work order
 
 This covers the tabs of a work order where the work itself is recorded: Procedure, Time, Parts and Purchasing.
-Steps and time are recorded while the work order is In Progress: steps by a technician assigned to it or a
+Steps and time are recorded while the work order is In progress: steps by a technician assigned to it or a
 supervisor, time by the technicians assigned to it.
 
 ### Procedure

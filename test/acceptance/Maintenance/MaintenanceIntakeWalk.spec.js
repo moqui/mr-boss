@@ -209,7 +209,7 @@ feature("the requester follows the work order's state in Commons and never sees 
     },
     then({followed, workOrder}) {
         followed.errors.length == 0
-        followed.output.includes("In Progress")
+        followed.output.includes("In progress")
         !followed.output.includes("Walk: replaced the drain seal")
         !followed.output.includes("1.25")
         !followed.output.includes("Puddle under the compressor again")

@@ -236,9 +236,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(managerName ?? "")}}]]></text></render-mode>
                 </default-field></field>
                 <field name="statusId"><header-field title="Status" show-order-by="true">
-                        <drop-down allow-empty="true" allow-multiple="true"><option key="WeInPlanning" text="In Planning"/><option key="WeApproved" text="Approved"/>
-                            <option key="WeInProgress" text="In Progress"/><option key="WeOnHold" text="On Hold"/><option key="WeComplete" text="Complete"/>
-                            <option key="WeClosed" text="Closed"/><option key="WeCancelled" text="Cancelled"/></drop-down></header-field>
+                        <!-- the status words of the chips, the board and the status-bar: the WorkEffort descriptions (Settings, Workflows) -->
+                        <drop-down allow-empty="true" allow-multiple="true"><entity-options key="${statusId}" text="${description}">
+                            <entity-find entity-name="moqui.basic.StatusItem" cache="true"><econdition field-name="statusTypeId" value="WorkEffort"/>
+                                <econdition field-name="statusId" operator="in" value="WeInPlanning,WeApproved,WeInProgress,WeOnHold,WeComplete,WeClosed,WeCancelled"/>
+                                <order-by field-name="sequenceNum"/></entity-find></entity-options></drop-down></header-field>
                     <default-field>
                         <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${statusId}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(statusLabel ?? "")}}]]></text></render-mode>
                     </default-field></field>

@@ -74,7 +74,7 @@ feature("the chips and the find narrow the projects the user sees, templates lef
         const acme = found.all.rowList.find((row) => row.workEffortId === "ACME")
         acme.clientName == "Another Company Making Everything"
         acme.managerName == "John Doe"
-        acme.healthLabel == "At Risk"
+        acme.healthLabel == "At risk"
         acme.healthColor == "warning"
         acme.statusLabel == "In Progress"
         acme.nextMilestoneName == "Go live"

@@ -89,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <option key="unpaid" text="Unpaid"/><option key="promised" text="Promised"/>
                         <option key="authorized" text="Authorized"/><option key="paid" text="Paid"/>
                         <option key="held" text="Payment hold"/><option key="none" text="No charge"/>
+                        <option key="notDue" text="Not due"/>
                     </drop-down>
                 </default-field>
             </field>

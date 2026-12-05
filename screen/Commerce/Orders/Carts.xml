@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <drop-down allow-empty="true">
                         <option key="active" text="Active"/><option key="abandoned" text="Abandoned"/>
                         <option key="checkout" text="Checking out"/><option key="stuck" text="Placement waiting"/>
-                        <option key="staff" text="Made by staff"/>
+                        <option key="closed" text="Closed"/><option key="staff" text="Made by staff"/>
                     </drop-down>
                 </default-field>
             </field>

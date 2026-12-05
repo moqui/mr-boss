@@ -127,10 +127,13 @@ feature(
 )
 
 feature(
-    "Expense claims as the employee: the new claim's form and his claim with finance; Advances as the manager: his advance to decide",
+    "Expense claims as the employee: the new claim's form and his claim with finance, found by its state; Advances as the manager: his advance to decide",
     {
         when() {
-            const claims = asUser(users.employee, () => page("Expenses/ExpenseClaims", {show: "mine", newClaim: "Y"}, "html"))
+            // filtered by its stage, under People's entity filters (the stage reads the claim with its invoice)
+            const claims = asUser(users.employee, () =>
+                page("Expenses/ExpenseClaims", {show: "mine", newClaim: "Y", stage: "approved"}, "html")
+            )
             const advances = asUser(users.manager, () => page("Expenses/EmployeeAdvances", {show: "decide"}, "html"))
             return {claims, advances}
         },

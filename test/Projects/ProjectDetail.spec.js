@@ -86,7 +86,7 @@ feature("the header of ACME: its status, health, client, manager and numbers, an
     },
     then({ header, planning, joe, joeAcme }) {
         header.statusLabel == "In Progress"
-        header.healthLabel == "At Risk"
+        header.healthLabel == "At risk"
         header.healthDateText == "Oct 16"
         header.clientName == "Another Company Making Everything"
         header.managerName == "John Doe"

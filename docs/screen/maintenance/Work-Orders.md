@@ -1,21 +1,21 @@
 ## Work order lifecycle
 
-A work order is one job on one piece of equipment, or on a facility or room. It goes **In Planning**, **Approved**,
-**In Progress**, **Complete** and **Closed**; it may be **On Hold** on the way, or **Cancelled** before it completes.
+A work order is one job on one piece of equipment, or on a facility or room. It goes **In planning**, **Approved**,
+**In progress**, **Complete** and **Closed**; it may be **On hold** on the way, or **Cancelled** before it completes.
 
 ### Work orders
 
 The list shows open work orders by default. A technician who does not read all work sees only their own, and of the
 saved finds across the top only My work; the others are My team, Unassigned, Overdue, Blocked (work on hold) and
 Preventive. The filters take the work order, organization, facility (with those inside it), status, technician and
-team; the Status filter's **Done or cancelled** lists complete, closed and cancelled work, and **Any status**
-everything.
+team; the Status filter takes each status, **Done or cancelled** for complete, closed and cancelled work together, and
+**Any status** for everything.
 
 The list shows each order's equipment or facility, priority (1 is the most urgent), who it is assigned to, the planned
 window, due date (red when overdue), what it is held for, and the status. The board has a column for each open status
 and Complete; the calendar places each order on its planned window.
 
-Moving a card to Approved or In Progress approves, starts or resumes it, with the same checks as the order's own page.
+Moving a card to Approved or In progress approves, starts or resumes it, with the same checks as the order's own page.
 A move that needs input, a hold or a completion, is refused with "Open work order ... to ...".
 
 ### Creating work

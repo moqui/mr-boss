@@ -8,9 +8,10 @@ operators and the Commerce administrator.
 
 **Orders** lists the submitted orders of your stores, never open carts. Find by store, order, name or reference,
 **Status**, **Attention** (payment hold, any hold, cancellation requested, placement waiting, notice not delivered) and
-**Payment** (unpaid, promised, authorized, paid, payment hold, no charge). The payment and fulfillment columns are
-worked out from the order's payments, invoices and shipments. A payment hold is Accounting's to release; a cancellation
-request is Customer Service's. A row whose placement is waiting opens its cart, the others the order.
+**Payment** (unpaid, promised, authorized, paid, payment hold, no charge, not due). The payment and fulfillment columns are
+worked out from the order's payments, invoices and shipments; a cancelled or rejected order's payment is **Not due**.
+A payment hold is Accounting's to release; a cancellation request is Customer Service's. A row whose placement is waiting
+opens its cart, the others the order.
 
 ### Checkout states
 
@@ -37,9 +38,8 @@ the checkout like this:
 - **Checking out**: Payment pending or Placement pending.
 - **Placement waiting**: Placement pending and stuck: the order changed after it was paid, a refund was started and not
   finished, or placement failed five times. The payment is kept.
+- **Closed**: the shopper's access to the cart was closed.
 - **Made by staff**: a cart made by Order again on an order; it has no shopper.
-
-A cart whose shopper's access was closed shows **Closed**, which the filter does not offer.
 
 ### A cart
 

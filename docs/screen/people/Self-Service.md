@@ -17,8 +17,9 @@ to submit**. The sections below show only when they have something:
 - **My employment**: each employment with its employer, job title, department, manager, work location, since when, and
   its state (**Current**, **Starts** with the date, **Ended**, or **On leave**).
 - **My People tasks**: the onboarding or other checklist tasks assigned to you, each opened as a task in Commons.
-- **My requests**: what you asked for in People, its kind, when, its state (**Waiting**, **Approved**, **Refused** or
-  **Superseded by a change**), who decides the step waiting (or that no one may yet), and a refusal's reason.
+- **My requests**: what you asked for in People, its kind, when, its state (**Waiting for approval**, **Approved**,
+  **Refused** or **Superseded by a change**), who decides the step waiting (or that no one may yet), and a refusal's
+  reason.
 - **My leave balances** (what is available and the balance, by leave type and policy) and **My leave requests**.
 - **My shifts**: your published shifts of the next two weeks.
 - **My letters**: the letters issued to you about your employment (a hire, a transfer, a leave, a return, a

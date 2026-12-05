@@ -27,8 +27,7 @@ needs the stock access of that facility.
 ### Home
 
 **Organization** and **Facility** narrow what Home counts; **Show** applies them. A facility includes the facilities
-inside it. **As of** only dates the line under the filters: the counts are always as of now. An organization or
-facility you may not see is named as not available.
+inside it. The counts are always as of now. An organization or facility you may not see is named as not available.
 
 **Counters** lists Open work orders, Unassigned, High priority (priority 3 or more urgent), Overdue work orders, Overdue
 preventive maintenance, Unknown meter readings (meter plans whose next due cannot be worked out) and Unavailable

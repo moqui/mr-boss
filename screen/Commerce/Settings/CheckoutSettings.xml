@@ -124,7 +124,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#CartRecoveryPolicy" out-map="saved"
                     in-map="{productStoreId:productStoreId, enabled:enabled, delayMinutes:delayMinutes, sender:sender, maxSends:maxSends,
-                        retentionDays:retentionDays, checkoutOptIns:(checkoutOptIns ?? ''), newsListId:(newsListId ?? ''),
+                        retentionDays:retentionDays, newsListId:(newsListId ?? ''),
+                        checkoutOptIns:(checkoutOptIns == null ? '' : typeof checkoutOptIns == 'string' ? checkoutOptIns : Array.from(checkoutOptIns).join(',')),
                         fromDate:(fromDate || null), changeReason:changeReason}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the recovery policy (${saved.changed.length} changed)</message></if>
         </actions>
@@ -171,22 +172,29 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="canEdit" from="!!settings.canEdit"/>
             <set field="ownerLinks" from="owners?.links || {}"/>
             <set field="currency" from="settings.store.defaultCurrencyUomId"/>
-            <!-- the readiness strip: what a purchase needs, each finding not ready first -->
+            <!-- the readiness strip: what a purchase needs, each finding not ready first, in the store readiness's words (Ready, Check,
+                To fix; StoreDetail's General) -->
             <set field="checkoutAreas" from="['payments', 'delivery', 'tax', 'support']"/>
             <set field="checkoutKeys" from="['payments', 'delivery', 'localRates', 'tax', 'terms', 'supportQueue', 'supportMount']"/>
             <set field="findings" from="(readyOut?.findings || []).filter((row) =&gt; checkoutKeys.includes(row.key)).map((row) =&gt;
-                    Object.assign({}, row, {stateText: row.ready ? 'Ready' : row.severity == 'warning' ? 'Check' : 'Blocks checkout',
+                    Object.assign({}, row, {stateText: row.ready ? 'Ready' : row.severity == 'warning' ? 'Check' : 'To fix',
                         stateColor: row.ready ? 'positive' : row.severity == 'warning' ? 'warning' : 'negative'}))
                     .sort((a, b) =&gt; Number(a.ready) - Number(b.ready))"/>
             <set field="blockers" from="findings.filter((row) =&gt; !row.ready &amp;&amp; row.severity == 'blocking').length"/>
-            <set field="readinessText" from="!readyOut ? 'Readiness not checked' : blockers ? blockers + (blockers == 1 ? ' thing blocks' : ' things block') + ' checkout' : 'Checkout is ready'"/>
-            <set field="readinessColor" from="!readyOut ? 'grey-7' : blockers ? 'negative' : 'positive'"/>
+            <set field="readinessText" from="!readyOut ? 'Readiness not checked' : blockers ? blockers + (blockers == 1 ? ' thing' : ' things') + ' to fix' : 'Ready for checkout'"/>
+            <set field="readinessColor" from="!readyOut ? 'grey-7' : blockers ? 'warning' : 'positive'"/>
             <set field="policy" from="settings.policy"/>
             <set field="policyValues" from="{productStoreId:productStoreId, accountMode:policy.accountMode, destinations:policy.destinations,
                     stockDisclosure:policy.stockDisclosure, termsRequired:policy.termsRequired, contactPhone:policy.contactPhone,
                     supportQueueId:policy.supportQueueId, changeReason:''}"/>
-            <set field="policyNotes" from="['accountMode', 'stockDisclosure', 'termsRequired', 'contactPhone', 'supportQueueId', 'destinations']
-                    .filter((field) =&gt; policy[field + 'Next'] != null).map((field) =&gt; field + ' changes to ' + policy[field + 'Next'] + ' from ' + policy[field + 'NextText'])"/>
+            <!-- a scheduled change of the policy in words: the field's title, the value's words and its day -->
+            <set field="policyTitles" from="{accountMode: 'Checkout as', stockDisclosure: 'Stock disclosure', termsRequired: 'Terms page',
+                    contactPhone: 'Purchase contact phone', supportQueueId: 'Support queue', destinations: 'Destinations'}"/>
+            <set field="policyNotes" from="Object.keys(policyTitles).filter((field) =&gt; policy[field + 'Next'] != null).map((field) =&gt; {
+                    const values = {title: ec.l10n.localize(policyTitles[field]), day: policy[field + 'NextText'],
+                        value: policy[field + 'NextValueText'] ? ec.l10n.localize(policy[field + 'NextValueText']) : ''}
+                    return values.value ? ec.resource.expand('${title} changes to ${value} from ${day}', '', values)
+                        : ec.resource.expand('${title} goes back to the default from ${day}', '', values) })"/>
             <set field="shipOptions" from="settings.shipOptions.map((row) =&gt; Object.assign({}, row, {productStoreId:productStoreId,
                     rowKey:(row.carrierPartyId + '_' + row.shipmentMethodEnumId).replace(/[^A-Za-z0-9_]/g, '_'),
                     markupText:[row.markupPercent != null ? String(row.markupPercent) + '%' : null, row.markupAmount != null ? '+' + String(row.markupAmount) : null].filter(Boolean).join(' ') || 'None'}))"/>
@@ -237,7 +245,9 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="recoveryView" from="recoveryOut?.view || {}"/>
             <!-- impl-marketing P11: the senders offered (a Marketing automation while one of the organization has this store's cart trigger) -->
             <set field="recoverySenderOptions" from="recoveryView.senderOptions || [{value:'builtin', label:'Built-in recovery'}]"/>
-            <set field="recoveryValues" from="Object.assign({productStoreId:productStoreId, changeReason:''}, recoveryOut?.values || {})"/>
+            <!-- the checkout's optional emails as the choice's list (the policy keeps a comma list) -->
+            <set field="recoveryValues" from="Object.assign({productStoreId:productStoreId, changeReason:''}, recoveryOut?.values || {},
+                    {checkoutOptIns: String(recoveryOut?.values?.checkoutOptIns || '').split(',').filter((part) =&gt; part)})"/>
             <!-- P12: RecurringPolicy, the store's subscription offers -->
             <service-call name="mantle.product.ShopSubscriptionServices.find#RecurringOffers" out-map="recurring" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:productStoreId}"/>
@@ -744,8 +754,10 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="retentionDays"><default-field title="Recovery window (days)" tooltip="How long after the last activity a cart is reminded and its link works">
                                 <text-line size="4"/></default-field></field>
                             <field name="checkoutOptIns"><default-field title="Checkout's optional emails"
-                                    tooltip="none, or some of reviewRequests, cartReminders, news; empty for the default">
-                                <text-line size="40"/></default-field></field>
+                                    tooltip="The emails a buyer may ask for at checkout; none chosen offers all three">
+                                <drop-down allow-empty="true" allow-multiple="true"><option key="reviewRequests" text="Review requests"/>
+                                    <option key="cartReminders" text="Cart reminders"/><option key="news" text="News and offers"/>
+                                    <option key="none" text="None of them"/></drop-down></default-field></field>
                             <field name="newsListId"><default-field title="News and offers list">
                                 <drop-down allow-empty="true">
                                     <dynamic-options transition="checkoutOptions" server-search="false" min-length="0"

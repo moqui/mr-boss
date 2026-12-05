@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- People › Expense claims (design-people §9 ExpenseClaims; style-guide §3.2 List; impl-people P15): the claims the user reads
     (mantle.humanres.ExpenseServices.find#Claims): their own, those they decide now (To decide), and a manager's reports' and the employers'
-    of a holder of PEOPLE_EXPENSE_MANAGE (All); by state; each opening ExpenseClaimDetail, with its stage (draft, waiting, returned, approved
-    and with finance, finance approved, paid, refused, cancelled), never its lines. New claim is the primary action (the quick create
+    of a holder of PEOPLE_EXPENSE_MANAGE (All); by stage, one filter for each stage a chip shows; each opening ExpenseClaimDetail, with its
+    stage (draft, waiting, returned, approved: with finance or with payroll, approved for payment, paid, refused, cancelled), never its lines. New claim is the primary action (the quick create
     New claim opens it): the claimant's own, under their current employment (the employer when they have several), an optional project
     they work on, the day and the purpose, made by mantle.account.InvoiceServices.create#ProjectExpenseInvoice with expenseClaim; a
     holder of PEOPLE_EXPENSE_MANAGE (HR) chooses an employer and an employee to claim for. The claim opens to add its expenses. Every People user's and a
@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Expense claims" default-menu-index="1" menu-image="sym_o_receipt_long" menu-image-type="icon">
     <parameter name="show"/>
-    <parameter name="statusEnumId"/>
+    <parameter name="stage"/>
     <parameter name="pageIndex"/>
     <parameter name="newClaim"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="hrEditor" from="!!caps.expenseManage"/>
         <set field="showing" from="['mine', 'decide', 'all'].includes(show) ? show : (canDecide ? 'decide' : (seesOthers ? 'all' : 'mine'))"/>
         <service-call name="mantle.humanres.ExpenseServices.find#Claims" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), statusEnumId:(statusEnumId || null),
+                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), stage:(stage || null),
                     pageIndex:(pageIndex || 0)}"/>
         <script>ec.message.clearErrors()</script>
         <service-call name="mantle.humanres.ExpenseServices.get#ClaimOptions" out-map="options" transaction="force-new" ignore-error="true"/>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             employmentOptions = Array.from(options?.employments || []).map(row => ({key: row.partyRelationshipId, text: row.organizationName}))
             projectOptions = Array.from(options?.projects || []).map(row => ({key: row.workEffortId, text: row.projectName}))
             canClaim = employmentOptions.length > 0 || hrEditor
-            findValues = {show: showing, statusEnumId: statusEnumId || null}
+            findValues = {show: showing, stage: stage || null}
             newValues = {ncEmploymentId: employmentOptions[0]?.key || null, ncInvoiceDate: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'),
                 operationKey: 'EC' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8)}
             advancesUrl = sharedLinks?.['Expenses/EmployeeAdvances'] || null
@@ -165,13 +165,17 @@ along with this software (see the LICENSE.md file). If not, see
                     </radio>
                 </default-field>
             </field>
-            <field name="statusEnumId">
+            <field name="stage">
                 <default-field title="State">
+                    <!-- the stages the chips show (find#Claims stage) -->
                     <drop-down allow-empty="true">
                         <option key="EcsDraft" text="Draft"/>
                         <option key="EcsSubmitted" text="Waiting for approval"/>
                         <option key="EcsReturned" text="Returned for correction"/>
-                        <option key="EcsApproved" text="Approved"/>
+                        <option key="approved" text="Approved: with finance"/>
+                        <option key="payroll" text="Approved: with payroll"/>
+                        <option key="financeApproved" text="Approved for payment"/>
+                        <option key="paid" text="Paid"/>
                         <option key="EcsRefused" text="Refused"/>
                         <option key="EcsCancelled" text="Cancelled"/>
                     </drop-down>
@@ -181,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field-layout>
                 <field-row-big>
                     <field-ref name="show"/>
-                    <field-ref name="statusEnumId"/>
+                    <field-ref name="stage"/>
                     <field-ref name="submitButton"/>
                 </field-row-big>
             </field-layout>

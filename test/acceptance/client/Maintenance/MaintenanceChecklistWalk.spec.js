@@ -115,7 +115,7 @@ feature("the technician works the checklist on a phone: the group's steps, the o
         tech.goto(detail(ids.work)).status == 200
         tech.getByRole("button", {name: "Start", exact: true}).first().click()
         tech.getByRole("dialog").getByRole("button", {name: "Start", exact: true}).click()
-        waitForStatus(tech, "In Progress")
+        waitForStatus(tech, "In progress")
         tech.goto(detail(ids.work, "Procedure")).status == 200
         // the oil change waits for the Prepare group
         waitForText(tech, "Waits for Prepare")

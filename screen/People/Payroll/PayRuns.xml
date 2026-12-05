@@ -126,6 +126,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <option key="PrnCalculating" text="Calculating"/>
                         <option key="PrnReview" text="Review"/>
                         <option key="PrnApproved" text="Approved"/>
+                        <!-- a live pay group's runs go on to these -->
+                        <option key="PrnFinalizing" text="Finalizing"/>
+                        <option key="PrnFinalized" text="Finalized"/>
                         <option key="PrnCancelled" text="Cancelled"/>
                     </drop-down>
                 </default-field>

@@ -2825,7 +2825,7 @@ unchanged, no Rust built. Built beside Marketing P11 (on `mkt/p11`) and Sales P2
   MarketingEligibility.js evaluateSend. The code over the plan:
   - the send and recipient flows had no state for a send whose samples are out while its remainder waits: CampaignSend gains "Sample
     sent" (CsSampleSent: from Sending when the samples settle with recipients held, back to Sending at the winner's release or a retry of
-    the samples' failures, or Cancelled), CampaignRecipient "Held for the winner" (CrsHeld, never claimed by the dispatch; to Selected,
+    the samples' failures, or Cancelled), CampaignRecipient "Held for the A/B winner" (CrsHeld, never claimed by the dispatch; to Selected,
     Skipped, Cancelled or Replaced);
   - "each variant approved as content of the send": a variant is the parts of the send's content it changes (subject, preheader, body,
     text; a part left as the send's is the send's, so variant A is the send's content until changed); setting up an experiment, changing

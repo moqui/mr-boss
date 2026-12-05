@@ -99,6 +99,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="workOrderListPageMaxIndex" from="found?.workOrderListPageMaxIndex"/>
         <set field="workOrderListPageRangeLow" from="found?.workOrderListPageRangeLow"/>
         <set field="workOrderListPageRangeHigh" from="found?.workOrderListPageRangeHigh"/>
+        <!-- the board's columns in the words of the chips and the filter (the WorkEffort descriptions are Projects' and Marble's) -->
+        <set field="boardLabels" from="ec.resource.script('component://mr-mantle/service/mantle/work/MaintenanceAccess.js').workStatusLabels()"/>
         <set field="can" from="maintenance.capabilities"/>
         <set field="canPlan" from="!!(can.plan || can.supervise)"/>
         <set field="canMove" from="!!(can.plan || can.supervise || can.execute)"/>
@@ -229,6 +231,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <option key="WeApproved" text="Approved"/>
                                 <option key="WeInProgress" text="In progress"/>
                                 <option key="WeOnHold" text="On hold"/>
+                                <option key="WeComplete" text="Complete"/>
+                                <option key="WeClosed" text="Closed"/>
+                                <option key="WeCancelled" text="Cancelled"/>
                                 <option key="done" text="Done or cancelled"/>
                                 <option key="all" text="Any status"/>
                             </drop-down>
@@ -287,7 +292,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </columns>
                     <view-board group-field="statusId" card-title-field="workEffortId" card-fields="workEffortName,targetName,assignedText,dueText"
                             badge-field="blockingText" key-fields="workEffortId,revision" transition="moveCard" move-condition="canMove"
-                            column-order="WeInPlanning,WeApproved,WeInProgress,WeOnHold,WeComplete"/>
+                            column-order="WeInPlanning,WeApproved,WeInProgress,WeOnHold,WeComplete" column-labels="${boardLabels}"/>
                     <view-calendar start-field="estimatedStartDate" end-field="estimatedCompletionDate" title-field="calendarTitle"
                             color-field="statusId" key-fields="workEffortId" card-fields="targetName,assignedText"/>
                 </form-list>

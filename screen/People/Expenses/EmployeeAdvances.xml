@@ -15,8 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- People › Advances (design-people §9 EmployeeAdvances; style-guide §3.2 List; impl-people P15): the employee advances the user
     reads (mantle.humanres.ExpenseServices.find#Advances): their own, those they decide now (To decide) and a manager's reports' and
     the employers' of a holder of PEOPLE_EXPENSE_MANAGE (All); each with what was asked, delivered (what delivered payments paid of its bill), applied to claims and
-    outstanding (delivered less applied, never a balance kept), its stage (waiting, approved: with finance, approved for payment, paid: outstanding, settled,
-    refused, withdrawn) and the claims it was applied to. Request advance is the primary action (RequestAdvance: the employer when the
+    outstanding (delivered less applied, never a balance kept), its stage (waiting, approved: with finance, approved for payment, approved: its bill
+    cancelled, paid: outstanding, settled, refused, withdrawn; one filter for each) and the claims it was applied to. Request advance is the primary action (RequestAdvance: the employer when the
     employee has several, the employer and employee of a holder of PEOPLE_EXPENSE_MANAGE, the purpose, amount, currency, when it is needed and when it should
     be settled; request#Advance); an approver of the step waiting approves or refuses it in its row (AdvanceDecision, decide#Advance),
     the person or who asked withdraws it. Approval to advance is not payment: it makes a bill to the employee that finance approves
@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Advances" default-menu-index="2" menu-image="sym_o_payments" menu-image-type="icon">
     <parameter name="show"/>
-    <parameter name="statusEnumId"/>
+    <parameter name="stage"/>
     <parameter name="pageIndex"/>
     <parameter name="request"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="hrEditor" from="!!caps.expenseManage"/>
         <set field="showing" from="['mine', 'decide', 'all'].includes(show) ? show : (canDecide ? 'decide' : (seesOthers ? 'all' : 'mine'))"/>
         <service-call name="mantle.humanres.ExpenseServices.find#Advances" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), statusEnumId:(statusEnumId || null), pageIndex:(pageIndex || 0)}"/>
+                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), stage:(stage || null), pageIndex:(pageIndex || 0)}"/>
         <script>ec.message.clearErrors()</script>
         <service-call name="mantle.humanres.ExpenseServices.get#ClaimOptions" out-map="options" transaction="force-new" ignore-error="true"/>
         <script><![CDATA[
@@ -70,14 +70,15 @@ along with this software (see the LICENSE.md file). If not, see
             advancesPageMaxIndex = found?.advancesPageMaxIndex || 0
             advancesPageRangeLow = found?.advancesPageRangeLow || 0
             advancesPageRangeHigh = found?.advancesPageRangeHigh || 0
-            stageColors = {EasRequested: 'warning', toPay: 'primary', outstanding: 'primary', settled: 'positive', EasRefused: 'negative',
-                EasWithdrawn: 'grey-8'}
+            advancesTruncated = !!found?.truncated
+            stageColors = {EasRequested: 'warning', withFinance: 'primary', toPay: 'primary', billCancelled: 'warning', outstanding: 'primary',
+                settled: 'positive', EasRefused: 'negative', EasWithdrawn: 'grey-8'}
             const own = Array.from(options?.employments || [])
             employmentOptions = own.map(row => ({key: row.partyRelationshipId, text: row.organizationName}))
             canRequest = employmentOptions.length > 0 || hrEditor
             requestValues = {raEmploymentId: employmentOptions[0]?.key || null, currencyUomId: own[0]?.currencyUomId || null,
                 operationKey: 'EA' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8)}
-            findValues = {show: showing, statusEnumId: statusEnumId || null}
+            findValues = {show: showing, stage: stage || null}
             claimsUrl = sharedLinks?.['Expenses/ExpenseClaims'] || null
         ]]></script>
     </actions>
@@ -169,11 +170,16 @@ along with this software (see the LICENSE.md file). If not, see
                     </radio>
                 </default-field>
             </field>
-            <field name="statusEnumId">
+            <field name="stage">
                 <default-field title="State">
+                    <!-- the stages the chips show (find#Advances stage) -->
                     <drop-down allow-empty="true">
                         <option key="EasRequested" text="Waiting for approval"/>
-                        <option key="EasApproved" text="Approved"/>
+                        <option key="withFinance" text="Approved: with finance"/>
+                        <option key="toPay" text="Approved for payment"/>
+                        <option key="billCancelled" text="Approved: its bill cancelled"/>
+                        <option key="outstanding" text="Paid: outstanding"/>
+                        <option key="settled" text="Settled"/>
                         <option key="EasRefused" text="Refused"/>
                         <option key="EasWithdrawn" text="Withdrawn"/>
                     </drop-down>
@@ -181,9 +187,11 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
             <field-layout>
-                <field-row-big><field-ref name="show"/><field-ref name="statusEnumId"/><field-ref name="submitButton"/></field-row-big>
+                <field-row-big><field-ref name="show"/><field-ref name="stage"/><field-ref name="submitButton"/></field-row-big>
             </field-layout>
         </form-single>
+        <label type="p" style="text-caption m-muted" condition="advancesTruncated"
+                text="Only the newest 500 approved advances are looked through for this state."/>
         <container-box>
             <box-body-nopad>
                 <section name="AdvanceListSection" condition="advances.length">

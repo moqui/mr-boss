@@ -1466,6 +1466,7 @@ Design §3 Requests and the RequestDetail mount row, §1.2 (quick create, `creat
   - The `create-from` provider of design §1.4 (a chat message, a voicemail or a mail prefilling Report a problem) is not built: the
     Comms hook creates a record and answers its url, and the prefill path is a Comms `ext-action` with a `screen` target, which would
     read the message's text under the Comms read check; left as a seam (ReportProblem takes summary and description values).
+    Built since in P19 (F135): Chat, Voicemail and MessageDetail offer Report a problem, which prefills it from the message.
   - The asset tag's QR (P2) holds EquipmentDetail's link under Maintenance, which a requester cannot open; a requester scans the tag
     into Report a problem's scan input instead. A tag link to Report a problem would need a print change in AssetTags.
   - A maintenance request is visible in Commons to its organization's members by its id (the OrgInternal party, as Manufacturing's
@@ -1562,7 +1563,8 @@ Comms `create-from` hook (Chat's `createFrom`, `ChatServices.create#FromChat`). 
   - The `create-from` seam stays unbuilt: design §1.4 says a chat message or voicemail *prefills* Report a problem, while the hook
     (`create#From`) makes a record and answers its link; a prefill needs a Comms `ext-action` with a screen target that reads the
     message under Chat's room check (and the voicemail slot), and making the request directly needs an organization and a target the
-    message does not carry. Not small: schedule it with P19's Comms work (see the call below).
+    message does not carry. Not small: schedule it with P19's Comms work (see the call below). Built in P19: Report a problem from a
+    chat message, a voicemail or a mail, prefilled from it (F135).
   - A reporter can take their report off its work order or its target through Commons' `unlink#RequestRecord` (Mantle's unlink checks
     no visibility of the record; the reporter is the request's party): the request then looks untriaged. Nothing leaks; triage's
     traceability does. A guard (a managed work order or the target of an RqtMaintenance request unlinked only by its triager) would
@@ -2274,7 +2276,8 @@ completed checklist); MT-04.
     `.length`.
   - StepResponse's "expected update time" is not taken: the step is read for update, a done step is refused (STEP_DONE) and the
     operation key answers a retry.
-  - The amendment changes a step's policy fields and dependencies; adding or removing an open execution's steps is not built.
+  - The amendment changes a step's policy fields and dependencies; adding or removing an open execution's steps was not built
+    here, and is since (R2 below: an amendment adds or removes steps of an open execution).
   - WorkOrderDetail's Overview tab had no render in the regression suite; MaintenanceChecklists renders it once.
   - No execution of the AC-200 service is seeded: MaintenanceProcedures' spec reads that maint.tech has no work of it and counts
     maint.tech2's open work orders, so a seeded one would change both; the specs and the walk make their own.
@@ -6006,7 +6009,7 @@ paths under `mr-boss/`.
 | F132 | P5 review: `record#` locks the resource row before checking the caller | None |
 | F133 | P5 review: production context shows to every Downtime reader | None |
 | F134 | P4: Report a problem is Commons' screen (`Commons/ReportProblem`), since a requester opens no other root | Built |
-| F135 | P4: `create-from` not built | §4: P19 |
+| F135 | P4: `create-from` not built | Built in P19: Report a problem from a chat message, voicemail or mail |
 | F136 | P4: the asset tag's QR opens EquipmentDetail, which a requester cannot open; they scan into ReportProblem | None |
 | F137 | P4: a maintenance request was visible in Commons to its organization by id | P4 review R1 (`requestHidden`) |
 | F138 | P4: requests have no observed-time field; written into the description | None |

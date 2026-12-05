@@ -642,7 +642,7 @@ along with this software (see the LICENSE.md file). If not, see
             const history = []
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
-                const labels = {TmshInProcess: L('In progress'), TmshCompleted: L('Submitted'), TmshApproved: L('Approved')}
+                const labels = {TmshInProcess: L('Open'), TmshCompleted: L('Submitted'), TmshApproved: L('Approved')}
                 for (const log of ec.entity.find('moqui.entity.EntityAuditLog').condition('changedEntityName', 'mantle.work.time.Timesheet')
                         .condition('changedFieldName', 'statusId').condition('pkPrimaryValue', timesheetId).orderBy('-changedDate').list()) {
                     const account = log.changedByUserId ? ec.entity.find('moqui.security.UserAccount').condition('userId', log.changedByUserId).one() : null

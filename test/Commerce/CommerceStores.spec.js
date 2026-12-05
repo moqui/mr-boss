@@ -37,8 +37,8 @@ feature("Stores, StoreGroups and readiness read each user's stores: the organiza
         !services.includes(ids.storeId)
         staff == [ids.storeId]
         demo.organizationName.startsWith("Ziziwork Retail")
-        // ZIZI_SHOP's Shop mount sells from it (Shop P1), so the site check is met
-        demo.siteText == "ZIZI_SHOP"
+        // ZIZI_SHOP's Shop mount sells from it (Shop P1), so the site check is met; the site by its name
+        demo.siteText == "Ziziwork Retail Store"
         readiness.findings.find(row => row.key == "site").ready == true
         readiness.findings.find(row => row.key == "facility").ready == true
         readiness.findings.find(row => row.key == "orderNotice").ready == true

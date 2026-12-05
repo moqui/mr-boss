@@ -122,7 +122,7 @@ feature("Comms' record cards of a work order, equipment and a facility open Main
         info[1].title == "Compressor C-1"
         info[2].url.includes("/qapps/Maintenance/Facilities/FacilityDetail")
         card.title == "Work order " + ids.inProgressOrderId + ": Air handler coil leak"
-        card.status == "In Progress"
+        card.status == "In progress"
         unassigned == null
         search.some(option => option.value == "mantle.product.asset.Asset|" + ids.compressorId)
         search.some(option => option.value == WORK + "|" + ids.plannedOrderId)

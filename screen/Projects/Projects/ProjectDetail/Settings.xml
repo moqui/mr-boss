@@ -227,7 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
             </row-col>
             <row-col md="6">
                 <container-box><box-header title="Modules"/><box-body>
-                    <label type="p" text="The tabs the project has beside Overview, Work items, Team and Files. Each comes with its part of Projects." style="m-muted"/>
+                    <label type="p" text="The parts of Projects this project uses. Every tab stays on the page; a tab whose module is off says so or offers less." style="m-muted"/>
                     <form-single name="ProjectModules" transition="saveValues" map="modulesValue">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="box"><default-field><hidden/></default-field></field>

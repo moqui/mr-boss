@@ -57,7 +57,7 @@ feature("Purchasing's RequestDetail shows the originating work order to a reader
         rendered.output.includes("From work order")
         rendered.output.includes(ids.heldOrderId)
         !rendered.output.includes("Compressor motor vibration")
-        rendered.output.includes("On Hold")
+        rendered.output.includes("On hold")
         !rendered.output.includes("/qapps/Maintenance/WorkOrders/WorkOrderDetail")
     }
 })

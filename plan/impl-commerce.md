@@ -2381,8 +2381,9 @@ Design §6 CartDetail's recovery and §8 RecoveryPolicy; COM-OPS' recovery, SHOP
     latest send. P11's CartRecovery report (recovered orders) needs the same reading, or a recovery fact of its own.
   - **F131** RecoveryPolicy's retention is the recovery window (eligibility and link life), not a purge of the ledger's rows;
     the sends' retention is Comms' ledger's and the privacy provider's (design §6).
-  - **F132** The Marketing automation sender is not offered (no Marketing yet, design §8); `OTHER_SENDER` is the reason a
-    store set to another sender would show.
+  - **F132** The Marketing automation sender was not offered (no Marketing yet, design §8); `OTHER_SENDER` is the reason a
+    store set to another sender shows. Done in impl-marketing P11: RecoveryPolicy's Sender offers "A Marketing automation"
+    while an active automation of the store's organization has the store's abandoned cart trigger.
 
 **Review Nov 6 (P10)** (`git diff master...com/p10` in mr-mantle, mr-pass and mr-boss). Checked against this section,
 design §6 CartDetail and §8 RecoveryPolicy, design-shop §13.2 and §2. Consent: only an access row's signed-in customer
@@ -3492,7 +3493,7 @@ updated F1, F3, F4, F8, F18, F20, F22 and F25.
 | F129 | P10: "a fresh session" is a new cart capability kept in the PASS session; the HTTP session id is renewed only at a password sign-in, which carries the token over | Accepted; the sign-in page's path untested (the walk uses `login()`) |
 | F130 | P10: the ledger keeps no "redeemed" fact; it is read from `recoveryUsedDate` after the latest send | P11's CartRecovery report reads the same |
 | F131 | P10: the retention setting does not purge ledger rows | Comms and the privacy provider |
-| F132 | P10: the Marketing automation sender is not offered | Marketing (later; picked up in impl-marketing P11) |
+| F132 | P10: the Marketing automation sender is not offered | Done in impl-marketing P11: RecoveryPolicy's Sender offers the automation while an active automation of the store's organization has the store's cart trigger |
 | F133 | P10 review: each job run re-reads every signed-in idle cart in the window (up to 500 a store, newest first), most already handled | Done in P15: `StoreCartAccess.recoveryHandledDate` marks the visit handled (queued, already sent, at the most sends); the shopper's next action clears it, and the job's query skips marked carts. Spec: CartRecovery |
 | F134 | P10 review: a staff send's operation key covers only the cart, so a retry with another reason gets the first answer | Accepted |
 | F135 | P10 review: the rendered recovery mail, link included, is kept in EmailMessage (as the download notice's guest link is); usable only signed in as the cart's account | Accepted |

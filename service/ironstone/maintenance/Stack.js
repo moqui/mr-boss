@@ -60,7 +60,9 @@ function admitted(userScope, entityName, recordId) {
     let status = null
     if (kind === "workOrder") {
         const root = one(WORK, {workEffortId: found.rootWorkEffortId || recordId})
-        status = root ? one("moqui.basic.StatusItem", {statusId: root.statusId})?.description || root.statusId : null
+        status = root
+            ? ec.resource.script("component://mr-mantle/service/mantle/work/MaintenanceAccess.js").workStatusText(root.statusId)
+            : null
     }
     return {
         kind,

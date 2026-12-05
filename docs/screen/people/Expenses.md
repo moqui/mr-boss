@@ -40,8 +40,9 @@ The approver of the step waiting (also from People > Approvals) can:
 
 A claim is **Draft**, **Waiting for approval**, **Returned for correction**, **Refused** or **Cancelled**. After
 approval its state follows finance: **Approved: with finance** (finance checks and codes it, in Accounting's Expense
-posting), **Finance approved** (approved for payment; a payment run pays it), then **Paid**; or **Approved: with
-payroll** when payroll has taken it to pay with pay. The State filter's **Approved** finds them all.
+posting), **Approved for payment** (a payment run pays it), then **Paid**; or **Approved: with payroll** when payroll
+has taken it to pay with pay. A claim approved whose bill finance cancelled shows **Cancelled**. The State filter has
+each of these states.
 
 **Finance and settlement** on the claim shows finance's state, the route it is settled through, the amount applied
 and still unpaid, the payments applied (an advance or the reimbursement) and the claimant's advances outstanding.
@@ -58,7 +59,8 @@ approver decides it in its row, or from Approvals.
 Approving an advance is not paying it: approval makes a bill to the employee, which finance approves for payment
 and a payment run pays. Each advance shows **Asked**, **Delivered** (what was paid), **Applied** (to claims) and
 **Outstanding** (delivered less applied), and its state: **Waiting for approval**, **Approved: with finance**,
-**Approved for payment**, **Paid: outstanding**, **Settled**, **Refused** or **Withdrawn**. Finance applies a paid
+**Approved for payment**, **Approved: its bill cancelled** (finance cancelled the bill before paying it),
+**Paid: outstanding**, **Settled**, **Refused** or **Withdrawn**; the State filter has each. Finance applies a paid
 advance to the employee's claim once that claim is approved for payment, so the claim pays only the rest.
 
 ### Who may do what

@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="listsPath" from="sharedLinks['Audiences/Lists']"/>
     </actions>
     <widgets>
-        <label text="Merging lists needs MARKETING_AUDIENCE_EDIT." type="p" style="m-muted" condition="!canEdit"/>
+        <label text="Merging lists needs audience editing access, which an administrator can grant." type="p" style="m-muted" condition="!canEdit"/>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Merge lists" type="h5"/></container>
             <container style="col-auto"><link url="${listsPath}" text="Lists" link-type="anchor-button" icon="sym_o_list"/></container>
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${totalsText}" type="p"/>
                         <label text="${preview.conflictCount} members are not carried: they withdrew from a source or from the target." type="p"
                                 style="text-caption text-warning" condition="preview.conflictCount"/>
-                        <label text="Accepting needs MARKETING_CONSENT_EDIT: every member is filed pending confirmation." type="p"
+                        <label text="Accepting members needs consent editing access, which an administrator can grant: without it every member is filed pending confirmation." type="p"
                                 style="text-caption m-muted" condition="!preview.canAccept"/>
                     </box-body>
                     <box-body-nopad>

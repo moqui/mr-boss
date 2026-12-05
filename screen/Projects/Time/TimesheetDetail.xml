@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- TimesheetDetail (design-projects.md §8 TimesheetDetail; style-guide §3.3 Detail): one person's week
     (service/ironstone/projects/TimeServices.xml get#TimesheetDetail over mantle.work.TimesheetServices.get#TimesheetSummary), for its person,
-    its approvers and ADMIN; anyone else gets "not available". The title row: the person, the week, the status-bar (Open,
-    Submitted, Approved; read only, the moves are the actions), the return reason or who approved; Approve (primary for its
+    its approvers and ADMIN; anyone else gets "not available". The title row: the person, the week, the state chip (Open,
+    Returned, Submitted, Approved, the words of My time and the lists; the moves are the actions), the return reason or who approved; Approve (primary for its
     approver), Return and Reopen (each with a reason), Submit (its person), Open the week (MyTime, where its person or approver
     changes the time) and Print (TimesheetPrint, impl-projects.md P9). The number cards: Hours, Billable, Working hours, Difference. The boxes: Entries by day (a day's header with
     its total, then its entries: from, to, work item, project, hours, work type, billable, comment), By project, Flags (no comment
@@ -44,7 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
         const L = (text) => ec.l10n.localize(text)
         sheet = out.detail
         access = sheet.access || {}
-        stageStatusIds = ['TmshInProcess', 'TmshCompleted', 'TmshApproved']
+        // the week's state in the words of My time and the lists, not the status descriptions (In-Process, Completed)
+        stateLabel = sheet.returned ? L('Returned') : sheet.statusId === 'TmshApproved' ? L('Approved') : sheet.statusId === 'TmshCompleted' ? L('Submitted') : L('Open')
+        stateColor = sheet.returned ? 'warning' : {TmshCompleted: 'info', TmshApproved: 'positive'}[sheet.statusId] || 'grey-8'
         entryRows = sheet.entryRows
         entryRowsCount = entryRows.filter((row) => !row.isDay).length
         projectRows = sheet.byProject
@@ -66,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <section name="TimesheetFound" condition="recordFound"><widgets>
             <context record-entity="mantle.work.time.Timesheet" record-id="${timesheetId}" title="${sheet.personName} · ${sheet.weekText}"/>
-            <!-- the header card (style-guide §3.3): the person, the week and its state with the status-bar at their right, then the actions -->
+            <!-- the header card (style-guide §3.3): the person, the week and its state, with the state chip at their right, then the actions -->
             <container style="m-record-header">
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
@@ -80,7 +82,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="text-caption m-muted" condition="access.payrollPaid"/>
                     </container>
                     <container style="col-12 col-md-auto m-record-status">
-                        <status-bar id="TimesheetStatusBar" status-id="${sheet.statusId}" status-flow-id="Default" stages="${stageStatusIds}" read-only="true"/>
+                        <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}" data-status="${sheet.statusId ?? ''}">${WebUtilities.encodeHtml(stateLabel)}</q-chip>]]></text>
+                            <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(stateLabel)}}]]></text></render-mode>
                     </container>
                 </container>
                 <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

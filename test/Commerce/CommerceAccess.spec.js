@@ -154,7 +154,7 @@ feature("the Commerce menu and providers follow the areas' groups; the launcher 
     }
 })
 
-feature("Home shows the work and the period not configured for the reader's store, and refuses another organization's", {
+feature("Home shows the work, the reviews to decide and the period for the reader's store, and refuses another organization's", {
     when() {
         return {
             own: asUser(users.read, () => lib.page("Home", {productStoreId: ids.storeId})),
@@ -167,7 +167,7 @@ feature("Home shows the work and the period not configured for the reader's stor
         own.output.includes("Work to do")
         own.output.includes("Payment holds")
         own.output.includes("Net sales")
-        own.output.includes("Not configured")
+        own.output.includes("Reviews to decide")
         own.output.includes("Ziziwork Retail Store,")
         !own.output.includes("New store")
         // impl-marketing P15: the store's site sells for it, so Home counts its visits from Marketing's tracking
@@ -707,7 +707,7 @@ feature("a stuck placement is resolved by the administrator, not the store opera
     },
     then({operator, admin}) {
         operator.includes("PERMISSION_DENIED")
-        operator.includes("COMMERCE_PLACEMENT_RESOLVE")
+        operator.includes("placement resolution access")
         admin.includes("RECORD_UNAVAILABLE")
     }
 })

@@ -16,7 +16,8 @@ const ASSOC = "mantle.work.effort.WorkEffortAssoc"
 const ORDER = "mantle.work.maintenance.MaintenanceWorkOrder"
 const linkTypes = ["WeatCausedBy", "WeatRelatesTo"]
 const detailPath = "/qapps/Maintenance/WorkOrders/WorkOrderDetail?workEffortId="
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+// a status in Maintenance's words (MaintenanceAccess.js workStatusText: In planning, On hold)
+const statusText = statusId => maintenanceAccess.workStatusText(statusId)
 
 function readerScope() {
     if (!ec.user.userId) denied("MAINTENANCE_UNAVAILABLE", L("Maintenance is not available"))

@@ -74,7 +74,7 @@ feature("CheckoutSettings shows the readiness strip and each group of the demo s
         result.status == 200
         result.errors == []
         result.output.includes("Readiness for purchase")
-        result.output.includes("Blocks checkout")
+        result.output.includes("To fix")
         result.output.includes("Local rates")
         result.output.includes("Checkout policy")
         result.output.includes("Change policy")

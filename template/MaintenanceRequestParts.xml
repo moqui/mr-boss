@@ -173,7 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="workText">
                                 <default-field title="Work order">
                                     <link url="${fault.workOrderUrl}" url-type="plain" text="${fault.workText}" link-type="anchor" condition="fault.workEffortId"/>
-                                    <label text="Not triaged yet" type="span" style="m-muted" condition="!fault.workEffortId"/>
+                                    <label text="Not triaged" type="span" style="m-muted" condition="!fault.workEffortId"/>
                                 </default-field>
                             </field>
                             <field-layout>

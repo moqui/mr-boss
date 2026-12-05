@@ -32,7 +32,7 @@ feature("Requests lists the planner's open maintenance requests, triaged and not
         // the triaged one shows its work order, the reporter's name is the planner's to see
         rendered.output.includes("Air handler coil leak")
         rendered.output.includes("Maintenance Requester")
-        rendered.output.includes("Untriaged")
+        rendered.output.includes("Not triaged")
         retail.errors.length == 0
         !retail.output.includes("Compressor leaking oil")
     }
@@ -48,7 +48,7 @@ feature("RequestDetail under Maintenance shows the planner the reported fault an
         rendered.errors.length == 0
         rendered.output.includes("Compressor leaking oil")
         rendered.output.includes("Compressor C-1")
-        rendered.output.includes("Not triaged yet")
+        rendered.output.includes("Not triaged")
         rendered.output.includes("Create work order")
         rendered.output.includes("Add to a work order")
         rendered.output.includes("Reject")
@@ -70,7 +70,7 @@ feature(
             rendered.errors.length == 0
             rendered.output.includes("Air handler dripping water")
             rendered.output.includes("Your report")
-            rendered.output.includes("Air handler coil leak · In Progress")
+            rendered.output.includes("Air handler coil leak · In progress")
             // nothing of the work beyond that: no technician, no time, no other report of the same fault
             !rendered.output.includes("Traced the leak to the coil header")
             !rendered.output.includes("Maintenance Technician")

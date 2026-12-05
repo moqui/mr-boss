@@ -80,7 +80,7 @@ feature(
             waitForText(tech, name)
             tech.getByRole("button", {name: "Start", exact: true}).first().click()
             tech.getByRole("dialog").getByRole("button", {name: "Start", exact: true}).click()
-            waitForStatus(tech, "In Progress")
+            waitForStatus(tech, "In progress")
             // the Time tab in the page (no reload)
             tech.getByRole("tab", {name: "Time", exact: true}).click()
             waitForText(tech, "Your time:")
