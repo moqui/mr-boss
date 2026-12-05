@@ -213,7 +213,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The options of a Manufacturing inspection drop-down: inspectors, organizations, products, facilities,
             methods and operations (a template's attachment), locations of an inspection's facility, the production stages
             and sample bases, the production context, and the shared lists (statuses, template states, dispositions, sample
-            policies, reading types, source types, scrap reasons, categories). Refuses an unknown choice.</description>
+            policies, reading types, source types, scrap reasons, categories). A term that is an option's value answers that
+            option alone (a find summary's label). Refuses an unknown choice.</description>
         <in-parameters>
             <parameter name="choice" required="true"/>
             <parameter name="term"/>

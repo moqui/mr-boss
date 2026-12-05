@@ -688,15 +688,18 @@ function receiptLocations(userScope, term, selected, p) {
 
 // The shared inspection screens' drop-downs under Purchasing: the status filters a reader uses, and the editor's and
 // actor's choices from Warehouse, whose service checks its scope (they are offered only where it covers the user).
+// A filter's caption asks for the label of its value with the value as the term and takes the first option: a term that is
+// a status answers that status alone.
 const statusChoices = {statuses: "QualityInspection", templateStatuses: "InspectionTemplate"}
 function inspectionChoices(p) {
     purchasing.required()
-    if (Object.hasOwn(statusChoices, p.choice))
-        return {
-            options: Array.from(
-                find("moqui.basic.StatusItem", {statusTypeId: statusChoices[p.choice]}).orderBy("sequenceNum").list()
-            ).map(row => ({value: row.statusId, label: row.description}))
-        }
+    if (Object.hasOwn(statusChoices, p.choice)) {
+        const options = Array.from(
+            find("moqui.basic.StatusItem", {statusTypeId: statusChoices[p.choice]}).orderBy("sequenceNum").list()
+        ).map(row => ({value: row.statusId, label: row.description}))
+        const exact = p.term ? options.filter(row => row.value === p.term) : []
+        return {options: exact.length ? exact : options}
+    }
     return call("ironstone.warehouse.InspectionServices.get#InspectionChoices", {
         choice: p.choice,
         term: p.term || null,

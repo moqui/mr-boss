@@ -210,7 +210,12 @@ feature("a change to a published characteristic on InspectionTemplates starts a 
                 upperLimit: 3,
                 changeReason: "Heavier packaging"
             })
-            const shown = page("Inspection/InspectionTemplates", {inspectionTemplateId: templateId}, "html")
+            // filtered to Published, the find summary names Published, not the first state of the list (MFG-UI-001)
+            const shown = page(
+                "Inspection/InspectionTemplates",
+                {inspectionTemplateId: templateId, statusId: "QtPublished"},
+                "html"
+            )
             // the user works for Retail and its Returns Center child: New template's organization offers both
             const organizations = Array.from(
                 invoke("ironstone.warehouse.InspectionServices.get#InspectionChoices", {choice: "organizations"}).options
@@ -229,5 +234,43 @@ feature("a change to a published characteristic on InspectionTemplates starts a 
             .length == 1
         shown.errors == []
         shown.output.includes("Heavier packaging")
+        shown.output.includes("<strong>State:</strong> Published")
+    }
+})
+
+feature("a state filter's caption is the label of its own value in each app that mounts the inspection screens (MFG-UI-001)", {
+    when() {
+        // the caption asks the choice for its value's label with the value as the term and takes the first option
+        const first = (user, service, choice) =>
+            asUser(user, () => Array.from(invoke(service, {choice, term: "QtPublished"}).options)[0]?.label)
+        const all = asUser("warehouse.quality", () =>
+            Array.from(
+                invoke("ironstone.warehouse.InspectionServices.get#InspectionChoices", {choice: "templateStatuses"}).options
+            )
+        )
+        return {
+            all: all.length,
+            warehouse: first(
+                "warehouse.quality",
+                "ironstone.warehouse.InspectionServices.get#InspectionChoices",
+                "templateStatuses"
+            ),
+            manufacturing: first(
+                "manufacturing.qualityadmin",
+                "ironstone.manufacturing.QualityServices.get#InspectionChoices",
+                "templateStatuses"
+            ),
+            purchasing: first(
+                "purchasing.buyer",
+                "ironstone.purchasing.ReceiptServices.get#InspectionChoices",
+                "templateStatuses"
+            )
+        }
+    },
+    then({all, warehouse, manufacturing, purchasing}) {
+        all > 1
+        warehouse == "Published"
+        manufacturing == "Published"
+        purchasing == "Published"
     }
 })

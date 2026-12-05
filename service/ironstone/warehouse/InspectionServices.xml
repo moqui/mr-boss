@@ -194,7 +194,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The options of an inspection drop-down, searched by term, with a selected value's label: inspectors (the
             people of the user's organizations who inspect), organizations (the user's), templates (published), products, categories, locations (open,
             of a facility in the scope), statuses, templateStatuses, dispositions, contexts, sourceTypes, samplePolicies,
-            readingTypes, scrapReasons. An unknown choice throws.</description>
+            readingTypes, scrapReasons. A term that is an option's value answers that option alone (a find summary's label).
+            An unknown choice throws.</description>
         <implements service="ironstone.warehouse.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="choice" required="true"/>
