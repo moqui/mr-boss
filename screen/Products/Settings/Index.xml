@@ -36,6 +36,11 @@ along with this software (see the LICENSE.md file). If not, see
             <field-map field-name="partyId" from="organizationPartyId"/>
         </entity-find-one>
         <set field="organizationName" from="organization?.organizationName || organizationPartyId || ec.l10n.localize('No organization')"/>
+        <!-- the history's dates as text in the user's zone, as the header shows the policy's start (the service gives
+            epoch milliseconds; PRD-UI-041) -->
+        <set field="history" from="Array.from(history || []).map((row) =&gt; Object.assign({}, row, {
+                fromDateText: row.fromDate ? ec.l10n.format(new Date(Number(String(row.fromDate))), 'yyyy-MM-dd HH:mm') : '',
+                thruDateText: row.thruDate ? ec.l10n.format(new Date(Number(String(row.thruDate))), 'yyyy-MM-dd HH:mm') : ''}))"/>
     </actions>
     <widgets>
         <container-box>
@@ -165,12 +170,12 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <label text="Each save starts a dated policy and preserves earlier settings. Future policies apply on their start date." type="p"/>
                 <form-list name="CatalogPolicyHistory" list="history" skip-form="true" paginate="false">
-                    <field name="fromDate">
+                    <field name="fromDateText">
                         <default-field title="Effective from">
                             <display/>
                         </default-field>
                     </field>
-                    <field name="thruDate">
+                    <field name="thruDateText">
                         <default-field title="Through">
                             <display/>
                         </default-field>
@@ -191,8 +196,8 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <columns type="mobile">
-                        <column><field-ref name="fromDate"/></column>
-                        <column><field-ref name="thruDate"/></column>
+                        <column><field-ref name="fromDateText"/></column>
+                        <column><field-ref name="thruDateText"/></column>
                     </columns>
                 </form-list>
             </box-body>

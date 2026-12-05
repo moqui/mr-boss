@@ -341,12 +341,34 @@ feature("a catalog settings save that posts no cost self approval keeps the stor
         const saved = ec.screen.makeTest().rootScreen("component://webroot/screen/webroot.xml").renderMode("tui")
             .render("apps/Products/Settings/Index/save", Object.assign({}, posted, {organizationPartyId, expectedVersion: base.versionSeqId,
                 packagingEnabled: String(!base.settings.packagingEnabled), changeReason: "A save with no self approval field"}), "post")
-        return {status: saved.status, before: base.settings.allowCostSelfApproval, after: get().settings.allowCostSelfApproval}
+        // PRD-UI-041: Catalog settings' one render (html, the history's rows): its two dated policies' dates as text, not epoch
+        // milliseconds
+        const page = as("john.doe", () =>
+            ec.screen
+                .makeTest()
+                .rootScreen("component://webroot/screen/webroot.xml")
+                .renderMode("html")
+                .render("apps/Products/Settings/Index", {lastStandalone: "true", organizationPartyId}, null)
+        )
+        const pageText = String(page.output || "")
+        return {
+            status: saved.status,
+            before: base.settings.allowCostSelfApproval,
+            after: get().settings.allowCostSelfApproval,
+            pageStatus: page.status,
+            pageErrors: Array.from(page.errorMessages || []).concat(pageText.match(/(Error rendering|Exception in render)[^\n<]*/g) || []),
+            epochs: pageText.match(/>\s*1[0-9]{12}\s*</g) || [],
+            oldStart: pageText.includes(">2000-01-01") || pageText.includes(">1999-12-31")
+        }
     },
-    then({status, before, after}) {
+    then({status, before, after, pageStatus, pageErrors, epochs, oldStart}) {
         status == 200
         before == true
         after == true
+        pageStatus == 200
+        pageErrors == []
+        epochs == []
+        oldStart == true
     }
 })
 
