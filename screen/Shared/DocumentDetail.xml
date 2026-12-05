@@ -71,7 +71,11 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none" />
     </transition>
     <actions>
-        <service-call name="ironstone.products.DocumentServices.get#DocumentContext" in-map="context" out-map="context" />
+        <!-- a document removed or out of reach since it was chosen shows NoDocument (one message and All documents), not the
+            refusal (COM-UI-004) -->
+        <service-call name="ironstone.products.DocumentServices.get#DocumentContext" in-map="context" out-map="context"
+                transaction="force-new" ignore-error="true"/>
+        <script>ec.message.clearErrors()</script>
     </actions>
     <widgets>
         <section name="NoDocument" condition="!document">

@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storeProduct">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.store#StoreProduct"
-                    in-map="{productStoreId:productStoreId, productId:productId, fromDate:(fromDate || null),
+                    in-map="{productStoreId:productStoreId, productId:productId, fromDate:(effectiveFromDate || null),
                         templateKey:templateKey, badgeText:badgeText, featuredRank:(featuredRank || null),
                         signatureRequiredEnumId:(signatureRequiredEnumId || null), changeReason:changeReason,
                         expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null)}"/>
@@ -263,7 +263,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     </drop-down>
                                                 </default-field>
                                             </field>
-                                            <field name="fromDate">
+                                            <!-- effectiveFromDate, not fromDate: the form's map falls back to the row, whose fromDate is the
+                                                publication's start, a past one store#StoreProduct refuses (COM-UI-003) -->
+                                            <field name="effectiveFromDate">
                                                 <default-field title="From" tooltip="Empty: now">
                                                     <date-time type="timestamp"/>
                                                 </default-field>
@@ -273,7 +275,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field-layout>
                                                 <field-row><field-ref name="badgeText"/><field-ref name="templateKey"/></field-row>
                                                 <field-row><field-ref name="featuredRank"/><field-ref name="signatureRequiredEnumId"/></field-row>
-                                                <field-row><field-ref name="fromDate"/><field-ref name="changeReason"/></field-row>
+                                                <field-row><field-ref name="effectiveFromDate"/><field-ref name="changeReason"/></field-row>
                                                 <field-ref name="submitButton"/>
                                             </field-layout>
                                         </form-single>
