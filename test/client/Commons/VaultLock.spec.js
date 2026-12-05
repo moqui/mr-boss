@@ -1,7 +1,8 @@
 // Commons › Vault in the browser (mr-moqui plans/archive/Vault-Instances.md V3, §3.6, §3.9): the real Vault.qvue and VaultContacts.qvue
 // with the real vault module (webroot js/vault: VaultClient.js, its worker and moqui_vault.wasm, each loaded with its integrity
 // hash), over an in-page stand-in for the vault REST services that keeps what a server keeps (test/client/pages/VaultStandIn.js).
-// A private contact shows under Contacts while the vault is open, and no request carries it. An encrypted export opens only as
+// A private contact shows under Contacts while the vault is open, and no request carries it; New item labels its Item name apart
+// from the contact's Name (DC-UI-046). An encrypted export opens only as
 // an export. A rename seals the new name, and one from a revision the server has moved past is refused. Leaving the vault for
 // another screen than the vault's and Contacts locks it, and a browser keeps the highest item revisions it saw per user and vault. A removal the server refuses leaves no key version behind, so the same removal works next; a manager's changed key
 // is given access with the wraps the server names to remake; the first write after a rotation makes a new item key. A masked
@@ -127,7 +128,7 @@ feature("a rename seals the new name under the vault's key from the revision rea
 
 // mr-moqui plans/Autofill-Tools.md §3.4: a website is matched by its site unless it says how; the body keeps a plain string for
 // the site match, as items always had it, and {uri, match} for any other mode
-feature("a website keeps how a fill matches it: a plain one is its site, another mode is saved and shown with it", {
+feature("a website keeps how a fill matches it: a plain one is its site, another mode is saved and shown with it; a new contact's Item name is not its Name", {
     when() {
         const itemId = page.evaluate(async () => {
             const s = window.BossVaultSession
@@ -149,16 +150,23 @@ feature("a website keeps how a fill matches it: a plain one is its site, another
             await screen.saveEdit()
             // the module writes its JSON with sorted keys: each entry as its text, a mode after a bar
             const saved = (await s.itemBody(homeId, itemId)).uris.map((entry) => (typeof entry === "string" ? entry : entry.uri + "|" + entry.match))
-            return {shown, editing, saved}
+            // DC-UI-046: New item for a private contact labels the item's name apart from the contact's own Name
+            await screen.openEdit(null)
+            screen.edit.type = "contact"
+            await new Promise((resolve) => setTimeout(resolve, 300))
+            const labels = Array.from(document.querySelectorAll(".q-dialog .q-field__label")).map((el) => el.innerText.trim())
+            screen.edit.open = false
+            return {shown, editing, saved, labels}
         }, itemId)
     },
-    then({shown, editing, saved}) {
+    then({shown, editing, saved, labels}) {
         shown.length == 2
         shown[0].includes("http://192.168.1.1") && shown[0].includes("This exact address and port")
         shown[1].includes("https://old.example") && shown[1].includes("Never")
         editing == JSON.stringify([{uri: "https://shop.example", match: "domain"}, {uri: "http://192.168.1.1", match: "origin"},
             {uri: "https://old.example", match: "never"}])
         saved.join(" ") == "https://shop.example|host http://192.168.1.1|origin https://old.example|never https://www.shop.example"
+        labels.includes("Item name") && labels.filter((label) => label == "Name").length == 1
     }
 })
 

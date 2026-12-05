@@ -428,7 +428,7 @@ along with this software (see the LICENSE.md file). If not, see
     <m-dialog v-model="edit.open" :title="edit.item ? t('Edit the item') : t('New item')" width="620">
         <div class="q-gutter-y-sm">
             <q-select v-if="!edit.item" v-model="edit.type" outlined dense emit-value map-options :options="typeOptions" :label="t('Type')"></q-select>
-            <q-input v-model="edit.name" outlined dense autocomplete="off" :label="t('Name')"></q-input>
+            <q-input v-model="edit.name" outlined dense autocomplete="off" :label="t('Item name')"></q-input>
             <!-- a passkey's key is the vault module's alone, never shown or typed; its other fields are the site's, read only -->
             <template v-for="field in editFieldsOf(edit.type)" :key="field.name">
                 <q-input v-if="edit.type === 'passkey'" v-model="edit.fields[field.name]" outlined dense readonly :label="field.label"></q-input>
