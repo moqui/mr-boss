@@ -10,6 +10,7 @@
 // Run: ./moq test mr-boss --spec PeopleExpenses
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
 const {ids, users, asUser, system, invoke, page} = lib
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const E = "mantle.humanres.ExpenseServices."
 const state = {}
 // a spec-local group holding PEOPLE_EXPENSE_MANAGE, the payroll operator's only inside the InvoiceDetail feature
@@ -105,6 +106,10 @@ feature(
             state.submitted.statusEnumId == "EcsSubmitted" && state.submitted.receiptsMissing == 2
             rendered.status == 200 && rendered.errors.length == 0
             rendered.output.includes("Claim " + state.claim + ": Store opening visit")
+            // Print is a screen link to the claim's print view in a new window, not a literal /apps URL
+            const print = linkTo(rendered.output, "Expenses/ExpenseClaimPrint")
+            print.includes("renderMode=html-print") && print.includes("invoiceId=" + state.claim)
+            print.includes('target="_blank"')
             rendered.output.includes("Lunch with the landlord") && rendered.output.includes("Taxi to the new store")
             rendered.output.includes("Approve") &&
                 rendered.output.includes("Return") &&

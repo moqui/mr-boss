@@ -176,7 +176,6 @@ along with this software (see the LICENSE.md file). If not, see
             headerCaption = claim ? [claim.personName, claim.organizationName, claim.projectName, claim.totalText].filter(Boolean).join(' · ') : ''
             claimsUrl = sharedLinks?.['Expenses/ExpenseClaims'] || null
             invoiceUrl = payrollReader ? sharedLinks?.['Payroll/InvoiceDetail'] || null : null
-            printUrl = claim ? '/apps/People/Expenses/ExpenseClaimPrint?renderMode=html-print&invoiceId=' + encodeURIComponent(claim.invoiceId) : null
             pdfUrl = claim ? '/fop/apps/People/Expenses/ExpenseClaimPrint?invoiceId=' + encodeURIComponent(claim.invoiceId)
                 + '&filename=Claim-' + encodeURIComponent(claim.invoiceId) + '.pdf' : null
         ]]></script>
@@ -261,7 +260,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="decide" text="Cancel claim" icon="sym_o_delete" link-type="hidden-form" btn-type="danger"
                                         condition="found.canCancel" parameter-map="{invoiceId:claim.invoiceId, decision:'cancel'}"
                                         confirmation="Cancel claim ${claim.invoiceId}? It is closed and not paid."/>
-                                <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank"/>
+                                <link url="../ExpenseClaimPrint" text="Print" icon="sym_o_print" target-window="_blank" condition="claim"
+                                        parameter-map="{invoiceId:claim.invoiceId, renderMode:'html-print'}"/>
                                 <link url="${pdfUrl}" url-type="plain" text="Download PDF" icon="sym_o_picture_as_pdf" target-window="_blank"/>
                                 <link url="evidence" text="Evidence bundle" icon="sym_o_folder_zip" parameter-map="{invoiceId:claim.invoiceId}"
                                         target-window="_blank"/>

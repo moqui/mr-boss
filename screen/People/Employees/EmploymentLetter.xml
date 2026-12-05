@@ -40,7 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
             : found.issued ? '<p>' + L('This letter is issued: open it as it was stored, from the employee record') + '</p>'
             : !found.offered ? '<p>' + enc(found.problem) + '</p>'
             : found.letterHtml
-        printUrl = '/apps/People/Employees/EmploymentLetter?renderMode=html-print&employmentChangeId=' + encodeURIComponent(employmentChangeId || '')
+        // this screen's print view at its own address (a /qapps one is sent on to /apps)
+        printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', employmentChangeId: employmentChangeId || null}).getUrlWithParams()
     ]]></script></actions>
     <widgets>
         <render-mode>

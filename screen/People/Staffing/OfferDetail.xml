@@ -137,8 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
             sendRows = offer?.letterSendStatus ? [['Emailed', offer.letterSendText + (offer.letterSendDateText ? ', ' + offer.letterSendDateText : '')],
                 ['To', offer.letterSentTo], ['Why', offer.letterSendStatus == 'failed' ? offer.letterSendError : '']]
                 .filter(([, value]) => value).map(([label, value]) => ({label, value})) : []
-            printUrl = offer && !offer.letterIssued ? '/apps/People/Staffing/OfferLetter?renderMode=html-print&employmentOfferId='
-                + encodeURIComponent(offer.employmentOfferId) : null
+            letterPreviewShown = !!(offer && !offer.letterIssued)
         ]]></script>
     </actions>
     <widgets>
@@ -339,8 +338,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <link url="${printUrl}" url-type="plain" text="Preview the letter" icon="sym_o_print" target-window="_blank"
-                                        condition="printUrl"/>
+                                <link url="../OfferLetter" text="Preview the letter" icon="sym_o_print" target-window="_blank"
+                                        condition="letterPreviewShown" parameter-map="{employmentOfferId:offer.employmentOfferId, renderMode:'html-print'}"/>
                                 <link url="letter" text="The issued letter" icon="sym_o_picture_as_pdf" target-window="_blank"
                                         parameter-map="{employmentOfferId:offer.employmentOfferId}" condition="offer.letterIssued &amp;&amp; !offer.letterRestricted"/>
                                 <link url="sendLetter" text="Send the letter again" icon="sym_o_forward_to_inbox" link-type="hidden-form"
@@ -415,8 +414,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <label type="p" style="m-muted" condition="!offer.letterIssued"
                                         text="The letter is stored when the offer is issued, once approved."/>
-                                <link url="${printUrl}" url-type="plain" text="Preview the letter" link-type="anchor" target-window="_blank"
-                                        condition="printUrl"/>
+                                <link url="../OfferLetter" text="Preview the letter" link-type="anchor" target-window="_blank"
+                                        condition="letterPreviewShown" parameter-map="{employmentOfferId:offer.employmentOfferId, renderMode:'html-print'}"/>
                             </box-body>
                         </container-box>
                         <container-box>

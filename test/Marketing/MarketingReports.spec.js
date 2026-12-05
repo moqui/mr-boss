@@ -8,6 +8,7 @@
 // Run: ./moq test mr-boss --spec MarketingReports
 const lib = ec.resource.script("component://mr-boss/test/Marketing/MarketingSpecLib.js")
 const {ids, users, asUser, invoke, page, webPage, system, screenRefusal, shell} = lib
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const marketingEntries = [
     "Marketing.Attribution",
     "Marketing.AudienceGrowth",
@@ -62,7 +63,9 @@ feature("CampaignPerformance shows the organization's campaigns with their basis
         report.output.includes("Spring garden launch")
         report.output.includes("Accepted sends") && report.output.includes("Invoiced net") && report.output.includes("ROI")
         report.output.includes("never added across currencies")
-        report.output.includes("renderMode=html-print")
+        // Print is a link to this report's print view, with its options, in a new window, not a literal /apps URL
+        const print = linkTo(report.output, "Marketing/Reports/CampaignPerformance")
+        print.includes("renderMode=html-print") && print.includes("includeChildren=true") && print.includes('target="_blank"')
         // another organization's campaign is not shown
         !report.output.includes("Service plan renewals")
         // MKT-UI-001: the campaign links its CampaignDetail inside the app, not as a plain //Marketing URL
