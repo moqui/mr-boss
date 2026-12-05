@@ -91,3 +91,30 @@ feature(
         }
     }
 )
+
+feature("the supplier offer workbook keeps unit price numeric and currency separate (PUR-UI-008)", {
+    requires: ["xlsx"],
+    when() {
+        const workbook = asUser(users.buyer, () =>
+            ec.screen.render({
+                rootScreen: "component://webroot/screen/webroot.xml",
+                screenPath: "apps/Purchasing/Suppliers/SupplierPrices",
+                renderMode: "xlsx",
+                parameters: {productId: "DEMO_1_1", vendorPartyId: ids.sharedSupplierId}
+            })
+        )
+        const sheet = lib.system(() =>
+            invoke("org.moqui.resource.SpreadsheetServices.read#Spreadsheet", {
+                contentBytes: workbook.bytes,
+                sheetName: "SupplierOffers"
+            })
+        )
+        const offer = sheet.rowList.find(row => row["Priced product"] === "DEMO_1_1")
+        return {price: offer["Unit price"], currency: offer.Currency}
+    },
+    then({price, currency}) {
+        typeof price === "number"
+        price === 9
+        currency === "USD"
+    }
+})
