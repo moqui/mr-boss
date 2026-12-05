@@ -256,6 +256,10 @@ feature("a scrapped expired lot moves to the morgue, posts once to the demo's sc
     },
     then({lots, first, retry, inventory, trans, scrapCount, demoCount}) {
         lots.output.includes("_openDialog=ScrapDialog")
+        // the adjuster corrects every field of a lot (WH-UI-003)
+        lots.output.includes('id="CorrectLot_lotNumber"')
+        lots.output.includes('id="CorrectLot_manufacturedDate"')
+        !lots.output.includes("needs stock adjustment access")
         first == ""
         retry == ""
         qoh("BOSS_WH_P6_OLD") == 0
@@ -276,9 +280,27 @@ feature("the quality manager extends a lot's expiry with a reason, the adjuster 
             post("Inventory/Lots/correctLot", Object.assign({}, parameters, {operationKey: key()}))
         )
         const lots = asUser("warehouse.read", () => page("Inventory/Lots", {lotId}, "html"))
-        return {adjuster, quality, lots}
+        // the quality manager may only extend the expiry: the other fields are shown read-only, saying whose they are
+        // (WH-UI-003), and the service still refuses a manufactured date from them
+        const qualityView = asUser("warehouse.quality", () => page("Inventory/Lots", {lotId}, "qvt"))
+        const qualityDate = asUser("warehouse.quality", () =>
+            post(
+                "Inventory/Lots/correctLot",
+                Object.assign({}, parameters, {operationKey: key(), expirationDate: null, manufacturedDate: "2026-01-02"})
+            )
+        )
+        return {adjuster, quality, lots, qualityView, qualityDate}
     },
-    then({adjuster, quality, lots}) {
+    then({adjuster, quality, lots, qualityView, qualityDate}) {
+        qualityView.errors.length == 0
+        qualityView.output.includes("needs stock adjustment access, which an administrator can grant")
+        qualityView.output.includes("Save correction")
+        qualityView.output.includes('id="CorrectLot_lotNumber_display"')
+        qualityView.output.includes('id="CorrectLot_manufacturedDate_display"')
+        !qualityView.output.includes('id="CorrectLot_lotNumber"')
+        !qualityView.output.includes('id="CorrectLot_manufacturedDate"')
+        qualityView.output.includes('id="CorrectLot_expirationDate"')
+        qualityDate.includes("PERMISSION_DENIED")
         adjuster.includes("PERMISSION_DENIED")
         quality == ""
         calendar(one("mantle.product.asset.Lot", {lotId}).expirationDate) == "2027-09-30"

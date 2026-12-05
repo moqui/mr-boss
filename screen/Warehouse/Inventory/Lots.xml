@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     stock by asset and the products it is of (get#LotDetail); LotMetadata for a new lot (create#Lot, for a user with
     receive). Correct changes a lot's number, manufacturer, dates or expiry with a reason through Mantle's guarded
     mantle.shipment.WarehouseTaskServices.correct#LotMetadata (an extension of the expiry needs the quality manager's lot
-    expiry permission and releases no quarantine), and the lot's corrections are listed with their old and new values
+    expiry permission and releases no quarantine; whoever may only extend the expiry sees the other fields read-only, with
+    why), and the lot's corrections are listed with their old and new values
     (ironstone.warehouse.AdjustmentServices.get#LotCorrections). An expired or near-expiry lot's stock offers Scrap (P6). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Lots" default-menu-index="3">
@@ -76,6 +77,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="expiring" from="lotFound &amp;&amp; ['negative', 'warning'].includes(lot.expiryColor)"/>
         <set field="correctHint" from="'Only the fields you fill change. Extending the expiry needs the quality ' +
                 'manager\'s permission and releases no quarantine.'"/>
+        <!-- the expiry extension alone is the quality manager's: the other fields are a stock adjuster's (correct#LotMetadata
+            refuses them without STOCK_ADJUST), shown read-only to whoever may only extend the expiry (WH-UI-003) -->
+        <set field="canCorrectAll" from="!!warehouse.capabilities.adjust"/>
+        <set field="correctAllMessage" from="'Correcting the lot number, manufacturer or manufactured date, or bringing the ' +
+                'expiry forward, needs stock adjustment access, which an administrator can grant.'"/>
         <!-- the operation key of this page's correction form (a token, not a record id) -->
         <set field="correctOperationKey" from="'lot-' + ec.user.randomString(24)"/>
     </actions>
@@ -221,6 +227,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="CorrectLotDialog" condition="canCorrect" button-text="Correct"
                                         icon="sym_o_edit" title="Correct lot ${lot.lotNumber}" width="640">
                                     <label text="${correctHint}" type="p" style="text-caption"/>
+                                    <label text="${correctAllMessage}" type="p" style="text-caption text-warning"
+                                            condition="!canCorrectAll"/>
                                     <form-single name="CorrectLot" transition="correctLot"
                                             map="{lotId:lotId, operationKey:correctOperationKey}">
                                         <field name="lotId">
@@ -234,11 +242,19 @@ along with this software (see the LICENSE.md file). If not, see
                                             </default-field>
                                         </field>
                                         <field name="lotNumber">
+                                            <conditional-field condition="!canCorrectAll" title="Lot number"
+                                                    tooltip="${correctAllMessage}">
+                                                <display text="${lot.lotNumber}" also-hidden="false"/>
+                                            </conditional-field>
                                             <default-field title="Lot number">
                                                 <text-line size="30"/>
                                             </default-field>
                                         </field>
                                         <field name="mfgPartyId">
+                                            <conditional-field condition="!canCorrectAll" title="Manufacturer"
+                                                    tooltip="${correctAllMessage}">
+                                                <display text="${lot.mfgName || 'None'}" also-hidden="false"/>
+                                            </conditional-field>
                                             <default-field title="Manufacturer">
                                                 <drop-down allow-empty="true">
                                                     <dynamic-options transition="inventoryChoices" server-search="true"
@@ -247,6 +263,10 @@ along with this software (see the LICENSE.md file). If not, see
                                             </default-field>
                                         </field>
                                         <field name="manufacturedDate">
+                                            <conditional-field condition="!canCorrectAll" title="Manufactured"
+                                                    tooltip="${correctAllMessage}">
+                                                <display text="${lot.manufacturedDateText || 'None'}" also-hidden="false"/>
+                                            </conditional-field>
                                             <default-field title="Manufactured">
                                                 <date-time type="date"/>
                                             </default-field>
