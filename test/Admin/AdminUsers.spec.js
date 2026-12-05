@@ -57,6 +57,7 @@ feature("UserDetail shows the shared identity by the operator's organization alo
     then({status, output, errors}) {
         status == 200
         errors.length == 0
+        output.includes('<m-chatter id="AdminUserChatter" record-entity="moqui.security.UserAccount" record-id="' + ids.sharedUserId + '"')
         output.includes("Staff Shared")
         output.includes("Shared identity")
         output.includes("ADMIN_IDENTITY_GLOBAL")
@@ -97,6 +98,7 @@ feature("the Retail operator signs a Retail user out, and is refused the shared 
         shared.includes("IDENTITY_GLOBAL")
         sessionRow(visits.shared) != null
         other.output.includes("User not available") && !other.output.includes("Sessions and history")
+        !other.output.includes("AdminUserChatter")
         loginAs.includes("ADMIN_LOGIN_AS")
         reader.includes("ADMIN_IDENTITY_VIEW")
     }

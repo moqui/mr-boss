@@ -660,6 +660,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="q-pa-md m-muted" condition="!lifecycleOperations.length" text="No lifecycle operations of this account in your organizations."/>
                     </box-body-nopad>
                 </container-box>
+                <chatter id="AdminUserChatter" record-entity="moqui.security.UserAccount" record-id="${userId}" default-tab="log"/>
             </widgets>
         </section>
     </widgets>
