@@ -106,8 +106,9 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <transition name="updateTask">
+        <parameter name="expectedRevision" required="true"/>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.update#TaskInfo" out-map="updateOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
+            <service-call name="ironstone.commons.TaskServices.update#TaskInfo" out-map="updateOut" in-map="{workEffortId:workEffortId, expectedRevision:expectedRevision, workEffortName:workEffortName,
                     purposeEnumId:purposeEnumId, description:description, priority:priority, dueDate:dueDate, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(updateOut.message, 'success')</script></if>
         </actions>
@@ -1056,6 +1057,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-toolbar>
                                         <container-dialog id="TaskEditDialog" button-text="Edit" icon="sym_o_edit" width="600" title="${ec.l10n.localize('Edit')} ${task.workEffortName}" condition="canUpdate">
                                             <form-single name="TaskEdit" transition="updateTask" map="task" focus-field="workEffortName">
+                                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                 <field name="taskListFind"><default-field><hidden/></default-field></field>
                                                 <field name="tab"><default-field><hidden/></default-field></field>

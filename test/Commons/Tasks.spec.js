@@ -528,6 +528,7 @@ feature("TaskDetail renders the task with its stage chips, the next status as th
         transitionsOf(overview.output).Cancel == "danger"
         overview.output.includes("changeStatus")
         overview.output.includes('parameter-name="toStatusId"')
+        overview.output.includes("expectedRevision")
         overview.output.includes("Reassign")
         overview.output.includes("Convert to request")
         overview.output.includes("Office move")
@@ -548,6 +549,32 @@ feature("TaskDetail renders the task with its stage chips, the next status as th
         watched.output.includes("Renew the domain name")
         !watched.output.includes("TaskReassignDialog")
         !watched.output.includes("changeStatus")
+    },
+})
+
+feature("a stale task edit cannot replace a newer description, and reopening allows a title change", {
+    when() {
+        const id = quickAdd("BOSS_TEST Competing task editors", inThreeText, "all").id
+        const revision = () => sys(() => call("ironstone.commons.TaskServices.get#TaskDetail", {workEffortId: id}).task.expectedRevision)
+        const edit = (expectedRevision, workEffortName, description) =>
+            post("Tasks/TaskDetail/updateTask", {workEffortId: id, expectedRevision, workEffortName, description})
+        const opened = revision()
+        const first = edit(opened, "BOSS_TEST Competing task editors", "First editor's saved description")
+        const stale = edit(opened, "Second editor's title", "")
+        const after = one("mantle.work.effort.WorkEffort", {workEffortId: id})
+        const saved = edit(revision(), "Second editor's title", "First editor's saved description")
+        const final = one("mantle.work.effort.WorkEffort", {workEffortId: id})
+        return {opened, first, stale, after, saved, final}
+    },
+    then({opened, first, stale, after, saved, final}) {
+        !!opened
+        first.errors == ""
+        stale.errors.includes("This task changed")
+        after.workEffortName == "BOSS_TEST Competing task editors"
+        after.description == "First editor's saved description"
+        saved.errors == ""
+        final.workEffortName == "Second editor's title"
+        final.description == "First editor's saved description"
     },
 })
 
