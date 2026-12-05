@@ -907,6 +907,9 @@ Files' Raw have no regression render where the link shows. Left: the services' `
 notification and screen URLs (unbilledUrl, timeUrl, estimateMilestoneUrl among them), which need an absolute address
 outside a render; the `/fop/apps` PDF link (no resolver form); the m-record-card `card-url`s; the calendar's mail
 eventUrl; Timeline.qvue's linkBasePath fallback and Chatter.qvue's Discuss in Comms (client code with no resolver).
+The tabs of the shared WorkItemDetail and RequestDetail under another app's mount (Purchasing's and Sales' request
+details, which took Commons' path before ca3cb29e) render only in qvt and tui, and no regression render of those
+mounts shows them: they wait for the activity retest.
 
 ### Static leads
 

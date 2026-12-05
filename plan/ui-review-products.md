@@ -1488,7 +1488,7 @@ selected evidence, compatibility decisions and cleanup. Retain unsampled variant
 implementation notes when decided behavior changes, keep Products-specific findings here, and feed reusable patterns
 into the framework review guide. An accurate, reviewable plan does not close any live activity.
 
-**December 5, R8 links follow-up.** Home's five counters are paths beside Home; Labels' print layout and PDF links and the catalog import's result downloads name the screens' own transitions, so get#SharedContext's printBase (a literal /apps base) is gone (d8463623; ProductsSharedContext, ProductsTools, ProductsImport). PriceListDetail's effective output stays a resolver URL moved to /apps: it is a transition that writes the file, which a new-window link would send to the /qapps shell. Home's counters and Labels' links have no regression check of their href and wait for the activity retest.
+**December 5, R8 links follow-up.** Home's five counters are paths beside Home; Labels' print layout and PDF links and the catalog import's result downloads name the screens' own transitions, so get#SharedContext's printBase (a literal /apps base) is gone (d8463623; ProductsSharedContext, ProductsTools, ProductsImport). PriceListDetail's effective output and its PDF are links to the screen's own effectiveOutput transition in a new window, which opens at /apps (ProductsFinish). Home's counters and Labels' links have no regression check of their href and wait for the activity retest.
 
 ## 7. Decisions
 
