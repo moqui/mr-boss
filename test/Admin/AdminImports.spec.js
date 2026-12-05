@@ -10,6 +10,7 @@
 // Run: ./moq test mr-boss --spec AdminImports
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, page} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const T = "org.moqui.admin.DataTransferServices."
 const INVITATION = "mantle.party.UserInvitation"
 const run = String(Date.now()).slice(-7)
@@ -394,7 +395,8 @@ feature("Imports lists every target's runs with the owner's place and no row, as
             statement.create()
         })
         // an instance administrator reads Accounting's imports; the data operator, who may not read a bank, is shown none
-        out.system = asUser(users.system, () => page("Data/Imports", {}))
+        // from the web root: the owner's place is a screen link to another app (mr-moqui a60bc5a07), which resolves there
+        out.system = asUser(users.system, () => webPage("Admin", "Data/Imports", {}))
         out.systemList = listAs(users.system)
         out.dataList = listAs(users.data)
         out.wizardTarget = asUser(
@@ -418,8 +420,7 @@ feature("Imports lists every target's runs with the owner's place and no row, as
         // its owner's place: the registration's key and the owner's parameters, linked by Admin's mount routes
         statement.ownerRoute == "accountingStatementImport"
         statement.ownerParameters.statementImportId == "SPEC_ADM_STATEMENT_" + run
-        out.system.output.includes("/qapps/Accounting/Banking/StatementImport?")
-        out.system.output.includes("statementImportId=SPEC_ADM_STATEMENT_" + run)
+        linkTo(out.system.output, "Accounting/Banking/StatementImport").includes("statementImportId=SPEC_ADM_STATEMENT_" + run)
         out.system.output.includes("spec-admin-statement.csv")
         out.system.output.includes("Open in Accounting")
         !JSON.stringify(out.systemList).includes("SPEC PRIVATE BANK LINE")
@@ -440,7 +441,7 @@ feature("Imports lists every target's runs with the owner's place and no row, as
         targets.projectsWorkItems.runsKept == false
         targets.statementImports.wizardHere == false
         targets.commonsContacts.ownerRoute == "commonsContactImport"
-        out.system.output.includes("/qapps/Commons/Contacts/Import")
+        linkTo(out.system.output, "Commons/Contacts/Import", {subscreens: true}) != ""
         // a target started here opens the shared wizard, by the mount's route
         out.system.output.includes("Data/DataImport")
         out.system.output.includes("Keeps no runs yet")

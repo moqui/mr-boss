@@ -196,7 +196,8 @@ feature("an effective price list's output link under Sales is its own mount's an
         })
     },
     then({href, status, errors, text}) {
-        href.startsWith("/apps/Sales/Agreements/PriceLists/PriceListDetail/effectiveOutput?priceListId=BOSS_PRICE_LIST")
+        href.startsWith("/apps/Sales/Agreements/PriceLists/PriceListDetail/effectiveOutput?")
+        href.includes("priceListId=BOSS_PRICE_LIST")
         status == 200
         errors == ""
         text.includes("BOSS_PRD_OWN")

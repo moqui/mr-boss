@@ -161,6 +161,6 @@ feature("OrderDetail's Commerce branch shows the Payment hold read only with Ord
         // the customer links are screen links, not plain //Commerce URLs (PPL-UI-001 sweep)
         hostHrefs(r.order.output).concat(hostHrefs(r.cart.output)) == []
         // the cart's customer link (a sharedLinks path with its query in the url) resolves to Customer360 with the customer
-        linkTo(r.cart.output, "Commerce/Customers/Customer360").includes("customerPartyId=")
+        linkTo(r.cart.output, "Commerce/Customers/Customer360", {subscreens: true}).includes("customerPartyId=")
     }
 })

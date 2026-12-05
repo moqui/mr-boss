@@ -220,7 +220,10 @@ along with this software (see the LICENSE.md file). If not, see
                             .condition(ec.entity.conditionFactory.makeCondition('disabled', 'not-equals', 'Y', true)).selectField('userId').disableAuthz().list())
                             .find((account) => account.userId !== ec.user.userId)
                     chatUserId = chatAccount ? chatAccount.userId : null
-                    chatUrl = chatUserId ? sri.buildUrl('//Comms/Chat').path + '?dm=' + encodeURIComponent(chatUserId) : null
+                    // another app's screens by the resolver, offered only where the user may open them (as a link is)
+                    const appPath = (path) => { const url = sri.buildUrl(path); return url.getDisableLink() ? null : url.path }
+                    const chatPath = appPath('//Comms/Chat')
+                    chatUrl = chatUserId && chatPath ? chatPath + '?dm=' + encodeURIComponent(chatUserId) : null
                     avatarHtml = '<m-avatar name="' + enc(record.name) + '"' + (avatarUrl ? ' image="' + enc(avatarUrl) + '"' : '')
                             + (chatUserId ? ' user-id="' + enc(chatUserId) + '"' : '') + ' size="56px"></m-avatar>'
                     // the photo dialog's: the photo as it is, larger
@@ -235,10 +238,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + enc(url) + '\')"></q-tab>'
                             }).join('') + '</q-tabs><q-separator class="q-mb-sm"></q-separator>'
                     // the actions that need the shell: new event and new task on the contact (quick create with the record of the screen context)
+                    const quickPath = appPath('//Commons/QuickCreate')
                     const quick = (kind, label, icon) => '<q-btn unelevated no-caps dense class="m-btn-tonal q-ml-xs" icon="' + icon + '" label="' + enc(L(label)) + '"'
-                            + ' @click="$root.openQuickCreate({url: \'' + enc(sri.buildUrl('//Commons/QuickCreate').path) + '?kind=' + kind + '\', label: \'' + enc(L(label).replace(/['\\]/g, '')) + '\'})"></q-btn>'
-                    quickHtml = quick('event', 'New event', 'sym_o_event') + quick('task', 'New task', 'sym_o_task_alt')
-                    composeUrl = record.primaryEmail ? sri.buildUrl('//Comms/Inbox/Compose').path + '?' + moqui_query({to: record.primaryEmail, recordEntity: 'mantle.party.Party', recordId: recordPartyId}) : null
+                            + ' @click="$root.openQuickCreate({url: \'' + enc(quickPath) + '?kind=' + kind + '\', label: \'' + enc(L(label).replace(/['\\]/g, '')) + '\'})"></q-btn>'
+                    quickHtml = quickPath ? quick('event', 'New event', 'sym_o_event') + quick('task', 'New task', 'sym_o_task_alt') : ''
+                    const composePath = appPath('//Comms/Inbox/Compose')
+                    composeUrl = record.primaryEmail && composePath ? composePath + '?' + moqui_query({to: record.primaryEmail, recordEntity: 'mantle.party.Party', recordId: recordPartyId}) : null
                     function moqui_query(params) { return Object.keys(params).map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(params[key])).join('&') }
                     showExpiredUrl = linkTo({partyId: recordPartyId, tab: 'overview', showExpired: showExpired == 'Y' ? null : 'Y'})
                     expiredText = showExpired == 'Y' ? L('Hide expired') : ec.resource.expand('Show expired (${count})', '', {count: rec.expiredCount || 0})
@@ -893,13 +898,16 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="ConsentTab" condition="tab == 'consent'"><actions>
                         <set field="consentPartyId" from="recordPartyId"/>
                         <set field="consentFull" from="false"/>
-                        <set field="consentPageUrl" from="sri.buildUrl('//Comms/Consent/Contact').path + '?partyId=' + encodeURIComponent(recordPartyId)"/>
+                        <!-- another app's screens by the resolver, offered only where the user may open them (as a link is) -->
+                        <set field="consentPageUrl" from="(url =&gt; url.getDisableLink() ? null : url.path + '?partyId=' + encodeURIComponent(recordPartyId))(
+                                sri.buildUrl('//Comms/Consent/Contact'))"/>
                         <!-- impl-marketing P3 (F67, owner contract): a Marketing consent editor who is no contact admin goes to Marketing's
                             Consent mount, which answers for their organizations' lists -->
                         <set field="marketingConsentUrl" from="!isConsentAdmin &amp;&amp; ec.user.hasPermission('MARKETING_CONSENT_EDIT') &amp;&amp; ec.user.hasPermission('MARKETING_AUDIENCE_VIEW')
-                                ? sri.buildUrl('//Marketing/Audiences/Consent/Contact').path + '?partyId=' + encodeURIComponent(recordPartyId) : null"/>
+                                ? (url =&gt; url.getDisableLink() ? null : url.path + '?partyId=' + encodeURIComponent(recordPartyId))(
+                                    sri.buildUrl('//Marketing/Audiences/Consent/Contact')) : null"/>
                     </actions><widgets>
-                        <section name="ConsentTabLink" condition="isConsentAdmin"><widgets>
+                        <section name="ConsentTabLink" condition="isConsentAdmin &amp;&amp; consentPageUrl"><widgets>
                             <container style="row justify-end q-mb-sm">
                                 <render-mode><text type="qvt"><![CDATA[<m-link href="${consentPageUrl}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History and export in Comms Consent')}"></q-btn></m-link>]]></text></render-mode>
                             </container>

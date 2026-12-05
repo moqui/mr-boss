@@ -657,8 +657,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="5. Rows and results"/>
                     <box-toolbar>
                         <link url="${importMount.detailLink}" text="Results and retry" link-type="anchor-button" icon="sym_o_fact_check" condition="!!importMount.detailLink" parameter-map="{targetId:targetId,operationKey:operationKey}"/>
-                        <link url="results" text="All results CSV" link-type="anchor-button" icon="sym_o_download" parameter-map="urlTargetId ? {targetId:urlTargetId,operationKey:operationKey,errorsOnly:false} : {operationKey:operationKey,errorsOnly:false}"/>
-                        <link url="results" text="Error CSV" link-type="anchor-button" icon="sym_o_download" parameter-map="urlTargetId ? {targetId:urlTargetId,operationKey:operationKey,errorsOnly:true} : {operationKey:operationKey,errorsOnly:true}"/>
+                        <link url="results" target-window="_blank" text="All results CSV" link-type="anchor-button" icon="sym_o_download" parameter-map="urlTargetId ? {targetId:urlTargetId,operationKey:operationKey,errorsOnly:false} : {operationKey:operationKey,errorsOnly:false}"/>
+                        <link url="results" target-window="_blank" text="Error CSV" link-type="anchor-button" icon="sym_o_download" parameter-map="urlTargetId ? {targetId:urlTargetId,operationKey:operationKey,errorsOnly:true} : {operationKey:operationKey,errorsOnly:true}"/>
                     </box-toolbar>
                     <box-body>
                         <form-list name="ImportRows" list="previewRows" skip-form="true" paginate="false">

@@ -41,7 +41,7 @@ feature(
             own.output.includes("SalesQuoteFiles")
             // the customer, opportunity and approval rules links are screen links, not plain //Sales URLs (PPL-UI-001 sweep)
             hostHrefs(own.output) == []
-            linkTo(own.output, "Sales/Accounts/Customer360").includes("customerPartyId=" + ids.accounts.wingtip)
+            linkTo(own.output, "Sales/Accounts/Customer360", {subscreens: true}).includes("customerPartyId=" + ids.accounts.wingtip)
             // P9: the Approval box, Retail's discount rule met by the entered refit price
             own.output.includes("Discount at or beyond")
             // P10: a draft with lines proposes as its primary; Print and Copy in More

@@ -16,14 +16,19 @@ function webPage(app, path, parameters = {}, mode = "qvt") {
     return {status: result.status, output, errors}
 }
 
-// the tag of a rendered link whose href's path has the screen path given (from the app root in a render from the app's root, or
-// from /apps or /qapps), maybe followed by the default subscreens the resolver adds, with its href's &amp; decoded; "" when there is
-// none. An href that starts with // (a screen path written as a plain URL, PPL-UI-001) is not a link to the screen.
+// the tag of a rendered link whose href's path ends with the screen path given (from the app root in a render from the app's
+// root, or from /apps or /qapps), with its href's &amp; decoded; "" when there is none. An href that starts with // (a screen
+// path written as a plain URL, PPL-UI-001) is not a link to the screen. With {subscreens: true} the path may be followed by
+// the default subscreens the resolver appends (Customer360/ServiceOverview), so a caller opts in to deeper paths.
 const escaped = text => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-const linkTo = (output, path) =>
+const linkTo = (output, path, options = {}) =>
     (String(output)
         .replace(/&amp;/g, "&")
-        .match(new RegExp('<[^<>]*href="(?:/[^/"?][^"?]*)?/' + escaped(path) + '(?:/[^/"?]+)*(?:\\?[^"]*)?"[^<>]*>')) || [""])[0]
+        .match(
+            new RegExp(
+                '<[^<>]*href="(?:/[^/"?][^"?]*)?/' + escaped(path) + (options.subscreens ? "(?:/[^/\"?]+)*" : "") + '(?:\\?[^"]*)?"[^<>]*>'
+            )
+        ) || [""])[0]
 
 // the hrefs of a render that start with //, which a browser reads as a host
 const hostHrefs = output => String(output).match(/href="\/\/[^"]*"/g) || []

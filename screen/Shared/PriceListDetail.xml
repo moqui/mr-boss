@@ -76,8 +76,9 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.products.PriceListServices.get#PriceListDetail" in-map="context" out-map="context"/>
         <set field="header" from="Object.assign({},successor,{fromDate:null,expectedLastUpdatedStamp:priceList.lastUpdatedStamp,priority:String(priceList.priority || 0)})"/>
         <!-- the output transition under the mount that renders this (Products' Prices, Sales' Agreements, Commerce's
-            Merchandising), on the server's /apps (PRD-UI-037) -->
-        <set field="printUrl" from="String(sri.buildUrl('effectiveOutput').path).replace(/^\/qapps\//, '/apps/')+'?priceListId='+encodeURIComponent(priceListId)+'&amp;asOfDate='+encodeURIComponent(asOfDate || ec.user.nowTimestamp)+'&amp;quantity='+encodeURIComponent(quantity||1)+'&amp;productIds='+encodeURIComponent(productIds||'')+'&amp;quantityUomId='+encodeURIComponent(quantityUomId||'')"/>
+            Merchandising), linked by its name; a new-window link to it opens at /apps (PRD-UI-037) -->
+        <set field="printParameters" from="{priceListId: priceListId, asOfDate: String(asOfDate || ec.user.nowTimestamp), quantity: quantity || 1,
+                productIds: productIds || null, quantityUomId: quantityUomId || null}"/>
         <set field="effectivePriceRows" from="[]"/>
         <set field="effectiveReport" from="null"/>
         <if condition="runEffectivePrices || ['csv','xlsx'].includes(sri.getRenderMode())">
@@ -107,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: String(priceList.stateText ?? "")})}]]></text>
                             </render-mode>
                             <button-menu text="More" icon="more_horiz" condition="priceList.effective">
-                                <link text="Print effective list" url="${printUrl}" url-type="plain" icon="sym_o_print" target-window="_blank"/>
+                                <link text="Print effective list" url="effectiveOutput" icon="sym_o_print" target-window="_blank" parameter-map="printParameters"/>
                             </button-menu>
                         </container>
                     </container>
@@ -876,8 +877,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="ResolvedPricesReady" condition="!!effectiveReport">
                             <widgets>
                                 <label text="${effectiveReport.reportContext.productCount} ${effectiveReport.reportContext.productCount === 1 ? 'product' : 'products'} · ${effectiveReport.reportContext.asOfDate} · quantity ${effectiveReport.reportContext.quantity}" type="p"/>
-                                <link text="Print resolved prices" url="${printUrl}" url-type="plain" target-window="_blank"/>
-                                <link text="Download resolved prices PDF" url="${printUrl}&amp;outputFormat=pdf" url-type="plain" target-window="_blank"/>
+                                <link text="Print resolved prices" url="effectiveOutput" target-window="_blank" parameter-map="printParameters"/>
+                                <link text="Download resolved prices PDF" url="effectiveOutput" target-window="_blank"
+                                        parameter-map="Object.assign({outputFormat: 'pdf'}, printParameters)"/>
                                 <form-list name="EffectivePrices" list="effectivePriceRows" skip-form="true" paginate="false" show-csv-button="true" show-xlsx-button="true">
                                     <field name="productId">
                                         <default-field title="Product">
