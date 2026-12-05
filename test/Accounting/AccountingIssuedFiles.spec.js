@@ -142,18 +142,21 @@ feature("ordinary supporting evidence remains versionable and removable while it
                 restoredText,
                 removed,
                 liveExists: ec.resource.getLocationReference(support.contentLocation).getExists(),
+                // a removed file goes to the records drive's trash, with its versions (TrashServices.trash#Location)
+                trashed: ec.entity.find("moqui.resource.ResourceTrash").condition({driveId: "BOSS_RECORDS", path: drivePath}).disableAuthz().one(),
                 archive: bytes(supportArchive),
                 main: bytes(issued.contentLocation)
             }
         })
     },
-    then({versions, restored, restoredText, removed, liveExists, archive, main}) {
+    then({versions, restored, restoredText, removed, liveExists, trashed, archive, main}) {
         versions.canChange == true
         versions.versionList.length >= 2
         restored.message.toLowerCase().includes("restored")
         restoredText == "Original supporting scope"
         !!removed.message
         liveExists == false
+        trashed != null && ec.resource.getLocationReference(trashed.trashLocation).getText() == "Original supporting scope"
         archive == supportBytes
         main == issuedBytes
     }

@@ -591,8 +591,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
     <service verb="remove" noun="RecordFile">
-        <description>Removes a file from a record: its content row, then the file itself (a file that cannot be deleted is
-            logged; the row is gone). Only the user who added it, or a user the record's authorization lets update the record.</description>
+        <description>Removes a file from a record: its content row, then the file itself to the trash (TrashServices.trash#Location:
+            under the records drive's root, that drive's trash in Files; a file that cannot be moved is logged, the row is gone). Only the user who added it, or a user the record's authorization lets update the record.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -631,11 +631,21 @@ along with this software (see the LICENSE.md file). If not, see
                 if (fileOut.contentLocation && !removable(String(fileOut.contentLocation))) {
                     ec.logger.warn(`Record files of ${entityName} ${recordId}: the row of ${fileOut.contentLocation} is removed, the file is not under the content root and is left`)
                 } else if (fileOut.contentLocation) {
+                    // to the trash (the records drive's, under its root), in a transaction of its own so a file that will not
+                    // go leaves the row's removal standing
+                    ec.message.pushErrors()
                     try {
                         const ref = ec.resource.getLocationReference(fileOut.contentLocation)
-                        if (ref && ref.getExists()) ref.delete()
+                        if (ref && ref.getExists()) {
+                            ec.service.sync().name('org.moqui.resource.TrashServices.trash#Location').parameter('location', fileOut.contentLocation)
+                                .requireNewTransaction(true).call()
+                            if (ec.message.hasError()) throw new Error(ec.message.errorsString)
+                        }
                     } catch (err) {
-                        ec.logger.warn(`Record files of ${entityName} ${recordId}: the row of ${fileOut.contentLocation} is removed, the file was not deleted: ${err}`)
+                        ec.logger.warn(`Record files of ${entityName} ${recordId}: the row of ${fileOut.contentLocation} is removed, the file was not moved to the trash: ${err}`)
+                    } finally {
+                        ec.message.clearErrors()
+                        ec.message.popErrors()
                     }
                 }
                 message = ec.resource.expand('Removed ${fileName}', '', {fileName: fileName})
