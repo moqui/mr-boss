@@ -749,10 +749,11 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="update" noun="TaskInfo">
         <description>The Edit dialog of TaskDetail: name, purpose, description, priority and due date (update#TaskField), by the
-            task's owner or an assignee; a field not given stays as it is.</description>
+            task's owner or an assignee; a field not given stays as it is. The full editor sends the revision it opened.</description>
         <in-parameters>
             <parameter name="app" default-value="commons"><description>commons or projects (get#TaskAccess)</description></parameter>
             <parameter name="workEffortId" required="true"/>
+            <parameter name="expectedRevision"/>
             <parameter name="workEffortName"/>
             <parameter name="purposeEnumId"/>
             <parameter name="description"/>
@@ -764,6 +765,14 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
+                if (expectedRevision) {
+                    const current = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).forUpdate(true).one()
+                    const edit = ec.resource.script('component://mr-boss/service/ironstone/commons/TaskEdit.js')
+                    if (!current || edit.revision(current.getMap()) !== expectedRevision) {
+                        ec.message.addError(ec.l10n.localize('This task changed while you were editing it. Reopen Edit to use the latest values.'))
+                        return
+                    }
+                }
                 const fields = {workEffortId: workEffortId}
                 if (workEffortName != null) {
                     if (!String(workEffortName).trim()) { ec.message.addError(ec.l10n.localize('A task needs a name')); return }
@@ -1010,6 +1019,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 task = Object.assign({}, decorate([workEffort])[0] || {}, {description: workEffort.description || '', ownerPartyId: workEffort.ownerPartyId || null,
                     isWatcher: !!access.isWatcher, roleList: access.roleList || []})
+                if (canUpdate) task.expectedRevision = ec.resource.script('component://mr-boss/service/ironstone/commons/TaskEdit.js').revision(workEffort)
                 if (workEffort.parentWorkEffortId) {
                     const parent = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffort.parentWorkEffortId).one()
                     task.parentName = parent ? (parent.workEffortName || parent.workEffortId) : workEffort.parentWorkEffortId

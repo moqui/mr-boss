@@ -216,7 +216,8 @@ along with this software (see the LICENSE.md file). If not, see
                             title="Import BOMs from CSV" width="720">
                         <label text="Columns: productId, componentProductId, quantity; optional methodCode, bomName, baseQuantity, baseUomId,
                                 quantityUomId, scrapFactor, sequenceNum and role (Consume or Byproduct). Each product and method code
-                                imports whole or not at all, as draft lines; kits are left out. Preview checks without saving." type="p"/>
+                                imports as a unit. Preview shows how many draft lines would be added. After correcting rejected rows, you can
+                                submit the whole file again. Previously imported lines are skipped." type="p"/>
                         <form-single name="ImportCsv" transition="importCsv" map="{organizationPartyId:organizationPartyId, preview:'true'}">
                             <field name="organizationPartyId">
                                 <default-field>

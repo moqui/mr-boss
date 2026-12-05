@@ -86,6 +86,7 @@ function invoiceContext(parameters) {
         appliedText: money(totals.appliedPaymentsTotal, currency),
         unpaidText: money(totals.unpaidTotal, currency),
         canEdit: !!capabilities.canDraftEdit,
+        approvalRequired: !!capabilities.approvalRequired,
         canApprove: !!capabilities.canApprove,
         canFinalize: !!capabilities.canFinalize,
         canSend: !!capabilities.canSend,

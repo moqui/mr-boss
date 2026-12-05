@@ -46,7 +46,7 @@ function post(user, path, parameters) {
             .makeTest()
             .rootScreen(webroot)
             .render("apps/Insights/" + path, parameters, "post")
-        return {status: result.status, errors: Array.from(result.errorMessages || []).join(" | ")}
+        return {status: result.status, output: result.output, errors: Array.from(result.errorMessages || []).join(" | ")}
     })
 }
 const drillAs = (user, extra) =>
@@ -204,7 +204,7 @@ feature("OrderDetail under Insights shows the order read only with its return; a
         const panel = (path, method) =>
             asUser(users.reader, () => {
                 const result = ec.screen.makeTest().rootScreen(webroot).render("apps/Insights/" + path, panelRecord, method)
-                return Array.from(result.errorMessages || []).join(" | ")
+                return {status: result.status, output: result.output, errors: Array.from(result.errorMessages || []).join(" | ")}
             })
         const panelOpen = panel("Chatter/chatterData", "get")
         const member = system(() =>
@@ -255,9 +255,9 @@ feature("OrderDetail under Insights shows the order read only with its return; a
         tab.includes("RECORD_READ_ONLY")
         approved == "OrderApproved"
         unknownType.includes("RECORD_UNAVAILABLE")
-        panelOpen == ""
-        panelNote.includes("RECORD_PANEL_UNAVAILABLE")
-        panelFiles.includes("RECORD_PANEL_UNAVAILABLE")
+        panelOpen.status == 200 && panelOpen.errors == ""
+        panelNote.output == null && panelNote.errors.includes("RECORD_PANEL_UNAVAILABLE")
+        panelFiles.output == null && panelFiles.errors.includes("RECORD_PANEL_UNAVAILABLE")
     }
 })
 

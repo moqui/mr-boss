@@ -253,6 +253,21 @@ feature("Log note with a mention of a user who may open the request: told of it,
     },
 })
 
+feature("invoice followers are checked with their own organization filters and finance access", {
+    when() {
+        const read = one("moqui.security.UserAccount", {username: "finance.read"}).userId
+        const ap = one("moqui.security.UserAccount", {username: "finance.ap"}).userId
+        const visible = sys(() => call("mantle.party.CommunicationServices.filter#RecordVisibleUsers", {
+            recordEntityName: "mantle.account.invoice.Invoice", recordId: "BOSS_ACCT_AR_FINALIZED",
+            userIds: [read, ap], accessScreenLocation: "component://mr-boss/screen/Accounting.xml"
+        }).visibleUserIds)
+        return {read, visible}
+    },
+    then({read, visible}) {
+        visible.length == 1 && visible[0] == read
+    }
+})
+
 feature("an empty note is refused", {
     allowMessageErrors: true,
     expect() {

@@ -74,6 +74,27 @@ feature("staffing and people answers belong to the dialog that requested them; p
             page.evaluate(() => vm.$refs.screen.peopleOptions.map(one => one.value)),
             ["B"]
         )
+        const validation = page.evaluate(async () => {
+            const form = moqui.screenForms.find(one => one.action && one.action.endsWith("/saveAllocation"))
+            const qForm = form.$refs.qForm
+            const fields = form.fields
+            const selectedProjectValid = qForm.$el.checkValidity()
+            fields.partyId = ""
+            await settle()
+            const missingPerson = await qForm.validate()
+            fields.placeholder = "Y"
+            await settle()
+            const missingRoleAndSkill = await qForm.validate()
+            fields.allocRoleTypeId = "Programmer"
+            await settle()
+            const roleOnly = await qForm.validate()
+            fields.allocRoleTypeId = ""
+            fields.allocSkillTypeEnumId = "JS"
+            await settle()
+            const skillOnly = await qForm.validate()
+            return [selectedProjectValid, missingPerson, missingRoleAndSkill, roleOnly, skillOnly]
+        })
+        assert.deepEqual(validation, [true, false, false, true, true])
         const before = page.evaluate(async () => {
             const s = vm.$refs.screen
             s.form.open = false
