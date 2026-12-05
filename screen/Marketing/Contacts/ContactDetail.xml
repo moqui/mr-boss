@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canAddToList" from="contactFound &amp;&amp; !!marketing.capabilities.audienceEdit"/>
         <set field="recordPartyId" from="partyId"/>
         <set field="inSplit" from="false"/>
-        <set field="recordBase" from="'/qapps' + sharedLinks['Contacts/ContactDetail'].slice(1)"/>
+        <set field="recordBase" from="sri.buildUrl('.').path"/>
     </actions>
     <widgets>
         <section name="MarketingContactMissing" condition="!contactFound">

@@ -84,9 +84,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="relayOptions" from="Array.from(chosen?.relayOptions || found?.relayOptions || [])"/>
         <!-- the places a readiness check names (its fixRoute): this screen, Admin's relays, Comms' mail accounts -->
         <set field="fixPlaces" from="{marketingSendingProfiles: {url: '.', text: 'This profile'},
-                adminMailRelay: {url: '/qapps/Admin/Protocols/MailRelays', text: 'Admin: mail relays'},
-                mailAccount: {url: '/qapps/Comms/Settings/MailAccounts', text: 'Comms: mail accounts'},
-                voiceNumbers: {url: '/qapps/system/Voice/Numbers', text: 'System: Voice, Numbers'}}"/>
+                adminMailRelay: {url: '//Admin/Protocols/MailRelays', text: 'Admin: mail relays'},
+                mailAccount: {url: '//Comms/Settings/MailAccounts', text: 'Comms: mail accounts'},
+                voiceNumbers: {url: '//system/Voice/Numbers', text: 'System: Voice, Numbers'}}"/>
         <!-- P22: the organizations' messaging numbers a text message profile may be bound to -->
         <set field="numberOptions" from="Array.from(chosen?.numberOptions || found?.numberOptions || [])"/>
         <set field="isSms" from="profile?.channelEnumId == 'MdcSms'"/>
@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="message"><default-field title="Finding"><display/></default-field></field>
                             <field name="fix">
                                 <conditional-field title="Fix in" condition="fixUrl">
-                                    <link url="${fixUrl}" url-type="plain" text="${fixText}" link-type="anchor"/>
+                                    <link url="${fixUrl}" text="${fixText}" link-type="anchor"/>
                                 </conditional-field>
                                 <default-field title="Fix in"><display text="${fixText}"/></default-field>
                             </field>
