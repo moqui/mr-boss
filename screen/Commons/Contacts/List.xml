@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
             // side by side the first row fills the main pane; stacked, no selection shows the list alone
             recordPartyId = partyId || (rows.length ? rows[0].partyId : null)
             inSplit = true
-            recordBase = '/qapps/Commons/Contacts'
+            recordBase = sri.buildUrl('..').path
             const avatarBase = sri.buildUrl('contactAvatar').path
             contactRows = rows.map((row) => {
                 const selected = row.partyId === recordPartyId
@@ -192,9 +192,9 @@ along with this software (see the LICENSE.md file). If not, see
             bookScopeEditable = !!book && ['CbpEdit', 'CbpManage'].includes(book.permissionEnumId)
             emptyText = filtered ? L('No contacts match') : (book || findScope === 'mine' ? L('No contacts yet · Import or add one') : L('No contacts'))
             // Print: this find as a contact sheet
-            printUrl = '/apps/Commons/Contacts/List?' + Object.entries({renderMode: 'html-print', find: 'Y', scope: findScope, contactBookGroupId: findGroupId,
-                text: findText || null, letter: findLetter || null}).filter(([, value]) => value != null && value !== '')
-                .map(([name, value]) => encodeURIComponent(name) + '=' + encodeURIComponent(value)).join('&')
+            // (the list's own parameters it does not print are left out)
+            printParameters = {renderMode: 'html-print', find: 'Y', scope: findScope || '', contactBookGroupId: findGroupId || '', text: findText || '',
+                letter: findLetter || '', partyId: '', tab: '', showExpired: '', combinedName: ''}
             printMode = isPrint
             if (isPrint) {
                 const scopeText = (scopeOptions.find((option) => option.key === findScope) || {}).text || ''
@@ -207,7 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
                     + '</tbody></table>' + (hasMore ? '<p style="color:#555">' + enc(L('The first') + ' ' + rows.length + ' ' + L('of') + ' ' + rowCount) + '</p>' : '')
             }
             newContactHtml = '<q-btn unelevated no-caps dense color="primary" class="q-ml-sm" icon="sym_o_person_add" label="' + enc(L('New contact')) + '"'
-                    + ' @click="$root.openQuickCreate({url: \'/qapps/Commons/QuickCreate?kind=contact&amp;openAfter=Y\', label: \'' + enc(L('New contact').replace(/['\\]/g, '')) + '\'})"></q-btn>'
+                    + ' @click="$root.openQuickCreate({url: \'' + enc(sri.buildUrl('../../QuickCreate').path) + '?kind=contact&amp;openAfter=Y\', label: \'' + enc(L('New contact').replace(/['\\]/g, '')) + '\'})"></q-btn>'
         ]]></script>
     </actions>
 
@@ -222,7 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <render-mode><text type="qvt"><![CDATA[${newContactHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "link", id: "ContactsNew", text: ec.l10n.localize("New contact"), url: sri.buildUrl("../../QuickCreate").path + "?kind=contact"})}]]></text></render-mode>
                 <link url="../Import" text="Import" icon="sym_o_upload_file" style="q-ml-sm"/>
                 <link url="../Duplicates" text="Find duplicates" icon="sym_o_join" disable-condition="!isContactAdmin" disable-message="Needs contact administration access, which an administrator can grant." style="q-ml-sm"/>
-                <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" style="q-ml-sm"/>
+                <link url="." text="Print" icon="sym_o_print" target-window="_blank" style="q-ml-sm" parameter-map="printParameters"/>
             </container>
 
             <container-split id="ContactsSplit" side-width="320" min-main="480" select-parameter="partyId" back-text="Contacts">

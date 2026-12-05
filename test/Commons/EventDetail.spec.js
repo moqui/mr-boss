@@ -13,6 +13,7 @@
 // A People training session john.doe organizes is read-only but he books and cancels its room there; Joe, on it, may not (F356 R1).
 // Run: ./moq test mr-boss --spec EventDetail
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const commons = "component://mr-boss/screen/Commons.xml"
 let D
 const made = {}
@@ -400,6 +401,9 @@ feature("a link to a changed instance, by its series and the instance's start, o
         moved.errors == ""
         moved.output.includes("Changed instance")
         moved.output.includes("Open the series")
+        // a screen link to this screen with the series, the instance's start left out, not a literal /qapps URL
+        const series = linkTo(moved.output, "Calendar/EventDetail")
+        series.includes("workEffortId=BOSS_DEMO_EV_SYNC") && !series.includes("instanceStart") && !series.includes("/qapps/")
         !generated.output.includes("Changed instance")
         generated.output.includes("Team sync")
     },

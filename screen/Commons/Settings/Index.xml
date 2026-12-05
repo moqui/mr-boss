@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body></container-box></row-col>
             <row-col md="4" sm="6"><container-box><box-header title="Mail and chat"/><box-body>
                 <label type="p" text="Mail accounts, identities and signatures, rules, out of office, text blocks, chat and calls are set in Comms." style="m-muted"/>
-                <render-mode><text type="qvt"><![CDATA[<m-link href="/qapps/Comms/Settings"><q-btn dense unelevated no-caps class="m-btn-tonal" icon="sym_o_forum">]]></text><text type="tui" template="false">[]</text></render-mode>
+                <render-mode><text type="qvt"><![CDATA[<m-link href="${sri.buildUrl('//Comms/Settings').path}"><q-btn dense unelevated no-caps class="m-btn-tonal" icon="sym_o_forum">]]></text><text type="tui" template="false">[]</text></render-mode>
                 <label type="span" text="Comms settings"/>
                 <render-mode><text type="qvt"><![CDATA[</q-btn></m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
             </box-body></container-box></row-col>

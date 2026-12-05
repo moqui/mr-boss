@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
             // from Contacts' New contact (openAfter=Y) the new contact opens in the Contacts split
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : Object.assign({partyId: out.partyId, contactBookId: out.contactBookId, url: out.url,
                 messageInfos: [{type: 'success', message: out.message, link: out.url}]},
-                openAfter === 'Y' ? {screenUrl: '/qapps/Commons/Contacts?partyId=' + encodeURIComponent(out.partyId)} : {}))
+                openAfter === 'Y' ? {screenUrl: sri.buildUrl('../Contacts').path + '?partyId=' + encodeURIComponent(out.partyId)} : {}))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

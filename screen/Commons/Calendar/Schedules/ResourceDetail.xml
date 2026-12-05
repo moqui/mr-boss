@@ -52,7 +52,6 @@ along with this software (see the LICENSE.md file). If not, see
             resource = detail.resource
             factList = detail.facts || []
             myBookingList = detail.myBookingList || []
-            weekUrl = '/qapps/Commons/Calendar/Schedules?view=week&type=' + resourceType
             todayText = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
             bookFields = {resourceType: resourceType, resourceId: resourceId, date: todayText, from: ec.user.getPreference('CALENDAR_WORK_START') || '09:00', to: '', purpose: '', notes: ''}
             const [hours, minutes] = String(bookFields.from).split(':').map(Number)
@@ -84,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${resource.typeLabel}${resource.site ? ' · ' + resource.site : ''}" type="div" style="text-caption m-muted"/>
                     </container>
                     <container style="col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions">
-                        <link url="${weekUrl}" url-type="plain" text="See its week" icon="sym_o_date_range"/>
+                        <link url="../../Schedules" text="See its week" icon="sym_o_date_range" parameter-map="{view:'week', type:resourceType}"/>
                         <link url="${maintenanceUrl}" text="Open in Maintenance" icon="sym_o_build" condition="maintenanceAllowed" parameter-map="maintenanceParameters"/>
                     </container>
                 </container>

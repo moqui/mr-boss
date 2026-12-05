@@ -54,8 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const found = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: 'search', text: q, limit: 8}).call()
                     if (!ec.message.hasError()) fileHits = Array.from(found.fileList || []).slice(0, 8).map((row) => Object.assign({}, row,
                         {placeText: [row.driveName, row.folderPath].filter((part) => part).join(' / '),
-                            url: `/qapps/Commons/Files?drive=${encodeURIComponent(row.driveId)}&path=${encodeURIComponent(row.isDirectory ? row.path : (row.folderPath || ''))}`
-                                + (row.isDirectory ? '' : `&file=${encodeURIComponent(row.path)}`)}))
+                            fileParameters: {drive: row.driveId, path: row.isDirectory ? row.path : (row.folderPath || ''), file: row.isDirectory ? '' : row.path, q: ''}}))
                 } catch (err) {
                     ec.logger.warn(`Commons search: the files were not searched: ${err}`)
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
@@ -127,12 +126,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Files"/><box-body>
                     <section-iterate name="FileHitRows" list="fileHits" entry="file"><widgets>
                         <container style="q-my-xs">
-                            <link url="${file.url}" url-type="plain" text="${file.name}" link-type="anchor"/>
+                            <link url="../Files" text="${file.name}" link-type="anchor" parameter-map="file.fileParameters"/>
                             <label text=" ${file.placeText}" type="span" style="text-grey-7"/>
                             <label text="${file.whenText ? ' · ' + file.whenText : ''}${file.byName ? ' · ' + file.byName : ''}" type="span" style="text-grey-7"/>
                         </container>
                     </widgets></section-iterate>
-                    <link url="/qapps/Commons/Files" url-type="plain" text="All matching files" link-type="anchor" parameter-map="{q:q}"/>
+                    <link url="../Files" text="All matching files" link-type="anchor" parameter-map="{q:q}"/>
                 </box-body></container-box>
             </widgets></section>
 

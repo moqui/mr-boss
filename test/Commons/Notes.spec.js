@@ -153,7 +153,8 @@ feature("Move to a space: a note becomes a page of the space with its history, o
         moved.errors == ""
         moved.json.wikiSpaceId == "BOSSKB"
         !moved.json.replayed
-        moved.json.messageInfos[0].link == `/qapps/Commons/Knowledge?wikiPageId=${made.noteId}`
+        // Knowledge's path from the resolver, which the shell opens at its /qapps address
+        moved.json.messageInfos[0].link.endsWith(`/Knowledge?wikiPageId=${made.noteId}`)
         page.wikiSpaceId == "BOSSKB"
         page.pagePath == `Spec moved ${RUN}`
         page.versionCount == 3

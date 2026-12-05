@@ -132,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.move#Page').parameters({wikiPageId: wikiPageId || '',
                 toWikiSpaceId: toWikiSpaceId || '', toParentPath: toParentPath || '', toPageName: toPageName || null, versionNote: versionNote || null}).call()
             if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
-            const link = '/qapps/Commons/Knowledge?wikiPageId=' + encodeURIComponent(wikiPageId)
+            const link = sri.buildUrl('../Knowledge').path + '?wikiPageId=' + encodeURIComponent(wikiPageId)
             ec.web.sendJsonResponse({wikiSpaceId: out.wikiSpaceId, pagePath: out.pagePath, replayed: out.replayed, versionCount: out.versionCount,
                 messageInfos: [{type: 'success', message: ec.l10n.localize('Moved to the space'), link: link, linkText: ec.l10n.localize('Open the page')}]})
         ]]></script></actions>

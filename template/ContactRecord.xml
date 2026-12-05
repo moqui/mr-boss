@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <script><![CDATA[
                     const L = (text) => ec.l10n.localize(text)
                     const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
-                    // a /qapps link of this screen with these parameters (recordBase is the screen's own link)
+                    // a link of this screen with these parameters (recordBase is the screen's own path, from the resolver)
                     const linkTo = (params) => recordBase + '?' + Object.keys(params).filter((key) => params[key] != null && params[key] !== '')
                             .map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(params[key]).replace(/'/g, '%27')).join('&')
                     recordFound = !!rec.found
@@ -220,7 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                             .condition(ec.entity.conditionFactory.makeCondition('disabled', 'not-equals', 'Y', true)).selectField('userId').disableAuthz().list())
                             .find((account) => account.userId !== ec.user.userId)
                     chatUserId = chatAccount ? chatAccount.userId : null
-                    chatUrl = chatUserId ? '/qapps/Comms/Chat?dm=' + encodeURIComponent(chatUserId) : null
+                    chatUrl = chatUserId ? sri.buildUrl('//Comms/Chat').path + '?dm=' + encodeURIComponent(chatUserId) : null
                     avatarHtml = '<m-avatar name="' + enc(record.name) + '"' + (avatarUrl ? ' image="' + enc(avatarUrl) + '"' : '')
                             + (chatUserId ? ' user-id="' + enc(chatUserId) + '"' : '') + ' size="56px"></m-avatar>'
                     // the photo dialog's: the photo as it is, larger
@@ -236,9 +236,9 @@ along with this software (see the LICENSE.md file). If not, see
                             }).join('') + '</q-tabs><q-separator class="q-mb-sm"></q-separator>'
                     // the actions that need the shell: new event and new task on the contact (quick create with the record of the screen context)
                     const quick = (kind, label, icon) => '<q-btn unelevated no-caps dense class="m-btn-tonal q-ml-xs" icon="' + icon + '" label="' + enc(L(label)) + '"'
-                            + ' @click="$root.openQuickCreate({url: \'/qapps/Commons/QuickCreate?kind=' + kind + '\', label: \'' + enc(L(label).replace(/['\\]/g, '')) + '\'})"></q-btn>'
+                            + ' @click="$root.openQuickCreate({url: \'' + enc(sri.buildUrl('//Commons/QuickCreate').path) + '?kind=' + kind + '\', label: \'' + enc(L(label).replace(/['\\]/g, '')) + '\'})"></q-btn>'
                     quickHtml = quick('event', 'New event', 'sym_o_event') + quick('task', 'New task', 'sym_o_task_alt')
-                    composeUrl = record.primaryEmail ? '/qapps/Comms/Inbox/Compose?' + moqui_query({to: record.primaryEmail, recordEntity: 'mantle.party.Party', recordId: recordPartyId}) : null
+                    composeUrl = record.primaryEmail ? sri.buildUrl('//Comms/Inbox/Compose').path + '?' + moqui_query({to: record.primaryEmail, recordEntity: 'mantle.party.Party', recordId: recordPartyId}) : null
                     function moqui_query(params) { return Object.keys(params).map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(params[key])).join('&') }
                     showExpiredUrl = linkTo({partyId: recordPartyId, tab: 'overview', showExpired: showExpired == 'Y' ? null : 'Y'})
                     expiredText = showExpired == 'Y' ? L('Hide expired') : ec.resource.expand('Show expired (${count})', '', {count: rec.expiredCount || 0})
@@ -363,8 +363,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </container>
                                     </container-dialog>
                                     <link url="contactExport" link-type="hidden-form-link" text="Export vCard" icon="sym_o_contact_page" parameter-map="{partyId:recordPartyId, format:'vcard'}"/>
-                                    <link url="/apps/Commons/Contacts/ContactDetail?renderMode=html-print&amp;partyId=${recordPartyId}" url-type="plain" text="Print"
-                                            icon="sym_o_print" target-window="_blank"/>
+                                    <link url="//Commons/Contacts/ContactDetail" text="Print" icon="sym_o_print" target-window="_blank"
+                                            parameter-map="{partyId:recordPartyId, renderMode:'html-print'}"/>
                                     <container-dialog id="ContactLinkDialog" button-text="Link to a directory party" icon="sym_o_link" width="560" title="Link to a directory party"
                                             condition="access.isMine">
                                         <label type="p" text="Make this personal contact a directory contact your organization sees, or merge it into a directory party that is the same person or organization." style="m-muted"/>
@@ -893,11 +893,11 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="ConsentTab" condition="tab == 'consent'"><actions>
                         <set field="consentPartyId" from="recordPartyId"/>
                         <set field="consentFull" from="false"/>
-                        <set field="consentPageUrl" from="'/qapps/Comms/Consent/Contact?partyId=' + encodeURIComponent(recordPartyId)"/>
+                        <set field="consentPageUrl" from="sri.buildUrl('//Comms/Consent/Contact').path + '?partyId=' + encodeURIComponent(recordPartyId)"/>
                         <!-- impl-marketing P3 (F67, owner contract): a Marketing consent editor who is no contact admin goes to Marketing's
                             Consent mount, which answers for their organizations' lists -->
                         <set field="marketingConsentUrl" from="!isConsentAdmin &amp;&amp; ec.user.hasPermission('MARKETING_CONSENT_EDIT') &amp;&amp; ec.user.hasPermission('MARKETING_AUDIENCE_VIEW')
-                                ? '/qapps/Marketing/Audiences/Consent/Contact?partyId=' + encodeURIComponent(recordPartyId) : null"/>
+                                ? sri.buildUrl('//Marketing/Audiences/Consent/Contact').path + '?partyId=' + encodeURIComponent(recordPartyId) : null"/>
                     </actions><widgets>
                         <section name="ConsentTabLink" condition="isConsentAdmin"><widgets>
                             <container style="row justify-end q-mb-sm">

@@ -391,7 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="GitAccessInProjects" condition="hasProjects"><widgets>
                         <container style="q-pa-sm">
                             <label type="p" text="Your SSH keys and access tokens, and how to clone the repositories, are in IronStone Projects." style="q-mb-xs"/>
-                            <link url="/qapps/Projects/Code/GitAccess" url-type="plain" text="Git access" icon="sym_o_key"/>
+                            <link url="//Projects/Code/GitAccess" text="Git access" icon="sym_o_key"/>
                         </container>
                     </widgets><fail-widgets>
                         <section name="AccountNewToken" condition="newAccessToken"><widgets>

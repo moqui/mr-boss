@@ -239,7 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                 watching: 'You are not watching any open task', done: 'No tasks done yet'}
             emptyText = filtered ? L('No tasks match') : L(empty[list])
             newTaskHtml = '<q-btn unelevated no-caps dense color="primary" class="q-ml-sm" icon="sym_o_add_task" label="' + sri.encodeHtml(L('New task')) + '"'
-                    + ' @click="$root.openQuickCreate({url: \'/qapps/Commons/QuickCreate?kind=task\', label: \'' + sri.encodeHtml(L('New task').replace(/['\\]/g, '')) + '\'})"></q-btn>'
+                    + ' @click="$root.openQuickCreate({url: \'' + sri.encodeHtml(sri.buildUrl('../../QuickCreate').path) + '?kind=task\', label: \'' + sri.encodeHtml(L('New task').replace(/['\\]/g, '')) + '\'})"></q-btn>'
             // last: a service is not run while the request has an error
             findDates.reportInvalid(due)
         ]]></script>

@@ -266,7 +266,8 @@ feature("the contact record's Consent tab: the state and the changes for a conta
         admin.output.includes("Record consent")
         admin.output.includes("Unsubscribe")
         admin.output.includes("History and export in Comms Consent")
-        admin.output.includes("/qapps/Comms/Consent/Contact?partyId=" + TAYLOR)
+        // Comms Consent's address from the resolver (the shell opens it at its /qapps address), not a literal /qapps URL
+        admin.output.includes("/Comms/Consent/Contact?partyId=" + TAYLOR) && !admin.output.includes("/qapps/Comms/Consent/")
         viaTab.errors == ""
         phone.statusId == "PconWithdrawn"
         other.shown.errors == ""

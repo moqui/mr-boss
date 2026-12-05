@@ -10,6 +10,7 @@
 // Authorization stays on, as for a browser request.
 // Run: ./moq test mr-boss --spec Contacts
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const commons = "component://mr-boss/screen/Commons.xml"
 const MARY = "BOSS_DEMO_PC_MARY", ROBIN = "BOSS_DEMO_PC_ROBIN", TOM = "BOSS_DEMO_PC_TOM", PIPES = "BOSS_DEMO_PC_PIPES", SAM = "BOSS_DEMO_PC_SAM"
 // the demo's duplicates: Pat and Patricia Quinn (the same email and phone), Quinn Consulting and Quinn Consulting LLC
@@ -170,7 +171,8 @@ feature("the contact record of a directory party, with its books and groups, and
         { tab: "tasks", partyId: "EX_JOHN_DOE", texts: ["Review the open support requests"] },
         { tab: "requests", partyId: "ORG_ACME_BA", texts: ["Set up the shared team calendar", "Customer"] },
         { tab: "files", partyId: "ORG_ACME_BA", texts: ["m-record-files"] },
-        { tab: "consent", partyId: "ORG_ACME_BA", texts: ["History and export in Comms Consent", "/qapps/Comms/Consent/Contact?partyId=ORG_ACME_BA",
+        { tab: "consent", partyId: "ORG_ACME_BA", texts: ["History and export in Comms Consent",
+            "/Comms/Consent/Contact?partyId=ORG_ACME_BA",
             "Addresses and numbers", "Record consent"] },
     ],
     expect({ tab, partyId, texts }) {
@@ -604,7 +606,8 @@ feature("New contact from Contacts (quick create with openAfter) makes a persona
     },
     then({ made, partyId, before, joeBefore, linked, after, joeAfter, notMine, role }) {
         made.errors == ""
-        made.json.screenUrl == `/qapps/Commons/Contacts?partyId=${partyId}`
+        // the Contacts split's path from the resolver (the shell opens it at its /qapps address), not a literal /qapps URL
+        made.json.screenUrl == `/Contacts/List?partyId=${partyId}`
         before.privateOwnerUserId == "EX_JOHN_DOE"
         joeBefore
         linked.errors == ""
@@ -725,8 +728,13 @@ feature("Print: Mary Doe's contact card and the contact sheet of the find; anoth
         sheet.output.includes("bob.developer@test.com")
         sheet.output.includes("Ziziwork Services")
         !sheet.output.includes("Mary Doe")
-        record.output.includes("renderMode=html-print&amp;partyId=BOSS_DEMO_PC_MARY")
-        list.output.includes("/apps/Commons/Contacts/List?renderMode=html-print&amp;find=Y&amp;scope=all")
+        // each Print is a screen link to the print view in a new window, not a literal /apps URL
+        const recordPrint = linkTo(record.output, "Commons/Contacts/ContactDetail")
+        recordPrint.includes("renderMode=html-print") && recordPrint.includes("partyId=BOSS_DEMO_PC_MARY")
+        recordPrint.includes('target="_blank"')
+        const listPrint = linkTo(list.output, "Commons/Contacts/List")
+        listPrint.includes("renderMode=html-print") && listPrint.includes("find=Y") && listPrint.includes("scope=all")
+        listPrint.includes('target="_blank"')
         !stranger.output.includes("mary.doe@example.com")
         stranger.output.includes("This contact is not available")
     },

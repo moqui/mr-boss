@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                     description: description || null, observedDate: observedDate || null, priority: priority || null,
                     contentFile: contentFile || null, operationKey: operationKey || null, chatRoomId: sourceChatRoomId || null,
                     eventSeq: sourceEventSeq || null, voicemailId: sourceVoicemailId || null, emailMessageId: sourceEmailMessageId || null}).call() || {}
-                const url = out.requestId ? '/qapps/Commons/Requests/RequestDetail?requestId=' + encodeURIComponent(out.requestId) : null
+                const url = out.requestId ? sri.buildUrl('../Requests/RequestDetail').path + '?requestId=' + encodeURIComponent(out.requestId) : null
                 ec.web.sendJsonResponse(ec.message.hasError() ? {} : {requestId: out.requestId, url: url,
                     messageInfos: [{type: 'success', link: url, message: 'Problem reported as request ' + out.requestId}]})
             ]]></script>

@@ -50,9 +50,10 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.open#Notification').parameters({notificationMessageId: notificationMessageId}).call() || {}
             if (!ec.message.hasError() && out.notice) ec.message.addMessage(out.notice, 'warning')
-            openTarget = out.redirectUrl || String(out.screenUrl || '/apps/Commons/Notifications').replace(/^\/qapps\//, '/apps/')
+            openTarget = out.redirectUrl || (out.screenUrl ? String(out.screenUrl).replace(/^\/qapps\//, '/apps/') : null)
         ]]></script></actions>
-        <default-response url="${openTarget}" url-type="plain"/>
+        <conditional-response url="${openTarget}" url-type="plain" condition="openTarget"/>
+        <default-response url="//Commons/Notifications"/>
         <error-response url="."/>
     </transition>
     <!-- the others change the list, which shows again -->

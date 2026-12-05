@@ -11,8 +11,8 @@ const webroot = "component://webroot/screen/webroot.xml"
 const commons = "component://mr-boss/screen/Commons.xml"
 let D
 
-function call_(name, parameters, method) {
-    const str = ec.screen.makeTest().rootScreen(commons).render(name, parameters || {}, method || null)
+function call_(name, parameters, method, root) {
+    const str = ec.screen.makeTest().rootScreen(root || commons).render(name, parameters || {}, method || null)
     let json = null
     try { json = JSON.parse(str.output) } catch (err) { json = null }
     ec.message.clearErrors()
@@ -66,7 +66,8 @@ feature("the bookable rooms and equipment with their policies; the type, text an
             store("mantle.product.asset.Asset", { assetId: "BOSS_TEST_EQUIP_PLAIN", assetTypeEnumId: "AstTpEquipment", classEnumId: "AsClsComputerHard",
                 assetName: "Spare monitor", ownerPartyId: "ORG_ZIZI_SERVICES" })
         })
-        const everything = get("resources")
+        // from the webroot, as the shell asks it, so that the admin link's //Maintenance path resolves
+        const everything = call_("apps/Commons/Calendar/Schedules/resources", {}, null, webroot)
         const rooms = get("resources", { type: "room" })
         const kit = get("resources", { text: "video" })
         // seats at least 10: the Board room (16) and not Maple (8) or a room without a capacity; equipment is not narrowed
@@ -79,7 +80,7 @@ feature("the bookable rooms and equipment with their policies; the type, text an
     },
     then({ everything, joeAdminUrl, list, rooms, kit, seats, board, maple }) {
         everything.status == 200
-        everything.json.adminUrl == "/qapps/Maintenance/Scheduling/Resources"
+        everything.json.adminUrl == "/apps/Maintenance/Scheduling/Resources"
         joeAdminUrl == null
         everything.json.timeZone == "US/Central"
         list.some((item) => item.key === "equipment|BOSS_DEMO_PROJECTOR")
@@ -200,6 +201,11 @@ feature("ResourceDetail: what the Board room is, its policy, john.doe's booking 
         board.output.includes("Board room")
         board.output.includes("A booking waits for approval by Bob Developer")
         board.output.includes("Client workshop: Acme rollout")
+        // See its week is a screen link to Schedules' week of rooms, not a literal /qapps URL
+        // (the record's back link is a link to Schedules too, so the week's is found by its view)
+        const weekLink = /<[^<>]*href="[^"?]*\/Calendar\/Schedules\?[^"]*view=week[^"]*"[^<>]*>/
+        const week = (board.output.replace(/&amp;/g, "&").match(weekLink) || [""])[0]
+        week.includes("type=room") && !week.includes("/qapps/")
         bad.output.includes("is not a room or equipment to book")
         detail.found
         detail.myBookingList.some((booking) => booking.workEffortId === "BOSS_DEMO_EV_WORKSHOP")

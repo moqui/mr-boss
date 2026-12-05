@@ -300,7 +300,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the tabs: Chatter is a tab only below 1440 px, beside the overview from there
             const tabs = [['overview', 'Overview'], ['attendees', 'Attendees' + (otherAttendees.length ? ' (' + otherAttendees.length + ')' : '')], ['reminders', 'Reminders'],
                 ['files', 'Files'], ['chatter', 'Chatter']]
-            const base = '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId) + (instanceStart ? '&instanceStart=' + encodeURIComponent(instanceStart) : '')
+            const base = sri.buildUrl('.').path + '?workEffortId=' + encodeURIComponent(workEffortId) + (instanceStart ? '&instanceStart=' + encodeURIComponent(instanceStart) : '')
             tabsHtml = '<q-tabs dense no-caps inline-label narrow-indicator outside-arrows mobile-arrows align="left" active-color="primary" indicator-color="primary"'
                     + ' class="text-grey-8 m-event-tabs" model-value="' + enc(tab) + '">' + tabs.map(([key, label]) => {
                         const cls = key === 'chatter' && tab !== 'chatter' ? ' class="lt-lg"' : ''
@@ -308,7 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
                     }).join('') + '</q-tabs><q-separator class="q-mb-sm"></q-separator>'
             // the terminal's tabs: links to this screen with the tab
             tabsTui = {t: 'row', id: 'EventTabs', c: tabs.map(([key, label]) => ({t: 'link', id: 'EventTab_' + key, text: key === tab ? '[' + L(label) + ']' : L(label),
-                url: sri.buildUrl('.').path + base.substring(base.indexOf('?')) + '&tab=' + key}))}
+                url: base + '&tab=' + key}))}
             // the people: answer, required or optional, free then
             const freeColor = {free: 'text-positive', busy: 'text-negative', tentative: 'text-warning', requested: 'text-warning'}
             attendeeRows = attendeeList.map((party) => Object.assign({}, party, {answerHtml: party.isOrganizer ? '<span class="text-caption m-muted">' + enc(L('Organizer')) + '</span>'
@@ -333,7 +333,6 @@ along with this software (see the LICENSE.md file). If not, see
             recurrenceFields = {workEffortId: recurrence.seriesId || workEffortId, freq: recurrence.freq || 'NONE', interval: recurrence.interval || '1',
                 byDay: recurrence.byDay || [], monthlyBy: recurrence.monthlyBy || 'day', ends: recurrence.ends || 'never', untilDate: recurrence.untilDate || '',
                 count: recurrence.count || '', tab: tab}
-            seriesUrl = event.isInstance ? '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.seriesId) : null
         ]]></script>
     </actions>
 
@@ -440,7 +439,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="InstanceNote" condition="event.isInstance"><widgets>
                         <container style="q-mt-xs text-body2">
                             <label type="span" text="This instance was changed on its own from its repeating series. " style="m-muted"/>
-                            <link url="${seriesUrl}" url-type="plain" link-type="anchor" text="Open the series"/>
+                            <link url="." link-type="anchor" text="Open the series" parameter-map="{workEffortId:event.seriesId, instanceStart:'', tab:''}"/>
                         </container>
                     </widgets></section>
                 </container>
