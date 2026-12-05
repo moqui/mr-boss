@@ -336,8 +336,7 @@ function findCustomers(p) {
             latestOrderId: latest?.orderId || null,
             latestOrderText: latest ? latest.orderId + " · " + dayText(latest.entryDate) : "",
             latestOrderUrl: latest ? cs.recordUrl("order", latest.orderId) : null,
-            holdText: Array.from(new Set(reasons)).join("; "),
-            url: cs.recordUrl("customer", row.partyId)
+            holdText: Array.from(new Set(reasons)).join("; ")
         })
     })
     return {customers, message: customers.length ? "" : L("No customer matches")}

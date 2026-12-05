@@ -189,6 +189,12 @@ feature("OrderDetail under Insights shows the order read only with its return; a
         // the mount is read only by its path: a shared screen's transition and an owner's tab are refused before they run
         const approve = post(users.reader, "Records/OrderDetail/approveOrder", {orderId: orders.retail})
         const tab = post(users.reader, "Records/Customer360/Contact", {customerPartyId: "JoeDist"})
+        // CS-UI-003: the customer's Open in Customer Service names Customer360's ServiceOverview tab, which the shell's walk of
+        // Customer360 alone (no appRoot) did not choose
+        const customerId = system(() => ec.entity.find("mantle.order.OrderPart").condition("orderId", orders.retail).list()[0]?.customerPartyId)
+        const customerOwners = asUser("john.doe", () =>
+            Array.from(invoke(RECORD, {recordType: "Customer360", recordId: customerId}).record?.owners || []).map(owner => owner.url)
+        )
         const approved = system(
             () => ec.entity.find("mantle.order.OrderHeader").condition("orderId", orders.retail).one().statusId
         )
@@ -220,13 +226,16 @@ feature("OrderDetail under Insights shows the order read only with its return; a
             approve: approve.errors,
             tab: tab.errors,
             approved,
+            customerId,
+            customerOwners,
             unknownType: asUser(users.reader, () => refusal(RECORD, {recordType: "Anything", recordId: "X"})),
             panelOpen,
             panelNote,
             panelFiles
         }
     },
-    then({page, other, missing, own, approve, tab, approved, unknownType, panelOpen, panelNote, panelFiles}) {
+    then({page, other, missing, own, approve, tab, approved, customerId, customerOwners, unknownType, panelOpen, panelNote, panelFiles}) {
+        customerOwners.includes("/qapps/CustomerService/Customers/Customer360/ServiceOverview?customerPartyId=" + customerId)
         page.status == 200
         page.errors.join(" | ") == ""
         page.output.includes("Order " + orders.retail)

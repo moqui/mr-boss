@@ -94,7 +94,8 @@ const recordTypes = {
         parameter: "customerPartyId",
         sources: [source(orderParts, "customerPartyId", "Orders")],
         owners: [
-            {label: "Customer Service", path: "CustomerService/Customers/Customer360", parameter: "customerPartyId"},
+            // the tab named: Customer360 chooses ServiceOverview by an appRoot the shell's walk of the path lacks (CS-UI-003)
+            {label: "Customer Service", path: "CustomerService/Customers/Customer360", tab: "ServiceOverview", parameter: "customerPartyId"},
             {label: "Commerce", path: "Commerce/Customers/Customer360", parameter: "customerPartyId"},
             {label: "Accounting", path: "Accounting/Receivables/Customer360", parameter: "customerPartyId"}
         ]
@@ -270,7 +271,7 @@ function record(p) {
               .filter(owner => admin.destinationOpens(grants, owner.path))
               .map(owner => ({
                   label: "Open in " + owner.label,
-                  url: "/qapps/" + owner.path + "?" + owner.parameter + "=" + encodeURIComponent(recordId)
+                  url: "/qapps/" + owner.path + (owner.tab ? "/" + owner.tab : "") + "?" + owner.parameter + "=" + encodeURIComponent(recordId)
               }))
         : []
     const returnParameters = returnOf(p)
