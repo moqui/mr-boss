@@ -265,7 +265,8 @@ const recordKinds = {
     account: {
         name: "Account",
         icon: "sym_o_storefront",
-        destination: "Accounts/Customer360",
+        // its SalesOverview tab named, which Customer360 chooses by an appRoot the shell's walk of the path lacks (CS-UI-003)
+        destination: "Accounts/Customer360/SalesOverview",
         parameter: "customerPartyId",
         read: (userScope, partyId) => {
             const account = salesAccess.accountOf(userScope.mantle, partyId)

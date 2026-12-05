@@ -50,7 +50,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-list name="CustomerList" list="customers" skip-form="true" paginate="false">
                     <field name="name">
                         <default-field title="Customer">
-                            <link url="${url}" url-type="plain" text="${name}" link-type="anchor"/>
+                            <!-- a screen link, resolved with this screen's appRoot to Customer360's ServiceOverview (CS-UI-003) -->
+                            <link url="${sharedLinks['Customers/Customer360']}" text="${name}" link-type="anchor"
+                                    parameter-map="{customerPartyId:partyId}"/>
                         </default-field>
                     </field>
                     <field name="email"><default-field title="Email"><display/></default-field></field>

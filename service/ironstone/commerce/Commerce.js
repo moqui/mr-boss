@@ -819,7 +819,8 @@ const operationScreens = {
     serviceReturn: {path: "CustomerService/Returns/ReturnDetail", url: "/qapps/CustomerService/Returns/ReturnDetail?returnId="},
     serviceCustomer: {
         path: "CustomerService/Customers/Customer360",
-        url: "/qapps/CustomerService/Customers/Customer360?customerPartyId="
+        // its ServiceOverview tab named, which Customer360 chooses by an appRoot the shell's walk of the path lacks (CS-UI-003)
+        url: "/qapps/CustomerService/Customers/Customer360/ServiceOverview?customerPartyId="
     },
     accountingOrder: {path: "Accounting/Records/OrderDetail", url: "/qapps/Accounting/Records/OrderDetail?orderId="},
     accountingReturn: {path: "Accounting/Records/ReturnDetail", url: "/qapps/Accounting/Records/ReturnDetail?returnId="}

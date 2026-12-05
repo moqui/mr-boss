@@ -477,7 +477,14 @@ function readReturn(returnId) {
 // destinations (F77) and adds the shipment and the invoice, which a case links and OrderDetail opens.
 const recordKinds = {
     order: {name: "Sales order", icon: "sym_o_receipt_long", destination: "Orders/OrderDetail?orderId=", read: readOrder},
-    customer: {name: "Customer", icon: "sym_o_person", destination: "Customers/Customer360?customerPartyId=", read: readCustomer},
+    // the customer's ServiceOverview tab named: Customer360 chooses it by appRoot, which the shell's walk of a link's path does
+    // not have (it runs no always-actions), so a link to Customer360 alone opened its Contact tab (CS-UI-003)
+    customer: {
+        name: "Customer",
+        icon: "sym_o_person",
+        destination: "Customers/Customer360/ServiceOverview?customerPartyId=",
+        read: readCustomer
+    },
     case: {name: "Case", icon: "sym_o_support_agent", destination: "Cases/CaseDetail?requestId=", read: readCase},
     shipment: {
         name: "Shipment",

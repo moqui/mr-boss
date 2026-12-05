@@ -8,6 +8,7 @@
 // (qvt). Run: ./moq test mr-boss --spec CustomerService/CustomerServiceOrders
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const cases = "ironstone.customerservice.CaseServices."
 const customers = "ironstone.customerservice.CustomerServices."
 const orders = "ironstone.customerservice.OrderServices."
@@ -253,6 +254,20 @@ feature(
         }
     }
 )
+
+// CS-UI-003: a row of Customers' search linked Customer360 by the service's plain URL, and the shell's walk of that path, which
+// runs no always-actions and so has no appRoot, chose Customer360's Contact tab ("Contact is not offered here")
+feature("Customers' search opens a customer's Customer360 on its ServiceOverview tab", {
+    when() {
+        const term = "joe@public.com"
+        return {customers: asUser(users.agent, () => webPage("CustomerService", "Customers/Customers", {term}, "html"))}
+    },
+    then({customers}) {
+        customers.errors.length == 0
+        customers.output.includes("Joe Public")
+        linkTo(customers.output, "Customers/Customer360/ServiceOverview").includes("customerPartyId=" + ids.customerId)
+    }
+})
 
 feature("OrderDetail's and Customer360's Customer Service branches render for the agent (qvt)", {
     when() {

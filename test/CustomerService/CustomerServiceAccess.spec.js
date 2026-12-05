@@ -274,12 +274,12 @@ feature("a user's customers are their organization's and the shared ones, in the
                 problems.push(`the reader's palette misses ${orderId}: ${orders}`)
         if (orders.some(url => url.includes(ids.otherOrderId))) problems.push("the reader's palette has the other order")
         if (search(users.read, "boss_pur_po").length) problems.push("the reader's palette has a purchase order")
-        if (!search(users.read, "public").some(url => url.endsWith("Customer360?customerPartyId=" + ids.customerId)))
+        if (!search(users.read, "public").some(url => url.endsWith("Customer360/ServiceOverview?customerPartyId=" + ids.customerId)))
             problems.push("the reader's palette has no Joe Q Public")
         // P3: a customer by email and by phone
-        if (!search(users.read, "joe@public.com").some(url => url.endsWith("Customer360?customerPartyId=" + ids.customerId)))
+        if (!search(users.read, "joe@public.com").some(url => url.endsWith("Customer360/ServiceOverview?customerPartyId=" + ids.customerId)))
             problems.push("the reader's palette does not find Joe Q Public by email")
-        if (!search(users.read, "234-5678").some(url => url.endsWith("Customer360?customerPartyId=" + ids.customerId)))
+        if (!search(users.read, "234-5678").some(url => url.endsWith("Customer360/ServiceOverview?customerPartyId=" + ids.customerId)))
             problems.push("the reader's palette does not find Joe Q Public by phone")
         const servicesOrders = search(users.services, "boss_cs_so")
         if (
@@ -376,7 +376,8 @@ feature(
             services == "/qapps/CustomerService/Orders/OrderDetail?orderId=" + ids.otherOrderId
             warehouse == null
             String(purchase).startsWith("/qapps/Purchasing/")
-            customer == "/qapps/CustomerService/Customers/Customer360?customerPartyId=" + ids.customerId
+            // on its ServiceOverview tab, which the shell's walk of Customer360 alone did not choose (CS-UI-003)
+            customer == "/qapps/CustomerService/Customers/Customer360/ServiceOverview?customerPartyId=" + ids.customerId
             commonsCustomer == "/qapps/Commons/Contacts/ContactDetail?partyId=" + ids.customerId
         }
     }
