@@ -184,6 +184,20 @@ spec({
     },
 })
 
+feature("an active project bookmark has no creation form in the terminal Start step", {
+    when() {
+        const path = "Projects/NewProject/Start"
+        // The terminal requests the leaf as a standalone level and composes it with its parent itself.
+        return {active: tui(path, {workEffortId: PROJECT, lastStandalone: "true"}), blank: tui(path, {lastStandalone: "true"})}
+    },
+    then({active, blank}) {
+        active.status == 200 && active.doc != null && active.errors == "" && active.nodeErrors.length == 0
+        blank.status == 200 && blank.doc != null && blank.errors == "" && blank.nodeErrors.length == 0
+        blank.kinds.includes("form:ProjectStart") && blank.texts.includes("What and for whom")
+        !active.kinds.includes("form:ProjectStart") && !active.texts.includes("What and for whom")
+    },
+})
+
 feature("every Projects screen renders in tui as a model document with no error node", {
     when() {
         const failures = []
