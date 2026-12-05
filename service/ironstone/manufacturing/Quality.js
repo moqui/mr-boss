@@ -10,12 +10,6 @@ const manufacturing = ec.resource.script("component://mr-boss/service/ironstone/
 const {find, one, call, denied} = lib
 const Q = "mantle.product.QualityServices."
 const choiceLimit = 30
-// A drop-down's caption (a find summary, a current value) asks the choice for the label of its value with the value as the
-// term and takes the first option: a term that is an option's value answers that option alone.
-const selectedOption = (options, term) => {
-    const exact = term ? options.filter(row => row.value === term) : []
-    return exact.length ? exact : options
-}
 const openStatuses = ["QiDraft", "QiSubmitted", "QiVerified"]
 const statusColors = {
     QiDraft: "grey-8",
@@ -508,10 +502,10 @@ function choices(p) {
                 }))
             }
         }
-        return {options: selectedOption(enums[p.choice](), term)}
+        return {options: lib.selectedOption(enums[p.choice](), term)}
     }
     if (!Object.hasOwn(sources, p.choice)) throw new Error("Unknown Manufacturing inspection choice " + p.choice)
-    return {options: selectedOption(sources[p.choice](), term)}
+    return {options: lib.selectedOption(sources[p.choice](), term)}
 }
 
 const operations = {gates, inspectionList, inspectionDetail, checklist, certificate, templateList, templateDetail, scan, choices}
