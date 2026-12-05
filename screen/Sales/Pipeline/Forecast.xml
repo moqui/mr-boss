@@ -181,7 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Choose an organization to see its forecast." type="p" style="m-muted" condition="chooseOrganization"/>
                         <label text="${loadRefusal || 'This forecast is not available to you.'}" type="p" style="text-negative"
                                 condition="!noPeriod &amp;&amp; !chooseOrganization"/>
-                        <link url="${targetsPath}" url-type="plain" text="Open Targets" link-type="anchor-button"
+                        <link url="${targetsPath}" text="Open Targets" link-type="anchor-button"
                                 condition="noPeriod &amp;&amp; targetsPath &amp;&amp; can.teamManage"/>
                     </widgets>
                 </section>

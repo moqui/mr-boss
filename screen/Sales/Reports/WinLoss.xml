@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="OutcomeDeals" list="dealList" skip-form="true" paginate="true" show-csv-button="true" show-xlsx-button="true">
                             <field name="opportunityName">
                                 <conditional-field title="Opportunity" condition="dealPath">
-                                    <link url="${dealPath}" url-type="plain" text="${opportunityName}" link-type="anchor" parameter-map="{salesOpportunityId:salesOpportunityId}"/>
+                                    <link url="${dealPath}" text="${opportunityName}" link-type="anchor" parameter-map="{salesOpportunityId:salesOpportunityId}"/>
                                 </conditional-field>
                                 <default-field title="Opportunity"><display/></default-field>
                             </field>

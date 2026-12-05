@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container style="col-12 col-md m-record-title">
                                     <container style="row items-center q-gutter-x-sm">
                                         <label text="${ec.l10n.localize('Order')} ${orderId}" type="h5"/>
-                                        <link url="${customerUrl}" url-type="plain" text="${co.customerName}" link-type="anchor" condition="customerUrl"/>
+                                        <link url="${customerUrl}" text="${co.customerName}" link-type="anchor" condition="customerUrl"/>
                                     </container>
                                     <label text="${[co.orderName, co.storeName, co.salesChannelText, 'placed ' + co.placedText,
                                             co.externalId ? 'reference ' + co.externalId : ''].filter(Boolean).join(' · ')}" type="p" style="text-caption m-muted"/>
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             condition="operationLinks.serviceOrder"/>
                                     <link url="${operationLinks.accountingOrder}${orderId}" url-type="plain" text="Open in Accounting"
                                             condition="operationLinks.accountingOrder"/>
-                                    <link url="${customerUrl}" url-type="plain" text="Customer" condition="customerUrl"/>
+                                    <link url="${customerUrl}" text="Customer" condition="customerUrl"/>
                                 </button-menu>
                             </container>
                         </container>

@@ -7,6 +7,7 @@
 // Run: ./moq test mr-boss --spec SalesQuotes
 const lib = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {ids, users, asUser, page} = lib
+const {hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const {quotes} = ids
 
 feature(
@@ -37,6 +38,8 @@ feature(
             !own.output.includes("No tax: the seller has no tax gateway")
             own.output.includes("SalesQuoteChatter")
             own.output.includes("SalesQuoteFiles")
+            // the customer, opportunity and approval rules links are screen links, not plain //Sales URLs (PPL-UI-001 sweep)
+            hostHrefs(own.output) == []
             // P9: the Approval box, Retail's discount rule met by the entered refit price
             own.output.includes("Discount at or beyond")
             // P10: a draft with lines proposes as its primary; Print and Copy in More
