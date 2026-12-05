@@ -170,6 +170,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         || 'not set'}"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
+                            <label type="p" style="text-caption m-muted" text="A finance approver must approve this invoice."
+                                    condition="receivable.approvalRequired &amp;&amp; !receivable.canApprove"/>
                             <link url="financeChangeStatus"
                                     text="Approve invoice"
                                     btn-type="primary"
