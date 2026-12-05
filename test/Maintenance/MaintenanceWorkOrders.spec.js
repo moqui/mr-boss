@@ -12,6 +12,7 @@
 // Run: ./moq test mr-boss --spec MaintenanceWorkOrders
 const lib = ec.resource.script("component://mr-boss/test/Maintenance/MaintenanceSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 
 spec({
     setupSpec() {
@@ -42,7 +43,10 @@ feature("WorkOrderDetail shows the technician their assigned work order and thei
         header.output.includes("A supervisor cancels started work")
         // P19: the print, the calendar file and, for its assigned technician, the video call
         header.output.includes("Print work order")
-        header.output.includes("/apps/Maintenance/WorkOrders/WorkOrderDetail/Instructions?")
+        // the print is a link to the Instructions document in a new window, which the shell leaves to the browser (MNT-UI-001)
+        const print = linkTo(header.output, "WorkOrders/WorkOrderDetail/Instructions")
+        print.includes("renderMode=html-print")
+        print.includes('target="_blank"')
         header.output.includes("Add to calendar (.ics)")
         header.output.includes("Add video call")
         time.errors.length == 0

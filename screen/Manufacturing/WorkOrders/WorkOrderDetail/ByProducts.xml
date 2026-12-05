@@ -95,8 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submit"><default-field title=""><submit text="Add"/></default-field></field>
                         </form-single>
                     </container-dialog>
-                    <link url="/apps/Manufacturing/WorkOrders/WorkOrderDetail/OutputLabels" url-type="plain"
-                            link-type="anchor-button" text="Secondary labels" icon="sym_o_label" target-window="_blank"
+                    <link url="../OutputLabels" text="Secondary labels" icon="sym_o_label" link-type="anchor-button" target-window="_blank"
                             parameter-map="labelParameters"/>
                 </container>
                 <label text="A by-product is good secondary stock, received once Accounting's cost close allocates its cost; scrap is disposed explicitly, never turned into a by-product to balance cost."

@@ -119,7 +119,8 @@ feature("the scheduler's drag of an operation to line B previews its conflict, a
     then({read, dropped, refused, preview, applied, moved, reader, run2}) {
         read.json.schedule.laneList.map(row => row.facilityId).includes(ids.lineBId)
         read.json.schedule.operationList.some(row => row.runName == "Schedule spec 1" && row.facilityId == ids.lineId)
-        read.json.resource.printUrl.startsWith("/apps/Manufacturing/Planning/ScheduleSnapshot?renderMode=html-print")
+        // the snapshot is a screen path under the app's address; /qapps sends a print document on to /apps (MFG-UI-003)
+        /^\/q?apps\/Manufacturing\/Planning\/ScheduleSnapshot\?renderMode=html-print&/.test(read.json.resource.printUrl)
         read.json.resource.printUrl.includes("plantId=" + ids.plantId)
         read.json.schedule.canSchedule == true
         codes(dropped.json.preview.conflicts).includes("CAPACITY")

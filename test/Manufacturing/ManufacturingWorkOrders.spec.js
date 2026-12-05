@@ -8,6 +8,7 @@
 // Run: ./moq test mr-boss --spec ManufacturingWorkOrders
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke} = lib
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const P = "mantle.work.ProductionServices."
 const asService = (user, action) => asUser(user, action, false)
 const state = {}
@@ -122,13 +123,15 @@ feature("a planner reviews a draft of DEMO_1_1 with what is producible now, crea
         review.output.includes("Create draft")
         !!workEffortId
         labels.every(result => result.errors.length == 0)
-        labels.every(result => result.output.includes("/apps/Manufacturing/WorkOrders/WorkOrderDetail/OutputLabels?"))
-        labels[1].output.includes("kind=secondary")
+        // the labels and the traveler and pick sheet are links to their print documents in a new window (MFG-UI-003, MFG-UI-006)
+        const printLinks = labels
+            .map(result => linkTo(result.output, "WorkOrders/WorkOrderDetail/OutputLabels"))
+            .concat(["Traveler", "PickSheet"].map(name => linkTo(detail.output, "WorkOrders/WorkOrderDetail/" + name)))
+        printLinks.every(link => link.includes("renderMode=html-print") && link.includes('target="_blank"'))
+        printLinks[1].includes("kind=secondary")
         detail.errors.length == 0
         detail.output.includes("Release")
         detail.output.includes("Lifecycle")
-        detail.output.includes("/apps/Manufacturing/WorkOrders/WorkOrderDetail/Traveler?")
-        detail.output.includes("/apps/Manufacturing/WorkOrders/WorkOrderDetail/PickSheet?")
         released == ""
         runOf(workEffortId).statusId == "WeApproved"
         operations.errors.length == 0
