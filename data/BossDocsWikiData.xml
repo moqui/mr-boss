@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CC0 1.0 Universal plus Grant of Patent License. See LICENSE.md. -->
+<entity-facade-xml type="seed">
+    <!-- This component's docs/ folder as a folder space for Knowledge: each folder a page, its README.md the folder's text
+        (mr-moqui docs/data/Revision-Management.md, Folder spaces). Read by everyone; seed data, so in every instance,
+        since a package carries docs/. Its files are the installed software's: read only on a production instance,
+        changed by administrators on another, whose saves write the files in place. -->
+    <moqui.resource.wiki.WikiSpace wikiSpaceId="DOCS_BOSS" description="Docs: mr-boss" restrictView="N" restrictUpdate="Y"
+            rootPageLocation="component://mr-boss/docs"/>
+</entity-facade-xml>

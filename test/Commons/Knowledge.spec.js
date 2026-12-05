@@ -665,8 +665,9 @@ feature("the terminal's space links open the space's home, not the open page's p
     },
 })
 
-// a space kept in a folder of the server (the demo's plan spaces, PLANS_BOSS on mr-boss's plan/): the tree lists its folders
-// as pages and not a folder's README.md, which is the folder page's text (WikiServices get#WikiPageFile, WikiPageName.js)
+// a space kept in a folder of the server (the demo's plan spaces, PLANS_BOSS on mr-boss's plan/, and the docs spaces,
+// DOCS_BOSS on its docs/): the tree lists its folders as pages and not a folder's README.md, which is the folder page's
+// text (WikiServices get#WikiPageFile, WikiPageName.js)
 feature("a space kept in a folder: its folders are pages, its README.md the home page's text, its storage files on the server", {
     when() {
         const dir = `spec-knowledge-folder-${RUN}`
@@ -689,6 +690,8 @@ feature("a space kept in a folder: its folders are pages, its README.md the home
     then({ setup, top, home, archive }) {
         setup.json.spaceList.some((space) => space.wikiSpaceId === `SPKF${RUN}` && space.storage === "files" && space.storageText === "Files on the server")
         setup.json.spaceList.some((space) => space.wikiSpaceId === "PLANS_BOSS" && space.storage === "files" && space.canUpdate)
+        // the docs/ folder too, seed data so in every instance (data/BossDocsWikiData.xml)
+        setup.json.spaceList.some((space) => space.wikiSpaceId === "DOCS_BOSS" && space.storage === "files")
         names(top).slice().sort() == ["Notes", "archive"]
         top.json.childList.find((child) => child.name === "archive").hasChildren
         home.exists && home.folderPage && home.title == "Folder home"
