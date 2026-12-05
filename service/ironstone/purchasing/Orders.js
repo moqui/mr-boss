@@ -209,29 +209,33 @@ function findOrders(p) {
 }
 
 // ===== one order =====
-// The order's history from the audit log; a price change is withheld from a user who may not see amounts.
-function auditRows(orderId, showAmounts) {
-    const fieldLabels = {
-        statusId: "Status",
-        orderRevision: "Revision",
-        productId: "Product",
-        quantity: "Quantity",
-        unitAmount: "Price",
-        quantityUomId: "Unit",
-        quantityCancelled: "Cancelled",
-        itemDescription: "Description",
-        requiredByDate: "Required by",
-        costCenterId: "Cost centre"
-    }
-    const logs = Array.from(
+// The order's changes in the audit log of the fields its history shows, newest first, the latest 200.
+const auditFields = {
+    statusId: "Status",
+    orderRevision: "Revision",
+    productId: "Product",
+    quantity: "Quantity",
+    unitAmount: "Price",
+    quantityUomId: "Unit",
+    quantityCancelled: "Cancelled",
+    itemDescription: "Description",
+    requiredByDate: "Required by",
+    costCenterId: "Cost centre"
+}
+function auditLogs(orderId) {
+    return Array.from(
         find("moqui.entity.EntityAuditLog")
             .condition("changedEntityName", "in", [ORDER, ITEM])
             .condition("pkPrimaryValue", orderId)
-            .condition("changedFieldName", "in", Object.keys(fieldLabels))
+            .condition("changedFieldName", "in", Object.keys(auditFields))
             .orderBy("-changedDate")
             .limit(200)
             .list()
     )
+}
+// The order's history from its audit logs; a price change is withheld from a user who may not see amounts.
+function auditRows(logs, showAmounts) {
+    const fieldLabels = auditFields
     const users = {}
     for (const userId of new Set(logs.map(row => row.changedByUserId).filter(Boolean)))
         users[userId] = one("moqui.security.UserAccount", {userId})?.userFullName || userId
@@ -257,15 +261,12 @@ function auditRows(orderId, showAmounts) {
 // The stages of the order's progress strip, which checks those before the current one: on the way, every stage; an order
 // that left it (cancelled, rejected, held) shows the stages its status history reached, then where it is (PUR-UI-003).
 const stages = ["OrderOpen", "OrderPlaced", "OrderApproved", "OrderSent", "OrderCompleted"]
-function stageStatusIds(orderId, statusId) {
+// The status changes are the order's audit logs the history reads (auditLogs).
+function stageStatusIds(logs, statusId) {
     if (stages.includes(statusId)) return stages.join(",")
     const reached = new Set(["OrderOpen"])
-    const changes = find("moqui.entity.EntityAuditLog")
-        .condition({changedEntityName: ORDER, pkPrimaryValue: orderId, changedFieldName: "statusId"})
-        .selectField("newValueText")
-        .limit(200)
-        .list()
-    for (const row of changes) reached.add(row.newValueText)
+    for (const row of logs)
+        if (row.changedEntityName === ORDER && row.changedFieldName === "statusId") reached.add(row.newValueText)
     return stages
         .filter(stage => reached.has(stage))
         .concat([statusId])
@@ -393,6 +394,8 @@ function detail(p) {
     const approval = approvalPreview(orderId, can)
     const facility = part.facilityId ? one("mantle.facility.Facility", {facilityId: part.facilityId}) : null
     const received = receipts.length > 0
+    // the history and the progress strip read the same audit logs, once
+    const logs = auditLogs(orderId)
     const draft = statusId === "OrderOpen"
     const working = ["OrderApproved", "OrderSent", "OrderProcessing"].includes(statusId)
     const revision = Number(order.orderRevision ?? 1)
@@ -421,7 +424,7 @@ function detail(p) {
             statusId,
             statusText: statusText(statusId),
             statusColor: statusColors[statusId] || "grey-8",
-            stageStatusIds: stageStatusIds(orderId, statusId),
+            stageStatusIds: stageStatusIds(logs, statusId),
             orderRevision: revision,
             organizationPartyId: part.customerPartyId,
             organizationName: names[part.customerPartyId] || part.customerPartyId,
@@ -458,7 +461,7 @@ function detail(p) {
             emailRows,
             decisionRows,
             approval,
-            historyRows: auditRows(orderId, showAmounts),
+            historyRows: auditRows(logs, showAmounts),
             actions
         }
     }
