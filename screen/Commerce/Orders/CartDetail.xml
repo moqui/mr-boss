@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md m-record-title">
                             <container style="row items-center q-gutter-x-sm">
                                 <label text="Cart ${orderId}" type="h5"/>
-                                <link url="${customerUrl}" url-type="plain" text="${cart.customerText}" link-type="anchor" condition="customerUrl"/>
+                                <link url="${customerUrl}" text="${cart.customerText}" link-type="anchor" condition="customerUrl"/>
                                 <label text="${cart.customerText}" type="span" style="text-subtitle1 m-muted" condition="!customerUrl"/>
                             </container>
                             <label text="${[cart.storeName, cart.sourceText, 'started ' + cart.entryText].filter(Boolean).join(' · ')}" type="p"

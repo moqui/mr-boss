@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <link url="." text="Replaces ${tp.predecessorName}" parameter-map="{orderId:tp.predecessorOrderId}" condition="tp.predecessorOrderId"/>
                             <link url="." text="Successor ${tp.successorName}" parameter-map="{orderId:tp.successorOrderId}" condition="tp.successorOrderId"/>
-                            <link url="${sharedLinks['Quotes/QuoteTemplates']}" url-type="plain" text="All templates"/>
+                            <link url="${sharedLinks['Quotes/QuoteTemplates']}" text="All templates"/>
                         </button-menu>
                     </container>
                 </container>

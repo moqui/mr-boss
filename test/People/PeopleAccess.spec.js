@@ -36,7 +36,7 @@
 // operator's Payroll group (Rates and payroll configuration) and the capability payrollConfigure (PAYROLL_CONFIGURE).
 // Run: ./moq test mr-boss --spec PeopleAccess
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
-const {ids, users, asUser, system, refusal, invoke, page, screenRefusal, hit, shell} = lib
+const {ids, users, asUser, system, refusal, invoke, page, webPage, screenRefusal, hit, shell} = lib
 const context = "ironstone.people.ContextServices.get#SharedContext"
 const checkRecord = "ironstone.people.ContextServices.check#Record"
 const choices = "ironstone.people.ContextServices.get#Choices"
@@ -420,7 +420,7 @@ feature(
     "Home shows an HR officer their employer's counts and due work, not another's; Settings shows the administrator the setup checks",
     {
         when() {
-            const hrHome = asUser(users.hr, () => page("Home"))
+            const hrHome = asUser(users.hr, () => webPage("Home"))
             const settings = asUser(users.admin, () => page("Settings", {}, "html"))
             // P7 (the user's call, Nov 11): Settings stays the People administrator's; HR's editors are under Employees
             return {
@@ -435,6 +435,9 @@ feature(
             hrHome.output.includes("Headcount")
             hrHome.output.includes("Joined, last 30 days")
             hrHome.output.includes("Due work")
+            // PPL-UI-001 review: the Headcount card opens Employees through the shared link, resolved inside the app
+            /"\/q?apps\/People\/Employees(\/List)?[?"]/.test(hrHome.output)
+            !hrHome.output.includes('"//People/')
             // Retail's employee with no manager, not Services' lead with none
             hrHome.output.includes("Leon Ferreira")
             !hrHome.output.includes("Amara Diallo")

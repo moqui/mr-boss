@@ -132,7 +132,6 @@ along with this software (see the LICENSE.md file). If not, see
             primaryRequest = !!found?.canRequest
             primaryEnroll = !primaryRequest && !!found?.canEnrollOthers
             trainingUrl = sharedLinks?.['Development/Training'] || null
-            certificateUrl = '/apps/People/Development/TrainingCertificate'
         ]]></script>
     </actions>
     <widgets>
@@ -347,7 +346,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <link url="." text="Assess" icon="sym_o_grading" link-type="anchor" condition="canAssess"
                                                     parameter-map="{workEffortId:training.workEffortId, assessId:personTrainingId}"/>
-                                            <link url="${certificateUrl}" url-type="plain" text="Certificate" icon="sym_o_workspace_premium" target-window="_blank"
+                                            <link url="../TrainingCertificate" text="Certificate" icon="sym_o_workspace_premium" target-window="_blank"
                                                     condition="hasCertificate" parameter-map="{personTrainingId:personTrainingId, renderMode:'html-print', lastStandalone:'true'}"/>
                                             <link url="certificatePdf" text="PDF" icon="sym_o_picture_as_pdf" target-window="_blank" condition="hasCertificate"
                                                     parameter-map="{personTrainingId:personTrainingId, workEffortId:training.workEffortId}"/>

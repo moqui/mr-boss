@@ -268,8 +268,6 @@ along with this software (see the LICENSE.md file). If not, see
                 waitingText: row.approval?.waitingText || (row.accessFailure ? 'Access request failed: ' + row.accessFailure : ''),
                 peopleApprovalId: row.approval?.peopleApprovalId || null,
                 // P17: the change's lifecycle letter, HR's under People (the print of its preview is People's route)
-                letterPrintUrl: row.letterOffered && !row.letterIssued && sharedLinks?.['Employees/EmploymentLetter']
-                    ? '/apps/People/Employees/EmploymentLetter?renderMode=html-print&employmentChangeId=' + encodeURIComponent(row.employmentChangeId) : null,
                 canIssueLetter: !!row.letterOffered && !row.letterIssued && !!sharedLinks?.['Employees/EmploymentLetter']
             }))
             changeColors = {EchRequested: 'warning', EchApplied: 'positive', EchRefused: 'negative', EchSuperseded: 'grey-8', EchWithdrawn: 'grey-8'}
@@ -583,9 +581,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Skills and reviews"/>
                             <box-toolbar>
-                                <link url="${qualificationsUrl}" url-type="plain" text="Qualifications" link-type="anchor" condition="qualificationsUrl"
+                                <link url="${qualificationsUrl}" text="Qualifications" link-type="anchor" condition="qualificationsUrl"
                                         parameter-map="{show: record.partyId == people?.partyId ? 'mine' : 'all', term: overview.personName}"/>
-                                <link url="${skillsMatrixUrl}" url-type="plain" text="Skills matrix" link-type="anchor"
+                                <link url="${skillsMatrixUrl}" text="Skills matrix" link-type="anchor"
                                         condition="skillsMatrixUrl &amp;&amp; development.showsSkills &amp;&amp; record.partyId != people?.partyId"
                                         parameter-map="{term: overview.personName}"/>
                             </box-toolbar>
@@ -681,7 +679,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-list name="ReviewRows" list="reviewRows" skip-form="true" paginate="false">
                                     <field name="cycleName">
                                         <conditional-field condition="reviewDetailUrl" title="Cycle">
-                                            <link url="${reviewDetailUrl}" url-type="plain" text="${cycleName}" link-type="anchor"
+                                            <link url="${reviewDetailUrl}" text="${cycleName}" link-type="anchor"
                                                     parameter-map="{performanceReviewId:performanceReviewId}"/>
                                         </conditional-field>
                                         <default-field title="Cycle"><display/></default-field>
@@ -805,8 +803,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="IssueLetter_${employmentChangeId}" button-text="Issue letter" icon="sym_o_mail"
                                                     width="520" title="The ${changeText.toLowerCase()} letter of ${overview.personName}" condition="canIssueLetter">
                                                 <label type="p" text="The letter is stored as it reads now and is not changed after."/>
-                                                <link url="${letterPrintUrl}" url-type="plain" text="Preview the letter" link-type="anchor"
-                                                        target-window="_blank"/>
+                                                <link url="${sharedLinks['Employees/EmploymentLetter']}" text="Preview the letter" link-type="anchor"
+                                                        target-window="_blank" parameter-map="{employmentChangeId:employmentChangeId, renderMode:'html-print'}"/>
                                                 <form-single name="IssueLetter" transition="issueLetter"
                                                         map="{partyId:partyId, partyRelationshipId:record.partyRelationshipId, employmentChangeId:employmentChangeId}">
                                                     <field name="partyId"><default-field><hidden/></default-field></field>

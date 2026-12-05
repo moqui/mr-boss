@@ -6,6 +6,7 @@
 // Run: ./moq test mr-boss --spec SalesAgreements
 const lib = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {ids, users, asUser, page} = lib
+const {hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 
 feature("AgreementDetail shows an active agreement with its prices to its keeper; Agreements lists it to a rep", {
     when() {
@@ -28,6 +29,8 @@ feature("AgreementDetail shows an active agreement with its prices to its keeper
         detail.output.includes("Dana Morales")
         detail.output.includes("Signed by Dana Morales")
         !detail.output.includes("Before it is activated")
+        // Back to agreements, All agreements and Customer are screen links, not plain //Sales URLs (PPL-UI-001 sweep)
+        hostHrefs(detail.output) == []
         list.errors.length == 0
         list.output.includes("Contoso supply terms")
         !list.output.includes("Standard supply terms")

@@ -4,7 +4,8 @@
 // off the page; Reviews' one qvt render as Tomas (his self assessment to do); ReviewDetail's one qvt render as Hannah (his self
 // assessment read, Your assessment of him over the review form's own field and the rating, her private note, behind the AI opt-out)
 // and its one agent render (tui) as Hannah (neither the note nor the assessments reach the model), then her assessment posted
-// through its transition with authorization on; Goals' one qvt render as Tomas (his goal, never a task, and in Chatter a goal);
+// through its transition with authorization on; Goals' one html render as Hannah through the web root, of Tomas's review (his goal,
+// never a task, and in Chatter a goal; its Back to the review link an app path, R8 of PPL-UI-001);
 // ReviewRelease's one html-print render as Tomas (the stored review, the assessment and rating, never the note). P20 review: People's Today source (the
 // review steps due: Tomas's self assessment, Hannah's assessments) and Employee360's reviews (find#Reviews by person: the state and,
 // once released, the result, to the person, the reviewer and development, none to a colleague). MyTeam's Reviews due box is checked
@@ -184,7 +185,7 @@ feature(
     }
 )
 
-feature("Goals as Tomas: his goal, never a task; ReviewRelease as Tomas: the review as released, never the note", {
+feature("Goals of Tomas's review as Hannah: his goal, never a task, and back to the review in the app; ReviewRelease as Tomas: the review as released, never the note", {
     when() {
         const goal = asUser(users.employee, () =>
             system(() =>
@@ -197,7 +198,20 @@ feature("Goals as Tomas: his goal, never a task; ReviewRelease as Tomas: the rev
                 })
             )
         )
-        const goals = asUser(users.employee, () => page("Performance/Goals", {}))
+        // the goals of his review as Hannah, his reviewer, through the web root as the shell serves it: its Back to the review link
+        // resolves under the app (a //People screen path written as a plain URL sent the browser to host "people")
+        const goals = asUser(users.manager, () => {
+            const result = ec.screen
+                .makeTest()
+                .rootScreen(webroot)
+                .renderMode("html")
+                .render("apps/People/Performance/Goals", {performanceReviewId: state.reviewId, lastStandalone: "-2"}, null)
+            const output = String(result.output || "")
+            const failed = output.match(/(Error rendering|Exception in render)[^\n<]*/g) || []
+            ec.message.clearErrors()
+            return {status: result.status, output, errors: Array.from(result.errorMessages || []).concat(failed)}
+        })
+        const reviewHrefs = Array.from(goals.output.matchAll(/href="([^"]*ReviewDetail[^"]*)"/g)).map(found => found[1])
         // follow-up 2: a goal's Chatter record is a goal, never a task
         const chatter = asUser(users.employee, () =>
             system(() =>
@@ -220,9 +234,9 @@ feature("Goals as Tomas: his goal, never a task; ReviewRelease as Tomas: the rev
                 row => row.performanceReviewId == state.reviewId
             )
         const person = {own: byPerson(users.employee), reviewer: byPerson(users.manager), hr: byPerson(users.hr)}
-        return {goals, release, person, chatter}
+        return {goals, reviewHrefs, release, person, chatter}
     },
-    then({goals, release, person, chatter}) {
+    then({goals, reviewHrefs, release, person, chatter}) {
         chatter.visible && chatter.typeLabel == "Goal" && chatter.title == "Spec goal: run a till audit"
         person.own.length == 1 && person.own[0].resultText == "Fulfills expectations" && person.own[0].statusText == "Released"
         person.reviewer.length == 1 && person.reviewer[0].resultText == "Fulfills expectations"
@@ -232,6 +246,9 @@ feature("Goals as Tomas: his goal, never a task; ReviewRelease as Tomas: the rev
         goals.output.includes("Spec goal: run a till audit") &&
             goals.output.includes("0 of 4 audits") &&
             goals.output.includes("Add goal")
+        reviewHrefs.length > 0
+        reviewHrefs.filter(href => !/^\/q?apps\/People\/Performance\/ReviewDetail\?/.test(href)) == []
+        reviewHrefs.every(href => href.includes("performanceReviewId=" + state.reviewId))
         release.status == 200 && release.errors.length == 0
         release.output.includes("Review of") && release.output.includes("Tomas Lindqvist")
         release.output.includes("Steady and kind with customers") && release.output.includes("Fulfills expectations")

@@ -87,14 +87,14 @@ along with this software (see the LICENSE.md file). If not, see
         <form-list name="ChangeList" list="changeList" skip-form="true" paginate="true" header-dialog="true">
             <field name="requestId">
                 <default-field title="Change">
-                    <link url="${detailPath}" url-type="plain" text="${requestId}" link-type="anchor" parameter-map="{requestId:requestId}"
+                    <link url="${detailPath}" text="${requestId}" link-type="anchor" parameter-map="{requestId:requestId}"
                             condition="detailPath"/>
                 </default-field>
             </field>
             <field name="orderId">
                 <header-field title="Order"><text-line size="12"/></header-field>
                 <default-field title="Order">
-                    <link url="${orderPath}" url-type="plain" text="${orderId}" link-type="anchor" parameter-map="{orderId:orderId}"
+                    <link url="${orderPath}" text="${orderId}" link-type="anchor" parameter-map="{orderId:orderId}"
                             condition="orderPath"/>
                 </default-field>
             </field>

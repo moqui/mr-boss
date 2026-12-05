@@ -7,6 +7,7 @@
 // is the acceptance PurchasingReturnsWalk. Run: ./moq test mr-boss --spec PurchasingReturns
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
 const {ids, users, asUser, system, invoke, page, returnFixture} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const R = "ironstone.purchasing.ReturnServices."
 const webroot = "component://webroot/screen/webroot.xml"
 const state = {}
@@ -97,7 +98,8 @@ feature("SupplierReturns lists the return by view, order and supplier; its html 
 
 feature("ReturnDetail shows the eligible receipts and the item by receipt; the buyer authorizes it with the RMA", {
     when() {
-        const render = asUser(users.buyer, () => page("Returns/ReturnDetail", {returnId: state.returnId}, "html"))
+        // from the webroot, where Print authorization's sharedLinks path resolves as it does in the browser
+        const render = asUser(users.buyer, () => webPage("Purchasing", "Returns/ReturnDetail", {returnId: state.returnId}, "html"))
         const before = asUser(users.buyer, () =>
             invoke(R + "get#ReturnDetail", {appRoot: "Purchasing", returnId: state.returnId})
         )
@@ -114,7 +116,11 @@ feature("ReturnDetail shows the eligible receipts and the item by receipt; the b
         render.errors == []
         render.output.includes("Supplier return " + state.returnId)
         render.output.includes("Eligible receipts")
-        render.output.replace(/&amp;/g, "&").includes("/apps/Purchasing/Returns/ReturnAuthorization?renderMode=html-print&lastStandalone=true&returnId=" + state.returnId)
+        // Print authorization is a link to the authorization document in a new window (PUR-UI-006)
+        const print = linkTo(render.output, "Purchasing/Returns/ReturnAuthorization")
+        print.includes("renderMode=html-print")
+        print.includes("returnId=" + state.returnId)
+        print.includes('target="_blank"')
         render.output.includes("Receipt " + state.fixture.assetReceiptId)
         before.returnHeader.canAuthorize == true
         before.eligibleRows.some(row => row.assetReceiptId == state.fixture.assetReceiptId && row.eligibleQuantity == 3)

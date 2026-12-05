@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="previewError" from="kitCheck?.recordId ? previewError : 'Asset ' + assetId + ' is not available'"/>
         </if>
         <set field="reversal" from="previewOut?.reversal || null"/>
-        <!-- the quantities and values in the user's locale (MFG-UI-007); the confirmation posts the quantity as the user's locale
+        <!-- the quantities and values in the user's locale, the values as money (MFG-UI-007); the confirmation posts the quantity as the user's locale
             writes it, which is how the service reads it back -->
         <script>if (reversal) {
             const shown = value => (value == null ? null : ec.l10n.format(toDecimal(value), '#,##0.######'))
@@ -77,10 +77,13 @@ along with this software (see the LICENSE.md file). If not, see
             quantityInput = ec.l10n.format(toDecimal(reversal.quantity), '0.######')
             onHandText = shown(reversal.onHand)
             kitsReceivedText = shown(reversal.kitsReceived)
-            kitValueText = shown(reversal.kitValue)
-            sliceValueText = shown(reversal.sliceValue)
+            // the values are money, in the cost currency Mantle names
+            const money = (value, uomId) => (value == null ? null : ec.l10n.formatCurrency(toDecimal(value), uomId))
+            kitValueText = money(reversal.kitValue, reversal.currencyUomId)
+            sliceValueText = money(reversal.sliceValue, reversal.currencyUomId)
             componentRows = Array.from(reversal.componentRows || []).map(row =>
-                Object.assign({}, row, {issued: shown(row.issued), quantity: shown(row.quantity), value: shown(row.value)}))
+                Object.assign({}, row, {issued: shown(row.issued), quantity: shown(row.quantity),
+                    value: money(row.value, row.currencyUomId || reversal.currencyUomId)}))
         }</script>
     </actions>
     <widgets>

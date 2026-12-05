@@ -9,7 +9,7 @@
 // The directory's usable-when walk is the acceptance PeopleDirectoryUsable.
 // Run: ./moq test mr-boss --spec PeopleEmployees
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
-const {ids, users, asUser, system, refusal, invoke, page} = lib
+const {ids, users, asUser, system, refusal, invoke, page, webPage} = lib
 const C = "ironstone.people.ContextServices."
 // a context service as the user, with artifact authorization off: its own rules are under test (a mounting root's grant opens it,
 // as Commons' mount render below shows for the employee, who holds no People grant)
@@ -54,7 +54,7 @@ feature(
             try {
                 return {
                     rendered: asUser(users.hr, () =>
-                        page("Employees/Employee360", {partyId: ids.employeePartyId, partyRelationshipId: ids.employmentId})
+                        webPage("Employees/Employee360", {partyId: ids.employeePartyId, partyRelationshipId: ids.employmentId})
                     )
                 }
             } finally {
@@ -95,6 +95,9 @@ feature(
             rendered.output.includes("Skills and reviews")
             rendered.output.includes("Self-declared")
             rendered.output.includes("No resume line yet.") && rendered.output.includes("Add resume line")
+            // PPL-UI-001 review: its Qualifications link resolves the shared link inside the app, not as a plain //People URL
+            /href="\/q?apps\/People\/Development\/Qualifications\?/.test(rendered.output)
+            !rendered.output.includes('href="//People/')
             // P30: the clocking badge, HR's: its box and Issue badge; its print a POST with the session token in a window of its own,
             // never a link (follow-up 4)
             rendered.output.includes("Clocking badge") && rendered.output.includes("Issue a clocking badge to Tomas Lindqvist")

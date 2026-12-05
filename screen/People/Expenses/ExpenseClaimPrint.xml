@@ -33,7 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
             ec.message.popErrors()
         }
         printHtml = ec.resource.script('component://mr-boss/service/ironstone/people/Expenses.js').printHtml(found)
-        printUrl = '/apps/People/Expenses/ExpenseClaimPrint?renderMode=html-print&invoiceId=' + encodeURIComponent(invoiceId || '')
+        // this screen's print view at its own address (a /qapps one is sent on to /apps)
+        printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', invoiceId: invoiceId || null}).getUrlWithParams()
     ]]></script></actions>
     <widgets>
         <render-mode>

@@ -43,14 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="listRows" from="report?.listRows || []"/>
         <set field="reasonRows" from="report?.reasonRows || []"/>
-        <set field="printUrl" from="'/apps/Marketing/Reports/AudienceGrowth?' + Object.entries(Object.assign({renderMode: 'html-print'},
-                optionValues)).filter(entry =&gt; entry[1]).map(entry =&gt; entry[0] + '=' + encodeURIComponent(entry[1])).join('&amp;')"/>
+        <set field="printParameters" from="Object.assign({}, optionValues, {renderMode: 'html-print'})"/>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
             <container style="col"><label text="Audience growth" type="h5"/></container>
             <container style="col-auto">
-                <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" condition="report"/>
+                <link url="." text="Print" icon="sym_o_print" target-window="_blank" condition="report" parameter-map="printParameters"/>
             </container>
         </container>
         <form-single name="ReportOptions" transition="." map="optionValues">

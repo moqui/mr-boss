@@ -62,12 +62,11 @@ along with this software (see the LICENSE.md file). If not, see
                         <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(fitText ?? "")}}]]></text></render-mode></default-field></field>
                 <field name="freeText"><default-field title="Free hours"><display/></default-field></field>
                 <field name="skillText"><default-field title="Skill and role"><display text="${[skillText, roleText].filter((one) => one).join(' · ')}"/></default-field></field>
-                <field name="rateText"><conditional-field condition="ratesShown" title="Cost"><display/></conditional-field>
-                    <default-field><ignored/></default-field></field>
-                <field name="staffLink" align="right"><conditional-field condition="canStaff" title="">
+                <!-- PR-UI-040: the Cost and Staff columns are left out of the render for a user without the rate or staffing -->
+                <field name="rateText" hide="!ratesShown"><default-field title="Cost"><display/></default-field></field>
+                <field name="staffLink" align="right" hide="!canStaff"><default-field title="">
                         <link url="staff" link-type="hidden-form-link" text="Staff" icon="sym_o_person_add" confirmation="Staff ${allocation.whoText} with ${name}?"
-                                parameter-map="{workEffortAllocationId:workEffortAllocationId, staffPartyId:partyId}"/></conditional-field>
-                    <default-field><ignored/></default-field></field>
+                                parameter-map="{workEffortAllocationId:workEffortAllocationId, staffPartyId:partyId}"/></default-field></field>
                 <columns type="mobile">
                     <column><field-ref name="name"/></column>
                     <column><field-ref name="fitText"/><field-ref name="freeText"/></column>

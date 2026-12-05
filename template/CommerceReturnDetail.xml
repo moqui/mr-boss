@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container style="col-12 col-md m-record-title">
                                     <container style="row items-center q-gutter-x-sm">
                                         <label text="Return ${rh.displayId}" type="h5"/>
-                                        <link url="${customerUrl}" url-type="plain" text="${rh.customerName}" link-type="anchor" condition="customerUrl"/>
+                                        <link url="${customerUrl}" text="${rh.customerName}" link-type="anchor" condition="customerUrl"/>
                                     </container>
                                     <label text="${[rh.storeName, 'requested ' + rh.entryText, 'order ' + rh.orderIds.join(', ')].join(' · ')}" type="p"
                                             style="text-caption m-muted"/>

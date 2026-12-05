@@ -37,7 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
         printHtml = !found ? '<p>' + L('This offer is not available') + '</p>'
             : found.issued ? '<p>' + L('This offer is issued: open its letter as it was stored, from the offer') + '</p>'
             : found.letterHtml
-        printUrl = '/apps/People/Staffing/OfferLetter?renderMode=html-print&employmentOfferId=' + encodeURIComponent(employmentOfferId || '')
+        // this screen's print view at its own address (a /qapps one is sent on to /apps)
+        printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', employmentOfferId: employmentOfferId || null}).getUrlWithParams()
     ]]></script></actions>
     <widgets>
         <render-mode>

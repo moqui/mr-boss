@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="${rq.requestName}" type="span" style="text-subtitle1"/>
                                     </container>
                                     <container style="row items-center q-gutter-x-sm">
-                                        <link url="${customerUrl}" url-type="plain" text="${rq.customerName}" link-type="anchor"
+                                        <link url="${customerUrl}" text="${rq.customerName}" link-type="anchor"
                                                 parameter-map="{customerPartyId:rq.customerPartyId}" condition="customerUrl"/>
                                         <label text="${rq.customerName || ec.l10n.localize('No customer yet')}" type="span" condition="!customerUrl"/>
                                         <label text="${[rq.organizationName, rq.teamName, rq.dueText ? ec.l10n.localize('wanted by') + ' ' + rq.dueText : ''].filter(Boolean).join(' · ')}"
@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                         </form-single>
                                     </container-dialog>
-                                    <link url="${customerUrl}" url-type="plain" text="Customer" parameter-map="{customerPartyId:rq.customerPartyId}"
+                                    <link url="${customerUrl}" text="Customer" parameter-map="{customerPartyId:rq.customerPartyId}"
                                             condition="customerUrl"/>
                                 </button-menu>
                             </container>

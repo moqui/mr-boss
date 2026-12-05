@@ -6,6 +6,7 @@
 // the report reader, with their options and lists. Mantle's rules are tested in mr-mantle (SalesPipelineReports, SalesReports).
 // Run: ./moq test mr-boss --spec SalesReports
 const {ids, asUser, page} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
+const {hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const allDates = {organizationPartyId: ids.organizationId, fromDate: "2000-01-01", thruDate: "2100-01-01"}
 
 spec({
@@ -69,5 +70,7 @@ feature("Pipeline analysis and Win/loss render for the report reader with their 
         winLoss.output.includes("Final outcome as of the report time")
         winLoss.output.includes("Win rate")
         winLoss.output.includes("Loss reasons")
+        // the deals' links are screen links, not plain //Sales URLs, which a browser opens as a host (PPL-UI-001 sweep)
+        hostHrefs(pipeline.output).concat(hostHrefs(winLoss.output)) == []
     }
 })

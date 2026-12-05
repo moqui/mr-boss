@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="${sq.orderName}" type="span" style="text-subtitle1" condition="sq.orderName"/>
                                     </container>
                                     <container style="row items-center q-gutter-x-sm">
-                                        <link url="${customerUrl}" url-type="plain" text="${sq.customerName}" link-type="anchor"
+                                        <link url="${customerUrl}" text="${sq.customerName}" link-type="anchor"
                                                 parameter-map="{customerPartyId:sq.customerPartyId}" condition="customerUrl"/>
                                         <label text="${sq.customerName}" type="span" condition="!customerUrl"/>
                                         <label text="${[sq.organizationName, sq.storeless ? ec.l10n.localize('no store') : sq.storeName,
@@ -284,9 +284,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>
-                                    <link url="${customerUrl}" url-type="plain" text="Customer" parameter-map="{customerPartyId:sq.customerPartyId}"
+                                    <link url="${customerUrl}" text="Customer" parameter-map="{customerPartyId:sq.customerPartyId}"
                                             condition="customerUrl"/>
-                                    <link url="${opportunityUrl}" url-type="plain" text="Opportunity"
+                                    <link url="${opportunityUrl}" text="Opportunity"
                                             parameter-map="{salesOpportunityId:sq.salesOpportunityId}" condition="opportunityUrl"/>
                                 </button-menu>
                             </container>
@@ -305,7 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="salesRequestApproval" link-type="hidden-form" text="Ask for approval" icon="sym_o_how_to_reg" btn-type="default"
                                         condition="quoteApproval.canRequest" parameter-map="{orderId:orderId, orderRevision:quoteApproval.orderRevision}"
                                         confirmation="Ask a sales approver to approve quote ${orderId} as it is now (revision ${quoteApproval.orderRevision})?"/>
-                                <link url="${approvalRulesUrl}" url-type="plain" text="Approval rules" icon="sym_o_rule" link-type="anchor-button"
+                                <link url="${approvalRulesUrl}" text="Approval rules" icon="sym_o_rule" link-type="anchor-button"
                                         parameter-map="{orderId:orderId, organizationPartyId:sq.organizationPartyId}" condition="approvalRulesUrl"/>
                             </box-toolbar>
                             <box-body-nopad>
@@ -611,7 +611,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="${so.orderName}" type="span" style="text-subtitle1" condition="so.orderName"/>
                                     </container>
                                     <container style="row items-center q-gutter-x-sm">
-                                        <link url="${soCustomerUrl}" url-type="plain" text="${so.customerName}" link-type="anchor"
+                                        <link url="${soCustomerUrl}" text="${so.customerName}" link-type="anchor"
                                                 parameter-map="{customerPartyId:so.customerPartyId}" condition="soCustomerUrl"/>
                                         <label text="${so.customerName}" type="span" condition="!soCustomerUrl"/>
                                         <label text="${[so.otherPartyOrderId ? 'PO ' + so.otherPartyOrderId : '', so.organizationName,
@@ -684,7 +684,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="salesCancelRemainder" link-type="hidden-form" text="Cancel remainder" icon="sym_o_block"
                                             condition="soCan.cancelRemainder" parameter-map="soState"
                                             confirmation="Cancel what is left to ship of order ${orderId}? What was shipped and billed stays."/>
-                                    <link url="${soChangePath}" url-type="plain" text="New change" icon="sym_o_edit_note"
+                                    <link url="${soChangePath}" text="New change" icon="sym_o_edit_note"
                                             parameter-map="{orderId:orderId}" condition="soCanChange"/>
                                     <!-- follow-up 5: the facility the part ships from (the seller's default when it was made) -->
                                     <container-dialog id="SalesOrderFacility" button-text="Change ships from" icon="sym_o_warehouse" width="520"
@@ -707,12 +707,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="salesCloneOrder" link-type="hidden-form" text="Copy as a new order" icon="sym_o_content_copy"
                                             condition="soCan.clone" parameter-map="{orderId:orderId}" confirmation="Copy order ${orderId} into a new draft?"/>
                                     <!-- P16: an approved order repeated on a schedule, in Recurring orders (a keeper of recurrence's) -->
-                                    <link url="${sharedLinks['Agreements/RecurringOrders']}" url-type="plain" text="Make recurring" icon="sym_o_event_repeat"
+                                    <link url="${sharedLinks['Agreements/RecurringOrders']}" text="Make recurring" icon="sym_o_event_repeat"
                                             parameter-map="{sourceOrderId:orderId, _openDialog:'NewRecurrence'}"
                                             condition="so.statusId == 'OrderApproved' &amp;&amp; sales.capabilities.recurrenceManage &amp;&amp; sharedLinks['Agreements/RecurringOrders']"/>
-                                    <link url="${soCustomerUrl}" url-type="plain" text="Customer" parameter-map="{customerPartyId:so.customerPartyId}"
+                                    <link url="${soCustomerUrl}" text="Customer" parameter-map="{customerPartyId:so.customerPartyId}"
                                             condition="soCustomerUrl"/>
-                                    <link url="${soOpportunityUrl}" url-type="plain" text="Opportunity"
+                                    <link url="${soOpportunityUrl}" text="Opportunity"
                                             parameter-map="{salesOpportunityId:so.salesOpportunityId}" condition="soOpportunityUrl"/>
                                 </button-menu>
                             </container>
@@ -799,7 +799,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-list name="SalesOrderShipments" list="soShipments" skip-form="true" paginate="false">
                                             <field name="shipmentId">
                                                 <default-field title="Shipment">
-                                                    <link url="${soShipmentPath}" url-type="plain" text="${shipmentId}" link-type="anchor"
+                                                    <link url="${soShipmentPath}" text="${shipmentId}" link-type="anchor"
                                                             parameter-map="{shipmentId:shipmentId}" condition="soShipmentPath"/>
                                                     <label text="${shipmentId}" type="span" condition="!soShipmentPath"/>
                                                 </default-field>
@@ -816,7 +816,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-list name="SalesOrderInvoices" list="soInvoices" skip-form="true" paginate="false">
                                             <field name="invoiceId">
                                                 <default-field title="Invoice">
-                                                    <link url="${soInvoicePath}" url-type="plain" text="${invoiceId}" link-type="anchor"
+                                                    <link url="${soInvoicePath}" text="${invoiceId}" link-type="anchor"
                                                             parameter-map="{invoiceId:invoiceId}" condition="soInvoicePath"/>
                                                     <label text="${invoiceId}" type="span" condition="!soInvoicePath"/>
                                                 </default-field>
@@ -841,7 +841,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-list name="SalesOrderChanges" list="soChanges" skip-form="true" paginate="false">
                                             <field name="requestId">
                                                 <default-field title="Change">
-                                                    <link url="${soChangePath}" url-type="plain" text="${requestId}" link-type="anchor"
+                                                    <link url="${soChangePath}" text="${requestId}" link-type="anchor"
                                                             parameter-map="{requestId:requestId}" condition="soChangePath"/>
                                                 </default-field>
                                             </field>

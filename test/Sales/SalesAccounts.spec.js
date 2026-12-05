@@ -19,10 +19,17 @@ spec({
 feature("Customer360 shows the representative's account in Sales' context with its Overview", {
     when() {
         return {
-            own: asUser(users.rep, () => page("Accounts/Customer360/SalesOverview", {customerPartyId: accounts.wingtip}, "html"))
+            own: asUser(users.rep, () => page("Accounts/Customer360/SalesOverview", {customerPartyId: accounts.wingtip}, "html")),
+            // the account in the palette's search, on its SalesOverview tab: Customer360 alone opened Contact (CS-UI-003)
+            link: asUser(users.rep, () =>
+                Array.from(invoke("ironstone.sales.ContextServices.search#Records", {text: "Wingtip", limit: 20}).rows || [])
+                    .map(row => row.url)
+                    .find(url => String(url).includes(accounts.wingtip))
+            )
         }
     },
-    then({own}) {
+    then({own, link}) {
+        link == "/qapps/Sales/Accounts/Customer360/SalesOverview?customerPartyId=" + accounts.wingtip
         own.errors.length == 0
         own.output.includes("Wingtip Traders")
         own.output.includes("Customer · WINGTIP · Ziziwork Retail")

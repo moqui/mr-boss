@@ -123,7 +123,9 @@ feature("ProtocolsHome tells SMTP reception that is off, the web protocols and a
         opened(out.configuration)
         out.configuration.output.includes("EffectiveProtocolSettings") &&
             out.configuration.output.includes("Gateway addresses allowed")
-        out.configuration.output.includes("After a restart")
+        // ADM-UI-002: the SMTP listener's settings apply while the server runs (a conf reload starts, stops or binds it again, or
+        // the next connection reads them: the framework's AdminConfigurationData rows say no restart)
+        out.configuration.output.includes("While it runs") && !out.configuration.output.includes("After a restart")
         out.checks.length == 1 && out.checks[0].connectionKey == "smtpIn.configuration" && out.checks[0].lastCheckPassed == "N"
         // the operations operator reads the protocols too; the administrative reader does not open the area
         opened(out.operator) && out.operator.output.includes("Mail reception")

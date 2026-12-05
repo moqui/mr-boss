@@ -2,9 +2,10 @@
 // "Phones and CalDAV", "Device/access paths" in part), an acceptance walk: a planner creates a corrective work order on the
 // compressor and one on Room 102, which has no equipment, and assigns the technician; Manufacturing's equipment page shows the
 // compressor available while its order is only planned; the technician starts the compressor's order on a phone (390 px),
-// records their time and completes it with an explicit finish, and Commons' Today lists it with no Mark done; the supervisor
-// closes it; offboarding the technician in Admin lists their open work orders under Maintenance's participant for reassignment
-// (as the administrator: the Retail identity operator does not see a Services user). The rules are mr-mantle's
+// records their time, and Commons' Today lists it with no Mark done; at a desk they print it from More, which opens the
+// Instructions document outside the shell (MNT-UI-001), and complete it with an explicit finish; the supervisor closes it;
+// offboarding the technician in Admin lists their open work orders under Maintenance's participant for reassignment (as the
+// administrator: the Retail identity operator does not see a Services user). The rules are mr-mantle's
 // MaintenanceWorkOrders and MaintenanceManagedWork and mr-boss's MaintenanceWorkOrders; the golden path is test/client's
 // MaintenanceWorkOrdersWalk.
 let pages = {}
@@ -119,6 +120,39 @@ feature("the technician starts the compressor's work on a phone, records time, a
             const row = Array.from(document.querySelectorAll(".q-item")).find(item => item.innerText.includes(name))
             return !!row && !row.innerText.includes("Mark done")
         }, compressorWork) == true
+    }
+})
+
+// MNT-UI-001: the print is a screen link with a new-window target, which the shell leaves to the browser; the window opens the
+// Instructions document at its /apps address. The harness follows no new window, so the click is caught at the window, after the
+// shell has had it, and its address opened in the page.
+feature("the technician prints the work order from More, and the Instructions document opens outside the shell", {
+    expect() {
+        const tech = browser.newPage({user: "maint.tech", viewport: {width: 1280, height: 1000}, timeout: 30})
+        tech.allowProblems(/userPhoto\?userId=/)
+        tech.goto(detail(ids.compressor)).status == 200
+        waitForText(tech, compressorWork)
+        const listening = tech.evaluate(() => {
+            window.printClick = null
+            window.addEventListener("click", event => {
+                const anchor = event.target.closest("a[target]")
+                if (!anchor) return
+                const url = new URL(anchor.href)
+                window.printClick = {path: url.pathname + url.search, target: anchor.getAttribute("target"), shellTook: event.defaultPrevented}
+                event.preventDefault()
+            })
+            return true
+        })
+        listening == true
+        tech.locator(".m-record-actions").getByRole("button", {name: "More", exact: true}).click()
+        tech.locator(".q-menu").getByRole("button", {name: "Print work order"}).click()
+        const printClick = tech.waitFor(() => window.printClick)
+        printClick.shellTook == false
+        printClick.target == "_blank"
+        tech.goto(printClick.path).status == 200
+        /\/apps\/Maintenance\/WorkOrders\/WorkOrderDetail\/Instructions\?.*renderMode=html-print/.test(tech.url())
+        tech.text().includes("Work order " + ids.compressor + ": " + compressorWork)
+        !/Error rendering|Exception in render/.test(tech.text())
     }
 })
 

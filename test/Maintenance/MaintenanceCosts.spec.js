@@ -1,7 +1,8 @@
 // Maintenance costs in BOSS (impl-maintenance P11; design-maintenance §3 WorkCosts, §8 MaintenanceCostReport, "Charging a project"):
-// WorkOrderDetail's Costs tab's one qvt render for the cost reader (the compressor belt's two approved hours at Services' costing rate
-// of its service technicians, 48 USD an hour, its estimate; no pay rate), MaintenanceCostReport's one qvt render (the scope's totals
-// by currency, the air handler's gaskets at cost, the hours not approved apart, the motor's rewind pending), its CSV export (the
+// WorkOrderDetail's Costs tab's one qvt render for the cost reader (the air handler's gaskets at cost, its estimate, each part's
+// issue and return linking its stock in Warehouse for a reader Warehouse admits), MaintenanceCostReport's one qvt render (the scope's
+// totals by currency, the compressor belt's two approved hours at Services' costing rate of its service technicians, 48 USD an hour,
+// no pay rate, the hours not approved apart, the motor's rewind pending), its CSV export (the
 // options and the same sources) and its print (html-print, its own template); and Projects' money (an owner contract): a repair
 // charged to the support project shows there as a cost. Who reads costs is MaintenanceRecordAccess' (the cost reader's tab, the
 // planner's none); the rules are Mantle's MaintenanceCosts; the "usable when" is the acceptance MaintenanceCostWalk.
@@ -21,56 +22,48 @@ spec({
     }
 })
 
-feature("the cost reader's Costs tab prices the belt's approved hours at the class's costing rate, and shows its estimate", {
+feature("the cost reader's Costs tab estimates the air handler's work and links its parts' stock in Warehouse (MNT-UI-002)", {
     when() {
-        return asUser(users.cost, () =>
-            page("WorkOrders/WorkOrderDetail/Costs", {workEffortId: ids.beltOrderId, lastStandalone: "true"})
-        )
-    },
-    then(tab) {
-        tab.errors.length == 0
-        tab.output.includes("Cost by currency")
-        tab.output.includes("$96.00")
-        tab.output.includes("$48.00/h · Service technician")
-        tab.output.includes("Estimate")
-        tab.output.includes("Time " + "BOSS_MNT_TE_BELT1")
-        tab.output.includes("Approved")
-    }
-})
-
-feature("the cost reader's part sources link their stock in Warehouse only when Warehouse admits the reader (MNT-UI-002)", {
-    when() {
-        // the Costs tab's sources (its one render is the belt's above), the air handler's gasket issued and returned
-        const sources = () =>
-            system(() =>
-                Array.from(
-                    ec.resource
-                        .script("component://mr-boss/service/ironstone/maintenance/Maintenance.js")
-                        .execute("costSourceLinks", {
-                            rows: invoke("mantle.work.MaintenanceReportServices.get#MaintenanceCosts", {
-                                workEffortId: ids.inProgressOrderId
-                            }).costs.sourceList
-                        }).rows
-                ).filter(row => row.assetId)
-            )
-        const without = asUser(users.cost, sources)
-        // the same reader given Warehouse's root group, as a Services cost reader with warehouse read access
+        // the Costs tab's one render: the air handler's gasket issued and returned, as the cost reader in Warehouse's root
+        // group (a Services cost reader with warehouse read access), the membership removed after
         const member = {userGroupId: "BOSS_WAREHOUSE", userId: "BOSS_MNT_COST", fromDate: ec.user.nowTimestamp}
         system(() => invoke("create#moqui.security.UserGroupMember", member))
-        let withWarehouse
+        let tab
         try {
-            withWarehouse = asUser(users.cost, sources)
+            tab = asUser(users.cost, () =>
+                page("WorkOrders/WorkOrderDetail/Costs", {workEffortId: ids.inProgressOrderId, lastStandalone: "true"})
+            )
         } finally {
             system(() => invoke("delete#moqui.security.UserGroupMember", member))
         }
-        return {without, withWarehouse}
+        // without Warehouse: the sources as the screen's service call reads them (its inherited authorization), linked with
+        // artifact authorization on as the screen links them
+        const without = asUser(users.cost, () => {
+            const sourceList = system(
+                () =>
+                    invoke("mantle.work.MaintenanceReportServices.get#MaintenanceCosts", {
+                        workEffortId: ids.inProgressOrderId
+                    }).costs.sourceList
+            )
+            return Array.from(
+                ec.resource
+                    .script("component://mr-boss/service/ironstone/maintenance/Maintenance.js")
+                    .execute("costSourceLinks", {rows: sourceList}).rows
+            ).filter(row => row.assetId)
+        })
+        return {tab, without}
     },
-    then({without, withWarehouse}) {
+    then({tab, without}) {
+        tab.errors.length == 0
+        tab.output.includes("Cost by currency")
+        tab.output.includes("$9.75")
+        tab.output.includes("Estimate")
+        // the gasket's issue and return link its stock in Warehouse, whose ledger shows them
+        tab.output.includes("Part issued BOSS_MNT_ISS_AHU")
+        tab.output.includes("/qapps/Warehouse/Inventory/AssetDetail?assetId=BOSS_MNT_STOCK_GASKET")
+        // a cost reader Warehouse does not admit gets them as text
         without.length == 2
         without.every(row => !row.sourceLink)
-        withWarehouse.length == 2
-        withWarehouse.every(row => String(row.sourceLink).includes("AssetDetail") && String(row.sourceLink).includes(row.assetId))
-        withWarehouse.some(row => row.assetId == "BOSS_MNT_STOCK_GASKET")
     }
 })
 
@@ -110,6 +103,10 @@ feature(
             report.output.includes("USD")
             report.output.includes("h not approved yet")
             report.output.includes("Air handler coil leak")
+            // the belt's approved hours at the class's costing rate
+            report.output.includes("Time " + "BOSS_MNT_TE_BELT1")
+            report.output.includes("$48.00/h · Service technician")
+            report.output.includes("$96.00")
             report.output.includes("AHU-2 coil gasket")
             report.output.includes("Ordered, not accepted")
             report.output.includes("Export CSV")

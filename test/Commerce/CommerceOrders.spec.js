@@ -7,6 +7,7 @@
 // Run: ./moq test mr-boss --spec CommerceOrders
 const lib = ec.resource.script("component://mr-boss/test/Commerce/CommerceSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke} = lib
+const {hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const O = "mantle.order.StoreOperationsServices."
 const prefix = "BOSS_COM8"
 const orderId = prefix + "_HELD",
@@ -156,5 +157,7 @@ feature("OrderDetail's Commerce branch shows the Payment hold read only with Ord
         // P10: the recovery history with its reason (the demo store's recovery is off)
         r.cart.output.includes("Recovery history")
         r.cart.output.includes("Recovery is off for this store")
+        // the customer links are screen links, not plain //Commerce URLs (PPL-UI-001 sweep)
+        hostHrefs(r.order.output).concat(hostHrefs(r.cart.output)) == []
     }
 })

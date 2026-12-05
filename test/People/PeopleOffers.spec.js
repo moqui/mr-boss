@@ -7,6 +7,7 @@
 // Run: ./moq test mr-boss --spec PeopleOffers
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
 const {ids, users, asUser, system, invoke, page} = lib
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const R = "mantle.humanres.RecruitingServices."
 const P = "mantle.humanres.PeopleServices."
 const state = {}
@@ -75,6 +76,10 @@ feature("OfferDetail's one render (qvt): the recruiter's draft with Submit, the 
         rendered.output.includes("Not submitted for approval yet")
         !rendered.output.includes("41,000")
         !rendered.output.includes("41000")
+        // Preview the letter is a screen link to the letter's print view in a new window, not a literal /apps URL
+        const preview = linkTo(rendered.output, "Staffing/OfferLetter")
+        preview.includes("renderMode=html-print") && preview.includes("employmentOfferId=" + state.offerId)
+        preview.includes('target="_blank"')
     }
 })
 

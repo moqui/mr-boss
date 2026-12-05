@@ -108,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-list name="TargetResults" list="resultList" skip-form="true" paginate="true" show-csv-button="true">
                     <field name="subjectName">
                         <conditional-field title="Target" condition="forecastPath">
-                            <link url="${forecastPath}" url-type="plain" text="${subjectName}" link-type="anchor" parameter-map="{salesForecastId:salesForecastId}"/>
+                            <link url="${forecastPath}" text="${subjectName}" link-type="anchor" parameter-map="{salesForecastId:salesForecastId}"/>
                         </conditional-field>
                         <default-field title="Target"><display/></default-field>
                     </field>

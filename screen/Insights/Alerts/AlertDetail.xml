@@ -21,7 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
     to one who may set no alert here, and every save writes Insights' topic, message, link and recipient cap (reportPolicy,
     which the root and the Alerts area set). The framework screen's contact points, silences, mute timings, shared items
     and evaluation are Tools' own: they are not shown under Insights' policy and their transitions (addContact,
-    addSilence, addMute, removeItem, addRef, removeRef, evaluate) are not taken in, so they do not exist on this route. -->
+    addSilence, addMute, removeItem, addRef, removeRef, evaluate) are not taken in, so they do not exist on this route. Below
+    it, a saved rule's source links to its Data readiness entry (INS-UI-002). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Business alert" default-menu-include="false">
     <parameter name="definitionId"/>
@@ -39,5 +40,30 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <include-screen location="component://tools/screen/Dashboards/AlertRule.xml" share-scope="true"/>
+        <!-- INS-UI-002: the dataset a saved rule reads (its leaf query's, the first query at each level) and its entry in Data
+            readiness, for an Insights reader, who opens Settings; the framework screen's actions above set alert -->
+        <section name="AlertSource" condition="recordFound &amp;&amp; !creating">
+            <actions>
+                <script><![CDATA[
+                    let query = {}
+                    try { query = JSON.parse(alert?.queryJson || '{}') || {} } catch (error) { query = {} }
+                    // its leaf query, as the framework's ReportAlerts leafQuery reads it for the source shown: the first query, recursively
+                    while (query && Array.isArray(query.queries)) query = query.queries[0]
+                    sourceDatasetId = String(query?.datasetId || '')
+                    readinessUrl = sourceDatasetId && insights?.capabilities?.view ? sharedLinks?.['Settings/DataReadiness'] || null : null
+                ]]></script>
+            </actions>
+            <widgets>
+                <section name="AlertSourceReadiness" condition="readinessUrl">
+                    <widgets>
+                        <container id="AlertSourceLinks" style="row items-center q-gutter-sm q-mt-md">
+                            <label text="Its source, ${sourceDatasetId}: how fresh and complete it is" type="span" style="text-caption m-muted"/>
+                            <link url="${readinessUrl}" text="Data readiness" link-type="anchor" icon="sym_o_fact_check"
+                                    parameter-map="{source:sourceDatasetId}"/>
+                        </container>
+                    </widgets>
+                </section>
+            </widgets>
+        </section>
     </widgets>
 </screen>

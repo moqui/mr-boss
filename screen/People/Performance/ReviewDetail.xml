@@ -119,7 +119,6 @@ along with this software (see the LICENSE.md file). If not, see
             readsFiles = !!(found?.isReviewer || found?.isDevelop || (found?.isSelf && ['PrvReleased', 'PrvAcknowledged'].includes(review?.statusEnumId)))
             reviewsUrl = sharedLinks?.['Performance/Reviews'] || '//People/Performance/Reviews'
             goalsUrl = sharedLinks?.['Performance/Goals'] || '//People/Performance/Goals'
-            releaseUrl = '/apps/People/Performance/ReviewRelease'
             revisionMap = {performanceReviewId: performanceReviewId, expectedRevision: review?.revision}
         ]]></script>
     </actions>
@@ -190,7 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="changeState" link-type="hidden-form" text="Finalize" icon="sym_o_done_all" btn-type="primary" condition="primary == 'finalize'"
                                     parameter-map="{performanceReviewId:performanceReviewId, action:'finalize', expectedRevision:review.revision}"
                                     confirmation="Finalize the review of ${review.personName}? ${review.approvalRequired ? 'It then waits for approval.' : 'You release it next.'}"/>
-                            <link url="${releaseUrl}" url-type="plain" text="Released review" icon="sym_o_print" target-window="_blank"
+                            <link url="../ReviewRelease" text="Released review" icon="sym_o_print" target-window="_blank"
                                     condition="review.hasRelease" parameter-map="{performanceReviewId:performanceReviewId, renderMode:'html-print', lastStandalone:'true'}"/>
                             <link url="releasePdf" text="PDF" icon="sym_o_picture_as_pdf" target-window="_blank" condition="review.hasReleasePdf"
                                     parameter-map="{performanceReviewId:performanceReviewId}"/>
