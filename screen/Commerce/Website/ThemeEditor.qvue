@@ -62,7 +62,8 @@
                     <iframe v-if="previewSrc" ref="frame" :src="previewSrc" title="Theme preview" data-theme-preview :style="frameStyle"
                             referrerpolicy="no-referrer" @load="frameLoaded"></iframe>
                 </div>
-                <p v-if="previewSrc" class="text-caption q-mt-sm">{{previewState}}</p>
+                <p v-if="previewSrc" class="text-caption q-mt-sm" :role="previewFailed ? 'alert' : null" :class="previewFailed ? 'text-negative' : ''" data-preview-state>{{previewState}}</p>
+                <q-btn v-if="previewFailed" flat no-caps icon="sym_o_refresh" label="Retry preview" :disable="busy" @click="openPreview"></q-btn>
             </m-container-box>
         </div>
         <div class="col-12 col-md-3">
@@ -147,7 +148,8 @@ module.exports = {
             savedGlobal: '{}', templateName: '', sections: [], savedSections: '[]', selectedId: '', newSectionType: '', undoStack: [], redoStack: [],
             width: 'desktop', sites: [], sitePages: [], assets: [], translations: {entries: [], locales: []}, textEdits: {}, locale: '',
             can: {}, detailUrl: '', sourceUrl: '', busy: false, error: '', tab: 'section', dragged: -1,
-            previewSrc: '', previewOrigin: '', nonce: '', port: null, previewState: '', uploadPath: '', uploadFile: null};
+            previewSrc: '', previewOrigin: '', nonce: '', port: null, previewState: '', previewFailed: false, previewTimer: null,
+            uploadPath: '', uploadFile: null};
     },
     computed: {
         screenPath() { return this.$root.basePath + '/' + this.$root.currentPathList.join('/'); },
@@ -252,17 +254,25 @@ module.exports = {
                 const out = await this.request('preview', {themeId: this.themeId, siteId: this.sites[0].siteId, pageKind: this.pageKind}, true);
                 const bytes = new Uint8Array(16); crypto.getRandomValues(bytes); this.nonce = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
                 this.previewOrigin = new URL(out.previewUrl).origin; this.port = null; this.previewState = 'Loading the preview...';
-                this.previewSrc = out.previewUrl + '?n=' + this.nonce;
+                this.previewSrc = out.previewUrl + '?n=' + this.nonce; this.watchPreview(20000);
             } catch (e) { this.error = String(e.message || e); } finally { this.busy = false; }
         },
-        reloadPreview() { const src = this.previewSrc; this.port = null; this.previewSrc = ''; this.$nextTick(() => { this.previewSrc = src; }); },
+        reloadPreview() { const src = this.previewSrc; this.port = null; this.previewSrc = ''; this.previewState = 'Loading the preview...'; this.watchPreview(20000); this.$nextTick(() => { this.previewSrc = src; }); },
+        // COM-UI-005: a frame whose host refuses the connection or answers with no preview still fires load (the browser's error
+        // page), so the preview is failed when its channel is not ready soon after a load, or at all within the wait
+        watchPreview(ms) {
+            clearTimeout(this.previewTimer); this.previewFailed = false;
+            this.previewTimer = setTimeout(() => { if (this.port) return; this.previewFailed = true;
+                this.previewState = 'The preview did not load: its host refused the connection or did not answer. Retry once the shop preview is running again.'; }, ms);
+        },
         // the preview's channel: a port given only to the frame's origin with the URL's nonce; its messages carry section ids only
         frameLoaded() {
             const frame = this.$refs.frame; if (!frame || !frame.contentWindow || !this.previewOrigin) return;
+            this.port = null; this.watchPreview(3000);
             const channel = new MessageChannel();
             channel.port1.onmessage = (event) => {
                 const data = event.data || {};
-                if (data.type === 'ready') { this.port = channel.port1; this.previewState = 'Showing the saved draft. Click a section in it to choose it.'; if (this.selectedId) channel.port1.postMessage({type: 'highlight', sectionId: this.selectedId}); }
+                if (data.type === 'ready') { clearTimeout(this.previewTimer); this.previewFailed = false; this.port = channel.port1; this.previewState = 'Showing the saved draft. Click a section in it to choose it.'; if (this.selectedId) channel.port1.postMessage({type: 'highlight', sectionId: this.selectedId}); }
                 else if (data.type === 'select' && typeof data.sectionId === 'string' && this.sections.some(s => s.id === data.sectionId)) this.select(data.sectionId);
             };
             frame.contentWindow.postMessage({type: 'moqui-theme-preview', nonce: this.nonce}, this.previewOrigin, [channel.port2]);
@@ -298,6 +308,6 @@ module.exports = {
         beforeUnload(event) { if (this.dirty) { event.preventDefault(); event.returnValue = ''; } }
     },
     mounted() { window.addEventListener('beforeunload', this.beforeUnload); this.load(false); },
-    beforeUnmount() { window.removeEventListener('beforeunload', this.beforeUnload); }
+    beforeUnmount() { window.removeEventListener('beforeunload', this.beforeUnload); clearTimeout(this.previewTimer); }
 };
 </script>
