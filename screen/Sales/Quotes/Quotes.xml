@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="savedLists" from="[{label: 'Open', state: 'open', validity: '', issue: ''}, {label: 'Draft', state: 'draft', validity: '', issue: ''},
                 {label: 'Proposed', state: 'proposed', validity: '', issue: ''}, {label: 'To send', state: 'proposed', validity: '', issue: 'unsent'},
                 {label: 'Expiring', state: 'open', validity: 'expiring', issue: ''},
-                {label: 'Expired', state: 'open', validity: 'expired', issue: ''}, {label: 'Cancelled', state: 'cancelled', validity: '', issue: ''}]"/>
+                {label: 'Expired', state: 'open', validity: 'expired', issue: ''}, {label: 'Declined or withdrawn', state: 'cancelled', validity: '', issue: ''}]"/>
     </actions>
     <widgets>
         <label text="You do not read quotes in Sales." type="p" style="m-muted" condition="!can.anyRead"/>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <option key="open" text="Open"/>
                                 <option key="draft" text="Draft"/>
                                 <option key="proposed" text="Proposed"/>
-                                <option key="cancelled" text="Cancelled"/>
+                                <option key="cancelled" text="Declined or withdrawn"/>
                                 <option key="all" text="Any"/>
                             </drop-down>
                         </header-field>

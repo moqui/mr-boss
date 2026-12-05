@@ -59,7 +59,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="printBody" from="printed?.printHtml ? String(printed.printHtml).replace(/^[\s\S]*&lt;body[^&gt;]*&gt;/i, '')
                 .replace(/&lt;\/body&gt;[\s\S]*$/i, '') : ''"/>
         <set field="printing" from="String(ec.web?.requestParameters?.renderMode || context.renderMode || '') == 'html-print'"/>
-        <set field="canSend" from="caseFound &amp;&amp; printBody &amp;&amp; !printing &amp;&amp; customerService?.capabilities?.caseEdit"/>
+        <!-- a send writes to the case: the rule of every case change, the agent's own or an unassigned case, any for a manager -->
+        <set field="canSend" from="caseFound &amp;&amp; printBody &amp;&amp; !printing &amp;&amp; !!customerService?.capabilities?.caseEdit
+                &amp;&amp; (!!customerService.capabilities.caseManage || !checked.assigneePartyId
+                    || checked.assigneePartyId == ec.user.userAccount?.partyId)"/>
         <if condition="canSend">
             <script><![CDATA[
                 const orders = ec.resource.script('component://mr-boss/service/ironstone/customerservice/Orders.js')

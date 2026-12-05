@@ -101,10 +101,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="detailRows" from="[['Product', run?.productName], ['Planned', run?.quantity ? run.quantity + ' ' + (run.quantityUomId || '') : ''],
                 ['Plant or line', run?.facilityName], ['Start', run?.estimatedStartText], ['Due', run?.estimatedCompletionText],
                 ['Started', run?.actualStartText], ['Method as of', run?.methodDateText], ['BOM', run?.productBomId],
-                ['Routing', run?.routingWorkEffortId], ['Released', run?.releaseDateText],
+                ['Routing', run?.routingWorkEffortId], ['Released##Production', run?.releaseDateText],
                 ['Sales order', run?.demandOrderId ? run.demandOrderId + (run.demandOrderItemSeqId ? ' line ' + run.demandOrderItemSeqId : '') : ''],
                 ['Requirement', run?.demandRequirementId], ['Description', run?.description]]
-                .filter((pair) =&gt; pair[1]).map((pair) =&gt; ({label: pair[0], value: pair[1]}))"/>
+                .filter((pair) =&gt; pair[1]).map((pair) =&gt; ({label: ec.l10n.localize(pair[0]), value: pair[1]}))"/>
     </actions>
     <widgets>
         <section name="OverviewFound" condition="recordFound">

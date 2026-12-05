@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="groupText"><default-field title="Scope"><display/></default-field></field>
                         <field name="eligibleCount" align="right"><default-field title="Counted"><display/></default-field></field>
                         <field name="metCount" align="right"><default-field title="Met"><display/></default-field></field>
-                        <field name="missedCount" align="right"><default-field title="Missed"><display/></default-field></field>
+                        <field name="missedCount" align="right"><default-field title="Missed##Sla"><display/></default-field></field>
                         <field name="unmetCount" align="right"><default-field title="Closed without it"><display/></default-field></field>
                         <field name="openPastDueCount" align="right"><default-field title="Open past due"><display/></default-field></field>
                         <field name="openInTargetCount" align="right"><default-field title="Open within target"><display/></default-field></field>
@@ -212,7 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="eligibleCount" align="right"><default-field title="Counted"><display/></default-field></field>
                         <field name="metCount" align="right"><default-field title="Met"><display/></default-field></field>
-                        <field name="missedCount" align="right"><default-field title="Missed"><display/></default-field></field>
+                        <field name="missedCount" align="right"><default-field title="Missed##Sla"><display/></default-field></field>
                         <field name="unmetCount" align="right"><default-field title="Closed without it"><display/></default-field></field>
                         <field name="openPastDueCount" align="right"><default-field title="Open past due"><display/></default-field></field>
                         <field name="openInTargetCount" align="right"><default-field title="Open within target"><display/></default-field></field>

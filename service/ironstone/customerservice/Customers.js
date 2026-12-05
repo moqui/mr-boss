@@ -74,10 +74,14 @@ function ordersOf(userScope, customerPartyId) {
             .list()
     ).map(row => row.orderId)
     const out = []
+    // the held orders held only for a change read In revision (StatusLabels.js), read once for the list
+    const inRevision = new Set(
+        ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js").revisionHolds(Array.from(new Set(ids)))
+    )
     for (const orderId of Array.from(new Set(ids)))
         try {
             cs.recordOf(userScope, "order", orderId)
-            out.push(orders.orderRow(orderId))
+            out.push(orders.orderRow(orderId, inRevision.has(orderId)))
         } catch (error) {
             if (lib.reasonCode(error) !== "RECORD_UNAVAILABLE")
                 ec.logger.error("Customer Service order " + orderId + " was not read: " + error.message)

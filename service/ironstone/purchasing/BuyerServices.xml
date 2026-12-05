@@ -78,9 +78,10 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="find" noun="BuyerWork" allow-remote="false">
         <description>The buyer's assigned demand and follow-ups, by due date: each row's document, supplier, owner, due
-            date, amount and next action: the approved orders to send (P3), the approvals waiting for the user (P4), the
-            approved requests to source (P10), the RFQs whose responses are due (P11) and the acknowledgements overdue (P9),
-            due within a week (P15). Refuses a user without Purchasing.</description>
+            date, amount and next action: the approved orders to send (P3; each due now however long ago it was approved, its
+            approval date in its next action), and, due within a week (P15), the approvals waiting for the user (P4), the
+            approved requests to source (P10), the RFQs whose responses are due (P11) and the acknowledgements overdue (P9).
+            Refuses a user without Purchasing.</description>
         <implements service="ironstone.purchasing.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="limit" type="Integer" default="20"/>
@@ -92,14 +93,16 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.get#SharedContext" in-map="{appRoot:appRoot}"
                     out-map="shared"/>
-            <set field="workRows" from="[]"/>
+            <set field="rowLimit" from="Math.max(1, Math.min(50, Number(limit) || 20))"/>
             <!-- P3: the approved purchase orders to send, for a buyer; later phases: P10 requests to source, P11 quotes due -->
-            <set field="workRows" from="ec.resource.script('component://mr-boss/service/ironstone/purchasing/Orders.js')
-                    .workRows(ec.resource.script('component://mr-boss/service/ironstone/purchasing/Purchasing.js').scope(), limit)"/>
+            <set field="orderRows" from="ec.resource.script('component://mr-boss/service/ironstone/purchasing/Orders.js')
+                    .workRows(ec.resource.script('component://mr-boss/service/ironstone/purchasing/Purchasing.js').scope(), rowLimit)"/>
             <!-- P15: the approvals waiting, requests to source, RFQs due and acknowledgements overdue (each module's Today
                 source, due within a week), after the orders to send -->
-            <set field="workRows" from="workRows.concat(ec.resource.script('component://mr-boss/service/ironstone/purchasing/Reports.js')
-                    .buyerWork(limit)).slice(0, Math.max(1, Math.min(50, Number(limit) || 20)))"/>
+            <set field="otherRows" from="ec.resource.script('component://mr-boss/service/ironstone/purchasing/Reports.js').buyerWork(rowLimit)"/>
+            <!-- the orders to send take at most half the rows while there are others, so they never hide an approval to decide -->
+            <set field="workRows" from="orderRows.slice(0, Math.max(Math.ceil(rowLimit / 2), rowLimit - otherRows.length))
+                    .concat(otherRows).slice(0, rowLimit)"/>
         </actions>
     </service>
 </services>

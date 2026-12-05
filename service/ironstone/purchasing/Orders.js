@@ -8,6 +8,10 @@
 // the books; anyone else sees it withheld (§2).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const purchasing = ec.resource.script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
+// a purchase order's status in Purchasing's words, the same on its chip, its views, its history and its progress
+// (mr-mantle StatusLabels.js purchaseOrder): Draft, Awaiting approval, On hold or In revision, never "Placed by Customer"
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const orderLabel = (statusId, context) => statusLabels.statusLabel(statusId, "purchaseOrder", context)
 const {find, one, rows, denied} = lib
 
 const ORDER = "mantle.order.OrderHeader",
@@ -16,7 +20,8 @@ const choiceLimit = 30
 const quoteStatuses = ["OrderRequested", "OrderProposed"]
 const openStatuses = ["OrderApproved", "OrderSent", "OrderProcessing", "OrderHold"]
 const closedStatuses = ["OrderCompleted", "OrderCancelled", "OrderRejected"]
-// the list's views (design §6 PurchaseOrders), received not billed with bills (P6) and drop-ship with drop-ship (P7)
+// the list's views (design §6 PurchaseOrders), received not billed with bills (P6) and drop-ship with drop-ship (P7); a view of
+// one status says StatusLabels.js purchaseOrder's word, as a literal so that the module stays inert
 const views = {
     draft: {label: ec.l10n.localize("Draft"), statuses: ["OrderOpen"]},
     approval: {label: ec.l10n.localize("Awaiting approval"), statuses: ["OrderPlaced"]},
@@ -180,6 +185,10 @@ function findOrders(p) {
         if (item.requiredByDate && (!due[item.orderId] || lib.ms(item.requiredByDate) < lib.ms(due[item.orderId])))
             due[item.orderId] = item.requiredByDate
     const showAmounts = amountsVisible(userScope.capabilities)
+    // a held order held only for its revision reads In revision, read once for the page
+    const inRevision = new Set(
+        statusLabels.revisionHolds(pageRows.filter(row => row.statusId === "OrderHold").map(row => row.orderId))
+    )
     const orderRows = pageRows.map(row => {
         const currency = row.currencyUomId
         const billedAmount = billed[row.orderId] || toDecimal(0)
@@ -192,7 +201,7 @@ function findOrders(p) {
             supplierName: names[row.vendorPartyId] || row.vendorPartyId,
             organizationName: names[row.customerPartyId] || row.customerPartyId,
             statusId: row.statusId,
-            statusText: statusText(row.statusId),
+            statusText: orderLabel(row.statusId, {inRevision: inRevision.has(row.orderId)}),
             statusColor: statusColors[row.statusId] || "grey-8",
             entryText: lib.dateText(row.entryDate),
             dueText: due[row.orderId] ? lib.dateText(due[row.orderId]) : "",
@@ -243,7 +252,7 @@ function auditRows(logs, showAmounts) {
         value == null
             ? ""
             : field === "statusId"
-              ? statusText(value)
+              ? orderLabel(value)
               : field === "requiredByDate"
                 ? lib.dateText(value)
                 : String(value)
@@ -422,7 +431,7 @@ function detail(p) {
             orderId,
             orderName: order.orderName || "",
             statusId,
-            statusText: statusText(statusId),
+            statusText: orderLabel(statusId, {orderId}),
             statusColor: statusColors[statusId] || "grey-8",
             stageStatusIds: stageStatusIds(logs, statusId),
             orderRevision: revision,
@@ -529,7 +538,7 @@ function bulk(p) {
                         ? out.pendingStepText
                             ? "Approved; waiting for " + out.pendingStepText
                             : "Approved"
-                        : "Closed; now " + statusText(out.orderStatusId)
+                        : "Closed; now " + orderLabel(out.orderStatusId)
             })
         } catch (error) {
             const message = String(error.message || error)
@@ -571,7 +580,8 @@ function homeCounts(userScope) {
         unsentCount: purchaseFind(buyers).condition("statusId", "OrderApproved").count()
     }
 }
-// Home's work rows (P3): approved orders to send, for a buyer, oldest first.
+// Home's work rows (P3): approved orders to send, for a buyer, oldest approval first: each due now, however long ago it
+// was approved (no week's window, as the other sources have), with its approval date in its next action.
 function workRows(userScope, limit) {
     if (!userScope.capabilities.buy) return []
     const found = Array.from(
@@ -588,9 +598,9 @@ function workRows(userScope, limit) {
         url: purchasing.recordUrl("order", row.orderId),
         supplierName: names[row.vendorPartyId] || row.vendorPartyId,
         ownerName: "",
-        dueText: lib.dateText(row.approvedDate),
+        dueText: ec.l10n.localize("Now"),
         amountText: showAmounts ? money(row.grandTotal, row.currencyUomId) : "",
-        nextAction: "Send to the supplier"
+        nextAction: ec.resource.expand("Send to the supplier (approved ${date})", "", {date: lib.dateText(row.approvedDate)})
     }))
 }
 

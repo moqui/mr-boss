@@ -48,6 +48,8 @@ const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId)
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+// a request's, a quote's and an order's status in Purchasing's words (mr-mantle StatusLabels.js)
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const dayOf = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "yyyy-MM-dd"))
 const monthOf = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "yyyy-MM"))
 function chunks(list, size = 500) {
@@ -989,6 +991,26 @@ function tracker(p) {
     }
     const trackerRows = []
     const tracedLines = new Set()
+    // the words of the lists: a request refused at its revision (read once for the requests), a quote awarded or expired (each
+    // quote read once)
+    const refused = ec.resource
+        .script("component://mr-mantle/service/mantle/request/PurchaseRequests.js")
+        .refusedAtRevision(requestIds)
+    const sourcing = ec.resource.script("component://mr-mantle/service/mantle/order/Sourcing.js")
+    const quoteTexts = new Map()
+    const quoteText = order => {
+        if (!quoteTexts.has(order.orderId)) {
+            const part = order.statusId === "OrderProposed" ? rows("mantle.order.OrderPart", {orderId: order.orderId})[0] : null
+            quoteTexts.set(
+                order.orderId,
+                statusLabels.statusLabel(order.statusId, "supplierQuote", {
+                    awarded: order.supplierQuote === "Y" && !!order.placedDate,
+                    expired: !!part && sourcing.expired(part)
+                })
+            )
+        }
+        return quoteTexts.get(order.orderId)
+    }
     const lineRow = (orderId, orderItemSeqId, base) => {
         tracedLines.add(orderId + ":" + orderItemSeqId)
         return Object.assign({}, base, orderLineTrace(scope, orderId, orderItemSeqId))
@@ -1027,12 +1049,14 @@ function tracker(p) {
                     item.requestItemSeqId +
                     (request.requestName ? " · " + request.requestName : ""),
                 requestUrl: purchasing.recordUrl("request", requestId),
-                requestStatusText: statusText(request.statusId),
+                requestStatusText: statusLabels.statusLabel(request.statusId, "purchaseRequest", {
+                    refused: refused.has(requestId)
+                }),
                 requirementText: requirement ? requirement.requirementId : "",
                 rfqText: unique(rfqItems.map(row => row.requestId))
                     .map(id => "RFQ " + id)
                     .join(", "),
-                quoteText: quoteOrders.map(order => order.orderId + " (" + statusText(order.statusId) + ")").join(", "),
+                quoteText: quoteOrders.map(order => order.orderId + " (" + quoteText(order) + ")").join(", "),
                 awardText: awarded.length
                     ? "Awarded: " + awarded.map(order => order.orderId).join(", ")
                     : quoteOrders.length
@@ -1167,7 +1191,12 @@ function orderLineTrace(scope, orderId, orderItemSeqId) {
     return {
         orderId,
         supplierPartyId: part?.vendorPartyId || null,
-        orderText: "Purchase order " + orderId + ":" + orderItemSeqId + (order ? " (" + statusText(order.statusId) + ")" : ""),
+        orderText:
+            "Purchase order " +
+            orderId +
+            ":" +
+            orderItemSeqId +
+            (order ? " (" + statusLabels.statusLabel(order.statusId, "purchaseOrder") + ")" : ""),
         orderUrl: purchasing.recordUrl("order", orderId),
         supplierName: part?.vendorPartyId ? lib.partyNames([part.vendorPartyId])[part.vendorPartyId] || part.vendorPartyId : "",
         orderedText: quantityText(ordered),
@@ -1601,7 +1630,7 @@ function compareCount(userScope) {
 // RFQs whose responses are due and the acknowledgements overdue, each from its module's Today source (due within a week),
 // by due date. A source that fails is logged and left out.
 const workSources = [
-    ["Approvals.js", "Decide"],
+    ["Approvals.js", ec.l10n.localize("Decide")],
     ["Requests.js", ec.l10n.localize("Source the request")],
     ["Sourcing.js", ec.l10n.localize("Chase the quotes")],
     ["Revisions.js", ec.l10n.localize("Chase the acknowledgement")]

@@ -377,7 +377,7 @@ const complianceColumns = [
     {field: "groupText", title: "Group"},
     {field: "eligibleCount", title: "Counted", number: true},
     {field: "metCount", title: "Met", number: true},
-    {field: "missedCount", title: "Missed", number: true},
+    {field: "missedCount", title: "Missed##Sla", number: true},
     {field: "unmetCount", title: "Closed without it", number: true},
     {field: "openPastDueCount", title: "Open past due", number: true},
     {field: "openInTargetCount", title: "Open within target", number: true},

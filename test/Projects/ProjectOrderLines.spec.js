@@ -2,6 +2,7 @@
 // get#ProjectVendors, search#OrderLines, link#OrderLine, get#OrderAccess; plans/archive/Security-Review-Medium.md SEC-BOS-95): a client
 // shared by two organizations has a sales order from each, and the project of one offers, links and shows only its own; a link to
 // the other's line made past the screens (Mantle's link#ProjectOrderItem asks only for the client) opens nothing in OrderDetail.
+// OrderDetail's one qvt render in Projects: its status-bar in the order's words.
 // As john.doe, a Projects manager who manages money.
 // Run: ./moq test mr-boss --spec ProjectOrderLines
 const RUN = Date.now().toString(36).slice(-4).toUpperCase()
@@ -22,6 +23,15 @@ function answer(name, parameters) {
     const errors = ec.message.hasError() ? ec.message.getErrorsString() : ""
     ec.message.clearErrors()
     return Object.assign({ errors }, out)
+}
+// OrderDetail in Projects, its one qvt render
+function render(path, parameters) {
+    const str = ec.screen.makeTest().rootScreen("component://webroot/screen/webroot.xml").renderMode("qvt").withStaticData()
+        .render("apps/Projects/" + path, Object.assign({ lastStandalone: "true" }, parameters || {}), null)
+    const output = String(str.output || "")
+    const errors = str.errorMessages.join(" | ")
+    ec.message.clearErrors()
+    return { status: str.status, errors, output }
 }
 function order(vendorPartyId, name) {
     const orderId = call("mantle.order.OrderServices.create#Order", { customerPartyId: CLIENT, vendorPartyId, currencyUomId: "USD", orderName: name }).orderId
@@ -79,9 +89,10 @@ feature("a project offers and links only its organization's order lines to a sha
         const ownDetail = answer(B + "get#OrderDetail", { orderId: made.own.orderId })
         const otherDetail = answer(B + "get#OrderDetail", { orderId: made.other.orderId })
         const otherAccess = answer(B + "get#OrderAccess", { orderId: made.other.orderId, need: "none" })
-        return { search, linkOther, linkOwn, ownDetail, otherDetail, otherAccess }
+        const ownPage = render("Billing/OrderDetail", { orderId: made.own.orderId })
+        return { search, linkOther, linkOwn, ownDetail, otherDetail, otherAccess, ownPage }
     },
-    then({ search, linkOther, linkOwn, ownDetail, otherDetail, otherAccess }) {
+    then({ search, linkOther, linkOwn, ownDetail, otherDetail, otherAccess, ownPage }) {
         search.optionList.some((option) => option.value == made.own.line)
         !search.optionList.some((option) => option.value == made.other.line)
         linkOther.errors.includes("not found")
@@ -92,5 +103,9 @@ feature("a project offers and links only its organization's order lines to a sha
         !JSON.stringify(ownDetail.detail).includes("Foreign part work")
         otherDetail.detail == null
         otherAccess.canView == false
+        // OrderDetail's status-bar in the order's words (mr-mantle StatusLabels.js salesOrder): the open order a Draft
+        ownPage.errors == ""
+        ownPage.output.includes("{'statusId':'OrderOpen','label':'Draft',")
+        ownPage.output.includes("{'statusId':'OrderPlaced','label':'Awaiting approval',")
     },
 })

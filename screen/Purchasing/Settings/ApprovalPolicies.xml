@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="currencyUomId">
-                                    <default-field title="Currency">
+                                    <default-field title="Currency" tooltip="Required for an amount band: a step compares amounts in its own currency only">
                                         <drop-down allow-empty="true">
                                             <entity-options key="${uomId}" text="${description} (${uomId})">
                                                 <entity-find entity-name="moqui.basic.Uom">

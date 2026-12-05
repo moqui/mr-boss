@@ -161,10 +161,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <econdition field-name="enumTypeId" value="RequestType"/><order-by field-name="description"/></entity-find>
                 </entity-options></drop-down></default-field></field>
             <field name="statusId"><default-field title="Status">
-                <drop-down allow-empty="true"><entity-options key="${statusId}" text="${description}">
-                    <entity-find entity-name="moqui.basic.StatusItem" cache="true">
-                        <econdition field-name="statusTypeId" value="Request"/><order-by field-name="sequenceNum"/></entity-find>
-                </entity-options></drop-down></default-field></field>
+                <!-- a request's status and, for a case, its agent label (mr-mantle StatusLabels.js), as the chips say it -->
+                <drop-down allow-empty="true"><list-options list="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').requestStatusOptions()" key="${value}" text="${label}"/>
+                </drop-down></default-field></field>
             <field name="priority"><default-field title="Priority">
                 <drop-down allow-empty="true"><option key="high" text="High (1-3)"/><option key="normal" text="Normal (4-6)"/><option key="low" text="Low (7-9)"/></drop-down>
             </default-field></field>

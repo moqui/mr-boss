@@ -2168,9 +2168,9 @@ The Order detail (research-crosscut §3.6), designed in design-crosscut; Project
 | Projects | Overview, Items (each line's work efforts and milestone shares, `OrderItemWorkEffort`), Invoices | sales orders linked to the user's projects | link a line to the project or a milestone, set a milestone's share, create a project from a line | what the project delivers and bills |
 
 As built (impl-projects.md P8b): `screen/Shared/OrderDetail.xml` mounted at `Projects/Billing/OrderDetail`, one page: for one who manages
-money and sees a project its lines are linked to. The title row (order, customer, the read-only status-bar Open, Quote proposed, Placed,
-Approved, Completed, the estimate's state), Send estimate for approval (one project the user manages, the order open or proposed) and
-Print estimate; number cards; Details, Projects, Invoices (by `OrderItemBilling`), Lines (projects, shares, billed), Milestone shares.
+money and sees a project its lines are linked to. The title row (order, customer, the read-only status-bar Draft, Proposed, Awaiting
+approval, Approved, Completed, the estimate's state), Send estimate for approval (one project the user manages, the order open or
+proposed) and Print estimate; number cards; Details, Projects, Invoices (by `OrderItemBilling`), Lines (projects, shares, billed), Milestone shares.
 Links and shares are made where they live: the project's Money tab links a line, MilestoneDetail sets a share; Create project from a
 line waits for Sales.
 

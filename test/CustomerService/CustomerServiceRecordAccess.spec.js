@@ -75,6 +75,180 @@ feature("a case is its queue's team's and its assignee's; another organization's
     }
 })
 
+// One rule for every case write (CustomerService.js requireCaseEdit, Mantle's update#, transition# and set#CaseTags): an agent
+// changes their own or an unassigned case, a service manager any case they see. The pick case of the Support queue is another
+// agent's (BOSS_CS_AGENT_WH): the agent is refused it through the list's Change status and board move
+// (Cases/Cases/changeCaseStatus), the bulk actions and the route Commons and Projects take (CaseGuard resolve), the manager
+// allowed; the filters case, unassigned, is the agent's to change. A user without SUPPORT_CASE_EDIT (a Projects triager) is
+// refused assigning a case to themselves (CaseGuard assign), and replace#RequestParty refuses a case's assignee to anyone.
+// A refused move changes nothing; the manager's bulk sets the same priority.
+const PARTY = "mantle.request.RequestParty"
+const assigneesOf = requestId =>
+    system(() =>
+        Array.from(ec.entity.find(PARTY).condition({requestId, roleTypeId: "Assignee"}).list()).filter(
+            row => row.thruDate == null
+        )
+    )
+// a case's assignees set by the service manager through update#Case (the one path that writes them): the first, then each
+// other one as the case services' own write (a case has one assignee; a fixture with more keeps them), or taken off
+function reassign(requestId, partyIds) {
+    const refused = asUser(
+        users.manager,
+        () => refusal("mantle.request.SupportCaseServices.update#Case", {requestId, assigneePartyId: partyIds[0] || ""}),
+        false
+    )
+    if (refused) throw new Error("Reassign of " + requestId + " failed: " + refused)
+    const cases = ec.resource.script("component://mr-mantle/service/mantle/request/SupportCases.js")
+    for (const partyId of partyIds.slice(1))
+        system(() =>
+            cases.withAssigneeWrite(requestId, () =>
+                ec.entity
+                    .makeValue(PARTY)
+                    .setAll({requestId, partyId, roleTypeId: "Assignee", fromDate: ec.user.nowTimestamp})
+                    .create()
+            )
+        )
+}
+feature("an agent changes only their own or an unassigned case from every path; a manager any; a triager assigns none", {
+    when() {
+        const problems = []
+        // the pick case assigned to the warehouse agent and the filters case to no one for this feature (another spec may
+        // have reassigned them), each put back after
+        const earlier = {
+            pick: assigneesOf(ids.pickCaseId).map(row => row.partyId),
+            filters: assigneesOf(ids.filtersCaseId).map(row => row.partyId)
+        }
+        try {
+            reassign(ids.pickCaseId, ["BOSS_CS_AGENT_WH"])
+            reassign(ids.filtersCaseId, [])
+            return {problems: changes(problems)}
+        } finally {
+            reassign(ids.pickCaseId, earlier.pick)
+            reassign(ids.filtersCaseId, earlier.filters)
+        }
+    },
+    then({problems}) {
+        problems.join("\n") == ""
+    }
+})
+
+// the feature's changes on the pick case, each refusal or acceptance not as the rule says a line of problems
+function changes(problems) {
+    const before = system(() => ec.entity.find("mantle.request.Request").condition("requestId", ids.pickCaseId).one())
+    const move = user =>
+        asUser(user, () => {
+            const result = ec.screen
+                .makeTest()
+                .rootScreen("component://mr-boss/screen/CustomerService.xml")
+                .render("Cases/Cases/changeCaseStatus", {requestId: ids.pickCaseId, statusId: "ReqInProgress"}, "post")
+            const errors = Array.from(result.errorMessages || []).join(" | ")
+            ec.message.clearErrors()
+            return errors
+        })
+    const agentMove = move(users.agent)
+    if (!agentMove.includes("another agent's")) problems.push(`the agent's board move: ${agentMove || "accepted"}`)
+    const after = system(() => ec.entity.find("mantle.request.Request").condition("requestId", ids.pickCaseId).one())
+    if (after.statusId !== before.statusId) problems.push(`the refused move changed the case to ${after.statusId}`)
+    const batch = user =>
+        asUser(user, () =>
+            invoke("ironstone.customerservice.CaseServices.apply#CaseBatch", {
+                requestIds: [ids.pickCaseId],
+                operation: "priority",
+                priority: String(before.priority ?? 6)
+            })
+        )
+    const agentBatch = batch(users.agent).results?.[0]
+    if (agentBatch?.outcome !== "Forbidden") problems.push(`the agent's bulk change: ${JSON.stringify(agentBatch)}`)
+    const managerBatch = batch(users.manager).results?.[0]
+    if (managerBatch?.outcome !== "Done") problems.push(`the manager's bulk change: ${JSON.stringify(managerBatch)}`)
+    const check = (user, recordId) =>
+        asUser(user, () => refusal(access + "check#Record", {recordType: "case", recordId, capability: "caseEdit"}))
+    const managerCheck = check(users.manager, ids.pickCaseId)
+    if (managerCheck !== "") problems.push(`the manager's change of the pick case: ${managerCheck}`)
+    const ownCheck = check(users.agent, ids.thermostatCaseId)
+    if (ownCheck !== "") problems.push(`the agent's change of their own case: ${ownCheck}`)
+    const unassignedCheck = check(users.agent, ids.filtersCaseId)
+    if (unassignedCheck !== "") problems.push(`the agent's change of the unassigned case: ${unassignedCheck}`)
+    // Commons' and Projects' resolve of a case (CaseGuard): Mantle's transition#Case applies the same rule, by permission
+    const guard = () => ec.resource.script("component://mr-boss/service/ironstone/customerservice/CaseGuard.js")
+    const guarded = (user, action) =>
+        asUser(
+            user,
+            () => {
+                ec.message.pushErrors()
+                try {
+                    // in a transaction of its own, as each request is: a refusal rolls back only it
+                    ec.transaction.runRequireNew(null, "Spec case change", () => {
+                        action()
+                        if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+                    })
+                    return "accepted"
+                } catch (error) {
+                    return String(error.message || error)
+                } finally {
+                    ec.message.clearErrors()
+                    ec.message.popErrors()
+                }
+            },
+            false
+        )
+    const resolved = guarded(users.agent, () => guard().resolve(ids.pickCaseId, "ReqCompleted", "RrCompleted", null))
+    if (!resolved.includes("CASE_NOT_YOURS"))
+        problems.push(`the agent's resolve from Commons or Projects: ${resolved || "accepted"}`)
+    // a triager (no SUPPORT_CASE_EDIT) assigning the case to themselves, through Projects' and Commons' route
+    const triaged = asUser(users.read, () => {
+        try {
+            guard().assign(ids.pickCaseId, ec.user.userAccount?.partyId || "_NA_")
+            return "accepted"
+        } catch (error) {
+            return String(error.message || error)
+        } finally {
+            ec.message.clearErrors()
+        }
+    })
+    if (!triaged.includes("CASE_IN_CUSTOMER_SERVICE")) problems.push(`the triager's assignment: ${triaged}`)
+    const replaced = system(() =>
+        refusal("mantle.request.RequestServices.replace#RequestParty", {
+            requestId: ids.pickCaseId,
+            roleTypeId: "Assignee",
+            newPartyId: "BOSS_CS_AGENT"
+        })
+    )
+    if (!replaced.includes("CASE_IN_CUSTOMER_SERVICE"))
+        problems.push(`replace#RequestParty of a case's assignee: ${replaced || "accepted"}`)
+    // mr-marble's EditUsers and EditRequest write the RequestParty row itself: refused on a case (the RequestParty rule)
+    const rawAssignee = system(() =>
+        refusal("create#mantle.request.RequestParty", {
+            requestId: ids.pickCaseId,
+            partyId: "BOSS_CS_AGENT",
+            roleTypeId: "Assignee",
+            fromDate: ec.user.nowTimestamp
+        })
+    )
+    if (!rawAssignee.includes("CASE_IN_CUSTOMER_SERVICE"))
+        problems.push(`a raw Assignee row on a case: ${rawAssignee || "accepted"}`)
+    // Projects' triage priority and edits through CaseGuard: the colleague's case refused; update#Request's priority on a case
+    // refused for anyone (mr-marble's EditRequest)
+    const priority = guarded(users.agent, () => guard().priority(ids.pickCaseId, 2))
+    if (!priority.includes("CASE_NOT_YOURS")) problems.push(`the agent's priority from Projects: ${priority}`)
+    const edit = guarded(users.agent, () => guard().change(ids.pickCaseId))
+    if (!edit.includes("CASE_NOT_YOURS")) problems.push(`the agent's edit from Projects: ${edit}`)
+    const statusMove = guarded(users.agent, () => guard().resolve(ids.pickCaseId, "ReqInProgress", null, null))
+    if (!statusMove.includes("CASE_NOT_YOURS")) problems.push(`the agent's status move from Projects: ${statusMove}`)
+    const rawPriority = system(() =>
+        refusal("mantle.request.RequestServices.update#Request", {requestId: ids.pickCaseId, priority: 1})
+    )
+    if (!rawPriority.includes("CASE_MANAGED")) problems.push(`update#Request's priority of a case: ${rawPriority || "accepted"}`)
+    // the agent takes the unassigned filters case through Projects' triage assign (CaseGuard assign, update#Case)
+    const taken = guarded(users.agent, () => guard().assign(ids.filtersCaseId, "BOSS_CS_AGENT"))
+    const filtersAssignees = assigneesOf(ids.filtersCaseId).map(row => row.partyId)
+    if (taken !== "accepted" || filtersAssignees.join() !== "BOSS_CS_AGENT")
+        problems.push(`the agent's assignment of the unassigned case: ${taken}, assignees ${filtersAssignees.join()}`)
+    const pickAssignees = assigneesOf(ids.pickCaseId).map(row => row.partyId)
+    if (pickAssignees.join() !== "BOSS_CS_AGENT_WH") problems.push(`the pick case's assignees changed: ${pickAssignees.join()}`)
+    return problems
+}
+
 // P4: a service level policy is the administrator's to save (SUPPORT_POLICY_EDIT), its list the settings readers' and another
 // organization's refused; a case's clocks are read by the agent of its queue and not by another organization's agent; the
 // settings offer only organizations Mantle's saves take; and ServiceLevelPolicies renders for the administrator (qvt) with the demo policy and New policy

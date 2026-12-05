@@ -48,18 +48,16 @@ const requestColors = {
     ReqCancelled: "grey-8"
 }
 const quoteColors = {OrderRequested: "warning", OrderProposed: "primary", OrderRejected: "grey-8", OrderCancelled: "grey-8"}
-// P12: a quote cancelled when its RFQ closed was not awarded (close#QuoteRequest, Cancel Quote)
-const quoteStateText = {
-    OrderRequested: ec.l10n.localize("Awaiting the supplier"),
-    OrderProposed: ec.l10n.localize("Quoted"),
-    OrderRejected: ec.l10n.localize("Declined"),
-    OrderCancelled: ec.l10n.localize("Not awarded")
-}
+// an RFQ's and a supplier quote's status in Purchasing's words, the same in its list, detail and history (mr-mantle
+// StatusLabels.js purchaseRfq: Draft, Sent, Reviewed, Quoted; supplierQuote: Awaiting the supplier, Quoted, Declined, and
+// Not awarded for a quote cancelled when its RFQ closed, P12)
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const rfqText = statusId => statusLabels.statusLabel(statusId, "purchaseRfq")
+const quoteText = (statusId, context) => statusLabels.statusLabel(statusId, "supplierQuote", context)
 const blank = value => value == null || String(value).trim() === ""
 const dec = value => toDecimal(value == null || value === "" ? 0 : value)
 const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const uomText = uomId => (uomId ? one("moqui.basic.Uom", {uomId})?.abbreviation || uomId : "")
 const now = () => Number(ec.user.nowTimestamp)
@@ -132,7 +130,11 @@ function invitationRows(requestId, revision, can) {
             supplierPartyId: invitation.supplierPartyId,
             supplierName: lib.partyNames([invitation.supplierPartyId])[invitation.supplierPartyId] || invitation.supplierPartyId,
             statusId: invitation.order.statusId,
-            statusText: quoteStateText[invitation.order.statusId] || statusText(invitation.order.statusId),
+            // the quote as its own page says it: Awarded once its award placed it, Expired past its validity (quoteDetail)
+            statusText: quoteText(invitation.order.statusId, {
+                awarded: invitation.order.supplierQuote === "Y" && !!invitation.order.placedDate,
+                expired: invitation.order.statusId === "OrderProposed" && expired
+            }),
             statusColor: quoteColors[invitation.order.statusId] || "grey-8",
             sentText: sentAt ? dateText(sentAt) : ec.l10n.localize("Not sent"),
             wasSent: !!sentAt,
@@ -183,7 +185,7 @@ function findRfqs(p) {
             requestName: row.requestName || row.requestId,
             organizationName: names[row.partyId] || row.partyId,
             statusId: row.statusId,
-            statusText: row.statusId === "ReqSubmitted" ? "Sent" : statusText(row.statusId),
+            statusText: rfqText(row.statusId),
             statusColor: requestColors[row.statusId] || "grey-8",
             dueText: dateText(row.responseRequiredDate),
             overdue:
@@ -260,7 +262,7 @@ function rfqDetail(p) {
             responseRequiredDate: request.responseRequiredDate,
             dueText: dateText(request.responseRequiredDate),
             statusId: request.statusId,
-            statusText: request.statusId === "ReqSubmitted" ? "Sent" : statusText(request.statusId),
+            statusText: rfqText(request.statusId),
             statusColor: requestColors[request.statusId] || "grey-8",
             revisionText: revision ? dateText(revision) : "",
             publishedText: published.length ? published[0].dateText : "",
@@ -306,7 +308,7 @@ function historyOf(requestId) {
         userId ? (users[userId] ??= one("moqui.security.UserAccount", {userId})?.userFullName || userId) : ""
     const value = (field, text) => {
         if (text == null || text === "") return ""
-        if (field === "statusId") return statusText(text)
+        if (field === "statusId") return rfqText(text)
         if (field === "productId") return productText(text)
         if (field === "facilityId") return one("mantle.facility.Facility", {facilityId: text})?.facilityName || String(text)
         if (field === "requiredByDate" || field === "responseRequiredDate") return dateText(text)
@@ -392,7 +394,7 @@ function findQuotes(p) {
                 organizationName: names[row.customerPartyId] || row.customerPartyId,
                 reference: row.otherPartyOrderId || "",
                 statusId: row.statusId,
-                statusText: expired ? "Expired" : quoteStateText[row.statusId] || statusText(row.statusId),
+                statusText: quoteText(row.statusId, {expired}),
                 statusColor: expired ? "negative" : quoteColors[row.statusId] || "grey-8",
                 currencyUomId: row.currencyUomId,
                 validityText: validityText(row),
@@ -534,7 +536,7 @@ function quoteDetail(p) {
             organizationPartyId: part.customerPartyId,
             organizationName: lib.partyNames([part.customerPartyId])[part.customerPartyId] || part.customerPartyId,
             statusId: order.statusId,
-            statusText: awarded ? "Awarded" : expired ? "Expired" : quoteStateText[order.statusId] || statusText(order.statusId),
+            statusText: quoteText(order.statusId, {awarded, expired}),
             statusColor: awarded ? "positive" : expired ? "negative" : quoteColors[order.statusId] || "grey-8",
             expired,
             awarded,

@@ -109,7 +109,8 @@ feature("the triage lists: john.doe's New, Assigned, All with their counts; the 
 })
 
 feature("Requests renders in qvt with the chips, New request, the bulk changes and the board", {
-    when() { return { shown: render("apps/Projects/Requests", { list: "all" }), board: render("apps/Projects/Requests", { list: "all", view: "board", pageNoLimit: "true" }) } },
+    // the whole list: specs before this one in a worker add requests, which can push a demo request off the first page
+    when() { return { shown: render("apps/Projects/Requests", { list: "all", pageNoLimit: "true" }), board: render("apps/Projects/Requests", { list: "all", view: "board", pageNoLimit: "true" }) } },
     then({ shown, board }) {
         shown.status == 200
         shown.errors == ""

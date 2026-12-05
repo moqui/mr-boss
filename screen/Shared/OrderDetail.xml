@@ -17,12 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     expanded when design-crosscut and Sales need more); appRoot will choose the context then, as Shared/InvoiceDetail does.
     Projects (service/ironstone/projects/BillingServices.xml get#OrderDetail): the sales order a project fulfils, for one who manages money and
     sees one of the projects its lines are linked to (OrderItemWorkEffort); anyone else gets "not available". The title row: the order,
-    its customer, the status-bar of the order (read only: Open, Quote proposed, Placed, Approved, Completed), the estimate's state; the
-    actions: Send estimate for approval (the order open or proposed, one project the user manages: ironstone.projects.BillingServices.send#Estimate,
-    the order becomes a quote and its approval approves it) and Print estimate. The number cards: Total, Milestone shares, Billed. The
-    boxes: Details, Projects, Lines (each with its projects, its milestone shares and what they billed), Milestone shares (each with its
-    status: billed with the invoice, due, waiting for approval), Invoices (those billing the order, OrderItemBilling). Shares are set on
-    MilestoneDetail, lines linked on the project's Money tab.
+    its customer, the status-bar of the order (read only, in the order's words: Draft, Proposed, Awaiting approval, Approved,
+    Completed), the estimate's state; the actions: Send estimate for approval (the order open or proposed, one project the user
+    manages: ironstone.projects.BillingServices.send#Estimate, the order becomes a quote and its approval approves it) and Print
+    estimate. The number cards: Total, Milestone shares, Billed. The boxes: Details, Projects, Lines (each with its projects, its
+    milestone shares and what they billed), Milestone shares (each with its status: billed with the invoice, due, waiting for
+    approval), Invoices (those billing the order, OrderItemBilling). Shares are set on MilestoneDetail, lines linked on the
+    project's Money tab.
     Accounting (appRoot Accounting, mounted at Accounting/Records/OrderDetail; design-accounting §14 OrderDetail;
     ironstone.accounting.PayableScreenServices.get#OrderContext): a purchase or sales order of an organization the user
     works in, for a reader of its side. The header with Invoice from order (mantle.account.InvoiceServices
@@ -238,6 +239,12 @@ along with this software (see the LICENSE.md file). If not, see
         sharesValue = shared ? String(shared) : '—'
         billedCount = shareRows.filter((share) => share.invoiceUrl).length
         sendValue = {orderId: orderId, projectId: ord.projectId, depth: '2', comments: ''}
+        // the status-bar's stages in the order's words (mr-mantle StatusLabels.js salesOrder: Draft, Proposed, Awaiting approval,
+        // Approved, Completed), the current one as the order's chips read it (In revision for one held only for a change). Through
+        // a project the order is always a sale: only the parts the projects' organizations sell are shown (get#OrderDetail)
+        const orderLabels = ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js')
+        orderStatusLabels = Object.assign(orderLabels.statusLabels('salesOrder'),
+                ord.statusId ? {[ord.statusId]: orderLabels.statusLabel(ord.statusId, 'salesOrder', {orderId: orderId})} : {})
     ]]></script>
         </else></if>
         <!-- Purchasing P7: the order's drop-ship state for a purchasing user of its organization, in any app (an empty kind
@@ -277,7 +284,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${ord.estimateText}" type="div" style="text-caption m-muted" condition="ord.estimateText"/>
                     </container>
                     <container style="col-12 col-md-auto m-record-status">
-                        <status-bar id="OrderStatusBar" status-id="${ord.statusId}" status-flow-id="Default" stages="${ord.stageStatusIds}" read-only="true"/>
+                        <status-bar id="OrderStatusBar" status-id="${ord.statusId}" status-flow-id="Default" stages="${ord.stageStatusIds}" read-only="true"
+                                labels="${orderStatusLabels}"/>
                     </container>
                 </container>
                 <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

@@ -39,7 +39,11 @@ const dec = value => toDecimal(value == null || value === "" ? 0 : value)
 const zero = () => toDecimal(0)
 const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+// a purchase request's status in Purchasing's words, in its list and history (mr-mantle StatusLabels.js purchaseRequest): a
+// request In Progress after its approval is Approved, a submitted one refused at its revision Refused (as its detail says)
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const statusText = (statusId, refused) => statusLabels.statusLabel(statusId, "purchaseRequest", {refused: !!refused})
+const mantleRequests = () => ec.resource.script("component://mr-mantle/service/mantle/request/PurchaseRequests.js")
 
 // ===== the list =====
 // The request ids the user is one of the people of (filed by, or a party other than the organization): a requester's scope.
@@ -121,15 +125,17 @@ function sourcingOf(requestIds) {
     }
     return totals
 }
-const approvalText = statusId =>
-    ({
-        ReqDraft: "Not submitted",
-        ReqSubmitted: "Waiting for approval",
-        ReqReviewed: "Waiting for approval",
-        ReqInProgress: "Approved",
-        ReqCompleted: "Approved",
-        ReqCancelled: "Cancelled"
-    })[statusId] || ""
+const approvalText = (statusId, refused) =>
+    statusId === "ReqSubmitted" && refused
+        ? "Refused"
+        : {
+              ReqDraft: "Not submitted",
+              ReqSubmitted: "Waiting for approval",
+              ReqReviewed: "Waiting for approval",
+              ReqInProgress: "Approved",
+              ReqCompleted: "Approved",
+              ReqCancelled: "Cancelled"
+          }[statusId] || ""
 // The Requests list (design §4 RequestFind and RequestList): the requests of a view and filters with their requester,
 // organization, facility, due date, approval and the approved, sourced and remaining quantities of their lines.
 function findRequests(p) {
@@ -149,6 +155,10 @@ function findRequests(p) {
     if (definition.sourcing) list = list.filter(row => totals[row.requestId].remaining.compare(0) > 0)
     if (definition.due) list = list.filter(row => row.responseRequiredDate && ms(row.responseRequiredDate) <= horizon)
     const names = lib.partyNames(list.flatMap(row => [row.filedByPartyId, row.partyId]))
+    // the submitted requests refused at their revision, read once for the list
+    const refused = mantleRequests().refusedAtRevision(
+        list.filter(row => row.statusId === "ReqSubmitted").map(row => row.requestId)
+    )
     const rowsOut = list.map(row => {
         const total = totals[row.requestId]
         const facility = row.facilityId ? one("mantle.facility.Facility", {facilityId: row.facilityId}) : null
@@ -159,14 +169,14 @@ function findRequests(p) {
             organizationName: names[row.partyId] || row.partyId,
             facilityName: facility ? facility.facilityName || facility.facilityId : "",
             statusId: row.statusId,
-            statusText: statusText(row.statusId),
+            statusText: statusText(row.statusId, refused.has(row.requestId)),
             statusColor: statusColors[row.statusId] || "grey-8",
             dueText: dateText(row.responseRequiredDate),
             overdue:
                 !!row.responseRequiredDate &&
                 ms(row.responseRequiredDate) < ms(ec.user.nowTimestamp) &&
                 !closedStatuses.includes(row.statusId),
-            approvalText: approvalText(row.statusId),
+            approvalText: approvalText(row.statusId, refused.has(row.requestId)),
             linesText: String(total.lines),
             sourcedText: total.approved.compare(0) > 0 ? quantityText(total.sourced) + " of " + quantityText(total.approved) : "",
             remainingText: total.approved.compare(0) > 0 ? quantityText(total.remaining) : "",

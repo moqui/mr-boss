@@ -36,8 +36,11 @@ const sumOf = (list, field) => list.reduce((total, row) => total + number(row[fi
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)
     if (!ids.length) return new Map()
+    // a status in the app's words (mr-mantle StatusLabels.js): a return's as Customer Service says it, any other its description
+    if (entity === "moqui.basic.StatusItem") return new Map(ids.map(id => [id, statusLabels.statusLabel(id, "return")]))
     return new Map(Array.from(find(entity).condition(field, "in", ids).list()).map(row => [row[field], row[nameField]]))
 }
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 // The internal organizations of the user's returns: a customer return's vendor, a supplier return's customer.
 function internalOrganizations(userScope) {
     if (userScope.facilityOwnerIds) return userScope.partyOwnerIds

@@ -417,7 +417,10 @@ function findCases(p) {
         }
     })
     return Object.assign(pageFields(found), {
-        cases: decorate(visible),
+        // each row's canEdit by the rule of every case change (CustomerService.js caseEditable), for its Change status
+        cases: decorate(visible).map(row =>
+            Object.assign(row, {canEdit: cs.caseEditable(userScope, {assigneePartyId: row.assigneePartyId || null})})
+        ),
         view,
         viewText: views[view],
         views: Object.entries(views).map(([key, label]) => ({key, label, current: key === view}))
@@ -678,9 +681,8 @@ function caseDetail(p) {
     const [decorated] = decorate([row])
     const parties = rows(PARTY, {requestId: p.requestId}).filter(party => lib.active(party))
     const contactPartyId = parties.find(party => party.roleTypeId === "Reporter")?.partyId || null
-    const me = userScope.partyId
-    const mine = !decorated.assigneePartyId || decorated.assigneePartyId === me
-    const canEdit = !!userScope.capabilities.caseEdit && (mine || !!userScope.capabilities.caseManage)
+    // the one rule of every case write (CustomerService.js caseEditable): the agent's own or an unassigned case, any for a manager
+    const canEdit = cs.caseEditable(userScope, {assigneePartyId: decorated.assigneePartyId || null})
     const open = !["ReqCompleted", "ReqCancelled"].includes(row.statusId)
     const workflow = mappingsOf(row.caseWorkflowId)
     const moves = workflow.transitions
@@ -805,6 +807,7 @@ const outcomeOf = {
     ASSIGNEE_UNAVAILABLE: "AssigneeUnavailable",
     RECORD_UNAVAILABLE: "Forbidden",
     PERMISSION_DENIED: "Forbidden",
+    CASE_NOT_YOURS: "Forbidden",
     REPLY_UNAVAILABLE: "Forbidden"
 }
 function applyBatch(p) {
@@ -822,6 +825,8 @@ function applyBatch(p) {
         reply: "apply#SavedReply"
     }
     if (!services[operation]) denied("OPERATION_UNKNOWN", "Unknown case change " + operation)
+    // a user who changes no case is refused once, not on each case
+    if (!userScope.capabilities.caseEdit) denied("PERMISSION_DENIED", "SUPPORT_CASE_EDIT is required")
     const request = {
         ids,
         operation,
@@ -843,9 +848,15 @@ function applyBatch(p) {
     const results = []
     for (const requestId of ids) {
         try {
-            cs.recordOf(userScope, "case", requestId)
+            // each case by the rule of every case write: the agent's own or an unassigned one, any for a manager
+            cs.requireCaseEdit(userScope, requestId)
         } catch (error) {
-            results.push({requestId, outcome: "Forbidden", message: L("Not available to you")})
+            const notYours = lib.reasonCode(error) === "CASE_NOT_YOURS"
+            results.push({
+                requestId,
+                outcome: "Forbidden",
+                message: notYours ? L("Another agent's case: a service manager may change it") : L("Not available to you")
+            })
             continue
         }
         const parameters = {requestId, caseRevision: revisions[requestId] ?? null}

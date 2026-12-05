@@ -27,8 +27,10 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="followUpCase">
         <actions>
+            <!-- a follow-up is a new case, every agent's to open from a closed case they see, a colleague's too: the case is
+                checked as visible, not as theirs to change, and Mantle's create#FollowUpCase requires SUPPORT_CASE_EDIT -->
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
-                    in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
+                    in-map="{appRoot:appRoot, recordType:'case', recordId:requestId}"/>
             <service-call name="mantle.request.SupportCaseServices.create#FollowUpCase" out-map="followed"
                     in-map="{requestId:requestId, requestName:(requestName || null), description:(description || null),
                         reason:(reason || null)}"/>

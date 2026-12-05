@@ -53,7 +53,9 @@ function namesOf(entity, field, nameField, values) {
         Array.from(find(entity).condition(field, "in", wanted).list()).map(row => [row[field], row[nameField] || row[field]])
     )
 }
-const statusNames = ids => namesOf("moqui.basic.StatusItem", "statusId", "description", ids)
+// a status in the app's words (mr-mantle StatusLabels.js): a return's as Customer Service says it, any other its description
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const statusNames = ids => new Map(unique(ids).map(id => [id, statusLabels.statusLabel(id, "return")]))
 const enumNames = ids => namesOf("moqui.basic.Enumeration", "enumId", "description", ids)
 function buyersFor(userScope, organizationPartyId) {
     if (blank(organizationPartyId)) return userScope.ownerIds || internalIds()
@@ -395,7 +397,7 @@ function returnDetail(p) {
         const ordered = sumOf(rows("mantle.order.OrderItem", {orderId}), "quantity")
         return {
             orderId,
-            statusText: order ? statusNames([order.statusId]).get(order.statusId) || order.statusId : "",
+            statusText: order ? statusLabels.statusLabel(order.statusId, "purchaseOrder", {orderId}) : "",
             receiptId: receipt?.shipmentId || null,
             receiptText: receipt
                 ? "Expected receipt " +

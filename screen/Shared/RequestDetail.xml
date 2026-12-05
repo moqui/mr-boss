@@ -499,9 +499,8 @@ along with this software (see the LICENSE.md file). If not, see
             request = detail.request
             // a support case (impl-customer-service P2, F8, F64): its Complete and Cancel belong to Customer Service; a user
             // without SUPPORT_CASE_EDIT sees neither here and is sent to CaseDetail, one with it moves through Mantle
-            caseLocked = false
-            if (ec.entity.find('mantle.request.support.CaseProfile').condition('requestId', requestId).disableAuthz().count() > 0)
-                caseLocked = !ec.user.hasPermission('SUPPORT_CASE_EDIT') ? 'locked' : 'routed'
+            const caseProfile = ec.entity.find('mantle.request.support.CaseProfile').condition('requestId', requestId).disableAuthz().one()
+            caseLocked = !caseProfile ? false : !ec.user.hasPermission('SUPPORT_CASE_EDIT') ? 'locked' : 'routed'
             canSubmit = !!detail.canSubmit
             canCancel = !!detail.canCancel && caseLocked !== 'locked'
             canEdit = !!detail.canEdit
@@ -514,6 +513,16 @@ along with this software (see the LICENSE.md file). If not, see
             stageStatusIds = projects ? (pd.stageStatusIds || []) : (detail.stageStatusIds || [])
             allowedStatusIds = projects ? (pd.allowedStatusIds || []) : (detail.allowedStatusIds || [])
             if (caseLocked === 'locked') allowedStatusIds = Array.from(allowedStatusIds).filter((statusId) => statusId !== 'ReqCompleted' && statusId !== 'ReqCancelled')
+            // the stages in the request's words (mr-mantle StatusLabels.js): a support case its workflow's agent labels, as in Customer
+            // Service (supportCase), a purchase request Purchasing's (purchaseRequest: Draft, Submitted, Reviewed, Approved...); any
+            // other request keeps the status descriptions. A submitted purchase request refused at its revision is Refused, as in
+            // Purchasing's list (mr-mantle PurchaseRequests.js refusedAtRevision)
+            const requestLabels = ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js')
+            requestStatusLabels = caseProfile ? requestLabels.statusLabels('supportCase', {caseWorkflowId: caseProfile.caseWorkflowId})
+                    : purchaseRequest ? requestLabels.statusLabels('purchaseRequest') : null
+            if (purchaseRequest && request.statusId === 'ReqSubmitted' && ec.resource
+                    .script('component://mr-mantle/service/mantle/request/PurchaseRequests.js').refusedAtRevision([requestId]).has(requestId))
+                requestStatusLabels.ReqSubmitted = requestLabels.statusLabel('ReqSubmitted', 'purchaseRequest', {refused: true})
             // a client contact opens no contact (Commons is not its): the people without links
             partyList = (detail.partyList || []).map((one) => clientView ? Object.assign({}, one, {url: null}) : one)
             taskList = detail.taskList || []
@@ -668,7 +677,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md-auto m-record-status">
                             <status-bar id="RequestStatusBar" status-id="${request.statusId}" stages="${stageStatusIds}" allowed-status-ids="${allowedStatusIds}"
                                     transition="changeStatus" parameter-name="toStatusId" parameter-map="{requestId:requestId, tab:tab}"
-                                    title="${request.requestName || requestId}"/>
+                                    title="${request.requestName || requestId}" labels="${requestStatusLabels}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -746,7 +755,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md-auto m-record-status">
                             <status-bar id="RequestStatusBar" status-id="${request.statusId}" stages="${stageStatusIds}" allowed-status-ids="${allowedStatusIds}"
                                     transition="changeStatus" parameter-name="toStatusId" parameter-map="{requestId:requestId, tab:tab}"
-                                    title="${request.requestName || requestId}"/>
+                                    title="${request.requestName || requestId}" labels="${requestStatusLabels}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

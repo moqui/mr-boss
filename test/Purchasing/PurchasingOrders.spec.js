@@ -96,6 +96,9 @@ feature(
             render.output.includes("Add line")
             render.output.includes("Place")
             render.output.includes("Lines · 1")
+            // the status-bar's stages in Purchasing's words (mr-mantle StatusLabels.js purchaseOrder)
+            render.output.includes('data-stage="OrderOpen" aria-current="step">Draft</span>')
+            render.output.includes('data-stage="OrderPlaced">Awaiting approval</span>')
             // the draft has no ship-to address: no View map (design-crosscut §3.32; MapLinks.js placeShown)
             !render.output.includes("View map")
             // P4: the approvals section (template/PurchasingOrderApprovals.xml) of a draft
@@ -219,6 +222,6 @@ feature("Home counts the drafts and the approved orders not sent, and a buyer's 
         buyer.draftCount >= 1
         buyer.unsentCount >= 1
         requester.draftCount == null
-        work.workRows.some(row => row.documentText.includes(state.secondId) && row.nextAction == "Send to the supplier")
+        work.workRows.some(row => row.documentText.includes(state.secondId) && row.nextAction.startsWith("Send to the supplier"))
     }
 })

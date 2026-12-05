@@ -4,6 +4,9 @@
 // their authorization; this adds the screen's names, links and states.
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
+// a return's status in Customer Service's words (mr-mantle StatusLabels.js return)
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const returnText = statusId => statusLabels.statusLabel(statusId, "return")
 const sum = (list, field) => list.reduce((total, row) => total.add(row[field] ?? 0), toDecimal(0))
 const quantity = value => ec.l10n.format(toDecimal(value ?? 0), "#,##0.###")
 const statusColors = {
@@ -66,7 +69,7 @@ function returnContext(parameters) {
         return Object.assign(policy.display(item), {
             productName: products[item.productId] || item.description || item.productId,
             responseName: responseName(item.returnResponseEnumId),
-            statusDescription: lib.statusText(item.statusId),
+            statusDescription: returnText(item.statusId),
             acceptedQuantity: sum(mine, "quantityAccepted"),
             rejectedQuantity: sum(mine, "quantityRejected"),
             settledQuantity: planned ? planned.settledQuantity : null,
@@ -140,7 +143,7 @@ function returnContext(parameters) {
             kindText: supplierReturn ? "Supplier return" : "Customer return",
             counterpartyId,
             counterpartyName: names[counterpartyId] || counterpartyId,
-            statusDescription: lib.statusText(header.statusId),
+            statusDescription: returnText(header.statusId),
             statusColor: statusColors[header.statusId] || "grey-7",
             counterpartyPath: supplierReturn ? "Payables/Supplier360" : "Receivables/Customer360",
             counterpartyParameters: supplierReturn

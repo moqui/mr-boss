@@ -100,6 +100,8 @@ feature("a planner reviews a draft of DEMO_1_1 with what is producible now, crea
             lib.page("WorkOrders/WorkOrderDetail/Operations", {workEffortId, lastStandalone: "true"}, "html")
         )
         const list = asUser(users.read, () => lib.page("WorkOrders/Find", {ready: "Y"}, "html"))
+        // the board's columns in Manufacturing's words (column-labels from StatusLabels.js productionRun), the qvt template's check
+        const board = asUser(users.read, () => lib.page("WorkOrders/Find", {}, "qvt"))
         const traveler = asUser(users.read, () =>
             lib.page("WorkOrders/WorkOrderDetail/Traveler", {workEffortId, lastStandalone: "true"}, "html")
         )
@@ -114,9 +116,39 @@ feature("a planner reviews a draft of DEMO_1_1 with what is producible now, crea
                     .list()
             )
         )
-        return {review, workEffortId, detail, labels, released, operations, list, traveler, picks, notices}
+        const boardData = (/:board="([^"]*)"/.exec(board.output) || [])[1] || ""
+        const boardMissing = ["Draft", "Released", "Running", "On hold", "Completed"].filter(title => !boardData.includes(title))
+        return {
+            review,
+            workEffortId,
+            detail,
+            labels,
+            released,
+            operations,
+            list,
+            board,
+            boardData,
+            boardMissing,
+            traveler,
+            picks,
+            notices
+        }
     },
-    then({review, workEffortId, detail, labels, released, operations, list, traveler, picks, notices}) {
+    then({
+        review,
+        workEffortId,
+        detail,
+        labels,
+        released,
+        operations,
+        list,
+        board,
+        boardData,
+        boardMissing,
+        traveler,
+        picks,
+        notices
+    }) {
         review.errors.length == 0
         review.output.includes("Producible now")
         review.output.includes("BOSS_MFG_BOM_PILOT")
@@ -138,6 +170,9 @@ feature("a planner reviews a draft of DEMO_1_1 with what is producible now, crea
         operations.output.includes("Ready")
         operations.output.includes("Waiting for")
         list.output.includes(workEffortId)
+        board.errors.length == 0
+        boardMissing.length == 0
+        !boardData.includes("In Planning") && !boardData.includes("In Progress")
         traveler.output.includes("Traveler: work order " + workEffortId)
         traveler.output.includes("<svg")
         picks.output.includes("Pick sheet: work order " + workEffortId)

@@ -363,7 +363,17 @@ function customerRepair(key, link = true) {
                 [made.customerPartyId, "Customer"],
                 [made.agentPartyId, "Assignee"]
             ])
-                call("create#mantle.request.RequestParty", {requestId: made.requestId, partyId, roleTypeId, fromDate: since})
+                // the case's assignee written as the case services write it (the RequestParty rule refuses any other write)
+                ec.resource
+                    .script("component://mr-mantle/service/mantle/request/SupportCases.js")
+                    .withAssigneeWrite(made.requestId, () =>
+                        call("create#mantle.request.RequestParty", {
+                            requestId: made.requestId,
+                            partyId,
+                            roleTypeId,
+                            fromDate: since
+                        })
+                    )
             call("create#mantle.request.RequestRecord", {
                 requestId: made.requestId,
                 recordEntityName: "mantle.product.asset.Asset",

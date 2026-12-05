@@ -23,7 +23,7 @@ const views = {
     exhausted: {label: ec.l10n.localize("Exhausted"), statuses: ["AgmStActive"], templates: false, exhausted: true},
     approval: {label: ec.l10n.localize("Draft and awaiting approval"), statuses: ["AgmStDraft", "AgmStActive"], templates: false, pending: true},
     templates: {label: ec.l10n.localize("Templates"), statuses: null, templates: true},
-    closed: {label: ec.l10n.localize("Expired, closed and cancelled"), statuses: closedStatuses, templates: false}
+    closed: {label: ec.l10n.localize("Ended: expired, closed and cancelled"), statuses: closedStatuses, templates: false}
 }
 const statusColors = {
     AgmStDraft: "grey-8",

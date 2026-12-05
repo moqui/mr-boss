@@ -230,6 +230,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <set field="contentUrl" from="sri.buildUrl('orderContent').path + '?orderId=' + encodeURIComponent(orderId)
                             + '&amp;orderContentId='"/>
                     <set field="primaryAction" from="act.place ? 'place' : act.approve ? 'approve' : act.send ? 'send' : null"/>
+                    <!-- the status-bar's stages in Purchasing's words (mr-mantle StatusLabels.js purchaseOrder: Draft, Awaiting
+                        approval, Approved, Sent...), the current one as its chip in the list reads (In revision for a held one
+                        whose holds are all Change holds) -->
+                    <script><![CDATA[
+                        const orderLabels = ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js')
+                        poStatusLabels = Object.assign(orderLabels.statusLabels('purchaseOrder'),
+                                po.statusId ? {[po.statusId]: orderLabels.statusLabel(po.statusId, 'purchaseOrder', {orderId: orderId})} : {})
+                    ]]></script>
                 </if>
             </actions>
             <widgets>
@@ -263,7 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
                                     <status-bar id="PurchaseOrderStatusBar" status-id="${po.statusId}" status-flow-id="Default"
-                                            stages="${po.stageStatusIds}" read-only="true"/>
+                                            stages="${po.stageStatusIds}" read-only="true" labels="${poStatusLabels}"/>
                                 </container>
                             </container>
                             <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

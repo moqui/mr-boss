@@ -278,7 +278,9 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const statusIds = Array.from(new Set(requests.map((row) => row.statusId).filter((id) => id)))
             const colors = ec.service.sync().name('org.moqui.ui.StatusServices.get#StatusColors').parameters({statusIdList: statusIds}).call()?.colors || {}
-            const statusLabel = (id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id) : ''
+            // the page's labels at once: a case's agent label (mr-mantle StatusLabels.js caseLabels), any other request's description
+            const caseLabels = ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js')
+                    .caseLabels(requests.map((row) => ({requestId: row.requestId, statusId: row.statusId})))
             const enumLabel = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : ''
             const toMillis = (value) => {
                 if (value == null || value === '') return null
@@ -303,7 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const done = work[id] || {done: 0, total: 0}
                 rowList.push({requestId: id, requestName: row.requestName || id, url: '/qapps/Projects/Requests/RequestDetail?requestId=' + encodeURIComponent(id),
                     requestTypeEnumId: row.requestTypeEnumId || null, typeLabel: enumLabel(row.requestTypeEnumId),
-                    statusId: row.statusId || null, statusLabel: statusLabel(row.statusId), statusColor: colors[row.statusId] || 'grey-7', isClosed: closed,
+                    statusId: row.statusId || null, statusLabel: caseLabels[row.requestId] || '', statusColor: colors[row.statusId] || 'grey-7', isClosed: closed,
                     rootWorkEffortId: row.rootWorkEffortId || null, projectName: row.rootWorkEffortId ? (projectNames[row.rootWorkEffortId] || row.rootWorkEffortId) : '',
                     customerPartyId: customer, customerName: customer ? (names[customer] || customer) : '',
                     assigneePartyId: assignee, assigneeName: assignee ? (names[assignee] || assignee) : '', isMine: !!me && assignee === me,
@@ -312,7 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
                     channel: channel[0], channelLabel: L(channel[1]), channelIcon: channel[2], workDone: done.done, workTotal: done.total,
                     workText: done.total ? done.done + '/' + done.total : '', requestDateText: dateText(toMillis(row.requestDate)),
                     updatedText: dateText(toMillis(row.lastUpdatedStamp) ?? toMillis(row.requestDate)),
-                    statusId_display: statusLabel(row.statusId), assigneePartyId_display: assignee ? (names[assignee] || assignee) : '',
+                    statusId_display: caseLabels[row.requestId] || '', assigneePartyId_display: assignee ? (names[assignee] || assignee) : '',
                     rootWorkEffortId_display: row.rootWorkEffortId ? (projectNames[row.rootWorkEffortId] || row.rootWorkEffortId) : '',
                     requestTypeEnumId_display: enumLabel(row.requestTypeEnumId)})
             }
@@ -396,10 +398,9 @@ along with this software (see the LICENSE.md file). If not, see
             const caseGuard = ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js')
             switch (action) {
                 case 'status': {
-                    if (['ReqCompleted', 'ReqCancelled'].includes(text) || request.statusId === 'ReqCompleted') {
-                        const routed = caseGuard.resolve(requestId, text, resolutionEnumId, comment)
-                        if (routed) { message = routed.message; return }
-                    }
+                    // a support case's every move is its workflow's (transition#Case, the agent's own or an unassigned case)
+                    const routed = caseGuard.resolve(requestId, text, resolutionEnumId, comment)
+                    if (routed) { message = routed.message; return }
                     const moves = {ReqSubmitted: ['ReqReviewed', 'ReqInProgress', 'ReqCompleted', 'ReqCancelled'], ReqReviewed: ['ReqInProgress', 'ReqCompleted', 'ReqCancelled'],
                         ReqInProgress: ['ReqSubmitted', 'ReqCompleted', 'ReqCancelled'], ReqCompleted: ['ReqInProgress']}
                     if (!(moves[request.statusId] || []).includes(text)) {
@@ -423,6 +424,9 @@ along with this software (see the LICENSE.md file). If not, see
                     return
                 }
                 case 'assign': {
+                    // a support case is assigned through update#Case (its own-or-unassigned and team rules), or refused
+                    const routedAssign = caseGuard.assign(requestId, text)
+                    if (routedAssign) { if (routedAssign.message) message = routedAssign.message; return }
                     if (text) {
                         const party = ec.entity.find('mantle.party.PartyDetail').condition('partyId', text).one()
                         if (party == null || party.disabled === 'Y' || (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId)) {
@@ -438,6 +442,8 @@ along with this software (see the LICENSE.md file). If not, see
                     return
                 }
                 case 'project': {
+                    // on a support case, the rule of every case change (the agent's own or an unassigned case)
+                    caseGuard.change(requestId)
                     if (text) {
                         const projectAccess = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: text, need: 'update'}).call()
                         if (ec.message.hasError()) return
@@ -451,6 +457,9 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 case 'priority': {
                     if (!/^[1-9]$/.test(text)) { ec.message.addError(L('A priority is 1 (highest) to 9 (lowest)')); return }
+                    // a support case's priority through update#Case (the agent's own or an unassigned case)
+                    const routedPriority = caseGuard.priority(requestId, Number(text))
+                    if (routedPriority) { if (routedPriority.message) message = routedPriority.message; return }
                     update({priority: Number(text)})
                     if (!ec.message.hasError()) message = ec.resource.expand('Priority ${priority}', '', {priority: text})
                     return
@@ -464,6 +473,7 @@ along with this software (see the LICENSE.md file). If not, see
                     return
                 }
                 case 'type': {
+                    caseGuard.change(requestId)
                     const type = ec.entity.find('moqui.basic.Enumeration').condition('enumId', text).useCache(true).one()
                     if (type == null || type.enumTypeId !== 'RequestType') { ec.message.addError(ec.resource.expand('${text} is not a request type', '', {text})); return }
                     update({requestTypeEnumId: text})
@@ -547,6 +557,11 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const access = ec.service.sync().name('ironstone.projects.ProjectRequestServices.get#ProjectRequestAccess').parameters({requestId: requestId, need: 'triage'}).call() || {}
             if (ec.message.hasError()) return
+            // a support case is changed by the rule of every case change (the agent's own or an unassigned case, CaseGuard change),
+            // its priority through update#Case
+            const caseGuard = ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js')
+            const isCase = caseGuard.change(requestId)
+            let casePriority = null
             const fields = {requestId: requestId}
             if (requestName != null) {
                 const name = String(requestName).trim()
@@ -560,7 +575,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             if (priority != null && priority !== '') {
                 if (!/^[1-9]$/.test(String(priority))) { ec.message.addError(L('A priority is 1 (highest) to 9 (lowest)')); return }
-                fields.priority = Number(priority)
+                if (isCase) { if (Number(priority) !== Number(access.request.priority)) casePriority = Number(priority) }
+                else fields.priority = Number(priority)
             }
             if (description != null) fields.description = String(description)
             if (responseRequiredDate != null) {
@@ -585,13 +601,23 @@ along with this software (see the LICENSE.md file). If not, see
                 if (ec.message.hasError()) return
                 fields.rootWorkEffortId = rootWorkEffortId
             }
+            // a support case's priority before its assignee: a save that hands it to a colleague changes it while it is the user's
+            if (casePriority != null) {
+                caseGuard.priority(requestId, casePriority)
+                if (ec.message.hasError()) return
+            }
             if (assigneePartyId) {
                 const assignee = ec.entity.find('mantle.party.PartyDetail').condition('partyId', assigneePartyId).one()
                 if (assignee == null || assignee.disabled === 'Y' || (assignee.privateOwnerUserId && assignee.privateOwnerUserId !== ec.user.userId)) {
                     ec.message.addError(ec.resource.expand('${id} is not someone a request can be assigned to', '', {id: assigneePartyId})); return }
                 const current = Array.from(ec.entity.find('mantle.request.RequestParty').condition('requestId', requestId).condition('roleTypeId', 'Assignee')
                         .conditionDate('fromDate', 'thruDate', null).list()).map((rp) => rp.partyId)
-                if (!(current.length === 1 && current[0] === assigneePartyId)) fields.assignToPartyId = assigneePartyId
+                if (!(current.length === 1 && current[0] === assigneePartyId)) {
+                    // a support case's assignee through update#Case (its rules), or refused; any other request's here
+                    const routedAssign = caseGuard.assign(requestId, assigneePartyId)
+                    if (ec.message.hasError()) return
+                    if (!routedAssign) fields.assignToPartyId = assigneePartyId
+                }
             }
             ec.service.sync().name('mantle.request.RequestServices.update#Request').parameters(fields).call()
             if (!ec.message.hasError()) message = L('Request saved')
@@ -668,8 +694,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const fields = {}
             if (!access.request.rootWorkEffortId && item.rootWorkEffortId) fields.rootWorkEffortId = item.rootWorkEffortId
-            if (access.request.statusId === 'ReqSubmitted') fields.statusId = 'ReqReviewed'
             if (Object.keys(fields).length) ec.service.sync().name('mantle.request.RequestServices.update#Request').parameters(Object.assign({requestId}, fields)).call()
+            // the linked work accepts the request (Mantle's accept#RequestWork: a support case's move written on it)
+            if (!ec.message.hasError()) ec.service.sync().name('mantle.request.RequestServices.accept#RequestWork').parameters({requestId: requestId}).call()
             if (!ec.message.hasError()) message = ec.resource.expand('${key} is the request\'s work', '', {key})
         ]]></script></actions>
     </service>
@@ -705,6 +732,10 @@ along with this software (see the LICENSE.md file). If not, see
             const access = ec.service.sync().name('ironstone.projects.ProjectRequestServices.get#ProjectRequestAccess').parameters({requestId: requestId, need: 'triage'}).call() || {}
             if (ec.message.hasError()) return
             if (!ec.user.isInGroup('BOSS_PROJECT_MANAGER') && !ec.user.isInGroup('ADMIN')) { ec.message.addError(ec.l10n.localize('Only project managers make projects')); return }
+            // a support case is never converted to a project (Mantle's convert#RequestToProject refuses it, REQUEST_IS_CASE):
+            // refused before the project is made, so none is left behind
+            if (ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js').isCase(requestId)) {
+                ec.message.addError('REQUEST_IS_CASE: ' + ec.l10n.localize('A support case is not converted to a project; link its work to a project instead')); return }
             const customer = Array.from(ec.entity.find('mantle.request.RequestParty').condition('requestId', requestId).condition('roleTypeId', 'Customer')
                     .conditionDate('fromDate', 'thruDate', null).list())[0]?.partyId || null
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.create#QuickProject').parameters({workEffortId: workEffortId,

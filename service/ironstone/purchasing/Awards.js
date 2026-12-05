@@ -89,7 +89,9 @@ function quoteAwards(p) {
         awardState: "awarded",
         awardText: ec.resource.expand("Awarded: purchase order ${orderId} · ${status}", "", {
             orderId: order.orderId,
-            status: statusText(order.statusId)
+            status: ec.resource
+                .script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+                .statusLabel(order.statusId, "purchaseOrder", {orderId: order.orderId})
         }),
         awardRows,
         purchaseOrderUrl: purchasing.recordUrl("order", order.orderId)

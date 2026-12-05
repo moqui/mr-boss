@@ -91,6 +91,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="statusOptions" from="Array.from(workflow.mappingList || []).filter((row) =&gt; row.statusId != 'ReqDraft')
                 .map((row) =&gt; ({key: row.statusId, text: row.agentLabel}))"/>
         <set field="boardColumns" from="statusOptions.map((option) =&gt; option.key)"/>
+        <!-- the board's column titles in the agents' words (New, Accepted, Resolved), localized as the chips are -->
+        <set field="boardLabels" from="Object.fromEntries(statusOptions.map((option) =&gt; [option.key, ec.l10n.localize(option.text)]))"/>
         <set field="filtered" from="!!(text || requestCategoryId || statusCategoryEnumId || bandEnumId || customerPartyId
                 || assigneePartyId || requestTypeEnumId || tagEnumId)"/>
         <set field="emptyText" from="filtered ? 'No case matches these filters.' : found?.view == 'slaRisk'
@@ -327,7 +329,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="actions">
                         <default-field title="">
                             <container-dialog id="CaseStatus_${requestId}" button-text="Change status" icon="sym_o_flag"
-                                    width="520" title="Change the status of case ${requestId}" condition="can.caseEdit">
+                                    width="520" title="Change the status of case ${requestId}" condition="canEdit">
                                 <form-single name="ChangeCaseStatus" transition="changeCaseStatus" map="{requestId:requestId}">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="toStatusId" from="statusId">
@@ -371,7 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </column>
                     </columns>
                     <view-board group-field="statusId" card-title-field="requestId" card-fields="customerName,bandText,assigneeName"
-                            key-fields="requestId" column-order="${boardColumns}" status-type-id="Request" status-flow-id="Default"
+                            key-fields="requestId" column-order="${boardColumns}" column-labels="${boardLabels}" status-type-id="Request" status-flow-id="Default"
                             transition="changeCaseStatus" move-condition="can.caseEdit"/>
                 </form-list>
                 <label text="${emptyText}" type="p" style="q-pa-md m-muted" condition="!cases.length"/>

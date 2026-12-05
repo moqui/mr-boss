@@ -10,6 +10,9 @@
 // screens after check#Record.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
+// a sales order's status in the words Sales uses (mr-mantle StatusLabels.js salesOrder): Awaiting approval, On hold or In revision
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const orderText = (statusId, context) => statusLabels.statusLabel(statusId, "salesOrder", context)
 const {find, one, rows, ms} = lib
 
 const ORDER_PART = "mantle.order.OrderHeaderAndPart"
@@ -110,11 +113,13 @@ function serviceOrders(p) {
     }
     const truncated = ids.length > findCap
     const orders = []
+    // the held orders held only for a change read In revision, read once for the list
+    const inRevision = new Set(statusLabels.revisionHolds(ids.slice(0, findCap)))
     for (const orderId of ids.slice(0, findCap)) {
         // each order on its own: one out of scope is left out, one that fails to read is named in the log
         try {
             cs.recordOf(userScope, "order", orderId)
-            orders.push(orderRow(orderId))
+            orders.push(orderRow(orderId, inRevision.has(orderId)))
         } catch (error) {
             if (lib.reasonCode(error) !== "RECORD_UNAVAILABLE")
                 ec.logger.error("Customer Service order " + orderId + " was not read: " + error.message)
@@ -127,8 +132,9 @@ function serviceOrders(p) {
         message: orders.length ? "" : L("No order matches")
     })
 }
-// An order's row for OrderResults: customer, dates, total, the order, fulfillment and payment states and the next delivery.
-function orderRow(orderId) {
+// An order's row for OrderResults: customer, dates, total, the order, fulfillment and payment states and the next delivery;
+// inRevision from the list's one read of its holds (StatusLabels.js revisionHolds), else On hold.
+function orderRow(orderId, inRevision = false) {
     const order = one("mantle.order.OrderHeader", {orderId})
     const parts = rows("mantle.order.OrderPart", {orderId})
     const customerIds = Array.from(new Set(parts.map(part => part.customerPartyId).filter(Boolean)))
@@ -148,7 +154,7 @@ function orderRow(orderId) {
         currencyUomId: order.currencyUomId,
         totalText: amountRead() ? money(order.grandTotal ?? 0, order.currencyUomId) : withheld(),
         statusId: order.statusId,
-        statusText: cs.statusText(order.statusId),
+        statusText: orderText(order.statusId, {inRevision}),
         statusColor: order.statusId === "OrderHold" ? "warning" : order.statusId === "OrderCancelled" ? "grey-7" : "primary",
         fulfillmentText: fulfillment,
         paymentText: paymentText(orderId),
@@ -254,7 +260,7 @@ function orderDetail(p) {
                 .map(cs.partyName)
                 .join(", "),
             statusId: order.statusId,
-            statusText: cs.statusText(order.statusId),
+            statusText: orderText(order.statusId, {orderId: order.orderId}),
             held: order.statusId === "OrderHold" || holds.length > 0,
             entryText: textOf(order.entryDate),
             placedText: textOf(order.placedDate),
@@ -315,8 +321,8 @@ function statusHistory(orderId) {
             .list()
     ).map(row => ({
         dateText: textOf(row.changedDate),
-        fromText: row.oldValueText ? cs.statusText(row.oldValueText) : "",
-        toText: cs.statusText(row.newValueText)
+        fromText: row.oldValueText ? orderText(row.oldValueText) : "",
+        toText: orderText(row.newValueText)
     }))
 }
 // The cases the user sees that are linked to a record (RequestRecord).

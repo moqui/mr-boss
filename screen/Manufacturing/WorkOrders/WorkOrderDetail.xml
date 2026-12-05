@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="run.estimatedCompletionText"/>
                             <label text="Released ${run.releaseDateText} · revision ${run.revision}" type="div"
                                     style="text-caption m-muted" condition="run.releaseDateText"/>
-                            <label text="Draft · revision ${run.revision}${run.stagedApproved ? ' · staged release approved ' + run.stagedApprovedText : ''}"
+                            <label text="Not released · revision ${run.revision}${run.stagedApproved ? ' · staged release approved ' + run.stagedApprovedText : ''}"
                                     type="div" style="text-caption m-muted" condition="!run.releaseDateText"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">

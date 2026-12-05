@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     first part sells, theirs and their teams' or, for SALES_TEAM_VIEW, the organization's, and for an order approver those awaiting
     approval or held; never a quote not yet placed, a quote template, a recurring base or an open cart), paged in the query, with the
     saved lists Recent, Awaiting approval (the approver's queue, each row with its pre-approval warnings, which tell and do not
-    refuse), Held, To fulfill, Part fulfilled, To invoice, Drafts and Cancelled, found by text, organization, customer, opportunity and
+    refuse), On hold, To fulfill, Part fulfilled, To invoice, Drafts and Cancelled, found by text, organization, customer, opportunity and
     mine; each row opens the one OrderDetail route with its customer, kind, state, total, holds and progress (shipped by line unit,
     billed by currency). New order for a holder of SALES_ORDER_EDIT (create#SalesOrder checks the organization, customer, opportunity
     and store); OrderBatch on the rows' selection approves or closes remainders, each order on its own through Mantle's guarded verbs
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                 salesOpportunityId: salesOpportunityId || null}"/>
         <!-- the saved lists (design §6): each a link to this list with its filter -->
         <set field="savedLists" from="[{label: 'Recent', list: 'recent'}, {label: 'Awaiting approval', list: 'awaiting'},
-                {label: 'Held', list: 'held'}, {label: 'To fulfill', list: 'toFulfill'}, {label: 'Part fulfilled', list: 'partFulfilled'},
+                {label: 'On hold', list: 'held'}, {label: 'To fulfill', list: 'toFulfill'}, {label: 'Part fulfilled', list: 'partFulfilled'},
                 {label: 'To invoice', list: 'toInvoice'}, {label: 'Drafts', list: 'draft'}, {label: 'Cancelled', list: 'cancelled'}]"/>
         <set field="showAwaitingNote" from="list == 'awaiting'"/>
     </actions>
@@ -144,8 +144,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <drop-down allow-empty="false">
                                 <option key="recent" text="Recent"/>
                                 <option key="awaiting" text="Awaiting approval"/>
-                                <option key="held" text="Held"/>
-                                <option key="blocked" text="Awaiting approval or held"/>
+                                <option key="held" text="On hold"/>
+                                <option key="blocked" text="Awaiting approval or on hold"/>
                                 <option key="toFulfill" text="To fulfill"/>
                                 <option key="partFulfilled" text="Part fulfilled"/>
                                 <option key="toInvoice" text="To invoice"/>

@@ -12,6 +12,8 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
 const orders = () => ec.resource.script("component://mr-boss/service/ironstone/customerservice/Orders.js")
 const {one, rows, call, denied, ms} = lib
+// a return's status in Customer Service's words (mr-mantle StatusLabels.js return)
+const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 
 const P = "mantle.order.ReturnPolicyServices."
 const HEADER = "mantle.order.return.ReturnHeader"
@@ -267,7 +269,7 @@ function itemRows(returnId, amounts) {
                 responseText: cs.enumText(item.returnResponseEnumId),
                 returnReasonEnumId: item.returnReasonEnumId,
                 returnResponseEnumId: item.returnResponseEnumId,
-                statusText: cs.statusText(item.statusId),
+                statusText: statusLabels.statusLabel(item.statusId, "return"),
                 statusId: item.statusId,
                 authorizedQuantity: qty(item.returnQuantity),
                 receivedQuantity: qty(item.receivedQuantity),

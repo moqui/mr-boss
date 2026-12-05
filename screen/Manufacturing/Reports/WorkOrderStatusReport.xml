@@ -33,10 +33,9 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <!-- the selected plant until the parameters name a facility or clear it (every facility) -->
         <set field="reportFacilityId" from="facilityId == null ? (manufacturing.plantId || null) : (facilityId || null)"/>
-        <set field="statusOptions" from="[{value:'all', label:'Every status'}, {value:'WeInPlanning', label:'Draft'},
-                {value:'WeApproved', label:'Released'}, {value:'WeInProgress', label:'In progress'},
-                {value:'WeOnHold', label:'On hold'}, {value:'WeComplete,WeClosed', label:'Completed'},
-                {value:'WeCancelled', label:'Cancelled'}]"/>
+        <!-- the statuses in the words of the work order chips (mr-mantle StatusLabels.js productionRun) -->
+        <set field="statusOptions" from="[{value:'all', label:ec.l10n.localize('Every status')}]
+                .concat(ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').statusOptions('productionRun'))"/>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:reportFacilityId,
                 statusId:statusId || null, productId:productId || null, assigneePartyId:assigneePartyId || null,
                 dueFrom:dueFrom || null, dueThru:dueThru || null, completedFrom:completedFrom || null,

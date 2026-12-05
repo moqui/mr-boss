@@ -93,6 +93,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="orderRowsPageMaxIndex" from="found?.orderRowsPageMaxIndex"/>
         <set field="orderRowsPageRangeLow" from="found?.orderRowsPageRangeLow"/>
         <set field="orderRowsPageRangeHigh" from="found?.orderRowsPageRangeHigh"/>
+        <!-- a run's status in Manufacturing's words, the same on the filter, the chips and the board's columns
+            (mr-mantle StatusLabels.js productionRun: Draft, Released, Running, On hold, Completed, Closed, Cancelled) -->
+        <set field="runStatusLabels" from="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').statusLabels('productionRun')"/>
+        <set field="runStatusOptions" from="Object.entries(runStatusLabels).map(([value, label]) =&gt; ({value, label}))
+                .concat([{value: 'all', label: ec.l10n.localize('Any status')}])"/>
         <set field="canPlan" from="!!manufacturing.capabilities.plan"/>
         <set field="canSupervise" from="!!manufacturing.capabilities.supervise"/>
         <set field="bulkKey" from="'bulk-' + ec.user.randomString(24)"/>
@@ -197,14 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusId">
                         <header-field title="Status">
                             <drop-down allow-empty="true">
-                                <option key="WeInPlanning" text="Draft"/>
-                                <option key="WeApproved" text="Released"/>
-                                <option key="WeInProgress" text="Running"/>
-                                <option key="WeOnHold" text="On hold"/>
-                                <option key="WeComplete" text="Completed"/>
-                                <option key="WeClosed" text="Closed"/>
-                                <option key="WeCancelled" text="Cancelled"/>
-                                <option key="all" text="Any status"/>
+                                <list-options list="runStatusOptions" key="${value}" text="${label}"/>
                             </drop-down>
                         </header-field>
                         <default-field><ignored/></default-field>
@@ -267,7 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <view-board group-field="statusId" card-title-field="workEffortId" card-fields="productName,plannedText,dueText"
                             badge-field="readiness" key-fields="workEffortId,revision" transition="moveCard"
                             move-condition="canPlan || canSupervise"
-                            column-order="WeInPlanning,WeApproved,WeInProgress,WeOnHold,WeComplete"/>
+                            column-order="WeInPlanning,WeApproved,WeInProgress,WeOnHold,WeComplete" column-labels="${runStatusLabels}"/>
                     <view-calendar start-field="estimatedStartDate" end-field="estimatedCompletionDate" title-field="calendarTitle"
                             color-field="statusId" key-fields="workEffortId" card-fields="productName,plannedText,readiness"/>
                 </form-list>

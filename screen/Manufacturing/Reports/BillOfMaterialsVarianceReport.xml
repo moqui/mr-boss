@@ -258,7 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="releaseText">
-                                        <default-field title="Released">
+                                        <default-field title="Released##Production">
                                             <display/>
                                         </default-field>
                                     </field>
@@ -341,7 +341,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="releaseText">
-                                        <default-field title="Released">
+                                        <default-field title="Released##Production">
                                             <display/>
                                         </default-field>
                                     </field>
@@ -412,7 +412,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="releaseText">
-                                <default-field title="Released">
+                                <default-field title="Released##Production">
                                     <display/>
                                 </default-field>
                             </field>

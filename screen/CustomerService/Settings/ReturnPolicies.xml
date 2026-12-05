@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Return policies" type="h5"/>
-        <label type="p" style="text-caption m-muted" text="With no policy a return is reviewed by a person; a return keeps the policy row it was evaluated against."/>
+        <label type="p" style="text-caption m-muted" text="With no policy, or a policy with no return window, a person reviews a return. A return is evaluated again when it is authorized, under the policy in effect then, and keeps that one."/>
         <label type="p" style="m-negative" text="${settingsError}" condition="settingsError"/>
         <section name="ReturnPolicyOrganizationShown" condition="cfg.organizations.length &gt; 1"><widgets>
             <form-single name="ReturnPolicyOrganization" transition="chooseOrganization" map="{organizationPartyId:cfg.organizationPartyId}">
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <link url="endPolicy" text="End" link-type="hidden-form" parameter-map="{returnPolicyId:policy.returnPolicyId,
                                     organizationPartyId:cfg.organizationPartyId}" condition="cfg.canEdit &amp;&amp; policy.state == 'In effect'"
-                                    confirmation="End this policy now? Returns already evaluated keep it."/>
+                                    confirmation="End this policy now? Returns already authorized keep it; one not yet authorized is evaluated under the policy in effect when it is."/>
                         </container>
                     </box-body>
                 </container-box>

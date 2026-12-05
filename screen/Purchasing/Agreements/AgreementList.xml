@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Agreements (design-purchasing §7 Agreements; style-guide §3.2 List; impl-purchasing P13): AgreementFind and AgreementList
     over ironstone.purchasing.AgreementServices.find#Agreements (the purchase agreements and templates of the user's
-    organizations by view: Active, Expiring in 30 days, Exhausted, Draft and awaiting approval, Templates, Expired, closed and
+    organizations by view: Active, Expiring in 30 days, Exhausted, Draft and awaiting approval, Templates, Ended: expired, closed and
     cancelled; with each one's value limit, released and remaining), with saved finds; and NewAgreement: a buyer's
     (PURCHASE_ORDER_EDIT) blanket agreement or sourcing template through mantle.party.AgreementServices.store#PurchaseAgreement,
     started from a template when one is chosen (its items, prices and terms; never its releases). It opens the new agreement in
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="newAgreementValues" from="{organizationPartyId:purchasing.activeOrganizationPartyId
                 || purchasing.organizationPartyIds[0] || '', isTemplate:'N'}"/>
         <set field="viewLinks" from="[['', 'All'], ['active', 'Active'], ['expiring', 'Expiring'], ['exhausted', 'Exhausted'],
-                ['approval', 'Awaiting approval'], ['templates', 'Templates'], ['closed', 'Closed']]
+                ['approval', 'Awaiting approval'], ['templates', 'Templates'], ['closed', 'Ended']]
                 .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
         <set field="filtered" from="!!(view || statusId || vendorPartyId || text)"/>
         <set field="emptyText" from="filtered ? 'No agreement matches these filters.' : (can.buy

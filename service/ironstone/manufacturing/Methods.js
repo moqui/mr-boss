@@ -42,7 +42,8 @@ function pageFields(name, paged) {
         [name + "PageRangeHigh"]: Math.min(paged.count, (paged.pageIndex + 1) * paged.pageSize)
     }
 }
-const state = (text, color) => ({text, color})
+// a state chip: its text localized here (a key such as Released##Production reads its words)
+const state = (text, color) => ({text: ec.l10n.localize(text), color})
 
 // BillsOfMaterials: the organization's methods (find#Boms leaves pick kits out, D15), with their product, release and
 // routing as text and a state chip.
@@ -94,7 +95,7 @@ function bomList(p) {
             state: row.draftCount
                 ? state(row.draftCount + (row.draftCount === 1 ? " draft change" : " draft changes"), "warning")
                 : row.lastReleaseDate
-                  ? state("Released", "positive")
+                  ? state("Released##Production", "positive")
                   : state("Not released", "grey")
         }
     })
@@ -124,7 +125,7 @@ function routingList(p) {
         state: row.draftOperationCount
             ? state(row.draftOperationCount + (row.draftOperationCount === 1 ? " draft change" : " draft changes"), "warning")
             : row.lastReleaseDate
-              ? state("Released", "positive")
+              ? state("Released##Production", "positive")
               : state("Not released", "grey")
     }))
     return Object.assign(out, pageFields("routingRows", paged))

@@ -37,7 +37,8 @@ feature("a planner walks New work order for DEMO_1_1, creates the draft and rele
         const dialog = page.getByRole("dialog")
         dialog.getByRole("button", {name: "Release", exact: true}).click()
         waitForText(page, "Released 20")
-        page.text().includes("Approved")
+        // the status chip in Manufacturing's words (Released, not the StatusItem's Approved)
+        !page.text().includes("Approved")
         page.goto(base + "WorkOrderDetail/Operations?workEffortId=" + created).status == 200
         waitForText(page, "Assemble")
         !/Error rendering|Exception in render/.test(page.text())

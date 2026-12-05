@@ -378,7 +378,14 @@ function readOrder(orderId) {
         owners: parts.map(part => part.vendorPartyId),
         customers: customerIds,
         label: order.orderName || orderId,
-        detail: [customerIds.map(partyName).join(", "), statusText(order.statusId)].filter(Boolean).join(" · ")
+        detail: [
+            customerIds.map(partyName).join(", "),
+            ec.resource
+                .script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+                .statusLabel(order.statusId, "salesOrder", {orderId})
+        ]
+            .filter(Boolean)
+            .join(" · ")
     }
 }
 // P3: a shipment of a sales order or a customer return: one side is an internal organization (its owner), the other the
@@ -434,7 +441,15 @@ function readCase(requestId) {
         queueId: request.requestCategoryId || null,
         assigneePartyId: roleOf("Assignee"),
         label: request.requestName || requestId,
-        detail: [partyName(customerPartyId), statusText(request.statusId)].filter(Boolean).join(" · ")
+        // a case in its workflow's agent words, as Customer Service's lists say it (mr-mantle StatusLabels.js supportCase)
+        detail: [
+            partyName(customerPartyId),
+            ec.resource
+                .script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+                .statusLabel(request.statusId, "supportCase", {caseWorkflowId: profile.caseWorkflowId || null})
+        ]
+            .filter(Boolean)
+            .join(" · ")
     }
 }
 
@@ -530,7 +545,28 @@ function recordOf(userScope, kind, recordId) {
     if (!allowed) unavailable()
     // a case: in one of the user's queues, or assigned to them
     if (found.queueId !== undefined && !caseVisible(userScope, found)) unavailable()
-    return {recordType: kind, recordId, kindName: definition.name, label: found.label, detail: found.detail}
+    return {
+        recordType: kind,
+        recordId,
+        kindName: definition.name,
+        label: found.label,
+        detail: found.detail,
+        assigneePartyId: found.assigneePartyId ?? null
+    }
+}
+
+// Whether the user may change a case they may see: an agent (caseEdit) the cases assigned to them or to no one, a service
+// manager (caseManage) any. The one rule of every write path: CaseDetail's actions, the list's Change status and board move
+// (check#Record with caseEdit) and the bulk actions (Cases.js applyBatch).
+const caseEditable = (userScope, record) =>
+    !!userScope.capabilities.caseEdit &&
+    (!!userScope.capabilities.caseManage || !record.assigneePartyId || record.assigneePartyId === userScope.partyId)
+function requireCaseEdit(userScope, requestId) {
+    const record = recordOf(userScope, "case", requestId)
+    if (!userScope.capabilities.caseEdit) denied("PERMISSION_DENIED", capabilityPermissions.caseEdit + " is required")
+    if (!caseEditable(userScope, record))
+        denied("CASE_NOT_YOURS", "Case " + requestId + " is another agent's; a service manager may change it")
+    return record
 }
 
 // Whether the user sees a case they may work with by organization and customer: its queue is one of theirs, or it is
@@ -551,6 +587,8 @@ function checkRecord(p) {
             throw new Error("Unknown Customer Service capability " + p.capability)
         if (!userScope.capabilities[p.capability])
             denied("PERMISSION_DENIED", capabilityPermissions[p.capability] + " is required")
+        // a case's change: the agent's own or an unassigned one, any for a service manager
+        if (p.recordType === "case" && p.capability === "caseEdit") return requireCaseEdit(userScope, p.recordId)
     }
     return recordOf(userScope, p.recordType, p.recordId)
 }
@@ -1203,6 +1241,8 @@ const operations = {sharedContext, checkRecord, search, choices}
     customerOf,
     customerFind,
     recordOf,
+    caseEditable,
+    requireCaseEdit,
     recordUrl,
     // P2: the reads the case and settings modules share
     caseVisible,

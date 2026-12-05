@@ -242,7 +242,9 @@ along with this software (see the LICENSE.md file). If not, see
             const ids = page.map((item) => item.id)
             const statusIdsShown = Array.from(new Set(page.map((item) => item.row.statusId).filter((id) => id)))
             const colors = ec.service.sync().name('org.moqui.ui.StatusServices.get#StatusColors').parameters({statusIdList: statusIdsShown}).call()?.colors || {}
-            const statusLabel = (id) => { const item = id ? ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one() : null; return item ? (item.description || id) : (id || '') }
+            // the page's labels at once: a case's agent label (mr-mantle StatusLabels.js caseLabels), any other request's description
+            const caseLabels = ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js')
+                    .caseLabels(page.map((item) => ({requestId: item.id, statusId: item.row.statusId})))
             const enumLabel = (id) => { const item = id ? ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one() : null; return item ? (item.description || id) : (id || '') }
             const byRole = {}
             const partyIds = new Set()
@@ -265,7 +267,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const updated = toMillis(row.lastUpdatedStamp)
                 rowList.push({requestId: item.id, requestName: row.requestName || item.id, url: '/qapps/Commons/Requests/RequestDetail?requestId=' + encodeURIComponent(item.id),
                     requestTypeEnumId: row.requestTypeEnumId || null, typeLabel: enumLabel(row.requestTypeEnumId), statusId: row.statusId || null,
-                    statusLabel: statusLabel(row.statusId), statusColor: colors[row.statusId] || 'grey-7', priority: row.priority ?? null,
+                    statusLabel: caseLabels[item.id] || '', statusColor: colors[row.statusId] || 'grey-7', priority: row.priority ?? null,
                     priorityText: row.priority != null ? String(row.priority) : '', customerPartyId: customerId, customerName: customerId ? (names[customerId] || customerId) : '',
                     assigneePartyId: assigneeId, assigneeName: assigneeId ? (names[assigneeId] || assigneeId) : '', isMine: assigneeId === partyId,
                     requestDateText: dateText(toMillis(row.requestDate)), updatedText: dateText(updated), roleList: Array.from(item.entry.roles),
@@ -389,10 +391,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const first = (role) => rps.find((rp) => rp.roleTypeId === role) || null
                 const customer = first('Customer')
                 const assignee = first('Assignee')
-                const statusItem = row.statusId ? ec.entity.find('moqui.basic.StatusItem').condition('statusId', row.statusId).useCache(true).one() : null
                 const priority = row.priority ?? null
                 request = Object.assign({}, row, {typeLabel: enumLabel(row.requestTypeEnumId), resolutionLabel: enumLabel(row.requestResolutionEnumId),
-                    statusLabel: statusItem ? statusItem.description : (row.statusId || ''), statusColor: statusColor,
+                    statusLabel: ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').statusLabel(row.statusId, 'supportCase', {requestId: row.requestId}), statusColor: statusColor,
                     priorityText: priority == null ? '' : (priority <= 3 ? L('High') : priority <= 6 ? L('Normal') : L('Low')) + ' (' + priority + ')',
                     customerPartyId: customer?.partyId || null, customerName: customer ? nameOf(customer.partyId) : '',
                     customerUserId: customer ? (userIds[customer.partyId] || null) : null,
@@ -530,7 +531,10 @@ along with this software (see the LICENSE.md file). If not, see
             <entity-find-one entity-name="mantle.party.PartyDetail" value-field="assignee"><field-map field-name="partyId" from="assignToPartyId"/></entity-find-one>
             <if condition="assignee == null || assignee.disabled == 'Y' || (assignee.privateOwnerUserId &amp;&amp; assignee.privateOwnerUserId != ec.user.userId)">
                 <return error="true" message="${assignToPartyId} is not someone a request can be assigned to"/></if>
-            <service-call name="mantle.request.RequestServices.replace#RequestParty" in-map="{requestId:requestId, roleTypeId:'Assignee', newPartyId:assignToPartyId}"/>
+            <!-- a support case through update#Case (its own-or-unassigned and team rules), or refused; any other request here -->
+            <set field="routedAssign" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js').assign(requestId, assignToPartyId)"/>
+            <if condition="!routedAssign"><service-call name="mantle.request.RequestServices.replace#RequestParty"
+                    in-map="{requestId:requestId, roleTypeId:'Assignee', newPartyId:assignToPartyId}"/></if>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="assigneeName" from="assignee.organizationName || [assignee.firstName, assignee.lastName].filter((part) => part).join(' ') || assignToPartyId"/>
             <set field="message" from="ec.resource.expand('Reassigned to ${assignee}', '', {assignee:assigneeName})"/>

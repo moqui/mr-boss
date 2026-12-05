@@ -122,6 +122,8 @@ const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userSc
 const inScope = (userScope, facility) => !!facility && owns(userScope, facility.ownerPartyId)
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
 const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+// a work order's and an operation's status in Manufacturing's words (mr-mantle StatusLabels.js)
+const statusLabels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const facilityById = facilityId => (facilityId ? one("mantle.facility.Facility", {facilityId}) : null)
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
@@ -238,7 +240,7 @@ function readRun(workEffortId) {
         owners: [run.ownerPartyId],
         facilities: facility ? [facility] : [],
         label: run.workEffortName || workEffortId,
-        detail: [statusText(run.statusId), facilityName(facility)].filter(Boolean).join(" · "),
+        detail: [statusLabels().statusLabel(run.statusId, "productionRun"), facilityName(facility)].filter(Boolean).join(" · "),
         facility
     }
 }
@@ -252,7 +254,9 @@ function readOperation(workEffortId) {
         owners: run.owners,
         facilities: run.facilities,
         label: operation.workEffortName || workEffortId,
-        detail: ["Work order " + runId, statusText(operation.statusId)].filter(Boolean).join(" · "),
+        detail: ["Work order " + runId, statusLabels().statusLabel(operation.statusId, "productionOperation")]
+            .filter(Boolean)
+            .join(" · "),
         facility: run.facility
     }
 }
@@ -286,7 +290,7 @@ function readRouting(workEffortId) {
             ? "Operation template"
             : row.purposeEnumId === "WepRoutingTask"
               ? "Routing " + (routing?.workEffortId || "")
-              : statusText(row.statusId)
+              : statusLabels().statusLabel(row.statusId, "productionRun")
     }
 }
 // A work center: a facility with a WorkCenter row, by the facility's owner.

@@ -25,7 +25,7 @@ works them. Each card opens the queue's list.
 | Picking | Open picklists | Shipments to pick that are on no picklist | Picklists from an earlier day |
 | Packing | Picked shipments | Scheduled shipments | Picked and past the ship date |
 | Shipping | Packed shipments | Shipped, in transit | Packed and past the ship date |
-| Returns | Approved returns | Returns created or waiting for authorization | |
+| Returns | Authorized returns | Returns created or waiting for authorization | |
 | Transfers | Transfers to send from here | Transfers in transit to here | Either one past its date |
 | Counts | Counts planned or being counted | Counts submitted for review | Overdue counts and past-dated plans |
 

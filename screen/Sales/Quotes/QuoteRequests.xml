@@ -166,7 +166,6 @@ along with this software (see the LICENSE.md file). If not, see
                                 <option key="open" text="Open"/>
                                 <option key="quoted" text="Quoted"/>
                                 <option key="declined" text="Declined"/>
-                                <option key="completed" text="Completed"/>
                                 <option key="all" text="Any"/>
                             </drop-down>
                         </header-field>

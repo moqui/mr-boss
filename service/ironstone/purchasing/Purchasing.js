@@ -195,6 +195,8 @@ const ownsSupplier = (userScope, party) => party.ownerPartyId === "_NA_" || owns
 const hasRole = (partyId, roleTypeId) => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId})
 const isInternal = partyId => hasRole(partyId, "OrgInternal")
 const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+// an order's, a quote's, a request's and an RFQ's status in Purchasing's words (mr-mantle StatusLabels.js)
+const statusLabels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 function partyName(partyId) {
     if (!partyId) return ""
@@ -348,7 +350,12 @@ function readOrder(orderId, quoteOnly = false) {
         owners: parts.map(part => part.customerPartyId),
         suppliers: vendorIds,
         label: order.orderName || orderId,
-        detail: [vendorIds.map(partyName).join(", "), statusText(order.statusId)].filter(Boolean).join(" · ")
+        detail: [
+            vendorIds.map(partyName).join(", "),
+            statusLabels().statusLabel(order.statusId, quoteOnly ? "supplierQuote" : "purchaseOrder", {orderId})
+        ]
+            .filter(Boolean)
+            .join(" · ")
     }
 }
 // A request's organization: its OrgInternal RequestParty (P10, F3), else its facility's owner. A requester reads their own
@@ -367,7 +374,17 @@ function readRequest(requestId, requestTypeEnumId) {
             (request.filedByPartyId === partyId ||
                 parties.some(row => row.partyId === partyId && row.roleTypeId !== "OrgInternal")),
         label: request.requestName || requestId,
-        detail: statusText(request.statusId)
+        detail:
+            requestTypeEnumId === rfqRequestType
+                ? statusLabels().statusLabel(request.statusId, "purchaseRfq")
+                : statusLabels().statusLabel(request.statusId, "purchaseRequest", {
+                      refused:
+                          request.statusId === "ReqSubmitted" &&
+                          ec.resource
+                              .script("component://mr-mantle/service/mantle/request/PurchaseRequests.js")
+                              .refusedAtRevision([requestId])
+                              .has(requestId)
+                  })
     }
 }
 // A purchase agreement (P13: of the AgrPurchase type): the organization is the buyer, the other party a supplier.

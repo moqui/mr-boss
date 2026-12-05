@@ -182,6 +182,8 @@ feature("RequestDetail renders the request with its stage chips, the requester's
         !draft.broken
         draft.output.includes("Order a second monitor")
         stagesOf(draft.output).ReqDraft == "current grey-7"
+        // a purchase request's stages in Purchasing's words (mr-mantle StatusLabels.js purchaseRequest): In Progress is Approved
+        draft.output.includes("{'statusId':'ReqInProgress','label':'Approved',")
         transitionsOf(draft.output).Submit == "next"
         transitionsOf(draft.output).Cancel == "danger"
         draft.output.includes("RequestEditDialog")

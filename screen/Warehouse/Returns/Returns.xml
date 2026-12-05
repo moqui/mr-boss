@@ -35,6 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{facilityId:facilityId, direction:direction, statusId:statusId, text:text, pageIndex:pageIndex,
                     pageSize:pageSize}"/>
         <set field="returnRows" from="returnRows || []"/>
+        <!-- the status filter in the words of the chips (mr-mantle StatusLabels.js return) -->
+        <set field="returnStatusOptions" from="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').statusOptions('return')
+                .concat([{value: 'all', label: ec.l10n.localize('Any status')}])"/>
         <set field="filtered" from="!!(facilityId || direction || statusId || text)"/>
         <set field="emptyText" from="filtered ? 'No return matches these filters.'
                 : 'No return is open at your facilities. Record one that arrives with New return.'"/>
@@ -91,15 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusId">
                         <header-field title="Status">
                             <drop-down allow-empty="true">
-                                <option key="ReturnCreated" text="Created"/>
-                                <option key="ReturnRequested" text="Requested"/>
-                                <option key="ReturnApproved" text="Approved"/>
-                                <option key="ReturnShipped" text="Shipped"/>
-                                <option key="ReturnReceived" text="Received"/>
-                                <option key="ReturnManResp" text="Waiting for settlement"/>
-                                <option key="ReturnCompleted" text="Completed"/>
-                                <option key="ReturnCancelled" text="Cancelled"/>
-                                <option key="all" text="Any status"/>
+                                <list-options list="returnStatusOptions" key="${value}" text="${label}"/>
                             </drop-down>
                         </header-field>
                         <default-field>

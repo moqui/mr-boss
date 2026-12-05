@@ -80,6 +80,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ['settle', 'Awaiting credit or replacement'], ['completed', 'Completed'], ['cancelled', 'Cancelled']]
                 .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
         <set field="filtered" from="!!(view || statusId || vendorPartyId || orderId || assetReceiptId || text)"/>
+        <!-- the status filter in the words of the chips (mr-mantle StatusLabels.js return) -->
+        <set field="returnStatusOptions" from="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').statusOptions('return')"/>
         <set field="emptyText" from="filtered ? 'No supplier return matches these filters.' : (can.buy
                 ? 'No supplier return yet. Send goods back with New supplier return.'
                 : 'Your organizations have no supplier return yet.')"/>
@@ -254,12 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusId">
                         <header-field title="Status">
                             <drop-down allow-empty="true">
-                                <entity-options key="${statusId}" text="${description}">
-                                    <entity-find entity-name="moqui.basic.StatusItem">
-                                        <econdition field-name="statusTypeId" value="Return"/>
-                                        <order-by field-name="sequenceNum"/>
-                                    </entity-find>
-                                </entity-options>
+                                <list-options list="returnStatusOptions" key="${value}" text="${label}"/>
                             </drop-down>
                         </header-field>
                         <default-field title="Status">

@@ -449,9 +449,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="customerName"><default-field title="Customer"><display/></default-field></field>
                 <field name="priority"><header-field title="Priority" show-order-by="true"/><default-field><label text="${priorityText}" type="span"/></default-field></field>
                 <field name="statusId"><header-field title="Status" show-order-by="true">
-                        <drop-down allow-empty="true" allow-multiple="true"><entity-options key="${statusId}" text="${description}">
-                            <entity-find entity-name="moqui.basic.StatusItem" cache="true"><econdition field-name="statusTypeId" value="Request"/>
-                                <order-by field-name="sequenceNum"/></entity-find></entity-options></drop-down></header-field>
+                        <!-- a request's status and, for a case, its agent label (mr-mantle StatusLabels.js), as the chips say it -->
+                        <drop-down allow-empty="true" allow-multiple="true"><list-options list="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').requestStatusOptions()"
+                            key="${value}" text="${label}"/></drop-down></header-field>
                     <default-field>
                         <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${statusId}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(statusLabel ?? "")}}]]></text></render-mode>
                     </default-field></field>
