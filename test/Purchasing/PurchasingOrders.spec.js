@@ -120,6 +120,36 @@ feature(
     }
 )
 
+feature("an order cancelled straight from draft shows only Draft reached and Cancelled at the end (PUR-UI-003)", {
+    when() {
+        const orderId = asUser(
+            users.buyer,
+            () => {
+                const created = invoke(P + "create#PurchaseOrder", {
+                    organizationPartyId: ids.organizationId,
+                    vendorPartyId: ids.sharedSupplierId,
+                    orderName: "Spec cancelled draft"
+                }).orderId
+                invoke(P + "cancel#PurchaseOrder", {orderId: created, reason: "Not needed"})
+                return created
+            },
+            false
+        )
+        const stagesOf = id =>
+            asUser(users.buyer, () => invoke(O + "get#OrderDetail", {appRoot: "Purchasing", orderId: id})).purchaseOrder
+                .stageStatusIds
+        // one placed, then cancelled: the stage its history reached stays checked
+        const placedThenCancelled = placedOrder("Spec placed then cancelled")
+        asUser(users.buyer, () => invoke(P + "cancel#PurchaseOrder", {orderId: placedThenCancelled, reason: "Not needed"}), false)
+        return {cancelled: stagesOf(orderId), placed: stagesOf(state.placedId), placedCancelled: stagesOf(placedThenCancelled)}
+    },
+    then({cancelled, placed, placedCancelled}) {
+        cancelled == "OrderOpen,OrderCancelled"
+        placedCancelled == "OrderOpen,OrderPlaced,OrderCancelled"
+        placed == "OrderOpen,OrderPlaced,OrderApproved,OrderSent,OrderCompleted"
+    }
+})
+
 feature("the bulk approval approves each order it may and names the one it refuses", {
     when() {
         // the list's Approve posts the revisions shown: one changed since is refused, not approved (P4 review, F-P4-6)

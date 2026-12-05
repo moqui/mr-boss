@@ -254,6 +254,23 @@ function auditRows(orderId, showAmounts) {
         byText: users[row.changedByUserId] || ""
     }))
 }
+// The stages of the order's progress strip, which checks those before the current one: on the way, every stage; an order
+// that left it (cancelled, rejected, held) shows the stages its status history reached, then where it is (PUR-UI-003).
+const stages = ["OrderOpen", "OrderPlaced", "OrderApproved", "OrderSent", "OrderCompleted"]
+function stageStatusIds(orderId, statusId) {
+    if (stages.includes(statusId)) return stages.join(",")
+    const reached = new Set(["OrderOpen"])
+    const changes = find("moqui.entity.EntityAuditLog")
+        .condition({changedEntityName: ORDER, pkPrimaryValue: orderId, changedFieldName: "statusId"})
+        .selectField("newValueText")
+        .limit(200)
+        .list()
+    for (const row of changes) reached.add(row.newValueText)
+    return stages
+        .filter(stage => reached.has(stage))
+        .concat([statusId])
+        .join(",")
+}
 // get#OrderDetail: one purchase order the user may work with, and what they may do with it.
 function detail(p) {
     const userScope = purchasing.required()
@@ -397,7 +414,6 @@ function detail(p) {
         accept: (!!can.buy || !!can.receive) && working && itemRows.some(row => row.canAccept),
         print: !!(can.buy || can.approve || can.orderApprove)
     }
-    const stages = ["OrderOpen", "OrderPlaced", "OrderApproved", "OrderSent", "OrderCompleted"]
     return {
         purchaseOrder: {
             orderId,
@@ -405,7 +421,7 @@ function detail(p) {
             statusId,
             statusText: statusText(statusId),
             statusColor: statusColors[statusId] || "grey-8",
-            stageStatusIds: stages.includes(statusId) ? stages.join(",") : stages.concat([statusId]).join(","),
+            stageStatusIds: stageStatusIds(orderId, statusId),
             orderRevision: revision,
             organizationPartyId: part.customerPartyId,
             organizationName: names[part.customerPartyId] || part.customerPartyId,
