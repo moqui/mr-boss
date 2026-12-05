@@ -3,7 +3,7 @@
 // product, one refused and the rest done), the shared-category preview Store categories makes before a move (every store of
 // the user's that shows the category named), and Product360's one qvt render under Commerce (the publication pane, catalog
 // tabs without costs), Assortment's one qvt render (a published product's storefront details with no past start, COM-UI-003) and
-// a removed document under Commerce's Documents (COM-UI-004). The publication and category rules themselves are Mantle's
+// Commerce's All documents link (COM-UI-004). The publication and category rules themselves are Mantle's
 // (StorePublication); the access case of a store-limited member refused another store's assortment is CommerceAccess's. The
 // walk is the acceptance CommerceAssortmentWalk. Run: ./moq test mr-boss --spec Commerce/CommerceAssortment
 const lib = ec.resource.script("component://mr-boss/test/Commerce/CommerceSpecLib.js")
@@ -160,37 +160,19 @@ feature("Assortment's storefront details of a published product open with no pas
     }
 })
 
-// COM-UI-004: a document removed after it was chosen says once that it is not available and links back to the documents of
-// its product, under Commerce's own Documents (the shared DocumentDetail; Products renders it with a document in
-// ProductsDocuments)
-feature("a removed document under Commerce says it is not available once and links to all documents", {
+// COM-UI-004: the shared DocumentDetail's All documents link (rendered with a removed document in ProductsDocuments) goes to
+// Commerce's own Documents under Commerce
+feature("Commerce's shared catalog links send All documents to Commerce's Documents", {
     when() {
-        // under the shell's root, where sharedLinks' //Commerce paths resolve
-        const result = asUser(users.merchandiser, () =>
-            ec.screen
-                .makeTest()
-                .rootScreen("component://webroot/screen/webroot.xml")
-                .renderMode("html")
-                .render(
-                    "apps/Commerce/Merchandising/Documents/DocumentDetail",
-                    {lastStandalone: "true", productId: "DEMO_1_1", productContentId: "BOSS_COM_REMOVED"},
-                    null
-                )
-        )
-        const output = String(result.output || "")
-        const link = (/href="([^"]*)"[^>]*>(?:<[^>]*>[^<]*<\/[^>]*>)?\s*All documents/.exec(output) || [])[1] || ""
-        return {
-            status: result.status,
-            errors: Array.from(result.errorMessages || []).concat(output.match(/(Error rendering|Exception in render)[^\n<]*/g) || []),
-            link,
-            said: output.split("This document is not available").length - 1
-        }
+        // authorization inherited from the screens that call it, as M's calls
+        return asUser(
+            users.merchandiser,
+            () => invoke("ironstone.products.CatalogServices.get#SharedContext", {appRoot: "Commerce"}),
+            false
+        ).sharedLinks
     },
-    then({status, errors, said, link}) {
-        status == 200
-        errors == []
-        said == 1
-        link.startsWith("/apps/Commerce/Merchandising/Documents")
-        link.includes("productId=DEMO_1_1")
+    then(links) {
+        links.Documents == "//Commerce/Merchandising/Documents"
+        links.DocumentDetail == "//Commerce/Merchandising/Documents/DocumentDetail"
     }
 })

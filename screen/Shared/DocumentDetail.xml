@@ -72,19 +72,23 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <!-- a document removed or out of reach since it was chosen shows NoDocument (one message and All documents), not the
-            refusal (COM-UI-004) -->
+            refusal (COM-UI-004); what the record's widgets read starts empty, so a refused read leaves no request value in
+            its place -->
+        <set field="document" from="null"/>
+        <set field="documentForm" from="null"/>
+        <set field="canEdit" from="false"/>
         <service-call name="ironstone.products.DocumentServices.get#DocumentContext" in-map="context" out-map="context"
                 transaction="force-new" ignore-error="true"/>
-        <script>ec.message.clearErrors()</script>
+        <set field="recordFound" from="!!document"/>
     </actions>
     <widgets>
-        <section name="NoDocument" condition="!document">
+        <section name="NoDocument" condition="!recordFound">
             <widgets>
                 <label text="This document is not available." type="p"/>
                 <link text="All documents" url="${sharedLinks['Documents']}" link-type="anchor-button" icon="sym_o_arrow_back" parameter-map="{productId:productId,productCategoryId:productCategoryId,recordKind:recordKind}"/>
             </widgets>
         </section>
-        <section name="SelectedDocument" condition="!!document">
+        <section name="SelectedDocument" condition="recordFound">
             <widgets>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">

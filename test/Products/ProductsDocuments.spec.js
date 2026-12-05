@@ -36,7 +36,10 @@ feature("document #path renders in #mode using the same guarded typed content", 
         "Translations",
         "Products/Product360/Documents",
         "Categories/CategoryDetail/Content"
-    ].flatMap(path => ["qvt", "html", "tui"].map(mode => ({path, mode}))),
+    ]
+        .flatMap(path => ["qvt", "html", "tui"].map(mode => ({path, mode})))
+        // DocumentDetail's html render is the removed document's, below
+        .filter(({path, mode}) => !(path === "DocumentDetail" && mode === "html")),
     expect({path, mode}) {
         const p = path.includes("Categor")
             ? {productCategoryId: "BOSS_PRD_CAT"}
@@ -53,6 +56,59 @@ feature("document #path renders in #mode using the same guarded typed content", 
         r.status == 200
         r.errorMessages.length == 0
         !/Error rendering|Exception in render/.test(r.output)
+    }
+})
+// COM-UI-004: DocumentDetail's one html render, of a document removed after it was chosen (its row deleted): one Not available
+// message and All documents back to Products' Documents of the product, with no refusal shown (Commerce's link is its
+// sharedLinks', CommerceAssortment)
+feature("a document removed after it was chosen says once it is not available and links to all documents", {
+    when() {
+        const productContentId = "BOSS_CONTENT_REMOVED"
+        const content = () => ec.entity.find("mantle.product.ProductContent").condition("productContentId", productContentId)
+        as("john.doe", () =>
+            call("create#mantle.product.ProductContent", {
+                productContentId,
+                productId: "BOSS_PRD_OWN",
+                productContentTypeEnumId: "PcntDescriptionLong",
+                locale: "en",
+                description: "Removed after it was chosen",
+                fromDate: ec.user.nowTimestamp
+            })
+        )
+        const chosen = as("john.doe", () => content().count())
+        as("john.doe", () => content().deleteAll())
+        // under the shell's root, where sharedLinks' //Products paths resolve
+        const r = as("catalog.edit", () =>
+            ec.screen
+                .makeTest()
+                .rootScreen("component://webroot/screen/webroot.xml")
+                .renderMode("html")
+                .render(
+                    "apps/Products/DocumentDetail",
+                    {lastStandalone: "true", productId: "BOSS_PRD_OWN", productContentId, canEdit: "true", document: "x"},
+                    null
+                )
+        )
+        const output = String(r.output || "")
+        return {
+            chosen,
+            status: r.status,
+            errors: Array.from(r.errorMessages || []),
+            rendering: /Error rendering|Exception in render/.test(output),
+            said: output.split("This document is not available").length - 1,
+            link: (/href="([^"]*)"[^>]*>(?:<[^>]*>[^<]*<\/[^>]*>)?\s*All documents/.exec(output) || [])[1] || "",
+            edit: output.includes("Edit document")
+        }
+    },
+    then({chosen, status, errors, rendering, said, link, edit}) {
+        chosen == 1
+        status == 200
+        errors == []
+        rendering == false
+        said == 1
+        link.startsWith("/apps/Products/Documents")
+        link.includes("productId=BOSS_PRD_OWN")
+        edit == false
     }
 })
 feature("document readers can preview their content while editor writes and foreign owners remain guarded", {
