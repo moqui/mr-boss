@@ -326,7 +326,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Price explanation" />
                     <box-body>
                         <!-- select-columns also brings the Export menu into the qvt toolbar, which the framework leaves out of an
-                            unpaginated list whose only tools are exports (COM-UI-006) -->
+                            unpaginated list whose only tools are exports (COM-UI-006): the dynamic qvt renderer's nav
+                            (framework/template/screen/ScreenQvt.js) returns before its export menu unless the list has a header
+                            dialog, saved finds, columns or pagination. Remove select-columns here once nav counts the export
+                            flags, as ScreenQvtStatic.js navSlot does. -->
                         <form-list show-csv-button="true" name="PriceTrace" list="traceRows" skip-form="true" paginate="false"
                                 select-columns="true">
                             <field name="sequence">
