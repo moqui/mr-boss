@@ -134,9 +134,12 @@ names shown to users replaced by words.
 
 ## 5. Found while writing, still open
 
-- **Translations.** Texts added or reworded in this pass that have no Spanish or Chinese entry yet: the Commons
-  Approvals box titles, the Consent and Lifecycle texts, the Assist cost refusal, the Commerce refusals and readiness
-  messages, the expense and advance stage texts, the case and return policy texts. A translation pass over mr-l10n.
+- **Translations.** The new and reworded texts have Spanish and Chinese entries, except where the code builds a
+  message by joining strings (the unknown expense stage, Commerce's site readiness, CaseGuard's case text, the
+  production permission words, a purchase approval's amount in a currency, the opt-ins refusal) or shows a literal it
+  does not localize (Commerce readiness words, Warehouse's lot correction, the theme preview, Mantle refusals through
+  `denied()`): those need `${}` templates or a localize call first. Two encrypted-room notes and an Award label are
+  over the catalog's 255 characters and stay English.
 - **Sales order approval settings.** The seller's every-order approval and the auto-approval of accepted net-terms
   quotes (Mantle SalesApprovals.js) have no fields on Sales › Settings › Defaults (impl-sales P11); small to add.
 - **Purchase approvals across currencies.** A band step fits only orders in its currency; converting is not built.
