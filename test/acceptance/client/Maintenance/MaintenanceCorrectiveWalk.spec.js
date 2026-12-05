@@ -25,6 +25,9 @@ spec({
             page.allowProblems(/userPhoto\?userId=/)
             pages[user] = page
         }
+        // the technician at a desk, for the print from More (MNT-UI-001)
+        pages.techDesk = browser.newPage({user: "maint.tech", viewport: {width: 1280, height: 1000}, timeout: 30})
+        pages.techDesk.allowProblems(/userPhoto\?userId=/)
     }
 })
 function waitForText(page, text) {
@@ -128,8 +131,7 @@ feature("the technician starts the compressor's work on a phone, records time, a
 // shell has had it, and its address opened in the page.
 feature("the technician prints the work order from More, and the Instructions document opens outside the shell", {
     expect() {
-        const tech = browser.newPage({user: "maint.tech", viewport: {width: 1280, height: 1000}, timeout: 30})
-        tech.allowProblems(/userPhoto\?userId=/)
+        const tech = pages.techDesk
         tech.goto(detail(ids.compressor)).status == 200
         waitForText(tech, compressorWork)
         const listening = tech.evaluate(() => {
@@ -138,7 +140,11 @@ feature("the technician prints the work order from More, and the Instructions do
                 const anchor = event.target.closest("a[target]")
                 if (!anchor) return
                 const url = new URL(anchor.href)
-                window.printClick = {path: url.pathname + url.search, target: anchor.getAttribute("target"), shellTook: event.defaultPrevented}
+                window.printClick = {
+                    path: url.pathname + url.search,
+                    target: anchor.getAttribute("target"),
+                    shellTook: event.defaultPrevented
+                }
                 event.preventDefault()
             })
             return true
