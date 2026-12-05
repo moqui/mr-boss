@@ -4,7 +4,8 @@
 // its owner's export for who may view the book, with the fields asked for, the file to the caller's own response and one
 // record of it (never its content); the data operator, who may view no such book, exports and reads nothing of it, and a
 // user outside the Data area posts nothing to it; Exports lists an export and a scheduled report's delivery as status (its
-// id, state and counters), never its title, a target exported in its owner's place linked by Admin's mount routes, and the
+// id, state and counters), never its title, a target exported in its owner's place linked by Admin's mount routes for the
+// exporter, who may open that place (for a reader who may not it is a disabled item with no href, not checked here), and the
 // report itself stays its recipient's; Backups shows the coverage with the fixed warning to the backup operator, who opens
 // nothing else of the area, and the data operator is told it is not available. One qvt render each of Exports, DataExport
 // and Backups. The framework's rules (the wizard's request, a field the caller may not read left out and named, a field no
@@ -35,7 +36,8 @@ function invoke(name, parameters = {}) {
 // user's own permission and scope (called here with authorization off for the same reach)
 const serviceAs = (username, name, parameters = {}) => asUser(username, () => invoke(name, parameters), false)
 const post = (user, path, parameters) => asUser(user, () => page(path, parameters, "html"))
-// a data operator with a contact book of their own, and the schedule owner whose report's delivery Admin sees as status
+// a data operator with a contact book of their own, who is also Insights' report author so that the owner's place of a dataset's
+// rows is a link for them; and the schedule owner whose report's delivery Admin sees as status
 const exporter = {userId: "SPEC_ADM_EXPORTER", username: "spec.adm.exporter"}
 const occurrenceId = "SPEC_ADM_OCC1"
 const deliveryId = "SPEC_ADM_DLV1"
