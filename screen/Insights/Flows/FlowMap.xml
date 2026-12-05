@@ -82,9 +82,8 @@ along with this software (see the LICENSE.md file). If not, see
                 copyTitle:flowDoc?.title, copyOrganizationPartyId:(flow?.organizationPartyId || null)}"/>
         <!-- P12 (design §14 Business map): the same map version printed (html-print, to PDF where the server has one), with its
             lanes in order and the ordered list of its steps, the links and counts the viewer reads -->
-        <set field="printUrl" from="'/apps/Insights/Flows/FlowMap?' + Object.entries({renderMode:'html-print', definitionId:flowDoc?.definitionId,
-                organizationPartyId:(flow?.organizationPartyId || null), counts:(flow?.countsShown === false ? 'N' : null),
-                stepId:(sel?.stepId || null)}).filter(entry =&gt; entry[1]).map(entry =&gt; entry[0] + '=' + encodeURIComponent(entry[1])).join('&amp;')"/>
+        <set field="printParameters" from="{definitionId:(flowDoc?.definitionId || ''), organizationPartyId:(flow?.organizationPartyId || ''),
+                counts:(flow?.countsShown === false ? 'N' : ''), stepId:(sel?.stepId || ''), renderMode:'html-print'}"/>
         <set field="factsText" from="flowDoc ? [flowDoc.kindText, flowDoc.organizationName, 'version ' + flowDoc.version,
                 flowDoc.sourceText, flowDoc.template ? '' : flowDoc.sharing].filter(Boolean).join(' · ') : ''"/>
     </actions>
@@ -94,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row q-gutter-sm">
                 <link url="${sel?.url}" url-type="plain" text="Open ${sel?.targetTitle}" link-type="anchor-button" btn-type="primary"
                         icon="sym_o_open_in_new" condition="sel?.url"/>
-                <link url="${printUrl}" url-type="plain" text="Print" link-type="anchor-button" icon="sym_o_print" target-window="_blank"
+                <link url="." text="Print" link-type="anchor-button" icon="sym_o_print" target-window="_blank" parameter-map="printParameters"
                         condition="flowDoc"/>
                 <link url="../FlowMapEditor" text="Edit map" link-type="anchor-button" icon="sym_o_edit" condition="flowDoc?.canEdit"
                         parameter-map="{definitionId:flowDoc?.definitionId}"/>

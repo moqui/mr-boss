@@ -328,6 +328,11 @@ feature("a map saved through Tools with an unregistered target renders that step
         rendered.output.includes("Spec tools map")
         rendered.output.includes("Spec lane")
         rendered.output.includes("Steps in order")
+        // Print is a screen link to this map's print view, with its step, in a new window, not a literal /apps URL
+        const printLink = /<[^<>]*href="[^"]*\/Flows\/FlowMap\?[^"]*renderMode=html-print[^"]*"[^<>]*>/
+        const print = (rendered.output.replace(/&amp;/g, "&").match(printLink) || [""])[0]
+        print.includes("definitionId=" + toolsMapId) && print.includes("stepId=cases") && print.includes('target="_blank"')
+        !rendered.output.includes("/apps/Insights/Flows/FlowMap")
         rendered.output.includes("/qapps/CustomerService/Cases/Cases?view=unassigned")
         rendered.output.includes("Information")
         rendered.output.includes("not registered")
