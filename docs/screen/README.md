@@ -17,7 +17,8 @@ also says how a document is written.
   [inspection](warehouse/Inspection.md), [returns](warehouse/Returns.md),
   [transfers and stock requests](warehouse/Transfers-Requests.md), [stock policies](warehouse/Stock-Policies.md),
   [adjustments](warehouse/Adjustments.md)
-- **Manufacturing:** [prints and exports](manufacturing/Manufacturing-Outputs.md)
+- **Manufacturing:** [prints and exports](manufacturing/Manufacturing-Outputs.md),
+  [work order statuses](manufacturing/Work-Order-Status.md)
 - **Products:** [product import](products/Product-Import.md)
 - **Commons:** [overview](commons/Commons-Overview.md), [notifications and approvals](commons/Notifications-Approvals.md)
   (also on every app's Approvals), [tasks](commons/Tasks.md), [calendar and events](commons/Calendar-Events.md),
@@ -37,5 +38,14 @@ also says how a document is written.
   [sends](marketing/Sends.md), [audiences and consent](marketing/Audiences-Consent.md)
 - **Commerce:** [overview](commerce/Commerce-Overview.md), [store setup](commerce/Store-Setup.md),
   [checkout settings](commerce/Checkout-Settings.md), [orders and carts](commerce/Orders-Carts.md)
+- **Sales:** [overview](sales/Sales-Overview.md), [leads and opportunities](sales/Leads-Opportunities.md),
+  [quotes and requests for quote](sales/Quotes.md), [approvals](sales/Sales-Approvals.md),
+  [orders and changes](sales/Sales-Orders-Changes.md)
+- **Purchasing:** [overview](purchasing/Purchasing-Overview.md), [purchase orders](purchasing/Purchase-Orders.md),
+  [approvals and budgets](purchasing/Purchase-Approvals.md), [purchase requests](purchasing/Purchase-Requests.md),
+  [RFQs and award](purchasing/RFQs-Award.md)
+- **Customer Service:** [overview](customer-service/Customer-Service-Overview.md),
+  [working a case](customer-service/Working-Cases.md), [case statuses and service clocks](customer-service/Case-Status-SLA.md),
+  [returns](customer-service/Customer-Returns.md)
 - **Maintenance:** [overview](maintenance/Maintenance-Overview.md), [work orders](maintenance/Work-Orders.md),
   [doing the work](maintenance/Doing-The-Work.md), [requests](maintenance/Maintenance-Requests.md)

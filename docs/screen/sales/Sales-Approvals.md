@@ -1,0 +1,61 @@
+## Quote and order approvals
+
+An organization's approval rules decide which quotes and sales orders need a sales approver's decision before they go
+ahead. A decision always counts for the record as it was decided: when a quote's lines or terms change, its approvals
+are asked for again.
+
+### Approval rules
+
+Settings › Approval rules is the Sales administrator's. **New rule** adds one; each rule has a **Purpose** and says when
+approval is needed:
+
+- **Quote exception (before it is proposed)**: decided before the quote can be proposed.
+- **Sales order approval**: decided when the order is approved.
+
+**Needs approval when** is one of:
+
+- **Discount at or beyond a percent** of the calculated price.
+- **Total at or above an amount**, in one currency. A rule in one currency does not apply to a quote in another.
+- **Price under its floor (cost and margin)**: a price below the product's cost plus the margin given; a product whose
+  cost is not known meets it too. The cost is never shown to the rep or the approver.
+- **Free or zero-price line**.
+
+**Approvers** names a group of sales approvers; empty means any sales approver of the organization. **The quote's author
+may approve it** lets the person who owns, priced or changed the quote decide it too; otherwise someone else must.
+**Edit** saves a dated next version of a rule and **End** ends it, each with a reason; decisions already made keep the
+rule they were made under. With no quote rule in effect, a price entered by hand on a quote needs an approver other than
+the person who entered it.
+
+Opened from a quote's Approval box, the page also shows that quote's preview: each rule it meets, what meets it, the
+approver it needs and its state.
+
+### A quote's approval
+
+On a quote that meets a rule, the Approval box shows each rule and its state: needed, waiting, approved or refused. The
+rep presses **Ask for approval**, which notifies the approvers once. An approver who may decide sees **Approve** and
+**Refuse** (a refusal needs its reason). After a refusal the rep may change the quote and ask again. The quote cannot be
+proposed until every rule is approved at its current revision, and a rule is decided only while the quote is a draft
+that has not expired.
+
+### Approvals
+
+Approvals, under Quotes, is the sales approver's list: quote exceptions and commercial order changes waiting for a
+decision. A quote's row names the quote, the customer and the kinds of rules, never an amount. Approve and Refuse decide
+from the list; opening a row opens the quote or the change, where the full picture is. A row whose record changed since
+it was asked is refused with the current revision; open the record and decide there.
+
+### Sales order approval
+
+A placed sales order waits in Orders › Awaiting approval when it is not approved automatically, for example an accepted
+quote on credit terms. An organization may also have every sales order wait for a sales approver, whatever placed it,
+including store orders. The order's Approval box shows each order rule it meets and its state, and the pre-approval
+warnings. Those warnings are for the person approving: they stop an automatic approval but do not refuse a person's.
+**Approve** runs the customer's credit check, which may put the order on hold instead. Selecting orders in Awaiting
+approval approves each on its own, each with its credit check.
+
+### Who may decide
+
+Only a sales approver of the order's organization decides, and only in the rule's group when it names one. Unless a rule
+allows it, an approver does not decide a quote they own, priced, changed or asked approval for, nor an order they own,
+entered or placed. An approver sees a quote once its approval is asked, and an order while it waits, to decide it, not
+to change it. The Sales administrator keeps the rules and does not approve.

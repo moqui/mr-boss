@@ -336,4 +336,62 @@
             docTitle="Comms in BOSS" docLocation="component://mr-boss/docs/screen/comms/Comms-in-BOSS.md"/>
     <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Comms/Consent.xml" docIndex="200"
             docTitle="Consent and unsubscribe" docLocation="component://mr-boss/docs/screen/comms/Consent.md"/>
+
+    <!-- Customer Service (docs/screen/customer-service) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Home.xml" docIndex="200"
+            docTitle="Customer Service overview" docLocation="component://mr-boss/docs/screen/customer-service/Customer-Service-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Cases.xml" docIndex="200"
+            docTitle="Working a case" docLocation="component://mr-boss/docs/screen/customer-service/Working-Cases.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Cases.xml" docIndex="210"
+            docTitle="Case statuses and service clocks" docLocation="component://mr-boss/docs/screen/customer-service/Case-Status-SLA.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml" docIndex="200"
+            docTitle="Case statuses and service clocks" docLocation="component://mr-boss/docs/screen/customer-service/Case-Status-SLA.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml" docIndex="200"
+            docTitle="Case statuses and service clocks" docLocation="component://mr-boss/docs/screen/customer-service/Case-Status-SLA.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Reports/ServiceLevelCompliance.xml" docIndex="200"
+            docTitle="Case statuses and service clocks" docLocation="component://mr-boss/docs/screen/customer-service/Case-Status-SLA.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Reports/ResponseTimes.xml" docIndex="200"
+            docTitle="Case statuses and service clocks" docLocation="component://mr-boss/docs/screen/customer-service/Case-Status-SLA.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Returns.xml" docIndex="200"
+            docTitle="Return authorization and policy" docLocation="component://mr-boss/docs/screen/customer-service/Customer-Returns.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml" docIndex="200"
+            docTitle="Return authorization and policy" docLocation="component://mr-boss/docs/screen/customer-service/Customer-Returns.md"/>
+
+    <!-- Manufacturing work order statuses -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml" docIndex="200"
+            docTitle="Work order statuses" docLocation="component://mr-boss/docs/screen/manufacturing/Work-Order-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail.xml" docIndex="200"
+            docTitle="Work order statuses" docLocation="component://mr-boss/docs/screen/manufacturing/Work-Order-Status.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml" docIndex="200"
+            docTitle="Work order statuses" docLocation="component://mr-boss/docs/screen/manufacturing/Work-Order-Status.md"/>
+
+    <!-- Sales (docs/screen/sales) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Home.xml" docIndex="200"
+            docTitle="Sales overview" docLocation="component://mr-boss/docs/screen/sales/Sales-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Pipeline.xml" docIndex="200"
+            docTitle="Leads and opportunities" docLocation="component://mr-boss/docs/screen/sales/Leads-Opportunities.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Quotes.xml" docIndex="200"
+            docTitle="Quotes and requests for quote" docLocation="component://mr-boss/docs/screen/sales/Quotes.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Orders.xml" docIndex="200"
+            docTitle="Quotes and requests for quote" docLocation="component://mr-boss/docs/screen/sales/Quotes.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Quotes/Approvals.xml" docIndex="200"
+            docTitle="Quote and order approvals" docLocation="component://mr-boss/docs/screen/sales/Sales-Approvals.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml" docIndex="200"
+            docTitle="Quote and order approvals" docLocation="component://mr-boss/docs/screen/sales/Sales-Approvals.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Sales/Orders.xml" docIndex="210"
+            docTitle="Orders and commercial changes" docLocation="component://mr-boss/docs/screen/sales/Sales-Orders-Changes.md"/>
+
+    <!-- Purchasing (docs/screen/purchasing) -->
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Home.xml" docIndex="200"
+            docTitle="Purchasing overview" docLocation="component://mr-boss/docs/screen/purchasing/Purchasing-Overview.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Orders.xml" docIndex="200"
+            docTitle="Purchase orders" docLocation="component://mr-boss/docs/screen/purchasing/Purchase-Orders.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Approvals.xml" docIndex="200"
+            docTitle="Approvals and budgets" docLocation="component://mr-boss/docs/screen/purchasing/Purchase-Approvals.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml" docIndex="200"
+            docTitle="Approvals and budgets" docLocation="component://mr-boss/docs/screen/purchasing/Purchase-Approvals.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Requests.xml" docIndex="200"
+            docTitle="Purchase requests and sourcing" docLocation="component://mr-boss/docs/screen/purchasing/Purchase-Requests.md"/>
+    <moqui.screen.ScreenDocument screenLocation="component://mr-boss/screen/Purchasing/Sourcing.xml" docIndex="200"
+            docTitle="RFQs, supplier quotes, comparison and award" docLocation="component://mr-boss/docs/screen/purchasing/RFQs-Award.md"/>
 </entity-facade-xml>

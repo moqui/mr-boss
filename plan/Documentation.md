@@ -6,7 +6,7 @@ The plan of record for BOSS's user documentation: the help shown on the screens,
 done, the conventions a document follows, the status of each app, and what comes next.
 
 Sections: [1 done](#1-what-is-done) · [2 conventions](#2-conventions) · [3 status by app](#3-status-by-app) ·
-[4 this pass](#4-this-pass-dec-2026) · [5 next documents](#5-next-documents)
+[4 this pass](#4-this-pass-dec-2026) · [5 open](#5-found-while-writing-still-open) · [6 next documents](#6-next-documents)
 
 ---
 
@@ -53,7 +53,7 @@ demo data. One screen-sized topic a document; 30 to 90 lines.
 
 **What it says.** What is built, not what is designed: the screen wins over the notes, and the impl files' "not built"
 notes say what to leave out. Status words are the screens' own, from Mantle's status labels
-([§4](#4-this-pass-dec-2026), Phase 2), the same in the chip, the filter, the board and the history.
+([§4](#4-this-pass-dec-2026)), the same in the chip, the filter, the board and the history.
 
 **Format.** Markdown starting with an `##` title, then `###` sections. No relative links, images or Mermaid diagrams:
 the dialog shows the document's HTML with no base address, and draws no diagrams. An absolute link to a screen
@@ -84,59 +84,73 @@ mechanism and that every row names a screen and a document that exist. A browser
 
 ## 3. Status by app
 
-| App | Documents | Rows on |
-|---|---|---|
-| Accounting | 12 (first pass) | the areas and details of Payables, Receivables, Banking, PeriodClose, FixedAssets, Budgets, Inventory, Settings |
-| Warehouse | 12 (first pass) | Home, Receiving, Counts, Picking, Shipping, Locations, Settings, Transfers, Inventory; Shared inspection and returns |
-| Manufacturing | 1: prints and exports | Home |
-| Products | 1: import | ProductImport |
-| Commons, Comms, Admin, Insights, Projects, People, Sales, Marketing, Customer Service, Commerce, Purchasing, Maintenance | none yet: [§4](#4-this-pass-dec-2026) | |
-
-## 4. This pass (Dec 2026)
-
-**Phase 1, board column labels (mr-moqui).** A form-list board's `column-labels`, a map from column value to title, so a
-board can say an app's words rather than the status descriptions.
-
-**Phase 2, status labels (mr-mantle).** One module of user labels by record kind and direction, used by every service
-that sends a status text, so chip, history, board and filter agree in every app. It settles: the sales quote ("Open
-(Tentative)", "Quote Proposed by Vendor", "Cancelled by Customer" also for a withdrawal), the purchase order ("Placed by
-Customer", "Held" during a revision), the RFQs ("In Progress" for Quoted; "Submitted" in the history where the list says
-Sent), the purchase request ("In Progress" for approved), the support case (Commons and Projects showing the request
-status where Customer Service shows its own), and Manufacturing's work orders (In Planning / Approved / In Progress on the
-chip and board, Draft / Released / Running in the filter and actions, Paused in the design for what is On hold;
-Paused stays the operations' word). Agreements' ended views say "Ended" in Sales and Purchasing alike.
-
-**Phase 3, stale notes and designs.** Bills' Overdue queue and "Awaiting approval"; fixed assets' Dispose (GL posting,
-depreciation up to date) and Repair acquire cost (finance administrator, before capitalization); finance approvers
-also see the credit they set; Costing policies and the production cost close are built; a receipt without an order is
-the facility's organization's; carriers are the Warehouse administrator's and box types the facility administrator's;
-packing has Complete pack and Reopen, no Close package; only ADMIN works in every facility; returns' statuses in the
-help; the stock request detail's help.
-
-**Phase 4, picking backorders.** Warehouse Home's Backorder column counts picking's order parts short of stock, with a
-filter that lists them; it was never filled.
-
-**Phase 5, the highest-priority help for the twelve apps**, about 60 documents:
+Every app now has help on its main screens (177 rows in `data/BossScreenDocumentData.xml`, 9 in basic-comms'):
 
 | App | Documents |
 |---|---|
-| Commons | Overview, Notifications and approvals (neutral), Tasks, Calendar and events, Contacts, Files and drives, Vault |
-| Comms | basic-comms: Overview, Inbox, Mail accounts, Chat, Calls; BOSS: Comms in BOSS (on the app root), Consent |
-| Admin | Overview, Users and invitations, Offboarding, Groups and access |
-| Insights | Overview, Dashboards, Report builder, Scheduled reports and digest |
-| Projects | Overview, Projects, Work items, Time and timesheets |
-| People | Overview, Self-service, Hiring and employment changes, Leave, Expenses, Payroll (preview mode) |
-| Sales | Overview, Leads and opportunities, Quotes, Approvals, Orders and changes |
-| Marketing | Overview, Campaigns, Sends, Audiences and consent |
-| Customer Service | Overview, Working cases, Case statuses and service clocks, Returns |
-| Commerce | Overview, Store setup, Checkout settings, Orders and carts |
-| Purchasing | Overview, Purchase orders, Approvals, Purchase requests, RFQs and award |
-| Maintenance | Overview, Work orders, Doing the work, Requests |
-| Manufacturing | Work order statuses |
+| Accounting | Overview, setup, bills and holds, invoice matching, payment runs, collections and credit, bank reconciliation, period close, fixed assets, budgets, inventory valuation, currencies |
+| Warehouse | Overview, receiving, putaway, counts, picking, packing, shipping and labels, inspection, returns, transfers and stock requests, stock policies, adjustments |
+| Manufacturing | Prints and exports, work order statuses |
+| Products | Import |
+| Commons | Overview, notifications and approvals (on every app's Approvals), tasks, calendar and events, contacts, files and drives, vault |
+| Comms | basic-comms: overview, Inbox, mail accounts, chat, calls; BOSS: Comms in BOSS (on the app root), consent |
+| Admin | Overview, users and invitations, offboarding, groups and access |
+| Insights | Overview, dashboards, report builder, scheduled reports and the digest |
+| Projects | Overview, projects, work items, time and timesheets (also under People) |
+| People | Overview, self-service, hiring and employment changes, leave, expenses, payroll (preview mode) |
+| Sales | Overview, leads and opportunities, quotes and RFQs, approvals, orders and changes |
+| Marketing | Overview, campaigns, sends, audiences and consent |
+| Customer Service | Overview, working a case, case statuses and service clocks, returns |
+| Commerce | Overview, store setup, checkout settings, orders and carts |
+| Purchasing | Overview, purchase orders, approvals and budgets, purchase requests, RFQs and award |
+| Maintenance | Overview, work orders, doing the work, requests |
 
-Sales, Purchasing, Customer Service and the Manufacturing statuses are written after Phase 2, in its words.
+Each document was written from the plans and the screens, then read against the screens and services by a second
+reader, who corrected it to what the code does.
 
-## 5. Next documents
+## 4. This pass (Dec 2026)
+
+**Framework.** A form-list board's `column-labels` and a status bar's `labels` (mr-moqui `docs/ui/Qvt-Client.md`):
+a map from status to the app's word, so boards and status bars say what the rest of the app says.
+
+**Status words (mr-mantle `service/mantle/other/StatusLabels.js`).** One word for each state of a record by kind and
+direction, used by the services that send a status text, the filters (`statusOptions`), boards and status bars, so
+chip, history, board, bar and filter agree in every app. Kinds: sales quote (Declined or Withdrawn as it ended), sales
+and purchase order (In revision for a change hold; no "by Customer" or "by Vendor"), supplier quote, sales and purchase
+RFQ, purchase request (Approved, Refused), production run (Draft, Released, Running, On hold, ...) and operation
+(Ready, Running, Paused, Blocked, Done, Not started; Ready only while the run runs and its predecessors have started),
+support case (the workflow's agent labels, the same in Commons, Projects and Insights as in Customer Service), and
+return (Requested, Authorized, Shipped, Received, Completed, Manual response, Cancelled). Maintenance, timesheets,
+People's requests and expenses, Marketing, Commerce and Projects' health were made consistent within each app.
+
+**Settled while doing it.** Stale notes and designs corrected (Bills' queues, fixed assets' roles, Costing policies,
+receipts' owner, carriers and box types, packing, facility scope); finance approvers see the credit they set; picking
+backorders counted on Warehouse Home with a Short of stock list; Insights readers get sales items without costs and
+margins (impl-insights F158); a Customer Service agent changes only their own or unassigned cases on every path, a
+manager any (Mantle's update, transition and tags; Commons and Projects reassign through the case rules); a purchase
+approval step with an amount band names its currency; a policy with no return window gives manual review; the shop
+floor completes a run on its final receipt once no other operation is open; permission ids, raw status codes and field
+names shown to users replaced by words.
+
+## 5. Found while writing, still open
+
+- **Translations.** Texts added or reworded in this pass that have no Spanish or Chinese entry yet: the Commons
+  Approvals box titles, the Consent and Lifecycle texts, the Assist cost refusal, the Commerce refusals and readiness
+  messages, the expense and advance stage texts, the case and return policy texts. A translation pass over mr-l10n.
+- **Sales order approval settings.** The seller's every-order approval and the auto-approval of accepted net-terms
+  quotes (Mantle SalesApprovals.js) have no fields on Sales › Settings › Defaults (impl-sales P11); small to add.
+- **Purchase approvals across currencies.** A band step fits only orders in its currency; converting is not built.
+- **Quick create's More options** does not carry what was typed into the full form (no target takes it yet).
+- **Insights field classes.** The cost-free dataset is guarded from widening; per-field classes (design-insights §17)
+  remain the general answer.
+- **Return policy settings** with no screen: a policy's own exception approver group and self-approval.
+- **Duplicates cap.** Commons' Duplicates reads at most 500 flagged parties by id and 100 pairs a reason
+  (ContactServices get#DuplicatePairs), so a large set of flagged parties hides pairs; a full regression run shows it
+  (ContactsDuplicates passes alone).
+- **Test log capture.** A test's log capture can miss the first error logged through a call site another test uses at
+  the same moment (likely tracing's per-call-site interest cache); worked around in the board and status bar tests.
+
+## 6. Next documents
 
 The rest of the proposed help, by app, in priority order. Screens are under `screen/` unless noted; "d" is the app's
 `design-*.md`, "i" its `impl-*.md`, task ids are its `ui-review-*.md`. Check each against its screens.
