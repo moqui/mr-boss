@@ -1,8 +1,9 @@
 ## Consent and unsubscribe
 
 Consent records whether a contact may be sent marketing and other messages, and why. Comms › Consent lists the contacts
-with consent data; it is for contact admins, and anyone else sees a note to ask an administrator. Marketing's consent
-editors see the same screens under Marketing, for their own organizations' lists and contacts.
+with consent data; it is for contact admins, and only they and Marketing's consent editors see it in the menu.
+Marketing's consent editors see the same screens under Marketing › Audiences › Consent, for their own organizations'
+lists and contacts. Anyone else who opens it is told what access it needs, which an administrator can grant.
 
 ### What consent is made of
 
@@ -20,7 +21,8 @@ withdrawal that holds for all.
 
 ### The list
 
-Find by name, email, phone or id, by list, status, purpose, when it changed, and whether it allows contact. Each row
+Find by name, email, phone or id, by list, status (a list's, such as List: Subscribed, or a consent's, such as
+Consent: Granted), purpose, when it changed, and whether it allows contact. Each row
 shows the contact's email and phone with whether each allows contact, the lists as chips, the purposes, and the last
 change with its source. **Clear filters** shows them all again.
 
@@ -49,7 +51,8 @@ the list again. The list memberships and the whole history stay.
 
 Every grant, withdrawal, subscribe and unsubscribe is a row of the History: **When**, **What** changed, the purpose,
 the **Source**, the **Evidence** (with the person's reason when they gave one) and **By** whom. **Export for a data
-request** gives a contact admin the contact's whole consent history as a CSV file.
+request** gives a contact admin the contact's whole consent history as a CSV file; a Marketing consent editor is not
+offered it.
 
 ### Unsubscribing from a message
 

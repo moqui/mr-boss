@@ -25,10 +25,14 @@ along with this software (see the LICENSE.md file). If not, see
         its signal, needs the source's own artifact of its saver and reader: the engine's alias.rs, impl-admin F277). The
         Insights administrator reads no dataset (its business data stays a separate grant). Never grant an Insights group
         org.moqui.report.dataset.* or a DataDocument-by-id or index: dataset: the engine opens those over a business dataset's
-        document only to a holder of their update artifact (impl-insights F53, review R1), which would read them unfiltered. -->
+        document only to a holder of their update artifact (impl-insights F53, review R1), which would read them unfiltered.
+        Sales items come in two datasets over two documents (impl-insights F158): mantle-sales-lines (MantleSalesOrderLine), each
+        line's quantities and sale values without its cost or margin, is every Insights group's; mantle-sales-items
+        (MantleSalesOrderItem), with each line's acquire cost and its cost and margin totals, is read only by the groups that
+        hold PRODUCT_COST_VIEW (BOSS_INS_COST_DATASETS below), and no Insights group holds it, the steward included. -->
     <artifactGroups artifactGroupId="BOSS_INS_DATASETS" description="Insights: the business datasets">
         <artifacts artifactName="org.moqui.report.dataset.mantle-sales-orders" artifactTypeEnumId="AT_SERVICE"/>
-        <artifacts artifactName="org.moqui.report.dataset.mantle-sales-items" artifactTypeEnumId="AT_SERVICE"/>
+        <artifacts artifactName="org.moqui.report.dataset.mantle-sales-lines" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.mantle-inventory" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.boss-commerce-checkouts" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.boss-commerce-payment-attempts" artifactTypeEnumId="AT_SERVICE"/>
@@ -47,6 +51,41 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_INS_DATASETS_DATA" userGroupId="BOSS_INSIGHTS_DATA"
                 authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     </artifactGroups>
+    <!-- The sales items with their costs and margins (impl-insights F158): the dataset's artifact and its document's rows for each
+        group that holds PRODUCT_COST_VIEW (BossSetupData03, BossSetupData04, BossAccountingSetupData), a read like the Insights
+        groups' above; such a person reads it in Insights by their Insights group's operations, each their own organizations'
+        rows. A new group given PRODUCT_COST_VIEW is added here too. No group stewards it: it is admitted by setup below, and the
+        instance administrator (ADMIN, Mantle's grant) rebuilds its index from Tools' datasets. -->
+    <artifactGroups artifactGroupId="BOSS_INS_COST_DATASETS" description="Insights: the business datasets with product costs">
+        <artifacts artifactName="org.moqui.report.dataset.mantle-sales-items" artifactTypeEnumId="AT_SERVICE"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_ACCT_READ" userGroupId="BOSS_ACCOUNTING_READ"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_ACCT_GL" userGroupId="BOSS_ACCOUNTING_GL"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_ACCT_ADMIN" userGroupId="BOSS_ACCOUNTING_ADMIN"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_PROD_COST_READ" userGroupId="BOSS_PRODUCTS_COST_READ"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_PROD_COST_ESTIMATE" userGroupId="BOSS_PRODUCTS_COST_ESTIMATE"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_PROD_COST_APPROVE" userGroupId="BOSS_PRODUCTS_COST_APPROVE"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_PROD_ADMIN" userGroupId="BOSS_PRODUCTS_ADMIN"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_MFG_COST" userGroupId="BOSS_MANUFACTURING_COST"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_INS_COSTDS_MFG_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+    </artifactGroups>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_ACCOUNTING_READ"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_ACCOUNTING_GL"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_ACCOUNTING_ADMIN"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_PRODUCTS_COST_READ"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_PRODUCTS_COST_ESTIMATE"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_PRODUCTS_COST_APPROVE"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_PRODUCTS_ADMIN"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_MANUFACTURING_COST"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_MANUFACTURING_ADMIN"/>
     <!-- The framework's dataset calcgrid (mr-moqui tools/report/calcgrid.json; docs/tools/Database.md, CalcGrid and access
         profiles): a range of a saved CalcGrid document as a panel's table, read as the viewer under their CalcGrid access.
         The report engine asks the dataset's own artifact and then the service it names, get#CalcFrame, each as the viewer's
@@ -79,11 +118,17 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderPart" userGroupId="BOSS_INSIGHTS_DISTRIBUTE"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderPart" userGroupId="BOSS_INSIGHTS_FLOW"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderPart" userGroupId="BOSS_INSIGHTS_DATA"/>
-    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_INSIGHTS_READ"/>
-    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_INSIGHTS_AUTHOR"/>
-    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_INSIGHTS_DISTRIBUTE"/>
-    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_INSIGHTS_FLOW"/>
-    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_INSIGHTS_DATA"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderLine" userGroupId="BOSS_INSIGHTS_READ"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderLine" userGroupId="BOSS_INSIGHTS_AUTHOR"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderLine" userGroupId="BOSS_INSIGHTS_DISTRIBUTE"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderLine" userGroupId="BOSS_INSIGHTS_FLOW"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderLine" userGroupId="BOSS_INSIGHTS_DATA"/>
+    <!-- the sales items without costs stay without them (impl-insights F158): the steward adds fields only to a document every
+        group of which is theirs to widen (the engine's check_readers_own: a group they are in, or whose widen artifact they
+        hold, BOSS_INS_DATASET_WIDEN), so this row of the Insights administrator, whom the steward neither is nor widens for,
+        keeps the steward from putting a cost path back into it; widening it is the instance administrator's. It reads
+        nothing by it: the Insights administrator holds no dataset's artifact. -->
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderLine" userGroupId="BOSS_INSIGHTS_ADMIN"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleInventoryAsset" userGroupId="BOSS_INSIGHTS_READ"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleInventoryAsset" userGroupId="BOSS_INSIGHTS_AUTHOR"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleInventoryAsset" userGroupId="BOSS_INSIGHTS_DISTRIBUTE"/>
@@ -139,12 +184,14 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <!-- Admission by setup of BOSS's own datasets (F10): their owners bound the organization filter, their feeds index as records
         are written, and the engine's checks still report each one's state live (find#BusinessDatasets). Mantle's sales datasets and
-        the inventory dataset wait for the steward's Admit (the "usable when" of impl-insights P3). -->
+        the inventory dataset wait for the steward's Admit (the "usable when" of impl-insights P3), but the sales items with costs,
+        which no Insights steward reads (F158): its organization filter is Mantle's, bound in its definition. -->
     <moqui.report.BusinessDataset datasetId="boss-commerce-checkouts" admittedDate="2026-11-07 00:00:00" versionNumber="1"/>
     <moqui.report.BusinessDataset datasetId="boss-commerce-payment-attempts" admittedDate="2026-11-07 00:00:00" versionNumber="1"/>
     <moqui.report.BusinessDataset datasetId="boss-commerce-feed-builds" admittedDate="2026-11-07 00:00:00" versionNumber="1"/>
     <moqui.report.BusinessDataset datasetId="boss-service-clocks" admittedDate="2026-11-07 00:00:00" versionNumber="1"/>
     <moqui.report.BusinessDataset datasetId="boss-service-breaches" admittedDate="2026-11-07 00:00:00" versionNumber="1"/>
+    <moqui.report.BusinessDataset datasetId="mantle-sales-items" admittedDate="2026-12-05 00:00:00" versionNumber="1"/>
     <!-- The dataset operations: every Insights reader of datasets lists them (find#BusinessDatasets), the steward manages them;
         ALWAYS so they pass BOSS_INS_REPORT_ENGINE's deny, and each also checks the dataset's own artifact in the engine. -->
     <artifactGroups artifactGroupId="BOSS_INS_DATASET_READ" description="Insights: listing business datasets">
@@ -216,8 +263,14 @@ along with this software (see the LICENSE.md file). If not, see
             healthGroupEnumId="AdmHgObservability" scopeEnumId="AdmScInstance"
             serviceName="ironstone.insights.DatasetServices.check#DatasetReadiness" requiredPermission="INSIGHTS_VIEW"
             fixRoute="insightsDataset" fixId="mantle-sales-orders" expectedFrequencyMinutes="1440" sequenceNum="70"/>
-    <moqui.server.ReadinessProvider providerKey="insights.dataset.mantle-sales-items" version="1" ownerApp="Insights"
+    <moqui.server.ReadinessProvider providerKey="insights.dataset.mantle-sales-lines" version="1" ownerApp="Insights"
             title="Sales items index" description="The sales items dataset's admission and its index's last build"
+            healthGroupEnumId="AdmHgObservability" scopeEnumId="AdmScInstance"
+            serviceName="ironstone.insights.DatasetServices.check#DatasetReadiness" requiredPermission="INSIGHTS_VIEW"
+            fixRoute="insightsDataset" fixId="mantle-sales-lines" expectedFrequencyMinutes="1440" sequenceNum="70"/>
+    <moqui.server.ReadinessProvider providerKey="insights.dataset.mantle-sales-items" version="1" ownerApp="Insights"
+            title="Sales items with costs index"
+            description="The sales items with costs dataset's admission and its index's last build"
             healthGroupEnumId="AdmHgObservability" scopeEnumId="AdmScInstance"
             serviceName="ironstone.insights.DatasetServices.check#DatasetReadiness" requiredPermission="INSIGHTS_VIEW"
             fixRoute="insightsDataset" fixId="mantle-sales-items" expectedFrequencyMinutes="1440" sequenceNum="70"/>
@@ -257,10 +310,12 @@ along with this software (see the LICENSE.md file). If not, see
             title="Rebuild the sales orders index" serviceName="ironstone.insights.DatasetServices.refresh#DatasetIndex"
             sourceKindEnumId="AdmRsIndex" sourceName="mantle-sales-orders" requiredPermission="INSIGHTS_DATASET_EDIT"
             providerKey="insights.dataset.mantle-sales-orders"/>
-    <moqui.server.RefreshOperation refreshKey="insights.dataset.mantle-sales-items.index" version="1" ownerApp="Insights"
+    <!-- the sales items with costs have no refresh here: the steward, who holds INSIGHTS_DATASET_EDIT, does not hold the dataset's
+        update artifact that guards index#BusinessDataset (F158) -->
+    <moqui.server.RefreshOperation refreshKey="insights.dataset.mantle-sales-lines.index" version="1" ownerApp="Insights"
             title="Rebuild the sales items index" serviceName="ironstone.insights.DatasetServices.refresh#DatasetIndex"
-            sourceKindEnumId="AdmRsIndex" sourceName="mantle-sales-items" requiredPermission="INSIGHTS_DATASET_EDIT"
-            providerKey="insights.dataset.mantle-sales-items"/>
+            sourceKindEnumId="AdmRsIndex" sourceName="mantle-sales-lines" requiredPermission="INSIGHTS_DATASET_EDIT"
+            providerKey="insights.dataset.mantle-sales-lines"/>
     <moqui.server.RefreshOperation refreshKey="insights.dataset.mantle-inventory.index" version="1" ownerApp="Insights"
             title="Rebuild the inventory index" serviceName="ironstone.insights.DatasetServices.refresh#DatasetIndex"
             sourceKindEnumId="AdmRsIndex" sourceName="mantle-inventory" requiredPermission="INSIGHTS_DATASET_EDIT"

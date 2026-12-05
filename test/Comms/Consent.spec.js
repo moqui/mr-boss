@@ -28,6 +28,13 @@ function post(root, path, parameters) {
     ec.message.clearErrors()
     return { status: str.status, errors: errors || "", json: json || {}, output }
 }
+// the Comms menu's items the user is offered (menuData, as the shell reads it)
+function commsMenu() {
+    const menu = ec.screen.makeTest().rootScreen(webroot).render("menuData/apps/Comms/Inbox", {}, null)
+    ec.message.clearErrors()
+    const level = JSON.parse(menu.output).find((level) => level.name === "Comms")
+    return level ? level.subscreens.filter((item) => item.menuInclude).map((item) => item.name) : []
+}
 function sys(run) {
     const wasDisabled = ec.artifactExecution.disableAuthz()
     try { return run() } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
@@ -124,9 +131,11 @@ feature("one contact's consent: the addresses with their contact flag, the lists
         const terminalStatuses = {contact: cells("ConsentAddresses", "Contact"), address: cells("ConsentAddresses", "Consent"),
             lists: cells("ConsentLists", "Status"), party: cells("ConsentPartyList", "Consent"), history: cells("ConsentHistoryList", "Consent")}
         const csv = ec.screen.makeTest().rootScreen(comms).render("Consent/Contact/consentHistoryExport", { partyId: ALEX }, "post")
-        return { page, terminalStatus: terminal.status, terminalErrors: terminal.errorMessages.join(" | "), terminalStatuses, csv: String(csv.output || "") }
+        return { page, terminalStatus: terminal.status, terminalErrors: terminal.errorMessages.join(" | "), terminalStatuses, csv: String(csv.output || ""),
+            menu: commsMenu() }
     },
-    then({ page, terminalStatus, terminalErrors, terminalStatuses, csv }) {
+    then({ page, terminalStatus, terminalErrors, terminalStatuses, csv, menu }) {
+        menu.includes("Consent")
         page.errors == ""
         !page.broken
         page.output.includes("alex.rivera@example.com")
@@ -230,23 +239,41 @@ feature("anyone but a contact admin: the screens say so, and the transitions and
             const find = sys(() => errorOf("ironstone.comms.ConsentServices.find#Consents", {}))
             const state = sys(() => call("ironstone.comms.ConsentServices.get#ContactConsent", { partyId: ALEX, includeHistory: true }))
             return { before, after: consents(ALEX).length, shown, page, recorded, csv, history, find, state,
-                news: statusOf(LIST_NEWS, ALEX) }
+                news: statusOf(LIST_NEWS, ALEX), menu: commsMenu() }
         })
     },
-    then({ before, after, shown, page, recorded, csv, history, find, state, news }) {
+    then({ before, after, shown, page, recorded, csv, history, find, state, news, menu }) {
+        // the menu offers Consent only to who manages it (a contact admin's menu: the first feature)
+        menu.includes("Inbox") && !menu.includes("Consent")
         shown.status == 200
-        shown.output.includes("Only contact admins see and change consent")
+        shown.output.includes("Needs contact admin access, or consent editing in Marketing")
         !shown.output.includes("Alex Rivera")
-        page.output.includes("Only contact admins see and change consent")
+        page.output.includes("Needs contact admin access, or consent editing in Marketing")
         !page.output.includes("alex.rivera@example.com")
-        recorded.errors.includes("Only contact admins manage consent")
+        recorded.errors.includes("Consent is managed by contact admins and Marketing consent editors")
         !csv.output.includes("Alex Rivera")
         !history.output.includes("Alex Rivera")
-        find.includes("Only contact admins manage consent")
+        find.includes("Consent is managed by contact admins and Marketing consent editors")
         state.canEdit == false
         state.historyList.length == 0
         after == before
         news == "CLPT_UNSUBSCRIBED" || news == "CLPT_ACCEPTED"
+    },
+})
+
+// a Marketing consent editor changes their organizations' consent but does not export it for a data request: the contact
+// admin's alone, so the Export is not offered to them (canExport), and the service refuses them
+feature("a Marketing consent editor may change a contact's consent but not export its history", {
+    allowMessageErrors: true,
+    when() {
+        return as("marketing.audience", () => ({
+            state: sys(() => call("ironstone.comms.ConsentServices.get#ContactConsent", { partyId: "BOSS_MKT_CON_MAYA" })),
+            exported: sys(() => errorOf("ironstone.comms.ConsentServices.export#ConsentHistory", { partyId: "BOSS_MKT_CON_MAYA" })),
+        }))
+    },
+    then({ state, exported }) {
+        state.found == true && state.canEdit == true && state.canExport == false
+        String(exported).includes("Only contact admins export")
     },
 })
 
@@ -275,7 +302,7 @@ feature("the contact record's Consent tab: the state and the changes for a conta
         other.shown.output.includes("Ziziwork News")
         !other.shown.output.includes("Record consent")
         !other.shown.output.includes("History and export in Comms Consent")
-        other.changed.errors.includes("Only contact admins manage consent")
+        other.changed.errors.includes("Consent is managed by contact admins and Marketing consent editors")
         news == "CLPT_ACCEPTED"
     },
 })

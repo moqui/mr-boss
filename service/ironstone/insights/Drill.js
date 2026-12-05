@@ -20,6 +20,7 @@ const ENGINE = "org.moqui.report.ReportServices."
 const recordScreens = {
     MantleSalesOrderPart: {screen: "OrderDetail", parameter: "orderId", field: "orderId"},
     MantleSalesOrderItem: {screen: "OrderDetail", parameter: "orderId", field: "orderId"},
+    MantleSalesOrderLine: {screen: "OrderDetail", parameter: "orderId", field: "orderId"},
     MantleInventoryAsset: {screen: "Product360", parameter: "productId", field: "productId"},
     BossServiceClock: {screen: "RequestDetail", parameter: "requestId", field: "requestId"}
 }

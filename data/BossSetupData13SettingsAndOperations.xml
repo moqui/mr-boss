@@ -72,8 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     </artifactGroups>
     <!-- The class of each business dataset for Assist and MCP (design §1.2; entity/AdminEntities.xml DatasetClass), each domain
-        owner's row beside its readiness provider (owner contracts). Sales items holds each line's acquire cost and margins, so it
-        is a cost dataset: Assist reads it only for a holder of PRODUCT_COST_VIEW and an MCP client never. The others are
+        owner's row beside its readiness provider (owner contracts). Sales items with costs holds each line's acquire cost and
+        margins, so it is a cost dataset: Assist reads it only for a holder of PRODUCT_COST_VIEW and an MCP client never; the
+        sales items without them (mantle-sales-lines, impl-insights F158) are business operations. The others are
         business operations; a field of theirs named for a cost or a margin (sales orders' item cost totals) is refused the same
         way (Assist.js). A dataset without a row answers neither surface. -->
     <moqui.basic.EnumerationType enumTypeId="InsightsDatasetClass" description="Insights dataset class"/>
@@ -82,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.Enumeration enumId="InsDcPeople" enumTypeId="InsightsDatasetClass" description="People and payroll" sequenceNum="3"/>
     <ironstone.insights.DatasetClass datasetId="mantle-sales-orders" version="1" domainOwner="Sales" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="mantle-sales-items" version="1" domainOwner="Sales" classEnumId="InsDcCost"/>
+    <ironstone.insights.DatasetClass datasetId="mantle-sales-lines" version="1" domainOwner="Sales" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="mantle-inventory" version="1" domainOwner="Warehouse" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="boss-commerce-checkouts" version="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="boss-commerce-payment-attempts" version="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>

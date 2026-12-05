@@ -54,7 +54,8 @@ XML widgets are the default. Every designed screen renders in `qvt` and `tui`; l
 - Access — `Access/Groups`.
   - App capabilities — `Access/Capabilities`; access inspector — `Access/AccessInspector` (later); row rules — `Access/RowRules`.
 - Security — `Security/SignInPolicy`.
-  - Identity providers — `Security/IdentityProviders`; shared devices — `Security/Devices`.
+  - Identity providers — `Security/IdentityProviders`; shared devices — `Security/Devices`; recovery keys —
+    `Security/RecoveryKeys`.
 - Settings — `Settings/Home`.
   - Organizations — `Settings/Organizations`; Constitution — `Settings/Constitution` (A1; localized rules and reference links); instance — `Settings/InstanceSettings`; localization — `Settings/Localization`; reference data — `Settings/ReferenceData`.
 - Integrations — `Integrations/Connections`.
@@ -470,7 +471,7 @@ As built (impl-admin P9):
 | ReviewDate | find | Choose the effective date and time | as of | date-time; groups and app carried | — | §16 |
 | AccessReviewList | list, read | Review what each group grants and to whom | group, entry (permission, app gate, member), kind, from, until, scope | Print (html-print) and CSV of the one list | `ironstone.admin.CapabilityServices.get#AccessReview` over `org.moqui.admin.AccessServices.get#GrantReview` | §16 |
 
-Built in impl-admin P9 for §16's access and grant review, opened from Capabilities (the chosen groups, or the app's registered bundles) and from GroupDetail (the group). One projection serves the screen, its print and its CSV: per group the permission grants open at the date and time (kind, dates, the scope its services still check), the app gates with their row rules (as they are now: an artifact authorization carries no dates) and the members then. Sealed permissions are left out and counted per group; members who work only for organizations the user does not administer are counted, never named; allowed IPs, preference values and filter expressions are never in it. **Needs:** ADM-ACCESS.
+Built in impl-admin P9 for §16's access and grant review, opened from Capabilities (the chosen groups, or the app's registered bundles) and from GroupDetail (the group). One projection serves the screen, its print and its CSV: per group the permission grants open at the date and time (kind, dates, the scope its services still check), the app gates with their row rules as they were then (from the authorization history, `moqui.security.AuthzHistory`; one there since before the history began is undated) and the members then. Sealed permissions are listed, marked Sealed, and counted per group; members who work only for organizations the user does not administer are counted, never named; allowed IPs, preference values and filter expressions are never in it. **Needs:** ADM-ACCESS.
 
 **Since Admin-Screens-Down A3** (§1.4): Admin's own screen around the page of the framework's System › Access › AccessReview. Admin keeps `get#AccessReview`, which makes the rows with the framework's `tools/template/AccessReview.js` for the members in the user's organizations; the System screen names every member.
 

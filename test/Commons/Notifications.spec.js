@@ -42,9 +42,18 @@ feature("the Notifications tab lists the approval waiting, the unread and the ea
         // the unread mentions the chip counts: the demo's two, and in a full run any another component's spec has left
         // for john.doe on this database
         const unread = sys(() => call("org.moqui.ui.NotificationServices.get#UserNotifications", { viewed: "N", inboxEnumId: "NinNotifications", pageSize: 1 }))
+        // Earlier is what was read in the last 7 days, whenever it was sent: a reminder sent three weeks ago and read an hour ago
+        const weeksAgo = new Date(Date.now() - 21 * 86400000), hourAgo = new Date(Date.now() - 3600000)
+        sys(() => {
+            call("store#moqui.security.user.NotificationMessage", { notificationMessageId: "BOSS_TEST_NM_EARLIER", topic: "WorkEffortReminder",
+                reasonEnumId: "NrReminder", appName: "Commons", titleText: "Reminder sent weeks ago, read today", sentDate: weeksAgo })
+            call("store#moqui.security.user.NotificationMessageUser", { notificationMessageId: "BOSS_TEST_NM_EARLIER", userId: "EX_JOHN_DOE",
+                sentDate: weeksAgo, viewedDate: hourAgo })
+        })
         return Object.assign(render("Panel/Notifications"), { mentions: (unread.reasonCounts || {}).NrMention || 0 })
     },
     then({ status, errors, output, broken, mentions }) {
+        output.indexOf("Earlier") >= 0 && output.indexOf("Earlier") < output.indexOf("Reminder sent weeks ago, read today")
         status == 200
         errors == ""
         !broken
@@ -54,7 +63,7 @@ feature("the Notifications tab lists the approval waiting, the unread and the ea
         output.includes("Joe Developer mentioned you on Request BOSS_DEMO_REQUEST")
         output.includes("Reminder: Compare the calendar options for the team")
         // read yesterday: under Earlier
-        output.indexOf("Earlier") < output.indexOf("Joe Developer invited you to Weekly team meeting")
+        output.indexOf("Earlier") >= 0 && output.indexOf("Earlier") < output.indexOf("Joe Developer invited you to Weekly team meeting")
         // the reason chips and the Updates count on the toggle
         mentions >= 2
         output.includes("Mention \u00b7 " + mentions)
@@ -216,6 +225,9 @@ feature("an app's empty Approvals says an approval waits in other apps and links
         status == 200
         errors == ""
         /Nothing waiting on you here; (one approval waits|[0-9]+ approvals wait) in other apps\./.test(output)
+        // the two boxes say what each holds there: the requests decided here, and every other notification of the app's kinds
+        output.includes("Approve here") && output.includes("Other notifications of these kinds")
+        !output.includes("Approvals waiting")
         output.includes('<m-link href="/apps/Commons/Notifications')
         output.includes("Open all approvals")
     },

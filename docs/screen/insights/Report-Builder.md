@@ -8,10 +8,13 @@ and you are given it, and then only the rows of your own organizations.
 ### Which datasets you may use
 
 A dataset is offered when it is admitted and your access includes it; the others are not listed. People's datasets
-(headcount, leave balances and qualifications) need People's data in Insights, which People gives. A drill shows cost
-and margin fields, and Assist answers from them, only for someone who may see product costs. Someone who reads no
-dataset is told so, and Explore and Analysis then query nothing. The Insights administrator role alone reads no
-dataset.
+(headcount, leave balances and qualifications) need People's data in Insights, which People gives. Sales items come
+in two datasets: **Sales items**, each order line's quantity, prices and sale total, for every Insights user, and
+**Sales items with costs**, which adds each line's cost and margin, only for someone who may see product costs. The
+dataset steward keeps Sales items; Sales items with costs is admitted from the start and kept by the system
+administrator. A drill shows cost and margin fields, and Assist answers from them, only for someone who may see
+product costs. Someone who reads no dataset is told so, and Explore and Analysis then query nothing. The Insights
+administrator role alone reads no dataset.
 
 ### Explore
 

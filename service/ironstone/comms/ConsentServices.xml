@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
                 organizationPartyIds = marketingAccess.organizationIds(marketingAccess.scope())
                 isConsentAdmin = organizationPartyIds.length > 0
             }
-            if (need && !isConsentAdmin) ec.message.addError(ec.l10n.localize('Only contact admins manage consent'))
+            if (need && !isConsentAdmin) ec.message.addError(ec.l10n.localize('Consent is managed by contact admins and Marketing consent editors'))
         ]]></script></actions>
     </service>
 
@@ -109,7 +109,8 @@ along with this software (see the LICENSE.md file). If not, see
             const statuses = (typeId) => Array.from(ec.entity.find('moqui.basic.StatusItem').condition('statusTypeId', typeId).orderBy('sequenceNum').useCache(true).list())
                     .map((item) => ({key: item.statusId, text: item.description || item.statusId}))
             statusOptions = statuses('ContactListParty').filter((item) => ['CLPT_ACCEPTED', 'CLPT_PENDING', 'CLPT_UNSUBS_PENDING', 'CLPT_UNSUBSCRIBED'].includes(item.key))
-                    .map((item) => ({key: item.key, text: L('List') + ': ' + item.text}))
+                    // an accepted membership is "Subscribed", the word the contact's consent uses (get#ContactConsent)
+                    .map((item) => ({key: item.key, text: L('List') + ': ' + (item.key === 'CLPT_ACCEPTED' ? L('Subscribed') : item.text)}))
                     .concat(statuses('PartyConsent').map((item) => ({key: item.key, text: L('Consent') + ': ' + item.text})))
         ]]></script></actions>
     </service>
@@ -178,7 +179,9 @@ along with this software (see the LICENSE.md file). If not, see
         <description>One contact's consent for the screens: the party as the user may see it (check#ContactAccess), its
             addresses with their allowSolicitation and the current state of each purpose, its consent lists with the status,
             the purposes of the party as a whole, and, for a contact admin with includeHistory, a page of the history
-            (get#PartyConsentHistory). canEdit is whether the user may change it (a contact admin). The choices of the forms:
+            (get#PartyConsentHistory). canEdit is whether the user may change it (a contact admin, or a Marketing consent editor
+            for a contact of their organizations), canExport whether they may export its history for a data request (a contact
+            admin alone, as export#ConsentHistory decides). The choices of the forms:
             the lists the party may be added to, its addresses, the purposes and the sources.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
@@ -190,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="found" type="Boolean"/>
             <parameter name="partyName"/>
             <parameter name="canEdit" type="Boolean"/>
+            <parameter name="canExport" type="Boolean"/>
             <parameter name="addressList" type="List"/>
             <parameter name="listList" type="List"/>
             <parameter name="partyConsentList" type="List"/>
@@ -207,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="sourceOptions" type="List"/>
         </out-parameters>
         <actions><script><![CDATA[
-            found = false; canEdit = false; addressList = []; listList = []; partyConsentList = []; historyList = []; historyListCount = 0
+            found = false; canEdit = false; canExport = false; addressList = []; listList = []; partyConsentList = []; historyList = []; historyListCount = 0
             addListOptions = []; addressOptions = []; purposeOptions = []; sourceOptions = []
             const admin = ec.service.sync().name('ironstone.comms.ConsentServices.check#ConsentAdmin').call() || {}
             const orgIds = admin.organizationPartyIds == null ? null : Array.from(admin.organizationPartyIds)
@@ -225,6 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
             found = true
             partyName = ec.resource.expand('PartyFullNameTemplate', '', partyRow).trim() || partyId
             canEdit = !!admin.isConsentAdmin
+            canExport = !!admin.isContactAdmin
             const state = ec.service.sync().name('mantle.party.ConsentServices.get#PartyConsentState').parameters({partyId: partyId,
                 organizationPartyId: orgIds != null && orgIds.length === 1 ? orgIds[0] : null}).call()
             if (ec.message.hasError()) return

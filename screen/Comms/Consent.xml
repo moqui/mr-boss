@@ -14,9 +14,11 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Comms Consent (design-drawers-commons.md §16 Consent; impl-drawers-commons.md M11): whether contacts may be solicited, their
     list subscriptions and the history behind them, for contact admins. The registry is the default subscreen Consent/List and
-    one contact's consent is Consent/Contact, which shows in its place (the client loads each screen of the path on its own). -->
+    one contact's consent is Consent/Contact, which shows in its place (the client loads each screen of the path on its own). The
+    menu shows it only to who manages consent (check#ConsentAdmin: a contact admin, or a Marketing consent editor). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Consent" default-menu-index="5" menu-image="sym_o_verified_user" menu-image-type="icon">
+        default-menu-title="Consent" default-menu-index="5" menu-image="sym_o_verified_user" menu-image-type="icon"
+        default-menu-include="ec.service.sync().name('ironstone.comms.ConsentServices.check#ConsentAdmin').disableAuthz().call()?.isConsentAdmin === true">
     <subscreens default-item="List"/>
     <widgets>
         <subscreens-active/>

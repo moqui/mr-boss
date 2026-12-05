@@ -78,7 +78,9 @@ function classed(datasetId, surface) {
             "DATASET_RESTRICTED",
             surface === "mcp"
                 ? ec.l10n.localize("This dataset holds costs and margins, which are not read over MCP")
-                : ec.l10n.localize("This dataset holds costs and margins; reading it needs PRODUCT_COST_VIEW")
+                : ec.l10n.localize(
+                      "This dataset holds costs and margins. Reading it needs access to product costs, which an administrator can grant."
+                  )
         )
     return registered
 }

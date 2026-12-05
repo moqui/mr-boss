@@ -52,10 +52,10 @@ who is told of each answer.
 ### Repeating events
 
 **Repeat** is daily, weekly on chosen days, monthly (on the same day, the same weekday or the last weekday) or yearly,
-every so many, ending never, after a number of times or on a day. A change to one occurrence asks **This event**,
-**This and following** or **All events**, and whether to tell the attendees; a changed repeat rule applies to the whole
-series. An occurrence changed on its own says so, with **Open the series**. A repeating event keeps its time of day
-in its own time zone (shown in its caption), across daylight-saving changes; people in other zones see it in theirs.
+every so many, ending never, after a number of times or on a day. A change to one occurrence asks **This event**, **This
+and following events** or **All events**, and whether to tell the attendees; a changed repeat rule applies to the whole
+series. An occurrence changed on its own says so, with **Open the series**. A repeating event keeps its time of day in
+its own time zone (shown in its caption), across daylight-saving changes; people in other zones see it in theirs.
 
 ### Rooms and equipment
 

@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     Projects/WorkItems/WorkItemDetail; the app root's appRoot chooses the context (design §5 "Per-app context").
 
     Commons (design-drawers-commons.md §8 TaskDetail, service/ironstone/commons/TaskServices.xml get#TaskDetail): the name, the status as
-    a row of stage chips with the next status as the primary action and Hold and Cancel beside it (the framework's status-bar),
+    a row of stage chips with the next status as the primary action and the other moves the user may take from the current
+    status beside it, such as On Hold and Cancelled (the framework's status-bar, by allowedStatusIds),
     the due date, the priority and the assignees, and the actions Reassign, Set due, Add to Today, and in More Clone, Convert to
     request and Delete (own, with no time logged). The tabs: Overview (description, purpose, project, the records the task is
     on, its people), Sub-tasks (the children, add one), Time (the user's entries, clock in and out, add time), Files (record
@@ -27,8 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
     Projects (service/ironstone/projects/WorkItemServices.xml get#WorkItemDetail): above the title the item's path (the project, then
     each ancestor); the type icon, the key and the title; the status-bar of the item's flow (the development flow's In Review
     and In Testing too); the facts (assignees, due, priority, its estimate and the one with sub-items, milestone, release,
-    sprint (a link to its SprintDetail), labels) and the repeat rule in words. Actions: Assign to me, Reassign, Set due, Edit
-    (every field of Details, the parent and the plan items included: the sprint of the project's open ones, empty for the
+    sprint (a link to its SprintDetail), labels) and the repeat rule in words. Actions: Assign to me, Reassign, Edit (the due
+    date there, as every field of Details, the parent and the plan items included: the sprint of the project's open ones, empty for the
     backlog, impl-projects.md P4a), Repeat and Stop repeating, Watch or Unwatch, Move to project, and in More Clone,
     Convert to request and Delete (the owner or the project's manager, with no time or sub-items). The tabs: Overview
     (description, details, labels, requests, linked records, people; Chatter beside it from 1440 px), Sub-items (the subtree

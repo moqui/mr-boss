@@ -15,8 +15,9 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- IronStone's mail action in the BasicComms MessageDetail (Customer Service P6, CS-STACK L8; design-customer-service §1 Stack
     contributions): Create a case from a received mail beside Link to a record, for a user with SUPPORT_CASE_EDIT
     (ironstone.customerservice.ChannelServices.create#CaseFromMessage: a case for the customer who sent it, the mail on it,
-    timed by its received date), then CaseDetail. The Inbox has no message-actions slot yet (F-P6-2), so this is MessageDetail's;
-    mail to a queue's address is the Comms rule's createRequest action (ChannelRouting). -->
+    timed by its received date), then CaseDetail. It is offered here, on the message's page; the Inbox's message-actions slot
+    (Mail.xml's ext-actions: Create lead, Create RFQ) does not carry it. Mail to a queue's address is the Comms rule's
+    createRequest action (ChannelRouting). -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createCase">
         <actions>

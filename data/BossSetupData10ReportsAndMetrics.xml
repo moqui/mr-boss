@@ -335,7 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
         reads it cut by productStoreIds, never redefined per store (design §6.2) -->
     <ironstone.insights.MetricRegistration metricId="Sales.Orders" version="1" ownerApp="Sales" title="Orders"
             description="Placed sales orders, each counted once, whatever its currency."
-            serviceName="mantle.sales.SalesReportServices.get#SalesOrderSummary" datasetIds="mantle-sales-orders,mantle-sales-items"
+            serviceName="mantle.sales.SalesReportServices.get#SalesOrderSummary" datasetIds="mantle-sales-orders,mantle-sales-lines"
             catalogEntryId="Sales.SalesAnalysis" grain="Order part" recordKey="orderId, orderPartSeqId" dateBasis="Placed date"
             statusBasis="Placed orders: approved, processing, shipped and completed; not open (draft) or proposed (quote)"
             aggregation="count" numerator="Orders counted once each" unitPolicy="count"
@@ -349,7 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
         count's target takes no currency and a value's names one) -->
     <ironstone.insights.MetricRegistration metricId="Sales.OrderValue" version="1" ownerApp="Sales" title="Order value"
             description="The value of placed sales orders, the sum of their parts' totals, in each order's own currency."
-            serviceName="mantle.sales.SalesReportServices.get#SalesOrderSummary" datasetIds="mantle-sales-orders,mantle-sales-items"
+            serviceName="mantle.sales.SalesReportServices.get#SalesOrderSummary" datasetIds="mantle-sales-orders,mantle-sales-lines"
             catalogEntryId="Sales.SalesAnalysis" grain="Order part" recordKey="orderId, orderPartSeqId" dateBasis="Placed date"
             statusBasis="Placed orders: approved, processing, shipped and completed; not open (draft) or proposed (quote)"
             aggregation="sum" numerator="The sum of the parts' totals" unitPolicy="currency"

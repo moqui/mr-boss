@@ -663,7 +663,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="app != 'projects' &amp;&amp; !['WeInPlanning', 'WeInProgress', 'WeOnHold', 'WeInReview', 'WeInTesting', 'WeComplete', 'WeCancelled'].includes(toStatusId)">
-                <return error="true" message="A task in Commons cannot be set to ${toStatusId}"/></if>
+                <!-- the status by its words (Closed, Approved), never its id -->
+                <entity-find-one entity-name="moqui.basic.StatusItem" value-field="refusedStatus" cache="true"><field-map field-name="statusId" from="toStatusId"/></entity-find-one>
+                <set field="refusedStatusLabel" from="refusedStatus?.description ? ec.l10n.localize(refusedStatus.description) : ec.l10n.localize('that status')"/>
+                <return error="true" message="A task in Commons cannot be set to ${refusedStatusLabel}; that is done in Projects"/></if>
             <if condition="stopRepeating == 'Y'">
                 <service-call name="mantle.work.TaskServices.set#TaskRecurrence" in-map="{workEffortId:workEffortId, rrule:''}"/>
                 <if condition="ec.message.hasError()"><return/></if>
@@ -955,7 +958,8 @@ along with this software (see the LICENSE.md file). If not, see
             decorated as a list row, its description, what its status-bar shows (statusFlowId, the stages In Planning, In Progress
             and Complete, and allowedStatusIds, the statuses the user may move it to), purpose, project and parent, the owner, the assignees and watchers, the records it
             is on, the sub-tasks (decorated), the user's time entries on it with the open one, the totals, and the actions
-            that apply: canUpdate (owner or assignee), canDelete (the owner, with no time logged and no sub-tasks), and the
+            that apply: canUpdate (owner or assignee), canDelete (the owner, with no time logged, sub-tasks, comments or files:
+            what delete#Task refuses), and the
             add to today of the row.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
@@ -1121,7 +1125,11 @@ along with this software (see the LICENSE.md file). If not, see
                 myHoursText = ec.l10n.format(myHours, '#,##0.00')
                 const hasTime = ec.entity.find('mantle.work.time.TimeEntry').condition('workEffortId', workEffortId).count() > 0
                 const hasChildren = ec.entity.find('mantle.work.effort.WorkEffort').condition('parentWorkEffortId', workEffortId).count() > 0
-                canDelete = (isOwner || canManage) && !hasTime && !hasChildren
+                        || ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).count() > 0
+                // what delete#Task refuses, so Delete is not offered and then refused on click: comments and files too
+                const hasComments = ec.entity.find('mantle.work.effort.WorkEffortCommEvent').condition('workEffortId', workEffortId).count() > 0
+                const hasFiles = ec.entity.find('mantle.work.effort.WorkEffortContent').condition('workEffortId', workEffortId).count() > 0
+                canDelete = (isOwner || canManage) && !hasTime && !hasChildren && !hasComments && !hasFiles
             ]]></script>
         </actions>
     </service>

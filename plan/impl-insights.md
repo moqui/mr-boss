@@ -1421,7 +1421,8 @@ INS-04 (drill).
     links name the `InsightsRecord` subscreen.
   - F83: `mantle-sales-items` carries cost and margin fields (`acquireCost`, the issued cost and margin totals), which every
     reader of the admitted dataset reads in Explore and a direct query (P3's note: no field classes). The drill and the record
-    contexts show named columns only; the dataset itself is F58's open item.
+    contexts show named columns only; the dataset itself is F58's open item. Resolved Dec 5, 2026 by F158's cost-free
+    dataset (P12).
   - F84: a registered domain drill service (design §4) is not built: a service-source panel answers that its value has no
     drill, and `MetricRegistration.drill` is unused.
   - F85: a record's status and type show as their ids (the documents' values); names need the datasets' lookups applied
@@ -1527,6 +1528,7 @@ INS-04 (drill).
 - Recorded, not fixed:
   - F83 remains for Explore, a direct query, Analysis' measure list and a panel's own aggregate: an admitted
     `mantle-sales-items` gives its readers `acquireCost`, `itemCostTotal` and the margins (F58's field classes).
+    Resolved Dec 5, 2026 (F158, P12).
   - The unit guard does not see a `calculate`, `runningTotal` or `percentOfTotal` step across rows of several units, an
     expression over two queries, or a sum the browser's stat reduction makes; a `filter` aggregation to one unit is refused
     (conservative). `distinct_units` failing leaves the fallback unit and no refusal (logged).
@@ -3028,11 +3030,27 @@ With Admin P19.
   - F156 (medium, fixed): the Chatter and RecordFiles mounts under the Insights root opened their writes (log a note,
     message, upload, remove) to a user given Insights without Commons, by the root's inheritable grant (the P6 R1 lesson).
   - F157 (open, framework): the organization's recipient cap is BOSS's alone; the engine holds the ceiling.
-  - F158 (open, F83 and F58 restated by the review walk): an admitted `mantle-sales-items` gives every reader its cost and
-    margin fields in Explore, a direct query, an analysis's measure list and a panel's own aggregate; design §13.3's "cost
-    fields never reach an unauthorized response" holds in Assist, MCP and drill only. The walk does not assert it. Until
-    field classes (Remaining-Work), the alternatives are granting `mantle-sales-items` to cost holders only, or a cost-free
-    items dataset for readers: the user's call.
+  - F158 (open, F83 and F58 restated by the review walk): an admitted `mantle-sales-items` gives every reader its cost
+    and margin fields in Explore, a direct query, an analysis's measure list and a panel's own aggregate; design §13.3's
+    "cost fields never reach an unauthorized response" holds in Assist, MCP and drill only. The walk does not assert it.
+    Until field classes (Remaining-Work), the alternatives are granting `mantle-sales-items` to cost holders only, or a
+    cost-free items dataset for readers: the user's call. **Resolved Dec 5, 2026** (the user chose the cost-free
+    dataset, and the full one for cost holders only): Mantle's `MantleSalesOrderLine` is `MantleSalesOrderItem` without
+    `acquireCost` and the item and issuance cost and margin fields, in the MantleSales feed, read by
+    `report/mantle-sales-lines.json` ("Sales items"); `mantle-sales-items` is retitled "Sales items with costs".
+    BossSetupData09 grants the lines' artifact and document to the five Insights groups (BOSS_INS_DATASETS, the steward
+    stewarding it) and `mantle-sales-items` and its document only to the nine groups that hold `PRODUCT_COST_VIEW`
+    (BOSS_INS_COST_DATASETS: Accounting read, GL and administrator, Products' three cost groups and administrator,
+    Manufacturing cost and administrator); the steward, without the permission, holds neither, so the full dataset is
+    admitted by setup, its readiness provider stays and its index refresh registration is gone (the instance
+    administrator rebuilds it in Tools). The lines are classed business operations (BossSetupData13), and Mantle's Sales
+    dashboard and daily sales floor alert, the Sales metrics' sources, the record context's items (Records.js) and the
+    drill's record screen read the lines. MantleSalesOrderItem is no longer a document only Insights groups read, so the
+    steward no longer widens it; nor the lines, which a DataDocumentUserGroup row of BOSS_INSIGHTS_ADMIN (whom the
+    steward neither is nor widens for, and who reads no dataset) keeps closed to the steward's widen, so no cost path is
+    added back to them (review of Dec 5; InsightsDatasets' SEC-TLS-92 feature asserts the refusal). Regression:
+    InsightsSettings' "a reader without product costs reads the sales items without costs and is refused the items with
+    costs".
   - F159 (open): an author's bundle import waits on F42; the export is every reader's.
   - F160 (low): `get#Delivery`'s own delivery, as a recipient reads it, did not carry their name in the export (the
     engine's row is the recipient's own), so the export names the caller from their account.

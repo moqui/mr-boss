@@ -27,8 +27,8 @@ A drive has **Members**, who may **View**, **Edit (add, change, share)** or **Ma
 (empty for none). An upload that would go over the quota is refused whole. A drive's **Settings** change its name,
 description, quota and members, show its addresses for a desktop or phone app (WebDAV, SFTP and, for a
 version-controlled drive, git), export it, and **Archive** it: it becomes read only and leaves the rail until **Bring
-back**. The owner and managers change a drive; administrators also add a read-only mirror of a git repository with
-**Add mirror**.
+back**. The owner and managers change a drive; system administrators also add a read-only mirror of a git repository
+with **Add mirror**.
 
 ### Versions
 

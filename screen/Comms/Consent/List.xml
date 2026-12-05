@@ -123,8 +123,9 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="NotConsentAdmin" condition="!isConsentAdmin"><widgets>
             <container-box type="warning"><box-header title="Consent"/><box-body>
-                <label type="p" text="Only contact admins see and change consent. Ask an admin to add you to Contact admins."/>
-                <link url="//Comms/Inbox" link-type="anchor" text="Back to the Inbox"/>
+                <label type="p" text="Needs contact admin access, or consent editing in Marketing, which an administrator can grant."/>
+                <link url="//Comms/Inbox" link-type="anchor" text="Back to the Inbox" condition="appRoot != 'Marketing'"/>
+                <link url="//Marketing/Audiences/Lists" link-type="anchor" text="Back to lists" condition="appRoot == 'Marketing'"/>
             </box-body></container-box>
         </widgets></section>
         <section name="ConsentAdmin" condition="isConsentAdmin"><widgets>
@@ -161,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="exportCsv" link-type="hidden-form-link" text="Export CSV" icon="sym_o_download" style="q-ml-sm" parameter-map="exportParams"
                         tooltip="Every contact that matches, as CSV (a suppression list)"/>
             </container>
-            <label type="p" text="Whether each contact may be solicited, the lists they are on and the consent behind it. Open a contact to change it, see its history or export it for a data request." style="m-muted"/>
+            <label type="p" text="Whether each contact may be solicited, the lists they are on and the consent behind it. Open a contact to change it or see its history; a contact admin also exports it for a data request." style="m-muted"/>
 
             <form-single name="ConsentFind" transition=".">
                 <field name="text"><default-field title="Name, email or phone"><text-line size="24"/></default-field></field>

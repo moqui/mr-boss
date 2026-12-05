@@ -480,7 +480,10 @@ feature(
                 problems.push("the identity operator is refused a Retail identity's resources")
             if (!owned(users.identity, ids.otherUserId).includes("RECORD_UNAVAILABLE"))
                 problems.push("the identity operator reads a Services identity's resources")
-            if (!owned(users.reader, ids.retailUserId).includes("ADMIN_IDENTITY_VIEW"))
+            // refused for the permission, said in words, never by its id
+            const readerOwned = owned(users.reader, ids.retailUserId)
+            const inWords = readerOwned.includes("Needs access to view identities") && !readerOwned.includes("ADMIN_IDENTITY_VIEW")
+            if (!readerOwned.includes("PERMISSION_DENIED") || !inWords)
                 problems.push("the reader reads an identity's resources")
             // the same record without ADMIN_IDENTITY_VIEW: the reader is refused for the permission
             const reader = check(users.reader, "user", ids.retailUserId)

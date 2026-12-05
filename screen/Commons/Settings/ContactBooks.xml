@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- ContactBooks (design-drawers-commons.md §11 ContactBooks; style-guide §3.9 Settings): the user's contact books, personal and
     shared with the user (Books: name, kind, contacts, groups, shared with), New book (NewBook), per book its groups as editable
     rows (Groups) and for a shared book the user manages its shares (BookShare: a user or a user group with view, edit or
-    manage), and the CardDAV address (CardDavInfo, later: the CardDAV server comes with Sync). Everything goes through
+    manage), and the CardDAV addresses (CardDavInfo: the address book home and each book's, for a phone or desktop app, shown
+    when the server offers CardDAV). Everything goes through
     mantle.party.ContactBookServices, which checks the user's permission on each book: the owner manages a personal book, a
     share's permission a shared one. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"

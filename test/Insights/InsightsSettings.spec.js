@@ -8,11 +8,13 @@
 // the organization allows an hour;
 // a source the reader may not read is not listed; the refresh is refused to an author (the registration's permission) and
 // to a reader, and the steward's runs. Assist's query answers each reader their own organization's rows of an admitted
-// dataset, and refuses an unadmitted one, a cost dataset and a cost field (an MCP client whatever the caller holds) and a
-// forged organization; a dashboard's number is its saved panel's own result, and a panel any of whose queries reads a cost
-// dataset is refused; no tool exposes the engine's own query; "Add to my dashboard" saves an author's panel through
-// Analysis and refuses a reader. The screens' one render each is here. The sales dataset and its two orders are
-// InsightsDatasets'. The "usable when" scenario is the acceptance InsightsSettingsUsable.
+// dataset, and refuses an unadmitted one, a cost dataset and a cost field (an MCP client whatever the caller holds) and
+// a forged organization; a reader without product costs reads the sales items without their costs and is refused those
+// with them (impl-insights F158), which a reader of costs reads; a dashboard's number is its saved panel's own result,
+// and a panel any of whose queries reads a cost dataset is refused; no tool exposes the engine's own query; "Add to my
+// dashboard" saves an author's panel through Analysis and refuses a reader. The screens' one render each is here. The
+// sales dataset and its two orders are InsightsDatasets'. The "usable when" scenario is the acceptance
+// InsightsSettingsUsable.
 // Run: ./moq test mr-boss --spec InsightsSettings
 const lib = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page, transition} = lib
@@ -22,6 +24,8 @@ const A = "ironstone.insights.AssistServices."
 const AN = "ironstone.insights.AnalysisServices."
 const REFRESH = "org.moqui.admin.ReadinessServices.request#Refresh"
 const salesId = "mantle-sales-orders"
+// the sales items without their costs, every Insights reader's (impl-insights F158)
+const linesId = "mantle-sales-lines"
 const sourceId = "boss-commerce-checkouts"
 const orders = {retail: "INS_DS_O1", services: "INS_DS_O2"}
 const range = {from: "now-1d", thru: "now+1d"}
@@ -202,7 +206,8 @@ feature(
     "Assist's query answers each reader their own organization's rows and refuses an unadmitted, a cost and a forged source",
     {
         when() {
-            // the cost dataset admitted: a line of the Retail order, indexed, and the steward's admission
+            // a line of the Retail order, indexed in both sales items documents; the sales items with costs are admitted by
+            // setup (no Insights steward reads them, impl-insights F158), those without by the steward's admission
             system(() => {
                 const item = ec.entity.makeValue("mantle.order.OrderItem")
                 item.setFields(
@@ -221,10 +226,11 @@ feature(
                 )
                 item.create()
                 ec.search.indexDocuments(ec.entity.getDataDocuments("MantleSalesOrderItem", {orderId: orders.retail}))
+                ec.search.indexDocuments(ec.entity.getDataDocuments("MantleSalesOrderLine", {orderId: orders.retail}))
             })
             const itemsId = "mantle-sales-items"
             const admitted = asUser(users.steward, () =>
-                invoke("org.moqui.report.ReportServices.store#BusinessDataset", {datasetId: itemsId, admit: true})
+                invoke("org.moqui.report.ReportServices.store#BusinessDataset", {datasetId: linesId, admit: true})
             )
             const count = {datasetId: salesId, aggregate: "count", groupBy: "currencyUomId"}
             const one = orderId => Object.assign({}, count, {filterField: "orderId", filterValue: orderId})
@@ -276,13 +282,76 @@ feature(
             r.costMcp.refusedCode == "DATASET_RESTRICTED"
             r.fieldReader.refusedCode == "FIELD_RESTRICTED"
             r.mcp.available && r.mcp.sourceCount == 1
-            r.readerSources.includes(salesId) && !r.readerSources.includes("mantle-sales-items")
+            r.readerSources.includes(salesId) &&
+                !r.readerSources.includes("mantle-sales-items") &&
+                r.readerSources.includes(linesId)
             !r.mcpSources.includes("mantle-sales-items")
             r.engineTools == 0
             r.assistTool == "YN" && r.mcpTool == "NY"
         }
     }
 )
+
+// impl-insights F158: the sales items are two datasets, so a reader without product costs reads each line's sale values and
+// never its cost or margin, in rows or a direct query, and a reader of product costs (financial read) reads them too
+feature("a reader without product costs reads the sales items without costs and is refused the items with costs", {
+    when() {
+        const R = "org.moqui.report.ReportServices."
+        // the Retail line issued from a unit of stock that cost 7, indexed again in both documents
+        system(() => {
+            const make = (entityName, fields) => {
+                const row = ec.entity.makeValue(entityName)
+                row.setFields(fields, true, null, null)
+                row.create()
+            }
+            make("mantle.product.asset.Asset", {assetId: "INS_SET_A1", acquireCost: 7, quantityOnHandTotal: 0})
+            make("mantle.product.issuance.AssetIssuance", {
+                assetIssuanceId: "INS_SET_I1",
+                assetId: "INS_SET_A1",
+                orderId: orders.retail,
+                orderItemSeqId: "01",
+                issuedDate: ec.user.nowTimestamp,
+                quantity: 1
+            })
+            for (const documentId of ["MantleSalesOrderItem", "MantleSalesOrderLine"])
+                ec.search.indexDocuments(ec.entity.getDataDocuments(documentId, {orderId: orders.retail}))
+        })
+        const line = {queryString: "orderId:" + orders.retail, pageSize: 20}
+        const rowsOf = (user, datasetId) =>
+            asUser(user, () =>
+                Array.from(invoke(R + "query#Documents", Object.assign({datasetId}, range, line)).hits || []).map(
+                    hit => hit.body || {}
+                )
+            )
+        const costSum = {
+            query: Object.assign(
+                {
+                    datasetId: "mantle-sales-items",
+                    aggregations: [{id: "cost", type: "sum", role: "metric", params: {field: "itemCostTotal"}}]
+                },
+                range
+            )
+        }
+        const readerLines = rowsOf(users.reader, linesId)
+        const named = rows => JSON.stringify(rows).match(/"[^"]*(cost|margin)[^"]*":/gi) || []
+        return {
+            readerLines,
+            readerCostFields: named(readerLines),
+            readerItems: asUser(users.reader, () =>
+                refusal(R + "query#Documents", Object.assign({datasetId: "mantle-sales-items"}, range, line))
+            ),
+            readerSum: asUser(users.reader, () => refusal(R + "run#Query", costSum)),
+            financeItems: rowsOf(users.finance, "mantle-sales-items")
+        }
+    },
+    then(r) {
+        r.readerLines.length == 1 && Number(r.readerLines[0].itemSaleTotal) == 20
+        r.readerCostFields.join(",") == ""
+        r.readerItems.includes("is not authorized")
+        r.readerSum.includes("is not authorized")
+        r.financeItems.length == 1 && Number(r.financeItems[0].itemCostTotal) == 7
+    }
+})
 
 feature(
     "a dashboard's number is its saved panel's own result; a panel that reads a cost dataset in any of its queries is refused",

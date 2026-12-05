@@ -182,7 +182,7 @@ after it (Nov 5, from Customer Service P16).
 | M8 Files and drives | mr-moqui, BOSS | Files, Drives, Shares, PublicShare | done Oct 19 |
 | M9 Knowledge and notes | mr-moqui, BOSS | Knowledge, Spaces, Review, Notes | done Oct 19 |
 | M10 Chat and presence | mr-moqui, Mantle, BOSS | Chat, ChatPanel, ChatSettings | done Oct 19 |
-| M11 Consent and unsubscribe | mr-moqui, Mantle, BOSS | Consent, Unsubscribe | done Oct 19 (the List-Unsubscribe headers on the wire wait for the framework) |
+| M11 Consent and unsubscribe | mr-moqui, Mantle, BOSS | Consent, Unsubscribe | done Oct 19 (the List-Unsubscribe headers, which waited for the framework, go out since) |
 
 **Inventories.** The **Implemented in** columns of `ss-inventory.md` and `usl-inventory.md` are filled as of Oct 19 for
 M0–M11 and the design gaps closed after it (each file's notes give the rules): the 101 SimpleScreens forms designed here
@@ -396,7 +396,8 @@ Built Oct 19:
   - `ContactBookServices` and `ContactImportServices` (parse, preview, import as a job, export as vCard or CSV).
   - The duplicate scan skips personal contacts; R10.
 - **BOSS:** Contacts (split), ContactDetail (Overview, Activity, Calendar, Tasks, Requests and Files; Consent comes in
-  M11), ContactImport (wizard), Duplicates and Settings/ContactBooks. CardDAV info is `later`.
+  M11), ContactImport (wizard), Duplicates and Settings/ContactBooks. CardDAV info was `later`; it is built since
+  (Settings/ContactBooks, CardDavInfo).
 - **Specs:** `ContactBooks.spec.js`, including the R7 privacy check over every path, and an import with the Google and
   Outlook CSV presets.
 
@@ -553,8 +554,8 @@ Built Oct 19 (BOSS screens):
     has services for it. Delete cancels an event (`WeCancelled`).
   - Saving the working hours in Preferences writes a weekly `WetAvailable` work effort, so `get#FreeBusy` and Find a
     time keep to them.
-  - Not built then, since built (§8): publish links (`/cal/<token>`) and the room capacity filter (Oct 21). Still not
-    built: the CalDAV address.
+  - Not built then, since built (§8): publish links (`/cal/<token>`) and the room capacity filter (Oct 21), and the
+    CalDAV addresses (Settings › Calendars, CalDavInfo).
 
 ### M8 — Files and drives (mr-moqui, BOSS)
 
@@ -661,7 +662,9 @@ Built Oct 19:
   - Consent is not per organization (PartyConsent has none, as §19 has it): "all marketing email" withdraws the address's
     marketing consent, which every organization's sends respect; the lists unsubscribed are the token list's organization's.
   - Framework gaps: `send#EmailTemplate` takes no extra headers (the send passes `extraHeaders`, dropped today) and
-    MailCapture keeps no headers, so the headers do not go out yet; a `section-include` inside an included section does not
+    MailCapture keeps no headers, so the headers did not go out then (since closed: `send#EmailTemplate` takes
+    `extraHeaders`, and `ContactListServices.send#ContactListEmail` and `MarketingDispatch.js` send List-Unsubscribe and
+    List-Unsubscribe-Post); a `section-include` inside an included section does not
     find the sections nested in the one it includes (the Consent tab uses `include-screen`).
 
 ## 6. Later
@@ -924,7 +927,8 @@ After the review of V3 and with mr-moqui's V4 merged (its client ops for Commons
 - **Generated keys and headers.** A generated key is the module's (HKDF, `vault_key_generated_wrap`), shown once; a vault made
   before with it wrapped as a password is wrapped again on its next open, and a password's wrap raised to the Argon2id target is
   stored (`update#VaultSecretWrap`), each when the sign-in is strong enough. A vault's name is its sealed header, carried by each
-  rotation; a `vault-info` item of a vault made before is still read. Renaming is gone: no service changes a header.
+  rotation; a `vault-info` item of a vault made before is still read. Rename seals the name into a new header
+  (`update#VaultHeader`, the vault menu's Rename for a manager).
 - **Members.** A change that strands wraps (a manager's key changed) is sent again with the wraps the server names remade; a
   removal the server refuses forgets its new key version; the first write after a rotation makes a new item key. Members turns
   organization recovery on, or replaces a used recovery key in one rotation.

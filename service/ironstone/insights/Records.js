@@ -38,8 +38,9 @@ const orderParts = {
         amount("partTotal", ec.l10n.localize("Part total"), "currencyUomId")
     ]
 }
+// the sales items without their costs (mantle-sales-lines), which every Insights reader reads (impl-insights F158)
 const orderItems = {
-    datasetId: "mantle-sales-items",
+    datasetId: "mantle-sales-lines",
     title: "Items",
     columns: [
         {field: "orderItemSeqId", label: "Item"},

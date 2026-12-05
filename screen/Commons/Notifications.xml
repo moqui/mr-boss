@@ -228,9 +228,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="q-mb-sm"><link url="." link-type="anchor" text="Clear filters" parameter-map="{inboxEnumId:inboxEnumId}"/></container>
                 </widgets></section>
 
-                <!-- the approvals inbox, always first -->
+                <!-- the approvals inbox, always first; on an app's Approvals (topicFilter) the unread ones decided right here, every
+                    other notification of the app's kinds in the box below -->
                 <section name="ApprovalsSection" condition="!isUpdates"><widgets>
-                    <container-box type="info"><box-header title="Approvals waiting"/><box-body-nopad>
+                    <container-box type="info"><box-header title="${topicFilter ? 'Approve here' : 'Approvals waiting'}"/><box-body-nopad>
                         <form-list name="ApprovalList" list="approvalList" transition="approveSelected" multi="true" skip-header="false" paginate="false"
                                 row-open-field="titleText">
                             <row-selection id-field="notificationMessageId" list-mode="true">
@@ -287,14 +288,16 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="//Commons/Notifications" link-type="anchor" text="Open all approvals"/>
                                 </container>
                             </widgets><fail-widgets>
-                                <label type="p" text="Nothing waiting on you" style="m-muted q-pa-sm q-mb-none"/>
+                                <label type="p" text="Nothing waiting on you" style="m-muted q-pa-sm q-mb-none" condition="!topicFilter"/>
+                                <label type="p" text="Nothing to approve here" style="m-muted q-pa-sm q-mb-none" condition="topicFilter"/>
                             </fail-widgets></section>
                         </widgets></section>
                     </box-body-nopad></container-box>
                 </widgets></section>
 
-                <!-- everything else -->
-                <container-box><box-header title="${isUpdates ? 'Updates' : 'Notifications'}"/><box-body-nopad>
+                <!-- everything else; on an app's Approvals, every other notification of the app's kinds: those decided on their own
+                    record (a bill, a payment run, an order held for credit), the ones read or already decided, and their outcomes -->
+                <container-box><box-header title="${topicFilter &amp;&amp; !isUpdates ? 'Other notifications of these kinds' : (isUpdates ? 'Updates' : 'Notifications')}"/><box-body-nopad>
                     <form-list name="NotificationList" list="notificationList" transition="markRead" multi="true" paginate="true"
                             row-open-field="titleText">
                         <row-selection id-field="notificationMessageId" list-mode="true">

@@ -110,7 +110,7 @@ feature("the steward admits the sales datasets, whose organization filter is bou
             {datasetId: "mantle-sales-orders"},
             "post"
         )
-        const items = render(users.steward, "ReportBuilder/DatasetDetail/admitDataset", {datasetId: "mantle-sales-items"}, "post")
+        const items = render(users.steward, "ReportBuilder/DatasetDetail/admitDataset", {datasetId: "mantle-sales-lines"}, "post")
         return {orders: orders.errors, items: items.errors, state: state("mantle-sales-orders")}
     },
     then({orders, items, state}) {

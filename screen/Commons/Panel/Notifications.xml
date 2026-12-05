@@ -99,8 +99,11 @@ along with this software (see the LICENSE.md file). If not, see
             const counts = unread.unreadCounts || {}
             const approvals = isUpdates ? [] : decorate(get({approvals: true, pageSize: 20, reasonEnumId: filters.reasonEnumId, appName: filters.appName}).notificationList)
             const unreadList = decorate(unread.notificationList).filter((row) => !row.isApproval)
-            const weekAgo = new Date(Number(String(ec.user.nowTimestamp)) - 7 * 86400000)
-            const earlierList = decorate(get(Object.assign({viewed: 'Y', fromDate: weekAgo, pageSize: 20}, filters)).notificationList)
+            // Earlier: those read in the last 7 days, the most recently read first (the service's dates are on sending, so the
+            // read ones come in order of reading and stop at the first read before the week)
+            const weekAgo = Number(String(ec.user.nowTimestamp)) - 7 * 86400000
+            const earlierList = decorate(Array.from(get(Object.assign({viewed: 'Y', orderByField: '-viewedDate', pageSize: 20}, filters)).notificationList || [])
+                    .filter((row) => row.viewedDate != null && Number(String(row.viewedDate)) >= weekAgo))
             // the caption lines of the rows
             for (const row of approvals) row.caption = [row.requestedByName, row.summary, row.whenText].filter((part) => part).join(' · ')
             for (const row of unreadList.concat(earlierList)) row.caption = [row.actorName, row.appLabel, row.whenText].filter((part) => part).join(' · ')

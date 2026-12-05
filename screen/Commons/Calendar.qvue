@@ -449,7 +449,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </div>
                 <div class="row items-center q-gutter-xs q-mt-md justify-end">
                     <q-btn v-if="pop.event.canEdit && !pop.event.cancelled" flat dense no-caps color="negative" icon="sym_o_delete"
-                            :label="pop.event.attendeeCount ? t('Cancel event') : t('Delete')" @click="askCancel"></q-btn>
+                            :label="pop.event.attendeeCount || pop.event.isRecurring ? t('Cancel event') : t('Delete')" @click="askCancel"></q-btn>
                     <q-space></q-space>
                     <q-btn unelevated dense no-caps color="primary" icon="sym_o_open_in_new" :label="pop.event.canEdit ? t('Open and edit') : t('Open')" @click="openDetail"></q-btn>
                 </div>

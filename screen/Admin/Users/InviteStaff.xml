@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Invite users" type="h5"/>
-        <label type="p" style="text-negative" condition="!canInvite" text="Inviting staff needs ADMIN_IDENTITY_MANAGE."/>
+        <label type="p" style="text-negative" condition="!canInvite" text="Inviting staff needs identity management access, which an administrator can grant."/>
         <section name="InviteForm" condition="canInvite"><widgets>
             <label type="p" style="text-caption m-muted" text="The person gets a link that works once. They sign in with the account of that address, or create one, and get the organization and the access you choose. IronStone BOSS users is always included; privileged and sealed access is never offered."/>
             <form-single name="InviteStaff" transition="inviteStaff" map="inviteValues" focus-field="emailAddress">

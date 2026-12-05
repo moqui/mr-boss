@@ -26,6 +26,26 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
+    <service verb="check" noun="ModerationShown" allow-remote="false" read-only="true">
+        <description>Whether Comms shows Moderation in its menu to the current user: an internal user who moderates a forum site
+            or category (find#Scopes). A failure is logged and hides it; the screens and the forum still check each action.</description>
+        <out-parameters><parameter name="shown" type="Boolean"/></out-parameters>
+        <actions><script><![CDATA[
+            shown = false
+            ec.message.pushErrors()
+            try {
+                const out = ec.service.sync().name('ironstone.comms.ModerationServices.find#Scopes').call() || {}
+                if (ec.message.hasError()) ec.logger.warn('Moderation menu not shown: ' + ec.message.getErrorsString())
+                else shown = !!out.internal && Array.from(out.scopeList || []).length > 0
+            } catch (error) {
+                ec.logger.warn('Moderation menu not shown: ' + (error?.message || error))
+            } finally {
+                ec.message.clearErrors()
+                ec.message.popErrors()
+            }
+        ]]></script></actions>
+    </service>
+
     <service verb="find" noun="Scopes" allow-remote="false">
         <description>The sites and bound categories the current internal user moderates, as drop-down options keyed
             siteId or siteId|contactListId.</description>

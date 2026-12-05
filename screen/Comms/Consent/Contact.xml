@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <section name="NotConsentAdmin" condition="!isConsentAdmin"><widgets>
             <container-box type="warning"><box-header title="Consent"/><box-body>
-                <label type="p" text="Only contact admins see and change consent. Ask an admin to add you to Contact admins."/>
+                <label type="p" text="Needs contact admin access, or consent editing in Marketing, which an administrator can grant."/>
             </box-body></container-box>
         </widgets></section>
         <section name="NoContact" condition="isConsentAdmin &amp;&amp; !partyId"><widgets>

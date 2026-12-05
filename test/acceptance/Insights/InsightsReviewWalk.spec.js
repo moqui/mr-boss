@@ -9,8 +9,8 @@
 // display's device confined to its playlist and its organization's numbers (P11). The phases' own walks hold each surface's
 // usable-when (InsightsDatasetsUsable, InsightsDrillUsable, InsightsDeliveryUsable, InsightsAlertsUsable,
 // InsightsFlowMapsUsable, InsightsSettingsUsable, InsightsWallDisplayUsable); this walk is the cross-cutting review, written
-// once. Not asserted, recorded open (impl-insights F83, F58): an admitted mantle-sales-items gives every reader its cost and
-// margin fields in Explore and a direct query, since a dataset has no field classes; Assist, MCP and drill refuse them.
+// once. The sales items' costs are a dataset of their own, read only by holders of product costs (impl-insights F158, the
+// regression InsightsSettings); Assist, MCP and drill also refuse cost fields.
 // Run: ./moq accept mr-boss --spec InsightsReviewWalk
 const lib = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
 const {ids, users, asUser, system, invoke, transition} = lib

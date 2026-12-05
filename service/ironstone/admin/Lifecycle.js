@@ -24,9 +24,18 @@ const contracts = {
 }
 const text = value => String(value ?? "").trim()
 const refused = (reasonCode, reason, extra = {}) => Object.assign({applied: false, reasonCode, reason}, extra)
+// the access each permission this file asks for gives, in words: a refusal never names the permission's id
+const permissionWords = {
+    ADMIN_IDENTITY_VIEW: "Needs access to view identities, which an administrator can grant.",
+    ADMIN_IDENTITY_MANAGE: "Needs identity management access, which an administrator can grant."
+}
 function requirePermission(permission) {
     if (!ec.user.userId) denied("SIGN_IN", ec.l10n.localize("Sign in to administer identities"))
-    if (!access.has(permission)) denied("PERMISSION_DENIED", permission + " is required")
+    if (!access.has(permission))
+        denied(
+            "PERMISSION_DENIED",
+            ec.l10n.localize(permissionWords[permission] || "Needs administration access, which an administrator can grant.")
+        )
 }
 function carriesContract(service, kind) {
     const definition = service ? ec.service.getServiceDefinition(service) : null
@@ -167,7 +176,18 @@ function transferOwnedResource(p) {
     )
         return refused("NOT_REGISTERED", ec.l10n.localize("This step's owner is no longer registered to move it; ask its owner"))
     if (registered.requiredPermission && !access.has(registered.requiredPermission))
-        return refused("PERMISSION_DENIED", ec.resource.expand("${permission} is needed to move this", "", {permission: registered.requiredPermission}))
+        // in words: the owning app's access to what the step moves, never the permission's id
+        return refused(
+            "PERMISSION_DENIED",
+            ec.resource.expand(
+                ec.l10n.localize("Moving this needs ${app} access to ${what}, which an administrator can grant."),
+                "",
+                {
+                    app: registered.ownerApp || ec.l10n.localize("its app's"),
+                    what: String(registered.title || ec.l10n.localize("these records")).toLowerCase()
+                }
+            )
+        )
     // the new owner: a staff identity in the caller's scope (Mantle's retry checks it again) that can sign in
     const toUserId = text(p.toUserId)
     const candidate = identityLib.identity(toUserId)

@@ -215,7 +215,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <field-ref name="priority"/><field-ref name="description"/><field-ref name="createButton"/>
                 </field-layout>
             </form-single>
-            <link url="../Tasks" link-type="anchor" text="More options" parameter-map="{_openDialog:'NewTaskContainer'}"/>
+            <!-- Tasks has no fuller new-task form (its list's quick-add row takes a name and a due date); the dialog the link once
+                opened (NewTaskContainer) is not there, so it opens the list -->
+            <link url="../Tasks" link-type="anchor" text="More options"/>
         </widgets></section>
 
         <!-- activity: a call, email, to-do or meeting on the record -->

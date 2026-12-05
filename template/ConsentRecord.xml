@@ -70,6 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
                     cons = found || {found: false}
                     consFound = !!cons.found
                     consCanEdit = consFound && !!cons.canEdit
+                    // the export for a data request is a contact admin's alone (export#ConsentHistory), not a Marketing consent editor's
+                    consCanExport = consFound && !!cons.canExport
                     consAddressList = Array.from(cons.addressList || [])
                     consListList = Array.from(cons.listList || [])
                     consPartyList = Array.from(cons.partyConsentList || [])
@@ -263,7 +265,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="History · ${consHistoryListCount}"/>
                             <box-toolbar>
                                 <link url="consentHistoryExport" link-type="hidden-form-link" text="Export for a data request" icon="sym_o_download"
-                                        parameter-map="{partyId:consentPartyId}" tooltip="The whole consent history of the contact as CSV"/>
+                                        parameter-map="{partyId:consentPartyId}" tooltip="The whole consent history of the contact as CSV"
+                                        condition="consCanExport"/>
                             </box-toolbar>
                             <box-body-nopad>
                                 <form-list name="ConsentHistoryList" list="consHistoryList" skip-form="true" paginate="true" show-page-size="false">

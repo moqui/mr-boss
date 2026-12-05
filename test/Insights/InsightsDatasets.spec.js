@@ -333,7 +333,7 @@ feature("the dataset's readiness and index refresh are in Admin's registries, th
 // the steward adds a field to a document only Insights groups read (MantleSalesOrderPart, of a dataset of the steward's
 // own), by its widen grant of those groups (BOSS_INS_DATASET_WIDEN; SEC-TLS-92); the field is taken away again after, and
 // the shared sales orders dataset is left as it was
-feature("the steward adds a field to a dataset over a document only Insights groups read (SEC-TLS-92)", {
+feature("the steward adds a field to a dataset over a document only Insights groups read, never to the sales items without costs (SEC-TLS-92)", {
     when() {
         const fieldsOf = () => system(() => Array.from(ec.entity.find("moqui.entity.document.DataDocumentField")
             .condition({dataDocumentId: "MantleSalesOrderPart", fieldPath: "orderHeader:externalId"}).useCache(false).list()))
@@ -348,9 +348,16 @@ feature("the steward adds a field to a dataset over a document only Insights gro
             {datasetId: widen, fields: [{fieldSeqId: after[0].fieldSeqId, remove: true}]})) : "none added"
         const left = fieldsOf().length
         asUser(users.steward, () => refusal(R + "delete#Definition", {definitionId: widen}))
-        return {added, after: after.length, removed, left}
+        // the sales items without costs: the Insights administrator's row keeps the steward from adding a cost back (F158)
+        const costPath = {dataDocumentId: "MantleSalesOrderLine", fieldPath: "issuances:asset:acquireCost"}
+        const linesWiden = asUser(users.steward, () => refusal(R + "store#BusinessDatasetFields",
+            {datasetId: "mantle-sales-lines", fields: [{fieldPath: costPath.fieldPath, fieldNameAlias: "insWidenAcquireCost"}]}))
+        const linesCost = system(() => ec.entity.find("moqui.entity.document.DataDocumentField").condition(costPath).useCache(false).count())
+        return {added, after: after.length, removed, left, linesWiden, linesCost}
     },
-    then({added, after, removed, left}) {
+    then({added, after, removed, left, linesWiden, linesCost}) {
+        linesWiden.includes("not yours to widen")
+        linesCost == 0
         added == ""
         after == 1
         removed == ""

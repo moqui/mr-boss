@@ -67,5 +67,5 @@ problem and Create lead.
 - The reading pane shows the sender's contact card, with Open contact or **Add to contacts**.
 - The Settings page adds a **Calls** card, and points to Commons Preferences for the reading pane, marking mail read,
   undo send, pictures in mail and the keyboard shortcuts.
-- **Consent** (for contact admins) and **Moderation** (for internal forum moderators) are in the menu; anyone else who
-  opens them is told who may use them.
+- **Consent** (for contact admins and Marketing consent editors) and **Moderation** (for internal forum moderators)
+  are in the menu only for those who may use them; anyone else who opens them is told who may.

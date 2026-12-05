@@ -40,6 +40,13 @@ function errorOf(name, params) {
     }
     return null
 }
+// the Comms menu's items the user is offered (menuData, as the shell reads it)
+function commsMenu() {
+    const menu = ec.screen.makeTest().rootScreen(webroot).render('menuData/apps/Comms/Inbox', {}, null)
+    ec.message.clearErrors()
+    const level = JSON.parse(menu.output).find((level) => level.name === 'Comms')
+    return level ? level.subscreens.filter((item) => item.menuInclude).map((item) => item.name) : []
+}
 function render(path, parameters) {
     const str = ec.screen
         .makeTest()
@@ -177,6 +184,7 @@ feature(
     {
         when() {
             const scopes = as('boss.mod.ivy', () => boss('find#Scopes'))
+            const menu = as('boss.mod.ivy', commsMenu)
             const scope = scopes.scopeList[0]?.key
             const queue = as(
                 'boss.mod.ivy',
@@ -227,10 +235,11 @@ feature(
                         .list(),
                 ),
             )
-            return { scopes, scope, queue, page, detail, review, dates, state, audit }
+            return { scopes, menu, scope, queue, page, detail, review, dates, state, audit }
         },
-        then({ scopes, scope, queue, page, detail, review, dates, state, audit }) {
+        then({ scopes, menu, scope, queue, page, detail, review, dates, state, audit }) {
             scopes.internal
+            menu.includes('Moderation')
             scope === siteId + '|' + categoryId
             queue.some(
                 (r) =>
@@ -269,10 +278,13 @@ feature(
                 }),
             )
             const max = as('boss.mod.max', () => boss('find#Scopes'))
-            return { joe, joePage, joeDecides, max }
+            const joeMenu = as('joe.developer', commsMenu)
+            return { joe, joePage, joeDecides, max, joeMenu }
         },
-        then({ joe, joePage, joeDecides, max }) {
+        then({ joe, joePage, joeDecides, max, joeMenu }) {
             joe.internal && joe.scopeList.length === 0
+            // the menu offers Moderation only to a moderator (the Inbox is there for everyone)
+            joeMenu.includes('Inbox') && !joeMenu.includes('Moderation')
             joePage.output.includes('You moderate no forum site or category')
             joeDecides != null
             !max.internal && max.scopeList.length === 0

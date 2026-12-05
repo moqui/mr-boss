@@ -17,10 +17,12 @@ it. Insights only reads; work is done in the app a link opens.
 - **Flow editors** copy and keep their organization's flow maps.
 - The **Insights administrator** keeps the organization's analytics settings. That role alone reads no business data.
 
-Sharing a dashboard or digest shares the definition, never the data: each person still sees only the rows they may
-read. People's datasets (headcount, leave balances and qualifications) are read only by people given People's data in
-Insights. Assist answers about costs and margins, and a drill shows their fields, only for people who may see product
-costs. A panel over data you may not read says Not available; it never shows a zero in its place.
+Sharing a dashboard or digest shares the definition, never the data: each person still sees only the rows they may read.
+People's datasets (headcount, leave balances and qualifications) are read only by people given People's data in
+Insights. Sales items with their costs and margins are a dataset of their own, read only by people who may see product
+costs; everyone else reads the sales items without them. Assist answers about costs and margins, and a drill shows their
+fields, only for people who may see product costs. A panel over data you may not read says Not available; it never shows
+a zero in its place.
 
 ### Home
 

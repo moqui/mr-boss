@@ -44,7 +44,8 @@ An app you may not read for this account shows in the review with its reason, an
 The **Lifecycle** tab lists the operations of your organizations: account, kind, scope (the whole account, or one
 organization), when it takes effect, who asked and when, source (Admin, or People for a hire or separation), state,
 progress and what waits. A hire in People that asked for an account adds a **Provisioning** operation. Find by
-**Organization**, **Kind**, **State** (the first three below) and the requested dates. States:
+**Organization**, **Kind** (Disable, Organization removal, Restore or Provisioning), **State** and the requested
+dates. States:
 
 - **Scheduled**: the date has not come yet.
 - **Needs attention**: a step failed or a resource waits for a new owner.
