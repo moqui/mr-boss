@@ -36,7 +36,16 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, assetId:assetId, quantity:quantity || null, previewKey:previewKey,
                         reason:reason}"/>
             <script>if (!ec.message.hasError()) ec.message.addMessage(ec.resource.expand('Kit ${assetId}: ${quantity} reversed; its components are back in stock and the reversing entries are dated now', '',
-                    {assetId: assetId, quantity: reversed.result?.quantity}), 'success')</script>
+                    {assetId: assetId, quantity: reversed.result?.quantity != null ?
+                        ec.l10n.format(toDecimal(reversed.result.quantity), '#,##0.######') : quantity}), 'success')</script>
+            <!-- done: the page opens without the kit and with a new operation key, so it does not preview the kit again (nothing of
+                it may be left, MFG-UI-004) and the next reversal is not taken for this one -->
+            <if condition="!ec.message.hasError()">
+                <set field="assetId" from="''"/>
+                <set field="quantity" from="''"/>
+                <set field="reason" from="''"/>
+                <set field="operationKey" from="''"/>
+            </if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -60,6 +69,19 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="previewError" from="kitCheck?.recordId ? previewError : 'Asset ' + assetId + ' is not available'"/>
         </if>
         <set field="reversal" from="previewOut?.reversal || null"/>
+        <!-- the quantities and values in the user's locale (MFG-UI-007); the confirmation posts the quantity as the user's locale
+            writes it, which is how the service reads it back -->
+        <script>if (reversal) {
+            const shown = value => (value == null ? null : ec.l10n.format(toDecimal(value), '#,##0.######'))
+            quantityText = shown(reversal.quantity)
+            quantityInput = ec.l10n.format(toDecimal(reversal.quantity), '0.######')
+            onHandText = shown(reversal.onHand)
+            kitsReceivedText = shown(reversal.kitsReceived)
+            kitValueText = shown(reversal.kitValue)
+            sliceValueText = shown(reversal.sliceValue)
+            componentRows = Array.from(reversal.componentRows || []).map(row =>
+                Object.assign({}, row, {issued: shown(row.issued), quantity: shown(row.quantity), value: shown(row.value)}))
+        }</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -114,14 +136,14 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="PreviewStep" condition="canReverse &amp;&amp; reversal">
             <widgets>
                 <container-box>
-                    <box-header title="Preview: ${reversal.quantity} of ${reversal.productName} from ${reversal.workEffortName}"/>
+                    <box-header title="Preview: ${quantityText} of ${reversal.productName} from ${reversal.workEffortName}"/>
                     <box-toolbar>
                         <container-dialog id="ConfirmReversal" button-text="Reverse the kit" type="primary" icon="sym_o_undo"
-                                width="560" title="Reverse ${reversal.quantity} of kit ${reversal.assetId}">
+                                width="560" title="Reverse ${quantityText} of kit ${reversal.assetId}">
                             <label text="The kit leaves stock and each component issue below is cancelled, newest first. Accounting posts the reversing entries dated now; the original postings stay."
                                     type="p" style="text-caption text-warning"/>
                             <form-single name="ConfirmReversalForm" transition="reverseKit"
-                                    map="{assetId:reversal.assetId, quantity:reversal.quantity, previewKey:reversal.previewKey,
+                                    map="{assetId:reversal.assetId, quantity:quantityInput, previewKey:reversal.previewKey,
                                         operationKey:operationKey, reason:reason || ''}">
                                 <field name="assetId"><default-field><hidden/></default-field></field>
                                 <field name="quantity"><default-field><hidden/></default-field></field>
@@ -131,19 +153,19 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submit">
                                     <default-field title="">
                                         <submit text="Reverse the kit" type="danger"
-                                                confirmation="Reverse ${reversal.quantity} of kit ${reversal.assetId} into its components?"/>
+                                                confirmation="Reverse ${quantityText} of kit ${reversal.assetId} into its components?"/>
                                     </default-field>
                                 </field>
                             </form-single>
                         </container-dialog>
                     </box-toolbar>
                     <box-body>
-                        <label text="On hand ${reversal.onHand} of ${reversal.kitsReceived} received" type="p" style="text-caption"/>
-                        <label text="Kit value ${reversal.kitValue}, components ${reversal.sliceValue}" type="p" style="text-caption"
+                        <label text="On hand ${onHandText} of ${kitsReceivedText} received" type="p" style="text-caption"/>
+                        <label text="Kit value ${kitValueText}, components ${sliceValueText}" type="p" style="text-caption"
                                 condition="reversal.kitValue"/>
                     </box-body>
                     <box-body-nopad>
-                        <form-list name="ReversalComponents" list="reversal.componentRows" skip-form="true" paginate="false">
+                        <form-list name="ReversalComponents" list="componentRows" skip-form="true" paginate="false">
                             <field name="productName"><default-field title="Component"><display/></default-field></field>
                             <field name="assetIssuanceId"><default-field title="Issue"><display/></default-field></field>
                             <field name="assetId"><default-field title="Stock"><display/></default-field></field>

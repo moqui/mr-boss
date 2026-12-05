@@ -205,3 +205,131 @@ feature("Product360's Open runs link, the palette and record links open the work
         link == "/qapps/Manufacturing/WorkOrders/WorkOrderDetail?workEffortId=" + workEffortId
     }
 })
+
+// one kit of DEMO_PA (DEMO_1_1 x1, DEMO_2_1 x2) packed on a pick assembly at Retail's plant, with Accounting's forward repost
+// flags on for Retail while the action runs (a kit is reversed only with dated deltas), as mr-mantle's SupportedAssembly does
+function withKit(action) {
+    // Retail's preference row (its own, else the one it inherits)
+    const preference = system(
+        () =>
+            invoke("mantle.ledger.LedgerServices.find#PartyAcctgPreference", {organizationPartyId: "ORG_ZIZI_RETAIL"})
+                .partyAcctgPreference
+    )
+    const flags = ["forwardIssuanceRepostEnabled", "forwardReceiptRepostEnabled", "kitCostFromComponents"]
+    const before = Object.fromEntries(flags.map(flag => [flag, preference[flag] ?? null]))
+    const setFlags = values =>
+        system(() =>
+            invoke(
+                "update#mantle.ledger.config.PartyAcctgPreference",
+                Object.assign({organizationPartyId: preference.organizationPartyId}, values)
+            )
+        )
+    setFlags(Object.fromEntries(flags.map(flag => [flag, "Y"])))
+    try {
+        const kitId = system(() => {
+            const call = (name, parameters) => ec.service.sync().name(name).parameters(parameters).call() || {}
+            const effort = call("create#mantle.work.effort.WorkEffort", {
+                workEffortTypeEnumId: "WetTask",
+                purposeEnumId: "WepPickAssembly",
+                statusId: "WeInProgress",
+                ownerPartyId: "ORG_ZIZI_RETAIL",
+                facilityId: ids.plantId,
+                workEffortName: "Spec kit assembly"
+            }).workEffortId
+            for (const [productId, typeEnumId, quantity] of [
+                ["DEMO_PA", "WeptProduce", 1],
+                ["DEMO_1_1", "WeptConsume", 1],
+                ["DEMO_2_1", "WeptConsume", 2]
+            ]) {
+                call("create#mantle.work.effort.WorkEffortProduct", {
+                    workEffortId: effort,
+                    productId,
+                    typeEnumId,
+                    fromDate: "0",
+                    statusId: "WepdCreated",
+                    estimatedQuantity: quantity
+                })
+                if (typeEnumId !== "WeptConsume") continue
+                const assetId = call("mantle.product.AssetServices.receive#Asset", {
+                    productId,
+                    quantity,
+                    facilityId: ids.plantId,
+                    ownerPartyId: "ORG_ZIZI_RETAIL",
+                    assetTypeEnumId: "AstTpInventory",
+                    statusId: "AstAvailable",
+                    acquireCost: 2,
+                    acquireCostUomId: "USD"
+                }).assetId
+                call("mantle.product.AssetServices.issue#AssetToWorkEffort", {assetId, workEffortId: effort, quantity})
+            }
+            call("mantle.work.ManufacturingServices.produce#AvailableAssemblies", {workEffortId: effort})
+            return ec.entity
+                .find("mantle.product.receipt.AssetReceipt")
+                .condition({workEffortId: effort, productId: "DEMO_PA"})
+                .one()?.assetId
+        })
+        return action(kitId)
+    } finally {
+        setFlags(before)
+    }
+}
+// a Disassembly transition as the browser posts it: its errors and the page it sends the browser to
+function postKit(parameters) {
+    const result = ec.screen
+        .makeTest()
+        .rootScreen("component://mr-boss/screen/Manufacturing.xml")
+        .render("WorkOrders/Disassembly/reverseKit", parameters, "post")
+    const errors = Array.from(result.errorMessages || []).join(" | ")
+    ec.message.clearErrors()
+    return {errors, redirect: decodeURIComponent(String(result.header("Location") || ""))}
+}
+
+feature("Disassembly shows a German user's half kit as 0,5 and reverses it; after the last unit it does not preview it again", {
+    when() {
+        return withKit(kitId =>
+            asUser(users.supervise, () => {
+                const locale = ec.user.locale
+                ec.user.setLocale("de_DE")
+                try {
+                    // MFG-UI-007: the heading and the confirmation's quantity are in the user's locale, which reads it back
+                    const preview = lib.page("WorkOrders/Disassembly", {assetId: kitId, quantity: "0,5"}, "html")
+                    const previewKey = system(() =>
+                        invoke(P + "preview#SupportedAssemblyReversal", {assetId: kitId, quantity: "0,5"})
+                    ).reversal?.previewKey
+                    const half = postKit({assetId: kitId, quantity: "0,5", previewKey, operationKey: key(), reason: "Returned"})
+                    const halfLeft = system(() =>
+                        String(ec.entity.find("mantle.product.asset.Asset").condition({assetId: kitId}).one().quantityOnHandTotal)
+                    )
+                    // MFG-UI-004: the last unit reversed, the page opens without the kit (and a new operation key)
+                    const lastKey = system(() => invoke(P + "preview#SupportedAssemblyReversal", {assetId: kitId})).reversal
+                        ?.previewKey
+                    const last = postKit({
+                        assetId: kitId,
+                        quantity: "0,5",
+                        previewKey: lastKey,
+                        operationKey: key(),
+                        reason: "Returned"
+                    })
+                    return {kitId, preview, half, halfLeft, last}
+                } finally {
+                    ec.user.setLocale(locale)
+                }
+            })
+        )
+    },
+    then({kitId, preview, half, halfLeft, last}) {
+        !!kitId
+        preview.errors.length == 0
+        preview.output.includes("Preview: 0,5 of")
+        !preview.output.includes("Preview: 0.5 of")
+        preview.output.includes('value="0,5"')
+        half.errors == ""
+        Number(halfLeft) == 0.5
+        half.redirect.includes("WorkOrders/Disassembly")
+        !half.redirect.includes("assetId=")
+        last.errors == ""
+        !last.redirect.includes("assetId=")
+        !last.redirect.includes("operationKey=")
+        !last.redirect.includes("quantity=")
+    }
+})
