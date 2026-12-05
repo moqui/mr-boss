@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                 end: end || (day ? day + ' ' + (to || '10:00') : ''), purpose: purpose || null, notes: notes || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {workEffortId: out.workEffortId, statusId: out.statusId, requiresApproval: out.requiresApproval,
                 messageInfos: [{type: out.requiresApproval ? 'warning' : 'success', message: out.message,
-                    link: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + out.workEffortId, linkText: ec.l10n.localize('Open')}]})
+                    link: sri.buildUrl('//Commons/Calendar/EventDetail').path + '?workEffortId=' + encodeURIComponent(out.workEffortId), linkText: ec.l10n.localize('Open')}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

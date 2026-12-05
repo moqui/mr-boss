@@ -67,10 +67,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="newValue" from="{enumTypeId: enumTypeId}"/>
         <!-- the owners' editors of what Maintenance reads and does not keep (design §9 CanonicalEditors) -->
         <set field="canonicalEditors" from="[
-                {name: 'Meters', owner: 'Products: the equipment model', note: 'A model\'s meters and maintenance defaults are on its product', url: '/qapps/Products/Products/List'},
-                {name: 'Asset classes', owner: 'Accounting', note: 'Classes and their accounts are Accounting\'s', url: '/qapps/Accounting/FixedAssets/AssetClasses'},
-                {name: 'Units', owner: 'Products', note: 'Meter and duration units', url: '/qapps/Products/Units'},
-                {name: 'Status flows', owner: 'Tools', note: 'A status label renamed there keeps its meaning', url: '/qapps/tools/StatusFlows'}]"/>
+                {name: 'Meters', owner: 'Products: the equipment model', note: 'A model\'s meters and maintenance defaults are on its product', url: '//Products/Products/List'},
+                {name: 'Asset classes', owner: 'Accounting', note: 'Classes and their accounts are Accounting\'s', url: '//Accounting/FixedAssets/AssetClasses'},
+                {name: 'Units', owner: 'Products', note: 'Meter and duration units', url: '//Products/Units'},
+                {name: 'Status flows', owner: 'Tools', note: 'A status label renamed there keeps its meaning', url: '//tools/StatusFlows'}]"/>
     </actions>
     <widgets>
         <section name="NotAdministrator" condition="!can.settingsEdit">
@@ -224,7 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="CanonicalEditorRows" list="canonicalEditors" skip-form="true" paginate="false">
                             <field name="name">
                                 <default-field title="What">
-                                    <link url="${url}" url-type="plain" text="${name}" link-type="anchor"/>
+                                    <link url="${url}" text="${name}" link-type="anchor"/>
                                 </default-field>
                             </field>
                             <field name="owner"><default-field title="Kept in"><display/></default-field></field>

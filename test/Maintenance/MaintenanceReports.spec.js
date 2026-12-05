@@ -133,12 +133,20 @@ feature("Work status's and the Reports landing's one render each, as the supervi
         status.output.includes(ids.inProgressOrderId)
         status.output.includes("renderMode=csv")
         status.output.includes("Print")
+        // Print is a screen link to this report's print view with its options, in a new window, not a literal /apps URL
+        const printLink = /<[^<>]*href="[^"]*\/Reports\/WorkStatusReport\?[^"]*renderMode=html-print[^"]*"[^<>]*>/
+        const print = (status.output.replace(/&amp;/g, "&").match(printLink) || [""])[0]
+        print.includes("organizationPartyId=" + ids.organizationId) && print.includes("pageNoLimit=true")
+        print.includes('target="_blank"')
+        !status.output.includes("/apps/Maintenance/Reports/WorkStatusReport")
         !/amount|cost/i.test(status.output.replace(/costCenter|Cost centre/g, ""))
         overview.errors == []
         overview.output.includes("Work status · backlog now")
         overview.output.includes("PM compliance · on time")
         overview.output.includes("Downtime · resources down")
         overview.output.includes("Reports/WorkStatusReport")
+        // the cards and the report links are screen paths from the landing, not literal /qapps URLs
+        overview.output.includes("/Equipment/Downtime?open=true") && !overview.output.includes("/qapps/Maintenance/")
     }
 })
 

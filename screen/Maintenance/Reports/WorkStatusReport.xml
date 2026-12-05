@@ -61,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="groupText" from="groupKey ? (groupRows.find(row =&gt; row.groupKey == groupKey)?.groupText || groupKey) : null"/>
         <set field="rowsTitle" from="'Work orders' + (measureText ? ': ' + measureText : '') + (groupText ? ' · ' + groupText : '')"/>
         <set field="linkOptions" from="Object.fromEntries(Object.entries(options).filter(([, value]) =&gt; value != null &amp;&amp; value !== ''))"/>
-        <set field="printUrl" from="'/apps/Maintenance/Reports/WorkStatusReport?' + Object.entries(Object.assign({renderMode:'html-print'}, linkOptions,
-                measure ? {measure} : {}, groupKey ? {groupKey} : {}, {pageNoLimit:'true'})).map(([key, value]) =&gt; key + '=' + encodeURIComponent(value)).join('&amp;')"/>
+        <set field="printParameters" from="Object.assign({}, linkOptions, {measure: measure || '', groupKey: groupKey || '', pageIndex: '', pageSize: '',
+                pageNoLimit: 'true', renderMode: 'html-print'})"/>
         <!-- an export (CSV, XLSX) is StatusRows alone, not the totals' lists before it (review R2) -->
         <set field="exporting" from="['csv', 'xlsx'].includes(sri.getRenderMode())"/>
         <set field="optionsText" from="'From ' + (summary.fromText || '') + ' to ' + (summary.asOfText || '') + ' · grouped by ' +
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
             <container style="m-record-actions">
-                <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" link-type="anchor-button" target-window="_blank"
+                <link url="." text="Print" icon="sym_o_print" link-type="anchor-button" target-window="_blank" parameter-map="printParameters"
                         condition="reportFound"/>
             </container>
         </container>

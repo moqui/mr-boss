@@ -56,13 +56,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="assignmentList" from="workOrderDetail?.assignmentList || []"/>
         <!-- P12: the customer repair, and its claim's link for a user Customer Service admits to the case -->
         <set field="repair" from="workOrder?.repair || null"/>
-        <set field="claimLink" from="null"/>
+        <set field="claimOpens" from="false"/>
         <if condition="repair">
             <service-call name="ironstone.customerservice.AccessServices.check#Record" out-map="caseChecked" transaction="force-new"
                     ignore-error="true" in-map="{appRoot:'CustomerService', recordType:'case', recordId:repair.requestId}"/>
             <script>ec.message.clearErrors()</script>
-            <set field="claimLink" from="caseChecked?.recordId ? '/qapps/CustomerService/Returns/WarrantyAssessment?requestId='
-                    + encodeURIComponent(repair.requestId) : null"/>
+            <set field="claimOpens" from="!!caseChecked?.recordId"/>
             <set field="repairRows" from="[['Customer', repair.customerName], ['Claim', repair.requestId + ' · ' + repair.requestName + ' (' + repair.claimStatusText + ')'],
                     ['Decision', repair.decisionText + (repair.coverageEndText ? ', covered until ' + repair.coverageEndText : '')],
                     ['Charge', repair.consentText], ['Equipment', [repair.productText, repair.assetText].filter(Boolean).join(' · ')],
@@ -181,8 +180,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="${repair.allowed ? 'default' : 'warning'}">
                             <box-header title="Customer repair"/>
                             <box-toolbar>
-                                <link url="${claimLink}" url-type="plain" text="Open the claim" icon="sym_o_support_agent" link-type="anchor"
-                                        condition="claimLink"/>
+                                <link url="//CustomerService/Returns/WarrantyAssessment" text="Open the claim" icon="sym_o_support_agent" link-type="anchor"
+                                        condition="claimOpens" parameter-map="{requestId:repair.requestId}"/>
                                 <link url="${sharedLinks['WorkOrders/InterventionReport']}" text="Intervention report" icon="sym_o_description"
                                         link-type="anchor" parameter-map="{workEffortId:workEffortId}"/>
                             </box-toolbar>

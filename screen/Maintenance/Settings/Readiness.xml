@@ -42,16 +42,15 @@ along with this software (see the LICENSE.md file). If not, see
                 maintenanceSettings: {url: maintenance.sharedLinks['Settings/WorkPolicy'], text: 'Work policy'},
                 maintenanceProcedures: {url: maintenance.sharedLinks['Procedures/Find'], text: 'Procedures'},
                 maintenanceResources: {url: maintenance.sharedLinks['Scheduling/Resources'], text: 'Resources'},
-                accountingPostingDefaults: {url: '/qapps/Accounting/Settings/PostingDefaults', text: 'Accounting: Posting defaults', plain: true},
-                accountingCostingPolicies: {url: '/qapps/Accounting/Settings/CostingPolicies', text: 'Accounting: Costing policies', plain: true},
-                adminGroups: {url: '/qapps/Admin/Access/Groups', text: 'Admin: Groups', plain: true},
-                adminJob: {url: '/qapps/Admin/Operations/JobDetail', text: 'Admin: the job', idParameter: 'jobName', plain: true}}"/>
+                accountingPostingDefaults: {url: '//Accounting/Settings/PostingDefaults', text: 'Accounting: Posting defaults'},
+                accountingCostingPolicies: {url: '//Accounting/Settings/CostingPolicies', text: 'Accounting: Costing policies'},
+                adminGroups: {url: '//Admin/Access/Groups', text: 'Admin: Groups'},
+                adminJob: {url: '//Admin/Operations/JobDetail', text: 'Admin: the job', idParameter: 'jobName'}}"/>
         <set field="checkRows" from="(found?.checks || []).map(row =&gt; {
                 const place = row.fixRoute ? fixPlaces[row.fixRoute] : null
                 return Object.assign({}, row, {
                     fixUrl: place ? place.url + (place.idParameter &amp;&amp; row.fixId ? '?' + place.idParameter + '=' + encodeURIComponent(row.fixId) : '') : null,
                     fixText: place?.text || '',
-                    fixPlain: !!place?.plain,
                     stateColor: {ready: 'positive', warning: 'warning', failed: 'negative'}[row.state] || 'grey-8'})})"/>
         <set field="attentionCount" from="checkRows.filter(row =&gt; row.state !== 'ready').length"/>
         <set field="findValues" from="{organizationPartyId: organizationPartyId || null}"/>
@@ -97,8 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="message"><default-field title="Finding"><display/></default-field></field>
                             <field name="fix">
                                 <default-field title="Fix in">
-                                    <link url="${fixUrl}" url-type="plain" text="${fixText}" link-type="anchor" condition="fixUrl &amp;&amp; fixPlain"/>
-                                    <link url="${fixUrl}" text="${fixText}" link-type="anchor" condition="fixUrl &amp;&amp; !fixPlain"/>
+                                    <link url="${fixUrl}" text="${fixText}" link-type="anchor" condition="fixUrl"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">

@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Teams"/>
                     <box-toolbar>
-                        <link url="/qapps/People/Employees/OrgStructure" text="Organization structure" link-type="anchor-button" icon="sym_o_account_tree"
+                        <link url="//People/Employees/OrgStructure" text="Organization structure" link-type="anchor-button" icon="sym_o_account_tree"
                                 condition="peopleOpens"/>
                     </box-toolbar>
                     <box-body-nopad>
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${team.teamName}: members"/>
                             <box-toolbar>
-                                <link url="/qapps/People/Employees/OrgStructure" text="Change in People" link-type="anchor-button" icon="sym_o_open_in_new"
+                                <link url="//People/Employees/OrgStructure" text="Change in People" link-type="anchor-button" icon="sym_o_open_in_new"
                                         parameter-map="{unitPartyId:team.teamPartyId}" condition="peopleOpens"/>
                             </box-toolbar>
                             <box-body-nopad>

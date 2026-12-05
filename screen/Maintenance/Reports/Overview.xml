@@ -51,14 +51,15 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="counters" from="home?.counters || {}"/>
         <script><![CDATA[
-            // a report's link with the options chosen
+            // a report's link with the options chosen: a screen path from this screen with its query (the catalogue's path is
+            // under Maintenance)
             const query = (path, extra) => path + '?' + Object.entries(Object.assign({}, options, extra || {}))
                 .filter(([, value]) => value != null && value !== '').map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
-            workStatusLink = query('/qapps/Maintenance/Reports/WorkStatusReport')
-            complianceLink = query('/qapps/Maintenance/Reports/PreventiveComplianceReport')
-            downtimeLink = '/qapps/Maintenance/Equipment/Downtime?' + Object.entries({open: 'true', organizationPartyId: options.organizationPartyId,
+            workStatusLink = query('../WorkStatusReport')
+            complianceLink = query('../PreventiveComplianceReport')
+            downtimeLink = '../../Equipment/Downtime?' + Object.entries({open: 'true', organizationPartyId: options.organizationPartyId,
                 facilityId: options.facilityId}).filter(([, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
-            reportRows = (catalogue?.reports || []).map(row => Object.assign({}, row, {link: query(row.url)}))
+            reportRows = (catalogue?.reports || []).map(row => Object.assign({}, row, {link: query('../../' + row.path)}))
         ]]></script>
         <set field="cardRows" from="[
                 readable.includes('Maintenance.WorkStatus') ? {title: 'Work status · backlog now', value: counters.openCount == null ? '—' : String(counters.openCount),
@@ -114,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="ReportLinks" list="reportRows" skip-form="true" paginate="false">
                             <field name="title">
                                 <default-field title="Report">
-                                    <link url="${link}" url-type="plain" text="${title}" link-type="anchor"/>
+                                    <link url="${link}" text="${title}" link-type="anchor"/>
                                 </default-field>
                             </field>
                             <field name="description"><default-field title="What it answers"><display/></default-field></field>

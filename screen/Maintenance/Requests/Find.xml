@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Requests" type="h5"/>
             </container>
             <container style="col-auto row items-center q-gutter-xs">
-                <link url="/qapps/Commons/ReportProblem" url-type="plain" text="Report a problem" link-type="anchor-button"
+                <link url="//Commons/ReportProblem" text="Report a problem" link-type="anchor-button"
                         icon="sym_o_report_problem" condition="can.request"/>
                 <link url="." text="Untriaged" link-type="anchor-button" icon="sym_o_inbox" parameter-map="{statusId:'untriaged'}"/>
             </container>

@@ -15,6 +15,7 @@
 // Run: ./moq test mr-boss --spec MaintenanceSettings
 const lib = ec.resource.script("component://mr-boss/test/Maintenance/MaintenanceSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const S = "mantle.work.MaintenanceSettingsServices."
 const T = "org.moqui.admin.DataTransferServices."
 const prefix = "MNT_SET_SPEC"
@@ -257,8 +258,9 @@ feature(
             const readerHealth = health(users.reader)
             const routes =
                 system(() => invoke("ironstone.admin.ContextServices.get#SharedContext", {appRoot: "Admin"})).mount?.routes || {}
+            // from the webroot, so that an owner's //Accounting place resolves as it does in the shell
             const tab = asUser(users.admin, () =>
-                page("Settings/Readiness", {organizationPartyId: ids.organizationId, lastStandalone: "true"})
+                webPage("Maintenance", "Settings/Readiness", {organizationPartyId: ids.organizationId})
             )
             return {specChecks, services, reader, adminHealth, readerHealth, routes, tab}
         },
@@ -289,7 +291,9 @@ feature(
             r.tab.errors.length == 0
             r.tab.output.includes("Labor costing rates")
             r.tab.output.includes("Accounting: Costing policies")
-            r.tab.output.includes("/qapps/Accounting/Settings/CostingPolicies")
+            // the owner's place is a screen path the resolver gives, not a literal /qapps URL: to the Maintenance administrator,
+            // whom Accounting's screen does not open to, it is named and not linked
+            linkTo(r.tab.output, "Accounting/Settings/CostingPolicies") == "" && !r.tab.output.includes("/qapps/Accounting/")
         }
     }
 )
