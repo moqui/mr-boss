@@ -7,7 +7,7 @@
 // Run: ./moq test mr-boss --spec CommerceOrders
 const lib = ec.resource.script("component://mr-boss/test/Commerce/CommerceSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke} = lib
-const {hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const {webPage, linkTo, hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const O = "mantle.order.StoreOperationsServices."
 const prefix = "BOSS_COM8"
 const orderId = prefix + "_HELD",
@@ -136,7 +136,8 @@ feature("OrderDetail's Commerce branch shows the Payment hold read only with Ord
     when() {
         return asUser(users.operator, () => ({
             order: lib.page("Orders/OrderDetail", {orderId}),
-            cart: lib.page("Orders/CartDetail", {orderId: cartId})
+            // from the web root, where the customer link's sharedLinks path resolves as in the browser
+            cart: webPage("Commerce", "Orders/CartDetail", {orderId: cartId})
         }))
     },
     then(r) {
@@ -159,5 +160,7 @@ feature("OrderDetail's Commerce branch shows the Payment hold read only with Ord
         r.cart.output.includes("Recovery is off for this store")
         // the customer links are screen links, not plain //Commerce URLs (PPL-UI-001 sweep)
         hostHrefs(r.order.output).concat(hostHrefs(r.cart.output)) == []
+        // the cart's customer link (a sharedLinks path with its query in the url) resolves to Customer360 with the customer
+        linkTo(r.cart.output, "Commerce/Customers/Customer360").includes("customerPartyId=")
     }
 })

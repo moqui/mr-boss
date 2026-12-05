@@ -1,6 +1,7 @@
 // Helpers the Marketing specs share: the demo ids (data/demo/80Marketing.xml and the other apps' demo organizations), the
 // demo users by group, a block run as a user with artifact authorization on, a call's refusal message, a Marketing page render and
 // the shell's menu and providers. Later phases add their ids and users here.
+const links = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const ids = {
     // the Marketing users' organization (Retail) and the second demo organization, which marketing.author2 works alone
     organizationId: "ORG_ZIZI_RETAIL",
@@ -221,17 +222,7 @@ function page(path, parameters = {}, mode = "qvt", root = "Marketing") {
 // A Marketing screen as the shell serves it through the web root (qvt by default, the last screen standalone): unlike page(), its
 // links to other screens by the shared links (//Marketing/...) resolve to app URLs, so a check can read their href.
 function webPage(path, parameters = {}, mode = "qvt") {
-    const renderer = ec.screen
-        .makeTest()
-        .rootScreen("component://webroot/screen/webroot.xml")
-        .renderMode(mode)
-    if (mode === "qvt") renderer.withStaticData()
-    const result = renderer.render("apps/Marketing/" + path, Object.assign({lastStandalone: "true"}, parameters), null)
-    const output = String(result.output || "")
-    const failed = output.match(/(Error rendering|Exception in render)[^\n<]*/g) || []
-    const errors = Array.from(result.errorMessages || []).concat(failed)
-    ec.message.clearErrors()
-    return {status: result.status, output, errors}
+    return links.webPage("Marketing", path, parameters, mode)
 }
 // A screen render's refusal as the user, nothing of its content: "" when it opens, else its status and errors, which for a refusal
 // name the authorization.

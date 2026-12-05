@@ -193,7 +193,8 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         const placeholder = sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition({ rootWorkEffortId: "ACME" })
                 .condition("partyId", "is-null", null).list())[0].workEffortAllocationId)
         const staff = render("apps/Projects/Resources/Allocations/Staff", { workEffortAllocationId: placeholder })
-        // Staff as joe.developer, who may open the candidates without the rate or staffing, in the terminal (its tui texts)
+        // Staff as joe.developer, who may open the candidates without the rate or staffing, in tui: the screen's own tui template
+        // (fitText's render-mode tui text) is exercised, and the list's columns are read from the terminal's formList node
         const joeStaff = as("joe.developer", () => render("apps/Projects/Resources/Allocations/Staff", { workEffortAllocationId: placeholder }, "tui"))
         const edit = render("apps/Projects/Resources/Allocations/EditAllocation", {})
         const tabs = {}
@@ -227,11 +228,15 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         staff.output.indexOf("Ana Designer") < staff.output.indexOf("Joe Developer")
         // the candidates' Cost and action columns are headed by their conditional-field titles, not "Rate Text" (PR-UI-040)
         !staff.output.includes("Rate Text") && !staff.output.includes("Staff Link")
-        staff.output.includes("Cost") && staff.output.includes("staffPartyId")
+        // john.doe holds the rate and staffing: the Cost column (its heading and rate cells) and the Staff action are there
+        staff.output.includes('<div class="form-title">Cost</div>') && staff.output.includes('name="rateText"') && staff.output.includes("USD / h")
+        staff.output.includes("StaffCandidates_staffLink_0_staff")
         // without the rate there is no Cost column over empty cells, and without staffing no action column (PR-UI-040)
         joeStaff.status == 200
         !joeStaff.broken
         joeStaff.output.includes("Ana Designer")
+        // fitText's tui text: the fit as a strong text node
+        joeStaff.output.includes('"style":"strong","t":"text","text":"Short in 7 weeks"')
         !joeStaff.output.includes('"title":"Cost"')
         !joeStaff.output.includes('"fields":["staffLink"]')
         edit.output.includes("Hours a week")

@@ -60,6 +60,8 @@ What each app's specs prove, phase by phase, is in its `plan/impl-<app>.md`.
 ## Other files
 
 - `ServerStaticLib.js` is shared by the server-static sweeps.
+- `LinksLib.js` holds the link checks the specs share: `webPage` (a render from the web root, where a `//App` or `sharedLinks`
+  path resolves), `linkTo` (a rendered link to a screen) and `hostHrefs` (an `href="//..."`, a screen path written as a plain URL).
 - `screens/` and `files/` hold screens and files the specs mount and read.
 - `skill-retrieval.json` has the cases for the Assist skill retrieval check (`moqui test mr-boss --skills`).
 

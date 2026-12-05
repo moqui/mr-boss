@@ -7,7 +7,7 @@
 // Run: ./moq test mr-boss --spec SalesQuotes
 const lib = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {ids, users, asUser, page} = lib
-const {hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const {webPage, linkTo, hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const {quotes} = ids
 
 feature(
@@ -15,7 +15,8 @@ feature(
     {
         when() {
             return {
-                own: asUser(users.rep, () => page("Orders/OrderDetail", {orderId: quotes.wingtip})),
+                // from the web root, where the customer link's sharedLinks path resolves as in the browser
+                own: asUser(users.rep, () => webPage("Sales", "Orders/OrderDetail", {orderId: quotes.wingtip})),
                 storeless: asUser(users.otherRep, () => page("Orders/OrderDetail", {orderId: quotes.fabrikam}, "html")),
                 other: asUser(users.otherRep, () => page("Orders/OrderDetail", {orderId: quotes.wingtip}, "html"))
             }
@@ -40,6 +41,7 @@ feature(
             own.output.includes("SalesQuoteFiles")
             // the customer, opportunity and approval rules links are screen links, not plain //Sales URLs (PPL-UI-001 sweep)
             hostHrefs(own.output) == []
+            linkTo(own.output, "Sales/Accounts/Customer360").includes("customerPartyId=" + ids.accounts.wingtip)
             // P9: the Approval box, Retail's discount rule met by the entered refit price
             own.output.includes("Discount at or beyond")
             // P10: a draft with lines proposes as its primary; Print and Copy in More

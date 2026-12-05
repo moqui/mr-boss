@@ -2,6 +2,7 @@
 // group, a block run as a user with artifact authorization on, a call's refusal message, a People page render and the shell's menu
 // and providers. Later phases add their ids and users here. P31 adds the acceptance sweeps' and review walks' helpers at the end (the
 // mounts, their tabs and records, a kiosk tablet), which no regression spec calls.
+const links = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const ids = {
     organizationId: "ORG_ZIZI_RETAIL",
     otherOrganizationId: "ORG_ZIZI_SERVICES",
@@ -284,17 +285,7 @@ function page(path, parameters = {}, mode = "qvt", root = "People") {
 // A People screen as the shell serves it through the web root (qvt by default, the last screen standalone): unlike page(), its
 // links to other screens by the shared links (//People/...) resolve to app URLs, so a check can read their href.
 function webPage(path, parameters = {}, mode = "qvt") {
-    const renderer = ec.screen
-        .makeTest()
-        .rootScreen("component://webroot/screen/webroot.xml")
-        .renderMode(mode)
-    if (mode === "qvt") renderer.withStaticData()
-    const result = renderer.render("apps/People/" + path, Object.assign({lastStandalone: "true"}, parameters), null)
-    const output = String(result.output || "")
-    const failed = output.match(/(Error rendering|Exception in render)[^\n<]*/g) || []
-    const errors = Array.from(result.errorMessages || []).concat(failed)
-    ec.message.clearErrors()
-    return {status: result.status, output, errors}
+    return links.webPage("People", path, parameters, mode)
 }
 // A screen render's refusal as the user, nothing of its content: "" when it opens, else its status and errors, which for a refusal
 // name the authorization.
