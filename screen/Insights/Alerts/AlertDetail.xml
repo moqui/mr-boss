@@ -40,14 +40,16 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <include-screen location="component://tools/screen/Dashboards/AlertRule.xml" share-scope="true"/>
-        <!-- INS-UI-002: the dataset a saved rule reads (its query's, or the first of a panel's queries) and its entry in Data
+        <!-- INS-UI-002: the dataset a saved rule reads (its leaf query's, the first query at each level) and its entry in Data
             readiness, for an Insights reader, who opens Settings; the framework screen's actions above set alert -->
         <section name="AlertSource" condition="recordFound &amp;&amp; !creating">
             <actions>
                 <script><![CDATA[
                     let query = {}
                     try { query = JSON.parse(alert?.queryJson || '{}') || {} } catch (error) { query = {} }
-                    sourceDatasetId = String(query.datasetId || Array.from(query.queries || []).map(entry => entry?.datasetId).find(Boolean) || '')
+                    // its leaf query, as the framework's ReportAlerts leafQuery reads it for the source shown: the first query, recursively
+                    while (query && Array.isArray(query.queries)) query = query.queries[0]
+                    sourceDatasetId = String(query?.datasetId || '')
                     readinessUrl = sourceDatasetId && insights?.capabilities?.view ? sharedLinks?.['Settings/DataReadiness'] || null : null
                 ]]></script>
             </actions>
