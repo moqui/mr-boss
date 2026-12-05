@@ -112,7 +112,9 @@ feature(
             assessment.output.includes("Coverage until " + endText)
             assessment.output.includes(ids.warrantyFeatureId)
             assessment.output.includes("Decide")
+            // CS-UI-002: the decision form posts a charge currency (an organization with no accounting currency needs one)
             assessment.output.includes("Charge currency")
+            assessment.output.includes("chargeCurrencyUomId")
             !assessment.output.includes("Warranty claim not available")
             list.errors == []
             list.output.includes(made.requestId)
@@ -125,3 +127,79 @@ feature(
         }
     }
 )
+
+// CS-UI-002: a chargeable decision of the claim through WarrantyAssessment's decideClaim while Retail has no accounting
+// currency: refused with CURRENCY_REQUIRED without a currency, decided with the charge currency the form posts
+feature("a chargeable decision for an organization with no accounting currency is decided with the charge currency posted", {
+    when() {
+        // the accounting preference Retail's currency comes from (its own, else its rollup organization's), without its currency
+        // for the feature
+        const stored = lib.system(
+            () =>
+                invoke("mantle.ledger.LedgerServices.find#PartyAcctgPreference", {organizationPartyId: ids.organizationId})
+                    .partyAcctgPreference
+        )
+        const baseCurrencyUomId = stored?.baseCurrencyUomId || null
+        const setBase = uomId =>
+            lib.system(() =>
+                ec.service
+                    .sync()
+                    .name("update#mantle.ledger.config.PartyAcctgPreference")
+                    .parameters({organizationPartyId: stored.organizationPartyId, baseCurrencyUomId: uomId})
+                    .call()
+            )
+        const decide = parameters =>
+            asUser(users.agent, () => {
+                const claimRevision = ec.entity
+                    .find("mantle.request.Request")
+                    .condition("requestId", state.requestId)
+                    .disableAuthz()
+                    .one().claimRevision
+                const posted = ec.screen
+                    .makeTest()
+                    .rootScreen("component://webroot/screen/webroot.xml")
+                    .render(
+                        "apps/CustomerService/Returns/WarrantyAssessment/decideClaim",
+                        Object.assign(
+                            {
+                                requestId: state.requestId,
+                                claimRevision: String(claimRevision),
+                                decisionEnumId: "WdRejected",
+                                reason: "Spec: damage outside the warranty terms",
+                                chargeEstimate: "120"
+                            },
+                            parameters
+                        ),
+                        "post"
+                    )
+                const result = {status: posted.status, errors: Array.from(posted.errorMessages || []).join(" | ")}
+                ec.message.clearErrors()
+                return result
+            })
+        if (stored) setBase(null)
+        try {
+            const withoutCurrency = decide({})
+            const withCurrency = decide({chargeCurrencyUomId: "USD"})
+            const decision = lib.system(() =>
+                Array.from(
+                    ec.entity
+                        .find("mantle.request.support.WarrantyDecision")
+                        .condition({requestId: state.requestId})
+                        .orderBy("-decisionDate")
+                        .list()
+                )[0]
+            )
+            return {stored: !!baseCurrencyUomId, withoutCurrency, withCurrency, decision}
+        } finally {
+            if (stored) setBase(baseCurrencyUomId)
+        }
+    },
+    then({stored, withoutCurrency, withCurrency, decision}) {
+        stored == true
+        withoutCurrency.errors.includes("CURRENCY_REQUIRED")
+        withCurrency.errors == ""
+        decision.decisionEnumId == "WdRejected"
+        decision.chargeCurrencyUomId == "USD"
+        Number(String(decision.chargeEstimate)) == 120
+    }
+})
