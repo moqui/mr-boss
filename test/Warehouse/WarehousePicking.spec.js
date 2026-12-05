@@ -1,5 +1,6 @@
-// Warehouse P11 in BOSS (impl-warehouse P11): the picker's overdue pick is a Today item; Home counts the picking queue;
-// OrderDetail shows the Warehouse fulfillment; the Pick task lists the demo picklist's line in pick order. The shared
+// Warehouse P11 in BOSS (impl-warehouse P11): the picker's overdue pick is a Today item; Home counts the picking queue,
+// with an approved order part short of stock as its backorder, which CreatePicklists' Short of stock lists; OrderDetail
+// shows the Warehouse fulfillment; the Pick task lists the demo picklist's line in pick order. The shared
 // ShipmentDetail's outbound branch is WarehousePacking's render, ReceiptDetail WarehouseReceiving's. The guarded picks,
 // the wave, short picks, put back and pick faces are mr-mantle's WarehousePicking spec; access is WarehouseAccess.
 const lib = ec.resource.script("component://mr-boss/test/Warehouse/WarehouseSpecLib.js")
@@ -30,6 +31,73 @@ feature("the picker's picklist still open from an earlier day is a Today item, a
         queue.readyCount >= 1
         queue.lateCount >= 1
         queue.waitingCount != null
+    }
+})
+
+// the demo sales order's reservation made short by n units (not available to promise), and a second reservation under its
+// line for another product, as a pick assembly's component is reserved (componentShort units short, or removed when null)
+function shortReservation(n, componentShort) {
+    const wasDisabled = ec.artifactExecution.disableAuthz()
+    try {
+        const reservation = ec.entity.find("mantle.product.issuance.AssetReservation")
+            .condition("assetReservationId", "BOSS_WH_RES_SO").one()
+        reservation.set("quantityNotAvailable", n)
+        reservation.update()
+        const component = ec.entity.find("mantle.product.issuance.AssetReservation")
+            .condition("assetReservationId", "BOSS_WH_RES_SO_COMP").one()
+        if (component) component.delete()
+        if (componentShort != null)
+            ec.entity.makeValue("mantle.product.issuance.AssetReservation").setAll({assetReservationId: "BOSS_WH_RES_SO_COMP",
+                assetId: "BOSS_WH_PICK_STOCK", productId: "BOSS_WH_SERIAL", orderId: "BOSS_WH_SO", orderItemSeqId: "01",
+                quantity: 2, quantityNotIssued: 2, quantityNotAvailable: componentShort,
+                reservedDate: ec.user.nowTimestamp}).create()
+    } finally {
+        if (!wasDisabled) ec.artifactExecution.enableAuthz()
+    }
+}
+feature("an approved order part short of stock is the picking queue's backorder, and Short of stock lists it by product", {
+    given() {
+        return {
+            before: asUser("warehouse.pick", () =>
+                invoke("ironstone.warehouse.HomeServices.get#Home", {facilityId: ids.facilityId}).queueRows.find(
+                    row => row.operation === "picking"
+                ).backorderCount
+            )
+        }
+    },
+    when() {
+        shortReservation(2, 1)
+        return asUser("warehouse.pick", () => ({
+            home: invoke("ironstone.warehouse.HomeServices.get#Home", {facilityId: ids.facilityId}).queueRows,
+            short: invoke("ironstone.warehouse.PickingServices.get#ShortOfStock", {facilityId: ids.facilityId}),
+            page: lib.page("Picking/CreatePicklists", {facilityId: ids.facilityId, shortOfStock: "Y"}, "html"),
+            refused: lib.page("Picking/CreatePicklists", {facilityId: "NO_SUCH_FACILITY", shortOfStock: "Y"}, "html")
+        }))
+    },
+    then({before, home, short, page, refused}) {
+        // one order part, though two of its reservations are short
+        home.find(row => row.operation === "picking").backorderCount == before + 1
+        home.find(row => row.operation === "picking").backorderTruncated == false
+        // the other queues do not count a backorder
+        home.filter(row => row.operation !== "picking").every(row => row.backorderCount == null)
+        short.shortPartCount == before + 1
+        short.shortRowsTruncated == false
+        // each product reserved under the line has its own row: what is still reserved and what is short
+        short.shortRows.some(row => row.orderId === "BOSS_WH_SO" && row.orderPartSeqId === "01" &&
+            row.productId === "BOSS_WH_PICKED" && row.productName === "Pick demo bracket" && row.reservedText === "3" &&
+            row.shortText === "2")
+        short.shortRows.some(row => row.orderId === "BOSS_WH_SO" && row.productId === "BOSS_WH_SERIAL" &&
+            row.productName === "Serialized scanner" && row.reservedText === "2" && row.shortText === "1")
+        page.errors == []
+        page.output.includes("Short of stock · " + (before + 1) + " order parts")
+        page.output.includes("BOSS_WH_SO:01")
+        // a refusal is shown in place of the list, never as an empty one
+        refused.output.includes("Facility NO_SUCH_FACILITY is not available")
+        !refused.output.includes("No approved order at this facility is short of stock")
+        !refused.output.includes("0 order parts")
+    },
+    cleanup() {
+        shortReservation(0, null)
     }
 })
 

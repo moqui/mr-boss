@@ -23,6 +23,12 @@ For many orders at once (pick supervisor):
 3. **Create** with the **Picker**. Each order is checked again. Each picklist is made on its own: one whose orders are no
    longer eligible is named and the others are still made.
 
+**Short of stock**, at the top of Create picklists and from the Backorder count of Picking on Home, lists the approved
+orders of the facility whose reserved stock is not available: each order line and product reserved (each of a kit's
+components has its own row) with its customer, the quantity still reserved (not yet issued) and how much of it is
+short, in the product's stock unit. Anyone in Picking may open it. When there are more lines than the list reads
+(2,000), it says so, and Home shows the count with a "+".
+
 ### A picklist
 
 **Start picking** opens Pick. Under **Shipments**, **Add** an order or a shipment, **Set bin**, or **Take off** a shipment

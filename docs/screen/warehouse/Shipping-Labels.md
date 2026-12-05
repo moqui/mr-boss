@@ -69,5 +69,5 @@ documents from the browser.
 ### Who may do what
 
 Everyone in Warehouse sees the shipments of their facilities. Rating, labels, Record tracking, Ship, Refresh tracking
-and Record delivery need the ship role. Carrier setup needs carrier settings access; printer bindings need the facility
-administrator role.
+and Record delivery need the ship role. Carrier setup is shared by every organization and is for the Warehouse
+administrator. Box types and printer bindings need the facility administrator or the Warehouse administrator.

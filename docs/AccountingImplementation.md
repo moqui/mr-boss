@@ -14,7 +14,7 @@ setup and activation); P4–P5 were reviewed and rebuilt on Mantle's services (R
 | Receivables | Invoices, one list with list and calendar views; shared InvoiceDetail with ten tabs; BillingQueue; InvoiceBatch; Statements and StatementPrint; InvoicePrint; Collections; Dunning; RecurringInvoices; shared Customer360 Contact, Orders, Money, Credit, Agreements, Activities, FinanceDetails and Files |
 | Payables | Bills with its queues, Upload bill and Place hold; BillDetail with Overview, Holds, Match (Shared/InvoiceMatch) and InvoiceDetail's tabs, and Allocate landed cost under More; PayablesWorkbench and its SettlementReview; ExpensePosting; PaymentRuns and PaymentRunDetail; LegacyMatches; LandedCosts; Supplier360 Bills and payments, Agreements and terms, Finance details |
 | Records and approvals | Records/OrderDetail, Records/ShipmentDetail, Records/ReturnDetail and Records/Product360 (Shared/OrderDetail's Accounting context, with Supplier bill link, Shared/ShipmentDetail, Shared/ReturnDetail and Shared/Product360's Accounting context); Approvals |
-| Inventory | Inventory/InventoryValuation (Shared/InventoryValuation's Accounting context): the valuation beside the inventory and WIP accounts, exceptions, open WIP, Revalue and Repair product cost |
+| Inventory | Inventory/InventoryValuation (Shared/InventoryValuation's Accounting context): the valuation beside the inventory and WIP accounts, exceptions, open WIP, Revalue and Repair product cost; Inventory/ProductionCostClose (Shared/ProductionCostClose's Accounting context): the queue of runs waiting for the cost close, the preview and the post |
 | Portals (PASS, mr-pass) | Billing: Invoices and InvoicePay; Supplier: BillUpload. Not BOSS screens: public pages over Mantle's PortalServices, opened by an invoice's pay link or a purchase order's bill link |
 | Settlement and payments | ReceivablesWorkbench; Payments with new payment and internal transfer; PaymentDetail Overview, Applications, Gateway, Refunds, GeneralLedger, Files and History; GatewayTransactions; PaymentPrint for the receipt, detail and check (a transfer's detail only) |
 | Banking | Banking/BankAccounts, BankAccountDetail (bank lines with Reconcile, Not reconciled and Unreconcile, deposit slip, add line, match automatically), StatementImport (BAI2, OFX, CSV), Reconciliations, ReconciliationDetail, UnmatchedTransactions, BankRules, FinancialAccounts and FinancialAccountDetail |
@@ -22,7 +22,7 @@ setup and activation); P4–P5 were reviewed and rebuilt on Mantle's services (R
 | Periods | PeriodClose/Periods, PeriodCloseDetail (checklist, close, reopen, history), PeriodLocks and PeriodRuns |
 | Fixed assets | FixedAssets/FixedAssets, AssetClasses, DepreciationRunDetail and EquipmentDetail (Shared/EquipmentDetail's Accounting context), for GL posting, approvers, readers and finance administrators |
 | Reports | Reports/Reports (the catalog with quick options), TrialBalance, GeneralLedger, PartnerLedger, BalanceSheet, IncomeStatement, CashFlow, RetainedEarnings, FinancialRatios, AccountBalance, PostedSummary, Aging, InvoiceReconciliation, BudgetVariance, SalesAnalysis and StockTransactions |
-| Settings | Settings/Settings, Setup (the activation wizard: Basis, OpeningBalances, OpenItems, Readiness, Activate), AccountingPreferences, PostingDefaults, PaymentTerms, Currencies, PaymentMethods, DocumentSettings, MatchPolicies and CollectionPolicies |
+| Settings | Settings/Settings, Setup (the activation wizard: Basis, OpeningBalances, OpenItems, Readiness, Activate), AccountingPreferences, PostingDefaults, PaymentTerms, Currencies, PaymentMethods, DocumentSettings, MatchPolicies, CollectionPolicies and CostingPolicies (production allocation policies and labor costing rates) |
 | Tax | Tax/TaxAuthorities, TaxRates (with the simulation), TaxStatements and TaxStatementDetail, for the tax group and finance administrators |
 | Budgets | Budgets/Budgets, BudgetDetail and BudgetControls, for the GL, reader, approver and finance admin groups; Reports/BudgetVariance |
 
@@ -297,8 +297,13 @@ What the user sees is in [screen/accounting/Fixed-Assets.md](screen/accounting/F
 - **EquipmentDetail** (`Shared/EquipmentDetail`, mounted at FixedAssets/EquipmentDetail; other apps' contexts come with
   them) shows `get#AssetBook`: identity, the book with its accounts, depreciation by month and book events, and the
   asset's receipts, each with its posting. Capitalize (the class's defaults filled in) is the primary action before
-  capitalization and Adjust book after it; Dispose and Repair acquire cost (finance administrator, in an open period)
-  are under More; Reverse is on the latest event in force.
+  capitalization and Adjust book after it, both for GL posting (`ACCOUNTING_GL_POST`). Under More, Dispose is for GL
+  posting on a capitalized asset not yet disposed, refused while a month before the disposal day is not depreciated
+  (`DEPRECIATION_DUE`); Repair acquire cost is the finance administrator's alone (`ACCOUNTING_ADMIN`), before
+  capitalization and only while every posting of the asset is in an open period. Reverse, for GL posting, is on the
+  latest event in force, but not on a capitalization or adjustment that depreciation has since used
+  (`EVENT_DEPRECIATED`). The screen offers every book action only while today's period is open, and each service
+  refuses a book day (in service, effective, disposal or reversal day) in a closed period (`PERIOD_CLOSED`).
 - **DepreciationRunDetail** calculates a month (today's by default) for all assets, a class or chosen assets
   (`preview#Depreciation`), shows each asset's result (`get#DepreciationPreview`) and posts the version shown
   (`post#Depreciation`); its recent runs come from `find#Runs`. PeriodRuns opens a depreciation run here.
@@ -372,10 +377,12 @@ What the user sees is in [screen/accounting/Collections-Credit.md](screen/accoun
   (`store#Defaults`).
 - **RecurringInvoices**: the invoice schedules over `RecurringInvoiceServices`, and the recurring sales orders with the
   last run of the `create_RecurringOrders` job.
-- **Customer360** gains Credit (`get#CustomerCreditStatus`; Set credit limit for a credit manager or the admin; the
-  orders held for credit with Release hold) and Activities (`get#CustomerCollections`, with the contact and promise
-  forms). **OrderDetail**'s Accounting context shows the hold banner (the open `OrderHoldReason` rows) with Release hold
-  for a credit manager (`release#CreditHold`).
+- **Customer360** gains Credit (`get#CustomerCreditStatus`, `CUSTOMER_CREDIT_VIEW`, which AR, readers, finance
+  approvers and the finance admin hold; Set credit limit for a credit manager (finance approvers,
+  `CREDIT_HOLD_RELEASE`) or the finance administrator; the orders held for credit with Release hold) and Activities
+  (`get#CustomerCollections`, with the contact and promise forms). **OrderDetail**'s Accounting context shows the hold
+  banner (the open `OrderHoldReason` rows) with Release hold for a credit manager (finance approvers) or the finance
+  administrator (`release#CreditHold`, `CREDIT_HOLD_RELEASE`).
 - **Aging** (Reports) runs `run#Aging` as of a chosen day; a customer opens its invoices.
 - **Approvals** adds CreditHoldRelease; the Accounting today-source lists orders held for credit and recurring periods
   that failed.

@@ -23,9 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="showRetired"/>
     <transition name="storeBoxType">
         <actions>
-            <!-- box types are the facility administrators' (Mantle checks FACILITY_EDIT and BOX_TYPE_SHARED again) -->
+            <!-- box types are the facility and Warehouse administrators' (Mantle checks FACILITY_EDIT and BOX_TYPE_SHARED again) -->
             <if condition="!warehouse.capabilities.facilityEdit">
-                <return error="true" message="PERMISSION_DENIED: Box types are kept by the facility administrators"/>
+                <return error="true" message="PERMISSION_DENIED: Box types are kept by the facility and Warehouse administrators"/>
             </if>
             <service-call name="mantle.shipment.PackagingServices.store#ShipmentBoxType" out-map="stored"
                     in-map="{shipmentBoxTypeId:shipmentBoxTypeId || null, isNew:isNew || null,
@@ -40,9 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="storeCarrierCode">
         <actions>
-            <!-- box types are the facility administrators' (Mantle checks FACILITY_EDIT and BOX_TYPE_SHARED again) -->
+            <!-- box types are the facility and Warehouse administrators' (Mantle checks FACILITY_EDIT and BOX_TYPE_SHARED again) -->
             <if condition="!warehouse.capabilities.facilityEdit">
-                <return error="true" message="PERMISSION_DENIED: Box types are kept by the facility administrators"/>
+                <return error="true" message="PERMISSION_DENIED: Box types are kept by the facility and Warehouse administrators"/>
             </if>
             <service-call name="mantle.shipment.PackagingServices.store#CarrierShipmentBoxType"
                     in-map="{carrierPartyId:carrierPartyId, shipmentBoxTypeId:shipmentBoxTypeId,
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="Box types" type="h5"/>
             <container-dialog id="NewBoxTypeDialog" button-text="New box type" icon="sym_o_add" type="primary"
                     title="New box type" width="720" disable-condition="!canEdit"
-                    disable-message="Needs facility editing access, which an administrator can grant.">
+                    disable-message="Needs the facility or Warehouse administrator role, which an administrator can grant.">
                 <form-single name="NewBoxType" transition="storeBoxType" map="{isNew:'Y', dimensionUomId:'LEN_in',
                         weightUomId:'WT_lb'}">
                     <field name="isNew">
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                     icon="sym_o_warehouse" condition="facilityLinkId" parameter-map="{facilityId:facilityLinkId}"/>
         </container>
         <label type="p" style="m-muted" condition="!canEdit"
-                text="Box types are kept by the facility administrators; you can read them here."/>
+                text="Box types are kept by the facility and Warehouse administrators; you can read them here."/>
         <container-box>
             <box-header title="Box types · ${boxRows.length}"/>
             <box-toolbar>
@@ -318,7 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-toolbar>
                 <container-dialog id="NewCarrierCodeDialog" button-text="Add carrier code" icon="sym_o_add"
                         title="Add a carrier's package code" width="560" disable-condition="!canEdit"
-                        disable-message="Needs facility editing access, which an administrator can grant.">
+                        disable-message="Needs the facility or Warehouse administrator role, which an administrator can grant.">
                     <form-single name="NewCarrierCode" transition="storeCarrierCode">
                         <field name="carrierPartyId">
                             <default-field title="Carrier">

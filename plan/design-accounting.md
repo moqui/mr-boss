@@ -155,15 +155,14 @@ screens are reached from the listed entry screens; §2 enumerates them all.
   `Intercompany` appear when their later capabilities are enabled.
 - Fixed assets — `FixedAssets`, `AssetClasses`.
 - Inventory — `InventoryValuation`, `ProductionCostClose` (paths under `Accounting/Inventory/`);
-  `ProductionCostClose` is later, waiting for Manufacturing (impl-accounting §7).
+  `ProductionCostClose` is built (impl-manufacturing P15).
 - Tax — `TaxAuthorities`, `TaxRates`, `TaxStatements`; later `ElectronicInvoices`.
 - Budgets — `Budgets`, `BudgetControls`; the Budget variance entry opens `BudgetVariance` in Reports.
 - Reports — `Reports` with the named report screens of §13.
 - Approvals — `Approvals`, the Commons Notifications mount filtered by Accounting's approval topics.
 - Settings — `Settings`, `Setup`, `AccountingPreferences`, `PostingDefaults`, `PaymentTerms`,
   `Currencies`, `PaymentMethods`, `CollectionPolicies`, `DocumentSettings`,
-  `MatchPolicies`, `CostingPolicies`; `CostingPolicies` is later, waiting for Manufacturing
-  (impl-accounting §7).
+  `MatchPolicies`, `CostingPolicies`; `CostingPolicies` is built (impl-manufacturing P15).
 
 Home contains AR due/overdue, AP due, cash by bank/currency, unmatched statement and unposted
 counts; AR/AP aging; GL/subledger tie-out; bills/payment runs needing review; bills on hold;
@@ -232,8 +231,8 @@ leave them off.
 ## 2. Screens
 
 One row per screen. **Impl** is `xml` with the phase of impl-accounting.md that built it (every `parity` and
-`new` row is built as of P21, except ProductionCostClose and CostingPolicies, which wait for Manufacturing
-(impl-accounting §7); a `later` row names §7 of that plan). Reused rows are fully defined by their canonical
+`new` row is built as of P21, and ProductionCostClose and CostingPolicies by impl-manufacturing P15; a `later`
+row names §7 of that plan). Reused rows are fully defined by their canonical
 owner and have only a context block here. The screen table's short record names resolve to Mantle unless marked
 proposed; framework currency units are `moqui.basic.Uom` and `moqui.basic.UomConversion`.
 
@@ -333,7 +332,7 @@ proposed; framework currency units are `moqui.basic.Uom` and `moqui.basic.UomCon
 | Screen | Path | Archetype | Impl | Purpose | Main record | Reused | Roles | Scope | Context |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | InventoryValuation | `Accounting/Inventory/InventoryValuation` | report | xml (built P13) | Tie inventory and production value to stock and ledger. | `Asset; AssetValuationSummary view` | own | GL; report reader | parity | organization/date/currency filters; selected source rows |
-| ProductionCostClose | `Accounting/Inventory/ProductionCostClose` | task | xml (later, impl-accounting §7) | Review and post production absorption, output allocation and variances. | proposed ProductionCostEvent; ProductionCostAllocation | own | GL; finance approver | new | organization, production run, source revision and accounting date |
+| ProductionCostClose | `Accounting/Inventory/ProductionCostClose` | task | xml (built, impl-manufacturing P15) | Review and post production absorption, output allocation and variances. | ProductionCostEvent; ProductionCostAllocation | own | GL; finance approver | new | organization, production run, source revision and accounting date |
 
 ### Tax
 
@@ -399,7 +398,7 @@ proposed; framework currency units are `moqui.basic.Uom` and `moqui.basic.UomCon
 | BankRules | `Accounting/Banking/BankRules` | settings | xml (built P9) | Configure auditable matching suggestions. | `BankMatchRule` | own | finance admin; treasury | new | BankMatchRule |
 | DocumentSettings | `Accounting/Settings/DocumentSettings` | settings | xml (built P3) | Choose document templates and numbering. | `PartyAcctgPreference; template resources` | own | finance admin | new | PartyAcctgPreference; template resources |
 | MatchPolicies | `Accounting/Settings/MatchPolicies` | settings | xml (built P7) | Set bill-match tolerances, bill basis and the self-billing default. | `InvoiceMatchPolicy` | own | finance admin | new | InvoiceMatchPolicy |
-| CostingPolicies | `Accounting/Settings/CostingPolicies` | settings | xml (later, impl-accounting §7) | Set production overhead, co-product allocation and variance accounts. | `Proposed ProductionAllocationPolicy` | own | finance admin | new | Proposed ProductionAllocationPolicy |
+| CostingPolicies | `Accounting/Settings/CostingPolicies` | settings | xml (built, impl-manufacturing P15) | Set production overhead, co-product allocation and variance accounts. | `ProductionAllocationPolicy` | own | finance admin | new | ProductionAllocationPolicy |
 
 ## 3. Home
 
@@ -681,7 +680,8 @@ only explicitly permitted customer records; this page does not open internal Acc
 | BillUpload | dialog | Capture source files for review | supplier, file, supplier invoice reference, document date, PO | — | `mantle.account.InvoiceServices.import#Bill` | Odoo bill uploader; Carbon purchase invoice extraction |
 | HoldInvoice | dialog | Place a hold on one bill or on the selected bills | invoice, invoice revision, hold reason, release or review date, note, operation key | applies to the list selection | `mantle.account.InvoiceServices.hold#Invoice` | ERPNext Purchase Invoice hold (`on_hold`, `release_date`, `hold_comment`) |
 
-**Actions:** Incoming, Review, Held, Approved, Due, Credits tabs. Upload creates a draft and preserves the original; extraction suggestions require review. Detect supplier/reference duplicates in organization scope. Approve only after matching policy passes or recorded release. Create from a PO or a receipt opens the InvoiceFromSource dialog on OrderDetail or ShipmentDetail (§14).
+**Actions:** Incoming, Awaiting approval, Held, Approved, Due (approved and unpaid, due within 7 days, the overdue
+included), Overdue, Credits and All tabs. Upload creates a draft and preserves the original; extraction suggestions require review. Detect supplier/reference duplicates in organization scope. Approve only after matching policy passes or recorded release. Create from a PO or a receipt opens the InvoiceFromSource dialog on OrderDetail or ShipmentDetail (§14).
 
 **Bill creation (D2).** Accounting owns bill intake. With D2's flag on (§1.4), a receipt creates no bill by default. The
 Mantle SECA `ShipmentIncomingDeliveredCreateInvoices` runs only for a supplier whose

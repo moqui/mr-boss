@@ -61,8 +61,9 @@ enters the supplier's bill.
 ### Receive without an order
 
 **Receive without an order** records stock that arrived with no order: facility, product, quantity and unit, lot,
-expiry, serial numbers, location and a reason (required). **Unit cost** needs
-financial read access; empty takes the product's approved standard cost, or else its last cost.
+expiry, serial numbers, location and a reason (required). The stock belongs to the organization that owns the
+facility. **Unit cost** needs financial read access; empty takes the product's approved standard cost, or else its last
+cost.
 
 ### On a handheld
 

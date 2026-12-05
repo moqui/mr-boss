@@ -2,7 +2,8 @@
 
 Warehouse is where stock is received, inspected, put away, counted, moved, picked, packed and shipped, and where
 customer and supplier returns are handled physically. Every list and action works in the facilities of the
-organizations you belong to; a Warehouse administrator works in every facility.
+organizations you belong to, for a Warehouse administrator too; only a system administrator works in the facilities of
+every organization.
 
 ### The facility you work in
 
@@ -28,7 +29,10 @@ works them. Each card opens the queue's list.
 | Transfers | Transfers to send from here | Transfers in transit to here | Either one past its date |
 | Counts | Counts planned or being counted | Counts submitted for review | Overdue counts and past-dated plans |
 
-A blank cell, and the Backorder column, show **Unavailable**: that queue is not counted that way.
+**Backorder** is counted for Picking only: the approved order parts to ship from the facility whose reserved stock is
+not available. It opens **Short of stock** in Create picklists, which lists each of them with what is short. A count
+with a "+" has more than the 2,000 lines counted. A blank cell, and the Backorder of the other queues, show
+**Unavailable**: that queue is not counted that way, or its count could not be read.
 
 **Your work.** The documents assigned to you: the counts you are the assignee of, the inspections you are the
 inspector of, and picklists you are on that are still open from an earlier day. Each shows its step, due date and any

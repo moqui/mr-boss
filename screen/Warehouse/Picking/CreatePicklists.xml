@@ -17,7 +17,10 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.work.ShipmentWorkServices.preview#ShipmentLoadsForOrders, read only: the groups with their staging bins, and the
     excluded orders with their reason and shortfall) and LoadCreate (create#ShipmentLoadsForOrders with the page's operation
     key and the previewed groups; each group is checked again under its locks and answers its own result, a failed group
-    named and the others created). -->
+    named and the others created). Short of stock (shortOfStock=Y, Home's picking backorder link), for anyone in Picking:
+    the facility's approved order parts with reservations not available, by line and product reserved with what is still
+    reserved and what is short (ironstone.warehouse.PickingServices.get#ShortOfStock; its refusal or error shown in place
+    of the list, and a note when there are more lines than are read). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Create picklists" default-menu-index="2">
     <parameter name="facilityId"/>
@@ -28,6 +31,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortName"/>
     <parameter name="excludeNotPickLoc"/>
     <parameter name="preview"/>
+    <parameter name="shortOfStock"/>
+    <parameter name="pageIndex"/>
+    <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="pickingChoices" location="component://mr-boss/template/WarehousePickParts.xml"/>
     <transition-include name="createWave" location="component://mr-boss/template/WarehousePickParts.xml"/>
@@ -57,10 +63,83 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="partRows" from="previewed?.partRows || []"/>
         <set field="excludedRows" from="previewed?.excludedRows || []"/>
         <set field="groupsJson" from="JSON.stringify(groups)"/>
+        <set field="shortRows" from="[]"/>
+        <set field="shortFound" from="null"/>
+        <if condition="shortOfStock == 'Y' &amp;&amp; waveFacilityId">
+            <!-- as the preview: in a transaction of its own, its refusal or error shown on the list, never as an empty one -->
+            <script>{
+                const found = ec.service.sync().name('ironstone.warehouse.PickingServices.get#ShortOfStock').requireNewTransaction(true)
+                        .parameters({facilityId:waveFacilityId, pageIndex:pageIndex, pageSize:pageSize}).call()
+                if (found != null) ec.context.putAll(found)
+                shortFound = found
+            }</script>
+            <set field="shortError" from="ec.message.getErrorsString() || null"/>
+            <script>ec.message.clearErrors()</script>
+            <set field="shortFound" from="shortError ? null : shortFound"/>
+            <set field="shortRows" from="shortFound?.shortRows || []"/>
+        </if>
         <set field="waveKey" from="'wave-' + ec.user.randomString(24)"/>
     </actions>
     <widgets>
-        <label text="Create picklists" type="h5"/>
+        <container style="row items-center q-gutter-sm q-mb-sm">
+            <label text="Create picklists" type="h5"/>
+            <link url="." text="Short of stock" icon="sym_o_production_quantity_limits" link-type="anchor-button"
+                    parameter-map="{shortOfStock:'Y', facilityId:waveFacilityId}" condition="shortOfStock != 'Y'"/>
+            <link url="." text="Hide short of stock" link-type="anchor-button"
+                    parameter-map="{shortOfStock:'', facilityId:waveFacilityId}" condition="shortOfStock == 'Y'"/>
+        </container>
+        <!-- ShortOfStock: the approved order parts whose reservations are not available, which a picklist leaves out -->
+        <section name="ShortOfStock" condition="shortOfStock == 'Y'">
+            <widgets>
+                <container-box>
+                    <box-header title="Short of stock${shortFound ? ' · ' + shortPartCount + ' order parts' : ''}"/>
+                    <box-body-nopad>
+                        <label type="p" style="text-negative q-pa-sm" text="${shortError}" condition="shortError"/>
+                        <label type="p" style="m-muted q-pa-sm" condition="shortFound?.shortRowsTruncated"
+                                text="Only the first ${shortRowsCount} short lines are listed and counted; there are more."/>
+                        <form-list name="ShortOfStockList" list="shortRows" skip-form="true" paginate="true">
+                            <field name="orderId">
+                                <default-field title="Order">
+                                    <link url="${sharedLinks['Orders/OrderDetail']}" text="${orderId}:${orderPartSeqId}"
+                                            link-type="anchor" parameter-map="{orderId:orderId}"/>
+                                </default-field>
+                            </field>
+                            <field name="customerName">
+                                <default-field title="Customer">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="productName">
+                                <default-field title="Product">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="reservedText" align="right">
+                                <default-field title="Reserved" tooltip="Still reserved: not yet issued">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="shortText" align="right">
+                                <default-field title="Short">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <columns type="mobile">
+                                <column>
+                                    <field-ref name="orderId"/>
+                                    <field-ref name="productName"/>
+                                </column>
+                                <column>
+                                    <field-ref name="shortText"/>
+                                </column>
+                            </columns>
+                        </form-list>
+                        <label type="p" style="m-muted q-pa-sm" condition="shortFound &amp;&amp; !shortRows.length"
+                                text="No approved order at this facility is short of stock."/>
+                    </box-body-nopad>
+                </container-box>
+            </widgets>
+        </section>
         <section name="NoLoadEdit" condition="!warehouse.capabilities.loadEdit">
             <widgets>
                 <label type="p" text="Creating picklists needs the pick supervisor's permission."/>

@@ -25,6 +25,21 @@ return. The goods are then received (customer) or sent back (**Shipped**, suppli
 is **Completed** when nothing is left to do. A return may be **Cancelled** while nothing of it is received, sent or
 credited.
 
+### Statuses
+
+A return and each of its items have one of these statuses.
+
+| Status | What it means |
+| --- | --- |
+| Created | Being prepared: items can be added and changed. |
+| Requested | Submitted and waiting for authorization. |
+| Approved | Authorized; the goods may come back or be sent back. Some lists call it "Authorized". |
+| Shipped | A supplier return sent back to the supplier. |
+| Received | The goods are handled at the warehouse: received, or the rest closed as not coming back. Settlement may still be open. |
+| Completed | Every item's credit, refund or replacement is done; nothing is left to do. |
+| Manual Response Required | Someone must decide how to settle it; it waits on the settlement list. Warehouse's filter calls it "Waiting for settlement". |
+| Cancelled | Withdrawn before anything was received, sent or credited. |
+
 ### Items
 
 **Eligible items** lists what may still be added: for a customer return, the invoiced lines of the order less what was

@@ -71,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="PAYMENT_RUN_APPROVE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="FISCAL_CLOSE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="CREDIT_HOLD_RELEASE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="BUDGET_OVERRIDE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="BUDGET_APPROVE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="RETURN_CREDIT_APPROVE" fromDate="0"/>

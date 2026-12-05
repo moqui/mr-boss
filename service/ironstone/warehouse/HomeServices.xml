@@ -12,21 +12,23 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- Warehouse Home (design-warehouse §3). Each operation queue is counted by the phase that builds its task list; until
-    then its counts are null, which Home shows as unavailable, never as zero. -->
+<!-- Warehouse Home (design-warehouse §3). Each operation queue is counted by the phase that builds its task list; a count
+    a queue does not have is null, which Home shows as unavailable, never as zero. Only picking counts a backorder: the
+    approved order parts short of stock. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
     <service verb="get" noun="Home" allow-remote="false">
         <description>The operation queues of the user's selected facility that their capabilities reach, each with its
-            ready, waiting, late and backorder counts (null where the queue is not counted), the work assigned to them (the
-            Today source's items, Today.js: their open counts and inspections and their loads open from an earlier day), and
-            the quantity indicators of the facility (products in stock, stock lines on hold and quarantined; never a sum of
+            ready, waiting, late and backorder counts (null where the queue does not count it; only picking counts a
+            backorder, its approved order parts short of stock), the work assigned to them (the Today source's items,
+            Today.js: their open counts and inspections and their loads open from an earlier day), and the quantity
+            indicators of the facility (products in stock, stock lines on hold and quarantined; never a sum of
             quantities across units). Refuses a user without Warehouse and a facility outside the scope.</description>
         <implements service="ironstone.warehouse.AccessServices.define#Parameters"/>
         <out-parameters>
             <parameter name="facilityId"/>
             <parameter name="facilityName"/>
             <parameter name="queueRows" type="List"><description>Each queue's operation, title, readyCount, waitingCount,
-                lateCount and backorderCount.</description></parameter>
+                lateCount and backorderCount (with backorderTruncated: the count a lower bound).</description></parameter>
             <parameter name="workRows" type="List"><description>Each row's title, url, step, dueText and
                 exceptionText.</description></parameter>
             <parameter name="indicators" type="Map"><description>productCount, onHoldCount and quarantineCount of the
@@ -91,13 +93,16 @@ along with this software (see the LICENSE.md file). If not, see
                         transferQueue?.readyCount != null ? Object.assign({}, row, {readyCount: transferQueue.readyCount,
                             waitingCount: transferQueue.waitingCount, lateCount: transferQueue.lateCount}) : row)"/>
             </if>
-            <!-- the picking queue (P11): open loads, unpicked shipments on no load, loads from an earlier day -->
+            <!-- the picking queue (P11): open loads, unpicked shipments on no load, loads from an earlier day, and the
+                approved order parts short of stock (backorder) -->
             <if condition="facilityId &amp;&amp; (can.pick || can.loadEdit)">
                 <service-call name="ironstone.warehouse.PickingServices.get#PickingQueue" out-map="pickQueue"
                         in-map="{facilityId:facilityId}" transaction="force-new" ignore-error="true"/>
                 <set field="queueRows" from="queueRows.map(row =&gt; row.operation === 'picking' &amp;&amp;
                         pickQueue?.readyCount != null ? Object.assign({}, row, {readyCount: pickQueue.readyCount,
-                            waitingCount: pickQueue.waitingCount, lateCount: pickQueue.lateCount}) : row)"/>
+                            waitingCount: pickQueue.waitingCount, lateCount: pickQueue.lateCount,
+                            backorderCount: pickQueue.backorderCount ?? null,
+                            backorderTruncated: pickQueue.backorderTruncated === true}) : row)"/>
             </if>
             <!-- the packing queue (P12): picked shipments to pack, scheduled ones still to pick, picked ones due before today -->
             <if condition="facilityId &amp;&amp; can.pack">

@@ -548,7 +548,7 @@ feature("receivables and treasury: each AR permission refuses the other roles wh
             "credit status",
             "mantle.account.CreditServices.get#CustomerCreditStatus",
             customer,
-            ["finance.ar"],
+            ["finance.ar", "finance.approve"],
             ["finance.ap"]
         )
         attempt(

@@ -59,4 +59,5 @@ On a handheld, Pack scans the shipment, then each product.
 ### Who may pack
 
 Everyone in Warehouse sees the shipments of their facilities. Packing, the package changes, Complete pack and Reopen
-need the pack role.
+need the pack role. The box types themselves are kept under **Locations > Box types** by the facility administrator or
+the Warehouse administrator.

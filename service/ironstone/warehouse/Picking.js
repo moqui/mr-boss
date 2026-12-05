@@ -1,10 +1,11 @@
 // The Warehouse picking and outgoing shipment screens' reads (impl-warehouse P11, design-warehouse §9, §10 and crosscut §3.6,
 // §3.8): Picklists, PicklistDetail, the Pick task (desk and handheld), PickLocationMoves' needs, Shipments, ShipmentDetail's
-// outbound branch, OrderDetail's Warehouse branch, the pick sheets and the Today source of the user's overdue picks. Every
-// read is limited in the query to the user's Warehouse facilities (a shipment by its first route segment's origin, F55; a
-// load and an order part by their facility); the postings are Mantle's (WarehouseTaskServices pick#ShipmentStock,
-// record#ShortPick, reverse#Pick, finish#Pick, move#Stock, create#OutgoingShipment; ShipmentWorkServices' wave and load
-// edits), which the screens call after AccessServices.check#Record. Order amounts are read only with financial read.
+// outbound branch, OrderDetail's Warehouse branch, the pick sheets, the Today source of the user's overdue picks, Home's
+// picking queue and the order parts short of stock (CreatePicklists' Short of stock). Every read is limited in the query
+// to the user's Warehouse facilities (a shipment by its first route segment's origin, F55; a load and an order part by
+// their facility); the postings are Mantle's (WarehouseTaskServices pick#ShipmentStock, record#ShortPick, reverse#Pick,
+// finish#Pick, move#Stock, create#OutgoingShipment; ShipmentWorkServices' wave and load edits), which the screens call
+// after AccessServices.check#Record. Order amounts are read only with financial read.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const L = text => ec.l10n.localize(text)
 const warehouse = ec.resource.script("component://mr-boss/service/ironstone/warehouse/Warehouse.js")
@@ -739,8 +740,45 @@ function todayLoads() {
         dueDate: load.estimatedStartDate
     }))
 }
+// ===== Short of stock =====
+// The lines of the order parts to ship from the facility that are approved, so not yet picked, and hold reservations not
+// available to promise (Mantle's FacilityShippingReservationSummary, its quantityNotIssued and quantityNotAvailable summed
+// by line and product reserved, so a pick assembly's components each have their own, in the stock unit): Home's picking
+// backorder count and CreatePicklists' Short of stock list. At most candidateLimit lines are read; more is "truncated".
+const SHORT_VIEW = "mantle.facility.FacilityShippingReservationSummary"
+const shortLines = facilityId =>
+    Array.from(find(SHORT_VIEW, {facilityId, partStatusId: "OrderApproved"})
+        .selectField("orderId,orderPartSeqId,orderItemSeqId,productId,customerPartyId,quantityNotIssued,quantityNotAvailable")
+        .havingCondition(cf().makeCondition("quantityNotAvailable", "greater", 0))
+        .orderBy("orderId,orderPartSeqId,orderItemSeqId,productId").limit(candidateLimit).list())
+const partsOf = lines => new Set(lines.map(line => line.orderId + ":" + line.orderPartSeqId))
+function shortOfStock(p) {
+    const userScope = warehouse.required(warehouse.scope())
+    if (!pickingOpen(userScope)) return {shortRows: [], shortRowsCount: 0, shortPartCount: 0, shortRowsTruncated: false}
+    const facility = facilityOf(userScope, p.facilityId)
+    const lines = facility ? shortLines(facility.facilityId) : []
+    const out = lib.pageList(lines, p, "shortRows")
+    const products = productNames(out.shortRows.map(row => row.productId))
+    const names = lib.partyNames(out.shortRows.map(row => row.customerPartyId))
+    out.shortRows = out.shortRows.map(line => ({
+        orderId: line.orderId,
+        orderPartSeqId: line.orderPartSeqId,
+        orderItemSeqId: line.orderItemSeqId,
+        customerName: names[line.customerPartyId] || line.customerPartyId || "",
+        productId: line.productId,
+        productName: products.get(line.productId) || line.productId || "",
+        reservedText: quantityText(line.quantityNotIssued),
+        shortText: quantityText(line.quantityNotAvailable)
+    }))
+    out.shortPartCount = partsOf(lines).size
+    out.shortRowsTruncated = lines.length >= candidateLimit
+    return out
+}
+
 // Home's picking queue at the facility: ready (open loads), waiting (unpicked shipments on no load), late (open loads from
-// an earlier day).
+// an earlier day) and backorder (approved order parts short of stock; backorderTruncated when there are more lines than
+// are read, so the count is at least that). A backorder read that fails is logged and its count left unknown (null): it
+// runs in a transaction of its own, since a failed query leaves its transaction rollback-only.
 function homeQueue(p) {
     const userScope = warehouse.required(warehouse.scope())
     const facility = facilityOf(userScope, p.facilityId)
@@ -752,11 +790,20 @@ function homeQueue(p) {
     const waiting = Array.from(find("mantle.shipment.ShipmentAndRouteSegment", {originFacilityId: facility.facilityId})
         .condition("statusId", "in", pickable).condition("shipmentTypeEnumId", "not-in", incoming.concat(["ShpTpDrop"]))
         .condition("shipWorkEffortId", "is-null", null).selectField("shipmentId").distinct(true).limit(candidateLimit).list()).length
-    return {readyCount: ready, waitingCount: waiting, lateCount: late}
+    let backorderCount = null
+    let backorderTruncated = false
+    try {
+        const lines = ec.transaction.runRequireNew(null, "Warehouse Home picking backorder", () => shortLines(facility.facilityId))
+        backorderCount = partsOf(lines).size
+        backorderTruncated = lines.length >= candidateLimit
+    } catch (error) {
+        ec.logger.error("Warehouse Home picking backorder of facility " + facility.facilityId + ": " + error.message)
+    }
+    return {readyCount: ready, waitingCount: waiting, lateCount: late, backorderCount, backorderTruncated}
 }
 
 const operations = {picklists, picklistDetail, pickContext, pickFaceNeeds, shipmentList, outboundDetail, orderFulfillment,
-    choices, todayLoads, homeQueue}
+    choices, todayLoads, homeQueue, shortOfStock}
 ;({
     execute(op, parameters) {
         if (!operations[op]) throw new Error("Unknown Warehouse picking operation " + op)

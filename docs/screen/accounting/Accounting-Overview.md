@@ -44,7 +44,7 @@ The menu shows only the areas you may open.
 - **Budgets**: budgets and their controls.
 - **Reports**: the catalog of financial reports, from the trial balance to the aging and the budget variance.
 - **Settings**: setup, preferences, posting defaults, payment terms, currencies, payment methods, document settings,
-  match policies and collection policies.
+  match policies, collection policies and costing policies.
 
 Orders, shipments, returns, products, customers and suppliers open from the invoice, bill, payment or report that names
 them, with their accounting information.

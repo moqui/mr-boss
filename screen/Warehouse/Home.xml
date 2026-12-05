@@ -14,9 +14,10 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Warehouse Home (design-warehouse §3; style-guide §3.1 Landing): the selected facility (QueueFilters, a preference that
     never widens the scope), the operation queues the user's capabilities reach (OperationQueues: a number card per queue
-    linking to its list, and the table of ready, waiting, late and backorder counts, each unavailable where its queue is not
-    counted; ironstone.warehouse.HomeServices.get#Home), the work assigned to them (MyWork: the Warehouse Today source's
-    items, with their step, due day and exception), the quantity indicators of the facility (counts, never quantities added
+    linking to its list, and the table of ready, waiting, late and backorder counts, each unavailable where its queue does
+    not count it; only picking counts a backorder, its approved order parts short of stock ("N+" past the lines read),
+    linked to CreatePicklists' Short of stock list; ironstone.warehouse.HomeServices.get#Home), the work assigned to them
+    (MyWork: the Warehouse Today source's items, with their step, due day and exception), the quantity indicators of the facility (counts, never quantities added
     across units; values are in Reports) and the lookup of a scanned or typed code (ScanOrPack, a scan-input resolved by
     ironstone.warehouse.AccessServices.resolve#Scan over get#ScannedIdGeneral, then looked up through get#ScannedRecord; it
     reads only). Record links of kinds whose Warehouse screen is
@@ -43,7 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="queueRows"
                 from="home.queueRows.map(row =&gt; Object.assign({}, row, Object.fromEntries(
                     ['ready', 'waiting', 'late', 'backorder'].map(name =&gt; [name + 'Text',
-                        row[name + 'Count'] == null ? 'Unavailable' : String(row[name + 'Count'])]))))"/>
+                        row[name + 'Count'] == null ? 'Unavailable' : String(row[name + 'Count'])
+                            + (name === 'backorder' &amp;&amp; row.backorderTruncated ? '+' : '')]))))"/>
         <set field="workRows" from="home.workRows"/>
         <!-- each queue's list (the card's link and the operation's), and its card text: the counts it has -->
         <set field="queueLinks" from="{receiving:'Receiving/Receipts', putaway:'Receiving/Putaway',
@@ -52,8 +54,11 @@ along with this software (see the LICENSE.md file). If not, see
                 counts:'Counts/Counts'}"/>
         <set field="queueRows" from="queueRows.map(row =&gt; Object.assign({}, row, {
                 link: '../' + queueLinks[row.operation],
+                backorderLink: row.operation === 'picking' &amp;&amp; row.backorderCount != null
+                    ? '../Picking/CreatePicklists' : null,
+                facilityId: home.facilityId,
                 cardText: [['ready', row.readyCount], ['waiting', row.waitingCount], ['late', row.lateCount],
-                    ['backorder', row.backorderCount]].filter(entry =&gt; entry[1] != null)
+                    ['backorder', row.backorderCount == null ? null : row.backorderText]].filter(entry =&gt; entry[1] != null)
                     .map(entry =&gt; entry[1] + ' ' + entry[0]).join(' · ') || 'Unavailable'}))"/>
         <set field="queues" from="Object.fromEntries(queueRows.map(row =&gt; [row.operation, row]))"/>
         <set field="indicators" from="home.indicators || {}"/>
@@ -120,7 +125,12 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="backorderText" align="right">
-                        <default-field title="Backorder">
+                        <conditional-field condition="backorderLink" title="Backorder"
+                                tooltip="Picking only: approved order parts short of stock">
+                            <link url="${backorderLink}" text="${backorderText}" link-type="anchor"
+                                    parameter-map="{shortOfStock:'Y', facilityId:facilityId}"/>
+                        </conditional-field>
+                        <default-field title="Backorder" tooltip="Picking only: approved order parts short of stock">
                             <display/>
                         </default-field>
                     </field>

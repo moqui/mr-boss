@@ -216,7 +216,9 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="PickingQueue" allow-remote="false">
         <description>Home's picking queue at the facility: ready (open loads), waiting (unpicked outgoing shipments on
-            no load) and late (open loads from an earlier day).</description>
+            no load), late (open loads from an earlier day) and backorder (the approved order parts to ship from the
+            facility with a reservation not available, as get#ShortOfStock lists them; backorderTruncated when there are
+            more lines than are read, the count then a lower bound; null, logged, when its read fails).</description>
         <in-parameters>
             <parameter name="facilityId"/>
         </in-parameters>
@@ -224,10 +226,40 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="readyCount" type="Integer"/>
             <parameter name="waitingCount" type="Integer"/>
             <parameter name="lateCount" type="Integer"/>
+            <parameter name="backorderCount" type="Integer"/>
+            <parameter name="backorderTruncated" type="Boolean"/>
         </out-parameters>
         <actions>
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/warehouse/Picking.js')
                 .execute('homeQueue', context))</script>
+        </actions>
+    </service>
+    <service verb="get" noun="ShortOfStock" allow-remote="false">
+        <description>CreatePicklists' Short of stock: the lines of the order parts to ship from the facility (one of the
+            user's, FACILITY_UNAVAILABLE otherwise) that are approved, so not yet picked, and hold reservations not
+            available to promise (Mantle's FacilityShippingReservationSummary), by line and product reserved (a pick
+            assembly's components each their own), each with its customer, product, quantity still reserved (not issued)
+            and short quantity in the stock unit, a page at a time; shortPartCount counts their order parts, and
+            shortRowsTruncated is set when there are more lines than are read. Empty for a user not in Picking.</description>
+        <in-parameters>
+            <parameter name="facilityId" required="true"/>
+            <parameter name="pageIndex" type="Integer"/>
+            <parameter name="pageSize" type="Integer"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="shortRows" type="List"/>
+            <parameter name="shortRowsCount" type="Integer"/>
+            <parameter name="shortRowsPageIndex" type="Integer"/>
+            <parameter name="shortRowsPageSize" type="Integer"/>
+            <parameter name="shortRowsPageMaxIndex" type="Integer"/>
+            <parameter name="shortRowsPageRangeLow" type="Integer"/>
+            <parameter name="shortRowsPageRangeHigh" type="Integer"/>
+            <parameter name="shortRowsTruncated" type="Boolean"/>
+            <parameter name="shortPartCount" type="Integer"/>
+        </out-parameters>
+        <actions>
+            <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/warehouse/Picking.js')
+                .execute('shortOfStock', context))</script>
         </actions>
     </service>
 </services>

@@ -52,7 +52,7 @@ their own (a member is also in `BOSS_WAREHOUSE`), so Products' stock planner ope
 | `BOSS_WAREHOUSE_MANAGER`, `_STOCK_PLANNER` | Products P9's `STOCK_POLICY_MANAGE` and `STOCK_POLICY_PLAN` |
 | `BOSS_WAREHOUSE_SHIPPING_MANAGER` | `SHIPMENT_SHIP` (P13); carrier setup (`SHIPPING_CARRIER_EDIT`) is `BOSS_WAREHOUSE_ADMIN`'s |
 | `BOSS_WAREHOUSE_DISPATCH`, `_INTEGRATION_OPERATOR` | none yet: their phases add them |
-| `BOSS_WAREHOUSE_ADMIN` | every permission above, and `FACILITY_ALL_ORGANIZATIONS` (Mantle's guards in every organization, P2) |
+| `BOSS_WAREHOUSE_ADMIN` | every permission above, in its own organizations' facilities; `FACILITY_ALL_ORGANIZATIONS` (Mantle's guards in every organization) is ADMIN's alone (Mantle's `15-seed-initial/Access.xml`; SEC-BAP-86, Nov 19, 2026) |
 | `BOSS_WAREHOUSE`, `BOSS_WAREHOUSE_ADMIN` | `PRODUCT_CATALOG_VIEW`: product names on stock and scans (F56) |
 
 The permissions are Mantle's (`15-seed-initial/Access.xml`; `STOCK_RECEIVE` in `10-seed/Accounting.xml`). Financial read is
@@ -185,12 +185,18 @@ record of its owner's or facility owner's organizations under an organization fi
   its kind there.
 - **Home** (`ironstone.warehouse.HomeServices.get#Home`): `queueRows` for receiving, putaway (move), inspection,
   picking, packing, shipping, returns, transfers and counts, each shown for the capabilities that reach it, with
-  `readyCount`, `waitingCount`, `lateCount` and `backorderCount` (null, shown as Unavailable, where the queue is not counted:
-  receiving's ready and backorder; shipping is P13's `get#ShippingQueue`); each queue is a number card linking its list (P17). `workRows` (Your
-  work) are the Today source's items (`Today.js` `workRows`: title, url, step, due day, Overdue), so a phase's Today source
-  shows on Home too: assigned counts (P10), inspections (P8), loads open from an earlier day (P11); there is no putaway
-  assignment record (F42). `indicators` counts the selected facility's products in stock and stock lines on hold and in
-  quarantine (never a quantity summed across units). QueueFilters has the facility only (owner and horizon: impl-warehouse
+  `readyCount`, `waitingCount`, `lateCount` and `backorderCount` (null, shown as Unavailable, where the queue does not
+  count it: receiving's ready, putaway's waiting, returns' late, and every queue's backorder but picking's; shipping is
+  P13's `get#ShippingQueue`); each queue is a number card linking its list (P17). Picking's `backorderCount`
+  (`get#PickingQueue`) is the selected facility's approved order parts whose reservations are not available (Mantle's
+  `FacilityShippingReservationSummary`, `quantityNotAvailable` summed over 0 by line and reserved product, at most 2,000
+  lines: `backorderTruncated` past them, shown "N+"; a failed read is logged and left null); its cell links
+  CreatePicklists' Short of stock (`shortOfStock=Y`, `PickingServices.get#ShortOfStock`, empty without Picking: each
+  line and product reserved with its quantity not issued and short; a refusal or error is shown in place of the list).
+  `workRows` (Your work) are the Today source's items (`Today.js` `workRows`: title, url, step, due day, Overdue), so a
+  phase's Today source shows on Home too: assigned counts (P10), inspections (P8), loads open from an earlier day
+  (P11); there is no putaway assignment record (F42). `indicators` counts the selected facility's products in stock and
+  stock lines on hold and in quarantine (never a quantity summed across units). QueueFilters has the facility only (owner and horizon: impl-warehouse
   §5). What each queue's counts mean to the user is in
   [screen/warehouse/Warehouse-Overview.md](screen/warehouse/Warehouse-Overview.md).
 
@@ -484,7 +490,7 @@ UomConversion) in `isFulfilled#OrderItem`, `cancel#OrderItem`, `create#OrderPart
 | `adjust#ExpectedReceipt` | ReceiptAdjust, `STOCK_RECEIVE` or `PURCHASE_ORDER_EDIT` | Purchasing's revision: each open receipt source of the order set to the line's new remainder (stock units), never below what was received; the receipt is locked first, so a revision waits for a receive in progress (F175) |
 | `receive#ShipmentStock` | StockReceive, `STOCK_RECEIVE` | The receive guard over `receive#ShipmentProduct`: accepted and rejected in the entered unit (the order line's by default) or packs (`resolve#ScannedProduct`), converted and kept as entered on each receipt (F7 fields); a lot (LOT_REQUIRED for lot-tracked stock; the shelf life when no expiry), one unique serial per accepted unit, none on stock on hand (SERIAL_COUNT_MISMATCH, SERIAL_DUPLICATE; one call per serial, F183); a rejection needs a reason (REASON_REQUIRED) and with nothing accepted is written by the guard as an AssetReceipt with no stock, since `receive#Asset` writes nothing for a zero quantity (F177); the policy's over-receipt tolerance, zero by default (OVER_RECEIPT, F182); the receipt step's open destination (§4). Refuses RECEIPT_TYPE (not a purchase receipt), RECEIPT_CLOSED, PRODUCT_NOT_ON_RECEIPT, UNIT_CONVERSION, QUANTITY_INVALID; sends the exception notice for rejected units |
 | `receive#ExpectedShipment` | ReceiptReceiveAll, `STOCK_RECEIVE` | "Receive all as expected", `confirmed` required (CONFIRMATION_REQUIRED): each line's remainder through `receive#ShipmentStock`, then `deliver#Shipment`, all or nothing; refuses a lot- or serial-tracked line (TRACKING_REQUIRED) and nothing left (NOTHING_TO_RECEIVE). Never `receive#EntireShipment` (F37) |
-| `receive#AdHocStock` | StockReceiveAdHoc, `STOCK_RECEIVE` | AdHocReceipt over `receive#Asset`: a reason (REASON_REQUIRED, kept in `AssetReceipt.itemDescription`), an owner of the user's organizations (OWNER_UNAVAILABLE), a stocked product (NOT_STOCK), the unit, lot, serial and step rules above; a cost given needs ACCOUNTING_VIEW (COST_NOT_PERMITTED), else the product's approved standard cost, else its last acquire cost (the answer's `costSource`) |
+| `receive#AdHocStock` | StockReceiveAdHoc, `STOCK_RECEIVE` | AdHocReceipt over `receive#Asset`: a reason (REASON_REQUIRED, kept in `AssetReceipt.itemDescription`); the stock is owned by the facility's organization (the service takes another of the user's organizations as `ownerPartyId`, refusing any other with OWNER_UNAVAILABLE, but the form does not offer it); a stocked product (NOT_STOCK), the unit, lot, serial and step rules above; a cost given needs ACCOUNTING_VIEW (COST_NOT_PERMITTED), else the product's approved standard cost, else its last acquire cost (the answer's `costSource`) |
 | `close#ReceiptRemainder` | ReceiptClose, `STOCK_RECEIVE` | Finish a short receipt with a reason: `close` runs Purchasing's close (`PurchaseRemainders.js` `remainders()`) for each order on it, cancelling at most what this receipt expected and did not get (only its sources lowered; another open receipt's remainder stays) and completing only the parts it touched, `backorder` lowers this receipt's items to what was received (`update#ShipmentItem`; a receipt that received nothing is cancelled) and puts the remainder on the part's next receipt (`ensure#PurchaseReceipt`); then `deliver#Shipment` unless the receipt was cancelled, whose SECA bills a self-billing supplier's accepted quantity as Accounting conditioned it; the exception notice. Refuses CHOICE_INVALID, REASON_REQUIRED and as above |
 | `generate#TrackingIdentities` | read only, `STOCK_RECEIVE` or `STOCK_ISSUE` | Serial or lot values from a first value counted up, or the tracking policy's pattern (`{seq}`, `{seq:N}`, `{yyyy}`, `{yy}`, `{MM}`, `{dd}`, `{product}`; the sequence goes on after the highest value made from it, or from `startNumber`), each flagged IN_STOCK, LOT_EXISTS or REPEATED; writes nothing |
 

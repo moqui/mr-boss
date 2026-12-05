@@ -60,6 +60,6 @@ order is held for credit (or approved with a warning) and the credit managers ar
 releases it with a reason and the day the decision stands until; while it stands the order passes the credit check. The
 decisions and the credit limit history are listed below.
 
-Set credit limit and Release hold are for a credit manager (a finance approver) or a finance administrator, each
-with a reason. A user who may not see the
-customer's credit is told so.
+Accounts receivable staff, finance readers, finance approvers and finance administrators see the Credit tab. Set
+credit limit and Release hold are for a credit manager (a finance approver) or a finance administrator, each with a
+reason. A user who may not see the customer's credit is told so.
