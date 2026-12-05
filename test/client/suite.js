@@ -21,6 +21,7 @@ suite(
         "PeopleHireWalk",
         "MaintenanceWorkOrdersWalk",
         "SalesPipelineWalk",
+        "MarketingBookmarks",
         "MarketingSendWalk"
     ],
     {

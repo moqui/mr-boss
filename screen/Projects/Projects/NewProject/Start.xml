@@ -79,7 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                 </form-single>
             </box-body></container-box>
-        </widgets><fail-widgets>
+        </widgets></section>
+        <section name="StartBlank" condition="!draftProject &amp;&amp; !startedProject"><widgets>
         <container-box><box-header title="What and for whom"/><box-body>
             <form-single name="ProjectStart" transition="createProject" map="start" focus-field="workEffortName">
                 <field name="templateWorkEffortId"><default-field title="Start from a template (empty: a blank project)">
@@ -113,6 +114,6 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-layout>
             </form-single>
         </box-body></container-box>
-        </fail-widgets></section>
+        </widgets></section>
     </widgets>
 </screen>

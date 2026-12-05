@@ -416,11 +416,31 @@ along with this software (see the LICENSE.md file). If not, see
             } else if (view === 'trash') {
                 if (!driveId) { ec.message.addError(L('Choose a drive')); return }
                 const access = ec.service.sync().name(`${FILES}.get#DriveAccess`).parameter('driveId', driveId).call()
-                if (!access.drive || access.level < 1 || access.drive.driveKindEnumId === 'RdkRecords') { ec.message.addError(L('Drive not found')); return }
-                drive = Object.assign({}, access.drive, {canWrite: access.canWrite})
-                rows = Array.from(ec.service.sync().name(`${FILES}.list#Trash`).parameter('driveId', driveId).call().trashList || [])
-                        .map((row) => Object.assign({}, row, {driveId: driveId, driveName: access.drive.driveName, modified: row.trashedDate,
-                            trashedByName: nameOf(row.trashedByUserId)}))
+                if (!access.drive || access.level < 1) { ec.message.addError(L('Drive not found')); return }
+                const records = access.drive.driveKindEnumId === 'RdkRecords'
+                drive = Object.assign({}, access.drive, {canWrite: !records && access.canWrite})
+                const listed = Array.from(ec.service.sync().name(`${FILES}.list#Trash`).parameter('driveId', driveId).call().trashList || [])
+                const recordTrash = records ? ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js') : null
+                for (const row of listed) {
+                    if (records) {
+                        ec.message.pushErrors()
+                        try {
+                            const trash = ec.entity.find('moqui.resource.ResourceTrash').condition('trashId', row.trashId).one()
+                            if (!trash) continue
+                            if (!trash.restoreServiceName && !trash.attachmentRowJson) {
+                                // The ordinary drive restore authorizes the exact original path, including scoped edit shares.
+                                const original = ec.service.sync().name(`${FILES}.get#DriveAccess`).parameters({driveId, path: row.path}).call()
+                                if (!original.canWrite || ec.message.hasError()) continue
+                                row.fileOnly = true
+                            } else if (!recordTrash.recoverable(trash) || ec.message.hasError()) continue
+                        } catch (err) {
+                            ec.logger.warn(`Record trash ${row.trashId}: ${err}`)
+                            continue
+                        } finally { ec.message.clearErrors(); ec.message.popErrors() }
+                    }
+                    rows.push(Object.assign({}, row, {driveId, driveName: access.drive.driveName, modified: row.trashedDate,
+                        trashedByName: nameOf(row.trashedByUserId), canRestore: records || access.canWrite}))
+                }
             } else { ec.message.addError(`Unknown view ${view}`); return }
             if (ec.message.hasError()) return
             for (const row of rows) {
