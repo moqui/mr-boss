@@ -583,9 +583,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Skills and reviews"/>
                             <box-toolbar>
-                                <link url="${qualificationsUrl}" url-type="plain" text="Qualifications" link-type="anchor" condition="qualificationsUrl"
+                                <link url="${qualificationsUrl}" text="Qualifications" link-type="anchor" condition="qualificationsUrl"
                                         parameter-map="{show: record.partyId == people?.partyId ? 'mine' : 'all', term: overview.personName}"/>
-                                <link url="${skillsMatrixUrl}" url-type="plain" text="Skills matrix" link-type="anchor"
+                                <link url="${skillsMatrixUrl}" text="Skills matrix" link-type="anchor"
                                         condition="skillsMatrixUrl &amp;&amp; development.showsSkills &amp;&amp; record.partyId != people?.partyId"
                                         parameter-map="{term: overview.personName}"/>
                             </box-toolbar>
@@ -681,7 +681,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-list name="ReviewRows" list="reviewRows" skip-form="true" paginate="false">
                                     <field name="cycleName">
                                         <conditional-field condition="reviewDetailUrl" title="Cycle">
-                                            <link url="${reviewDetailUrl}" url-type="plain" text="${cycleName}" link-type="anchor"
+                                            <link url="${reviewDetailUrl}" text="${cycleName}" link-type="anchor"
                                                     parameter-map="{performanceReviewId:performanceReviewId}"/>
                                         </conditional-field>
                                         <default-field title="Cycle"><display/></default-field>
