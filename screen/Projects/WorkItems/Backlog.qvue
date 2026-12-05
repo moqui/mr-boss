@@ -286,7 +286,7 @@ module.exports = {
     data() {
         return {
             loading: false, seq: 0, visit: 0, disposed: false,
-            backlog: null, projectOptions: [], projectFixed: false, noProject: false, notAvailable: false,
+            backlog: null, projectOptions: [], projectFixed: false, noProject: false, notAvailable: false, sprintDetailPath: null,
             filter: { text: '', assigneePartyId: null, purposeEnumId: null, labelId: null, componentId: null, epicId: null },
             selected: {}, expanded: {}, drag: null, dropListKey: null, dropIndex: null, dropSide: null,
             quick: { name: '', purposeEnumId: 'WepTask', busy: false },
@@ -375,6 +375,7 @@ module.exports = {
                 this.noProject = !!json.noProject;
                 this.notAvailable = !!json.notAvailable;
                 this.backlog = json.backlog || null;
+                this.sprintDetailPath = json.sprintDetailPath || null;
                 if (!this.backlog) return;
                 if (this.loadedProject !== this.backlog.project.workEffortId) {
                     this.loadedProject = this.backlog.project.workEffortId;
@@ -422,7 +423,8 @@ module.exports = {
         filterEpic(row) { if (row.epicId) this.filter.epicId = row.epicId; },
         toggle(row) { this.selected = Object.assign({}, this.selected, { [row.workEffortId]: !this.selected[row.workEffortId] }); },
         openItem(row) { this.$root.setUrl(row.url); },
-        sprintUrl(sprint) { return (this.$root.linkBasePath || '/qapps') + '/Projects/WorkItems/SprintDetail?workEffortId=' + encodeURIComponent(sprint.workEffortId); },
+        // SprintDetail at the path the backlog transition gives (from the screen's resolver), as the shell links it
+        sprintUrl(sprint) { return this.sprintDetailPath ? this.$root.getLinkPath(this.sprintDetailPath + '?workEffortId=' + encodeURIComponent(sprint.workEffortId)) : null; },
         openSprint(sprint) { this.$root.setUrl(this.sprintUrl(sprint)); },
         // the lists a row may be sent to from its menu: the other open sprints and the backlog
         targetsFor(listKey) {

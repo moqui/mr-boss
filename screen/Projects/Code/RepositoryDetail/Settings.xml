@@ -269,7 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <form-list name="RepositoryProjects" list="projectList" skip-form="true" skip-header="true" paginate="false">
                             <field name="workEffortId"><default-field>
-                                <link url="/qapps/Projects/Projects/ProjectDetail" url-type="plain" text="${workEffortId}" link-type="anchor" parameter-map="{workEffortId:workEffortId}" style="text-mono"/>
+                                <link url="../../../Projects/ProjectDetail" text="${workEffortId}" link-type="anchor" parameter-map="{workEffortId:workEffortId}" style="text-mono"/>
                                 <label text="${workEffortName}" type="span" style="q-ml-sm"/></default-field></field>
                             <field name="sinceText"><default-field><label text="since ${sinceText}" type="span" style="text-caption m-muted"/></default-field></field>
                             <field name="remove"><default-field>

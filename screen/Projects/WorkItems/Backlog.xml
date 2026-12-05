@@ -40,7 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.get#Backlog').parameters({rootWorkEffortId: project, assigneePartyId: assigneePartyId || null,
                 purposeEnumId: purposeEnumId || null, labelId: labelId || null, componentId: componentId || null, epicId: epicId || null, text: text || null}).call() || {}
             if (ec.message.hasError()) { ec.message.clearErrors(); ec.web.sendJsonResponse({projectOptions: projectOptions, notAvailable: true, rootWorkEffortId: project}); return }
-            ec.web.sendJsonResponse({backlog: out.backlog, projectOptions: projectOptions, projectFixed: !!fixed})
+            // the path of SprintDetail for the sprints' links, from WorkItems/Backlog or from a project's Backlog tab
+            ec.web.sendJsonResponse({backlog: out.backlog, projectOptions: projectOptions, projectFixed: !!fixed,
+                sprintDetailPath: sri.buildUrl(ec.context.get('inProjectDetail') ? '../../../WorkItems/SprintDetail' : '../SprintDetail').path})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

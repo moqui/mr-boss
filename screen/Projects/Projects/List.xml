@@ -99,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ['onHold', 'On hold', 'sym_o_pause_circle'], ['atRisk', 'At risk', 'sym_o_warning'], ['completed', 'Completed', 'sym_o_task_alt'],
                 ['closed', 'Closed', 'sym_o_archive'], ['all', 'All', 'sym_o_select_all']]
             if (!lists.some((entry) => entry[0] === list)) list = 'active'
+            projectDetailPath = sri.buildUrl('../ProjectDetail').path
             const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
             const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }
             let dueFrom = null
@@ -152,7 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-mb-sm q-gutter-y-xs">
             <label text="Projects" type="h5" style="q-my-none q-mr-sm"/>
             <container style="col"/>
-            <link url="/qapps/Projects/WorkItems/Timeline" url-type="plain" text="Timeline" icon="sym_o_view_timeline" link-type="anchor-button" style="q-mr-xs"
+            <link url="../../WorkItems/Timeline" text="Timeline" icon="sym_o_view_timeline" link-type="anchor-button" style="q-mr-xs"
                     parameter-map="{mode:'portfolio', projectList:list, text:(text || null)}"/>
             <link url="newProject" text="New project" icon="sym_o_create_new_folder" btn-type="primary" condition="isProjectsManager"/>
         </container>
@@ -223,7 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field></field>
                 <field name="workEffortName"><header-field title="Name" show-order-by="true"/><default-field>
                     <render-mode><text type="qvt"><![CDATA[
-                        <span class="row inline no-wrap items-center">${colorName ? '<span class="q-mr-xs bg-' + WebUtilities.encodeHtml(colorName) + '" style="display:inline-block;width:10px;height:10px;border-radius:50%"></span>' : ''}<a class="no-underline" href="/qapps/Projects/Projects/ProjectDetail?workEffortId=${WebUtilities.encodeHtml(workEffortId)}">${isSubProject ? '↳ ' : ''}${WebUtilities.encodeHtml(workEffortName)}${subProjectCount && !subProjectsOn ? ' · ' + subProjectCount + (subProjectCount == 1 ? ' sub-project' : ' sub-projects') : ''}</a></span>
+                        <span class="row inline no-wrap items-center">${colorName ? '<span class="q-mr-xs bg-' + WebUtilities.encodeHtml(colorName) + '" style="display:inline-block;width:10px;height:10px;border-radius:50%"></span>' : ''}<a class="no-underline" href="${WebUtilities.encodeHtml(projectDetailPath)}?workEffortId=${WebUtilities.encodeHtml(workEffortId)}">${isSubProject ? '↳ ' : ''}${WebUtilities.encodeHtml(workEffortName)}${subProjectCount && !subProjectsOn ? ' · ' + subProjectCount + (subProjectCount == 1 ? ' sub-project' : ' sub-projects') : ''}</a></span>
                     ]]></text>
                         <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify((isSubProject ? '↳ ' : '') + (workEffortName ?? ''))}}]]></text></render-mode>
                 </default-field></field>

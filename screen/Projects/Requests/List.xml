@@ -247,7 +247,6 @@ along with this software (see the LICENSE.md file). If not, see
                 // the link to copy: a read-only field that selects itself (templates have no clipboard helper, impl-projects.md §7)
                 copyHtml = intake.formOn ? '<q-input dense outlined readonly class="col" model-value="' + enc(formUrl) + '" data-copy="form-link"'
                         + ' @focus="$event.target.select()"><template v-slot:prepend><q-icon name="sym_o_link" size="xs"></q-icon></template></q-input>' : ''
-                settingsUrl = '/qapps/Projects/Projects/ProjectDetail/Settings?workEffortId=' + encodeURIComponent(fixedProjectId)
             }
         ]]></script>
     </actions>
@@ -311,7 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the project's intake, for its managers (ProjectDetail's Requests tab) -->
         <section name="ProjectIntakeBox" condition="intakeShown"><widgets>
             <container-box><box-header title="Intake"/>
-                <box-toolbar><link url="${settingsUrl}" url-type="plain" link-type="anchor" text="Edit in Settings" icon="sym_o_settings"/></box-toolbar>
+                <box-toolbar><link url="../Settings" link-type="anchor" text="Edit in Settings" icon="sym_o_settings" parameter-map="{workEffortId:fixedProjectId}"/></box-toolbar>
                 <box-body>
                 <container style="row q-col-gutter-md m-request-intake">
                     <container style="col-12 col-md-6">

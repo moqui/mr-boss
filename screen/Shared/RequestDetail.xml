@@ -338,16 +338,15 @@ along with this software (see the LICENSE.md file). If not, see
             projects = appRoot === 'Projects'
             // a client contact (the PROJECT_CLIENT permission; impl-projects.md P10b): its part of the request only
             clientView = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
-            detailPath = projects ? '/qapps/Projects/Requests/RequestDetail' : '/qapps/Commons/Requests/RequestDetail'
+            // this screen's own path under the app it is mounted in, for its tabs' links
+            detailPath = sri.buildUrl('.').path
             // Manufacturing (impl-manufacturing P11): a maintenance request of the user's plants, on the Commons request
             mfgRequest = appRoot === 'Manufacturing'
             productionRequest = {}
-            if (mfgRequest) detailPath = '/qapps/Manufacturing/WorkCenters/RequestDetail'
             // Maintenance (impl-maintenance P4): a maintenance request of the planner's organizations, on the Commons request
             mntRequest = appRoot === 'Maintenance'
             maintenanceRequest = {}
             maintenanceSummary = null
-            if (mntRequest) detailPath = '/qapps/Maintenance/Requests/RequestDetail'
             // Warehouse (impl-warehouse P15): a stock request in its own section (template/WarehouseRequestDetail.xml)
             if (appRoot === 'Warehouse') {
                 let wh = {}
@@ -425,7 +424,6 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // Customer Service (impl-customer-service P2, F49): a case in its own section (template/CustomerServiceCaseDetail.xml)
             if (appRoot === 'CustomerService') {
-                detailPath = '/qapps/CustomerService/Cases/CaseDetail'
                 recordFound = false
                 return
             }
@@ -490,8 +488,8 @@ along with this software (see the LICENSE.md file). If not, see
                         requiredByText: item.requiredByDate ? ec.l10n.format(item.requiredByDate, 'yyyy-MM-dd') : ''}))
                 : []
             purchaseSourcingUrl = purchaseRequest && !clientView ? purchasingRequests.sourcingUrl(requestId) : null
-            orderChangeUrl = orderChangeRequest ? '/qapps/CustomerService/Orders/OrderChangeDetail?requestId=' + encodeURIComponent(requestId) : null
-            warrantyUrl = warrantyRequest ? '/qapps/CustomerService/Returns/WarrantyAssessment?requestId=' + encodeURIComponent(requestId) : null
+            orderChangeShown = orderChangeRequest
+            warrantyShown = warrantyRequest
             const tabKeys = projects ? ['overview', 'conversation', 'work'].concat(pd.itemsShown ? ['items'] : []).concat(['files'])
                     : ['overview', 'conversation', 'tasks'].concat(purchaseRequestShown ? ['items'] : []).concat(['files'])
             tab = tabKeys.includes(tab) ? tab : 'overview'
@@ -502,7 +500,6 @@ along with this software (see the LICENSE.md file). If not, see
             // a support case (impl-customer-service P2, F8, F64): its Complete and Cancel belong to Customer Service; a user
             // without SUPPORT_CASE_EDIT sees neither here and is sent to CaseDetail, one with it moves through Mantle
             caseLocked = false
-            caseUrl = '/qapps/CustomerService/Cases/CaseDetail?requestId=' + encodeURIComponent(requestId)
             if (ec.entity.find('mantle.request.support.CaseProfile').condition('requestId', requestId).disableAuthz().count() > 0)
                 caseLocked = !ec.user.hasPermission('SUPPORT_CASE_EDIT') ? 'locked' : 'routed'
             canSubmit = !!detail.canSubmit
@@ -525,7 +522,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const productionIds = productionRequest.productionWorkIds || []
                 const workUrls = Object.fromEntries((productionRequest.workRows || []).map((row) => [row.workEffortId, row.url]))
                 taskList = taskList.map((task) => Object.assign({}, task, {url: productionIds.includes(task.workEffortId) ? workUrls[task.workEffortId]
-                        : '/qapps/Manufacturing/WorkCenters/WorkItemDetail?workEffortId=' + encodeURIComponent(task.workEffortId)}))
+                        : sri.buildUrl('../WorkItemDetail').addParameters({workEffortId: task.workEffortId}).getUrlWithParams()}))
             }
             // in Maintenance the request's work order opens WorkOrderDetail
             const maintenanceWorkId = maintenanceRequest.request?.workEffortId
@@ -546,7 +543,7 @@ along with this software (see the LICENSE.md file). If not, see
                 noteList = pd.noteList || []
                 projectName = pd.projectName || ''
                 workText = workList.length ? pd.workDoneCount + '/' + workList.length + ' ' + L('done') : ''
-                const projectUrl = request.rootWorkEffortId ? '/qapps/Projects/Projects/ProjectDetail/Requests?workEffortId=' + encodeURIComponent(request.rootWorkEffortId) : null
+                const projectUrl = request.rootWorkEffortId ? sri.buildUrl('../../Projects/ProjectDetail/Requests').addParameters({workEffortId: request.rootWorkEffortId}).getUrlWithParams() : null
                 factsHtml = '<div class="row q-col-gutter-lg m-request-facts">'
                     + fact('Customer', person(request.customerName, request.customerUserId), '')
                     + fact('Project', projectUrl ? link(projectName, projectUrl) : enc(L('None yet')), projectUrl ? '' : 'm-muted')
@@ -650,7 +647,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="RequestIsCase" condition="caseLocked"><widgets>
                 <container-box type="info"><box-body>
                     <label type="p" style="q-mb-none" text="${caseLocked == 'locked' ? 'This request is a support case: it is resolved or cancelled in Customer Service.' : 'This request is a support case: resolving or cancelling it here records it on the case.'}"/>
-                    <link url="${caseUrl}" url-type="plain" text="Open the case" link-type="anchor"/>
+                    <link url="//CustomerService/Cases/CaseDetail" text="Open the case" link-type="anchor" parameter-map="{requestId:requestId}"/>
                 </box-body></container-box>
             </widgets></section>
             <container style="q-mb-xs"><link url="requests" link-type="anchor" text="Requests" icon="arrow_back" condition="!mfgRequest &amp;&amp; !mntRequest"/>
@@ -1126,10 +1123,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <link url="${purchaseSourcingUrl}" url-type="plain" text="Create purchase order" link-type="anchor-button"
                                 icon="sym_o_receipt_long" condition="purchaseSourcingUrl"/>
-                        <link url="${orderChangeUrl}" url-type="plain" text="Open the order change" link-type="anchor-button"
-                                icon="sym_o_edit_note" condition="orderChangeUrl"/>
-                        <link url="${warrantyUrl}" url-type="plain" text="Open the warranty assessment" link-type="anchor-button"
-                                icon="sym_o_verified" condition="warrantyUrl"/>
+                        <link url="//CustomerService/Orders/OrderChangeDetail" text="Open the order change" link-type="anchor-button"
+                                icon="sym_o_edit_note" condition="orderChangeShown" parameter-map="{requestId:requestId}"/>
+                        <link url="//CustomerService/Returns/WarrantyAssessment" text="Open the warranty assessment" link-type="anchor-button"
+                                icon="sym_o_verified" condition="warrantyShown" parameter-map="{requestId:requestId}"/>
                     </box-toolbar>
                     <box-body-nopad>
                     <form-list name="PurchaseRequestItems" list="itemList" skip-form="true" paginate="false">

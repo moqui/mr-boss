@@ -83,10 +83,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="aheadText"><default-field title="Ahead · behind">
                         <label text="${aheadText}" type="span" style="text-no-wrap text-caption"/></default-field></field>
                     <field name="item"><default-field title="Work item">
-                        <link url="/qapps/Projects/WorkItems/WorkItemDetail" url-type="plain" text="${item.workEffortId}" link-type="anchor" condition="item"
+                        <link url="../../../WorkItems/WorkItemDetail" text="${item.workEffortId}" link-type="anchor" condition="item"
                                 parameter-map="{workEffortId:item.workEffortId}" tooltip="${item.workEffortName}" style="text-mono"/></default-field></field>
                     <field name="mrText"><default-field title="Merge request">
-                        <link url="/qapps/Projects/Code/MergeRequestDetail" url-type="plain" text="${mrText}" link-type="anchor" condition="mergeRequest"
+                        <link url="../../MergeRequestDetail" text="${mrText}" link-type="anchor" condition="mergeRequest"
                                 parameter-map="{mergeRequestId:mergeRequest.mergeRequestId}"/></default-field></field>
                     <field name="checkState"><default-field title="CI">
                         <render-mode><text type="qvt"><![CDATA[${checkState ? '<q-chip dense square class="q-ma-none m-tonal text-' + checkColor + '" data-check="' + WebUtilities.encodeHtml(checkState) + '">' + WebUtilities.encodeHtml(checkLabel) + '</q-chip>' : ''}]]></text>

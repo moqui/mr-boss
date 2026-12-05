@@ -10,6 +10,7 @@
 // Run: ./moq test mr-boss --spec WorkItemDetail
 const webroot = "component://webroot/screen/webroot.xml"
 const projectsRoot = "component://mr-boss/screen/Projects.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const made = {}
 
 function render(path, parameters) {
@@ -76,6 +77,10 @@ feature("a work item renders with its path, key, the development flow's stages, 
         // facts: the milestone, sprint, labels and the estimate
         three.output.includes("Beta")
         three.output.includes("Sprint 2")
+        // the sprint opens SprintDetail beside the screen and the tabs reload the screen at its own path, in Projects and in
+        // Commons, from the resolver rather than literal /qapps paths (PPL-UI-001 class)
+        linkTo(three.output, "WorkItems/SprintDetail").includes("workEffortId=")
+        three.output.includes("Projects/WorkItems/WorkItemDetail?workEffortId=IRON-3&amp;tab=links")
         three.output.includes(">UI</q-chip>")
         three.output.includes("Assign to me")
         three.output.includes("Sub-items")
@@ -90,6 +95,7 @@ feature("a work item renders with its path, key, the development flow's stages, 
         commons.output.includes("TaskStatusBar")
         !commons.output.includes("m-workitem-key")
         !commons.output.includes("WorkItemBranches")
+        commons.output.includes("Commons/Tasks/TaskDetail?workEffortId=IRON-3&amp;tab=files")
     },
 })
 
@@ -101,6 +107,7 @@ feature("the Development tab on the code demo: IRON-3's branches and its merge r
         !development.broken
         development.output.includes("WorkItemBranches")
         development.output.includes("!1 ")
+        linkTo(development.output, "Code/RepositoryDetail/Files").includes("ref=")
     },
 })
 

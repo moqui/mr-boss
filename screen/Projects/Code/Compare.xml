@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box type="info"><box-header title="Already open"/><box-body>
                     <container style="row items-center q-gutter-sm">
                         <label text="Merge request" type="span"/>
-                        <link url="/qapps/Projects/Code/MergeRequestDetail" url-type="plain" text="!${openMergeRequest.mergeRequestNum} ${openMergeRequest.title}" link-type="anchor"
+                        <link url="../MergeRequestDetail" text="!${openMergeRequest.mergeRequestNum} ${openMergeRequest.title}" link-type="anchor"
                                 parameter-map="{mergeRequestId:openMergeRequest.mergeRequestId}"/>
                         <label text="is open for these branches." type="span"/>
                     </container>
@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${authorName} · ${dateText}" type="div" style="text-caption m-muted"/></default-field></field>
                         <field name="itemList"><default-field>
                             <section-iterate name="CompareCommitItem" list="itemList" entry="item"><widgets>
-                                <link url="/qapps/Projects/WorkItems/WorkItemDetail" url-type="plain" text="${item.workEffortId}" link-type="anchor" parameter-map="{workEffortId:item.workEffortId}"
+                                <link url="../../WorkItems/WorkItemDetail" text="${item.workEffortId}" link-type="anchor" parameter-map="{workEffortId:item.workEffortId}"
                                         tooltip="${item.workEffortName}" style="text-mono q-mr-sm"/>
                             </widgets></section-iterate></default-field></field>
                         <field name="shortId"><default-field><link url="commitDetail" text="${shortId}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}" style="text-mono"/></default-field></field>

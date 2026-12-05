@@ -118,9 +118,9 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <label type="p" text="Also made: ${madeText}." style="text-caption m-muted" condition="madeText"/>
                 <container style="row q-gutter-sm q-mt-sm">
-                    <link url="/qapps/Projects/Projects/ProjectDetail/WorkItems" url-type="plain" text="Open the work items of ${projectName}" icon="sym_o_checklist"
+                    <link url="../../../Projects/ProjectDetail/WorkItems" text="Open the work items of ${projectName}" icon="sym_o_checklist"
                             parameter-map="{workEffortId:projectId, list:'recent'}"/>
-                    <link url="/qapps/Projects/Projects/ProjectDetail/Plan/Timeline" url-type="plain" text="Timeline" icon="sym_o_view_timeline"
+                    <link url="../../../Projects/ProjectDetail/Plan/Timeline" text="Timeline" icon="sym_o_view_timeline"
                             parameter-map="{workEffortId:projectId}"/>
                     <link url="failuresCsv" link-type="hidden-form-link" text="Download the failed rows (CSV)" icon="sym_o_download" condition="failureRows.length"
                             parameter-map="{importId:importId}"/>

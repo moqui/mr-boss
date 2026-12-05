@@ -274,7 +274,7 @@ module.exports = {
     data() {
         const params = (this.$root && this.$root.currentParameters) || {};
         return {
-            loading: false, seq: 0, planner: null, notAvailable: false,
+            loading: false, seq: 0, planner: null, notAvailable: false, projectDetailPath: null,
             requestPath: null, disposed: false, activeScope: null, scopeVersion: 0, peopleSeq: 0,
             fromDate: params.fromDate ? mondayOf(params.fromDate) : null,
             weekCount: Number(params.weeks) || Number(store.get('weeks')) || 12, view: store.get('view') || 'person',
@@ -348,7 +348,7 @@ module.exports = {
                     const totals = {};
                     for (const entry of group.list) for (const [week, hours] of Object.entries(entry.alloc.weekHours || {})) totals[week] = (totals[week] || 0) + hours;
                     out.push({ kind: 'group', key: 'g' + id, label: group.name, icon: 'sym_o_folder', count: group.list.length, height: 30, weekTotals: totals,
-                        url: '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(id) });
+                        url: this.projectDetailUrl(id) });
                     group.list.sort((a, b) => (a.person ? 1 : 0) - (b.person ? 1 : 0) || String(a.alloc.personName || '').localeCompare(String(b.alloc.personName || '')));
                     for (const entry of group.list) lane(entry.alloc, 1, entry.person ? entry.person.name : this.placeholderName(entry.alloc), this.amountText(entry.alloc));
                 }
@@ -410,7 +410,9 @@ module.exports = {
         toggle(partyId) { this.closed = Object.assign({}, this.closed, { [partyId]: this.isOpen(partyId) }); },
         statusLabel(statusId) { return { WealRequested: this.t('Requested'), WealAllocated: this.t('Allocated'), WealRejected: this.t('Rejected'), WealCancelled: this.t('Cancelled') }[statusId] || statusId; },
         statusColor(statusId) { return { WealRequested: 'grey-7', WealAllocated: 'primary', WealRejected: 'negative', WealCancelled: 'negative' }[statusId] || 'grey-7'; },
-        projectUrl(alloc) { return '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(alloc.rootWorkEffortId || ''); },
+        projectUrl(alloc) { return this.projectDetailUrl(alloc.rootWorkEffortId); },
+        // ProjectDetail at the path the plan transition gives (from the screen's resolver), as the shell links it
+        projectDetailUrl(id) { return this.projectDetailPath ? this.$root.getLinkPath(this.projectDetailPath + '?workEffortId=' + encodeURIComponent(id || '')) : null; },
         placeholderName(alloc) { return [alloc.roleText || this.t('A person'), alloc.skillText ? '(' + alloc.skillText + ')' : ''].filter(Boolean).join(' '); },
         viewTitle(alloc) { return alloc.partyId ? alloc.personName : this.placeholderName(alloc); },
         amountText(alloc) {
@@ -521,6 +523,7 @@ module.exports = {
                 const json = result.json || {};
                 this.notAvailable = !!json.notAvailable;
                 this.planner = json.planner || null;
+                this.projectDetailPath = json.projectDetailPath || null;
             }, (err) => { if (seq !== this.seq || !this.inScope(scope, version)) return; this.loading = false; moqui.handleAjaxError(err); });
         },
         post(name, params) {

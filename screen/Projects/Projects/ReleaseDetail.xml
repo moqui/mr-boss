@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         itemRowsCount = itemRows.length
         mergeRequestRows = code.mergeRequestList
         tagRows = code.tagList
-        projectUrl = '/qapps/Projects/Projects/ProjectDetail/Roadmap?workEffortId=' + encodeURIComponent(release.rootWorkEffortId)
+        projectUrl = sri.buildUrl('../ProjectDetail/Roadmap').addParameters({workEffortId: release.rootWorkEffortId}).getUrlWithParams()
         const dates = [release.startText ? L('Start') + ' ' + release.startText : '', release.dueText ? L('Planned') + ' ' + release.dueText : '',
             release.reachedText ? L('Released') + ' ' + release.reachedText : ''].filter((part) => part)
         const tags = tagRows.filter((tag) => !tag.ended).map((tag) => tag.tagName)

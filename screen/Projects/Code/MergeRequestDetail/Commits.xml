@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box><box-header title="${commitsTitle}"/><box-body-nopad>
                 <form-list name="MergeRequestCommits" list="commitList" skip-form="true" paginate="false">
                     <field name="summary"><default-field title="Commit">
-                        <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
+                        <link url="../../CommitDetail" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
                     </default-field></field>
                     <field name="authorName"><default-field title="Author">
                         <render-mode><text type="qvt"><![CDATA[<span class="row inline no-wrap items-center"><m-avatar name="${WebUtilities.encodeHtml(authorName ?? '')}"${moquiUserId ? ' user-id="' + WebUtilities.encodeHtml(moquiUserId) + '"' : ''} size="22px" class="q-mr-xs"></m-avatar><span>${WebUtilities.encodeHtml(authorName ?? '')}</span></span>]]></text>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(checkLabel ?? "")}}]]></text></render-mode>
                     </default-field></field>
                     <field name="shortId"><default-field title="ID">
-                        <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${shortId}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}" style="text-mono"/>
+                        <link url="../../CommitDetail" text="${shortId}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}" style="text-mono"/>
                     </default-field></field>
                     <columns type="mobile">
                         <column><field-ref name="summary"/><field-ref name="dateText"/></column>

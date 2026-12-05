@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </default-field></field>
                     <field name="itemsText"><default-field title="Work items">
                         <section-iterate name="MergeRequestItem" list="itemList" entry="item"><widgets>
-                            <link url="/qapps/Projects/WorkItems/WorkItemDetail" url-type="plain" text="${item.workEffortId}" link-type="anchor" parameter-map="{workEffortId:item.workEffortId}"
+                            <link url="//Projects/WorkItems/WorkItemDetail" text="${item.workEffortId}" link-type="anchor" parameter-map="{workEffortId:item.workEffortId}"
                                     tooltip="${item.workEffortName}" style="text-mono q-mr-sm"/>
                         </widgets></section-iterate></default-field></field>
                     <field name="updatedText"><default-field title="Updated"><label text="${updatedText}" type="span" style="text-no-wrap"/></default-field></field>

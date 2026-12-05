@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
             stageStatusIds = mr.statusId === 'GmrClosed' ? ['GmrOpen', 'GmrClosed'] : ['GmrDraft', 'GmrOpen', 'GmrMerged']
             primaryAction = detail.primaryAction
             const chip = (text, cls, icon) => '<q-chip dense square class="q-my-none q-ml-none q-mr-sm ' + cls + '"' + (icon ? ' icon="' + icon + '"' : '') + '>' + enc(text) + '</q-chip>'
-            const repoUrl = '/qapps/Projects/Code/RepositoryDetail?repositoryId=' + encodeURIComponent(mr.repositoryId)
+            const repoUrl = sri.buildUrl('../RepositoryDetail').addParameters({repositoryId: mr.repositoryId}).getUrlWithParams()
             chipsHtml = '<div class="row items-center m-mr-chips">'
                 + '<m-link href="' + enc(repoUrl) + '">' + chip(mr.repositoryId, 'm-tonal text-primary text-mono', 'sym_o_folder_data') + '</m-link>'
                 + chip(mr.sourceRef, 'm-tonal text-grey-8 text-mono', 'sym_o_call_split') + '<q-icon name="sym_o_arrow_forward" size="xs" class="q-mr-sm m-muted"></q-icon>'
@@ -121,8 +121,6 @@ along with this software (see the LICENSE.md file). If not, see
             commitMessage = detail.mergeMethodEnumId === 'GmmSquash' ? detail.squashMessage : detail.mergeMessage
             editValue = {mergeRequestId: mergeRequestId, title: mr.title, description: mr.description || '', targetRef: mr.targetRef}
             mergeValue = {mergeRequestId: mergeRequestId, mergeMethodEnumId: detail.mergeMethodEnumId, commitMessage: commitMessage, deleteSourceBranch: mr.deleteSourceBranch ? 'Y' : 'N'}
-            changesUrl = '/qapps/Projects/Code/MergeRequestDetail/Changes?mergeRequestId=' + encodeURIComponent(mergeRequestId)
-            reviewUrl = changesUrl + '&review=true'
             targetOptions = []
             if (detail.canEdit) {
                 ec.message.pushErrors()
@@ -193,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </widgets></section>
                         <section name="PrimaryReview" condition="primaryAction == 'review'"><widgets>
-                            <link url="${reviewUrl}" url-type="plain" text="Review" btn-type="primary" icon="sym_o_rate_review"/>
+                            <link url="Changes" text="Review" btn-type="primary" icon="sym_o_rate_review" parameter-map="{mergeRequestId:mergeRequestId, review:'true'}"/>
                         </widgets></section>
                         <button-menu text="More" icon="more_horiz" style="q-ml-xs">
                             <container-dialog id="EditMergeRequestDialog" button-text="Edit" icon="sym_o_edit" width="720" title="${ec.l10n.localize('Edit')} ${mr.numText}" condition="detail.canEdit">

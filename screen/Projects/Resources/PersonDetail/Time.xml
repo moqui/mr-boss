@@ -32,15 +32,13 @@ along with this software (see the LICENSE.md file). If not, see
         const sheets = ec.service.sync().name('ironstone.projects.TimeServices.find#TimesheetRows').parameters({list: 'all', partyId: partyId}).call() || {}
         ec.message.clearErrors()
         sheetRows = Array.from(sheets.rowList || []).filter((row) => row.timesheetId).slice(0, 8)
-        entriesUrl = '/qapps/Projects/Time/TimeEntries?list=all&partyId=' + encodeURIComponent(partyId)
-        sheetsUrl = '/qapps/Projects/Time/Timesheets?list=all&partyId=' + encodeURIComponent(partyId)
     ]]></script></actions>
 
     <widgets>
         <container-row>
             <row-col md="8">
                 <container-box><box-header title="The last four weeks · ${totalText}"/><box-toolbar>
-                    <link url="${entriesUrl}" url-type="plain" link-type="anchor" text="In Time entries"/>
+                    <link url="../../../Time/TimeEntries" link-type="anchor" text="In Time entries" parameter-map="{list:'all', partyId:partyId}"/>
                 </box-toolbar><box-body-nopad>
                     <form-list name="PersonTime" list="timeRows" skip-form="true" paginate="false">
                         <field name="dateText"><default-field title="Day"><display/></default-field></field>
@@ -60,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             </row-col>
             <row-col md="4">
                 <container-box><box-header title="Timesheets"/><box-toolbar>
-                    <link url="${sheetsUrl}" url-type="plain" link-type="anchor" text="All"/>
+                    <link url="../../../Time/Timesheets" link-type="anchor" text="All" parameter-map="{list:'all', partyId:partyId}"/>
                 </box-toolbar><box-body-nopad>
                     <form-list name="PersonTimesheets" list="sheetRows" skip-form="true" skip-header="true" paginate="false">
                         <field name="weekText"><default-field><link url="${detailUrl}" url-type="plain" text="${weekText}" link-type="anchor"/></default-field></field>

@@ -151,7 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <form-list name="IntakeAddresses" list="addressList" skip-form="true" paginate="false">
                         <field name="projectName"><default-field title="Project">
-                            <link url="/qapps/Projects/Projects/ProjectDetail/Requests" url-type="plain" text="${projectName}" parameter-map="{workEffortId:workEffortId}" link-type="anchor"/>
+                            <link url="../../Projects/ProjectDetail/Requests" text="${projectName}" parameter-map="{workEffortId:workEffortId}" link-type="anchor"/>
                         </default-field></field>
                         <field name="address"><default-field title="Address">
                             <label text="${address}" type="div" style="text-mono text-caption"/>

@@ -28,12 +28,11 @@ along with this software (see the LICENSE.md file). If not, see
         const rank = (row) => row.isOpen ? 0 : 1
         rows.sort((a, b) => rank(a) - rank(b) || String(b.fromDay).localeCompare(String(a.fromDay)))
         allocationRows = rows
-        allocationsUrl = '/qapps/Projects/Resources/Allocations?list=all&partyId=' + encodeURIComponent(partyId)
     ]]></script></actions>
 
     <widgets>
         <container-box><box-header title="Allocations · ${allocationRows.length}"/><box-toolbar>
-            <link url="${allocationsUrl}" url-type="plain" link-type="anchor" text="In Allocations"/>
+            <link url="../../Allocations" link-type="anchor" text="In Allocations" parameter-map="{list:'all', partyId:partyId}"/>
         </box-toolbar><box-body-nopad>
             <form-list name="PersonAllocations" list="allocationRows" skip-form="true" paginate="false">
                 <field name="projectName"><default-field title="Project"><link url="${projectUrl}" url-type="plain" text="${projectName}" link-type="anchor"/>

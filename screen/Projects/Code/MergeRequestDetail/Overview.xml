@@ -94,7 +94,6 @@ along with this software (see the LICENSE.md file). If not, see
             mergeableText = mr.mergeableEnumId === 'GmaConflict' ? ec.resource.expand('Conflicts in ${count} files: ${paths}', '', {count: (mr.conflictPathList || []).length,
                 paths: (mr.conflictPathList || []).join(', ')}) : (mr.mergeableLabel || L('Not checked yet')) + (mr.mergeableEnumId === 'GmaMergeable' ? ff : '')
             approvalsColor = detail.requiredApprovals && detail.approvalCount < detail.requiredApprovals ? 'warning' : 'positive'
-            changesUrl = '/qapps/Projects/Code/MergeRequestDetail/Changes?mergeRequestId=' + encodeURIComponent(mergeRequestId)
             threadsText = detail.threadCounts.total ? ec.resource.expand('${open} open and ${resolved} resolved review threads', '', detail.threadCounts) : ''
             summaryText = [detail.aheadBy != null ? detail.aheadBy + ' ' + (detail.aheadBy == 1 ? L('commit') : L('commits')) : '',
                 detail.fileCount != null ? detail.fileCount + ' ' + (detail.fileCount == 1 ? L('file') : L('files')) : '',
@@ -112,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No description" type="p" style="m-muted q-mb-none" condition="!mr.description"/>
                         <container style="row items-center q-gutter-x-sm q-mt-sm text-caption m-muted">
                             <label text="${summaryText}" type="span"/>
-                            <link url="${changesUrl}" url-type="plain" text="See the changes${threadsText ? ' · ' + threadsText : ''}" link-type="anchor"/>
+                            <link url="../Changes" parameter-map="{mergeRequestId:mergeRequestId}" text="See the changes${threadsText ? ' · ' + threadsText : ''}" link-type="anchor"/>
                         </container>
                     </box-body></container-box>
 
@@ -121,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="MergedInfo" condition="mr.statusId == 'GmrMerged'"><widgets>
                             <container style="row items-center q-gutter-x-sm">
                                 <label text="Merged into ${mr.targetRef}${mr.mergedByName ? ' by ' + mr.mergedByName : ''} ${mr.mergedText}" type="span"/>
-                                <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${mr.mergeCommitShortId}" link-type="anchor" style="text-mono"
+                                <link url="../../CommitDetail" text="${mr.mergeCommitShortId}" link-type="anchor" style="text-mono"
                                         parameter-map="{repositoryId:mr.repositoryId, commitId:mr.mergeCommitId}" condition="mr.mergeCommitId"/>
                             </container>
                         </widgets></section>

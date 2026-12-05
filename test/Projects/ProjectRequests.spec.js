@@ -8,6 +8,7 @@
 // The changes are made on the spec's own requests (BOSS_TEST_* names), so the demo stays for the specs after it.
 // Run: ./moq test mr-boss --spec ProjectRequests
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const intakePage = "component://mr-boss/screen/RequestIntake.xml"
 const TOKEN = "BossDemoIronIntakeForm1"
 const made = {}
@@ -173,6 +174,11 @@ feature("RequestDetail in Projects: the facts, the triage moves, the Work tab wi
         detail.output.includes("MakeWorkItemDialog")
         detail.output.includes("ResolveRequestDialog")
         detail.output.includes("ConvertToProjectDialog")
+        // the project fact opens the project's Requests tab, and the tabs reload the screen at its own path, from the resolver
+        // rather than literal /qapps paths (PPL-UI-001 class), in Projects and in Commons
+        linkTo(detail.output, "ProjectDetail/Requests").includes("workEffortId=ACME")
+        detail.output.includes("Projects/Requests/RequestDetail?requestId=BOSS_DEMO_PREQ_ACME1&amp;tab=")
+        commons.output.includes("Commons/Requests/RequestDetail?requestId=BOSS_DEMO_PREQ_ACME1&amp;tab=")
         work.output.includes("IRON-7")
         work.output.includes("Leave holidays out of the burndown")
         email.output.includes('default-tab="message"')

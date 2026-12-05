@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body-nopad>
                             <form-list name="ProjectRepositories" list="repositoryList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="repositoryId"><default-field>
-                                    <link url="/qapps/Projects/Code/RepositoryDetail" url-type="plain" text="${repositoryId}" link-type="anchor" parameter-map="{repositoryId:repositoryId}"
+                                    <link url="../../../Code/RepositoryDetail" text="${repositoryId}" link-type="anchor" parameter-map="{repositoryId:repositoryId}"
                                             style="text-mono text-weight-medium"/>
                                     <label text="${[description, kindLabel, branch, archived ? 'archived' : ''].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
                                 </default-field></field>
@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="${sshUrl}" type="div" style="text-caption text-mono m-muted" condition="sshUrl"/>
                                 </default-field></field>
                                 <field name="lastText"><default-field>
-                                    <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${headShortId}" link-type="anchor" condition="headCommitId"
+                                    <link url="../../../Code/CommitDetail" text="${headShortId}" link-type="anchor" condition="headCommitId"
                                             parameter-map="{repositoryId:repositoryId, commitId:headCommitId}" style="text-mono"/>
                                     <label text="${lastText}" type="div" style="text-caption m-muted"/></default-field></field>
                                 <field name="unlink"><default-field>
@@ -159,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Recent commits"/><box-body-nopad>
                         <form-list name="RecentCommits" list="commitList" skip-form="true" skip-header="true" paginate="false">
                             <field name="summary"><default-field>
-                                <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
+                                <link url="../../../Code/CommitDetail" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
                                 <label text="${[repositoryId, authorName, dateText, itemsText].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
                             </default-field></field>
                             <field name="shortId"><default-field><label text="${shortId}" type="span" style="text-mono text-caption"/></default-field></field>
@@ -173,7 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Open merge requests · ${mergeRequestList.length}"/><box-body-nopad>
                         <form-list name="OpenMergeRequests" list="mergeRequestList" skip-form="true" skip-header="true" paginate="false">
                             <field name="title"><default-field>
-                                <link url="/qapps/Projects/Code/MergeRequestDetail" url-type="plain" text="${numText} ${title}" link-type="anchor" parameter-map="{mergeRequestId:mergeRequestId}"/>
+                                <link url="../../../Code/MergeRequestDetail" text="${numText} ${title}" link-type="anchor" parameter-map="{mergeRequestId:mergeRequestId}"/>
                                 <label text="${[repositoryId, sourceRef + ' → ' + targetRef, authorName, isDraft ? 'draft' : '', reviewersText ? 'reviewers: ' + reviewersText : '', updatedText].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
                             </default-field></field>
                             <field name="checkState"><default-field>
@@ -188,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Tags"/><box-body-nopad>
                         <form-list name="ProjectTags" list="tagList" skip-form="true" skip-header="true" paginate="false">
                             <field name="name"><default-field>
-                                <link url="/qapps/Projects/Code/RepositoryDetail/Files" url-type="plain" text="${name}" link-type="anchor" parameter-map="{repositoryId:repositoryId, ref:name}" style="text-mono"/>
+                                <link url="../../../Code/RepositoryDetail/Files" text="${name}" link-type="anchor" parameter-map="{repositoryId:repositoryId, ref:name}" style="text-mono"/>
                                 <label text="${[repositoryId, workEffortId, linkedBy, whenText].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
                             </default-field></field>
                             <field name="remove"><default-field>

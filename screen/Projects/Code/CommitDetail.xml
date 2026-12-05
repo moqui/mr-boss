@@ -139,7 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body-nopad>
                             <form-list name="CommitWorkItems" list="itemList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="workEffortId"><default-field>
-                                    <link url="/qapps/Projects/WorkItems/WorkItemDetail" url-type="plain" text="${workEffortId}" link-type="anchor" parameter-map="{workEffortId:workEffortId}" style="text-mono"/>
+                                    <link url="../../WorkItems/WorkItemDetail" text="${workEffortId}" link-type="anchor" parameter-map="{workEffortId:workEffortId}" style="text-mono"/>
                                     <label text="${workEffortName}" type="div" style="text-caption"/>
                                     <label text="${statusLabel} · ${linkLabel}" type="div" style="text-caption m-muted"/></default-field></field>
                                 <field name="unlink"><default-field>

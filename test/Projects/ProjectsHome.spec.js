@@ -5,6 +5,7 @@
 // user on no project. Read only. Authorization stays on.
 // Run: ./moq test mr-boss --spec ProjectsHome
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 
 function render(path, parameters) {
     const str = ec.screen.makeTest().rootScreen(webroot).renderMode("qvt").withStaticData().render(path, Object.assign({ lastStandalone: "true" }, parameters || {}), null)
@@ -52,6 +53,8 @@ feature("a manager's Home: the counters with the projects at risk, my work items
         page.output.includes("At risk")
         page.output.includes("Projects I manage")
         page.output.includes("Acme customer portal")
+        // a project's name opens ProjectDetail at the resolver's path, not a literal /qapps one (PPL-UI-001 class)
+        linkTo(page.output, "Projects/ProjectDetail/Overview").includes("workEffortId=")
         page.output.includes("List the roles for next year")
         page.output.includes("Recently changed in my projects")
         page.output.includes("New project")

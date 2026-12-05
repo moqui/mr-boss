@@ -453,21 +453,19 @@ along with this software (see the LICENSE.md file). If not, see
             clientView = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
             appKey = projects ? 'projects' : 'commons'
             compact = peek === 'true'
-            detailPath = projects ? '/qapps/Projects/WorkItems/WorkItemDetail' : '/qapps/Commons/Tasks/TaskDetail'
+            // this screen's own path under the app it is mounted in, for its tabs' links
+            detailPath = sri.buildUrl('.').path
             // Manufacturing (impl-manufacturing P11): a follow-up task of a maintenance request of the user's plants
             mfgTask = appRoot === 'Manufacturing'
             productionTask = {}
-            if (mfgTask) detailPath = '/qapps/Manufacturing/WorkCenters/WorkItemDetail'
             // Maintenance (impl-maintenance P7): a follow-up task of a work order the user reads; a work order or a process step is no task
             mntTask = appRoot === 'Maintenance'
             maintenanceTask = {}
-            if (mntTask) detailPath = '/qapps/Maintenance/WorkOrders/WorkItemDetail'
             // Customer Service (impl-customer-service P2, crosscut §3.12, F49): a work item of a case the user sees, on the
             // Commons rule (its transitions' 'commons' key), with the way back to its case
             csTask = appRoot === 'CustomerService'
             csCaseId = null
             if (csTask) {
-                detailPath = '/qapps/CustomerService/Cases/WorkItemDetail'
                 ec.message.pushErrors()
                 try {
                     for (const link of ec.entity.find('mantle.request.RequestWorkEffort').condition('workEffortId', workEffortId).disableAuthz().list()) {
@@ -484,7 +482,6 @@ along with this software (see the LICENSE.md file). If not, see
             pplTask = appRoot === 'People'
             pplContext = null
             if (pplTask) {
-                detailPath = '/qapps/People/Tasks/WorkItemDetail'
                 ec.message.pushErrors()
                 try {
                     pplContext = ec.service.sync().name('mantle.humanres.PeopleServices.get#ChecklistTask').parameters({workEffortId: workEffortId}).call() || null
@@ -497,7 +494,6 @@ along with this software (see the LICENSE.md file). If not, see
             // and Chatter; no sub-task, time, clone or request), with the way back to its deal; completing it neither qualifies nor closes it
             salTask = appRoot === 'Sales'
             salesTask = {}
-            if (salTask) detailPath = '/qapps/Sales/Pipeline/WorkItemDetail'
             // the Development tab: when the item's project has the Code module on or a repository linked (design §5)
             devShown = false
             if (projects) {
@@ -599,7 +595,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (rollup.childCount) factsHtml += fact('With sub-items', enc(rollup.totalEstimatedText || '0') + ' h · ' + enc(String(rollup.doneCount)) + '/' + enc(String(rollup.itemCount)) + ' ' + enc(L('done')), '')
                 if (rollup.pointsText) factsHtml += fact('Points', enc(rollup.pointsText), '')
                 if (plans.sprint) {
-                    const sprintUrl = '/qapps/Projects/WorkItems/SprintDetail?workEffortId=' + encodeURIComponent(plans.sprint.workEffortId)
+                    const sprintUrl = sri.buildUrl('../SprintDetail').addParameters({workEffortId: plans.sprint.workEffortId}).getUrlWithParams()
                     factsHtml += fact('Sprint', '<a href="' + enc(sprintUrl) + '" @click.prevent="$root.setUrl(\'' + enc(sprintUrl) + '\')">' + enc(plans.sprint.name) + '</a>', '')
                 }
                 for (const [key, label] of [['milestone', 'Milestone'], ['release', 'Release']])
@@ -1365,6 +1361,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <!-- ===== Development (Projects): branches, merge requests, commits and tags of the item ===== -->
+            <!-- (only under Projects, at Projects/WorkItems/WorkItemDetail: its links to the Code screens are ../../Code/...) -->
             <section name="DevelopmentTab" condition="tab == 'development'"><widgets>
                 <section name="DevelopmentNoHosting" condition="!development.hosting"><widgets>
                     <container-box type="warning"><box-header title="Code hosting is not in this build"/><box-body>
@@ -1390,18 +1387,18 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body-nopad>
                             <form-list name="WorkItemBranches" list="devBranchList" skip-form="true" paginate="false">
                                 <field name="name"><default-field title="Branch">
-                                    <link url="/qapps/Projects/Code/RepositoryDetail/Files" url-type="plain" text="${name}" link-type="anchor" style="text-mono ${exists ? '' : 'm-muted'}"
+                                    <link url="../../Code/RepositoryDetail/Files" text="${name}" link-type="anchor" style="text-mono ${exists ? '' : 'm-muted'}"
                                             parameter-map="{repositoryId:repositoryId, ref:name}" condition="exists"/>
                                     <label text="${name} (deleted)" type="span" style="text-mono m-muted" condition="!exists"/>
                                     <label text="${repositoryId}${summary ? ' · ' + summary : ''}" type="div" style="text-caption m-muted"/></default-field></field>
                                 <field name="shortId"><default-field title="Head">
-                                    <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${shortId}" link-type="anchor" style="text-mono"
+                                    <link url="../../Code/CommitDetail" text="${shortId}" link-type="anchor" style="text-mono"
                                             parameter-map="{repositoryId:repositoryId, commitId:commitId}" condition="commitId"/>
                                     <label text="${dateText}" type="div" style="text-caption m-muted"/></default-field></field>
                                 <field name="aheadText"><default-field title="Ahead · behind"><label text="${aheadText}" type="span" style="text-no-wrap"/></default-field></field>
                                 <field name="mergeRequest"><default-field title="Merge request">
                                     <link url="${mergeRequest?.url}" url-type="plain" text="${mergeRequest?.numText}" link-type="anchor" condition="mergeRequest"/>
-                                    <link url="/qapps/Projects/Code/Compare" url-type="plain" text="New merge request" icon="sym_o_merge" link-type="anchor"
+                                    <link url="../../Code/Compare" text="New merge request" icon="sym_o_merge" link-type="anchor"
                                             parameter-map="{repositoryId:repositoryId, head:name}" condition="canOpenMergeRequest"/></default-field></field>
                                 <field name="checkLabel"><default-field title="Checks">
                                     <render-mode><text type="qvt"><![CDATA[${checkLabel ? '<q-chip dense square class="q-ma-none m-tonal text-' + checkColor + '">' + WebUtilities.encodeHtml(checkLabel) + '</q-chip>' : ''}]]></text>
@@ -1446,12 +1443,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Commits"/><box-body-nopad>
                         <form-list name="WorkItemCommits" list="devCommitList" skip-form="true" paginate="false">
                             <field name="summary"><default-field title="Commit">
-                                <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
+                                <link url="../../Code/CommitDetail" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
                                 <label text="${repositoryId}${refText ? ' · ' + refText : ''} · ${linkedBy}" type="div" style="text-caption m-muted"/></default-field></field>
                             <field name="authorName"><default-field title="Author"><display/></default-field></field>
                             <field name="dateText"><default-field title="Date"><label text="${dateText}" type="span" style="text-no-wrap"/></default-field></field>
                             <field name="shortId"><default-field title="ID">
-                                <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${shortId}" link-type="anchor" style="text-mono" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/></default-field></field>
+                                <link url="../../Code/CommitDetail" text="${shortId}" link-type="anchor" style="text-mono" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/></default-field></field>
                             <field name="unlink" align="right"><default-field title="">
                                 <link url="unlinkCommit" link-type="hidden-form-link" text="" icon="sym_o_link_off" tooltip="Unlink" style="m-btn-flat" condition="canUpdate"
                                         confirmation="Unlink commit ${shortId} from ${workEffortId}?" parameter-map="{workEffortId:workEffortId, repositoryId:repositoryId, commitId:commitId}"/></default-field></field>
@@ -1471,7 +1468,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="name"><default-field><label text="${name}" type="span" style="text-mono"/>
                                     <label text="${repositoryId}" type="div" style="text-caption m-muted"/></default-field></field>
                                 <field name="shortId"><default-field>
-                                    <link url="/qapps/Projects/Code/CommitDetail" url-type="plain" text="${shortId}" link-type="anchor" style="text-mono"
+                                    <link url="../../Code/CommitDetail" text="${shortId}" link-type="anchor" style="text-mono"
                                             parameter-map="{repositoryId:repositoryId, commitId:commitId}" condition="commitId"/></default-field></field>
                                 <field name="whenText"><default-field><display/></default-field></field>
                             </form-list>

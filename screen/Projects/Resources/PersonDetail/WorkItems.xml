@@ -28,17 +28,16 @@ along with this software (see the LICENSE.md file). If not, see
         const due = (row) => row.estimatedCompletionDate == null ? Number.MAX_SAFE_INTEGER : Number(String(row.estimatedCompletionDate))
         rows.sort((a, b) => due(a) - due(b) || Number(a.priority ?? 5) - Number(b.priority ?? 5))
         workItemList = rows
-        workItemsUrl = '/qapps/Projects/WorkItems?list=open&assigneePartyId=' + encodeURIComponent(partyId)
         remainingText = ec.l10n.format(rows.reduce((sum, row) => sum + Number(String(row.remainingWorkTime ?? 0)), 0), '#,##0.#') + ' h ' + ec.l10n.localize('remaining')
     ]]></script></actions>
 
     <widgets>
         <container-box><box-header title="Open work items · ${workItemList.length} · ${remainingText}"/><box-toolbar>
-            <link url="${workItemsUrl}" url-type="plain" link-type="anchor" text="In Work items"/>
+            <link url="../../../WorkItems" link-type="anchor" text="In Work items" parameter-map="{list:'open', assigneePartyId:partyId}"/>
         </box-toolbar><box-body-nopad>
             <form-list name="PersonWorkItems" list="workItemList" skip-form="true" paginate="false">
                 <field name="workEffortId"><default-field title="Key">
-                    <link url="/qapps/Projects/WorkItems/WorkItemDetail" url-type="plain" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="text-mono text-no-wrap"/></default-field></field>
+                    <link url="../../../WorkItems/WorkItemDetail" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="text-mono text-no-wrap"/></default-field></field>
                 <field name="workEffortName"><default-field title="Title"><display/>
                     <label text="${projectName || ''}" type="div" style="text-caption m-muted"/></default-field></field>
                 <field name="statusLabel"><default-field title="Status">

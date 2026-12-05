@@ -130,8 +130,9 @@ along with this software (see the LICENSE.md file). If not, see
             emptyText = Object.keys(kept).filter((key) => key !== 'rootWorkEffortId').length ? L('Nothing matches') : L(empty[list])
             today = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
             // the timeline view: the Timeline in plan mode, in the project's Plan tab when the project is fixed
-            timelineUrl = projectFixed ? '/qapps/Projects/Projects/ProjectDetail/Plan/Timeline?workEffortId=' + encodeURIComponent(projectId) + '&mode=plan'
-                : '/qapps/Projects/WorkItems/Timeline?mode=plan&planList=' + encodeURIComponent(list) + (projectId ? '&rootWorkEffortId=' + encodeURIComponent(projectId) : '')
+            // (screen paths from ProjectDetail/Roadmap or from Projects/Roadmap)
+            timelinePath = projectFixed ? '../Plan/Timeline' : '../../WorkItems/Timeline'
+            timelineParameters = projectFixed ? {workEffortId: projectId, mode: 'plan'} : {mode: 'plan', planList: list, rootWorkEffortId: projectId || null}
         ]]></script>
     </actions>
 
@@ -140,7 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="Roadmap" type="h5" style="q-my-none q-mr-sm" condition="!projectFixed"/>
             <container style="col"/>
             <container style="row q-gutter-xs">
-                <link url="${timelineUrl}" url-type="plain" text="Timeline" icon="sym_o_view_timeline" link-type="anchor-button"/>
+                <link url="${timelinePath}" text="Timeline" icon="sym_o_view_timeline" link-type="anchor-button" parameter-map="timelineParameters"/>
                 <container-dialog id="NewMilestoneDialog" button-text="New milestone" icon="sym_o_flag" width="520" title="New milestone" disable-condition="!canAdd" disable-message="Needs project planning access, which an administrator can grant." type="primary">
                     <form-single name="NewMilestone" transition="savePlanItem" focus-field="workEffortName">
                         <field name="workEffortId" from="pageWorkEffortId"><default-field><hidden/></default-field></field>
@@ -218,7 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="rootWorkEffortId"><header-field title="Project">
                         <drop-down allow-empty="true"><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></header-field>
                     <conditional-field condition="!projectFixed" title="Project">
-                        <link url="/qapps/Projects/Projects/ProjectDetail/Roadmap" url-type="plain" text="${projectName}" parameter-map="{workEffortId:rootWorkEffortId}" link-type="anchor"/>
+                        <link url="../ProjectDetail/Roadmap" text="${projectName}" parameter-map="{workEffortId:rootWorkEffortId}" link-type="anchor"/>
                     </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
                 <field name="kindLabel"><default-field title="Kind">
                     <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${kind == 'release' ? 'secondary' : kind == 'sprint' ? 'info' : 'primary'}" icon="${kindIcon}">${WebUtilities.encodeHtml(kindLabel ?? '')}</q-chip>]]></text>

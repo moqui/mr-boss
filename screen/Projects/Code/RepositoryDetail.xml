@@ -52,12 +52,13 @@ along with this software (see the LICENSE.md file). If not, see
             const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
             const L = (text) => ec.l10n.localize(text)
             projectList = Array.from(repoAccess.projectList || [])
+            const projectDetailPath = sri.buildUrl('../../Projects/ProjectDetail').path
             httpsUrl = repoAccess.httpsUrl || ''
             sshUrl = repoAccess.sshUrl || ''
             const chip = (text, cls, icon) => '<q-chip dense square class="q-my-none q-ml-none q-mr-sm ' + cls + '"' + (icon ? ' icon="' + icon + '"' : '') + '>' + enc(text) + '</q-chip>'
             chipsHtml = '<div class="row items-center">' + chip(repo.kindLabel, 'm-tonal text-grey-8', repo.repositoryKind === 'remote' ? 'sym_o_sync' : repo.repositoryKind === 'db' ? 'sym_o_database' : 'sym_o_hard_drive')
                 + chip(repo.branch, 'm-tonal text-grey-8 text-mono', 'sym_o_call_split') + (isArchived ? chip(L('Archived'), 'm-tonal text-warning', 'sym_o_archive') : '')
-                + projectList.map((project) => '<m-link href="/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(project.workEffortId) + '">'
+                + projectList.map((project) => '<m-link href="' + enc(projectDetailPath + '?workEffortId=' + encodeURIComponent(project.workEffortId)) + '">'
                     + chip(project.workEffortId + ' · ' + project.workEffortName, 'm-tonal text-primary', 'sym_o_assignment') + '</m-link>').join('') + '</div>'
             chipsTui = {t: 'text', id: 'RepositoryChips', text: [repo.kindLabel, L('Default branch') + ': ' + repo.branch, isArchived ? L('Archived') : '',
                 projectList.map((project) => project.workEffortId).join(', ')].filter((part) => part).join(' · ')}

@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="Repositories"/><box-body-nopad>
                             <form-list name="RepositoriesBox" list="repositoryList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="repositoryId"><default-field>
-                                    <link url="/qapps/Projects/Code/RepositoryDetail" url-type="plain" text="${repositoryId}" link-type="anchor" parameter-map="{repositoryId:repositoryId}"
+                                    <link url="../../../Code/RepositoryDetail" text="${repositoryId}" link-type="anchor" parameter-map="{repositoryId:repositoryId}"
                                             style="text-mono text-weight-medium"/>
                                     <label text="${[description, kindLabel, branch].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/></default-field></field>
                                 <field name="httpsUrl"><default-field>

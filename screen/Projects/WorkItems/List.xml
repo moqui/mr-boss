@@ -270,9 +270,11 @@ along with this software (see the LICENSE.md file). If not, see
                 watching: 'You are not watching any open work item', unassigned: 'Every open work item has an assignee', week: 'Nothing due this week',
                 overdue: 'Nothing overdue', recent: 'Nothing changed in the last seven days', done: 'Nothing done yet', all: 'No work items'}
             emptyText = filtered ? L('No work items match') : (addProjectOptions.length ? L(empty[list]) : L('No work items yet: you are on no project'))
+            // Projects/QuickCreate from WorkItems/List or from the Work items tab of ProjectDetail
+            const quickCreateUrl = sri.buildUrl(ec.context.get('inProjectDetail') ? '../../../QuickCreate' : '../../QuickCreate').addParameters({kind: 'workItem', rootWorkEffortId: rootWorkEffortId || null}).getUrlWithParams()
+            const quickCreateItem = JSON.stringify({url: quickCreateUrl, label: L('New work item')})
             newItemHtml = '<q-btn unelevated no-caps dense color="primary" class="q-ml-sm" icon="sym_o_add_task" label="' + sri.encodeHtml(L('New work item')) + '"'
-                    + ' @click="$root.openQuickCreate({url: \'/qapps/Projects/QuickCreate?kind=workItem' + (rootWorkEffortId ? '&rootWorkEffortId=' + encodeURIComponent(rootWorkEffortId) : '')
-                    + '\', label: \'' + sri.encodeHtml(L('New work item').replace(/['\\]/g, '')) + '\'})"></q-btn>'
+                    + ' @click="$root.openQuickCreate(' + sri.encodeHtml(quickCreateItem) + ')"></q-btn>'
         ]]></script>
     </actions>
 

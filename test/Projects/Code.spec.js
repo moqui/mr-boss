@@ -7,6 +7,7 @@
 // raw file, and the hosting offer's pages of Code (the Dev AIDE's Open on the server). Authorization stays on. The spec makes its own branches (bt-…), tags and merge request and takes them out after.
 // Run: ./moq test mr-boss --spec Code
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const SSH_KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl bt@example"
 
 function render(path, parameters, mode, standalone) {
@@ -289,7 +290,8 @@ feature("Git access: an SSH key added and removed, an access token made and revo
         revoked.errors == ""
         left == 0
         account.output.includes("Git access")
-        account.output.includes("/qapps/Projects/Code/GitAccess")
+        // a link to Projects' GitAccess, written as a screen path or a literal one (Commons' Account, PPL-UI-001 class)
+        linkTo(account.output, "Projects/Code/GitAccess") != ""
     },
 })
 
@@ -417,6 +419,8 @@ feature("ProjectCode: IRON's repositories, open merge request, recent commits an
         tab.output.includes("Expand and collapse rows (IRON-3)")
         tab.output.includes("IRON/v0.1")
         tab.output.includes("Board grouped by assignee")
+        // screen links to the Code area, not literal /qapps paths (PPL-UI-001 class)
+        linkTo(tab.output, "Code/RepositoryDetail/Files").includes("repositoryId=iron") && linkTo(tab.output, "Code/CommitDetail").includes("commitId=")
         hire.status == 200
         hire.output.includes("The Code module is off")
         palette.some((row) => row.title == "iron" && row.url.includes("RepositoryDetail?repositoryId=iron"))

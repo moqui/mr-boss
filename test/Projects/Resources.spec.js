@@ -8,6 +8,7 @@
 // hours a week. Nothing is changed but a draft project, cancelled after.
 // Run: ./moq test mr-boss --spec Resources
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const made = {}
 let scenarioTime = null
 
@@ -115,6 +116,8 @@ feature(
             page.status == 200
             page.output.includes("module.exports")
             const planner = plan.planner
+            // the planner's project links go to ProjectDetail at the resolver's path, not a literal /qapps one (PPL-UI-001 class)
+            /^\/q?apps\/Projects\/Projects\/ProjectDetail(\/|$)/.test(plan.projectDetailPath)
             planner.fromDate == monday(today)
             planner.weekList.length == 8
             planner.canPlan == true
@@ -240,6 +243,7 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         tabs.Allocations.output.includes("Acme customer portal")
         tabs.Capacity.output.includes("Capacity by week")
         joeTime.output.includes("The support queue")
+        linkTo(joeTime.output, "Time/TimeEntries").includes("partyId=ORG_ZIZI_JD") && linkTo(joeTime.output, "Time/Timesheets").includes("list=all")
         joeTime.output.includes("Resource time today control") && !joeTime.output.includes("Resource time future week control")
         bobAccess.canView == true
         bob.status == 200

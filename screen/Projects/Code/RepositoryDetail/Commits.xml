@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </default-field></field>
                     <field name="itemList"><default-field title="Work items">
                         <section-iterate name="CommitItem" list="itemList" entry="item"><widgets>
-                            <link url="/qapps/Projects/WorkItems/WorkItemDetail" url-type="plain" text="${item.workEffortId}" link-type="anchor" parameter-map="{workEffortId:item.workEffortId}" style="text-mono q-mr-sm"
+                            <link url="../../../WorkItems/WorkItemDetail" text="${item.workEffortId}" link-type="anchor" parameter-map="{workEffortId:item.workEffortId}" style="text-mono q-mr-sm"
                                     tooltip="${item.workEffortName}"/>
                         </widgets></section-iterate></default-field></field>
                     <field name="checkState"><default-field title="CI">

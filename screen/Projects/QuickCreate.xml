@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.projects.TimeServices.save#TimeEntry').parameters({workEffortId: timeWorkEffortId || null, day: day || null,
                 hours: hours || null, billable: billable === 'Y' ? 'Y' : 'N', workTypeEnumId: workTypeEnumId || null, comments: comments || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {timeEntryId: out.timeEntryId, messageInfos: [{type: 'success', message: out.message,
-                link: '/qapps/Projects/Time/MyTime?weekDate=' + encodeURIComponent(day || '')}]})
+                link: sri.buildUrl('../Time/MyTime').addParameters({weekDate: day || null}).getUrlWithParams()}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

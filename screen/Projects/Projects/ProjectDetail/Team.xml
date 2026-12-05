@@ -111,7 +111,6 @@ along with this software (see the LICENSE.md file). If not, see
             const js = new Date(today + 'T12:00:00Z').getUTCDay()
             allocFromDefault = new Date(Date.parse(today + 'T12:00:00Z') - ((js + 6) % 7) * 86400000).toISOString().slice(0, 10)
             allocThruDefault = new Date(Date.parse(allocFromDefault + 'T12:00:00Z') + 27 * 86400000).toISOString().slice(0, 10)
-            plannerUrl = '/qapps/Projects/Resources/TeamPlanner?rootWorkEffortId=' + encodeURIComponent(workEffortId)
         ]]></script>
     </actions>
 
@@ -210,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container-row>
         <container-box><box-header title="Allocations · ${allocationList.length}"/>
             <box-toolbar>
-                <link url="${plannerUrl}" url-type="plain" link-type="anchor" text="Team planner" icon="sym_o_group_work"/>
+                <link url="../../../Resources/TeamPlanner" link-type="anchor" text="Team planner" icon="sym_o_group_work" parameter-map="{rootWorkEffortId:workEffortId}"/>
                 <container-dialog id="TeamRequestAllocationDialog" button-text="Request allocation" icon="sym_o_event_available" width="600"
                         title="An allocation on ${project.workEffortName}" disable-condition="!canRequestAllocation"
                         disable-message="Needs resource allocation access, which an administrator can grant.">
@@ -260,7 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row no-wrap items-center justify-end q-gutter-xs">
                         <link url="decideAllocation" link-type="hidden-form-link" text="Approve" parameter-map="{workEffortId:workEffortId, workEffortAllocationId:workEffortAllocationId, action:'approve'}"
                                 condition="canApprove"/>
-                        <link url="/qapps/Projects/Resources/Allocations" url-type="plain" text="Staff" link-type="anchor" parameter-map="{list:'unstaffed', rootWorkEffortId:rootWorkEffortId}"
+                        <link url="../../../Resources/Allocations" text="Staff" link-type="anchor" parameter-map="{list:'unstaffed', rootWorkEffortId:rootWorkEffortId}"
                                 condition="isPlaceholder &amp;&amp; canChange"/>
                         <link url="decideAllocation" link-type="hidden-form-link" text="Cancel" confirmation="Cancel this allocation of ${whoText}?"
                                 parameter-map="{workEffortId:workEffortId, workEffortAllocationId:workEffortAllocationId, action:'cancel'}" condition="canChange"/>

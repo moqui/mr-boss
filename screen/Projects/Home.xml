@@ -134,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
             const me = ec.user.userAccount?.partyId || ''
             dueWeekLink = '../WorkItems?list=week&assigneePartyId=' + encodeURIComponent(me)
             overdueLink = '../WorkItems?list=overdue&assigneePartyId=' + encodeURIComponent(me)
+            projectDetailPath = sri.buildUrl('../Projects/ProjectDetail').path
             workItemList = Array.from(home.workItemList || [])
             myWorkProgress = home.myWorkProgress || null
             myWorkDone = myWorkProgress ? myWorkProgress.done : 0
@@ -211,11 +212,11 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <label text="${clientFailedText}" type="p" style="text-warning text-caption" condition="clientFailedText"/>
             <dashboard min-width="150" style="q-mb-sm">
-                <number-card title="Open requests" value="${openRequestsText}" icon="sym_o_support" size="sm" link="/qapps/Projects/Requests/List?list=all"/>
+                <number-card title="Open requests" value="${openRequestsText}" icon="sym_o_support" size="sm" link="../Requests/List?list=all"/>
                 <number-card title="Waiting for your reply" value="${waitingReplyText}" icon="sym_o_mark_chat_unread" size="sm"/>
                 <number-card title="Waiting for your approval" value="${approvalsText}" icon="sym_o_approval" size="sm"/>
-                <number-card title="Milestones in 30 days" value="${milestones30Text}" icon="sym_o_flag" size="sm" link="/qapps/Projects/Projects/Roadmap"/>
-                <number-card title="Invoices due" value="${invoicesDueText}" icon="sym_o_receipt_long" size="sm" link="/qapps/Projects/Billing/Invoices?list=sent"/>
+                <number-card title="Milestones in 30 days" value="${milestones30Text}" icon="sym_o_flag" size="sm" link="../Projects/Roadmap"/>
+                <number-card title="Invoices due" value="${invoicesDueText}" icon="sym_o_receipt_long" size="sm" link="../Billing/Invoices?list=sent"/>
             </dashboard>
             <container style="row q-col-gutter-sm">
                 <container style="col-12 col-md-6">
@@ -285,7 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
                     <section name="ClientInvoices" condition="clientInvoiceList.length"><widgets>
                         <container-box><box-header title="Invoices due"/><box-toolbar>
-                            <link url="/qapps/Projects/Billing/Invoices" url-type="plain" link-type="anchor" text="All invoices"/>
+                            <link url="../Billing/Invoices" link-type="anchor" text="All invoices"/>
                         </box-toolbar><box-body-nopad>
                             <form-list name="ClientInvoiceList" list="clientInvoiceList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="invoiceId"><default-field>
@@ -398,7 +399,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar><box-body-nopad>
                         <form-list name="ReviewsWaitingList" list="reviewList" skip-form="true" skip-header="true" paginate="false">
                             <field name="title"><default-field>
-                                <link url="/qapps/Projects/Code/MergeRequestDetail" url-type="plain" text="${numText} ${title}" parameter-map="{mergeRequestId:mergeRequestId}"/>
+                                <link url="../Code/MergeRequestDetail" text="${numText} ${title}" parameter-map="{mergeRequestId:mergeRequestId}"/>
                                 <label text="${repositoryId} · ${authorName} · ${branchText}" type="div" style="text-caption m-muted"/></default-field></field>
                             <field name="checkLabel"><default-field>
                                 <render-mode><text type="qvt"><![CDATA[${checkLabel ? '<q-chip dense square class="q-ma-none m-tonal text-' + checkColor + '">' + WebUtilities.encodeHtml(checkLabel) + '</q-chip>' : ''}]]></text>
@@ -441,7 +442,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-list name="MyProjects" list="projectList" skip-form="true" skip-header="true" paginate="false">
                         <field name="workEffortName"><default-field>
                             <render-mode><text type="qvt"><![CDATA[
-                                <span class="row inline no-wrap items-center">${colorName ? '<span class="q-mr-xs bg-' + WebUtilities.encodeHtml(colorName) + '" style="display:inline-block;width:10px;height:10px;border-radius:50%"></span>' : ''}<a class="no-underline" href="/qapps/Projects/Projects/ProjectDetail?workEffortId=${WebUtilities.encodeHtml(workEffortId)}">${WebUtilities.encodeHtml(workEffortName)}</a></span>
+                                <span class="row inline no-wrap items-center">${colorName ? '<span class="q-mr-xs bg-' + WebUtilities.encodeHtml(colorName) + '" style="display:inline-block;width:10px;height:10px;border-radius:50%"></span>' : ''}<a class="no-underline" href="${WebUtilities.encodeHtml(projectDetailPath)}?workEffortId=${WebUtilities.encodeHtml(workEffortId)}">${WebUtilities.encodeHtml(workEffortName)}</a></span>
                                 <span class="text-caption m-muted q-ml-sm">${WebUtilities.encodeHtml(workEffortId)}${nextMilestoneText ? ' · ' + WebUtilities.encodeHtml(nextMilestoneText) : ''}</span>
                             ]]></text>
                                 <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify((workEffortName ?? '') + ' ' + (workEffortId ?? '') + (nextMilestoneText ? ' · ' + nextMilestoneText : ''))}}]]></text></render-mode>

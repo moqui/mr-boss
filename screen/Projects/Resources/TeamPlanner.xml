@@ -40,7 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
                 rootWorkEffortId: rootWorkEffortId || null, roleTypeId: roleTypeId || null, skillTypeEnumId: skillTypeEnumId || null,
                 teamPartyId: teamPartyId || null}).call() || {}
             if (ec.message.hasError() || !out.planner) { ec.message.clearErrors(); ec.web.sendJsonResponse({notAvailable: true}); return }
-            ec.web.sendJsonResponse({planner: out.planner})
+            // the path of ProjectDetail for the planner's project links (the shell sends an /apps one on as /qapps)
+            ec.web.sendJsonResponse({planner: out.planner, projectDetailPath: sri.buildUrl('../../Projects/ProjectDetail').path})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

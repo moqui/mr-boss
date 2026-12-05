@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </default-field></field>
                     <field name="projectsText"><default-field title="Projects">
                         <section-iterate name="RepositoryProject" list="projectList" entry="project"><widgets>
-                            <link url="/qapps/Projects/Projects/ProjectDetail" url-type="plain" text="${project.workEffortId}" link-type="anchor" style="text-mono q-mr-sm"
+                            <link url="../../Projects/ProjectDetail" text="${project.workEffortId}" link-type="anchor" style="text-mono q-mr-sm"
                                     parameter-map="{workEffortId:project.workEffortId}"/>
                         </widgets></section-iterate></default-field></field>
                     <field name="kindLabel"><default-field title="Storage">
