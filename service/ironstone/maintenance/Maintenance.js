@@ -1261,6 +1261,20 @@ function resolveScan(p) {
     }
 }
 
+// costSourceLinks: a work order's cost sources (get#MaintenanceCosts' sourceList) with the link of a part's issue or return, its
+// stock in Warehouse, whose ledger shows it, for a user Warehouse admits to that stock (its root grant, facility and
+// organizations), else none and the source stays text (MNT-UI-002). One work order's sources, a bounded list.
+function costSourceLinks(p) {
+    const sourceRows = Array.from(p.rows || [])
+    if (!sourceRows.some(row => row.assetId)) return {rows: sourceRows}
+    const warehouse = ec.resource.script("component://mr-boss/service/ironstone/warehouse/Warehouse.js")
+    return {
+        rows: sourceRows.map(row =>
+            row.assetId ? Object.assign({}, row, {sourceLink: warehouse.recordLink("asset", row.assetId)}) : row
+        )
+    }
+}
+
 // recordLink: a record's Maintenance screen for the current user (Commons' get#RecordLink), or null when Maintenance does not admit
 // them to it (no root grant, or the record outside their scope).
 function recordLink(p) {
@@ -1326,7 +1340,17 @@ function calendarResources(p) {
     }
 }
 
-const operations = {sharedContext, capabilities: capabilitiesOf, checkRecord, choices, search, resolveScan, recordLink, calendarResources}
+const operations = {
+    sharedContext,
+    capabilities: capabilitiesOf,
+    checkRecord,
+    choices,
+    search,
+    resolveScan,
+    recordLink,
+    costSourceLinks,
+    calendarResources
+}
 function run(op, p) {
     if (!Object.hasOwn(operations, op)) throw new Error("Unknown Maintenance operation " + op)
     return operations[op](p || {})

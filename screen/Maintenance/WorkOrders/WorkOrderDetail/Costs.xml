@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     across currencies; the hours not approved and the hours with no costing rate apart; the outside service ordered and not yet
     accepted, pending; the estimate the Approve gate computes (planned parts at the approved standard cost, estimated hours at the
     costing rate; never stored), or why it cannot be priced; the project the cost is charged to; and each source once, with its posting
-    state. No person's pay rate. -->
+    state, a part's issue or return linking its stock in Warehouse for a user Warehouse admits to it. No person's pay rate. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Costs" default-menu-index="100"
         default-menu-include="ec.user.hasPermission('MAINTENANCE_COST_VIEW')">
@@ -39,7 +39,10 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="costs" from="costsOut?.costs || null"/>
         <set field="totalRows" from="costs?.totalList || []"/>
-        <set field="sourceRows" from="costs?.sourceList || []"/>
+        <!-- a part's issue or return links its stock in Warehouse, whose ledger shows it, for a user Warehouse admits to it
+            (MNT-UI-002) -->
+        <set field="sourceRows" from="ec.resource.script('component://mr-boss/service/ironstone/maintenance/Maintenance.js')
+                .execute('costSourceLinks', {rows: costs?.sourceList || []}).rows"/>
         <set field="projectRows" from="costs?.projectList || []"/>
         <set field="estimate" from="costs?.estimate || null"/>
         <set field="apartText" from="[costs &amp;&amp; costs.unapprovedHoursText != '0' ? ec.resource.expand('${hours} h not approved yet', '', {hours: costs.unapprovedHoursText}) : null,
@@ -100,7 +103,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Sources · ${sourceRows.length}"/>
                     <box-body-nopad>
                         <form-list name="CostSources" list="sourceRows" skip-form="true" paginate="false">
-                            <field name="sourceTypeText"><default-field title="Source"><display text="${sourceTypeText} ${sourceId}"/></default-field></field>
+                            <field name="sourceTypeText">
+                                <conditional-field condition="sourceLink" title="Source">
+                                    <link url="${sourceLink}" url-type="plain" link-type="anchor" text="${sourceTypeText} ${sourceId}"/>
+                                </conditional-field>
+                                <default-field title="Source"><display text="${sourceTypeText} ${sourceId}"/></default-field>
+                            </field>
                             <field name="stepName"><default-field title="Step"><display/></default-field></field>
                             <field name="dateText"><default-field title="Date"><display/></default-field></field>
                             <field name="description"><default-field title="What"><display/></default-field></field>

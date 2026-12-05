@@ -38,6 +38,42 @@ feature("the cost reader's Costs tab prices the belt's approved hours at the cla
     }
 })
 
+feature("the cost reader's part sources link their stock in Warehouse only when Warehouse admits the reader (MNT-UI-002)", {
+    when() {
+        // the Costs tab's sources (its one render is the belt's above), the air handler's gasket issued and returned
+        const sources = () =>
+            system(() =>
+                Array.from(
+                    ec.resource
+                        .script("component://mr-boss/service/ironstone/maintenance/Maintenance.js")
+                        .execute("costSourceLinks", {
+                            rows: invoke("mantle.work.MaintenanceReportServices.get#MaintenanceCosts", {
+                                workEffortId: ids.inProgressOrderId
+                            }).costs.sourceList
+                        }).rows
+                ).filter(row => row.assetId)
+            )
+        const without = asUser(users.cost, sources)
+        // the same reader given Warehouse's root group, as a Services cost reader with warehouse read access
+        const member = {userGroupId: "BOSS_WAREHOUSE", userId: "BOSS_MNT_COST", fromDate: ec.user.nowTimestamp}
+        system(() => invoke("create#moqui.security.UserGroupMember", member))
+        let withWarehouse
+        try {
+            withWarehouse = asUser(users.cost, sources)
+        } finally {
+            system(() => invoke("delete#moqui.security.UserGroupMember", member))
+        }
+        return {without, withWarehouse}
+    },
+    then({without, withWarehouse}) {
+        without.length == 2
+        without.every(row => !row.sourceLink)
+        withWarehouse.length == 2
+        withWarehouse.every(row => String(row.sourceLink).includes("AssetDetail") && String(row.sourceLink).includes(row.assetId))
+        withWarehouse.some(row => row.assetId == "BOSS_MNT_STOCK_GASKET")
+    }
+})
+
 feature(
     "the cost report shows the scope's costs by currency with the hours apart and the rewind pending; its CSV and print carry the same",
     {

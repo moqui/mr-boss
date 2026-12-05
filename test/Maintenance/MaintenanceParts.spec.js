@@ -86,7 +86,8 @@ feature(
 feature("a part's stock under Maintenance lists the facilities of the user's organizations that hold stock", {
     when() {
         return asUser(users.planner, () =>
-            page("WorkOrders/InventoryAvailability", {productId: ids.gasketId, lastStandalone: "true"})
+            // with its tabs (the mount's parent level and the Summary)
+            page("WorkOrders/InventoryAvailability", {productId: ids.gasketId})
         )
     },
     then(rendered) {
@@ -94,6 +95,10 @@ feature("a part's stock under Maintenance lists the facilities of the user's org
         // the Summary tab: Services' warehouse, not Retail's
         rendered.output.includes("Services stock warehouse")
         !rendered.output.includes("Retail East Warehouse")
+        // the stock tabs of the Maintenance mount: no Movements (or Locations), which are Warehouse's (MNT-UI-002)
+        rendered.output.includes("Projection")
+        !rendered.output.includes("Movements")
+        !rendered.output.includes("Locations and lots")
     }
 })
 
