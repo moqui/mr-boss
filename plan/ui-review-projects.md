@@ -892,6 +892,22 @@ to the owning layer. A source lead below has no new observed finding number yet.
 
 | PR-UI-037 / observed / P2 | PR-23: static work-type actions | Material Settings/Time, John ADMIN, light1920×1080 | Every Offer/Stop offering action was disabled although other authorized controls and native terminal actions worked; nested section links lacked row availability keys | pr23-time-policy-before.txt; pr037-focused-results.md; pr037-time-consumer.jpg; pr037-time-restored.jpg | Framework server-static row projection | Traverse supported containers and action-free sections with native conditions and original assembled identities; preserve denied rows and fail-closed unsupported action scopes | Existing exact control failed before, then statics38/38 and core Clippy pass; actual General Office Offer→reload9→QuickTime choice→Stop→reload8; sibling merged WorkItemTypes Research→QuickCreate→restore6 passes; framework89391fd2; both full gates and closing lint pass; final record below |
 
+**December 5, R8 links follow-up (PPL-UI-001 class).** Projects' literal `/apps` and `/qapps` paths became project-standard
+links in two commits. 27e08b7b: the prints (ProjectDetail's status report, SprintDetail, TimesheetDetail, TimeEntries'
+team timesheet, Money's estimate, InvoiceDetail's and OrderDetail's Projects parts, the seven reports) are screen links
+in html-print with `target-window="_blank"`, which mr-moqui 87b9bbf99 leaves to the browser; the print screens' own
+qvt and tui links use `sri.buildUrl('.')`; BillingServices no longer returns printUrl or estimateUrl; MilestoneDetail's
+estimate file and Files' Raw are links to their own transitions. ca3cb29e: about seventy literal paths to other
+Projects screens are paths from the screen or `sri.buildUrl` strings, Settings' links to Admin, Commons and Tools are `//App`
+paths, TeamPlanner's and Backlog's components read ProjectDetail's and SprintDetail's path from their JSON, and the
+shared WorkItemDetail and RequestDetail take their tabs' path from `sri.buildUrl('.')` in place of one literal path per
+app. Regressions on existing renders: ProjectDetail, Billing, Reports, TimeEntries, ProjectsHome, Code, Resources,
+WorkItemDetail and ProjectRequests (linkTo); Money, SprintDetail, OrderDetail's estimate, MilestoneDetail's file and
+Files' Raw have no regression render where the link shows. Left: the services' `/qapps` record, palette, Today,
+notification and screen URLs (unbilledUrl, timeUrl, estimateMilestoneUrl among them), which need an absolute address
+outside a render; the `/fop/apps` PDF link (no resolver form); the m-record-card `card-url`s; the calendar's mail
+eventUrl; Timeline.qvue's linkBasePath fallback and Chatter.qvue's Discuss in Comms (client code with no resolver).
+
 ### Static leads
 
 Reproduce each lead in an authorized batch, then allocate a finding or close the lead with the reason. These do not
