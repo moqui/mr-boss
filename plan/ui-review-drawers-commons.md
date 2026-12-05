@@ -1381,7 +1381,7 @@ The repeat table covered DC-01–22. DC-23 and DC-24 were added afterward. The D
 
 [Exact local follow-ups and device or provider limits](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/people-projects/remaining-branches.md).
 
-The two ChatLabels phone/desktop assertions expect “Not end-to-end encrypted on this server. The bridge reads messages to pass them on.” Both screens instead explain that WhatsApp uses end-to-end encryption between its own devices and that the bridge and this server read the forwarded messages. This is recorded as a P3 test-expectation finding. ShellQuickCreate separately skipped one feature when its fixture referenced an absent artifact group; the mr-boss QuickCreate cases passed. [Selected test outcomes](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/people-projects/rule-results.json).
+The two ChatLabels phone/desktop assertions originally expected “Not end-to-end encrypted on this server. The bridge reads messages to pass them on.” Both screens explain that WhatsApp uses end-to-end encryption between its own devices and that the bridge and this server read the forwarded messages. The P3 test expectation was updated on December 5 to match the displayed WhatsApp explanation. ChatLabels passed both browser walks at 390 × 844 and 1280 × 800, including the bridge banner, open lock and “WhatsApp message” composer. [Recheck](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-eleven/people-comms/chat-labels.txt). ShellQuickCreate separately skipped one feature when its fixture referenced an absent artifact group; the mr-boss QuickCreate cases passed. [Selected test outcomes](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/people-projects/rule-results.json).
 
 ## Reconciliation of outstanding branch variants
 
@@ -1417,4 +1417,6 @@ All 21 previously listed DC follow-ups have a recorded result. The earlier dated
 
 ### DC-UI-049
 
-**P2 open, DC-02.** John canceled an Assist run while the audio call with Bob remained connected. The run reached TASK_STATE_CANCELED. The recap described the cancellation as “Something went wrong” and offered Retry. The neighboring Ask action completed successfully using the same in-process provider. [DC-02-assist-call.json](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/people-projects/DC-02-assist-call.json)
+**P2 fixed and rechecked, DC-02.** John canceled an Assist run while the audio call with Bob remained connected. The run reached TASK_STATE_CANCELED. The recap described the cancellation as “Something went wrong” and offered Retry. The neighboring Ask action completed successfully using the same in-process provider. [DC-02-assist-call.json](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/people-projects/DC-02-assist-call.json)
+
+On December 5, Stop in Commons Notes showed “Canceled · 1 step · 3,892 tokens” with no Retry. The previous completed Ask showed its metrics and Save as skill. Both runs kept the same local audio call connected. A failed run before binding the in-process provider displayed the model failure and Retry. All 75 WebrootAssist regression features passed. [Recheck](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-eleven/people-comms/assist.json)
