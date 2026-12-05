@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         velocityRows = []
         dayRows = []
         hasVelocity = false; hasBurndown = false
-        averageValue = '—'; unitLabel = L('h'); sprintTitle = ''; sprintUrl = ''; burndownNote = ''
+        averageValue = '—'; unitLabel = L('h'); sprintTitle = ''; sprintLinked = false; burndownNote = ''
         committedValue = ''; completedValue = ''; remainingValue = ''
         velocityHtml = ''; velocityTui = {t: 'text', text: ''}; burnHtml = ''; burnTui = {t: 'text', text: ''}
         if (projectSeen) {
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const sprint = ec.service.sync().name('ironstone.projects.PlanningServices.get#SprintDetail').parameters({workEffortId: workEffortId}).call()?.detail
                     if (sprint) {
                         sprintTitle = sprint.workEffortName + ' · ' + sprint.stateLabel + (sprint.datesText ? ' · ' + sprint.datesText : '')
-                        sprintUrl = '/qapps/Projects/WorkItems/SprintDetail?workEffortId=' + encodeURIComponent(workEffortId)
+                        sprintLinked = true
                         committedValue = sprint.committedText; completedValue = sprint.completedText; remainingValue = sprint.remainingText
                         const days = Array.from(sprint.dayList || [])
                         dayRows = days.filter((row) => !row.start).map((row) => ({dayLabel: row.label, remainingText: row.remainingText, idealText: row.idealText}))
@@ -118,13 +118,13 @@ along with this software (see the LICENSE.md file). If not, see
         velocityRowsCount = velocityRows.length
         dayRowsCount = dayRows.length
         const query = {rootWorkEffortId: rootWorkEffortId || '', workEffortId: workEffortId || '', sprintCount: sprintCount}
-        printUrl = '/apps/Projects/Reports/Sprints?renderMode=html-print&' + Object.entries(query).filter(([key, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+        printParameters = Object.assign({}, query, {renderMode: 'html-print'})
     ]]></script></actions>
 
     <widgets>
         <container style="row items-center q-mb-sm">
             <label type="h5" text="Sprint report" style="q-my-none col"/>
-            <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"/>
+            <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" parameter-map="printParameters"/>
         </container>
         <form-single name="SprintReportParams" transition=".">
             <field name="rootWorkEffortId"><default-field title="Project">
@@ -158,7 +158,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container style="col-12 col-md-6">
                     <container-box><box-header title="Burndown · ${sprintTitle}"/><box-toolbar>
-                        <link url="${sprintUrl}" url-type="plain" text="Open the sprint" icon="sym_o_open_in_new" link-type="anchor" condition="sprintUrl"/></box-toolbar><box-body>
+                        <link url="../../WorkItems/SprintDetail" text="Open the sprint" icon="sym_o_open_in_new" link-type="anchor" condition="sprintLinked"
+                                parameter-map="{workEffortId:workEffortId}"/></box-toolbar><box-body>
                         <section name="BurndownChart" condition="hasBurndown"><widgets>
                             <render-mode><text type="qvt"><![CDATA[${burnHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(burnTui)}]]></text></render-mode>
                         </widgets><fail-widgets>

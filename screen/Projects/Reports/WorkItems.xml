@@ -89,13 +89,13 @@ along with this software (see the LICENSE.md file). If not, see
         openHtml = openChart.html || ''
         openTui = openChart.tui || {t: 'text', text: ''}
         const query = {rootWorkEffortId: rootWorkEffortId || '', fromDate: out.fromDay, thruDate: out.thruDay, purposeEnumId: purposeEnumId || '', groupBy: groupBy}
-        printUrl = '/apps/Projects/Reports/WorkItems?renderMode=html-print&' + Object.entries(query).filter(([key, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+        printParameters = Object.assign({}, query, {renderMode: 'html-print'})
     ]]></script></actions>
 
     <widgets>
         <container style="row items-center q-mb-sm">
             <label type="h5" text="Work item report" style="q-my-none col"/>
-            <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"/>
+            <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" parameter-map="printParameters"/>
         </container>
         <form-single name="WorkItemReportParams" transition=".">
             <field name="rootWorkEffortId"><default-field title="Project">

@@ -69,8 +69,6 @@ along with this software (see the LICENSE.md file). If not, see
             parentPath = crumbList.length > 1 ? crumbList[crumbList.length - 2].path : ''
             rawParams = {repositoryId: repositoryId, ref: commitId, path: file?.path || ''}
             downloadParams = Object.assign({download: 'Y'}, rawParams)
-            rawUrl = file ? '/apps/Projects/Code/RepositoryDetail/Files/raw?repositoryId=' + encodeURIComponent(repositoryId) + '&ref=' + encodeURIComponent(commitId)
-                + '&path=' + encodeURIComponent(file.path) : ''
             emptyRepository = !filesFound && !path
         ]]></script>
     </actions>
@@ -145,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="${file.name}"/>
                     <box-toolbar>
                         <link url="commits" text="History" icon="sym_o_history" parameter-map="{repositoryId:repositoryId, ref:ref, path:file.path}"/>
-                        <link url="${rawUrl}" url-type="plain" text="Raw" icon="sym_o_open_in_new" target-window="_blank"/>
+                        <link url="raw" text="Raw" icon="sym_o_open_in_new" target-window="_blank" parameter-map="rawParams"/>
                         <link url="raw" text="Download" icon="sym_o_download" parameter-map="downloadParams"/>
                         <link url="." text="Permalink" icon="sym_o_link" parameter-map="{repositoryId:repositoryId, ref:commitId, path:file.path}"/>
                     </box-toolbar>
@@ -168,7 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </fail-widgets></section>
                         </widgets></section>
                         <section name="FileImage" condition="file.isImage"><widgets>
-                            <image url="${rawUrl}" url-type="plain" alt="${file.name}"/>
+                            <image url="raw" url-type="transition" alt="${file.name}" parameter-map="rawParams"/>
                         </widgets></section>
                         <section name="FileBinary" condition="!file.isText &amp;&amp; !file.isImage"><widgets>
                             <label type="p" text="${file.tooLarge ? 'Too large to show here' : 'A binary file'}: download it to open it." style="m-muted q-mb-xs"/>

@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         progressRowsCount = 0; milestoneRowsCount = 0
         estimatedValue = ''; actualValue = ''; remainingValue = ''; actRemValue = ''; titleText = L('Progress report'); notFoundText = ''
         const query = {rootWorkEffortId: rootWorkEffortId || '', fromWorkEffortId: fromWorkEffortId || '', depth: depth, timePerDay: timePerDay}
-        printUrl = '/apps/Projects/Reports/Progress?renderMode=html-print&' + Object.entries(query).filter(([key, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+        printParameters = Object.assign({}, query, {renderMode: 'html-print'})
         if (!rootWorkEffortId) return
         const fromId = fromWorkEffortId ? String(fromWorkEffortId).trim().toUpperCase() : null
         const out = ec.service.sync().name('mantle.work.ProjectReportServices.get#ProgressBreakdown').parameters({workEffortId: rootWorkEffortId, fromWorkEffortId: fromId,
@@ -109,7 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <container style="row items-center q-mb-sm">
             <label type="h5" text="${titleText}" style="q-my-none col"/>
-            <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" condition="projectFound"/>
+            <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" condition="projectFound" parameter-map="printParameters"/>
         </container>
         <form-single name="ProgressParams" transition=".">
             <field name="rootWorkEffortId"><default-field title="Project">

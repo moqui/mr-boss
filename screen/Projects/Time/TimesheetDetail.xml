@@ -53,7 +53,6 @@ along with this software (see the LICENSE.md file). If not, see
         stateText = sheet.returned ? L('Returned') + ': ' + (sheet.reason || '') : sheet.statusId === 'TmshApproved'
                 ? L('Approved') + (sheet.approvedByName ? ' ' + L('by') + ' ' + sheet.approvedByName : '') + (sheet.approvedText ? ' · ' + sheet.approvedText : '')
                 : sheet.statusId === 'TmshCompleted' ? L('Submitted') + (sheet.submittedText ? ' ' + sheet.submittedText : '') + ', ' + L('waiting for approval') : ''
-        printUrl = '/apps/' + (appRoot === 'People' ? 'People' : 'Projects') + '/Time/TimesheetPrint?renderMode=html-print&timesheetId=' + encodeURIComponent(timesheetId)
         stateStyle = sheet.returned ? 'text-warning' : sheet.statusId === 'TmshApproved' ? 'text-positive' : 'm-muted'
     ]]></script></actions>
 
@@ -107,7 +106,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="decide" link-type="hidden-form" btn-type="primary" text="Submit week" icon="sym_o_send" parameter-map="{timesheetId:timesheetId, action:'submit'}"
                                 condition="access.canSubmit" confirmation="Submit the week? It is locked until its approver returns it."/>
                         <link url="${sheet.weekUrl}" url-type="plain" text="Open the week" icon="sym_o_calendar_view_week" link-type="anchor-button"/>
-                        <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"/>
+                        <link url="../TimesheetPrint" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"
+                                parameter-map="{timesheetId:timesheetId, renderMode:'html-print'}"/>
                     </container>
                 </container>
             </container>

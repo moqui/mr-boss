@@ -95,7 +95,6 @@ along with this software (see the LICENSE.md file). If not, see
                 [L('Waiting for approval'), money.waitingHoursText + ' h'], [L('All unbilled time'), money.unbilledText + ' · ' + money.unbilledHoursText + ' h'],
                 [L('Expenses to bill'), money.expensesUnbilledText], [L('Milestone shares due'), money.hasShares ? money.sharesDueText : '']]
                     .filter((pair) => pair[1]).map((pair) => ({label: pair[0], value: pair[1]}))
-            ratesUrl = '/qapps/Projects/Billing/Rates?rootWorkEffortId=' + encodeURIComponent(workEffortId)
         ]]></script>
     </actions>
 
@@ -112,7 +111,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${money.clientName ? 'Billed to ' + money.clientName : 'No client: nothing is billed'}" type="span" style="text-body2 m-muted"/>
                 <container style="col"/>
                 <container style="row q-gutter-xs">
-                    <link url="${money.estimateUrl}" url-type="plain" text="Print estimate" icon="sym_o_print" link-type="anchor-button" target-window="_blank"/>
+                    <link url="../../EstimatePrint" text="Print estimate" icon="sym_o_print" link-type="anchor-button" target-window="_blank"
+                            parameter-map="{workEffortId:workEffortId, renderMode:'html-print'}"/>
                     <container-dialog id="SendEstimateDialog" button-text="Send estimate for approval" icon="sym_o_send" width="560" title="Send the estimate for approval"
                             condition="money.canManage &amp;&amp; money.hasClient">
                         <form-single name="SendEstimate" transition="sendEstimate">
@@ -277,7 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </box-body-nopad></container-box>
                     </widgets></section>
                     <container-box><box-header title="Rates on this project"/>
-                        <box-toolbar><link url="${ratesUrl}" url-type="plain" text="All rates" icon="sym_o_sell" link-type="anchor-button"/></box-toolbar>
+                        <box-toolbar><link url="../../../Billing/Rates" text="All rates" icon="sym_o_sell" link-type="anchor-button" parameter-map="{rootWorkEffortId:workEffortId}"/></box-toolbar>
                         <box-body-nopad>
                             <form-list name="ProjectMoneyRates" list="rateRows" skip-form="true" paginate="false">
                                 <field name="purposeText"><default-field title="For"><display/></default-field></field>

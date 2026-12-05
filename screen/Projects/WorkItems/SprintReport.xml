@@ -28,7 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
         ec.message.clearErrors()
         const L = (text) => ec.l10n.localize(text)
         const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u0022/g, '&quot;')
-        printUrl = '/apps/Projects/WorkItems/SprintReport?renderMode=html-print&workEffortId=' + encodeURIComponent(workEffortId || '')
+        // this screen's print view at its own address (a /qapps one is sent on to /apps)
+        printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', workEffortId: workEffortId || null}).getUrlWithParams()
         const sprint = out.detail
         if (!sprint) { printHtml = '<p>' + enc(L('This sprint is not available')) + '</p>'; return }
         const unit = sprint.unitLabel

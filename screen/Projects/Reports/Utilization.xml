@@ -73,13 +73,13 @@ along with this software (see the LICENSE.md file). If not, see
         chartHtml = chart.html || ''
         chartTui = chart.tui || {t: 'text', text: ''}
         const query = {fromDate: out.fromDay || '', weeks: weeks, teamPartyId: teamPartyId || '', partyId: partyId || '', rootWorkEffortId: rootWorkEffortId || ''}
-        printUrl = '/apps/Projects/Reports/Utilization?renderMode=html-print&' + Object.entries(query).filter(([key, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+        printParameters = Object.assign({}, query, {renderMode: 'html-print'})
     ]]></script></actions>
 
     <widgets>
         <container style="row items-center q-mb-sm">
             <label type="h5" text="Utilization report" style="q-my-none col"/>
-            <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"/>
+            <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" parameter-map="printParameters"/>
         </container>
         <form-single name="UtilizationParams" transition=".">
             <field name="fromDate"><default-field title="From the week of"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>

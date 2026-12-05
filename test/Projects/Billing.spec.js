@@ -9,6 +9,7 @@
 // (Resources) and the reviews waiting (MergeRequests), none of which joe.developer sees.
 // Run: ./moq test mr-boss --spec Billing
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const PROJECT = "BIL"
 const at = (day, hour) => Number(String(ec.l10n.parseTimestamp(`2027-07-${String(day).padStart(2, "0")} ${String(hour).padStart(2, "0")}:00:00.000`, "yyyy-MM-dd HH:mm:ss.SSS")))
 const NOW = at(14, 10)
@@ -114,6 +115,7 @@ feature("the demo: SUPP is unbilled for Brightwater, on Home and SUPP's header t
         // the code demo's !1, john.doe asked to review (MergeRequests)
         home.output.includes("Reviews waiting on me")
         reviewMr == null || home.output.includes("ReviewsWaitingList") && home.output.includes("Expand and collapse rows")
+        reviewMr == null || linkTo(home.output, "Code/MergeRequestDetail/Overview").includes("mergeRequestId=")
         /^\$[0-9,]+\.\d\d$/.test(header.unbilledText)
         invoices.output.includes(made.demoInvoiceId)
         invoices.output.includes("Drafts · ")
@@ -124,6 +126,9 @@ feature("the demo: SUPP is unbilled for Brightwater, on Home and SUPP's header t
         detail.status == 200 && !detail.broken
         detail.output.includes("$5,600.00")
         detail.output.includes("accounts@brightwater.example")
+        // Print: a screen link to InvoicePrint beside it in html-print, in a new window (not a literal /apps URL, PPL-UI-001 class)
+        linkTo(detail.output, "Billing/InvoicePrint").includes("renderMode=html-print") && linkTo(detail.output, "Billing/InvoicePrint").includes('target="_blank"')
+        linkTo(detail.output, "Billing/InvoicePrint").includes("invoiceId=" + made.demoInvoiceId)
         invoice.statusId == "InvoiceInProcess" && invoice.toPartyId == "BOSS_DEMO_BRIGHTWATER" && invoice.settlementTermId == "Net30"
         dec(invoice.invoiceTotal) == "5600.00"
         time.entryList.length == 10

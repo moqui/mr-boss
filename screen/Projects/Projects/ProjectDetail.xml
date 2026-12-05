@@ -150,11 +150,11 @@ along with this software (see the LICENSE.md file). If not, see
                 + (header.purposeLabel ? '<span class="text-caption m-muted">' + enc(header.purposeLabel) + '</span>' : '') + '</div>'
             chipsTui = {t: 'text', id: 'ProjectChips', text: [header.healthLabel ? L('Health') + ': ' + header.healthLabel : '', header.clientName ? L('Client') + ': ' + header.clientName : '',
                 header.managerName ? L('Manager') + ': ' + header.managerName : ''].filter((part) => part).join(' · ')}
-            const tabBase = '/qapps/Projects/Projects/ProjectDetail/WorkItems?workEffortId=' + encodeURIComponent(workEffortId)
+            // the number cards' links are screen paths from this screen: its WorkItems tab, and MilestoneDetail beside it
+            const tabBase = 'WorkItems?workEffortId=' + encodeURIComponent(workEffortId)
             openItemsLink = tabBase + '&list=open'
             overdueLink = tabBase + '&list=overdue'
-            nextMilestoneLink = header.nextMilestoneId ? '/qapps/Projects/Projects/MilestoneDetail?workEffortId=' + encodeURIComponent(header.nextMilestoneId) : ''
-            printUrl = '/apps/Projects/Projects/StatusReport?renderMode=html-print&workEffortId=' + encodeURIComponent(workEffortId)
+            nextMilestoneLink = header.nextMilestoneId ? '../MilestoneDetail?workEffortId=' + encodeURIComponent(header.nextMilestoneId) : ''
             healthToday = header.healthEnumId || 'WehOnTrack'
         ]]></script>
     </actions>
@@ -252,7 +252,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="submitButton"><default-field title="Save as template"><submit/></default-field></field>
                                 </form-single>
                             </container-dialog>
-                            <link url="${printUrl}" url-type="plain" text="Print status report" icon="sym_o_print" target-window="_blank"/>
+                            <link url="../StatusReport" text="Print status report" icon="sym_o_print" target-window="_blank"
+                                    parameter-map="{workEffortId:workEffortId, renderMode:'html-print'}"/>
                         </button-menu>
                     </container>
                 </container>
@@ -265,7 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <number-card title="Next milestone" value="${header.nextMilestoneText || '—'}" icon="sym_o_flag_circle" size="sm" link="${nextMilestoneLink}"/>
                 <number-card title="Hours" value="${header.hoursText}" icon="sym_o_schedule" size="sm" condition="hoursShown"/>
                 <number-card title="Budget used" value="${header.budgetUsedText}" icon="sym_o_account_balance_wallet" size="sm" condition="canManage &amp;&amp; header.budgetUsedText"/>
-                <number-card title="Unbilled" value="${header.unbilledText}" icon="sym_o_request_quote" size="sm" link="/qapps/Projects/Billing/Unbilled?rootWorkEffortId=${workEffortId}"
+                <number-card title="Unbilled" value="${header.unbilledText}" icon="sym_o_request_quote" size="sm" link="../../Billing/Unbilled?rootWorkEffortId=${workEffortId}"
                         condition="canManage &amp;&amp; header.unbilledText"/>
             </dashboard>
 

@@ -8,6 +8,7 @@
 // of Nov 12, 2026, impl-people P25 review): an agent's terminal render shows the placeholder.
 // Run: ./moq test mr-boss --spec Reports
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 
 function render(path, parameters, mode) {
     const str = ec.screen.makeTest().rootScreen(webroot).renderMode(mode || "qvt").withStaticData().render(path,
@@ -61,6 +62,9 @@ feature("the time report renders SUPP's and ACME's hours by project and person, 
     then({ page, print, tui }) {
         ok(page) && page.output.includes("IronStone support desk (SUPP)") && page.output.includes("Acme customer portal (ACME)") && page.output.includes("m-chart")
         page.output.includes("Joe Developer")
+        // Print: a link to this report with its options in html-print, in a new window (not a literal /apps URL, PPL-UI-001 class)
+        linkTo(page.output, "Reports/Time").includes("renderMode=html-print") && linkTo(page.output, "Reports/Time").includes("criterion2=person")
+        linkTo(page.output, "Reports/Time").includes('target="_blank"')
         ok(print) && print.output.includes("IronStone support desk (SUPP)")
         ok(tui) && tui.output.includes("TimeReportChart")
     },
@@ -107,6 +111,7 @@ feature("the work item, sprint, portfolio and progress reports render on the dem
     },
     then({ workItems, workItemsTui, sprints, sprintsPrint, portfolioPage, progress, progressPrint }) {
         ok(workItems) && workItems.output.includes("m-chart") && ok(workItemsTui)
+        linkTo(workItems.output, "Reports/WorkItems").includes("renderMode=html-print") && linkTo(workItems.output, "Reports/WorkItems").includes("rootWorkEffortId=IRON")
         ok(sprints) && sprints.output.includes("Sprint 1") && sprints.output.includes("m-chart") && ok(sprintsPrint)
         ok(portfolioPage) && portfolioPage.output.includes("IronStone Projects") && portfolioPage.output.includes("Client budget")
         ok(progress) && progress.output.includes("General availability") && progress.output.includes("IRON-1")

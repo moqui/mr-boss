@@ -167,7 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
         stateChips = states.map(([key, label, icon, count]) => ({label: L(label) + ' · ' + count, icon: icon, on: key === state, params: {workEffortId: workEffortId, state: key}}))
         itemRows = state === 'all' ? milestone.rowList : milestone.rowList.filter((row) => row.state === state)
         itemRowsCount = itemRows.length
-        projectUrl = '/qapps/Projects/Projects/ProjectDetail/Roadmap?workEffortId=' + encodeURIComponent(milestone.rootWorkEffortId)
+        projectUrl = sri.buildUrl('../ProjectDetail/Roadmap').addParameters({workEffortId: milestone.rootWorkEffortId}).getUrlWithParams()
         const dates = [milestone.startText ? L('Start') + ' ' + milestone.startText : '', milestone.dueText ? L('Due') + ' ' + milestone.dueText : '',
             milestone.reachedText ? L('Reached') + ' ' + milestone.reachedText : ''].filter((part) => part)
         factsHtml = '<div class="row items-center q-gutter-x-md text-body2">'
@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
         if (clientUser) {
             extras = Object.assign({}, extras, {canRequest: false, canSetGate: false, canCancel: false, canAccept: false, canEditDeliverables: false,
                 canEditShares: false, canInvoice: false, managesMoney: false, canDecide: !!extras.canDecide && !!extras.isApprover})
-            if (!extras.isApprover) extras.requestRows = Array.from(extras.requestRows || []).map((row) => Object.assign({}, row, {fileUrl: null}))
+            if (!extras.isApprover) extras.requestRows = Array.from(extras.requestRows || []).map((row) => Object.assign({}, row, {fileContentId: null}))
         }
         requestRows = extras.requestRows
         shareRows = extras.shareRows
@@ -317,7 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     confirmation="Withdraw the approval request of ${milestone.workEffortName}?" parameter-map="{workEffortId:workEffortId, action:'cancel'}"/>
                             <link url="invoiceMilestone" link-type="hidden-form-link" text="Invoice milestone" icon="sym_o_receipt_long" condition="extras.canInvoice"
                                     confirmation="Invoice the share of ${milestone.workEffortName} due? A new draft invoice to the client is made." parameter-map="{workEffortId:workEffortId}"/>
-                            <link url="/qapps/Projects/WorkItems" url-type="plain" text="In Work items" icon="sym_o_checklist" parameter-map="{rootWorkEffortId:milestone.rootWorkEffortId, milestoneId:workEffortId, list:'all'}"/>
+                            <link url="../../WorkItems" text="In Work items" icon="sym_o_checklist" parameter-map="{rootWorkEffortId:milestone.rootWorkEffortId, milestoneId:workEffortId, list:'all'}"/>
                         </button-menu>
                     </container>
                 </container>
@@ -427,8 +427,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="decidedText"><default-field title="Decided">
                                     <label text="${decidedText}" type="div" style="text-no-wrap"/>
                                     <label text="${decidedBy}${decisionComments ? ': ' + decisionComments : ''}" type="div" style="text-caption m-muted" condition="decidedBy || decisionComments"/></default-field></field>
-                                <field name="fileUrl"><default-field title="Estimate">
-                                    <link url="${fileUrl}" url-type="plain" text="Open" icon="sym_o_description" target-window="_blank" condition="fileUrl"/></default-field></field>
+                                <field name="fileContentId"><default-field title="Estimate">
+                                    <link url="estimateFile" text="Open" icon="sym_o_description" target-window="_blank" condition="fileContentId"
+                                            parameter-map="{workEffortId:workEffortId, workEffortContentId:fileContentId}"/></default-field></field>
                                 <columns type="mobile">
                                     <column><field-ref name="statusText"/><field-ref name="requestedText"/></column>
                                     <column><field-ref name="decidedText"/></column>

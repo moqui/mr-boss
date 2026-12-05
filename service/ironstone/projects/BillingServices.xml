@@ -727,7 +727,6 @@ along with this software (see the LICENSE.md file). If not, see
                     hoursText: hoursText(clientView ? shownEntries.reduce((sum, entry) => sum.add(entry.hours), toDecimal(0)) : (time.hours ?? toDecimal(0))),
                     timeAmountText: clientView ? '' : money(time.amount ?? toDecimal(0)), clientView: clientView, itemRows: itemRows, entryRows: entryRows, milestoneRows: milestoneRows, payments: payments, projects: projects,
                     projectText: projects.map((project) => project.name).join(', '), sendTo: sendTo, timeDetail: timeDetail,
-                    printUrl: '/apps/Projects/Billing/InvoicePrint?renderMode=html-print&invoiceId=' + encodeURIComponent(invoiceId),
                     pdfUrl: '/fop/apps/Projects/Billing/InvoicePrint?invoiceId=' + encodeURIComponent(invoiceId) + '&filename=Invoice-' + encodeURIComponent(invoiceId) + '.pdf',
                     canApprove: !clientView && isClient && isDraft && items.length > 0,
                     canSend: !clientView && isClient && ['InvoiceInProcess', 'InvoiceFinalized', 'InvoiceSent', 'InvoiceAcked'].includes(status) && items.length > 0,
@@ -1443,8 +1442,7 @@ along with this software (see the LICENSE.md file). If not, see
                 expenseTotalText: cash(sm.expenseTotal), expenseBilledText: cash(sm.expenseBilled), lineRows: lineRows,
                 maintenanceRows: maintenanceRows, maintenanceTotalText: costText(sm.maintenanceTotalList),
                 unbilledUrl: '/qapps/Projects/Billing/Unbilled?rootWorkEffortId=' + encodeURIComponent(workEffortId),
-                timeUrl: '/qapps/Projects/Projects/ProjectDetail/Time?workEffortId=' + encodeURIComponent(workEffortId) + '&list=unbilled',
-                estimateUrl: '/apps/Projects/Projects/EstimatePrint?renderMode=html-print&workEffortId=' + encodeURIComponent(workEffortId)}
+                timeUrl: '/qapps/Projects/Projects/ProjectDetail/Time?workEffortId=' + encodeURIComponent(workEffortId) + '&list=unbilled'}
         ]]></script></actions>
     </service>
 
@@ -1790,7 +1788,6 @@ along with this software (see the LICENSE.md file). If not, see
                     canSendEstimate: !!single && !!access.canManage && ['OrderOpen', 'OrderProposed'].includes(header.statusId),
                     estimateText: estimate?.awaiting ? L('The estimate waits for the client\'s approval') : estimate?.approved ? L('The client approved the estimate') : '',
                     estimateMilestoneUrl: estimateId ? '/qapps/Projects/Projects/MilestoneDetail?workEffortId=' + encodeURIComponent(estimateId) : null,
-                    printUrl: single ? '/apps/Projects/Projects/EstimatePrint?renderMode=html-print&workEffortId=' + encodeURIComponent(single) : null,
                     stageStatusIds: ['OrderOpen', 'OrderProposed', 'OrderPlaced', 'OrderApproved', 'OrderCompleted']}
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
         ]]></script></actions>

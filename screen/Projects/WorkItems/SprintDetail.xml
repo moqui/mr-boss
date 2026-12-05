@@ -84,8 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         scopeRows = sprint.scopeChangeList
         dayRows = sprint.dayList.filter((row) => !row.start).map((row) => Object.assign({}, row, {dayLabel: ec.l10n.format(ec.l10n.parseTimestamp(row.day + ' 12:00:00.000',
             'yyyy-MM-dd HH:mm:ss.SSS'), 'EEE MMM d')}))
-        projectUrl = '/qapps/Projects/Projects/ProjectDetail/Backlog?workEffortId=' + encodeURIComponent(sprint.rootWorkEffortId)
-        printUrl = '/apps/Projects/WorkItems/SprintReport?renderMode=html-print&workEffortId=' + encodeURIComponent(workEffortId)
+        projectUrl = sri.buildUrl('../../Projects/ProjectDetail/Backlog').addParameters({workEffortId: sprint.rootWorkEffortId}).getUrlWithParams()
         const unit = sprint.unitLabel
         factsHtml = '<div class="row items-center q-gutter-x-md text-body2">'
             + '<m-link href="' + enc(projectUrl) + '"><q-chip dense square clickable icon="sym_o_folder" class="q-ma-none m-tonal text-primary">'
@@ -184,7 +183,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-row><field-ref name="startDay"/><field-ref name="endDay"/></field-row><field-ref name="capacity"/><field-ref name="submitButton"/></field-layout>
                             </form-single>
                         </container-dialog>
-                        <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"/>
+                        <link url="../SprintReport" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"
+                                parameter-map="{workEffortId:workEffortId, renderMode:'html-print'}"/>
                     </container>
                 </container>
             </container>

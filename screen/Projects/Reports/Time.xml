@@ -104,13 +104,13 @@ along with this software (see the LICENSE.md file). If not, see
         const query = {fromDate: out.fromDay, thruDate: out.thruDay, period: period, criterion1: criterion1 || '', criterion2: criterion2 || '', criterion3: criterion3 || '',
             rootWorkEffortId: rootWorkEffortId || '', workEffortId: workEffortId || '', partyId: partyId || '', workTypeEnumId: workTypeEnumId || '',
             clientPartyId: clientPartyId || '', billable: billable || ''}
-        printUrl = '/apps/Projects/Reports/Time?renderMode=html-print&' + Object.entries(query).filter(([key, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+        printParameters = Object.assign({}, query, {renderMode: 'html-print'})
     ]]></script></actions>
 
     <widgets>
         <container style="row items-center q-mb-sm">
             <label type="h5" text="Time report" style="q-my-none col"/>
-            <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"/>
+            <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" parameter-map="printParameters"/>
         </container>
         <form-single name="TimeReportParams" transition=".">
             <field name="fromDate"><default-field title="From"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>

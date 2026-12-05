@@ -71,14 +71,13 @@ along with this software (see the LICENSE.md file). If not, see
         chartHtml = chart.html || ''
         chartTui = chart.tui || {t: 'text', text: ''}
         const query = {statusId: statusId || '', managerPartyId: managerPartyId || '', clientPartyId: clientPartyId || '', parentWorkEffortId: parentWorkEffortId || ''}
-        const params = Object.entries(query).filter(([key, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
-        printUrl = '/apps/Projects/Reports/Portfolio?renderMode=html-print' + (params ? '&' + params : '')
+        printParameters = Object.assign({}, query, {renderMode: 'html-print'})
     ]]></script></actions>
 
     <widgets>
         <container style="row items-center q-mb-sm">
             <label type="h5" text="Portfolio report" style="q-my-none col"/>
-            <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button"/>
+            <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" parameter-map="printParameters"/>
         </container>
         <form-single name="PortfolioParams" transition=".">
             <field name="statusId"><default-field title="Status">

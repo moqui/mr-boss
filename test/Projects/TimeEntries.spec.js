@@ -11,6 +11,7 @@
 // The project is cancelled after, and the organization's time settings put back.
 // Run: ./moq test mr-boss --spec TimeEntries
 const webroot = "component://webroot/screen/webroot.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const PROJECT = "TEW"
 // a moment of a day of January 2027 in the session's time zone
 const at = (day, hour, minute) =>
@@ -360,9 +361,10 @@ feature(
             joe.rowList.every(row => !("clientHourRate" in row) && row.clientAmountText === "") &&
                 john.rowList.every(row => "clientHourRate" in row)
             !johnPage.broken && johnPage.output.includes("Ledger rows first cut") && johnPage.output.includes("Worker rate")
-            // the team timesheet print of the same find
-            const printHref = johnPage.output.match(/TeamTimesheet\?renderMode=html-print[^"' <>]*/)?.[0] || ""
-            printHref.includes("entryDate_from=2027-01-11") && printHref.includes("entryDate_thru=2027-01-17") &&
+            // the team timesheet print of the same find: a screen link to TeamTimesheet beside this screen, in a new window
+            const printHref = linkTo(johnPage.output, "Time/TeamTimesheet")
+            printHref.includes("renderMode=html-print") && printHref.includes('target="_blank"') &&
+                printHref.includes("entryDate_from=2027-01-11") && printHref.includes("entryDate_thru=2027-01-17") &&
                 printHref.includes("partyId=ORG_ZIZI_JD") && !printHref.includes("%7B%7D")
             const reset = clearFindTarget(johnPage.output)
             reset?.list == "all" && !reset.partyId && !reset.itemId && !reset.entryDate_from && !reset.entryDate_thru

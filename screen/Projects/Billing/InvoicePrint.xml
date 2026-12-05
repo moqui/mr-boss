@@ -27,7 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             ec.message.clearErrors()
             printHtml = printOut.printHtml || ''
-            printUrl = '/apps/Projects/Billing/InvoicePrint?renderMode=html-print&invoiceId=' + encodeURIComponent(invoiceId)
+            // this screen's print view at its own address (a /qapps one is sent on to /apps)
+            printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', invoiceId: invoiceId || null}).getUrlWithParams()
         ]]></script>
     </actions>
 

@@ -8,6 +8,7 @@
 // Run: ./moq test mr-boss --spec ProjectDetail
 const webroot = "component://webroot/screen/webroot.xml"
 const projectsRoot = "component://mr-boss/screen/Projects.xml"
+const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 
 // a screen as the client fetches it (lastStandalone true: the last level alone, a tab; 2: the detail's own level, its header)
 function render(path, parameters, mode, standalone) {
@@ -128,6 +129,11 @@ feature("ProjectDetail renders in qvt with its title row, numbers, tabs and the 
         acme.output.includes("Print status report")
         acme.output.includes("Open items")
         acme.output.includes("Budget used")
+        // screen links, not literal /apps or /qapps paths (PPL-UI-001 class): the status report's print in a new window, and the
+        // number cards to the WorkItems tab, the next milestone and the project's unbilled time
+        linkTo(acme.output, "Projects/StatusReport").includes("renderMode=html-print") && linkTo(acme.output, "Projects/StatusReport").includes('target="_blank"')
+        linkTo(acme.output, "ProjectDetail/WorkItems").includes("list=open") && linkTo(acme.output, "Projects/MilestoneDetail").includes("workEffortId=ACME-MS-")
+        linkTo(acme.output, "Billing/Unbilled").includes("rootWorkEffortId=ACME")
         // the overview, the default tab, as the client loads it alone
         acmeOverview.status == 200
         acmeOverview.errors == ""
@@ -237,6 +243,7 @@ feature("the Team tab: the members with their roles, the client contacts and the
         // the Allocations box on the resource demo (data/demo/35ProjectReportsAndResources.xml), with the placeholder to staff
         tab.output.includes("Allocations · 4") && tab.output.includes("Ana Designer") && tab.output.includes("To staff")
         tab.output.includes("Request allocation")
+        linkTo(tab.output, "Resources/TeamPlanner").includes("rootWorkEffortId=ACME") && linkTo(tab.output, "Resources/Allocations").includes("list=unstaffed")
         team.memberList.map((row) => row.name).includes("Joe Developer")
         team.memberList.find((row) => row.name === "John Doe").roleText == "Project Manager"
         team.clientList.map((row) => row.roleTypeId).sort() == ["ClientBilling", "ClientManager", "Customer"]

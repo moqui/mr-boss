@@ -31,7 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
             ec.message.clearErrors()
             const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
             printHtml = out.estimateHtml || ('<p>' + enc(refused || ec.l10n.localize('The estimate is not available')) + '</p>')
-            printUrl = '/apps/Projects/Projects/EstimatePrint?renderMode=html-print&workEffortId=' + encodeURIComponent(workEffortId || '') + (depth ? '&depth=' + encodeURIComponent(depth) : '')
+            // this screen's print view at its own address (a /qapps one is sent on to /apps)
+            printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', workEffortId: workEffortId || null, depth: depth || null}).getUrlWithParams()
         ]]></script>
     </actions>
 

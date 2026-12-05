@@ -295,7 +295,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <label type="p" text="The order becomes a quote; the client approves the estimate on the project's Estimate milestone, which approves the order and the project."
                                     style="text-caption m-muted"/>
                         </container-dialog>
-                        <link url="${ord.printUrl}" url-type="plain" text="Print estimate" icon="sym_o_print" link-type="anchor-button" target-window="_blank" condition="ord.printUrl"/>
+                        <!-- this part shows only under Projects (the else of the actions' app roots): its EstimatePrint, of the order's one project -->
+                        <link url="../../Projects/EstimatePrint" text="Print estimate" icon="sym_o_print" link-type="anchor-button" target-window="_blank"
+                                condition="ord.projectId" parameter-map="{workEffortId:ord.projectId, renderMode:'html-print'}"/>
                         <link url="${ord.estimateMilestoneUrl}" url-type="plain" text="Estimate milestone" icon="sym_o_approval" link-type="anchor-button" condition="ord.estimateMilestoneUrl"/>
                     </container>
                 </container>

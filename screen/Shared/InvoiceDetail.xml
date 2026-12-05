@@ -271,7 +271,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Send"><submit/></default-field></field>
                             </form-single>
                         </container-dialog>
-                        <link url="${inv.printUrl}" url-type="plain" text="Print" icon="sym_o_print" link-type="anchor-button" target-window="_blank"/>
+                        <!-- this part shows only under Projects, whose InvoicePrint is beside this screen in Billing -->
+                        <link url="../InvoicePrint" text="Print" icon="sym_o_print" link-type="anchor-button" target-window="_blank"
+                                parameter-map="{invoiceId:invoiceId, renderMode:'html-print'}"/>
                         <button-menu text="More" icon="more_horiz" style="q-ml-xs">
                             <link url="${inv.pdfUrl}" url-type="plain" text="Download PDF" icon="sym_o_picture_as_pdf" target-window="_blank"/>
                             <container-dialog id="InvoiceEditDialog" button-text="Edit" icon="sym_o_edit" width="560" title="Edit invoice ${invoiceId}" condition="inv.canEdit">

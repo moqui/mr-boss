@@ -27,7 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
         ec.message.clearErrors()
         const L = (text) => ec.l10n.localize(text)
         const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-        printUrl = '/apps/' + (appRoot === 'People' ? 'People' : 'Projects') + '/Time/TimesheetPrint?renderMode=html-print&timesheetId=' + encodeURIComponent(timesheetId || '')
+        // this screen's print view at its own address, under People or Projects (a /qapps one is sent on to /apps)
+        printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', timesheetId: timesheetId || null}).getUrlWithParams()
         const sheet = out.detail
         if (!sheet) { printHtml = '<p>' + enc(L('This timesheet is not available')) + '</p>'; return }
         const row = (label, value) => value ? '<tr><td class="field-title">' + enc(L(label)) + '</td><td class="field-value">' + enc(value) + '</td></tr>' : ''

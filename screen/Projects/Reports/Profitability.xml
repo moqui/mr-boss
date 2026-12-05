@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         billableValue = ''; costValue = ''; marginValue = ''; marginPctValue = ''; billedValue = ''; unbilledValue = ''; missingNote = ''
         rangeText = L('All time')
         const query = {fromDate: fromDate || '', thruDate: thruDate || '', clientPartyId: clientPartyId || '', rootWorkEffortId: rootWorkEffortId || '', basis: basis}
-        printUrl = '/apps/Projects/Reports/Profitability?renderMode=html-print&' + Object.entries(query).filter(([key, value]) => value).map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+        printParameters = Object.assign({}, query, {renderMode: 'html-print'})
         if (!managesMoney) return
         const options = ec.service.sync().name('ironstone.projects.ReportServices.get#ReportOptions').call() || {}
         ec.message.clearErrors()
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <container style="row items-center q-mb-sm">
             <label type="h5" text="Profitability report" style="q-my-none col"/>
-            <link url="${printUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" condition="managesMoney"/>
+            <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" condition="managesMoney" parameter-map="printParameters"/>
         </container>
 
         <section name="NoMoney" condition="!managesMoney"><widgets>

@@ -1639,8 +1639,7 @@ along with this software (see the LICENSE.md file). If not, see
                     requestedText: when(row.requestedDate), requestedBy: userName(row.requestedByUserId), requestComments: row.requestComments || '',
                     decidedText: when(row.decidedDate), decidedBy: userName(row.decidedByUserId) + (row.recordedFor === 'Y' && row.decidedByUserId ? ' ' + L('(recorded for the approver)') : ''),
                     decisionComments: row.decisionComments || '', approverName: nameOf(row.approverPartyId),
-                    fileUrl: row.workEffortContentId ? '/apps/Projects/Projects/MilestoneDetail/estimateFile?workEffortId=' + encodeURIComponent(workEffortId)
-                        + '&workEffortContentId=' + encodeURIComponent(row.workEffortContentId) : null})
+                    fileContentId: row.workEffortContentId || null})
                 const requests = Array.from(ec.entity.find('mantle.work.effort.WorkEffortApproval').condition('workEffortId', workEffortId)
                         .orderBy('-requestedDate').orderBy('-workEffortApprovalId').limit(20).list()).map(requestRow)
                 // who may approve: the project's managers and client contacts (current parties)

@@ -28,7 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
             recordFound = !!headerOut.visible
             const L = (text) => ec.l10n.localize(text)
             const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-            printUrl = '/apps/Projects/Projects/StatusReport?renderMode=html-print&workEffortId=' + encodeURIComponent(workEffortId)
+            // this screen's print view at its own address (a /qapps one is sent on to /apps)
+            printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', workEffortId: workEffortId || null}).getUrlWithParams()
             if (!recordFound) { printHtml = '<p>' + enc(L('This project is not available')) + '</p>'; return }
             const header = headerOut.header
             const overview = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectOverview').parameters({workEffortId: workEffortId}).call()?.overview || {}

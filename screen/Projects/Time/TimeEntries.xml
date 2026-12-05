@@ -139,9 +139,10 @@ along with this software (see the LICENSE.md file). If not, see
             const printDates = {}
             if (dateFrom != null) printDates.entryDate_from = ec.l10n.format(dateFrom, 'yyyy-MM-dd')
             if (dateThru != null) printDates.entryDate_thru = ec.l10n.format(new Date((dateThru instanceof Date ? dateThru.getTime() : Number(String(dateThru))) - 1), 'yyyy-MM-dd')
-            teamPrintUrl = '/apps/' + (appRoot === 'People' ? 'People' : 'Projects') + '/Time/TeamTimesheet?renderMode=html-print&' + Object.entries(Object.assign({list: list}, find, printDates, projectFixed ? {workEffortId: fixedProjectId} : {}))
-                    .filter(([key, value]) => value != null && value !== '' && key !== 'orderByField' && !key.startsWith('entryDate_p'))
-                    .map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+            teamPrintParameters = Object.assign(Object.fromEntries(Object.entries(Object.assign({list: list}, find, printDates, projectFixed ? {workEffortId: fixedProjectId} : {}))
+                    .filter(([key, value]) => value != null && value !== '' && key !== 'orderByField' && !key.startsWith('entryDate_p'))), {renderMode: 'html-print'})
+            // TeamTimesheet beside this screen under Time, or the one of Projects from the Time tab of ProjectDetail
+            teamPrintPath = ec.context.get('inProjectDetail') ? '../../../Time/TeamTimesheet' : '../TeamTimesheet'
             listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label), icon: icon, on: key === list,
                 params: Object.assign({}, find, {list: key}, projectFixed ? {workEffortId: fixedProjectId} : {})}))
             listLabel = L(lists.find((entry) => entry[0] === list)[1])
@@ -190,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-mb-sm q-gutter-y-xs">
             <label text="Time entries" type="h5" style="q-my-none q-mr-sm" condition="!projectFixed"/>
             <container style="col"/>
-            <link url="${teamPrintUrl}" url-type="plain" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" style="q-mr-sm"
+            <link url="${teamPrintPath}" text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" style="q-mr-sm" parameter-map="teamPrintParameters"
                     tooltip="The entries found as a team timesheet: by day, with the hours by person"/>
             <link url="import" text="Import" icon="sym_o_upload_file" link-type="anchor-button" style="q-mr-sm"/>
             <link url="../MyTime" text="My time" icon="sym_o_schedule" link-type="anchor-button" style="q-mr-sm" condition="!projectFixed"/>
