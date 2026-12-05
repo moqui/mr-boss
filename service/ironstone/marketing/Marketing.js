@@ -1235,7 +1235,7 @@ const choiceSources = {
             value => value
         )
     },
-    // P3: the email templates a list's policy or binding may name (Comms' templates arrive in P6), by id or description
+    // MKT-UI-003: the Marketing form publications of the organization named, by title, for a Form answered automation's trigger
     automationFormPublications: (userScope, term, selected, p) => {
         if (!userScope.capabilities.sendEdit) return []
         const ids = choiceOrganizations(userScope, p)
@@ -1414,6 +1414,7 @@ const choiceSources = {
             .slice(0, choiceLimit)
             .map(row => ({value: row.calendarId, label: row.calendarName || row.calendarId}))
     },
+    // P3: the email templates a list's policy or binding may name (Comms' templates arrive in P6), by id or description
     emailTemplates: (userScope, term, selected) => {
         let query = find("moqui.basic.email.EmailTemplate").orderBy("^description").limit(choiceLimit)
         if (term) query = query.condition(textCondition(["emailTemplateId", "description"], term))
