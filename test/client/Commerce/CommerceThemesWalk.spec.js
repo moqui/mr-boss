@@ -2,9 +2,8 @@
 // store's starter theme from Themes, moves the home page's hero below the products in ThemeEditor and saves, then previews
 // the draft at phone width (the frame on ZIZI_SHOP's preview host answers the editor's channel); a publisher validates it
 // on ThemeDetail and publishes it to the site. The authoring rules are Mantle's ThemeAuthoring and BOSS's CommerceThemes;
-// drag and keyboard reordering and the preview's origin check are the acceptance ThemeEditorWalk. A frame whose host refuses
-// the connection says so and Retry loads it again (COM-UI-005). Each run moves the hero once more, so it checks the order it
-// made, not a fixed one.
+// drag and keyboard reordering, the preview's origin check and a refused preview host are the acceptance ThemeEditorWalk.
+// Each run moves the hero once more, so it checks the order it made, not a fixed one.
 let pages = {}
 spec({
     setupSpec() {
@@ -53,21 +52,6 @@ feature("a designer moves the home hero and previews at phone width, and a publi
             (document.querySelector("[data-theme-editor]")?.innerText || "").includes("Showing the saved draft")
         )
         designer.text().includes("at phone width")
-        // COM-UI-005: a frame whose host refuses the connection says the preview did not load and offers Retry, which asks for
-        // the preview again
-        designer.evaluate(() => {
-            document.querySelector("[data-theme-preview]").src = "https://127.0.0.1:9/"
-            return true
-        })
-        designer.waitFor(() => (document.querySelector("[data-preview-state]")?.innerText || "").includes("did not load"), {
-            timeout: 25
-        })
-        const refused = designer.takeProblems()
-        designer.getByRole("button", {name: "Retry preview"}).click()
-        designer.waitFor(() =>
-            (document.querySelector("[data-theme-editor]")?.innerText || "").includes("Showing the saved draft")
-        )
-        !designer.text().includes("did not load")
 
         const publisher = pages["commerce.publisher"]
         publisher.goto(designer.url().replace(/ThemeEditor\?/, "ThemeDetail?") + "&validate=Y").status == 200

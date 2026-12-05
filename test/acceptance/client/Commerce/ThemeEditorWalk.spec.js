@@ -3,7 +3,8 @@
 // preview answers the editor's channel only for the editor's origin and nonce: a page of another origin (the live shop's
 // host) that frames it with the right nonce gets no answer, and the frame of the editor with a wrong nonce gets none either;
 // the preview host answers only the preview (its other paths Not Found) with no-store, noindex, no referrer and
-// frame-ancestors the BOSS origins, and a forged token is Not Found; a theme developer's <script> in a section is refused in
+// frame-ancestors the BOSS origins, and a forged token is Not Found; a preview whose host refuses says it did not load and
+// Retry shows it again (COM-UI-005); a theme developer's <script> in a section is refused in
 // TemplateEditor with its file and line, and a clean edit saves. Run: ./moq accept mr-boss --spec ThemeEditorWalk
 let pages = {}
 const PREVIEW_HOST = "preview.shop.zizi.localhost"
@@ -139,6 +140,29 @@ feature("the preview answers only the editor's origin and nonce, and its host se
         http.get("/", {headers: host}).status == 404
         http.get("/account/Login", {headers: host}).status == 404
         http.get(path.slice(0, -1) + (path.endsWith("Q") ? "R" : "Q"), {headers: host}).status == 404
+    }
+})
+
+// COM-UI-005: a frame whose host refuses the connection still fires load (the browser's error page) and nothing answers the
+// channel; the editor says the preview did not load and offers Retry, which asks for a fresh preview link. The refused
+// address is a closed high port (Chromium refuses low "unsafe" ports itself); its own failure is the only problem allowed.
+const REFUSED = "https://127.0.0.1:65531/"
+feature("a preview whose host refuses the connection says it did not load, and Retry shows the preview again", {
+    expect() {
+        const page = pages.designer
+        page.allowProblems(/127\.0\.0\.1:65531/)
+        page.getByRole("button", {name: "Preview", exact: true}).click()
+        page.waitFor(() => (document.querySelector("[data-theme-editor]")?.innerText || "").includes("Showing the saved draft"))
+        page.evaluate(url => {
+            document.querySelector("[data-theme-preview]").src = url
+            return true
+        }, REFUSED)
+        page.waitFor(() => (document.querySelector("[data-preview-state]")?.innerText || "").includes("did not load"), {timeout: 25})
+        page.locator("[data-preview-state]").attribute("role") == "alert"
+        page.getByRole("button", {name: "Retry preview"}).click()
+        page.waitFor(() => (document.querySelector("[data-theme-editor]")?.innerText || "").includes("Showing the saved draft"))
+        !page.text().includes("did not load")
+        page.evaluate(() => document.querySelector("[data-theme-preview]").src) != REFUSED
     }
 })
 
