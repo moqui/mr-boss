@@ -253,13 +253,14 @@ feature("Log note with a mention of a user who may open the request: told of it,
     },
 })
 
-feature("invoice followers are checked with their own organization filters and finance access", {
+// ACC-UI-044: a receivables reader following an invoice is found under the Accounting app's screen, by BOSS's grant of it;
+// the organization filter and finance access of the check are Mantle's rules (mr-mantle RecordNotes)
+feature("an invoice follower who reads receivables may open it under the Accounting screen", {
     when() {
         const read = one("moqui.security.UserAccount", {username: "finance.read"}).userId
-        const ap = one("moqui.security.UserAccount", {username: "finance.ap"}).userId
         const visible = sys(() => call("mantle.party.CommunicationServices.filter#RecordVisibleUsers", {
             recordEntityName: "mantle.account.invoice.Invoice", recordId: "BOSS_ACCT_AR_FINALIZED",
-            userIds: [read, ap], accessScreenLocation: "component://mr-boss/screen/Accounting.xml"
+            userIds: [read], accessScreenLocation: "component://mr-boss/screen/Accounting.xml"
         }).visibleUserIds)
         return {read, visible}
     },
