@@ -35,6 +35,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition name="linkBills">
         <actions>
+            <!-- the bill dates (a date-period); a day that does not read refuses the backfill rather than widen it to every
+                bill -->
+            <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('billDate',
+                    ec.l10n.localize('Billed'))"/>
+            <if condition="billRange.invalid.length">
+                <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(billRange)</script>
+                <return error="true"/>
+            </if>
             <service-call name="mantle.account.InvoiceMatchServices.apply#LegacyMatches" out-map="linked"
                     in-map="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId || null,
                         fromDate:billRange.from, thruDate:billRange.thru, afterInvoiceId:afterInvoiceId || null}"/>
@@ -52,12 +60,10 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <always-actions>
+    <actions>
         <!-- the bill dates of the find (a date-period) -->
         <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('billDate',
                 ec.l10n.localize('Billed'))"/>
-    </always-actions>
-    <actions>
         <set field="canBackfill" from="!!accounting?.capabilities?.match"/>
         <if condition="organizationPartyId &amp;&amp; canBackfill &amp;&amp; showPreview == 'Y'">
             <service-call name="mantle.account.InvoiceMatchServices.preview#LegacyMatches" out-map="preview"
