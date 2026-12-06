@@ -130,8 +130,13 @@ feature("Leads lists the rep's leads and their team's queue, not another team's;
 
 feature("Change stage and the batch move go back to the list with its own filters, not the stage the deal moved to", {
     when() {
-        // the list filtered by Proposal and a name, its filters posted with the row's Change stage (listFilters)
-        const listFilters = JSON.stringify({text: "Wingtip", opportunityStageId: "SalesProposal", statusId: null})
+        // the list filtered by Proposal, a name and an expected close day, its filters posted with the row's Change stage (listFilters)
+        const listFilters = JSON.stringify({
+            text: "Wingtip",
+            opportunityStageId: "SalesProposal",
+            statusId: null,
+            closeDate_thru: "2030-12-31"
+        })
         const changed = post("changeStage", {
             salesOpportunityId: deals.wingtipPlan,
             expectedRevision: revisionOf(deals.wingtipPlan),
@@ -151,6 +156,7 @@ feature("Change stage and the batch move go back to the list with its own filter
     then({changed, afterChange, moved, afterMove}) {
         changed.errors.length == 0 && afterChange == "SalesNegotiation"
         changed.back.opportunityStageId == "SalesProposal" && changed.back.text == "Wingtip"
+        changed.back.closeDate_thru == "2030-12-31"
         moved.errors.length == 0 && afterMove == "SalesDiscovery"
         moved.back.opportunityStageId == null
     }

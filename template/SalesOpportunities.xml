@@ -61,7 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
                     let kept = {}
                     try { kept = JSON.parse(String(listFilters)) || {} } catch (_) { kept = {} }
                     for (const name of ['text', 'organizationPartyId', 'ownerPartyId', 'mine', 'teamPartyId', 'salesPipelineId',
-                            'opportunityStageId', 'statusId', 'closeFrom', 'closeThru', 'accountPartyId', 'dataSourceId',
+                            'opportunityStageId', 'statusId', 'closeDate_period', 'closeDate_poffset', 'closeDate_pdate', 'closeDate_from',
+                            'closeDate_thru', 'accountPartyId', 'dataSourceId',
                             'marketingCampaignId', 'orderByField', 'pageIndex', 'pageSize'])
                         ec.context.put(name, kept[name] == null || kept[name] === '' ? null : String(kept[name]))
                 }
@@ -93,7 +94,8 @@ along with this software (see the LICENSE.md file). If not, see
                     let kept = {}
                     try { kept = JSON.parse(String(listFilters)) || {} } catch (_) { kept = {} }
                     for (const name of ['text', 'organizationPartyId', 'ownerPartyId', 'mine', 'teamPartyId', 'salesPipelineId',
-                            'opportunityStageId', 'statusId', 'closeFrom', 'closeThru', 'accountPartyId', 'dataSourceId',
+                            'opportunityStageId', 'statusId', 'closeDate_period', 'closeDate_poffset', 'closeDate_pdate', 'closeDate_from',
+                            'closeDate_thru', 'accountPartyId', 'dataSourceId',
                             'marketingCampaignId', 'orderByField', 'pageIndex', 'pageSize'])
                         ec.context.put(name, kept[name] == null || kept[name] === '' ? null : String(kept[name]))
                 }

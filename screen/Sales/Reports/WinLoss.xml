@@ -27,8 +27,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="dataSourceId"/>
     <parameter name="currencyUomId"/>
     <parameter name="lostReasonEnumId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="closedDate_period"/>
+    <parameter name="closedDate_poffset"/>
+    <parameter name="closedDate_pdate"/>
+    <parameter name="closedDate_from"/>
+    <parameter name="closedDate_thru"/>
     <parameter name="asOfDate"/>
     <parameter name="mode"/>
     <parameter name="pageIndex"/>
@@ -36,16 +39,38 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
         <set field="mode" from="mode == 'events' ? 'events' : 'final'"/>
-        <set field="optionValues" from="{organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
+        <script><![CDATA[
+            // the Closed period (a date-period field), or its from and thru days, else the quarter of the as-of time: [from, thru);
+            // Mantle's report takes its first time and its last day (thruDate: that day included)
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const given = suffix => { const value = ec.web.parameters['closedDate' + suffix]; return value != null && value !== '' }
+            if (['_period', '_poffset', '_pdate', '_from', '_thru'].some(given)) {
+                closedRange = findDates.dateRange('closedDate', ec.l10n.localize('Closed'))
+            } else {
+                closedDate_period = 'quarter'
+                closedDate_poffset = '0'
+                closedDate_pdate = asOfDate ? String(asOfDate).substring(0, 10) : null
+                const range = ec.user.getPeriodRange(closedDate_period, closedDate_poffset, closedDate_pdate)
+                closedRange = {from: range ? range[0] : null, thru: range ? range[1] : null, invalid: []}
+            }
+            optionValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
                 accountPartyId: accountPartyId || null, dataSourceId: dataSourceId || null, currencyUomId: currencyUomId || null,
-                lostReasonEnumId: lostReasonEnumId || null, fromDate: fromDate || null, thruDate: thruDate || null, asOfDate: asOfDate || null, mode}"/>
+                lostReasonEnumId: lostReasonEnumId || null, closedDate_period: closedDate_period || null,
+                closedDate_poffset: closedDate_poffset || null, closedDate_pdate: closedDate_pdate || null,
+                closedDate_from: closedDate_from || null, closedDate_thru: closedDate_thru || null, asOfDate: asOfDate || null, mode}
+            reportValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
+                accountPartyId: accountPartyId || null, dataSourceId: dataSourceId || null, currencyUomId: currencyUomId || null,
+                lostReasonEnumId: lostReasonEnumId || null, fromDate: closedRange.from,
+                thruDate: closedRange.thru == null ? null : ec.l10n.format(new Date(ec.user.timestampMillis(closedRange.thru) - 1), 'yyyy-MM-dd'),
+                asOfDate: asOfDate || null, mode}
+        ]]></script>
         <set field="loadRefusal" value=""/>
         <set field="report" from="null"/>
         <if condition="sales.capabilities.reportRead">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.sales.ForecastServices.get#WinLoss').requireNewTransaction(true)
-                        .parameters(Object.assign({}, optionValues, {pageIndex:pageIndex, pageNoLimit:ec.context.pageNoLimit})).call()
+                        .parameters(Object.assign({}, reportValues, {pageIndex:pageIndex, pageNoLimit:ec.context.pageNoLimit})).call()
                 if (probed != null) report = Object.assign({}, report || {}, probed)
             }</script>
             <set field="loadRefusal" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^(Error: )?([A-Z_]+: )/, '') : ''"/>
@@ -63,6 +88,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="dealListPageRangeHigh" from="report?.dealListPageRangeHigh || 0"/>
         <set field="dealPath" from="sharedLinks['Pipeline/OpportunityDetail'] || null"/>
         <set field="printParameters" from="Object.assign({}, optionValues, {renderMode: 'html-print'})"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(closedRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -108,8 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <default-field title="Lost reason"><drop-down allow-empty="true">
                     <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'lostReasons'}"/></drop-down></default-field>
             </field>
-            <field name="fromDate"><default-field title="Closed from" tooltip="Empty: this quarter"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Closed through"><date-time type="date"/></default-field></field>
+            <field name="closedDate"><default-field title="Closed"><date-period/></default-field></field>
             <field name="asOfDate"><default-field title="As of" tooltip="Empty: now"><date-time/></default-field></field>
             <field name="mode">
                 <default-field title="Count"><radio>
@@ -120,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field-layout>
                 <field-row><field-ref name="organizationPartyId"/><field-ref name="teamPartyId"/><field-ref name="ownerPartyId"/></field-row>
                 <field-row><field-ref name="accountPartyId"/><field-ref name="dataSourceId"/><field-ref name="lostReasonEnumId"/></field-row>
-                <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="currencyUomId"/></field-row>
+                <field-row><field-ref name="closedDate"/><field-ref name="currencyUomId"/></field-row>
                 <field-row><field-ref name="mode"/><field-ref name="asOfDate"/></field-row>
                 <field-ref name="submitButton"/>
             </field-layout>

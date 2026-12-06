@@ -27,8 +27,11 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Sales analysis" default-menu-index="2" menu-image="sym_o_table_chart" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
     <parameter name="timePeriodId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="documentDate_period"/>
+    <parameter name="documentDate_poffset"/>
+    <parameter name="documentDate_pdate"/>
+    <parameter name="documentDate_from"/>
+    <parameter name="documentDate_thru"/>
     <parameter name="groupBy"/>
     <parameter name="currencyUomId"/>
     <!-- the root's own choices: Sales' (organizations of the sales scope, the organization's sales and fiscal periods, currencies) or
@@ -54,14 +57,21 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="organizationPartyId" from="organizationPartyId || (underAccounting ? null
                 : (sales?.defaultOrganizationPartyId || (sales?.organizationPartyIds || [])[0] || null))"/>
         <set field="groupBy" from="['product', 'customer', 'customerClass'].includes(groupBy) ? groupBy : 'product'"/>
-        <set field="reportOptions" from="{organizationPartyId, timePeriodId, fromDate, thruDate, groupBy, currencyUomId}"/>
+        <!-- the Document date period (a date-period field), or its from and thru days: [from, thru), as Mantle's report takes
+            fromDate and thruDate; none, or a period chosen, is Mantle's own default or that period -->
+        <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
+        <set field="documentRange" from="findDates.dateRange('documentDate', ec.l10n.localize('Document date'))"/>
+        <set field="reportOptions" from="{organizationPartyId, timePeriodId, documentDate_period, documentDate_poffset, documentDate_pdate,
+                documentDate_from, documentDate_thru, groupBy, currencyUomId}"/>
+        <set field="reportValues" from="{organizationPartyId, timePeriodId, fromDate: documentRange.from, thruDate: documentRange.thru, groupBy,
+                currencyUomId}"/>
         <set field="report" from="null"/>
         <set field="reportError" from="null"/>
         <if condition="organizationPartyId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.sales.SalesReportServices.run#SalesAnalysis').requireNewTransaction(true)
-                        .parameters(reportOptions).call()
+                        .parameters(reportValues).call()
                 if (probed != null) report = Object.assign({}, report || {}, probed)
             }</script>
             <if condition="ec.message.hasError()">
@@ -83,6 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="reportAsOf" from="report?.asOf"/>
         <set field="reportIncomplete" from="[report &amp;&amp; !report.complete ? report.incompleteReason : null, report?.costIncomplete].filter(Boolean)"/>
         <set field="printParameters" from="Object.assign({}, reportOptions, {renderMode: 'html-print'})"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(documentRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -122,11 +134,8 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From"><date-time type="date"/></default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="The report includes documents before this day, not on it"><date-time type="date"/></default-field>
+            <field name="documentDate">
+                <default-field title="Document date" tooltip="Empty: the period, else this fiscal month"><date-period allow-empty="true"/></default-field>
             </field>
             <field name="currencyUomId">
                 <default-field title="Currency">
@@ -141,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field-layout>
                 <field-row><field-ref name="organizationPartyId"/><field-ref name="groupBy"/><field-ref name="currencyUomId"/></field-row>
-                <field-row><field-ref name="timePeriodId"/><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row>
+                <field-row><field-ref name="timePeriodId"/><field-ref name="documentDate"/></field-row>
                 <field-ref name="submit"/>
             </field-layout>
         </form-single>

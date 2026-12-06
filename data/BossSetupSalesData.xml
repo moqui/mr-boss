@@ -531,7 +531,7 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.ReportCatalogEntry entryId="Sales.WinLoss" version="1" ownerApp="Sales" title="Win/loss"
             description="Won and lost deals of a close cohort, win rate, loss reasons, cycle time and reopenings; disqualified leads apart."
             purpose="Sales" basis="Close date in the period; final outcome as of the report time, or each close event"
-            routePath="Sales/Reports/WinLoss" parameterContract="organizationPartyId,fromDate,thruDate,mode"
+            routePath="Sales/Reports/WinLoss" parameterContract="organizationPartyId,closedDate_from,closedDate_thru,mode"
             sourceReference="mantle.sales.ForecastServices.get#WinLoss" metricIds="Sales.WonValue,Sales.WinRate"
             catalogueService="mantle.sales.SalesWorkspaceServices.get#SalesReports" catalogueKey="Sales.WinLoss"
             exportFormats="CSV,XLSX" sequenceNum="254"/>
