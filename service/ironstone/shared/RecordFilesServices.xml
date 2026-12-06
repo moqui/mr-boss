@@ -653,12 +653,12 @@ along with this software (see the LICENSE.md file). If not, see
             const files = ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js')
             const attachment = files.recoverable(trash)
             if (!attachment) { ec.message.addError(ec.l10n.localize('File is not available to restore')); return }
-            const drive = attachment.drive
             const content = ec.entity.makeValue(attachment.content.entityName).setAll(attachment.row)
             // Keep the attachment key and classification. A collision refuses the restore and leaves its trash copy intact.
             content.create()
-            const restored = ec.resource.script('component://framework/service/org/moqui/resource/Trash.js').restoreDriveItem(trash, drive)
-            if (restored) { driveId = restored.driveId; path = restored.path }
+            const restored = ec.service.sync().name('org.moqui.resource.TrashServices.restore#DriveItem').parameter('trashId', trashId)
+                    .disableAuthz().call()
+            if (!ec.message.hasError()) { driveId = restored?.driveId ?? null; path = restored?.path ?? null }
         ]]></script></actions>
     </service>
 

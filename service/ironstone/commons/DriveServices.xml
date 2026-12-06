@@ -421,20 +421,25 @@ along with this software (see the LICENSE.md file). If not, see
                 drive = Object.assign({}, access.drive, {canWrite: !records && access.canWrite})
                 const listed = Array.from(ec.service.sync().name(`${FILES}.list#Trash`).parameter('driveId', driveId).call().trashList || [])
                 const recordTrash = records ? ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js') : null
+                // a records drive's trash rows in one read, and each record's info, content type and change check once for
+                // the call (list#Trash has checked each path is in a record the user may see)
+                const trashRows = records && listed.length ? new Map(Array.from(ec.entity.find('moqui.resource.ResourceTrash')
+                        .condition('trashId', 'in', listed.map((row) => row.trashId)).list()).map((trash) => [String(trash.trashId), trash])) : null
+                const known = records ? recordTrash.forCall(access) : null
                 for (const row of listed) {
                     if (records) {
                         ec.message.pushErrors()
                         try {
-                            const trash = ec.entity.find('moqui.resource.ResourceTrash').condition('trashId', row.trashId).one()
+                            const trash = trashRows.get(String(row.trashId))
                             if (!trash) continue
                             if (!trash.restoreServiceName && !trash.attachmentRowJson) {
                                 // The ordinary drive restore authorizes the exact original path, including scoped edit shares.
                                 const original = ec.service.sync().name(`${FILES}.get#DriveAccess`).parameters({driveId, path: row.path}).call()
                                 if (!original.canWrite || ec.message.hasError()) continue
                                 row.fileOnly = true
-                            } else if (!recordTrash.recoverable(trash) || ec.message.hasError()) continue
+                            } else if (!recordTrash.recoverable(trash, known) || ec.message.hasError()) continue
                         } catch (err) {
-                            ec.logger.warn(`Record trash ${row.trashId}: ${err}`)
+                            ec.logger.error(`Records drive ${driveId} trash item ${row.trashId} (${row.path}) left out of the trash list: ${err}`)
                             continue
                         } finally { ec.message.clearErrors(); ec.message.popErrors() }
                     }
