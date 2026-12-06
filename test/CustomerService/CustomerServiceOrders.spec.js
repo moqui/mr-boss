@@ -6,7 +6,7 @@
 // records opening Customer Service; Products' Customer Service context (no cost or supplier price, price read by permission,
 // the customer-serving facilities, F52); the order lookup's filters (the Ordered period's boundary, a tracking code, store and
 // sales channel), its order in the query before the paging (Total only for a price reader) and the truncated flag; and the
-// one render of Orders, OrderDetail's and Customer360's Customer Service branches (qvt).
+// one render of Orders (html), and of OrderDetail's and Customer360's Customer Service branches (qvt).
 // Run: ./moq test mr-boss --spec CustomerServiceOrders
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib
@@ -139,19 +139,17 @@ spec({
                 ec.entity
                     .makeValue("mantle.shipment.ShipmentItem")
                     .setAll(Object.assign({productId: ids.filterProductId, quantity: 1}, shipment)),
-                ec.entity
-                    .makeValue("mantle.shipment.ShipmentItemSource")
-                    .setAll(
-                        Object.assign(
-                            {
-                                shipmentItemSourceId: shipmentId,
-                                productId: ids.filterProductId,
-                                orderId: lookupOrders[0].orderId,
-                                quantity: 1
-                            },
-                            shipment
-                        )
-                    ),
+                ec.entity.makeValue("mantle.shipment.ShipmentItemSource").setAll(
+                    Object.assign(
+                        {
+                            shipmentItemSourceId: shipmentId,
+                            productId: ids.filterProductId,
+                            orderId: lookupOrders[0].orderId,
+                            quantity: 1
+                        },
+                        shipment
+                    )
+                ),
                 ec.entity
                     .makeValue("mantle.shipment.ShipmentRouteSegment")
                     .setAll(Object.assign({shipmentRouteSegmentSeqId: "01"}, shipment)),
@@ -222,10 +220,13 @@ feature(
     {
         when() {
             const find = parameters => invoke(cases + "find#ServiceOrders", Object.assign({term: sortName}, parameters))
-            const options = user =>
+            // a term no store has, with the spec store selected: the selected value is read outside the page, for its own
+            // organization's user only
+            const options = (user, term = "no such store", selected = storeId) =>
                 asUser(user, () =>
                     Array.from(
-                        invoke("ironstone.customerservice.AccessServices.get#Choices", {choice: "orderStores"}).options || []
+                        invoke("ironstone.customerservice.AccessServices.get#Choices", {choice: "orderStores", term, selected})
+                            .options || []
                     ).map(option => option.value)
                 )
             // the 9th and the 10th: from the start of the 9th up to the start of the 11th
@@ -239,10 +240,14 @@ feature(
                     channel: find({salesChannelEnumId: "ScWeb"}),
                     storeOnly: invoke(cases + "find#ServiceOrders", {productStoreId: storeId})
                 })),
-                {agentStores: options(users.agent), servicesStores: options(users.services)}
+                {
+                    agentStores: options(users.agent),
+                    servicesStores: options(users.services),
+                    searchedStores: options(users.agent, "cs spec st", null)
+                }
             )
         },
-        then({period, tracked, store, channel, storeOnly, agentStores, servicesStores}) {
+        then({period, tracked, store, channel, storeOnly, agentStores, servicesStores, searchedStores}) {
             // A on the last day is in, B at the thru instant and C before the from are not
             lookupIds(period) == ["BOSS_CS_SPEC_LOOKUP_A"]
             period.truncated == false
@@ -254,6 +259,7 @@ feature(
             orderIds(storeOnly) == ["BOSS_CS_SPEC_LOOKUP_A"]
             agentStores.includes(storeId)
             !servicesStores.includes(storeId)
+            searchedStores.includes(storeId)
         }
     }
 )

@@ -47,8 +47,9 @@ along with this software (see the LICENSE.md file). If not, see
             const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? '' : String(value) }
             periodValues = {entryDate_period: param('entryDate_period'), entryDate_poffset: param('entryDate_poffset'),
                 entryDate_pdate: param('entryDate_pdate'), entryDate_from: param('entryDate_from'), entryDate_thru: param('entryDate_thru')}
+            // a period counts as a filter when it reads as one (a day that does not read is reported, not used)
             filtersUsed = !!(customerPartyId || productId || productStoreId || salesChannelEnumId || statusId
-                || periodValues.entryDate_period || periodValues.entryDate_from || periodValues.entryDate_thru)
+                || entryRange.from || entryRange.thru)
         ]]></script>
         <service-call name="ironstone.customerservice.CaseServices.find#ServiceOrders" out-map="found" transaction="force-new"
                 in-map="{appRoot:appRoot, term:term, customerPartyId:customerPartyId, productId:productId,
@@ -102,7 +103,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="productStoreId">
                         <default-field title="Product store">
                             <drop-down allow-empty="true">
-                                <dynamic-options transition="choices" parameter-map="{choice:'orderStores'}"/>
+                                <dynamic-options transition="choices" server-search="true" min-length="0"
+                                        parameter-map="{choice:'orderStores', selected:productStoreId}"/>
                             </drop-down>
                         </default-field>
                     </field>

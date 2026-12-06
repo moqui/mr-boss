@@ -1108,17 +1108,30 @@ choiceSources.returnStores = (userScope, term, selected, p) =>
         .filter(row => vendorIds(userScope).includes(row.organizationPartyId))
         .map(row => ({value: row.productStoreId, label: row.storeName || row.productStoreId}))
 // the stores of the user's organizations (the order lookup's store), by name
-choiceSources.orderStores = (userScope, term) =>
-    Array.from(
-        find("mantle.product.store.ProductStore")
-            .condition("organizationPartyId", "in", vendorIds(userScope))
-            .selectField("productStoreId,storeName")
-            .orderBy("storeName")
-            .limit(100)
-            .list()
-    )
-        .map(row => ({value: row.productStoreId, label: row.storeName || row.productStoreId}))
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+choiceSources.orderStores = (userScope, term, selected) => {
+    const factory = ec.entity.conditionFactory
+    const vendors = vendorIds(userScope)
+    let query = find("mantle.product.store.ProductStore")
+        .condition("organizationPartyId", "in", vendors)
+        .selectField("productStoreId,storeName")
+        .orderBy("storeName")
+        .limit(choiceLimit)
+    if (term)
+        query = query.condition(
+            factory.makeCondition(
+                ["productStoreId", "storeName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                "or"
+            )
+        )
+    const label = row => row.storeName || row.productStoreId
+    const options = Array.from(query.list()).map(row => ({value: row.productStoreId, label: label(row)}))
+    // the selected store, outside the page, when it is one of the user's organizations'
+    if (selected && !options.some(option => option.value === selected)) {
+        const store = one("mantle.product.store.ProductStore", {productStoreId: selected})
+        if (store && vendors.includes(store.organizationPartyId)) options.push({value: selected, label: label(store)})
+    }
+    return options
+}
 choiceSources.returnCategories = (userScope, term) => {
     const factory = ec.entity.conditionFactory
     let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)

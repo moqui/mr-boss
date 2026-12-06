@@ -70,14 +70,17 @@ function exactIds(userScope, term) {
 }
 // The orders a shipment with this tracking code carries: a package's code (ShipmentPackageRouteSeg.trackingCode) or a route
 // segment's master code (ShipmentRouteSegment.masterTrackingCode), to the orders of its ShipmentItemSource rows, as Mantle's
-// ShipmentFindView joins them.
+// ShipmentFindView joins them. Only a term that can be a tracking code (one word of 6 characters or more) is looked up, as the
+// master code has no index. The shipments are read before the user's scope, which exactIds applies to their orders, so up to
+// 100 of them, far more than one code is on.
 function trackedOrderIds(code) {
+    if (code.length < 6 || /\s/.test(code)) return []
     const shipmentIds = new Set()
     for (const [entityName, field] of [
         ["mantle.shipment.ShipmentPackageRouteSeg", "trackingCode"],
         ["mantle.shipment.ShipmentRouteSegment", "masterTrackingCode"]
     ])
-        for (const row of find(entityName).condition(field, code).selectField("shipmentId").limit(10).list())
+        for (const row of find(entityName).condition(field, code).selectField("shipmentId").limit(100).list())
             shipmentIds.add(row.shipmentId)
     if (!shipmentIds.size) return []
     return Array.from(
