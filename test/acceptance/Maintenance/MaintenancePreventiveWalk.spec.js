@@ -183,7 +183,7 @@ feature("two missed months of a room plan are coalesced into one catch-up; its c
             page("Reports/PreventiveComplianceReport", {
                 lastStandalone: "true",
                 facilityId: ids.mechanicalRoomId,
-                fromDate: localDay(-60)
+                dueDate_from: localDay(-60)
             })
         )
         return {

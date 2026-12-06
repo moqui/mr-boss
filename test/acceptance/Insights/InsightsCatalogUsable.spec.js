@@ -72,8 +72,8 @@ feature("a Customer Service manager finds Service level compliance, pins it and 
             {
                 entryId: "CustomerService.ServiceLevelCompliance",
                 organizationPartyId: ids.organizationId,
-                fromDate: "2026-10-01",
-                thruDate: "2026-10-31"
+                reportDate_from: "2026-10-01",
+                reportDate_thru: "2026-10-31"
             },
             "post"
         )
@@ -103,6 +103,8 @@ feature("a Customer Service manager finds Service level compliance, pins it and 
         opened.errors == ""
         opened.location.includes("/qapps/CustomerService/Reports/ServiceLevelCompliance")
         opened.location.includes("organizationPartyId=" + ids.organizationId)
+        // the range's first and last days, the last inclusive, under the owner's contract names
+        opened.location.includes("fromDate=2026-10-01") && opened.location.includes("thruDate=2026-10-31")
         ownerStatus == 200
     }
 })

@@ -109,17 +109,19 @@ spec({
 
 feature("the supervisor reads this month's backlog by team and drills to the team's work orders; a technician gets no report", {
     when() {
+        // the service's fromDate; the screen's period field from the same day on
         const options = {organizationPartyId: ids.organizationId, fromDate: monthStart, groupBy: "team"}
+        const screenOptions = {organizationPartyId: ids.organizationId, statusDate_from: monthStart, groupBy: "team"}
         const landing = asUser(users.supervisor, () => page("Reports", {lastStandalone: "true"}))
         const report = asUser(users.supervisor, () =>
-            page("Reports/WorkStatusReport", Object.assign({lastStandalone: "true"}, options))
+            page("Reports/WorkStatusReport", Object.assign({lastStandalone: "true"}, screenOptions))
         )
         const totals = statusAs(users.supervisor, options)
         const team = Array.from(totals.groupList).find(group => group.groupKey === ids.teamId) || {}
         const drilled = asUser(users.supervisor, () =>
             page(
                 "Reports/WorkStatusReport",
-                Object.assign({lastStandalone: "true", groupKey: ids.teamId, measure: "backlog", pageSize: 100}, options)
+                Object.assign({lastStandalone: "true", groupKey: ids.teamId, measure: "backlog", pageSize: 100}, screenOptions)
             )
         )
         const rows = statusAs(users.supervisor, Object.assign({groupKey: ids.teamId, measure: "backlog", pageSize: 100}, options))
@@ -161,14 +163,15 @@ feature("Insights' catalog lists work status and opens the same report with the 
                 .split("&")
                 .map(pair => pair.split("=").map(decodeURIComponent))
         )
-        const same = statusAs(users.system, Object.assign({groupBy: "team"}, query))
+        // the link names the screen's period field; the service takes its first day as fromDate
+        const same = statusAs(users.system, {groupBy: "team", organizationPartyId: query.organizationPartyId, fromDate: query.statusDate_from})
         return {entry: reports.find(row => row.entryId === "Maintenance.WorkStatus") || {}, link, query, same}
     },
     then({entry, link, query, same}) {
         entry.title == "Work status"
         link.url.startsWith("/qapps/Maintenance/Reports/WorkStatusReport?")
         query.organizationPartyId == ids.organizationId
-        query.fromDate == monthStart
+        query.statusDate_from == monthStart
         same.summary.openedCount == state.totals.openedCount
         same.summary.completedCount == state.totals.completedCount
         same.summary.backlogCount == state.totals.backlogCount

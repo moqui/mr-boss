@@ -118,7 +118,9 @@ spec({
 feature("people.hr runs headcount and turnover for Retail this year and exports it, the export's totals the report's", {
     when() {
         const options = {reportId: "headcount", organizationPartyId: ids.organizationId, fromDate: yearStart}
-        const report = asUser(users.hr, () => page("Reports", options))
+        // the screen's date-period field from the same day
+        const screenOptions = {reportId: "headcount", organizationPartyId: ids.organizationId, reportDate_from: yearStart}
+        const report = asUser(users.hr, () => page("Reports", screenOptions))
         const answer = asUser(users.hr, () => {
             ec.artifactExecution.disableAuthz()
             return invoke("mantle.humanres.PeopleReportServices.run#Report", options)
@@ -128,7 +130,7 @@ feature("people.hr runs headcount and turnover for Retail this year and exports 
                 ec.screen
                     .makeTest()
                     .rootScreen("component://mr-boss/screen/People.xml")
-                    .render("Reports/exportCsv", options, null).output || ""
+                    .render("Reports/exportCsv", screenOptions, null).output || ""
             )
         )
         return {report, answer, lines: csv.split("\r\n")}

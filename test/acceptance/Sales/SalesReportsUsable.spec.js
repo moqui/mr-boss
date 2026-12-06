@@ -117,17 +117,20 @@ spec({
 feature("the reader opens each report for Retail from All reports; each export agrees with the screen's count", {
     when() {
         const org = {organizationPartyId: ids.organizationId}
+        // the services' fromDate and thruDate; the screens' date-period fields over the same days
         const allDates = Object.assign({fromDate: "2000-01-01", thruDate: "2100-01-01"}, org)
+        const allDocuments = Object.assign({documentDate_from: "2000-01-01", documentDate_thru: "2100-01-01"}, org)
+        const allClosed = Object.assign({closedDate_from: "2000-01-01", closedDate_thru: "2100-01-01"}, org)
         return asUser(users.reader, () => ({
             catalogue: page("Reports/Catalogue", org),
             summary: page("Reports/SalesSummary", org),
-            analysis: page("Reports/SalesAnalysis", allDates),
+            analysis: page("Reports/SalesAnalysis", allDocuments),
             pipeline: page("Reports/PipelineAnalysis", org),
-            winLoss: page("Reports/WinLoss", allDates),
+            winLoss: page("Reports/WinLoss", allClosed),
             attainment: page("Reports/TargetAttainment", org),
             pipelineCsv: page("Reports/PipelineAnalysis", Object.assign({pageNoLimit: "true"}, org), "csv"),
             pipelineCount: system(() => invoke(F + "get#PipelineAnalysis", org).dealListCount),
-            winLossCsv: page("Reports/WinLoss", Object.assign({pageNoLimit: "true"}, allDates), "csv"),
+            winLossCsv: page("Reports/WinLoss", Object.assign({pageNoLimit: "true"}, allClosed), "csv"),
             winLossCount: system(() => invoke(F + "get#WinLoss", allDates).dealListCount)
         }))
     },
@@ -152,9 +155,11 @@ feature("Accounting's Sales analysis shows its finance columns over the same row
             thruDate: "2100-01-01",
             groupBy: "customer"
         }
+        // the screen's date-period field over the service's days
+        const screenOptions = {organizationPartyId: ids.organizationId, documentDate_from: "2000-01-01", documentDate_thru: "2100-01-01", groupBy: "customer"}
         return {
-            sales: page("Reports/SalesAnalysis", options, "csv"),
-            accounting: page("Reports/SalesAnalysis", options, "csv", "Accounting"),
+            sales: page("Reports/SalesAnalysis", screenOptions, "csv"),
+            accounting: page("Reports/SalesAnalysis", screenOptions, "csv", "Accounting"),
             rows: system(() => invoke("mantle.sales.SalesReportServices.run#SalesAnalysis", options)).analysisRows.length
         }
     },

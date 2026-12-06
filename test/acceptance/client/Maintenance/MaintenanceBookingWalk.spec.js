@@ -107,12 +107,8 @@ feature("the organizer moves the approved meeting and it waits for approval agai
         waitForText(planner, "Pending approval")
         // the approver finds it waiting again in Maintenance's BookingRequests, at its new time, and approves it there
         const approver = pages["maint.booking"]
-        // the walk's day only: the demo's handover request waits too, and stays waiting for the walks after this one
-        const next = planner.evaluate(
-            day => new Date(Date.parse(day + "T00:00:00Z") + 86400000).toISOString().substring(0, 10),
-            ids.day
-        )
-        approver.goto("/qapps/Maintenance/Scheduling/BookingRequests?fromDate=" + ids.day + "&thruDate=" + next).status == 200
+        // the walk's day only (the thru day is inclusive): the demo's handover request waits too, and stays waiting for the walks after this one
+        approver.goto("/qapps/Maintenance/Scheduling/BookingRequests?bookingDate_from=" + ids.day + "&bookingDate_thru=" + ids.day).status == 200
         waitForText(approver, "Room 101 Huddle")
         waitForText(approver, "16:00")
         approver.getByRole("button", {name: "Approve", exact: true}).first().click()

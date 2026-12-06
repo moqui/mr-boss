@@ -106,22 +106,21 @@ feature("the resource administrator records a reading of the van's odometer on a
 })
 
 // a weekday four weeks ahead (within Room 101's 90-day horizon, away from the demo's blackout and MaintenanceBookingWalk's day), as
-// yyyy-MM-dd in the browser, and the day after it
+// yyyy-MM-dd in the browser
 function bookingDays(page) {
     return page.evaluate(() => {
         const at = new Date(Date.now() + 28 * 86400000)
         while (at.getDay() === 0 || at.getDay() === 6) at.setDate(at.getDate() + 1)
         const two = n => String(n).padStart(2, "0")
         const text = day => day.getFullYear() + "-" + two(day.getMonth() + 1) + "-" + two(day.getDate())
-        const next = new Date(at.getTime() + 86400000)
-        return {day: text(at), next: text(next)}
+        return {day: text(at)}
     })
 }
 
 feature("the resource approver approves a booking of Room 101 from BookingRequests on a phone", {
     expect() {
         const planner = pages["maint.planner"]
-        const {day, next} = bookingDays(planner)
+        const {day} = bookingDays(planner)
         planner.goto("/qapps/Commons/Calendar/Schedules?view=day&date=" + day + "&type=room").status == 200
         waitForText(planner, "Room 101 Huddle")
         planner.getByRole("button", {name: "Book", exact: true}).click()
@@ -139,7 +138,7 @@ feature("the resource approver approves a booking of Room 101 from BookingReques
         planner.waitFor(() => (document.body.innerText || "").includes("waits for approval"))
 
         const approver = pages["maint.booking"]
-        approver.goto("/qapps/Maintenance/Scheduling/BookingRequests?fromDate=" + day + "&thruDate=" + next).status == 200
+        approver.goto("/qapps/Maintenance/Scheduling/BookingRequests?bookingDate_from=" + day + "&bookingDate_thru=" + day).status == 200
         waitForText(approver, "Room 101 Huddle")
         waitForText(approver, "09:00")
         fits(approver) == true
