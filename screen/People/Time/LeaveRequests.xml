@@ -27,8 +27,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="partyId"/>
     <parameter name="statusEnumId"/>
     <parameter name="leaveTypeEnumId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="leaveDate_period"/>
+    <parameter name="leaveDate_poffset"/>
+    <parameter name="leaveDate_pdate"/>
+    <parameter name="leaveDate_from"/>
+    <parameter name="leaveDate_thru"/>
     <parameter name="pageIndex"/>
     <!-- the request's terms, carried from the first step to the preview (never the reason) -->
     <parameter name="request"/>
@@ -64,9 +67,17 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="seesOthers" from="!!(caps.team || caps.hrView)"/>
         <set field="hrEditor" from="!!(caps.hrView &amp;&amp; caps.hrEdit)"/>
         <set field="showing" from="['mine', 'decide', 'all'].includes(show) ? show : (canDecide ? 'decide' : (seesOthers ? 'all' : 'mine'))"/>
+        <!-- the requests whose days meet the period [from, thru); find#Requests reads its through as a day taken in, so it gets the
+            period's last instant -->
+        <script><![CDATA[
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            leaveRange = findDates.dateRange('leaveDate', ec.l10n.localize('Leave dates'))
+            const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+            leaveLast = leaveRange.thru == null ? null : new Date(millis(leaveRange.thru) - 1)
+        ]]></script>
         <service-call name="mantle.humanres.LeaveServices.find#Requests" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), partyId:(partyId || null), statusEnumId:(statusEnumId || null),
-                    leaveTypeEnumId:(leaveTypeEnumId || null), fromDate:(fromDate || null), thruDate:(thruDate || null), pageIndex:(pageIndex || 0)}"/>
+                    leaveTypeEnumId:(leaveTypeEnumId || null), fromDate:leaveRange.from, thruDate:leaveLast, pageIndex:(pageIndex || 0)}"/>
         <script>ec.message.clearErrors()</script>
         <!-- the preview of the request's terms (the second step) -->
         <if condition="request == 'Y' &amp;&amp; rqTypeEnumId &amp;&amp; rqFromDate">
@@ -98,8 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
             ownEmployments = Array.from(people?.employments || []).filter(row => !row.thruDate || new Date(row.thruDate).getTime() > Date.now())
             employmentOptions = ownEmployments.map(row => ({key: row.partyRelationshipId,
                 text: (ec.entity.find('mantle.party.Organization').condition('partyId', row.organizationPartyId).disableAuthz().one()?.organizationName) || row.organizationPartyId}))
-            findValues = {show: showing, partyId: partyId || null, statusEnumId: statusEnumId || null, leaveTypeEnumId: leaveTypeEnumId || null,
-                fromDate: fromDate || null, thruDate: thruDate || null}
+            findValues = {show: showing, partyId: partyId || null, statusEnumId: statusEnumId || null, leaveTypeEnumId: leaveTypeEnumId || null}
             termValues = {request: 'Y', rqOrganizationPartyId: rqOrganizationPartyId || null, rqEmploymentId: rqEmploymentId || null,
                 rqTypeEnumId: rqTypeEnumId || (leaveTypeOptions[0]?.key || null), rqFromDate: rqFromDate || null, rqThruDate: rqThruDate || null,
                 rqPartEnumId: rqPartEnumId || 'LdpFull'}
@@ -113,6 +123,8 @@ along with this software (see the LICENSE.md file). If not, see
                 rqTypeEnumId: rqTypeEnumId || null, rqFromDate: rqFromDate || null, rqThruDate: rqThruDate || null, rqPartEnumId: rqPartEnumId || null,
                 operationKey: 'LR' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8)}
             calendarUrl = sharedLinks?.['Time/TeamCalendar'] || null
+            // last: a service is not run while the request has an error
+            findDates.reportInvalid(leaveRange)
         ]]></script>
     </actions>
     <widgets>
@@ -297,16 +309,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <drop-down allow-empty="true"><list-options list="leaveTypeOptions" key="${key}" text="${text}"/></drop-down>
                 </default-field>
             </field>
-            <field name="fromDate"><default-field title="From"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Through"><date-time type="date"/></default-field></field>
+            <field name="leaveDate"><default-field title="Leave dates"><date-period allow-empty="true"/></default-field></field>
             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
             <field-layout>
                 <field-row-big>
                     <field-ref name="show"/>
                     <field-ref name="statusEnumId"/>
                     <field-ref name="leaveTypeEnumId"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="leaveDate"/>
                     <field-ref name="submitButton"/>
                 </field-row-big>
             </field-layout>

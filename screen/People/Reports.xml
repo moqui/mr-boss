@@ -24,7 +24,12 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Reports" default-menu-index="14" menu-image="sym_o_bar_chart" menu-image-type="icon">
     <parameter name="reportId"/>
     <parameter name="organizationPartyId"/>
-    <parameter name="fromDate"/>
+    <!-- the period of a report with a start (reportDate, a date-period); thruDate is the as-of day of one without -->
+    <parameter name="reportDate_period"/>
+    <parameter name="reportDate_poffset"/>
+    <parameter name="reportDate_pdate"/>
+    <parameter name="reportDate_from"/>
+    <parameter name="reportDate_thru"/>
     <parameter name="thruDate"/>
     <parameter name="groupBy"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
@@ -41,8 +46,20 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
-        <set field="reportOptions" from="{reportId:reportId || null, organizationPartyId:organizationPartyId || null,
-                fromDate:fromDate || null, thruDate:thruDate || null, groupBy:groupBy || null}"/>
+        <!-- the period is [from, thru); run#Report takes its last instant as the through, which it reads inclusively. With no
+            period the report's own default (this month to now; qualifications from today), or the as-of day thruDate -->
+        <script><![CDATA[
+            const reportRange = ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('reportDate', ec.l10n.localize('Dates'))
+            const ranged = reportRange.from != null || reportRange.thru != null
+            const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+            const lastInstant = reportRange.thru == null ? null : new Date(millis(reportRange.thru) - 1)
+            reportOptions = {reportId: reportId || null, organizationPartyId: organizationPartyId || null, fromDate: reportRange.from,
+                thruDate: ranged ? lastInstant : (thruDate || null), groupBy: groupBy || null}
+            const param = name => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
+            periodParameters = {}
+            for (const suffix of ['_period', '_poffset', '_pdate', '_from', '_thru'])
+                if (param('reportDate' + suffix)) periodParameters['reportDate' + suffix] = param('reportDate' + suffix)
+        ]]></script>
     </always-actions>
     <actions>
         <service-call name="mantle.humanres.PeopleReportServices.get#Options" out-map="options" transaction="force-new" ignore-error="true"/>
@@ -66,11 +83,17 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="totals" from="answer?.totals || {}"/>
         <set field="sourceRows" from="Array.from(answer?.sourceRows || [])"/>
         <set field="currencyRows" from="Array.from(answer?.currencyRows || [])"/>
-        <set field="findValues" from="Object.assign({}, reportOptions, {reportId:chosen?.reportId || null,
-                groupBy:groupBy || 'organization'})"/>
+        <set field="findValues" from="{reportId:chosen?.reportId || null, organizationPartyId:organizationPartyId || null,
+                thruDate:thruDate || null, groupBy:groupBy || 'organization'}"/>
         <set field="takes" from="Array.from(chosen?.options || [])"/>
         <set field="groupOptions" from="[{value:'organization', label:'Employer'}, {value:'department', label:'Department'}, {value:'none', label:'All together'}]"/>
-        <set field="exportParameters" from="Object.assign({}, reportOptions, {reportId:shownId})"/>
+        <set field="exportParameters" from="Object.assign({reportId:shownId, organizationPartyId:organizationPartyId || null,
+                thruDate:thruDate || null, groupBy:groupBy || null}, periodParameters)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            findDates.reportInvalid(findDates.dateRange('reportDate', ec.l10n.localize('Dates')))
+        }</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -103,12 +126,12 @@ along with this software (see the LICENSE.md file). If not, see
                             <drop-down><list-options list="groupOptions" key="${value}" text="${label}"/></drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate" hide="!takes.includes('fromDate')">
-                        <default-field title="From" tooltip="The first of the month when empty (today for qualifications)">
-                            <date-time type="date"/></default-field>
+                    <field name="reportDate" hide="!takes.includes('fromDate')">
+                        <default-field title="Dates" tooltip="This month to today when empty; qualifications from today">
+                            <date-period allow-empty="true"/></default-field>
                     </field>
-                    <field name="thruDate">
-                        <default-field title="Through" tooltip="Today when empty; the as-of date of headcount and leave balances">
+                    <field name="thruDate" hide="takes.includes('fromDate')">
+                        <default-field title="As of" tooltip="Today when empty">
                             <date-time type="date"/></default-field>
                     </field>
                     <field name="submit"><default-field title=""><submit text="Show report" type="primary"/></default-field></field>
@@ -119,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-ref name="groupBy"/>
                         </field-row-big>
                         <field-row-big>
-                            <field-ref name="fromDate"/>
+                            <field-ref name="reportDate"/>
                             <field-ref name="thruDate"/>
                             <field-ref name="submit"/>
                         </field-row-big>
