@@ -26,18 +26,24 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="orderId"/>
     <parameter name="facilityId"/>
-    <parameter name="dueFrom"/>
-    <parameter name="dueThru"/>
+    <parameter name="dueDate_period"/>
+    <parameter name="dueDate_poffset"/>
+    <parameter name="dueDate_pdate"/>
+    <parameter name="dueDate_from"/>
+    <parameter name="dueDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <transition-include name="purchaseReceiptChoices" location="component://mr-boss/template/PurchasingReceiptDetail.xml"/>
     <transition-include name="prepareReceipt" location="component://mr-boss/template/PurchasingReceiptDetail.xml"/>
     <actions>
+        <!-- the due dates of the find (a date-period) -->
+        <set field="dueRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('dueDate',
+                ec.l10n.localize('Due'))"/>
         <service-call name="ironstone.purchasing.ReceiptServices.find#ExpectedReceipts" out-map="found"
                 transaction="force-new" ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, supplierPartyId:supplierPartyId, organizationPartyId:organizationPartyId,
-                    orderId:orderId, facilityId:facilityId, dueFrom:dueFrom || null, dueThru:dueThru || null,
+                    orderId:orderId, facilityId:facilityId, dueFrom:dueRange.from, dueThru:dueRange.thru,
                     pageIndex:pageIndex, pageSize:pageSize}"/>
         <set field="receiptRows" from="found?.receiptRows || []"/>
         <set field="receiptRowsCount" from="found?.receiptRowsCount"/>
@@ -51,9 +57,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="viewLinks" from="[['', 'Expected'], ['partial', 'Partly received'], ['late', 'Late'], ['held', 'Held'],
                 ['completed', 'Completed'], ['all', 'All']]
                 .map(([key, label]) =&gt; ({key, label, current: (view || '') == key}))"/>
-        <set field="filtered" from="!!(view || supplierPartyId || orderId || facilityId || dueFrom || dueThru)"/>
+        <set field="filtered" from="!!(view || supplierPartyId || orderId || facilityId || dueRange.from || dueRange.thru)"/>
         <set field="emptyText" from="filtered ? 'No purchase order line matches these filters.'
                 : 'Nothing is expected from your suppliers. The lines of approved purchase orders show here until they arrive.'"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(dueRange)</script>
     </actions>
     <widgets>
         <context title="Receipts"/>
@@ -126,14 +134,9 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </header-field>
                     </field>
-                    <field name="dueFrom">
-                        <header-field title="Due from">
-                            <date-time type="date"/>
-                        </header-field>
-                    </field>
-                    <field name="dueThru">
-                        <header-field title="Due through">
-                            <date-time type="date"/>
+                    <field name="dueDate">
+                        <header-field title="Due">
+                            <date-period/>
                         </header-field>
                     </field>
                     <field name="dueText">

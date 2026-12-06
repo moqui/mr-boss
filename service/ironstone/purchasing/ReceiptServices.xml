@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="orderId"/>
             <parameter name="facilityId"/>
             <parameter name="dueFrom" type="Timestamp"/>
-            <parameter name="dueThru" type="Timestamp"/>
+            <parameter name="dueThru" type="Timestamp"><description>Exclusive: the lines due before it.</description></parameter>
             <parameter name="pageIndex"/>
             <parameter name="pageSize"/>
         </in-parameters>

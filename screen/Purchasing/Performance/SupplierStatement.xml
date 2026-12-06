@@ -22,6 +22,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="supplierPartyId"/>
     <parameter name="currencyUomId"/>
+    <parameter name="statementDate_period"/>
+    <parameter name="statementDate_poffset"/>
+    <parameter name="statementDate_pdate"/>
+    <parameter name="statementDate_from"/>
+    <parameter name="statementDate_thru"/>
+    <!-- the report catalog (Insights) opens the report with its days, thru inclusive -->
     <parameter name="fromDate"/>
     <parameter name="thruDate"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
@@ -34,8 +40,15 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
+        <!-- the bill and payment dates of the find (a date-period), the last 90 days when none is given -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            findRange = findDates.dateRange('statementDate', ec.l10n.localize('Dates'),
+                    fromDate || thruDate ? {_from:fromDate, _thru:thruDate} : {_period:'30d', _poffset:'-3'})
+            findRangeParameters = findDates.rangeParameters('statementDate')
+        ]]></script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, supplierPartyId:supplierPartyId || null,
-                currencyUomId:currencyUomId || null, fromDate:fromDate || null, thruDate:thruDate || null}"/>
+                currencyUomId:currencyUomId || null, fromDate:findRange.from, thruDate:findRange.thru}"/>
     </always-actions>
     <actions>
         <set field="financeRead" from="!!(purchasing.capabilities.financialRead || purchasing.capabilities.payableRead)"/>
@@ -50,7 +63,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="balanceRows" from="answer?.balanceRows || []"/>
         <script>if (answer) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow', 'PageRangeHigh'])
             context['statementRows' + key] = answer['statementRows' + key]</script>
-        <set field="exportParameters" from="options"/>
+        <set field="exportParameters" from="Object.assign({}, options, {fromDate:null, thruDate:null}, findRangeParameters)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(findRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -89,10 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate">
-                        <default-field title="From" tooltip="90 days before the end when empty"><date-time type="date"/></default-field>
-                    </field>
-                    <field name="thruDate"><default-field title="Through" tooltip="Today when empty"><date-time type="date"/></default-field></field>
+                    <field name="statementDate"><default-field title="Dates"><date-period/></default-field></field>
                     <field name="submit"><default-field title=""><submit text="Show statement" type="primary"/></default-field></field>
                     <field-layout>
                         <field-row-big>
@@ -101,8 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-ref name="currencyUomId"/>
                         </field-row-big>
                         <field-row-big>
-                            <field-ref name="fromDate"/>
-                            <field-ref name="thruDate"/>
+                            <field-ref name="statementDate"/>
                         </field-row-big>
                         <field-ref name="submit"/>
                     </field-layout>

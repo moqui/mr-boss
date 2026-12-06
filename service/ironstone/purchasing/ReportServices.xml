@@ -107,8 +107,9 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="supplierPartyId"/>
             <parameter name="productId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
+            <parameter name="fromDate"><description>A timestamp or a day (its start).</description></parameter>
+            <parameter name="thruDate"><description>Exclusive: a timestamp or a day (its start), the period ending before
+                it.</description></parameter>
             <parameter name="groupBy"/>
         </in-parameters>
         <out-parameters>
@@ -146,8 +147,9 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="supplierPartyId"/>
             <parameter name="stageEnumId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
+            <parameter name="fromDate"><description>A timestamp or a day (its start).</description></parameter>
+            <parameter name="thruDate"><description>Exclusive: a timestamp or a day (its start), the period ending before
+                it.</description></parameter>
             <parameter name="view"/>
         </in-parameters>
         <out-parameters>
@@ -170,8 +172,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="requestId"/>
             <parameter name="orderId"/>
             <parameter name="supplierPartyId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
+            <parameter name="fromDate"><description>A timestamp or a day (its start).</description></parameter>
+            <parameter name="thruDate"><description>Exclusive: a timestamp or a day (its start), the period ending before
+                it.</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="answer" type="Map"/>
@@ -191,8 +194,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productId"/>
             <parameter name="supplierPartyId"/>
             <parameter name="facilityId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
+            <parameter name="fromDate"><description>A timestamp or a day (its start).</description></parameter>
+            <parameter name="thruDate"><description>Exclusive: a timestamp or a day (its start), the period ending before
+                it.</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="answer" type="Map"/>
@@ -211,8 +215,9 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="supplierPartyId"/>
             <parameter name="currencyUomId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
+            <parameter name="fromDate"><description>A timestamp or a day (its start).</description></parameter>
+            <parameter name="thruDate"><description>Exclusive: a timestamp or a day (its start), the period ending before
+                it.</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="answer" type="Map"/>

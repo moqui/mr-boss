@@ -24,6 +24,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="supplierPartyId"/>
     <parameter name="stageEnumId"/>
+    <parameter name="commitmentDate_period"/>
+    <parameter name="commitmentDate_poffset"/>
+    <parameter name="commitmentDate_pdate"/>
+    <parameter name="commitmentDate_from"/>
+    <parameter name="commitmentDate_thru"/>
+    <!-- the report catalog (Insights) opens the report with its days, thru inclusive -->
     <parameter name="fromDate"/>
     <parameter name="thruDate"/>
     <parameter name="view"/>
@@ -37,8 +43,15 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
+        <!-- the commitment dates of the find (a date-period), every date when none is given -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            findRange = findDates.dateRange('commitmentDate', ec.l10n.localize('Committed'),
+                    fromDate || thruDate ? {_from:fromDate, _thru:thruDate} : null)
+            findRangeParameters = findDates.rangeParameters('commitmentDate')
+        ]]></script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, supplierPartyId:supplierPartyId || null,
-                stageEnumId:stageEnumId || null, fromDate:fromDate || null, thruDate:thruDate || null, view:view || 'open'}"/>
+                stageEnumId:stageEnumId || null, fromDate:findRange.from, thruDate:findRange.thru, view:view || 'open'}"/>
     </always-actions>
     <actions>
         <service-call name="ironstone.purchasing.ReportServices.get#PurchaseCommitments" out-map="found"
@@ -50,9 +63,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="totalRows" from="answer?.totalRows || []"/>
         <script>if (answer) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow', 'PageRangeHigh'])
             context['commitmentRows' + key] = answer['commitmentRows' + key]</script>
-        <set field="exportParameters" from="options"/>
+        <set field="exportParameters" from="Object.assign({}, options, {fromDate:null, thruDate:null}, findRangeParameters)"/>
         <set field="stageOptions" from="[{value:'BcsRequest', label:'Request'}, {value:'BcsOrder', label:'Purchase order'},
                 {value:'BcsExpense', label:'Actual'}]"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(findRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -94,8 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate"><default-field title="From"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Through"><date-time type="date"/></default-field></field>
+            <field name="commitmentDate"><default-field title="Committed"><date-period/></default-field></field>
             <field name="submit"><default-field title=""><submit text="Show report" type="primary"/></default-field></field>
             <field-layout>
                 <field-row-big>
@@ -105,8 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row-big>
                 <field-row-big>
                     <field-ref name="view"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="commitmentDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

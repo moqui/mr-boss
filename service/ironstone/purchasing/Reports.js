@@ -101,21 +101,19 @@ function scopeOf(p) {
 }
 // The start of a day (yyyy-MM-dd) in the user's time zone, in milliseconds.
 const dayStart = day => ms(ec.l10n.parseTimestamp(String(day).slice(0, 10), "yyyy-MM-dd"))
-// The period [from, thru) of a report: the days given, the through day included whole, else defaultDays to the end of today.
-// Refuses one that ends before it starts or is longer than two years (PERIOD_INVALID).
+// The period [from, thru) of a report: fromDate and thruDate as given, each a timestamp or a day (its start), thruDate
+// exclusive; without thruDate the end of today, and without fromDate defaultDays before the end. Its text names the first
+// and the last day. Refuses one that ends before it starts or is longer than two years (PERIOD_INVALID).
 function periodOf(p, defaultDays) {
     const dayOrStamp = value => (/^\d{4}-\d{2}-\d{2}$/.test(String(value).trim()) ? dayStart(value) : ms(value))
-    const thruDay = blank(p.thruDate)
-        ? dayOf(now())
-        : /^\d{4}-\d{2}-\d{2}/.test(String(p.thruDate))
-          ? String(p.thruDate).slice(0, 10)
-          : dayOf(p.thruDate)
-    const thru = dayStart(ec.l10n.format(new Date(dayStart(thruDay) + dayMs + 3 * 3600000), "yyyy-MM-dd"))
+    const thru = blank(p.thruDate)
+        ? dayStart(ec.l10n.format(new Date(dayStart(dayOf(now())) + dayMs + 3 * 3600000), "yyyy-MM-dd"))
+        : dayOrStamp(p.thruDate)
     const from = blank(p.fromDate) ? thru - defaultDays * dayMs : dayOrStamp(p.fromDate)
     if (!Number.isFinite(from) || !Number.isFinite(thru) || thru <= from)
         denied("PERIOD_INVALID", "Choose a period that ends after it starts")
     if (thru - from > 731 * dayMs) denied("PERIOD_INVALID", "A report period is at most two years")
-    return {from, thru, text: dayOf(from) + " to " + thruDay}
+    return {from, thru, text: dayOf(from) + " to " + dayOf(thru - 1)}
 }
 // The frame every report answers: the snapshot time, the filters in words and what it left out (each a sentence).
 function frame(scope, filters, omitted) {
