@@ -23,8 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="kind"/>
     <parameter name="statusId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="requestedDate_period"/>
+    <parameter name="requestedDate_poffset"/>
+    <parameter name="requestedDate_pdate"/>
+    <parameter name="requestedDate_from"/>
+    <parameter name="requestedDate_thru"/>
     <parameter name="pageIndex"/>
 
     <transition name="choices" read-only="true">
@@ -37,9 +40,12 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
+        <!-- the Requested period of the find (a date-period field), or its from and thru days: [from, thru) -->
+        <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
+        <set field="requested" from="findDates.dateRange('requestedDate', ec.l10n.localize('Requested'))"/>
         <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it, F129) -->
         <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.party.IdentityServices.find#LifecycleOperations', {organizationPartyId:(organizationPartyId || null), kind:(kind || null), statusId:(statusId || null),
-                    fromDate:(fromDate || null), thruDate:(thruDate || null), pageIndex:(pageIndex || 0), pageSize:50}, ec.l10n.localize('Lifecycle operations are not available to you.'))"/>
+                    fromDate:requested.from, thruDate:requested.thru, pageIndex:(pageIndex || 0), pageSize:50}, ec.l10n.localize('Lifecycle operations are not available to you.'))"/>
         <set field="found" from="called.out"/>
         <set field="failure" from="called.failure"/>
         <script><![CDATA[
@@ -48,8 +54,12 @@ along with this software (see the LICENSE.md file). If not, see
                 requestedText: when(row.requestedDate), effectiveText: row.effectiveDate ? when(row.effectiveDate) : ec.l10n.localize('At once')}))
         ]]></script>
         <set field="operationListCount" from="found?.operationListCount || 0"/>
-        <set field="filtered" from="!!(organizationPartyId || kind || statusId || fromDate || thruDate)"/>
-        <set field="findValues" from="{organizationPartyId:organizationPartyId, kind:kind, statusId:statusId, fromDate:fromDate, thruDate:thruDate}"/>
+        <set field="filtered" from="!!(organizationPartyId || kind || statusId || requested.from || requested.thru)"/>
+        <set field="findValues" from="{organizationPartyId:organizationPartyId, kind:kind, statusId:statusId, requestedDate_period:requestedDate_period,
+                requestedDate_poffset:requestedDate_poffset, requestedDate_pdate:requestedDate_pdate, requestedDate_from:requestedDate_from,
+                requestedDate_thru:requestedDate_thru}"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(requested)</script>
     </actions>
     <widgets>
         <container style="q-mb-sm">
@@ -81,16 +91,14 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate"><default-field title="Requested from"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Before"><date-time type="date"/></default-field></field>
+            <field name="requestedDate"><default-field title="Requested"><date-period allow-empty="true"/></default-field></field>
             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
             <field-layout>
                 <field-row-big>
                     <field-ref name="organizationPartyId"/>
                     <field-ref name="kind"/>
                     <field-ref name="statusId"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="requestedDate"/>
                     <field-ref name="submitButton"/>
                 </field-row-big>
             </field-layout>

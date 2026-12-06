@@ -30,7 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
             incident, decision, action or setting, by id), the kind and format, counts (rows, recipients as a number,
             never addresses), the outcome, the reason given and the trace it belongs to (correlation). A line's other
             attributes (a setting's value, a list of addresses) are never answered. Narrowed by source, actorUserId,
-            subject (an id, whole), correlation and dates, each a structured filter, never a query text. The instance
+            subject (an id, whole), correlation and dates (fromDate, by default 30 days ago, to thruDate, by default now:
+            thruDate itself is not included), each a structured filter, never a query text. The instance
             keeps these lines as long as it keeps its logs. forExport answers one bounded page. Needs ADMIN_AUDIT_VIEW
             under Admin.</description>
         <in-parameters>
