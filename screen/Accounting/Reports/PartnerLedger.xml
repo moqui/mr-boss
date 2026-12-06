@@ -25,21 +25,31 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="invoiceType"/>
     <parameter name="partyId"/>
     <parameter name="timePeriodId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="accountingDate_period"/>
+    <parameter name="accountingDate_poffset"/>
+    <parameter name="accountingDate_pdate"/>
+    <parameter name="accountingDate_from"/>
+    <parameter name="accountingDate_thru"/>
     <parameter name="amountUomId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
         <set field="invoiceType" from="invoiceType == 'payable' ? 'payable' : 'receivable'"/>
-        <set field="reportOptions"
-                from="{organizationPartyId, invoiceType, partyId, timePeriodId, fromDate, thruDate, amountUomId}"/>
+        <!-- the report's dates (a date-period): the links carry the field's parameters (reportOptions), the service the range
+            as fromDate and thruDate, thru exclusive (serviceOptions) -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            accountingRange = findDates.dateRange('accountingDate', ec.l10n.localize('Accounting date'))
+            reportOptions = Object.assign({organizationPartyId, invoiceType, partyId, timePeriodId, amountUomId},
+                    findDates.rangeParameters('accountingDate'))
+            serviceOptions = Object.assign({}, reportOptions, {fromDate: accountingRange.from, thruDate: accountingRange.thru})
+        ]]></script>
         <set field="report" from="null"/>
         <set field="reportError" from="null"/>
         <if condition="organizationPartyId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.ledger.LedgerReportServices.run#PartnerLedger').requireNewTransaction(true)
-                        .parameters(reportOptions).call()
+                        .parameters(serviceOptions).call()
                 if (probed != null) report = Object.assign({}, report || {}, probed)
             }</script>
             <if condition="ec.message.hasError()">
@@ -59,6 +69,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="reportScreen" value="PartnerLedger"/>
         <set field="reportAsOf" from="report?.asOf"/>
         <set field="reportIncomplete" from="report &amp;&amp; !report.complete ? [report.incompleteReason] : []"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(accountingRange)</script>
     </actions>
     <widgets>
         <section-include name="ReportHeader" location="component://mr-boss/template/AccountingReportParts.xml"/>
@@ -103,14 +115,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From">
-                    <date-time type="date"/>
-                </default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="The report includes entries before this day, not on it">
-                    <date-time type="date"/>
+            <field name="accountingDate">
+                <default-field title="Accounting date">
+                    <date-period/>
                 </default-field>
             </field>
             <field name="submit">
@@ -126,8 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row>
                 <field-row>
                     <field-ref name="timePeriodId"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="accountingDate"/>
                 </field-row>
                 <field-ref name="submit"/>
             </field-layout>

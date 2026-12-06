@@ -33,6 +33,8 @@ const queueTitles = {
     all: ec.l10n.localize("All payments")
 }
 const filterNames = ["queue", "partyId", "paymentInstrumentEnumId", "statusId", "currencyUomId", "fromDay", "throughDay", "text"]
+// the list's date-period field, whose days the screen passes as fromDay and throughDay: carried back from a payment as it was
+const dateNames = ["_period", "_poffset", "_pdate", "_from", "_thru"].map(suffix => "effectiveDate" + suffix)
 const gatewayFilterNames = [
     "paymentId",
     "partyId",
@@ -123,7 +125,9 @@ function findParameters(value) {
     if (typeof value !== "string" || value.length > 8192) throw new Error(ec.l10n.localize("Payment filters are not available"))
     const decoded = JSON.parse(value)
     return Object.fromEntries(
-        [...filterNames, "pageIndex", "pageSize"].filter(key => decoded[key] != null).map(key => [key, decoded[key]])
+        [...filterNames, ...dateNames, "pageIndex", "pageSize"]
+            .filter(key => decoded[key] != null)
+            .map(key => [key, decoded[key]])
     )
 }
 
@@ -202,7 +206,12 @@ function listContext(parameters) {
     const cap = result.capabilities || {}
     const baseCurrencyUomId = scope.organizationPartyId ? policy.preference(scope.organizationPartyId).baseCurrencyUomId : null
     const findJson = JSON.stringify(
-        Object.assign({}, filters, {pageIndex: parameters.pageIndex || 0, pageSize: parameters.pageSize || 20})
+        Object.assign(
+            {},
+            filters,
+            Object.fromEntries(dateNames.filter(key => parameters[key]).map(key => [key, String(parameters[key])])),
+            {pageIndex: parameters.pageIndex || 0, pageSize: parameters.pageSize || 20}
+        )
     )
     const records =
         cap.canRead === true

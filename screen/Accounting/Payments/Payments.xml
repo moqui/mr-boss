@@ -25,8 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="paymentInstrumentEnumId"/>
     <parameter name="statusId"/>
     <parameter name="currencyUomId"/>
-    <parameter name="fromDay"/>
-    <parameter name="throughDay"/>
+    <parameter name="effectiveDate_period"/>
+    <parameter name="effectiveDate_poffset"/>
+    <parameter name="effectiveDate_pdate"/>
+    <parameter name="effectiveDate_from"/>
+    <parameter name="effectiveDate_thru"/>
     <parameter name="text"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
@@ -35,9 +38,20 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="savePaymentDraft" location="component://mr-boss/template/AccountingPayments.xml"/>
     <transition-include name="previewInternalTransfer" location="component://mr-boss/template/AccountingPayments.xml"/>
     <actions>
+        <!-- the payment dates of the find (a date-period), as the service's fromDay and throughDay: its first and last
+            day -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            findRange = findDates.dateRange('effectiveDate', ec.l10n.localize('Date'))
+            const dayOf = (value) => value == null ? null : ec.l10n.format(value, 'yyyy-MM-dd')
+            fromDay = dayOf(findRange.from)
+            throughDay = findRange.thru == null ? null : dayOf(new Date(ec.user.timestampMillis(findRange.thru) - 1))
+        ]]></script>
         <service-call name="ironstone.accounting.PaymentScreenServices.get#PaymentListContext"
                 in-map="context"
                 out-map="context"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(findRange)</script>
     </actions>
     <widgets>
         <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
@@ -150,14 +164,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <display/>
                                 </default-field>
                             </field>
-                            <field name="fromDay">
-                                <header-field title="From">
-                                    <date-time type="date"/>
-                                </header-field>
-                            </field>
-                            <field name="throughDay">
-                                <header-field title="Through">
-                                    <date-time type="date"/>
+                            <field name="effectiveDate">
+                                <header-field title="Date">
+                                    <date-period/>
                                 </header-field>
                             </field>
                             <field name="paymentInstrumentEnumId">

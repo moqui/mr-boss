@@ -25,17 +25,31 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="paymentGatewayConfigId"/>
     <parameter name="action"/>
     <parameter name="outcome"/>
-    <parameter name="fromDay"/>
-    <parameter name="throughDay"/>
+    <parameter name="transactionDate_period"/>
+    <parameter name="transactionDate_poffset"/>
+    <parameter name="transactionDate_pdate"/>
+    <parameter name="transactionDate_from"/>
+    <parameter name="transactionDate_thru"/>
     <parameter name="text"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
+        <!-- the transaction dates of the find (a date-period), as the service's fromDay and throughDay: its first and last
+            day -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            findRange = findDates.dateRange('transactionDate', ec.l10n.localize('Date'))
+            const dayOf = (value) => value == null ? null : ec.l10n.format(value, 'yyyy-MM-dd')
+            fromDay = dayOf(findRange.from)
+            throughDay = findRange.thru == null ? null : dayOf(new Date(ec.user.timestampMillis(findRange.thru) - 1))
+        ]]></script>
         <service-call name="ironstone.accounting.PaymentScreenServices.get#GatewayTransactionsContext"
                 in-map="context"
                 out-map="context"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(findRange)</script>
     </actions>
     <widgets>
         <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
@@ -137,14 +151,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <display/>
                                 </default-field>
                             </field>
-                            <field name="fromDay">
-                                <header-field title="From">
-                                    <date-time type="date"/>
-                                </header-field>
-                            </field>
-                            <field name="throughDay">
-                                <header-field title="Through">
-                                    <date-time type="date"/>
+                            <field name="transactionDate">
+                                <header-field title="Date">
+                                    <date-period/>
                                 </header-field>
                             </field>
                             <field name="amount" align="right">

@@ -23,6 +23,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="productId"/>
     <parameter name="supplierPartyId"/>
+    <parameter name="orderDate_period"/>
+    <parameter name="orderDate_poffset"/>
+    <parameter name="orderDate_pdate"/>
+    <parameter name="orderDate_from"/>
+    <parameter name="orderDate_thru"/>
+    <!-- the report catalog (Insights) opens the report with its days, thru inclusive -->
     <parameter name="fromDate"/>
     <parameter name="thruDate"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
@@ -35,8 +41,20 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
+        <!-- the quote and order dates of the find (a date-period); when none is given the 365 days through today in the
+            user's zone, the year Product360's Purchase history tab reads (get#PurchaseHistory's own default) -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const today = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
+            // from noon, so a daylight saving change on the way does not move the day
+            const noon = ec.user.timestampMillis(ec.l10n.parseTimestamp(today + ' 12:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))
+            const yearFrom = ec.l10n.format(new Date(noon - 364 * 86400000), 'yyyy-MM-dd')
+            findRange = findDates.dateRange('orderDate', ec.l10n.localize('Ordered'),
+                    fromDate || thruDate ? {_from:fromDate, _thru:thruDate} : {_from:yearFrom, _thru:today})
+            findRangeParameters = findDates.rangeParameters('orderDate')
+        ]]></script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, productId:productId || null,
-                supplierPartyId:supplierPartyId || null, fromDate:fromDate || null, thruDate:thruDate || null}"/>
+                supplierPartyId:supplierPartyId || null, fromDate:findRange.from, thruDate:findRange.thru}"/>
     </always-actions>
     <actions>
         <service-call name="ironstone.purchasing.ReportServices.get#PurchaseHistory" out-map="found"
@@ -47,7 +65,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="historyRows" from="answer?.historyRows || []"/>
         <script>if (answer) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow', 'PageRangeHigh'])
             context['historyRows' + key] = answer['historyRows' + key]</script>
-        <set field="exportParameters" from="options"/>
+        <set field="exportParameters" from="Object.assign({}, options, {fromDate:null, thruDate:null}, findRangeParameters)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(findRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -82,10 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="A year before the end when empty"><date-time type="date"/></default-field>
-            </field>
-            <field name="thruDate"><default-field title="Through" tooltip="Today when empty"><date-time type="date"/></default-field></field>
+            <field name="orderDate"><default-field title="Ordered"><date-period/></default-field></field>
             <field name="submit"><default-field title=""><submit text="Show report" type="primary"/></default-field></field>
             <field-layout>
                 <field-row-big>
@@ -94,8 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field-ref name="organizationPartyId"/>
                 </field-row-big>
                 <field-row-big>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="orderDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

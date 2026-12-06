@@ -24,13 +24,14 @@ spec({
             invoke("create#mantle.party.Organization", {partyId: formulaSupplier, organizationName: "=SUM(1+1)"})
             invoke("create#mantle.party.PartyRole", {partyId: formulaSupplier, roleTypeId: "Supplier"})
             // a request line's reservation of 100, its purchase order line converting all of it and the bill's actual
-            // converting the order's, and another request line's open reservation of 40, all in January 2001
-            const commitment = (id, stageEnumId, statusId, amount, convertedFromId, sourceEntityName, sourceId) =>
+            // converting the order's, and another request line's open reservation of 40, all in January 2001; an open
+            // reservation of 5 on its last day and one of 7 on the first day after it
+            const commitment = (id, stageEnumId, statusId, amount, convertedFromId, sourceEntityName, sourceId, commitmentDate) =>
                 invoke("create#mantle.other.budget.BudgetCommitment", {
                     budgetCommitmentId: prefix + "_" + id,
                     organizationPartyId: ids.organizationId,
                     glAccountId: "510000",
-                    commitmentDate: "2001-01-10",
+                    commitmentDate: commitmentDate || "2001-01-10",
                     sourceEntityName,
                     sourceId,
                     sourceItemId: "01",
@@ -46,6 +47,8 @@ spec({
             commitment("PO", "BcsOrder", "BcConverted", 100, prefix + "_REQ", "mantle.order.OrderHeader", prefix + "_PO")
             commitment("ACT", "BcsExpense", "BcActual", 100, prefix + "_PO", "mantle.account.invoice.Invoice", prefix + "_BILL")
             commitment("OPEN", "BcsRequest", "BcReserved", 40, null, "mantle.request.Request", prefix + "_REQ2")
+            commitment("LAST", "BcsRequest", "BcReserved", 5, null, "mantle.request.Request", prefix + "_REQ3", "2001-01-31")
+            commitment("AFTER", "BcsRequest", "BcReserved", 7, null, "mantle.request.Request", prefix + "_REQ4", "2001-02-01")
         })
     },
     cleanupSpec() {
@@ -56,7 +59,8 @@ spec({
 
 feature("Commitments counts a reservation, its order and its actual once; a buyer sees the amounts withheld", {
     when() {
-        const options = {organizationPartyId: ids.organizationId, fromDate: "2001-01-01", thruDate: "2001-01-31"}
+        // January 2001: the thru day is the first one after it
+        const options = {organizationPartyId: ids.organizationId, fromDate: "2001-01-01", thruDate: "2001-02-01"}
         const finance = asUser("john.doe", () => invoke(R + "get#PurchaseCommitments", options).answer)
         const all = asUser("john.doe", () => invoke(R + "get#PurchaseCommitments", Object.assign({view: "all"}, options)).answer)
         const buyer = asUser(users.buyer, () => invoke(R + "get#PurchaseCommitments", options).answer)
@@ -64,14 +68,15 @@ feature("Commitments counts a reservation, its order and its actual once; a buye
     },
     then({finance, all, buyer}) {
         finance.totalRows.length == 1
-        finance.totalRows[0].reserved == "40.00"
+        // the reservation on the last day is in, the one on the thru day is not
+        finance.totalRows[0].reserved == "45.00"
         finance.totalRows[0].ordered == "0.00"
         finance.totalRows[0].actual == "100.00"
         // open view: the open reservation and the actual; every commitment: the converted ones too, open nothing
-        finance.commitmentRows.length == 2
-        all.commitmentRows.length == 4
+        finance.commitmentRows.length == 3
+        all.commitmentRows.length == 5
         all.totalRows[0].actual == "100.00"
-        buyer.commitmentRows.length == 2
+        buyer.commitmentRows.length == 3
         buyer.commitmentRows.every(row => row.openText == "Withheld" && row.openAmount == null)
         buyer.totalRows[0].actualText == "Withheld"
         buyer.omittedText.includes("Commitment amounts are withheld")

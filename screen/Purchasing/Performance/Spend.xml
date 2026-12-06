@@ -23,6 +23,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="supplierPartyId"/>
     <parameter name="productId"/>
+    <parameter name="spendDate_period"/>
+    <parameter name="spendDate_poffset"/>
+    <parameter name="spendDate_pdate"/>
+    <parameter name="spendDate_from"/>
+    <parameter name="spendDate_thru"/>
+    <!-- the report catalog (Insights) opens the report with its days, thru inclusive -->
     <parameter name="fromDate"/>
     <parameter name="thruDate"/>
     <parameter name="groupBy"/>
@@ -36,8 +42,15 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
+        <!-- the dates of the find (a date-period), the last 90 days when none is given -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            findRange = findDates.dateRange('spendDate', ec.l10n.localize('Dates'),
+                    fromDate || thruDate ? {_from:fromDate, _thru:thruDate} : {_period:'30d', _poffset:'-3'})
+            findRangeParameters = findDates.rangeParameters('spendDate')
+        ]]></script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, supplierPartyId:supplierPartyId || null,
-                productId:productId || null, fromDate:fromDate || null, thruDate:thruDate || null, groupBy:groupBy || 'supplier'}"/>
+                productId:productId || null, fromDate:findRange.from, thruDate:findRange.thru, groupBy:groupBy || 'supplier'}"/>
     </always-actions>
     <actions>
         <service-call name="ironstone.purchasing.ReportServices.get#PurchaseSpend" out-map="found"
@@ -49,8 +62,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="totalRows" from="answer?.totalRows || []"/>
         <script>if (answer) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow', 'PageRangeHigh'])
             context['spendRows' + key] = answer['spendRows' + key]</script>
-        <set field="exportParameters" from="options"/>
+        <set field="exportParameters" from="Object.assign({}, options, {fromDate:null, thruDate:null}, findRangeParameters)"/>
         <set field="groupOptions" from="[{value:'supplier', label:'Supplier'}, {value:'product', label:'Product'}, {value:'month', label:'Month'}]"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(findRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -92,12 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="90 days before the end when empty"><date-time type="date"/></default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty"><date-time type="date"/></default-field>
-            </field>
+            <field name="spendDate"><default-field title="Dates"><date-period/></default-field></field>
             <field name="submit"><default-field title=""><submit text="Show report" type="primary"/></default-field></field>
             <field-layout>
                 <field-row-big>
@@ -107,8 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row-big>
                 <field-row-big>
                     <field-ref name="groupBy"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="spendDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

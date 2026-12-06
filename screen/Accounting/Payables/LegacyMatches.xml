@@ -24,17 +24,28 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-index="4">
     <parameter name="organizationPartyId"/>
     <parameter name="supplierPartyId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="billDate_period"/>
+    <parameter name="billDate_poffset"/>
+    <parameter name="billDate_pdate"/>
+    <parameter name="billDate_from"/>
+    <parameter name="billDate_thru"/>
     <parameter name="showPreview"/>
     <parameter name="afterInvoiceId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition name="linkBills">
         <actions>
+            <!-- the bill dates (a date-period); a day that does not read refuses the backfill rather than widen it to every
+                bill -->
+            <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('billDate',
+                    ec.l10n.localize('Billed'))"/>
+            <if condition="billRange.invalid.length">
+                <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(billRange)</script>
+                <return error="true"/>
+            </if>
             <service-call name="mantle.account.InvoiceMatchServices.apply#LegacyMatches" out-map="linked"
                     in-map="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId || null,
-                        fromDate:fromDate || null, thruDate:thruDate || null, afterInvoiceId:afterInvoiceId || null}"/>
+                        fromDate:billRange.from, thruDate:billRange.thru, afterInvoiceId:afterInvoiceId || null}"/>
             <iterate list="linked.resultRows" entry="row">
                 <if condition="!row.invoiceMatchId">
                     <message type="warning">Bill ${row.invoiceId}: ${row.resultText}</message></if>
@@ -50,25 +61,32 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <actions>
+        <!-- the bill dates of the find (a date-period) -->
+        <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('billDate',
+                ec.l10n.localize('Billed'))"/>
         <set field="canBackfill" from="!!accounting?.capabilities?.match"/>
         <if condition="organizationPartyId &amp;&amp; canBackfill &amp;&amp; showPreview == 'Y'">
             <service-call name="mantle.account.InvoiceMatchServices.preview#LegacyMatches" out-map="preview"
                     in-map="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId || null,
-                        fromDate:fromDate || null, thruDate:thruDate || null, afterInvoiceId:afterInvoiceId || null}"/>
+                        fromDate:billRange.from, thruDate:billRange.thru, afterInvoiceId:afterInvoiceId || null}"/>
         </if>
         <set field="previewRows" from="preview?.previewRows ?? []"/>
         <set field="resultNames"
                 from="{link:'Link', ambiguous:'Ambiguous', none:'No evidence', unexplained:'Not explained'}"/>
         <set field="resultColors" from="{link:'positive', ambiguous:'negative', none:'grey', unexplained:'warning'}"/>
+        <set field="billDateParameters"
+                from="ec.resource.script('component://mr-boss/template/FindDates.js').rangeParameters('billDate')"/>
         <set field="findParameters"
-                from="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId, fromDate:fromDate,
-                    thruDate:thruDate, afterInvoiceId:afterInvoiceId}"/>
+                from="Object.assign({organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId,
+                    afterInvoiceId:afterInvoiceId}, billDateParameters)"/>
         <set field="firstParameters"
-                from="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId, fromDate:fromDate,
-                    thruDate:thruDate, showPreview:'Y'}"/>
+                from="Object.assign({organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId,
+                    showPreview:'Y'}, billDateParameters)"/>
         <set field="nextParameters"
-                from="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId, fromDate:fromDate,
-                    thruDate:thruDate, showPreview:'Y', afterInvoiceId:preview?.lastInvoiceId}"/>
+                from="Object.assign({organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId,
+                    showPreview:'Y', afterInvoiceId:preview?.lastInvoiceId}, billDateParameters)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(billRange)</script>
     </actions>
     <widgets>
         <label text="Legacy matches" type="h5"/>
@@ -101,14 +119,9 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate">
-                        <default-field title="Bills from">
-                            <date-time type="date"/>
-                        </default-field>
-                    </field>
-                    <field name="thruDate">
-                        <default-field title="Before">
-                            <date-time type="date"/>
+                    <field name="billDate">
+                        <default-field title="Billed">
+                            <date-period/>
                         </default-field>
                     </field>
                     <field name="submit">
@@ -119,8 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field-layout>
                         <field-row-big>
                             <field-ref name="supplierPartyId"/>
-                            <field-ref name="fromDate"/>
-                            <field-ref name="thruDate"/>
+                            <field-ref name="billDate"/>
                             <field-ref name="submit"/>
                         </field-row-big>
                     </field-layout>

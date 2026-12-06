@@ -24,9 +24,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="statusId" type="String"/>
             <parameter name="invoiceTypeEnumId" type="String"/>
             <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="thruDate" type="Timestamp"><description>Exclusive: the invoices dated before it.</description></parameter>
             <parameter name="dueFromDate" type="Timestamp"/>
-            <parameter name="dueThruDate" type="Timestamp"/>
+            <parameter name="dueThruDate" type="Timestamp"><description>Exclusive: the invoices due before it.</description></parameter>
             <parameter name="currencyUomId" type="String"/>
             <parameter name="text" type="String"/>
             <parameter name="pageIndex" type="Integer"/>

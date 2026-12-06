@@ -149,7 +149,7 @@ function lineRows(userScope, p, view, withoutHeld = false) {
     })
     let lines = found.lines.filter(view.test)
     if (!blank(p.dueFrom)) lines = lines.filter(line => line.dueDate && lib.ms(line.dueDate) >= lib.ms(p.dueFrom))
-    if (!blank(p.dueThru)) lines = lines.filter(line => line.dueDate && lib.ms(line.dueDate) <= lib.ms(p.dueThru))
+    if (!blank(p.dueThru)) lines = lines.filter(line => line.dueDate && lib.ms(line.dueDate) < lib.ms(p.dueThru))
     // the nearest due first, the undated last
     lines.sort(
         (a, b) =>

@@ -24,8 +24,16 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="paymentInstrumentEnumId" type="String"/>
             <parameter name="statusId" type="String"/>
             <parameter name="currencyUomId" type="String"/>
-            <parameter name="fromDay" type="String"/>
-            <parameter name="throughDay" type="String"/>
+            <parameter name="fromDay" type="String"><description>The first day (yyyy-MM-dd).</description></parameter>
+            <parameter name="throughDay" type="String"><description>The last day (yyyy-MM-dd), included.</description></parameter>
+            <parameter name="effectiveDate_period" type="String"/>
+            <parameter name="effectiveDate_poffset" type="String"/>
+            <parameter name="effectiveDate_pdate" type="String"/>
+            <parameter name="effectiveDate_from" type="String"/>
+            <parameter name="effectiveDate_thru" type="String">
+                <description>The screen's date-period field (effectiveDate_*), whose days the screen resolved into fromDay and
+                    throughDay: kept in the list's filters (findJson) so a payment opened from the list goes back to it as
+                    it was.</description></parameter>
             <parameter name="text" type="String"/>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>

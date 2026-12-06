@@ -25,14 +25,21 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="reportReturn"/>
     <parameter name="reportGlAccountId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <!-- the options of the report it was opened from, for the way back (BackToReport) -->
+    <parameter name="accountingDate_period"/>
+    <parameter name="accountingDate_poffset"/>
+    <parameter name="accountingDate_pdate"/>
+    <parameter name="accountingDate_from"/>
+    <parameter name="accountingDate_thru"/>
     <parameter name="timePeriodId"/>
     <parameter name="amountUomId"/>
     <parameter name="facilityId"/>
     <parameter name="costCenterId"/>
-    <parameter name="compareFromDate"/>
-    <parameter name="compareThruDate"/>
+    <parameter name="compareDate_period"/>
+    <parameter name="compareDate_poffset"/>
+    <parameter name="compareDate_pdate"/>
+    <parameter name="compareDate_from"/>
+    <parameter name="compareDate_thru"/>
     <parameter name="glAccountId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition name="save">
@@ -70,8 +77,10 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true"/>
         <set field="recordFound" from="!!record"/>
         <set field="ledgerOptions"
-                from="{organizationPartyId, glAccountId: recordId, timePeriodId, fromDate, thruDate, amountUomId,
-                    facilityId, costCenterId, compareFromDate, compareThruDate}"/>
+                from="Object.assign({organizationPartyId, glAccountId: recordId, timePeriodId, amountUomId, facilityId,
+                    costCenterId},
+                    ec.resource.script('component://mr-boss/template/FindDates.js').rangeParameters('accountingDate'),
+                    ec.resource.script('component://mr-boss/template/FindDates.js').rangeParameters('compareDate'))"/>
         <set field="canPost" from="!!accounting.capabilities.glPost"/>
         <set field="accountName"
                 from="recordFound ? (record.accountCode || record.glAccountId) + ' ' + (record.accountName || '') : ''"/>

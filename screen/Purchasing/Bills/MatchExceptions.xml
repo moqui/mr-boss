@@ -32,8 +32,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <parameter name="legacyPreview"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="billDate_period"/>
+    <parameter name="billDate_poffset"/>
+    <parameter name="billDate_pdate"/>
+    <parameter name="billDate_from"/>
+    <parameter name="billDate_thru"/>
     <parameter name="afterInvoiceId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- ReevaluateMatch: the selected bills (selectedIds), a result per bill -->
@@ -65,11 +68,19 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- LegacyMatches: link the bills of the preview from their evidence, each bill on its own -->
     <transition name="linkLegacyBills">
         <actions>
+            <!-- the bill dates (a date-period); a day that does not read refuses the backfill rather than widen it to every
+                bill -->
+            <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('billDate',
+                    ec.l10n.localize('Billed'))"/>
+            <if condition="billRange.invalid.length">
+                <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(billRange)</script>
+                <return error="true"/>
+            </if>
             <script>if (!purchasing.allOrganizations &amp;&amp; !purchasing.organizationPartyIds.includes(organizationPartyId))
                 throw new Error(ec.l10n.localize('RECORD_UNAVAILABLE: The organization is not available'))</script>
             <service-call name="mantle.account.InvoiceMatchServices.apply#LegacyMatches" out-map="linked"
                     in-map="{organizationPartyId:organizationPartyId, supplierPartyId:vendorPartyId || null,
-                        fromDate:fromDate || null, thruDate:thruDate || null, afterInvoiceId:afterInvoiceId || null}"/>
+                        fromDate:billRange.from, thruDate:billRange.thru, afterInvoiceId:afterInvoiceId || null}"/>
             <iterate list="linked.resultRows" entry="row">
                 <if condition="!row.invoiceMatchId">
                     <message type="warning">Bill ${row.invoiceId}: ${row.resultText}</message></if>
@@ -84,6 +95,9 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <actions>
+        <!-- the bill dates of the legacy match backfill (a date-period) -->
+        <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('billDate',
+                ec.l10n.localize('Billed'))"/>
         <service-call name="ironstone.purchasing.BillServices.find#MatchExceptions" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, vendorPartyId:vendorPartyId, orderId:orderId, invoiceId:invoiceId,
@@ -117,16 +131,18 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.InvoiceMatchServices.preview#LegacyMatches" out-map="legacy"
                     transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:legacyOrganizationPartyId, supplierPartyId:vendorPartyId || null,
-                        fromDate:fromDate || null, thruDate:thruDate || null, afterInvoiceId:afterInvoiceId || null}"/>
+                        fromDate:billRange.from, thruDate:billRange.thru, afterInvoiceId:afterInvoiceId || null}"/>
         </if>
         <set field="legacyRows" from="legacy?.previewRows ?? []"/>
         <set field="legacyNames" from="{link:'Link', ambiguous:'Ambiguous', none:'No evidence', unexplained:'Not explained'}"/>
         <set field="legacyColors" from="{link:'positive', ambiguous:'negative', none:'grey', unexplained:'warning'}"/>
-        <set field="legacyParameters" from="{organizationPartyId:legacyOrganizationPartyId, vendorPartyId:vendorPartyId,
-                fromDate:fromDate, thruDate:thruDate, afterInvoiceId:afterInvoiceId}"/>
-        <set field="legacyNextParameters" from="{view:currentView, organizationPartyId:legacyOrganizationPartyId,
-                vendorPartyId:vendorPartyId, fromDate:fromDate, thruDate:thruDate, legacyPreview:'Y',
-                afterInvoiceId:legacy?.lastInvoiceId}"/>
+        <set field="billDateParameters" from="ec.resource.script('component://mr-boss/template/FindDates.js').rangeParameters('billDate')"/>
+        <set field="legacyParameters" from="Object.assign({organizationPartyId:legacyOrganizationPartyId, vendorPartyId:vendorPartyId,
+                afterInvoiceId:afterInvoiceId}, billDateParameters)"/>
+        <set field="legacyNextParameters" from="Object.assign({view:currentView, organizationPartyId:legacyOrganizationPartyId,
+                vendorPartyId:vendorPartyId, legacyPreview:'Y', afterInvoiceId:legacy?.lastInvoiceId}, billDateParameters)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(billRange)</script>
     </actions>
     <widgets>
         <context title="Match exceptions" selection-form="MatchExceptionBills"/>
@@ -397,14 +413,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </default-field>
                             </field>
-                            <field name="fromDate">
-                                <default-field title="Bills from">
-                                    <date-time type="date"/>
-                                </default-field>
-                            </field>
-                            <field name="thruDate">
-                                <default-field title="Before">
-                                    <date-time type="date"/>
+                            <field name="billDate">
+                                <default-field title="Billed">
+                                    <date-period/>
                                 </default-field>
                             </field>
                             <field name="submitButton">
@@ -416,8 +427,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-row-big>
                                     <field-ref name="organizationPartyId"/>
                                     <field-ref name="vendorPartyId"/>
-                                    <field-ref name="fromDate"/>
-                                    <field-ref name="thruDate"/>
+                                    <field-ref name="billDate"/>
                                     <field-ref name="submitButton"/>
                                 </field-row-big>
                             </field-layout>

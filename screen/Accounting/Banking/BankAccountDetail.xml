@@ -25,8 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="paymentMethodId"/>
     <parameter name="lineState"/>
-    <parameter name="fromDay"/>
-    <parameter name="thruDay"/>
+    <parameter name="postedDate_period"/>
+    <parameter name="postedDate_poffset"/>
+    <parameter name="postedDate_pdate"/>
+    <parameter name="postedDate_from"/>
+    <parameter name="postedDate_thru"/>
     <parameter name="text"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
@@ -99,6 +102,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="recordFound" from="!!bankContext?.bankAccount"/>
         <set field="bankAccount" from="bankContext?.bankAccount || {}"/>
         <set field="organizationPartyId" from="bankAccount.organizationPartyId || organizationPartyId"/>
+        <!-- the posted dates of the find (a date-period), as the service's fromDay and thruDay: its first and last day -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            postedRange = findDates.dateRange('postedDate', ec.l10n.localize('Posted'))
+            const dayOf = (value) => value == null ? null : ec.l10n.format(value, 'yyyy-MM-dd')
+            fromDay = dayOf(postedRange.from)
+            thruDay = postedRange.thru == null ? null : dayOf(new Date(ec.user.timestampMillis(postedRange.thru) - 1))
+        ]]></script>
         <set field="lineRows" from="[]"/>
         <if condition="recordFound">
             <service-call name="mantle.account.ReconciliationServices.find#BankLines" out-map="context"
@@ -108,8 +119,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="depositKey" from="ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js')
                 .operationKey('deposit')"/>
         <set field="depositRows" from="bankContext?.depositRows || []"/>
-        <set field="lineParameters" from="{paymentMethodId:paymentMethodId, organizationPartyId:organizationPartyId,
-                lineState:lineState, fromDay:fromDay, thruDay:thruDay, text:text, pageIndex:pageIndex}"/>
+        <set field="lineParameters" from="Object.assign({paymentMethodId:paymentMethodId, organizationPartyId:organizationPartyId,
+                lineState:lineState, text:text, pageIndex:pageIndex},
+                ec.resource.script('component://mr-boss/template/FindDates.js').rangeParameters('postedDate'))"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(postedRange)</script>
     </actions>
     <widgets>
         <section name="BankAccountNotAvailable" condition="!recordFound">
@@ -363,14 +377,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </header-field>
                             </field>
-                            <field name="fromDay">
-                                <header-field title="From">
-                                    <date-time type="date"/>
-                                </header-field>
-                            </field>
-                            <field name="thruDay">
-                                <header-field title="Through">
-                                    <date-time type="date"/>
+                            <field name="postedDate">
+                                <header-field title="Posted">
+                                    <date-period/>
                                 </header-field>
                             </field>
                             <field name="postedDateText">

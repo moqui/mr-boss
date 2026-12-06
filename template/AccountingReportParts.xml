@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <!-- ReportPrintCaption: what a printed report covers, in place of its options form (ACC-UI-011): the organization by
-            name, the period or dates and the currency -->
+            name, the period or the dates (the screen's reportDatesText, FindDates.rangeText) and the currency -->
         <section name="ReportPrintCaption">
             <actions>
                 <set field="captionOrganization" from="organizationPartyId ? ec.entity.find('mantle.party.Organization')
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                     currency is the report's amountUomId option, else the currency the report ran in -->
                 <set field="printCaptionText" from="[captionOrganization?.organizationName || organizationPartyId,
                         captionPeriod ? (captionPeriod.periodName || captionPeriod.timePeriodId) : null,
-                        fromDate || thruDate ? (fromDate || '…') + ' to ' + (thruDate || '…') : null,
+                        reportDatesText || null,
                         amountUomId || currencyUomId || null].filter(Boolean).join(' · ')"/>
             </actions>
             <widgets>

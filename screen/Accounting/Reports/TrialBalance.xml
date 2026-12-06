@@ -22,24 +22,46 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="glAccountId"/>
     <parameter name="timePeriodId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="accountingDate_period"/>
+    <parameter name="accountingDate_poffset"/>
+    <parameter name="accountingDate_pdate"/>
+    <parameter name="accountingDate_from"/>
+    <parameter name="accountingDate_thru"/>
     <parameter name="amountUomId"/>
     <parameter name="facilityId"/>
     <parameter name="costCenterId"/>
-    <parameter name="compareFromDate"/>
-    <parameter name="compareThruDate"/>
+    <parameter name="compareDate_period"/>
+    <parameter name="compareDate_poffset"/>
+    <parameter name="compareDate_pdate"/>
+    <parameter name="compareDate_from"/>
+    <parameter name="compareDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
-        <set field="reportOptions"
-                from="{organizationPartyId, glAccountId, timePeriodId, fromDate, thruDate, amountUomId, facilityId,
-                    costCenterId, compareFromDate, compareThruDate}"/>
+        <!-- the report's dates and its comparison's (date-period fields of ReportOptions): the links carry the fields'
+            parameters (reportOptions), the service their ranges as fromDate and thruDate, compareFromDate and compareThruDate,
+            each thru exclusive (serviceOptions) -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            accountingRange = findDates.dateRange('accountingDate', ec.l10n.localize('Accounting date'))
+            compareRange = findDates.dateRange('compareDate', ec.l10n.localize('Compare with'))
+            reportOptions = Object.assign({organizationPartyId, glAccountId, timePeriodId, amountUomId, facilityId, costCenterId},
+                    findDates.rangeParameters('accountingDate'), findDates.rangeParameters('compareDate'))
+            serviceOptions = Object.assign({}, reportOptions, {fromDate: accountingRange.from, thruDate: accountingRange.thru,
+                    compareFromDate: compareRange.from, compareThruDate: compareRange.thru})
+            reportDatesText = findDates.rangeText(accountingRange)
+        ]]></script>
         <set field="reportRows" from="[]"/>
         <if condition="organizationPartyId">
-            <service-call name="mantle.ledger.FinanceReportServices.run#TrialBalance" in-map="reportOptions" out-map="context"/>
+            <service-call name="mantle.ledger.FinanceReportServices.run#TrialBalance" in-map="serviceOptions" out-map="context"/>
         </if>
         <set field="printParameters" from="Object.assign({}, reportOptions, {renderMode: 'html-print'})"/>
-        <set field="hasComparison" from="!!(compareFromDate || compareThruDate)"/>
+        <set field="hasComparison" from="!!(compareRange.from || compareRange.thru)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            findDates.reportInvalid(accountingRange)
+            findDates.reportInvalid(compareRange)
+        }</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
