@@ -26,8 +26,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="productId"/>
     <parameter name="statusId"/>
     <parameter name="term"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="postedDate_period"/>
+    <parameter name="postedDate_poffset"/>
+    <parameter name="postedDate_pdate"/>
+    <parameter name="postedDate_from"/>
+    <parameter name="postedDate_thru"/>
     <parameter name="unreplied"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition-include name="catalogChoices" location="component://mr-boss/template/CommerceParts.xml"/>
@@ -83,10 +86,15 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="storeFound" from="!productStoreId || !!storeRecord?.recordId"/>
+        <!-- posted in the period, [from, thru) as find#Reviews reads it -->
+        <script><![CDATA[
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            postedRange = findDates.dateRange('postedDate', ec.l10n.localize('Posted'))
+        ]]></script>
         <if condition="storeFound">
             <service-call name="mantle.product.StoreMerchandisingServices.find#Reviews" out-map="found" transaction="force-new"
                     ignore-error="true" in-map="{productStoreId:(productStoreId || null), productId:(productId || null),
-                        statusId:(statusId || null), term:(term || null), fromDate:(fromDate || null), thruDate:(thruDate || null),
+                        statusId:(statusId || null), term:(term || null), fromDate:postedRange.from, thruDate:postedRange.thru,
                         unreplied:(unreplied == 'Y'), pageIndex:pageIndex, pageSize:pageSize}"/>
             <script>ec.message.clearErrors()</script>
         </if>
@@ -98,8 +106,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="reviewsPageRangeLow" from="found?.reviewsPageRangeLow || 0"/>
         <set field="reviewsPageRangeHigh" from="found?.reviewsPageRangeHigh || 0"/>
         <set field="findValues" from="{productStoreId:productStoreId, productId:productId, statusId:statusId, term:term,
-                fromDate:fromDate, thruDate:thruDate, unreplied:unreplied}"/>
+                unreplied:unreplied}"/>
         <set field="product360Url" from="sharedLinks['Merchandising/Product360']"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(postedRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
@@ -132,8 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field>
             </field>
             <field name="term"><default-field title="Text or author"><text-line size="24"/></default-field></field>
-            <field name="fromDate"><default-field title="Posted from"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Posted before"><date-time type="date"/></default-field></field>
+            <field name="postedDate"><default-field title="Posted"><date-period allow-empty="true"/></default-field></field>
             <field name="unreplied">
                 <default-field title="Without a reply"><check><option key="Y" text=" "/></check></default-field>
             </field>
@@ -144,8 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field-ref name="productId"/>
                     <field-ref name="statusId"/>
                     <field-ref name="term"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="postedDate"/>
                     <field-ref name="unreplied"/>
                     <field-ref name="submitButton"/>
                 </field-row-big>

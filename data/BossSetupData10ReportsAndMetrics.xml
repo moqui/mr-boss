@@ -292,7 +292,7 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.ReportCatalogEntry entryId="Products.PriceHistory" version="1" ownerApp="Products" title="Price history"
             description="Each price's changes and the audit of who changed it, by product, price list and organization."
             purpose="Catalog" basis="Change date" routePath="Products/Prices/PriceHistory"
-            parameterContract="organizationPartyId,fromDate,thruDate" sequenceNum="450"/>
+            parameterContract="organizationPartyId,changedDate_from,changedDate_thru" sequenceNum="450"/>
     <ironstone.insights.ReportCatalogEntry entryId="Products.CostHistory" version="1" ownerApp="Products" title="Cost history"
             description="Standard and estimated costs over time, with their approvals; for cost readers." purpose="Catalog"
             basis="Effective date" routePath="Products/Prices/CostHistory" sequenceNum="460"/>

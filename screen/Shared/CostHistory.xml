@@ -22,8 +22,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="state"/>
     <parameter name="priceUomId"/>
     <parameter name="asOfDate"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="costDate_period"/>
+    <parameter name="costDate_poffset"/>
+    <parameter name="costDate_pdate"/>
+    <parameter name="costDate_from"/>
+    <parameter name="costDate_thru"/>
     <parameter name="calculationId"/>
     <parameter name="productBomId"/>
     <always-actions>
@@ -33,7 +36,16 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <actions>
+        <!-- the cost facts of the period, [from, thru) as get#ProductCostHistory reads it -->
+        <script><![CDATA[
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            costRange = findDates.dateRange('costDate', ec.l10n.localize('Date'))
+            fromDate = costRange.from
+            thruDate = costRange.thru
+        ]]></script>
         <service-call name="ironstone.products.CostServices.get#CostHistory" in-map="context" out-map="context"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(costRange)</script>
     </actions>
     <widgets>
         <label text="Cost history" type="h5"/>
@@ -65,14 +77,9 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate">
-                        <default-field title="From">
-                            <date-time/>
-                        </default-field>
-                    </field>
-                    <field name="thruDate">
-                        <default-field title="Through">
-                            <date-time/>
+                    <field name="costDate">
+                        <default-field title="Date">
+                            <date-period allow-empty="true"/>
                         </default-field>
                     </field>
                     <field name="submitButton">
@@ -81,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field-layout>
-                        <field-row-big><field-ref name="productId"/><field-ref name="facilityId"/><field-ref name="priceUomId"/><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="submitButton"/></field-row-big>
+                        <field-row-big><field-ref name="productId"/><field-ref name="facilityId"/><field-ref name="priceUomId"/><field-ref name="costDate"/><field-ref name="submitButton"/></field-row-big>
                         <fields-not-referenced/>
                     </field-layout>
                 </form-single>
