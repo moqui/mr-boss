@@ -138,6 +138,8 @@ function periodOf(p, defaultDays = 30) {
     if (!Number.isFinite(from) || !Number.isFinite(thru) || thru <= from)
         denied("PERIOD_INVALID", "Choose a period that ends after it starts")
     if (thru - from > 731 * dayMs) denied("PERIOD_INVALID", "A report period is at most two years")
+    // the period ends at the as-of time at the latest, so an as-of time before it starts leaves no period
+    if (Math.min(thru, asOf + 1) <= from) denied("PERIOD_INVALID", "Choose an as-of time after the period starts")
     return {from, thru: Math.min(thru, asOf + 1), asOf, text: dayOf(from) + " to " + dayOf(thru - 1)}
 }
 // The frame every report answers: the as-of time, the period and time zone, the filters in words, what it left out.

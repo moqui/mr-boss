@@ -48,9 +48,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveHours">
         <actions>
             <!-- the time fields' HH:mm (Mantle's store#WorkingHours reads H:mm or HH:mm), seconds dropped if a client sends them -->
-            <set field="hhmm" from="(value) =&gt; value ? String(value).trim().replace(/^(\d{1,2}:\d{2}):\d{2}(\.\d+)?$/, '$1') : null"/>
             <service-call name="ironstone.commons.CalendarServices.store#WorkingHours"
-                    in-map="{partyId:teamPartyId, workDays:workDays, workStart:hhmm(workStart), workEnd:hhmm(workEnd), timeZone:(timeZone || null),
+                    in-map="{partyId:teamPartyId, workDays:workDays,
+                        workStart:(workStart ? String(workStart).trim().replace(/^(\d{1,2}:\d{2}):\d{2}(\.\d+)?$/, '$1') : null),
+                        workEnd:(workEnd ? String(workEnd).trim().replace(/^(\d{1,2}:\d{2}):\d{2}(\.\d+)?$/, '$1') : null),
+                        timeZone:(timeZone || null),
                         fromDate:(fromDate || ec.user.nowTimestamp)}"/>
             <message type="success">Saved the team's working hours</message>
         </actions>

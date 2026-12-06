@@ -28,6 +28,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="entryDate_pdate"/>
     <parameter name="entryDate_from"/>
     <parameter name="entryDate_thru"/>
+    <!-- the former period of a link (Insights' reportLink): days, thru inclusive, read as entryDate_from and _thru -->
+    <parameter name="fromDate"/>
+    <parameter name="thruDate"/>
     <parameter name="asOf"/>
     <parameter name="groupBy"/>
     <parameter name="customerPartyId"/>
@@ -44,21 +47,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
-        <!-- the period of the returns entered, [from, thru) (a thru day takes in that day): the last 90 days to the end of the
-            as-of day when none is asked for, as the report always reads one -->
+        <!-- the period, [from, thru) (a thru day takes in that day), following As of: the last 90 days through the As of day
+            when none is asked for; the former fromDate and thruDate days of a link (CustomerServiceReportPeriod.js) -->
         <script><![CDATA[
-            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
-            const suffixes = ['_period', '_poffset', '_pdate', '_from', '_thru']
-            if (!suffixes.some((suffix) => { const value = ec.web.parameters['entryDate' + suffix]; return value != null && value !== '' })) {
-                entryDate_period = '30d'
-                entryDate_poffset = '-3'
-                entryDate_pdate = asOf ? String(asOf).trim().slice(0, 10) : ''
-                const range = ec.user.getPeriodRange(entryDate_period, entryDate_poffset, entryDate_pdate || null)
-                reportRange = {from: range ? range[0] : null, thru: range ? range[1] : null, invalid: []}
-            } else {
-                reportRange = findDates.dateRange('entryDate', ec.l10n.localize('Entered'))
-            }
-            periodValues = Object.fromEntries(suffixes.map((suffix) => ['entryDate' + suffix, ec.context.get('entryDate' + suffix) ?? '']))
+            const period = ec.resource.script('component://mr-boss/template/CustomerServiceReportPeriod.js')
+                    .reportPeriod('entryDate', ec.l10n.localize('Entered'), '-3')
+            ec.context.putAll(period.values)
+            reportRange = period.range
+            periodValues = period.values
         ]]></script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, fromDate:reportRange.from, thruDate:reportRange.thru, asOf:asOf || null, groupBy:groupBy || null, customerPartyId:customerPartyId || null, returnReasonEnumId:returnReasonEnumId || null, returnResponseEnumId:returnResponseEnumId || null, productId:productId || null}"/>
     </always-actions>
