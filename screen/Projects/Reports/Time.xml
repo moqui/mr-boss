@@ -23,8 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Time" default-menu-index="1" menu-image="sym_o_work_history" menu-image-type="icon">
 
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="workDate_period"/>
+    <parameter name="workDate_poffset"/>
+    <parameter name="workDate_pdate"/>
+    <parameter name="workDate_from"/>
+    <parameter name="workDate_thru"/>
     <parameter name="period"/>
     <parameter name="criterion1"/>
     <parameter name="criterion2"/>
@@ -52,13 +55,20 @@ along with this software (see the LICENSE.md file). If not, see
         if (!criterion1 && !criterion2 && !criterion3) criterion1 = 'project'
         const criteria = [criterion1, criterion2, criterion3].filter((one) => one && criterionLabel[one])
         if (!period) period = 'week'
+        // the dates worked (the date-period field workDate, [from, thru)); none given: the last four weeks
+        if (!workDate_period && !workDate_poffset && !workDate_pdate && !workDate_from && !workDate_thru) { workDate_period = '7d'; workDate_poffset = '-4' }
+        const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+        const worked = findDates.dateRange('workDate', L('Worked'), context)
+        // Mantle's report takes days, thru inclusive: the day before the range's end
+        const millis = (value) => value instanceof Date ? value.getTime() : Number(String(value))
+        const fromDay = worked.from == null ? null : ec.l10n.format(worked.from, 'yyyy-MM-dd')
+        const thruDay = worked.thru == null ? null : ec.l10n.format(new Date(millis(worked.thru) - 1), 'yyyy-MM-dd')
         // an item filter by its key, as typed
         const itemId = workEffortId ? String(workEffortId).trim().toUpperCase() : null
-        const out = ec.service.sync().name('mantle.work.ProjectReportServices.get#TimeReport').parameters({fromDate: fromDate || null, thruDate: thruDate || null,
+        const out = ec.service.sync().name('mantle.work.ProjectReportServices.get#TimeReport').parameters({fromDate: fromDay, thruDate: thruDay,
             period: period, criteria: criteria, rootWorkEffortId: rootWorkEffortId || null, workEffortId: itemId, partyId: partyId || null,
             workTypeEnumId: workTypeEnumId || null, clientPartyId: clientPartyId || null, billable: billable || null}).call() || {}
         ec.message.clearErrors()
-        fromDate = out.fromDay; thruDate = out.thruDay
         const crits = Array.from(out.criteriaList || criteria)
         critTitles = [0, 1, 2].map((i) => crits[i] ? criterionLabel[crits[i]] : '')
         critCount = crits.length
@@ -101,10 +111,14 @@ along with this software (see the LICENSE.md file). If not, see
         ec.message.clearErrors()
         chartHtml = chart.html || ''
         chartTui = chart.tui || {t: 'text', text: ''}
-        const query = {fromDate: out.fromDay, thruDate: out.thruDay, period: period, criterion1: criterion1 || '', criterion2: criterion2 || '', criterion3: criterion3 || '',
+        const query = {workDate_period: workDate_period || '', workDate_poffset: workDate_poffset || '', workDate_pdate: workDate_pdate || '',
+            workDate_from: workDate_from || '', workDate_thru: workDate_thru || '', period: period,
+            criterion1: criterion1 || '', criterion2: criterion2 || '', criterion3: criterion3 || '',
             rootWorkEffortId: rootWorkEffortId || '', workEffortId: workEffortId || '', partyId: partyId || '', workTypeEnumId: workTypeEnumId || '',
             clientPartyId: clientPartyId || '', billable: billable || ''}
         printParameters = Object.assign({}, query, {renderMode: 'html-print'})
+        // last: a service is not run while the request has an error
+        findDates.reportInvalid(worked)
     ]]></script></actions>
 
     <widgets>
@@ -113,8 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" parameter-map="printParameters"/>
         </container>
         <form-single name="TimeReportParams" transition=".">
-            <field name="fromDate"><default-field title="From"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
-            <field name="thruDate"><default-field title="Through"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+            <field name="workDate"><default-field title="Worked"><date-period allow-empty="true"/></default-field></field>
             <field name="period"><default-field title="Columns">
                 <drop-down><option key="week" text="Weeks"/><option key="month" text="Months"/><option key="none" text="The whole range"/></drop-down></default-field></field>
             <field name="criterion1"><default-field title="Rows by">
@@ -136,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <drop-down allow-empty="true"><option key="Y" text="Billable"/><option key="N" text="Not billable"/></drop-down></default-field></field>
             <field name="runButton"><default-field title="Run"><submit icon="sym_o_play_arrow"/></default-field></field>
             <field-layout>
-                <field-row-big><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="period"/><field-ref name="criterion1"/>
+                <field-row-big><field-ref name="workDate"/><field-ref name="period"/><field-ref name="criterion1"/>
                     <field-ref name="criterion2"/><field-ref name="criterion3"/></field-row-big>
                 <field-row-big><field-ref name="rootWorkEffortId"/><field-ref name="workEffortId"/><field-ref name="partyId"/><field-ref name="workTypeEnumId"/>
                     <field-ref name="clientPartyId"/><field-ref name="billable"/><field-ref name="runButton"/></field-row-big>

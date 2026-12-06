@@ -259,7 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.ReportCatalogEntry entryId="Projects.Profitability" version="1" ownerApp="Projects"
             title="Profitability"
             description="Budget, cost, billable value, billed and margin by project, with totals by client." purpose="Projects"
-            basis="Work date" routePath="Projects/Reports/Profitability" parameterContract="fromDate,thruDate"
+            basis="Work date" routePath="Projects/Reports/Profitability" parameterContract="reportDate_from,reportDate_thru"
             sourceReference="mantle.work.ProjectReportServices.get#ProjectProfitability" sequenceNum="380"/>
     <ironstone.insights.ReportCatalogEntry entryId="Projects.Progress" version="1" ownerApp="Projects" title="Progress"
             description="A project's estimated, actual and remaining work by milestone and down the work item tree."
@@ -271,7 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
             sourceReference="mantle.work.ProjectReportServices.get#SprintVelocity" sequenceNum="400"/>
     <ironstone.insights.ReportCatalogEntry entryId="Projects.Time" version="1" ownerApp="Projects" title="Time"
             description="Hours by project, item, person, work type or client, week by week or by month, with the billable part."
-            purpose="Projects" basis="Work date" routePath="Projects/Reports/Time" parameterContract="fromDate,thruDate"
+            purpose="Projects" basis="Work date" routePath="Projects/Reports/Time" parameterContract="workDate_from,workDate_thru"
             sourceReference="mantle.work.ProjectReportServices.get#TimeReport" sequenceNum="410"/>
     <ironstone.insights.ReportCatalogEntry entryId="Projects.Utilization" version="1" ownerApp="Projects" title="Utilization"
             description="Capacity against the hours logged and billed, by person and week." purpose="Projects" basis="Work week"
@@ -281,7 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.ReportCatalogEntry entryId="Projects.WorkItems" version="1" ownerApp="Projects" title="Work items"
             description="Open, created, resolved and overdue items, by status, type, assignee or component, and the cycle time."
             purpose="Projects" basis="Created and resolved dates" routePath="Projects/Reports/WorkItems"
-            parameterContract="fromDate,thruDate" sourceReference="mantle.work.ProjectReportServices.get#WorkItemSummary"
+            parameterContract="activityDate_from,activityDate_thru" sourceReference="mantle.work.ProjectReportServices.get#WorkItemSummary"
             sequenceNum="430"/>
     <!-- Products (owner contract, design-products §1.3; F29): catalog checks, price history, cost history and cost roll-up, by
         their routes (the cost reports the cost readers') -->

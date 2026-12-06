@@ -28,8 +28,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="list"/>
     <parameter name="rootWorkEffortId"/>
     <parameter name="partyId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="allocationDate_period"/>
+    <parameter name="allocationDate_poffset"/>
+    <parameter name="allocationDate_pdate"/>
+    <parameter name="allocationDate_from"/>
+    <parameter name="allocationDate_thru"/>
 
     <subscreens>
         <subscreens-item name="EditAllocation" location="component://mr-boss/screen/Projects/Resources/Allocations/EditAllocation.xml" menu-include="false"/>
@@ -58,8 +61,12 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
+            const param = (name) => { const value = ec.web?.parameters?.[name]; return value == null || value === '' ? null : String(value) }
+            // the dates the allocations overlap (the date-period field allocationDate, [from, thru))
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const allocated = findDates.dateRange('allocationDate', L('Allocated'))
             const out = ec.service.sync().name('ironstone.projects.ResourceServices.find#AllocationRows').parameters({list: list || null, rootWorkEffortId: rootWorkEffortId || null,
-                partyId: partyId || null, fromDate: fromDate || null, thruDate: thruDate || null}).call() || {}
+                partyId: partyId || null, fromDate: allocated.from, thruDate: allocated.thru}).call() || {}
             ec.message.clearErrors()
             list = out.list || 'mine'
             isApprover = !!out.isApprover
@@ -68,7 +75,9 @@ along with this software (see the LICENSE.md file). If not, see
             const counts = out.counts || {}
             const lists = [['requested', 'Requested', 'sym_o_approval'], ['unstaffed', 'Unstaffed', 'sym_o_person_search'], ['mine', 'Mine', 'sym_o_person'],
                 ['allocated', 'Allocated', 'sym_o_event_available'], ['all', 'All', 'sym_o_select_all']]
-            const find = {rootWorkEffortId: rootWorkEffortId || null, partyId: partyId || null, fromDate: fromDate || null, thruDate: thruDate || null}
+            const find = {rootWorkEffortId: rootWorkEffortId || null, partyId: partyId || null, allocationDate_period: param('allocationDate_period'),
+                allocationDate_poffset: param('allocationDate_poffset'), allocationDate_pdate: param('allocationDate_pdate'),
+                allocationDate_from: param('allocationDate_from'), allocationDate_thru: param('allocationDate_thru')}
             Object.keys(find).forEach((key) => { if (find[key] == null) delete find[key] })
             filtered = Object.keys(find).length > 0
             listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label) + (counts[key] == null ? '' : ' · ' + counts[key]), icon: icon, on: key === list,
@@ -82,6 +91,8 @@ along with this software (see the LICENSE.md file). If not, see
             const empty = {requested: 'No allocation waits for a decision', unstaffed: 'No placeholder to staff', mine: 'No allocations of yours',
                 allocated: 'No allocations', all: 'No allocations'}
             emptyText = filtered ? L('No allocations match') : L(empty[list] || 'No allocations')
+            // last: a service is not run while the request has an error
+            findDates.reportInvalid(allocated)
         ]]></script>
     </actions>
 
@@ -138,10 +149,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <render-mode><text type="qvt"><![CDATA[<div class="row items-center no-wrap">${isPlaceholder ? '<q-icon name="sym_o_person_search" size="24px" class="q-mr-sm m-muted"></q-icon>' : '<m-avatar name="' + WebUtilities.encodeHtml(personName ?? '') + '" size="24px" class="q-mr-sm"></m-avatar>'}<div>${isPlaceholder ? WebUtilities.encodeHtml(whoText ?? '') : '<a href="' + WebUtilities.encodeHtml(personUrl ?? '') + '">' + WebUtilities.encodeHtml(personName ?? '') + '</a>'}<div class="text-caption m-muted">${WebUtilities.encodeHtml(isPlaceholder ? ec.l10n.localize('To staff') : (roleSkillText ?? ''))}</div></div></div>]]></text>
                             <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify((whoText ?? "") + (isPlaceholder ? " (to staff)" : ""))}}]]></text></render-mode>
                     </default-field></field>
-                <field name="fromDate"><header-field title="From"><date-time type="date" format="yyyy-MM-dd"/></header-field>
-                    <default-field title="From"><label text="${fromText}" type="span" style="text-no-wrap"/></default-field></field>
-                <field name="thruDate"><header-field title="Thru"><date-time type="date" format="yyyy-MM-dd"/></header-field>
-                    <default-field title="Thru"><label text="${thruText}" type="span" style="text-no-wrap"/></default-field></field>
+                <field name="allocationDate"><header-field title="Allocated"><date-period allow-empty="true"/></header-field></field>
+                <field name="fromDate"><default-field title="From"><label text="${fromText}" type="span" style="text-no-wrap"/></default-field></field>
+                <field name="thruDate"><default-field title="Thru"><label text="${thruText}" type="span" style="text-no-wrap"/></default-field></field>
                 <field name="amountText" align="right"><default-field title="Hours"><label text="${amountText}" type="span" style="text-no-wrap"/></default-field></field>
                 <field name="statusLabel"><default-field title="Status">
                     <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${statusId ?? ''}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text>
