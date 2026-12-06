@@ -229,9 +229,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-select dense outlined use-input input-debounce="250" v-model="entry.item" :options="itemOptions" option-value="value" option-label="label"
                         :label="t('Work item')" @filter="filterItems" clearable></q-select>
                 <div class="row q-col-gutter-sm">
-                    <div class="col-12 col-sm-6"><q-input dense outlined type="date" v-model="entry.day" :label="t('Day')" stack-label></q-input></div>
-                    <div class="col-6 col-sm-3"><q-input dense outlined type="time" v-model="entry.fromTime" :label="t('From')" stack-label></q-input></div>
-                    <div class="col-6 col-sm-3"><q-input dense outlined type="time" v-model="entry.thruTime" :label="t('To')" stack-label></q-input></div>
+                    <div class="col-12 col-sm-6"><m-date-time v-model="entry.day" name="day" id="boss-mytime-day" type="date" :label="t('Day')"></m-date-time></div>
+                    <div class="col-6 col-sm-3"><m-date-time v-model="entry.fromTime" name="fromTime" id="boss-mytime-from" type="time" :label="t('From')"></m-date-time></div>
+                    <div class="col-6 col-sm-3"><m-date-time v-model="entry.thruTime" name="thruTime" id="boss-mytime-thru" type="time" :label="t('To')"></m-date-time></div>
                 </div>
                 <div class="row q-col-gutter-sm">
                     <div class="col-6"><q-input dense outlined v-model="entry.hours" inputmode="decimal" :label="t('Hours (without from and to)')"
