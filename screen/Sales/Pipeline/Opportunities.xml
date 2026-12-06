@@ -52,16 +52,17 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="sales.capabilities"/>
         <set field="statusFilter" from="statusId == 'all' ? null : (statusId || 'SalesOppOpen')"/>
         <!-- the Expected close period of the find (a date-period field), or its from and thru days: [from, thru); Mantle's find
-            takes its last day (closeThru, that day included) -->
+            takes Dates, the first time and a closeThru it adds a day to (that day included), so the range's end less a day -->
         <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
         <set field="closeRange" from="findDates.dateRange('closeDate', ec.l10n.localize('Expected close'))"/>
-        <set field="closeLastDay" from="closeRange.thru == null ? null : ec.l10n.format(new Date(ec.user.timestampMillis(closeRange.thru) - 1), 'yyyy-MM-dd')"/>
+        <set field="closeFirst" from="closeRange.from == null ? null : new Date(closeRange.from instanceof Date ? closeRange.from.getTime() : ec.user.timestampMillis(closeRange.from))"/>
+        <set field="closeLastDay" from="closeRange.thru == null ? null : new Date((closeRange.thru instanceof Date ? closeRange.thru.getTime() : ec.user.timestampMillis(closeRange.thru)) - 86400000)"/>
         <if condition="can.anyRead">
             <service-call name="mantle.sales.OpportunityServices.find#Opportunities" out-map="found" transaction="force-new"
                     ignore-error="true"
                     in-map="{typeEnumId:'SotOpportunity', text:text, organizationPartyId:organizationPartyId, ownerPartyId:ownerPartyId,
                         mine:mine, teamPartyId:teamPartyId, salesPipelineId:salesPipelineId, opportunityStageId:opportunityStageId,
-                        statusId:statusFilter, closeFrom:closeRange.from, closeThru:closeLastDay, accountPartyId:accountPartyId,
+                        statusId:statusFilter, closeFrom:closeFirst, closeThru:closeLastDay, accountPartyId:accountPartyId,
                         dataSourceId:dataSourceId, marketingCampaignId:marketingCampaignId, orderByField:orderByField,
                         pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
             <script>ec.message.clearErrors()</script>

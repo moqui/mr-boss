@@ -40,19 +40,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
         <set field="mode" from="mode == 'events' ? 'events' : 'final'"/>
         <script><![CDATA[
-            // the Closed period (a date-period field), or its from and thru days, else the quarter of the as-of time: [from, thru);
-            // Mantle's report takes its first time and its last day (thruDate: that day included)
+            // the Closed period (a date-period field), or its from and thru days: [from, thru). Mantle's report takes Dates: the first
+            // time, and a thruDate it adds a day to (its day ends there), so the range's end less a day. With no dates Mantle takes
+            // the quarter of the as-of time, in the user's zone.
             const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
-            const given = suffix => { const value = ec.web.parameters['closedDate' + suffix]; return value != null && value !== '' }
-            if (['_period', '_poffset', '_pdate', '_from', '_thru'].some(given)) {
-                closedRange = findDates.dateRange('closedDate', ec.l10n.localize('Closed'))
-            } else {
-                closedDate_period = 'quarter'
-                closedDate_poffset = '0'
-                closedDate_pdate = asOfDate ? String(asOfDate).substring(0, 10) : null
-                const range = ec.user.getPeriodRange(closedDate_period, closedDate_poffset, closedDate_pdate)
-                closedRange = {from: range ? range[0] : null, thru: range ? range[1] : null, invalid: []}
-            }
+            closedRange = findDates.dateRange('closedDate', ec.l10n.localize('Closed'))
+            const millis = value => value == null ? null : (value instanceof Date ? value.getTime() : ec.user.timestampMillis(value))
             optionValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
                 accountPartyId: accountPartyId || null, dataSourceId: dataSourceId || null, currencyUomId: currencyUomId || null,
                 lostReasonEnumId: lostReasonEnumId || null, closedDate_period: closedDate_period || null,
@@ -60,8 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
                 closedDate_from: closedDate_from || null, closedDate_thru: closedDate_thru || null, asOfDate: asOfDate || null, mode}
             reportValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
                 accountPartyId: accountPartyId || null, dataSourceId: dataSourceId || null, currencyUomId: currencyUomId || null,
-                lostReasonEnumId: lostReasonEnumId || null, fromDate: closedRange.from,
-                thruDate: closedRange.thru == null ? null : ec.l10n.format(new Date(ec.user.timestampMillis(closedRange.thru) - 1), 'yyyy-MM-dd'),
+                lostReasonEnumId: lostReasonEnumId || null, fromDate: closedRange.from == null ? null : new Date(millis(closedRange.from)),
+                thruDate: closedRange.thru == null ? null : new Date(millis(closedRange.thru) - 86400000),
                 asOfDate: asOfDate || null, mode}
         ]]></script>
         <set field="loadRefusal" value=""/>
@@ -135,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <default-field title="Lost reason"><drop-down allow-empty="true">
                     <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'lostReasons'}"/></drop-down></default-field>
             </field>
-            <field name="closedDate"><default-field title="Closed"><date-period/></default-field></field>
+            <field name="closedDate"><default-field title="Closed" tooltip="Empty: the quarter of the as-of time"><date-period allow-empty="true"/></default-field></field>
             <field name="asOfDate"><default-field title="As of" tooltip="Empty: now"><date-time/></default-field></field>
             <field name="mode">
                 <default-field title="Count"><radio>

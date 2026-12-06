@@ -48,7 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
         <set field="groupBy" from="['stage', 'source', 'owner', 'age'].includes(groupBy) ? groupBy : 'stage'"/>
         <!-- the Expected close and Leads created periods (date-period fields), or their from and thru days: [from, thru); Mantle's
-            report takes each as its first time and its last day (closeThru, cohortThru: that day included) -->
+            report takes Dates, each range's first time and a thru it adds a day to (closeThru, cohortThru: their day included), so
+            the range's end less a day -->
         <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
         <set field="closeRange" from="findDates.dateRange('closeDate', ec.l10n.localize('Expected close'))"/>
         <set field="createdRange" from="findDates.dateRange('createdDate', ec.l10n.localize('Leads created'))"/>
@@ -60,11 +61,13 @@ along with this software (see the LICENSE.md file). If not, see
                 createdDate_pdate: createdDate_pdate || null, createdDate_from: createdDate_from || null, createdDate_thru: createdDate_thru || null,
                 asOfDate: asOfDate || null, groupBy}"/>
         <script><![CDATA[
-            const lastDayOf = thru => thru == null ? null : ec.l10n.format(new Date(ec.user.timestampMillis(thru) - 1), 'yyyy-MM-dd')
+            const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+            const firstOf = from => from == null ? null : new Date(millis(from))
+            const lastDayOf = thru => thru == null ? null : new Date(millis(thru) - 86400000)
             reportValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
                 salesPipelineId: salesPipelineId || null, opportunityStageId: opportunityStageId || null, dataSourceId: dataSourceId || null,
-                currencyUomId: currencyUomId || null, closeFrom: closeRange.from, closeThru: lastDayOf(closeRange.thru),
-                cohortFrom: createdRange.from, cohortThru: lastDayOf(createdRange.thru), asOfDate: asOfDate || null, groupBy}
+                currencyUomId: currencyUomId || null, closeFrom: firstOf(closeRange.from), closeThru: lastDayOf(closeRange.thru),
+                cohortFrom: firstOf(createdRange.from), cohortThru: lastDayOf(createdRange.thru), asOfDate: asOfDate || null, groupBy}
         ]]></script>
         <set field="loadRefusal" value=""/>
         <set field="report" from="null"/>
