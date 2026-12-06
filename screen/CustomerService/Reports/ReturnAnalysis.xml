@@ -23,8 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Return analysis" default-menu-index="5">
     <parameter name="organizationPartyId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="entryDate_period"/>
+    <parameter name="entryDate_poffset"/>
+    <parameter name="entryDate_pdate"/>
+    <parameter name="entryDate_from"/>
+    <parameter name="entryDate_thru"/>
     <parameter name="asOf"/>
     <parameter name="groupBy"/>
     <parameter name="customerPartyId"/>
@@ -41,7 +44,23 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
-        <set field="options" from="{organizationPartyId:organizationPartyId || null, fromDate:fromDate || null, thruDate:thruDate || null, asOf:asOf || null, groupBy:groupBy || null, customerPartyId:customerPartyId || null, returnReasonEnumId:returnReasonEnumId || null, returnResponseEnumId:returnResponseEnumId || null, productId:productId || null}"/>
+        <!-- the period of the returns entered, [from, thru) (a thru day takes in that day): the last 90 days to the end of the
+            as-of day when none is asked for, as the report always reads one -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const suffixes = ['_period', '_poffset', '_pdate', '_from', '_thru']
+            if (!suffixes.some((suffix) => { const value = ec.web.parameters['entryDate' + suffix]; return value != null && value !== '' })) {
+                entryDate_period = '30d'
+                entryDate_poffset = '-3'
+                entryDate_pdate = asOf ? String(asOf).trim().slice(0, 10) : ''
+                const range = ec.user.getPeriodRange(entryDate_period, entryDate_poffset, entryDate_pdate || null)
+                reportRange = {from: range ? range[0] : null, thru: range ? range[1] : null, invalid: []}
+            } else {
+                reportRange = findDates.dateRange('entryDate', ec.l10n.localize('Entered'))
+            }
+            periodValues = Object.fromEntries(suffixes.map((suffix) => ['entryDate' + suffix, ec.context.get('entryDate' + suffix) ?? '']))
+        ]]></script>
+        <set field="options" from="{organizationPartyId:organizationPartyId || null, fromDate:reportRange.from, thruDate:reportRange.thru, asOf:asOf || null, groupBy:groupBy || null, customerPartyId:customerPartyId || null, returnReasonEnumId:returnReasonEnumId || null, returnResponseEnumId:returnResponseEnumId || null, productId:productId || null}"/>
     </always-actions>
     <actions>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
@@ -58,7 +77,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="totalRows" from="answer?.total ? [answer.total] : []"/>
         <set field="amountRows" from="answer?.amountRows || []"/>
         <set field="groupOptions" from="answer?.groupOptions || []"/>
-        <set field="exportParameters" from="options"/>
+        <!-- the export asks for the same period as this page -->
+        <set field="exportParameters" from="Object.assign(Object.fromEntries(Object.entries(options).filter((entry) =&gt; !['fromDate', 'thruDate']
+                .includes(entry[0]))), periodValues)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid({invalid: Array.from(reportRange.invalid || [])})</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -79,14 +102,11 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="90 days before the end when empty"><date-time type="date"/></default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty"><date-time type="date"/></default-field>
+            <field name="entryDate">
+                <default-field title="Entered" tooltip="The last 90 days to the as-of day when none is chosen"><date-period allow-empty="false"/></default-field>
             </field>
             <field name="asOf">
-                <default-field title="As of" tooltip="Now when empty: an earlier time reads what was recorded by then"><date-time/></default-field>
+                <default-field title="As of" tooltip="Now when empty: an earlier day reads what was recorded by its end"><date-time type="date"/></default-field>
             </field>
             <field name="groupBy">
                 <default-field title="By">
@@ -139,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field-layout>
                 <field-row-big><field-ref name="organizationPartyId"/><field-ref name="customerPartyId"/><field-ref name="productId"/></field-row-big>
                 <field-row-big><field-ref name="returnReasonEnumId"/><field-ref name="returnResponseEnumId"/></field-row-big>
-                <field-row-big><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="asOf"/><field-ref name="groupBy"/></field-row-big>
+                <field-row-big><field-ref name="entryDate"/><field-ref name="asOf"/><field-ref name="groupBy"/></field-row-big>
                 <field-ref name="submit"/>
             </field-layout>
         </form-single>

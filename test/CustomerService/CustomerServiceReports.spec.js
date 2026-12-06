@@ -230,20 +230,38 @@ feature("response times by hand: median and p90 in business time (the clock's ca
         timed("BOSS_CS_SPEC_RPT_T3", "SlsMet", "2026-10-08T12:00:00", "2026-10-08T12:30:00")
         // a clock a merge ended is never timed
         timed("BOSS_CS_SPEC_RPT_T4", "SlsMerged", "2026-10-06T09:00:00", "2026-10-06T09:05:00")
-        return asUser(
-            users.manager,
-            () =>
-                invoke(R + "get#ResponseTimes", {
-                    appRoot: "CustomerService",
-                    bandEnumId: band.priorityBandEnumId,
-                    fromDate: "2026-10-01",
-                    thruDate: "2026-10-09",
-                    groupBy: "none"
-                }).answer.total
+        // done at the thru instant, the start of the 9th in the manager's zone: after the period (thru is exclusive)
+        const thruMs = Number(
+            entityLib.ms(asUser(users.manager, () => ec.l10n.parseTimestamp("2026-10-09", "yyyy-MM-dd"), false))
         )
+        clock("BOSS_CS_SPEC_RPT_T5", () =>
+            Object.assign({}, band, {
+                stateEnumId: "SlsMet",
+                startDate: new Date(thruMs - 1800000),
+                dueDate: new Date(thruMs),
+                actualDate: new Date(thruMs),
+                pausedMinutes: 0
+            })
+        )
+        // the 1st through the 8th: thru is the start of the day after the last
+        const asked = {
+            appRoot: "CustomerService",
+            bandEnumId: band.priorityBandEnumId,
+            fromDate: "2026-10-01",
+            thruDate: "2026-10-09",
+            groupBy: "none"
+        }
+        // as of T3's day, a day: the whole of it, so T3 (done at 12:30 in Chicago) is counted
+        const t3Day = asUser(users.manager, () => ec.l10n.format(chicago("2026-10-08T12:30:00"), "yyyy-MM-dd"), false)
+        return asUser(users.manager, () => ({
+            total: invoke(R + "get#ResponseTimes", asked).answer.total,
+            asOfDay: invoke(R + "get#ResponseTimes", Object.assign({asOf: t3Day}, asked)).answer.total
+        }))
     },
-    then(total) {
+    then({total, asOfDay}) {
+        // T1 to T3 (T3 on the last day); not T4 (merged) nor T5 (at the thru instant)
         total.count == 3
+        asOfDay.count == 3
         // business [30, 120, 420]: the nearest-rank median 120, p90 420, mean 190
         total.businessMedianMinutes == 120
         total.businessP90Minutes == 420
