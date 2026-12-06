@@ -51,13 +51,17 @@ function dateRange(name, title, inputsOrDefaults) {
     const day = (suffix, next) => {
         const text = value(suffix)
         if (!text) return null
+        const pattern = "yyyy-MM-dd HH:mm:ss.SSS"
         const ymd = /^(\d{4})-(\d\d)-(\d\d)/.exec(text)
-        const shifted = ymd && next
-            ? new Date(Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]) + 1)).toISOString().substring(0, 10)
-            : text.substring(0, 10)
-        const parsed = ymd ? ec.l10n.parseTimestamp(shifted + " 00:00:00.000", "yyyy-MM-dd HH:mm:ss.SSS") : null
-        if (parsed == null) invalid.push({field: name + suffix, message: title + ": '" + text + "' is not a valid date"})
-        return parsed
+        // the day as typed must read (2026-13-01 is refused, not rolled over to a real date), then the next one is made
+        const parsed = ymd ? ec.l10n.parseTimestamp(text.substring(0, 10) + " 00:00:00.000", pattern) : null
+        if (parsed == null) {
+            invalid.push({field: name + suffix, message: title + ": '" + text + "' is not a valid date"})
+            return null
+        }
+        if (!next) return parsed
+        const following = new Date(Date.UTC(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]) + 1)).toISOString().substring(0, 10)
+        return ec.l10n.parseTimestamp(following + " 00:00:00.000", pattern)
     }
     return {from: day("_from", false), thru: day("_thru", true), invalid}
 }

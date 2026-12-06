@@ -21,7 +21,9 @@ function reportPeriod(base, title, defaultOffset) {
             const range = ec.user.getPeriodRange(period, poffset, asOfDay)
             return {from: range ? range[0] : null, thru: range ? range[1] : null, invalid}
         } catch (error) {
-            invalid.push({field: base + "_poffset", message: title + ": '" + poffset + "' is not a valid period"})
+            // the period, its offset or the as-of day: name what was given
+            invalid.push({field: base + "_period", message: title + ": '" + [period, poffset, asOfDay].filter(Boolean).join(" ") +
+                "' is not a valid period"})
             return {from: null, thru: null, invalid}
         }
     }
