@@ -201,21 +201,29 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <!-- P3: the order lookup (design Orders OrderLookup, OrderResults; F30; Orders.js) -->
     <service verb="find" noun="ServiceOrders" allow-remote="false">
-        <description>The sales orders the user may work with (design Orders): an exact order id, external id or customer
-            reference first (exact true); else by the order name and the customers the user serves by name, id, email or phone
-            (find#ServiceCustomers), narrowed by customer, product, status and entry date; newest first, at most 200 read
-            (truncated). Each row is checked again (recordOf); a missing id and another organization's find nothing alike
-            ("No order matches"). Each row has its customer, dates, total, the order's state, fulfillment (not shipped,
-            preparing, packed, shipped, delivered), payment (not invoiced, not paid, paid: never an amount) and next
-            delivery.</description>
+        <description>The sales orders the user may work with (design Orders): an exact order id, external id, customer
+            reference or shipment tracking code first (exact true); else by the order name and the customers the user serves
+            by name, id, email or phone (find#ServiceCustomers), narrowed by customer, product, store, sales channel, status
+            and entry date; in the order asked (newest first by default), at most 200 read (truncated), so the order is the
+            query's, before the paging. Each row is checked again (recordOf); a missing id and another organization's find
+            nothing alike ("No order matches"). Each row has its customer, dates, total (withheld, as its value, from a user
+            who does not read order amounts), the order's state, fulfillment (not shipped, preparing, packed, shipped,
+            delivered), payment (not invoiced, not paid, paid: never an amount) and next delivery with its tracking
+            link.</description>
         <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="term"/>
             <parameter name="customerPartyId"/>
             <parameter name="productId"/>
+            <parameter name="productStoreId"/>
+            <parameter name="salesChannelEnumId"/>
             <parameter name="statusId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="fromDate" type="Timestamp"><description>Orders entered at or after this time.</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>Orders entered before this time (exclusive: the
+                day after the last day of a range).</description></parameter>
+            <parameter name="orderByField"><description>entryDate, grandTotal or statusId (or the OrderResults column
+                entryText, totalText or statusText), "-" for descending; grandTotal only for a reader of order amounts.
+                Empty: newest first.</description></parameter>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
         </in-parameters>

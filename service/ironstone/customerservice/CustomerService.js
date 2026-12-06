@@ -1107,6 +1107,18 @@ choiceSources.returnStores = (userScope, term, selected, p) =>
     rows("mantle.product.store.ProductStore", {organizationPartyId: p.organizationPartyId || "_NA_"})
         .filter(row => vendorIds(userScope).includes(row.organizationPartyId))
         .map(row => ({value: row.productStoreId, label: row.storeName || row.productStoreId}))
+// the stores of the user's organizations (the order lookup's store), by name
+choiceSources.orderStores = (userScope, term) =>
+    Array.from(
+        find("mantle.product.store.ProductStore")
+            .condition("organizationPartyId", "in", vendorIds(userScope))
+            .selectField("productStoreId,storeName")
+            .orderBy("storeName")
+            .limit(100)
+            .list()
+    )
+        .map(row => ({value: row.productStoreId, label: row.storeName || row.productStoreId}))
+        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
 choiceSources.returnCategories = (userScope, term) => {
     const factory = ec.entity.conditionFactory
     let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
