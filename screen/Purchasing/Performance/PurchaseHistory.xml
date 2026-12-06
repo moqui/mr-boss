@@ -41,11 +41,16 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
-        <!-- the quote and order dates of the find (a date-period), the last 12 months when none is given -->
+        <!-- the quote and order dates of the find (a date-period); when none is given the 365 days through today in the
+            user's zone, the year Product360's Purchase history tab reads (get#PurchaseHistory's own default) -->
         <script><![CDATA[
             const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const today = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
+            // from noon, so a daylight saving change on the way does not move the day
+            const noon = ec.user.timestampMillis(ec.l10n.parseTimestamp(today + ' 12:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))
+            const yearFrom = ec.l10n.format(new Date(noon - 364 * 86400000), 'yyyy-MM-dd')
             findRange = findDates.dateRange('orderDate', ec.l10n.localize('Ordered'),
-                    fromDate || thruDate ? {_from:fromDate, _thru:thruDate} : {_period:'months', _poffset:'-12'})
+                    fromDate || thruDate ? {_from:fromDate, _thru:thruDate} : {_from:yearFrom, _thru:today})
             findRangeParameters = findDates.rangeParameters('orderDate')
         ]]></script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, productId:productId || null,

@@ -68,6 +68,14 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- LegacyMatches: link the bills of the preview from their evidence, each bill on its own -->
     <transition name="linkLegacyBills">
         <actions>
+            <!-- the bill dates (a date-period); a day that does not read refuses the backfill rather than widen it to every
+                bill -->
+            <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('billDate',
+                    ec.l10n.localize('Billed'))"/>
+            <if condition="billRange.invalid.length">
+                <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(billRange)</script>
+                <return error="true"/>
+            </if>
             <script>if (!purchasing.allOrganizations &amp;&amp; !purchasing.organizationPartyIds.includes(organizationPartyId))
                 throw new Error(ec.l10n.localize('RECORD_UNAVAILABLE: The organization is not available'))</script>
             <service-call name="mantle.account.InvoiceMatchServices.apply#LegacyMatches" out-map="linked"
@@ -86,12 +94,10 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <always-actions>
+    <actions>
         <!-- the bill dates of the legacy match backfill (a date-period) -->
         <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('billDate',
                 ec.l10n.localize('Billed'))"/>
-    </always-actions>
-    <actions>
         <service-call name="ironstone.purchasing.BillServices.find#MatchExceptions" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, vendorPartyId:vendorPartyId, orderId:orderId, invoiceId:invoiceId,
