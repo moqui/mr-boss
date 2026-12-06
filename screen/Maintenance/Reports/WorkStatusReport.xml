@@ -63,9 +63,15 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="options" from="Object.assign({}, filters, {statusDate_period:statusDate_period || null, statusDate_poffset:statusDate_poffset || null,
                 statusDate_pdate:statusDate_pdate || null, statusDate_from:statusDate_from || null, statusDate_thru:statusDate_thru || null})"/>
         <!-- read through AdminCalls (a service-call with ignore-error clears the message), so a refusal shows its own reason -->
-        <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport',
-                Object.assign({}, filters, {fromDate:statusFrom, thruDate:statusAsOf, measure:measure || null, groupKey:groupKey || null, pageIndex:pageIndex, pageSize:pageSize,
-                    pageNoLimit:pageNoLimit == 'true' || pageNoLimit === true}), 'This report is not available to you.')"/>
+        <!-- a period that has not begun counts nothing yet (the report runs up to now): said so, not Mantle's "ends before it starts" -->
+        <if condition="statusFrom != null &amp;&amp; ec.user.timestampMillis(statusFrom) &gt; ec.user.timestampMillis(ec.user.nowTimestamp)">
+            <then><set field="called" from="{out: null, failure: ec.l10n.localize('This period has not begun: work status counts up to now. Choose a period that has started.')}"/></then>
+            <else>
+                <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport',
+                        Object.assign({}, filters, {fromDate:statusFrom, thruDate:statusAsOf, measure:measure || null, groupKey:groupKey || null, pageIndex:pageIndex, pageSize:pageSize,
+                            pageNoLimit:pageNoLimit == 'true' || pageNoLimit === true}), 'This report is not available to you.')"/>
+            </else>
+        </if>
         <set field="report" from="called.out"/>
         <set field="reportError" from="called.failure"/>
         <set field="reportFound" from="!!report?.summary"/>
