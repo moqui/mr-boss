@@ -46,11 +46,15 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="openReport">
         <!-- the range (reportDate, half-open) goes to the owner as its first and last days, the last inclusive; a report with
-            no start takes the as-of day (thruDate) alone -->
+            no start takes the as-of day (thruDate) alone, one with no end its first day (fromDate) alone. A caller that posts
+            fromDate and thruDate days (thru inclusive), as before the range was one field, is read as that range. -->
         <actions>
             <script><![CDATA[
                 const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
-                const range = findDates.dateRange('reportDate', ec.l10n.localize('Dates'))
+                const posted = ec.web.parameters
+                const ownRange = ['_period', '_poffset', '_pdate', '_from', '_thru'].some(suffix => posted['reportDate' + suffix])
+                const range = findDates.dateRange('reportDate', ec.l10n.localize('Dates'),
+                        ownRange || !posted.fromDate ? posted : {reportDate_from: posted.fromDate, reportDate_thru: posted.thruDate || null})
                 const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
                 const dayText = value => value == null ? null : ec.l10n.format(new Date(value), 'yyyy-MM-dd')
                 const ranged = range.from != null || range.thru != null
@@ -104,8 +108,9 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- a report with a start takes a range, the last 30 days unless chosen; one with no start an as-of day -->
             <set field="contextValues" from="{entryId:entryId,
                     organizationPartyId:optionFields.organizationPartyId?.value,
+                    fromDate:(optionFields.thruDate ? null : optionFields.fromDate?.value),
                     thruDate:(optionFields.fromDate ? null : optionFields.thruDate?.value), timePeriodId:optionFields.timePeriodId?.value}"/>
-            <if condition="optionFields.fromDate &amp;&amp; !(reportDate_period || reportDate_from || reportDate_thru)">
+            <if condition="optionFields.fromDate &amp;&amp; optionFields.thruDate &amp;&amp; !(reportDate_period || reportDate_from || reportDate_thru)">
                 <set field="reportDate_period" value="30d"/>
                 <set field="reportDate_poffset" value="-1"/>
             </if>
@@ -172,8 +177,12 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="reportDate" hide="!optionFields.fromDate">
+                                <field name="reportDate" hide="!optionFields.fromDate || !optionFields.thruDate">
                                     <default-field title="Dates"><date-period allow-empty="true"/></default-field>
+                                </field>
+                                <!-- a report with a start and no end (Utilization's first week) takes the one day -->
+                                <field name="fromDate" hide="!optionFields.fromDate || optionFields.thruDate">
+                                    <default-field title="From"><date-time type="date"/></default-field>
                                 </field>
                                 <field name="thruDate" hide="!optionFields.thruDate || optionFields.fromDate">
                                     <default-field title="As of"><date-time type="date"/></default-field>
