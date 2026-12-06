@@ -85,13 +85,16 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="OperationsHistory" allow-remote="false">
         <description>OperationsHistory: Mantle's find#OperationsHistory in the user's facilities (or the given one, refused
             outside the scope), each row with its document's Warehouse screen, its return, product and movements; totals by
-            unit, never across units. Refuses a user without Warehouse.</description>
+            unit, never across units. The period is [fromDate, thruDate), given to Mantle as its days (the day of fromDate
+            through the day before thruDate, in the user's zone); the 30 days to today when empty. Refuses a user without
+            Warehouse.</description>
         <implements service="ironstone.warehouse.AccessServices.define#Parameters"/>
         <in-parameters>
             <parameter name="operation"/>
             <parameter name="dateBasis"/>
-            <parameter name="fromDate" type="Date"/>
-            <parameter name="thruDate" type="Date"/>
+            <parameter name="fromDate" type="Timestamp"><description>The start of the period, inclusive</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>The end of the period, exclusive: the start of the day
+                after its last day</description></parameter>
             <parameter name="partyId"/>
             <parameter name="productId"/>
             <parameter name="carrierPartyId"/>

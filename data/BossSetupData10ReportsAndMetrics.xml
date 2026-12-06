@@ -205,12 +205,12 @@ along with this software (see the LICENSE.md file). If not, see
             title="Operations history"
             description="Receipts, shipments, returns and transfers with their quantities, dates and days late."
             purpose="Inventory" basis="Received or shipped, or expected" routePath="Warehouse/Reports/OperationsHistory"
-            parameterContract="fromDate,thruDate"
+            parameterContract="historyDate_from,historyDate_thru"
             sourceReference="mantle.product.InventoryReportServices.find#OperationsHistory" sequenceNum="270"/>
     <ironstone.insights.ReportCatalogEntry entryId="Warehouse.CountVariance" version="1" ownerApp="Warehouse"
             title="Count variance" description="Counted against expected quantities, with the posted variances and reasons."
             purpose="Inventory" basis="Count date" routePath="Warehouse/Reports/CountVariance"
-            parameterContract="fromDate,thruDate" sourceReference="ironstone.warehouse.ReportServices.get#CountVariance"
+            parameterContract="countDate_from,countDate_thru" sourceReference="ironstone.warehouse.ReportServices.get#CountVariance"
             sequenceNum="280"/>
     <!-- Manufacturing (owner contract, impl-manufacturing F143): its reports with OEE, by their routes -->
     <ironstone.insights.ReportCatalogEntry entryId="Manufacturing.WorkOrderStatus" version="1" ownerApp="Manufacturing"

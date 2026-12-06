@@ -146,8 +146,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="lotId"/>
             <parameter name="sourceType"/>
             <parameter name="varianceReasonEnumId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="fromDate" type="Timestamp"><description>Effective at or after it</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>Effective before it: the end of the period,
+                exclusive</description></parameter>
             <parameter name="shipmentId"/>
         </in-parameters>
         <out-parameters>

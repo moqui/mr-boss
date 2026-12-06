@@ -82,36 +82,40 @@ feature("history from before the demo's first movement is flagged incomplete, ne
         places.output.includes("Unknown")
     }
 })
-feature("operations history never adds incompatible units", {
+feature("operations history never adds incompatible units; its period is [from, thru)", {
     when() {
-        const out = asUser("warehouse.read", () =>
-            invoke(R + "get#OperationsHistory", {
-                facilityId: ids.facilityId,
-                fromDate: "2026-09-01",
-                thruDate: "2026-09-30",
-                pageSize: 100
-            })
-        )
+        // September: the service's thru is the start of the day after the last
+        const history = thruDate =>
+            asUser("warehouse.read", () =>
+                invoke(R + "get#OperationsHistory", {facilityId: ids.facilityId, fromDate: "2026-09-01", thruDate, pageSize: 100})
+            )
+        const shipmentsOf = found => Array.from(found.historyRows || []).map(row => row.shipmentId)
+        const out = history("2026-10-01")
         const totals = Array.from(out.totalRows || [])
-        const shipments = Array.from(out.historyRows || []).map(row => row.shipmentId)
+        const shipments = shipmentsOf(out)
         return {
             out,
             shipments,
+            // the sale's issue is on September 15: in a period whose last day it is, not in one that ends as it starts
+            throughIssueDay: shipmentsOf(history("2026-09-16")),
+            beforeIssueDay: shipmentsOf(history("2026-09-15")),
             kilograms: totals.find(row => row.quantityUomId === "WT_kg") || {},
             units: totals.map(row => row.quantityUomId || "").join(","),
             received: Array.from(out.historyRows || []).find(row => row.shipmentId === "BOSS_WH_SHIP_SHEET_IN") || {},
             page: asUser("warehouse.read", () =>
                 page(
                     "Reports/OperationsHistory",
-                    {facilityId: ids.facilityId, fromDate: "2026-09-01", thruDate: "2026-09-30"},
+                    {facilityId: ids.facilityId, historyDate_from: "2026-09-01", historyDate_thru: "2026-09-30"},
                     "html"
                 )
             )
         }
     },
-    then({shipments, kilograms, units, received, page}) {
+    then({shipments, throughIssueDay, beforeIssueDay, kilograms, units, received, page}) {
         shipments.includes("BOSS_WH_SHIP_SHEET_IN")
         shipments.includes("BOSS_WH_SHIP_SHEET_OUT")
+        throughIssueDay.includes("BOSS_WH_SHIP_SHEET_OUT")
+        beforeIssueDay.includes("BOSS_WH_SHIP_SHEET_IN") && !beforeIssueDay.includes("BOSS_WH_SHIP_SHEET_OUT")
         // one total for each unit: kilograms are never added to other units
         new Set(units.split(",")).size == units.split(",").length
         kilograms.acceptedQuantity == 70
@@ -122,6 +126,8 @@ feature("operations history never adds incompatible units", {
         received.daysFromExpected == 11
         page.errors == []
         page.output.includes("Gasket sheet by weight")
+        // the period field's thru day is in the period: Mantle's days run through September 30
+        page.output.includes("from 2026-09-01") && page.output.includes("through 2026-09-30")
     }
 })
 feature("a Warehouse user without financial read is refused InventoryValuation's values; the quantity reports are complete", {

@@ -158,8 +158,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productId"/>
             <parameter name="varianceReasonEnumId"/>
             <parameter name="varianceOnly"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="fromDate" type="Timestamp"><description>Counted at or after it</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>Counted before it: the end of the period,
+                exclusive</description></parameter>
             <parameter name="pageIndex"/>
             <parameter name="pageSize"/>
             <parameter name="pageNoLimit"/>
