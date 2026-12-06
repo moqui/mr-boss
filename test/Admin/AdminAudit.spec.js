@@ -113,7 +113,7 @@ spec({
             // rows, so they are the newest of a find. Specs that set the effective time ahead write rows dated later (Mantle's
             // AccountingBookDates on 2026-11-15, CalendarChanges in June 2027), more than AuditChanges' page of 50 when they run
             // before this one on its worker, so its render is narrowed to the hour of this spec's rows
-            auditWindow = {fromDate: String(now + 3600000), thruDate: String(now + 2 * 3600000)}
+            auditWindow = {changedDate_from: String(now + 3600000), changedDate_thru: String(now + 2 * 3600000)}
             const audit = (changedEntityName, changedFieldName, fields) =>
                 make(LOG, Object.assign({changedEntityName, changedFieldName, changedDate: now + 3600000 + ++seq * 1000}, fields))
             audit("moqui.security.UserGroupPermission", "thruDate", {

@@ -26,8 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="systemMessageRemoteId"/>
     <parameter name="direction"/>
     <parameter name="reference"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="initDate_period"/><parameter name="initDate_poffset"/><parameter name="initDate_pdate"/>
+    <parameter name="initDate_from"/><parameter name="initDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="bulkIds"/>
     <parameter name="bulkAction"/>

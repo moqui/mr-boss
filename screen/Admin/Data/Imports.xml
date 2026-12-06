@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="targetId"/>
     <parameter name="organizationPartyId"/>
     <parameter name="state"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="startedDate_period"/><parameter name="startedDate_poffset"/><parameter name="startedDate_pdate"/>
+    <parameter name="startedDate_from"/><parameter name="startedDate_thru"/>
     <parameter name="pageIndex"/>
 
     <transition name="choices" read-only="true">
@@ -41,13 +41,17 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
+        <!-- the Started date-period's range, [from, thru) as millis, which the service reads -->
+        <script>const periodRange = ec.user.getPeriodRange('startedDate', context); periodFrom = periodRange[0] == null ? null : ec.user.timestampMillis(periodRange[0])
+            periodThru = periodRange[1] == null ? null : ec.user.timestampMillis(periodRange[1])</script>
         <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it) -->
         <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('org.moqui.admin.DataTransferServices.find#ImportRuns',
-                {targetId:(targetId || null), scopeKey:(organizationPartyId || null), state:(state || null), fromDate:(fromDate || null),
-                    thruDate:(thruDate || null), pageIndex:Math.max(Number(pageIndex) || 0, 0)}, ec.l10n.localize('they could not be read'))"/>
+                {targetId:(targetId || null), scopeKey:(organizationPartyId || null), state:(state || null), fromDate:periodFrom,
+                    thruDate:periodThru, pageIndex:Math.max(Number(pageIndex) || 0, 0)}, ec.l10n.localize('they could not be read'))"/>
         <set field="found" from="called.out"/>
         <set field="failure" from="called.failure"/>
-        <set field="findValues" from="{targetId:targetId, organizationPartyId:organizationPartyId, state:state, fromDate:fromDate, thruDate:thruDate}"/>
+        <set field="findValues" from="{targetId:targetId, organizationPartyId:organizationPartyId, state:state, startedDate_period:startedDate_period,
+            startedDate_poffset:startedDate_poffset, startedDate_pdate:startedDate_pdate, startedDate_from:startedDate_from, startedDate_thru:startedDate_thru}"/>
     </actions>
     <widgets>
         <section-include name="ImportsPrepare" location="component://tools/screen/System/Data/Imports.xml"/>
@@ -63,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field-layout>
-                        <field-row-big><field-ref name="targetId"/><field-ref name="organizationPartyId"/><field-ref name="state"/><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="submitButton"/></field-row-big>
+                        <field-row-big><field-ref name="targetId"/><field-ref name="organizationPartyId"/><field-ref name="state"/><field-ref name="startedDate"/><field-ref name="submitButton"/></field-row-big>
                     </field-layout>
                 </form-single>
                 <section-include name="ImportNotes" location="component://tools/screen/System/Data/Imports.xml"/>

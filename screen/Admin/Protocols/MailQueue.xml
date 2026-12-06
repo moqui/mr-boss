@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="state"/>
     <parameter name="binding"/>
     <parameter name="emailServerId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="updatedDate_period"/><parameter name="updatedDate_poffset"/><parameter name="updatedDate_pdate"/>
+    <parameter name="updatedDate_from"/><parameter name="updatedDate_thru"/>
     <parameter name="pageIndex"/>
 
     <transition-include name="retryOutcome" location="component://tools/screen/System/Protocols/MailQueue.xml"/>
