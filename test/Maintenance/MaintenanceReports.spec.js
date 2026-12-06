@@ -121,7 +121,10 @@ feature("Work status's and the Reports landing's one render each, as the supervi
         const status = asUser(users.supervisor, () =>
             page("Reports/WorkStatusReport", {lastStandalone: "true", organizationPartyId: ids.organizationId})
         )
-        const overview = asUser(users.supervisor, () => page("Reports/Overview", {lastStandalone: "true"}))
+        // the landing's period (its date-period field) opens each report with the report's own date-period field
+        const overview = asUser(users.supervisor, () =>
+            page("Reports/Overview", {lastStandalone: "true", reportDate_from: "2026-08-01", reportDate_thru: "2026-10-31"})
+        )
         return {status, overview}
     },
     then({status, overview}) {
@@ -145,6 +148,10 @@ feature("Work status's and the Reports landing's one render each, as the supervi
         overview.output.includes("PM compliance · on time")
         overview.output.includes("Downtime · resources down")
         overview.output.includes("Reports/WorkStatusReport")
+        const landing = overview.output.replace(/&amp;/g, "&")
+        landing.includes("WorkStatusReport?statusDate_from=2026-08-01&statusDate_thru=2026-10-31")
+        landing.includes("PreventiveComplianceReport?dueDate_from=2026-08-01&dueDate_thru=2026-10-31")
+        !landing.includes("reportDate_from=2026-08-01&")
         // the cards and the report links are screen paths from the landing, not literal /qapps URLs
         overview.output.includes("/Equipment/Downtime?open=true") && !overview.output.includes("/qapps/Maintenance/")
     }
@@ -160,7 +167,8 @@ feature("each report's CSV is its rows alone, every column named and filled", {
             )
         const lines = out => out.output.split("\n").filter(line => line.trim())
         const status = csv("Reports/WorkStatusReport", {organizationPartyId: ids.organizationId})
-        const compliance = csv("Reports/PreventiveComplianceReport", {fromDate: "2026-08-01", thruDate: "2026-10-31"})
+        // the due period's thru day is in it: November's obligation, due 2026-11-14 09:00 America/Chicago, on its last day
+        const compliance = csv("Reports/PreventiveComplianceReport", {dueDate_from: "2026-08-01", dueDate_thru: "2026-11-14"})
         return {
             status: lines(status),
             statusErrors: status.errors,
@@ -176,9 +184,11 @@ feature("each report's CSV is its rows alone, every column named and filled", {
         !/amount|cost/i.test(status.join("\n"))
         complianceErrors == []
         compliance[0] == "Plan,For,Due,Outcome,Satisfied,Work order,Note"
-        // the demo filter plan's August, September and October obligations: on time, late and skipped, each named
-        compliance.length == 4
-        compliance.slice(1).map(line => line.split(",")[3]) == ["On time", "Late", "Skipped"]
+        // the demo filter plan's August, September and October obligations: on time, late and skipped, each named, and
+        // November's, due on the period's last day (a period through the day before leaves it out: MaintenancePlans)
+        compliance.length == 5
+        compliance.slice(1, 4).map(line => line.split(",")[3]) == ["On time", "Late", "Skipped"]
+        compliance[4].split(",")[2].startsWith("2026-11-14")
     }
 })
 

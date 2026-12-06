@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- MaintenanceCostReport (design-maintenance §8 MaintenanceCostReport, §12 operational reports; review Y2; impl-maintenance P11): the
     cost reader's only (MAINTENANCE_COST_VIEW gates its menu entry and render, F346; the artifact group BOSS_MNT_COSTS; mantle.work.MaintenanceReportServices.get#MaintenanceCosts answers
     MAINTENANCE_COST_VIEW alone), in the Reports area beside PM compliance (design §1.2). CostOptions: the organization, facility, equipment, team, project, kind, component,
-    currency and the period of the sources (from, before); CostTotals: parts, labor and outside service by currency, never added across
+    currency and the period of the sources (a date-period field; every date when empty); CostTotals: parts, labor and outside service by currency, never added across
     currencies, the outside service ordered and not yet accepted pending, the hours not approved or with no costing rate apart, and the
     cost by project; CostSources: each source once (a part issued or returned, a time entry at the costing rate of its class and work
     type, a supplier bill, an acceptance beyond the bills, an order not yet accepted) with its work order, quantity or hours, amount,
@@ -31,12 +31,15 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="maintenanceKindEnumId"/>
     <parameter name="component"/>
     <parameter name="currencyUomId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="costDate_period"/>
+    <parameter name="costDate_poffset"/>
+    <parameter name="costDate_pdate"/>
+    <parameter name="costDate_from"/>
+    <parameter name="costDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <transition name="exportCsv" read-only="true" method="get">
         <actions>
-            <service-call name="mantle.work.MaintenanceReportServices.get#MaintenanceCosts" out-map="exported" in-map="options"/>
+            <service-call name="mantle.work.MaintenanceReportServices.get#MaintenanceCosts" out-map="exported" in-map="serviceOptions"/>
             <script><![CDATA[
                 const cell = (value) => {
                     let text = value == null ? '' : String(value)
@@ -67,14 +70,20 @@ along with this software (see the LICENSE.md file). If not, see
         permissions give -->
     <always-actions>
         <script>if(!(maintenance.capabilities.costView))throw new Error(ec.l10n.localize('PERMISSION_DENIED: Maintenance costs are the cost reader\'s'))</script>
+        <!-- the period of the sources, [from, thru) as the service takes it -->
+        <set field="costRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('costDate', ec.l10n.localize('Cost date'))"/>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:facilityId || null, assetId:assetId || null,
                 teamPartyId:teamPartyId || null, projectWorkEffortId:projectWorkEffortId || null, maintenanceKindEnumId:maintenanceKindEnumId || null,
-                component:component || null, currencyUomId:currencyUomId || null, fromDate:fromDate || null, thruDate:thruDate || null}"/>
+                component:component || null, currencyUomId:currencyUomId || null, costDate_period:costDate_period || null,
+                costDate_poffset:costDate_poffset || null, costDate_pdate:costDate_pdate || null, costDate_from:costDate_from || null,
+                costDate_thru:costDate_thru || null}"/>
+        <set field="serviceOptions" from="Object.assign(Object.fromEntries(Object.entries(options).filter(([key]) =&gt; !key.startsWith('costDate_'))),
+                {fromDate:costRange.from, thruDate:costRange.thru})"/>
     </always-actions>
     <actions>
         <!-- read through AdminCalls (a service-call with ignore-error clears the message), so a refusal shows its own reason -->
         <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.work.MaintenanceReportServices.get#MaintenanceCosts',
-                options, ec.l10n.localize('The costs are not available to you.'))"/>
+                serviceOptions, ec.l10n.localize('The costs are not available to you.'))"/>
         <set field="found" from="called.out"/>
         <set field="reportError" from="called.failure"/>
         <set field="costs" from="found?.costs || null"/>
@@ -109,6 +118,8 @@ along with this software (see the LICENSE.md file). If not, see
                     sourceRows.map((row) => [row.workEffortId + ' ' + row.workEffortName, row.sourceTypeText + ' ' + row.sourceId, row.stepName, row.dateText,
                         row.description, row.quantityText, row.rateText || '', row.amountText, row.stateText, row.postingText]))
         ]]></script>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(costRange)</script>
     </actions>
     <widgets>
         <section name="CostPrint" condition="printing">
@@ -189,13 +200,12 @@ along with this software (see the LICENSE.md file). If not, see
                             <drop-down allow-empty="true"><list-options list="currencyOptions" key="${value}" text="${label}"/></drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate"><default-field title="From"><date-time type="date"/></default-field></field>
-                    <field name="thruDate"><default-field title="Before" tooltip="The day itself is not included"><date-time type="date"/></default-field></field>
+                    <field name="costDate"><default-field title="Cost date" tooltip="Every date when empty"><date-period allow-empty="true"/></default-field></field>
                     <field name="submitButton"><default-field title=""><submit text="Show report" type="primary"/></default-field></field>
                     <field-layout>
                         <field-row-big><field-ref name="organizationPartyId"/><field-ref name="facilityId"/><field-ref name="assetId"/></field-row-big>
                         <field-row-big><field-ref name="teamPartyId"/><field-ref name="projectWorkEffortId"/><field-ref name="maintenanceKindEnumId"/></field-row-big>
-                        <field-row-big><field-ref name="component"/><field-ref name="currencyUomId"/><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row-big>
+                        <field-row-big><field-ref name="component"/><field-ref name="currencyUomId"/><field-ref name="costDate"/></field-row-big>
                         <field-ref name="submitButton"/>
                     </field-layout>
                 </form-single>

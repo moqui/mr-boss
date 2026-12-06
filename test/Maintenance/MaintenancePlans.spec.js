@@ -126,13 +126,13 @@ feature(
             const work = asUser(users.planner, () =>
                 page("Preventive/Plans/PlanDetail/GeneratedWork", Object.assign({lastStandalone: "true"}, plan))
             )
-            // the period ends before November's due date (2026-11-14 09:00): to now, it is outstanding once that has passed and the
-            // demo's fixed dates read one of four
+            // the period ends the day before November's due date (2026-11-14 09:00), which is left out: to now, it is outstanding
+            // once that has passed and the demo's fixed dates read one of four
             const report = asUser(users.planner, () =>
                 page("Reports/PreventiveComplianceReport", {
                     lastStandalone: "true",
-                    fromDate: "2026-08-01",
-                    thruDate: "2026-11-13"
+                    dueDate_from: "2026-08-01",
+                    dueDate_thru: "2026-11-13"
                 })
             )
             const policy = asUser(users.admin, () =>
@@ -159,6 +159,7 @@ feature(
             work.output.includes("BOSS_MNT_WO_FLT_AUG")
             work.output.includes("2026-09-14 09:00 America/Chicago")
             report.errors.length == 0
+            report.output.includes("Obligations due 2026-08-01 to 2026-11-13")
             report.output.includes("33.3% on time")
             report.output.includes("Unit shut down for the coil cleaning")
             report.output.includes("Skipped")

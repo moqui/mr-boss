@@ -472,7 +472,7 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.ReportCatalogEntry entryId="Maintenance.WorkStatus" version="1" ownerApp="Maintenance" title="Work status"
             description="Maintenance work orders opened, completed and cancelled in a period, and the backlog, overdue and unassigned at its end, by state, team, resource or source."
             purpose="Maintenance" basis="Opened, completed (once, while still complete) and cancelled in the period; backlog as of a time"
-            routePath="Maintenance/Reports/WorkStatusReport" parameterContract="organizationPartyId,fromDate,thruDate"
+            routePath="Maintenance/Reports/WorkStatusReport" parameterContract="organizationPartyId,statusDate_from,statusDate_thru"
             sourceReference="mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport" metricIds="Maintenance.Backlog"
             catalogueService="ironstone.maintenance.ReportServices.get#ReportCatalogue" catalogueKey="Maintenance.WorkStatus"
             exportFormats="CSV" sequenceNum="610"/>
@@ -480,7 +480,7 @@ along with this software (see the LICENSE.md file). If not, see
             title="PM compliance"
             description="Preventive obligations due in a period, each on time, late, outstanding, skipped or unknown, over the obligations due, not the work orders made."
             purpose="Maintenance" basis="Due date in the period, as of a time" routePath="Maintenance/Reports/PreventiveComplianceReport"
-            parameterContract="organizationPartyId,fromDate,thruDate"
+            parameterContract="organizationPartyId,dueDate_from,dueDate_thru"
             sourceReference="mantle.work.MaintenanceReportServices.get#MaintenanceCompliance"
             metricIds="Maintenance.OverduePm,Maintenance.OnTimePm"
             catalogueService="ironstone.maintenance.ReportServices.get#ReportCatalogue"
@@ -488,7 +488,7 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.ReportCatalogEntry entryId="Maintenance.Cost" version="1" ownerApp="Maintenance" title="Maintenance costs"
             description="Parts, labor at the costing rate and outside service of maintenance work, each source once, by currency; unapproved and unpriced hours apart."
             purpose="Maintenance" basis="Source date in the period" routePath="Maintenance/Reports/MaintenanceCostReport"
-            parameterContract="organizationPartyId,fromDate,thruDate"
+            parameterContract="organizationPartyId,costDate_from,costDate_thru"
             sourceReference="mantle.work.MaintenanceReportServices.get#MaintenanceCosts"
             catalogueService="ironstone.maintenance.ReportServices.get#ReportCatalogue" catalogueKey="Maintenance.Cost"
             exportFormats="CSV" sequenceNum="630"/>
