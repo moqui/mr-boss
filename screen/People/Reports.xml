@@ -38,23 +38,27 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <if condition="reportId == 'payrollRegister' &amp;&amp; sri.isAgentRender()">
                 <return error="true" message="The payroll register is not shared with AI"/></if>
+            <!-- the report's options say whether it takes the range or the as-of day -->
+            <service-call name="mantle.humanres.PeopleReportServices.get#Options" out-map="exportOptions"/>
+            <set field="exportReport" from="Array.from(exportOptions?.reports || []).find(row =&gt; row.reportId === reportId) || null"/>
             <service-call name="mantle.humanres.PeopleReportServices.run#Report" out-map="exported"
-                    in-map="Object.assign({}, reportOptions, {format:'csv'})"/>
+                    in-map="Object.assign({}, Array.from(exportReport?.options || []).includes('fromDate') ? rangeOptions : asOfOptions, {format:'csv'})"/>
             <if condition="!ec.message.hasError()">
                 <script>ec.web.sendTextResponse(exported.csvText, 'text/csv', exported.fileName)</script></if>
         </actions>
         <default-response type="none"/>
     </transition>
     <always-actions>
-        <!-- the period is [from, thru); run#Report takes its last instant as the through, which it reads inclusively. With no
-            period the report's own default (this month to now; qualifications from today), or the as-of day thruDate -->
+        <!-- a report with a start (its options take fromDate) gets the period, [from, thru), whose last instant run#Report takes as
+            the through it reads inclusively; with no period the report's own default (this month to now; qualifications from today).
+            A report with no start gets the as-of day thruDate alone: rangeOptions or asOfOptions, by the report's options. -->
         <script><![CDATA[
-            const reportRange = ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('reportDate', ec.l10n.localize('Dates'))
-            const ranged = reportRange.from != null || reportRange.thru != null
+            reportRange = ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('reportDate', ec.l10n.localize('Dates'))
             const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
             const lastInstant = reportRange.thru == null ? null : new Date(millis(reportRange.thru) - 1)
-            reportOptions = {reportId: reportId || null, organizationPartyId: organizationPartyId || null, fromDate: reportRange.from,
-                thruDate: ranged ? lastInstant : (thruDate || null), groupBy: groupBy || null}
+            const shared = {reportId: reportId || null, organizationPartyId: organizationPartyId || null, groupBy: groupBy || null}
+            rangeOptions = Object.assign({}, shared, {fromDate: reportRange.from, thruDate: lastInstant})
+            asOfOptions = Object.assign({}, shared, {fromDate: null, thruDate: thruDate || null})
             const param = name => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
             periodParameters = {}
             for (const suffix of ['_period', '_poffset', '_pdate', '_from', '_thru'])
@@ -71,7 +75,8 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.humanres.PeopleReportServices.run#Report').requireNewTransaction(true)
-                        .parameters(Object.assign({}, reportOptions, {reportId:chosen.reportId})).call()
+                        .parameters(Object.assign({}, Array.from(chosen.options || []).includes('fromDate') ? rangeOptions : asOfOptions,
+                            {reportId:chosen.reportId})).call()
                 if (probed != null) answer = Object.assign({}, answer || {}, probed)
             }</script>
             <set field="reportError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^[A-Z_]+: /, '') : null"/>
@@ -90,10 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="exportParameters" from="Object.assign({reportId:shownId, organizationPartyId:organizationPartyId || null,
                 thruDate:thruDate || null, groupBy:groupBy || null}, periodParameters)"/>
         <!-- last: a service is not run while the request has an error -->
-        <script>{
-            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
-            findDates.reportInvalid(findDates.dateRange('reportDate', ec.l10n.localize('Dates')))
-        }</script>
+        <script>if (takes.includes('fromDate')) ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(reportRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
