@@ -17,9 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-include="false">
     <always-actions>
-        <set field="bookmarkDestination" value="../Audiences/Segments"/>
-        <script>sri.sendRedirectAndStopRender(sri.buildUrl(bookmarkDestination).path)</script>
+        <script>sri.sendRedirectAndStopRender(sri.buildUrl('../Audiences/Segments').path)</script>
     </always-actions>
-    <!-- The fallback link keeps this redirect on the normal render path. An empty widget list is cached as a subscreens placeholder. -->
-    <widgets><link url="${bookmarkDestination}" text="Open segments" link-type="anchor"/></widgets>
+    <widgets/>
 </screen>
