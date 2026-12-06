@@ -87,15 +87,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <econdition field-name="actualEndOfLife" operator="is-null" ignore="disposed != 'N'"/>
                 <order-by field-name="assetName,assetId"/>
             </entity-find>
-            <set field="assetIds" from="Array.from(assetList).map((row) =&gt; row.assetId)"/>
-            <!-- the page's capitalizations in force: capitalized and not reversed since -->
-            <entity-find entity-name="mantle.product.asset.AssetBookEvent" list="eventList" disable-authz="true">
-                <econdition field-name="assetId" operator="in" from="assetIds.length ? assetIds : ['_NA_']"/>
-            </entity-find>
-            <set field="reversedIds" from="new Set(Array.from(eventList).map((e) =&gt; e.reversalOfAssetBookEventId)
-                    .filter(Boolean))"/>
-            <set field="capitalizedIds" from="new Set(Array.from(eventList).filter((e) =&gt; e.eventTypeEnumId ===
-                    'AbeCapitalize' &amp;&amp; !reversedIds.has(e.assetBookEventId)).map((e) =&gt; e.assetId))"/>
+            <!-- each asset's net book and state, by Mantle's rule of the asset's book -->
+            <service-call name="mantle.ledger.AssetBookServices.get#AssetBookValues" in-map="{assetList: assetList}"
+                    out-map="bookOut" disable-authz="true"/>
             <set field="facilityIds" from="[...new Set(Array.from(assetList).map((row) =&gt; row.facilityId)
                     .filter(Boolean))]"/>
             <entity-find entity-name="mantle.facility.Facility" list="facilityList" disable-authz="true">
@@ -105,19 +99,17 @@ along with this software (see the LICENSE.md file). If not, see
                     .filter((e) =&gt; ['AssetClass', 'AssetType', 'DepreciationType'].includes(e.enumTypeId))
                     .map((e) =&gt; [e.enumId, e.description]))"/>
             <set field="records" from="Array.from(assetList).map((row) =&gt; {
-                    const disposedRow = !!row.actualEndOfLife, inService = capitalizedIds.has(row.assetId)
-                    const cost = toDecimal(row.acquireCost ?? 0), accumulated = toDecimal(row.depreciation ?? 0)
+                    const book = bookOut.bookValues[row.assetId]
                     return Object.assign(lib.plain(row), {
                         assetName: row.assetName || row.assetId,
                         classText: enumText[row.classEnumId] || '', typeText: enumText[row.assetTypeEnumId] || '',
                         methodText: enumText[row.depreciationTypeEnumId] || '',
-                        inServiceText: inService &amp;&amp; row.acquiredDate ? lib.day(row.acquiredDate) : '',
-                        accumulated: accumulated, netBook: !inService ? null : disposedRow ? toDecimal(0) : cost.subtract(accumulated),
+                        inServiceText: book.capitalized &amp;&amp; row.acquiredDate ? lib.day(row.acquiredDate) : '',
+                        accumulated: book.accumulated, netBook: book.netBook,
                         currencyUomId: row.acquireCostUomId || currency,
                         facilityText: Array.from(facilityList).find((f) =&gt; f.facilityId === row.facilityId)?.facilityName
                             || row.facilityId || '',
-                        stateText: disposedRow ? 'Disposed' : inService ? 'In service' : 'Not capitalized',
-                        stateColor: disposedRow ? 'grey-8' : inService ? 'positive' : 'warning'})})"/>
+                        stateText: book.stateText, stateColor: book.stateColor})})"/>
         </actions>
     </service>
     <service verb="find" noun="Classes" allow-remote="false">
