@@ -1373,3 +1373,9 @@ All 31 numbered Purchasing activities have a primary transaction and a recorded 
 **PUR-28 remote authority — exercised.** A separate PASS-only frontend with its own database sent the supplier's actions to the local REST authority. The supplier submitted quote REMOTE-Q-1, independently reopened its receipt, acknowledged order PASS_HTTP_RSUP_PO and saw Accepted. An older revision link reported that the order had been revised. The separate Billing/Supplier check also submitted and retained an order-linked supplier bill. The remote presentation runtime had no Mantle business entity catalog. Production email delivery, carrier delivery and external authority installations remain environmental limits. [Two-runtime receipts](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/operations/pass-remote.json)
 
 [Supporting surface evidence index](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/operations/supporting-surfaces.md)
+
+## Fix review · December 5, 2026
+
+A review of the December 5 fix commits against the application practices, the testing skill and the UI review method (fix a shared cause in its owning layer) left these follow-ups. The fix commits each finding names are the original corrections; the follow-ups do not change the behavior verified above unless the entry says so.
+
+- **PUR-UI-008** fixed in mr-boss `65091c0d` with a render-mode check in the screen. The cause was the service's: `Suppliers.js` turned each offer's price and quantities into text. They stay decimals, as every other service returns them, and the screen has no render-mode check (mr-boss `dae82adf`); the workbook's unit price is still a number.

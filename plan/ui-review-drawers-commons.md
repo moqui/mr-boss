@@ -1420,3 +1420,11 @@ All 21 previously listed DC follow-ups have a recorded result. The earlier dated
 **P2 fixed and rechecked, DC-02.** John canceled an Assist run while the audio call with Bob remained connected. The run reached TASK_STATE_CANCELED. The recap described the cancellation as “Something went wrong” and offered Retry. The neighboring Ask action completed successfully using the same in-process provider. [DC-02-assist-call.json](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/people-projects/DC-02-assist-call.json)
 
 On December 5, Stop in Commons Notes showed “Canceled · 1 step · 3,892 tokens” with no Retry. The previous completed Ask showed its metrics and Save as skill. Both runs kept the same local audio call connected. A failed run before binding the in-process provider displayed the model failure and Retry. All 75 WebrootAssist regression features passed. [Recheck](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-eleven/people-comms/assist.json)
+
+## Fix review · December 5, 2026
+
+A review of the December 5 fix commits against the application practices, the testing skill and the UI review method (fix a shared cause in its owning layer) left these follow-ups. The fix commits each finding names are the original corrections; the follow-ups do not change the behavior verified above unless the entry says so.
+
+- **DC-UI-047** fixed in mr-boss `14e7e513` and framework `9380f65e6`. Follow-up: the restore is the internal framework service `TrashServices.restore#DriveItem` that both restores call, not a function of the framework's script (framework `5e6c266a8`, mr-boss `f7a7aebf`); the records-drive trash list reads its rows once and each record's checks once; ResourceTrash checks the recoverable trash's refusal and the owner's restore; the attack surface records the records trash and `restoreServiceName`.
+- **DC-UI-048** fixed in mr-boss `6145f003`. Follow-up: the revision is a content digest (`ec.resource.digestText`), not the single-use code hash (mr-boss `f0e5b59e`).
+- **DC-UI-049** fixed in framework `69acba607`; the ChatLabels expectation in framework `9ed5957bc`. No follow-up.

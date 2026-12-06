@@ -414,3 +414,9 @@ Marketing’s automation editor and new-draft form omitted Form answered and its
 All ten numbered Marketing activities have a primary receipt. MKT-S now has a complete campaign file round trip and both contact map outcomes. MKT-03 now links the same corrected row, subscriber, list and public withdrawal. MKT-09’s provider capture is local; physical handset delivery was outside the fixture.
 
 [Individual scenario and regression results](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/commercial/current-feature-results.json).
+
+## Fix review · December 5, 2026
+
+A review of the December 5 fix commits against the application practices, the testing skill and the UI review method (fix a shared cause in its owning layer) left these follow-ups. The fix commits each finding names are the original corrections; the follow-ups do not change the behavior verified above unless the entry says so.
+
+- **MKT-UI-004** fixed in mr-boss `1f3bcae0` with a fallback link in each redirect screen. The cause was the framework's: a screen whose widgets element is empty counted as a subscreens placeholder and was served as a static template, so its `always-actions` redirect never ran. The framework now renders such a screen (`223ecc7ac`), and the two redirect screens have empty widgets again (mr-boss `d7364dee`); MarketingBookmarks passes. The redirects stay: the UI review method keeps routes and records the compatibility handling, here the legacy bookmarks.

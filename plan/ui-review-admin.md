@@ -320,3 +320,9 @@ Framework `5ecb33cae`, mr-boss `e8a8f1d9`, Mantle `8bf3624c`. A fresh disposable
 The nine numbered activities already have live outcomes in §5. The continuation's mapped Retail address check includes the return to the original contact. The open supporting branch concerned the attachment or reply and the reader comparison.
 
 **ADM-UI-007 · P3 · fixed and verified.** The account detail now shows the discussion for the selected user. An administrator logged a note against the reader’s account, opened it on the detail, replied using the thread’s Actions menu and saw the reply again after reopening the screen. The reader could still read their own scoped timeline while user-management detail access remained restricted. [Original observation](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/coordinator/ADM-record-note.json) · [Account discussion recheck](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-eleven/coordinator/admin-discussion.json)
+
+## Fix review · December 5, 2026
+
+A review of the December 5 fix commits against the application practices, the testing skill and the UI review method (fix a shared cause in its owning layer) left these follow-ups. The fix commits each finding names are the original corrections; the follow-ups do not change the behavior verified above unless the entry says so.
+
+- **ADM-UI-007** fixed in mr-boss `fa4181d0`. No follow-up.

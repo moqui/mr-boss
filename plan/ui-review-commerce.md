@@ -1116,3 +1116,9 @@ The result rows above distinguish direct Chrome and terminal observations from i
 The December 4 receipts cover the primary operation of all 33 Commerce activities. The current row above each receipt records the scope of the exercise. The later receipts cover the current activity table’s remaining interaction clauses, including a previously unresolved import race. COM-UI-007 records the December 5 fix and verification of store availability on reorder.
 
 [Individual scenario and regression results](../../../../../../mr-moqui-info/ui-review/2026-12-05-boss-branches/commercial/current-feature-results.json).
+
+## Fix review · December 5, 2026
+
+A review of the December 5 fix commits against the application practices, the testing skill and the UI review method (fix a shared cause in its owning layer) left these follow-ups. The fix commits each finding names are the original corrections; the follow-ups do not change the behavior verified above unless the entry says so.
+
+- **COM-UI-007** fixed in mr-mantle `6314aab2` and mr-boss `0f472d1f`. Follow-up: the refusal and the new order's message name the unavailable items by product name, not ID (mr-mantle `98db7e7a`).
