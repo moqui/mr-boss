@@ -24,20 +24,27 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="productId"/>
     <parameter name="varianceReasonEnumId"/>
     <parameter name="varianceOnly"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="countDate_period"/>
+    <parameter name="countDate_poffset"/>
+    <parameter name="countDate_pdate"/>
+    <parameter name="countDate_from"/>
+    <parameter name="countDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="countChoices" location="component://mr-boss/template/WarehouseCountParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <actions>
+        <!-- when counted, [from, thru) as the service takes it -->
+        <set field="countRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('countDate', ec.l10n.localize('Counted'))"/>
         <!-- the report rows and their page fields (varianceRows) come from the service -->
         <service-call name="ironstone.warehouse.CountServices.get#CountVariance" out-map="context" transaction="force-new"
                 ignore-error="true"
                 in-map="{facilityId:facilityId, physicalInventoryId:physicalInventoryId, productId:productId,
-                    varianceReasonEnumId:varianceReasonEnumId, varianceOnly:varianceOnly, fromDate:fromDate || null,
-                    thruDate:thruDate || null, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit}"/>
+                    varianceReasonEnumId:varianceReasonEnumId, varianceOnly:varianceOnly, fromDate:countRange.from,
+                    thruDate:countRange.thru, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit}"/>
         <set field="varianceRows" from="varianceRows || []"/>
         <set field="reportAvailable" from="!!available"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(countRange)</script>
     </actions>
     <widgets>
         <label text="Count variance" type="h5"/>
@@ -137,17 +144,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <display/>
                         </default-field>
                     </field>
-                    <field name="fromDate">
-                        <header-field title="Counted from">
-                            <date-time type="date"/>
-                        </header-field>
-                        <default-field>
-                            <ignored/>
-                        </default-field>
-                    </field>
-                    <field name="thruDate">
-                        <header-field title="Counted before">
-                            <date-time type="date"/>
+                    <field name="countDate">
+                        <header-field title="Counted">
+                            <date-period allow-empty="true"/>
                         </header-field>
                         <default-field>
                             <ignored/>

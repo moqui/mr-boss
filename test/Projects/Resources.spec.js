@@ -258,6 +258,22 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
     },
 })
 
+feature("Allocations' find by dates is [from, thru): a range whose last day is the first day of Joe's IRON allocation takes it in, one that ends at that day's start does not", {
+    when() {
+        const allocation = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition({ partyId: "ORG_ZIZI_JD", rootWorkEffortId: "IRON" }).one())
+        const from = String(allocation.fromDate)
+        const day = /^\d{4}-\d{2}-\d{2}/.test(from) ? from.slice(0, 10) : new Date(Number(from)).toISOString().slice(0, 10)
+        const start = Number(String(ec.l10n.parseTimestamp(day + " 00:00:00.000", "yyyy-MM-dd HH:mm:ss.SSS")))
+        // the screen's service, called as the screen calls it (its authorization is the screen's)
+        const ids = (thru) => sys(() => Array.from(ec.service.sync().name("ironstone.projects.ResourceServices.find#AllocationRows")
+                .parameters({ list: "all", partyId: "ORG_ZIZI_JD", thruDate: new Date(thru) }).call()?.rowList || []).map((row) => row.workEffortAllocationId))
+        return { id: allocation.workEffortAllocationId, lastDay: ids(start + 86400000), atStart: ids(start) }
+    },
+    then({ id, lastDay, atStart }) {
+        lastDay.includes(id) && !atStart.includes(id)
+    },
+})
+
 feature("NewProject's Team step allocates a member", {
     when() {
         const started = sys(() => call("ironstone.projects.ProjectServices.create#NewProject", { workEffortName: "Resource draft", workEffortId: "RDR",

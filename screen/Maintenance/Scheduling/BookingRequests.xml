@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Maintenance › Scheduling › BookingRequests (design-maintenance §7 BookingRequests, §7.1 approval; style-guide §3.2 List;
     impl-maintenance P16): the bookings waiting for a decision (mantle.work.ResourceBookingServices.find#ResourceBookingRequests): a
     booking approver's of the rooms and equipment they approve, a resource policy reader's or supervisor's of the scope's, read only.
-    BookingFind (the list's header filters: the resource's name, the state, from and to); BookingRows (resource, the meeting's span
+    BookingFind (the list's filters: the resource's name, the state and when, a date-period field: from now when empty); BookingRows (resource, the meeting's span
     now, organizer, purpose when the user may open the event, the requester's notes, the policy in words, the bookings it clashes
     with, how long it waited); BookingDecision (Approve, the row's primary action, and Deny with its reason, decide#ResourceBooking on
     the span and state the row shows: a meeting moved since is refused and shown again); BulkBookingDecision (the selected rows
@@ -28,8 +28,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="assetId"/>
     <parameter name="text"/>
     <parameter name="status"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="bookingDate_period"/>
+    <parameter name="bookingDate_poffset"/>
+    <parameter name="bookingDate_pdate"/>
+    <parameter name="bookingDate_from"/>
+    <parameter name="bookingDate_thru"/>
     <parameter name="pageIndex"/>
 
     <transition name="decideBooking">
@@ -64,16 +67,20 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
+        <!-- when, [from, thru) as the service takes it (a booking overlapping it); from now when no start is chosen -->
+        <set field="bookingRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('bookingDate', ec.l10n.localize('When'))"/>
         <set field="requestList" from="null"/>
         <service-call name="mantle.work.ResourceBookingServices.find#ResourceBookingRequests" out-map="context"
                 transaction="force-new" ignore-error="true"
                 in-map="{facilityId:(assetId ? null : (facilityId || null)), assetId:assetId || null, text:text || null,
-                    status:status || null, fromDate:fromDate || null, thruDate:thruDate || null, pageIndex:pageIndex || 0}"/>
+                    status:status || null, fromDate:bookingRange.from, thruDate:bookingRange.thru, pageIndex:pageIndex || 0}"/>
         <script>ec.message.clearErrors()</script>
         <set field="requestsAvailable" from="requestList != null"/>
         <set field="requestList" from="requestList || []"/>
         <set field="waiting" from="!status || status == 'requested'"/>
         <set field="decidable" from="waiting &amp;&amp; requestList.some(row => row.canDecide)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(bookingRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-x-md q-mb-sm">
@@ -89,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Booking requests are not available to you." type="p" condition="!requestsAvailable"/>
         <section name="RequestSection" condition="requestsAvailable">
             <widgets>
-                <form-single name="BookingFind" transition="." map="{text:text, status:status, fromDate:fromDate, thruDate:thruDate}">
+                <form-single name="BookingFind" transition="." map="{text:text, status:status}">
                     <field name="text"><default-field title="Room or equipment"><text-find hide-options="true"/></default-field></field>
                     <field name="status">
                         <default-field title="State">
@@ -98,12 +105,11 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate"><default-field title="From" tooltip="Now when empty"><date-time type="date"/></default-field></field>
-                    <field name="thruDate"><default-field title="To"><date-time type="date"/></default-field></field>
+                    <field name="bookingDate"><default-field title="When" tooltip="From now when empty"><date-period allow-empty="true"/></default-field></field>
                     <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
                     <field-layout>
                         <field-row><field-ref name="text"/><field-ref name="status"/></field-row>
-                        <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row>
+                        <field-ref name="bookingDate"/>
                         <field-ref name="submitButton"/>
                     </field-layout>
                 </form-single>

@@ -78,13 +78,18 @@ function stockAtDate(p) {
 // OperationsHistory: Mantle's find#OperationsHistory in the user's facilities, each row with its document's Warehouse
 // screen (ReceiptDetail, ShipmentDetail, TransferShipmentDetail, ReturnReceipt or SupplierReturnShipment), its return and
 // its movements.
+// The period is [fromDate, thruDate); Mantle's are calendar days through the last, so the day of fromDate through the day
+// before thruDate.
 function operationsHistory(p) {
     const {facilityIds} = reportScope(p)
+    const day = millis => ec.l10n.format(new Date(millis), "yyyy-MM-dd")
+    const days = {
+        fromDate: blank(p.fromDate) == null ? null : day(ec.user.timestampMillis(p.fromDate)),
+        thruDate: blank(p.thruDate) == null ? null : day(ec.user.timestampMillis(p.thruDate) - 1)
+    }
     const fields = [
         "operation",
         "dateBasis",
-        "fromDate",
-        "thruDate",
         "facilityId",
         "partyId",
         "productId",
@@ -94,7 +99,7 @@ function operationsHistory(p) {
     ]
     const out = call(
         "mantle.product.InventoryReportServices.find#OperationsHistory",
-        Object.assign(parameters(p, fields), {facilityIds})
+        Object.assign(parameters(p, fields), days, {facilityIds})
     )
     const documentLinks = new Map()
     const documentLink = shipmentId => {

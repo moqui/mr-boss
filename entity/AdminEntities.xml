@@ -40,7 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
             Service's CaseAnalytics)</description></field>
         <field name="definitionId" type="id-long"><description>Or the report engine definition it opens</description></field>
         <field name="parameterContract" type="text-medium"><description>The shared parameters the route takes from Insights
-            (comma separated: organizationPartyId, fromDate, thruDate, timePeriodId); any other is never passed</description></field>
+            (comma separated: organizationPartyId, fromDate, thruDate, timePeriodId); any other is never passed. A route with a
+            date-period field names its range by the field's &lt;base&gt;_from and &lt;base&gt;_thru, which get the same days
+            as fromDate and thruDate (thru inclusive)</description></field>
         <field name="sourceReference" type="text-medium"><description>The owner's service or dataset that answers it</description></field>
         <field name="metricIds" type="text-medium"><description>The registered metrics it shows (comma separated)</description></field>
         <field name="catalogueService" type="text-medium"><description>The owner's catalogue service, called as the viewer, which

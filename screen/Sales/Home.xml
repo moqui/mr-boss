@@ -48,10 +48,13 @@ along with this software (see the LICENSE.md file). If not, see
                         orderByField:'estimatedCloseDate', pageSize:10}"/>
             <script>ec.message.clearErrors()</script>
         </if>
-        <!-- each counter's card: its count (Unavailable or Not configured otherwise) and the link to its list with the list's filters -->
+        <!-- each counter's card: its count (Unavailable or Not configured otherwise) and the link to its list with the list's filters;
+            Mantle's close days (closeFrom, closeThru: days, the thru day included) are the Opportunities list's Expected close days -->
+        <set field="listParameterOf" from="{closeFrom: 'closeDate_from', closeThru: 'closeDate_thru'}"/>
         <set field="counterOf" from="Object.fromEntries(Array.from(home?.counters || []).map(counter =&gt; [counter.counterKey, Object.assign({}, counter, {
                 link: counter.state == 'ready' &amp;&amp; counter.listPath &amp;&amp; sharedLinks[counter.listPath] ? sharedLinks[counter.listPath] +
-                    (Object.keys(counter.parameters || {}).length ? '?' + Object.entries(counter.parameters).map(([key, value]) =&gt; key + '=' + encodeURIComponent(value)).join('&amp;') : '') : ''})]))"/>
+                    (Object.keys(counter.parameters || {}).length ? '?' + Object.entries(counter.parameters).map(([key, value]) =&gt;
+                        (listParameterOf[key] || key) + '=' + encodeURIComponent(value)).join('&amp;') : '') : ''})]))"/>
         <set field="unavailable" from="{stateText: 'Unavailable', link: ''}"/>
         <set field="leadsCard" from="counterOf.leads || unavailable"/>
         <set field="mineCard" from="counterOf.myOpportunities || unavailable"/>

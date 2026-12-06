@@ -77,7 +77,7 @@ feature("before the demo's first movement the opening is unknown and the history
 feature("operations history totals each unit apart and opens a receipt", {
     expect() {
         const page = pages.read
-        page.goto("/qapps/Warehouse/Reports/OperationsHistory?fromDate=2026-09-01&thruDate=2026-09-30").status == 200
+        page.goto("/qapps/Warehouse/Reports/OperationsHistory?historyDate_from=2026-09-01&historyDate_thru=2026-09-30").status == 200
         waitForText(page, "BOSS_WH_SHIP_SHEET_IN")
         page.text().includes("Kilogram")
         page.getByRole("link", {name: "BOSS_WH_SHIP_SHEET_IN", exact: true}).first().click()

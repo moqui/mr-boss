@@ -30,10 +30,16 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="opportunityStageId"/>
     <parameter name="dataSourceId"/>
     <parameter name="currencyUomId"/>
-    <parameter name="closeFrom"/>
-    <parameter name="closeThru"/>
-    <parameter name="cohortFrom"/>
-    <parameter name="cohortThru"/>
+    <parameter name="closeDate_period"/>
+    <parameter name="closeDate_poffset"/>
+    <parameter name="closeDate_pdate"/>
+    <parameter name="closeDate_from"/>
+    <parameter name="closeDate_thru"/>
+    <parameter name="createdDate_period"/>
+    <parameter name="createdDate_poffset"/>
+    <parameter name="createdDate_pdate"/>
+    <parameter name="createdDate_from"/>
+    <parameter name="createdDate_thru"/>
     <parameter name="asOfDate"/>
     <parameter name="groupBy"/>
     <parameter name="pageIndex"/>
@@ -41,17 +47,35 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>
         <set field="groupBy" from="['stage', 'source', 'owner', 'age'].includes(groupBy) ? groupBy : 'stage'"/>
+        <!-- the Expected close and Leads created periods (date-period fields), or their from and thru days: [from, thru); Mantle's
+            report takes Dates, each range's first time and a thru it adds a day to (closeThru, cohortThru: their day included), so
+            the range's end less a day -->
+        <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
+        <set field="closeRange" from="findDates.dateRange('closeDate', ec.l10n.localize('Expected close'))"/>
+        <set field="createdRange" from="findDates.dateRange('createdDate', ec.l10n.localize('Leads created'))"/>
         <set field="optionValues" from="{organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
                 salesPipelineId: salesPipelineId || null, opportunityStageId: opportunityStageId || null, dataSourceId: dataSourceId || null,
-                currencyUomId: currencyUomId || null, closeFrom: closeFrom || null, closeThru: closeThru || null, cohortFrom: cohortFrom || null,
-                cohortThru: cohortThru || null, asOfDate: asOfDate || null, groupBy}"/>
+                currencyUomId: currencyUomId || null, closeDate_period: closeDate_period || null, closeDate_poffset: closeDate_poffset || null,
+                closeDate_pdate: closeDate_pdate || null, closeDate_from: closeDate_from || null, closeDate_thru: closeDate_thru || null,
+                createdDate_period: createdDate_period || null, createdDate_poffset: createdDate_poffset || null,
+                createdDate_pdate: createdDate_pdate || null, createdDate_from: createdDate_from || null, createdDate_thru: createdDate_thru || null,
+                asOfDate: asOfDate || null, groupBy}"/>
+        <script><![CDATA[
+            const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+            const firstOf = from => from == null ? null : new Date(millis(from))
+            const lastDayOf = thru => thru == null ? null : new Date(millis(thru) - 86400000)
+            reportValues = {organizationPartyId, teamPartyId: teamPartyId || null, ownerPartyId: ownerPartyId || null,
+                salesPipelineId: salesPipelineId || null, opportunityStageId: opportunityStageId || null, dataSourceId: dataSourceId || null,
+                currencyUomId: currencyUomId || null, closeFrom: firstOf(closeRange.from), closeThru: lastDayOf(closeRange.thru),
+                cohortFrom: firstOf(createdRange.from), cohortThru: lastDayOf(createdRange.thru), asOfDate: asOfDate || null, groupBy}
+        ]]></script>
         <set field="loadRefusal" value=""/>
         <set field="report" from="null"/>
         <if condition="sales.capabilities.reportRead">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.sales.ForecastServices.get#PipelineAnalysis').requireNewTransaction(true)
-                        .parameters(Object.assign({}, optionValues, {pageIndex:pageIndex, pageNoLimit:ec.context.pageNoLimit})).call()
+                        .parameters(Object.assign({}, reportValues, {pageIndex:pageIndex, pageNoLimit:ec.context.pageNoLimit})).call()
                 if (probed != null) report = Object.assign({}, report || {}, probed)
             }</script>
             <set field="loadRefusal" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^(Error: )?([A-Z_]+: )/, '') : ''"/>
@@ -72,6 +96,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="groupTitle" from="{stage: 'Stage', source: 'Source', owner: 'Owner', age: 'Age'}[groupBy]"/>
         <set field="dealPath" from="sharedLinks['Pipeline/OpportunityDetail'] || null"/>
         <set field="printParameters" from="Object.assign({}, optionValues, {renderMode: 'html-print'})"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(closeRange); findDates.reportInvalid(createdRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -128,18 +154,15 @@ along with this software (see the LICENSE.md file). If not, see
                     <option key="stage" text="Stage"/><option key="source" text="Source"/><option key="owner" text="Owner"/><option key="age" text="Age"/>
                 </radio></default-field>
             </field>
-            <field name="closeFrom"><default-field title="Expected close from"><date-time type="date"/></default-field></field>
-            <field name="closeThru"><default-field title="Expected close through"><date-time type="date"/></default-field></field>
-            <field name="cohortFrom"><default-field title="Leads created from" tooltip="Empty: 90 days before the as-of time"><date-time type="date"/></default-field></field>
-            <field name="cohortThru"><default-field title="Leads created through"><date-time type="date"/></default-field></field>
+            <field name="closeDate"><default-field title="Expected close"><date-period allow-empty="true"/></default-field></field>
+            <field name="createdDate"><default-field title="Leads created" tooltip="Empty: the 90 days before the as-of time"><date-period allow-empty="true"/></default-field></field>
             <field name="asOfDate"><default-field title="As of" tooltip="Empty: now"><date-time/></default-field></field>
             <field name="submitButton"><default-field title=""><submit text="Run report" type="primary"/></default-field></field>
             <field-layout>
                 <field-row><field-ref name="organizationPartyId"/><field-ref name="teamPartyId"/><field-ref name="ownerPartyId"/></field-row>
                 <field-row><field-ref name="salesPipelineId"/><field-ref name="opportunityStageId"/><field-ref name="dataSourceId"/></field-row>
                 <field-row><field-ref name="currencyUomId"/><field-ref name="groupBy"/><field-ref name="asOfDate"/></field-row>
-                <field-row><field-ref name="closeFrom"/><field-ref name="closeThru"/></field-row>
-                <field-row><field-ref name="cohortFrom"/><field-ref name="cohortThru"/></field-row>
+                <field-row><field-ref name="closeDate"/><field-ref name="createdDate"/></field-row>
                 <field-ref name="submitButton"/>
             </field-layout>
         </form-single>

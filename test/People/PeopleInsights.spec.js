@@ -110,7 +110,8 @@ feature("Insights' catalog opens a People report with it chosen; the payroll reg
         const link = invoke("ironstone.insights.RegistryServices.get#ReportLink", {
             entryId: "People.Headcount",
             organizationPartyId: ids.organizationId,
-            fromDate: "2026-01-01"
+            fromDate: "2026-01-01",
+            thruDate: "2026-03-31"
         })
         const catalogueOf = user =>
             asUser(user, () => {
@@ -136,7 +137,11 @@ feature("Insights' catalog opens a People report with it chosen; the payroll reg
         // the system administrator reads every People report
         entries.length == 8
         headcountUrl == "/qapps/People/Reports?reportId=headcount"
-        link.url == "/qapps/People/Reports?reportId=headcount&organizationPartyId=" + ids.organizationId + "&fromDate=2026-01-01"
+        // the range's days as the report's date-period field (its contract's reportDate_from and reportDate_thru)
+        link.url ==
+            "/qapps/People/Reports?reportId=headcount&organizationPartyId=" +
+                ids.organizationId +
+                "&reportDate_from=2026-01-01&reportDate_thru=2026-03-31"
         !hr.includes("payrollRegister")
         hr.includes("headcount")
         payroll == ["payrollRegister"]
@@ -340,7 +345,14 @@ feature("an Assist or MCP question on a People dataset is refused, and no People
 
 feature("Reports' one render and its CSV as HR, and Preferences' one render as the People administrator", {
     when() {
-        const reports = asUser(users.hr, () => page("Reports", {reportId: "headcount", groupBy: "department"}))
+        // this month as the period: the report reads through its last day, never into the next month's first
+        const month = ec.user.getPeriodRange("month", "0", null)
+        const dayOf = millis => ec.l10n.format(new Date(millis), "yyyy-MM-dd")
+        const lastDay = dayOf(Number(String(month[1])) - 1)
+        const nextDay = dayOf(Number(String(month[1])))
+        const reports = asUser(users.hr, () =>
+            page("Reports", {reportId: "headcount", groupBy: "department", reportDate_period: "month", reportDate_poffset: "0"})
+        )
         const csv = asUser(users.hr, () => {
             const result = ec.screen
                 .makeTest()
@@ -349,14 +361,18 @@ feature("Reports' one render and its CSV as HR, and Preferences' one render as t
             return String(result.output || "")
         })
         const preferences = asUser(users.admin, () => page("Settings/Preferences", {organizationPartyId: ids.organizationId}))
-        return {reports, csv, preferences}
+        return {reports, csv, preferences, lastDay, nextDay}
     },
-    then({reports, csv, preferences}) {
+    then({reports, csv, preferences, lastDay, nextDay}) {
         reports.errors == []
         reports.output.includes("Headcount and turnover")
         reports.output.includes("Turnover is exits over the average headcount")
         reports.output.includes("Store")
         reports.output.includes("exportCsv")
+        reports.output.includes("Through " + lastDay)
+        !reports.output.includes("Through " + nextDay)
+        // the export carries the period, not its resolved dates
+        reports.output.includes("reportDate_period=month")
         // HR is never offered the payroll register
         !reports.output.includes("Payroll register")
         csv.startsWith("Headcount and turnover")

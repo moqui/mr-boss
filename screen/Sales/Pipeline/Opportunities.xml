@@ -32,8 +32,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="salesPipelineId"/>
     <parameter name="opportunityStageId"/>
     <parameter name="statusId"/>
-    <parameter name="closeFrom"/>
-    <parameter name="closeThru"/>
+    <parameter name="closeDate_period"/>
+    <parameter name="closeDate_poffset"/>
+    <parameter name="closeDate_pdate"/>
+    <parameter name="closeDate_from"/>
+    <parameter name="closeDate_thru"/>
     <parameter name="accountPartyId"/>
     <parameter name="dataSourceId"/>
     <parameter name="marketingCampaignId"/>
@@ -48,12 +51,18 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="can" from="sales.capabilities"/>
         <set field="statusFilter" from="statusId == 'all' ? null : (statusId || 'SalesOppOpen')"/>
+        <!-- the Expected close period of the find (a date-period field), or its from and thru days: [from, thru); Mantle's find
+            takes Dates, the first time and a closeThru it adds a day to (that day included), so the range's end less a day -->
+        <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
+        <set field="closeRange" from="findDates.dateRange('closeDate', ec.l10n.localize('Expected close'))"/>
+        <set field="closeFirst" from="closeRange.from == null ? null : new Date(closeRange.from instanceof Date ? closeRange.from.getTime() : ec.user.timestampMillis(closeRange.from))"/>
+        <set field="closeLastDay" from="closeRange.thru == null ? null : new Date((closeRange.thru instanceof Date ? closeRange.thru.getTime() : ec.user.timestampMillis(closeRange.thru)) - 86400000)"/>
         <if condition="can.anyRead">
             <service-call name="mantle.sales.OpportunityServices.find#Opportunities" out-map="found" transaction="force-new"
                     ignore-error="true"
                     in-map="{typeEnumId:'SotOpportunity', text:text, organizationPartyId:organizationPartyId, ownerPartyId:ownerPartyId,
                         mine:mine, teamPartyId:teamPartyId, salesPipelineId:salesPipelineId, opportunityStageId:opportunityStageId,
-                        statusId:statusFilter, closeFrom:closeFrom, closeThru:closeThru, accountPartyId:accountPartyId,
+                        statusId:statusFilter, closeFrom:closeFirst, closeThru:closeLastDay, accountPartyId:accountPartyId,
                         dataSourceId:dataSourceId, marketingCampaignId:marketingCampaignId, orderByField:orderByField,
                         pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
             <script>ec.message.clearErrors()</script>
@@ -72,16 +81,18 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="detailPath" from="sales.sharedLinks['Pipeline/OpportunityDetail'] || null"/>
         <set field="canEdit" from="!!can.opportunityEdit"/>
         <set field="filtered" from="!!(text || organizationPartyId || ownerPartyId || mine || teamPartyId || salesPipelineId || opportunityStageId
-                || (statusId &amp;&amp; statusId != 'SalesOppOpen') || closeFrom || closeThru || accountPartyId || dataSourceId || marketingCampaignId)"/>
+                || (statusId &amp;&amp; statusId != 'SalesOppOpen') || closeRange.from || closeRange.thru || accountPartyId || dataSourceId || marketingCampaignId)"/>
         <set field="emptyText" from="filtered ? 'No opportunity matches these filters.' : 'No open opportunities' + (canEdit ? ' · Create one with New opportunity.' : '.')"/>
         <!-- follow-up 5: the list's own filters, posted with Change stage and the batch, so the list keeps them after the move -->
         <set field="listFilters" from="JSON.stringify({text, organizationPartyId, ownerPartyId, mine, teamPartyId, salesPipelineId,
-                opportunityStageId, statusId, closeFrom, closeThru, accountPartyId, dataSourceId, marketingCampaignId, orderByField,
-                pageIndex, pageSize})"/>
+                opportunityStageId, statusId, closeDate_period, closeDate_poffset, closeDate_pdate, closeDate_from, closeDate_thru,
+                accountPartyId, dataSourceId, marketingCampaignId, orderByField, pageIndex, pageSize})"/>
         <set field="newDefaults" from="{typeEnumId: 'SotOpportunity', organizationPartyId: sales.defaultOrganizationPartyId}"/>
         <set field="savedFinds" from="[{key:'mine', text:'Mine', icon:'sym_o_person', parameters:{mine:'Y'}},
                 {key:'won', text:'Won', icon:'sym_o_emoji_events', parameters:{statusId:'SalesOppWon'}},
                 {key:'lost', text:'Lost', icon:'sym_o_block', parameters:{statusId:'SalesOppLost'}}]"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(closeRange)</script>
     </actions>
     <widgets>
         <label text="You do not read opportunities in Sales." type="p" style="m-muted" condition="!can.anyRead"/>
@@ -226,11 +237,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     </render-mode>
                                 </default-field>
                             </field>
-                            <field name="closeFrom">
-                                <header-field title="Closing from"><date-time type="date"/></header-field>
-                            </field>
-                            <field name="closeThru">
-                                <header-field title="Closing through"><date-time type="date"/></header-field>
+                            <field name="closeDate">
+                                <header-field title="Expected close"><date-period allow-empty="true"/></header-field>
                             </field>
                             <field name="accountPartyId">
                                 <header-field title="Account">

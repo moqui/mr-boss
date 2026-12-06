@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     §3.7 Report; impl-maintenance P17): the work orders of the user's organizations opened, completed and cancelled in a period and
     the backlog, overdue and unassigned at its end (mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport: MAINTENANCE_VIEW,
     execution roots only, each from its status history; a completion counts once and only while the order is still complete;
-    overdue is past its required completion, never unscheduled). StatusOptions: the period (30 days to now unless given), the
+    overdue is past its required completion, never unscheduled). StatusOptions: the period (a date-period field, the last 30 days unless given; its end, now at the latest, is when the
+    backlog is counted), the
     organization, facility (with those inside it), equipment, team, source, kind and the grouping (team by default; state,
     resource, source, kind or none). StatusTotals: the six counts and the groups, each count opening its rows. StatusRows: the work
     orders counted (of one measure and one group when chosen), each opening WorkOrderDetail; its CSV is the form-list's own (the
@@ -29,8 +30,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="teamPartyId"/>
     <parameter name="sourceEnumId"/>
     <parameter name="maintenanceKindEnumId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="statusDate_period"/>
+    <parameter name="statusDate_poffset"/>
+    <parameter name="statusDate_pdate"/>
+    <parameter name="statusDate_from"/>
+    <parameter name="statusDate_thru"/>
     <parameter name="groupBy"/>
     <parameter name="measure"/>
     <parameter name="groupKey"/>
@@ -39,13 +43,35 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageNoLimit"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <actions>
-        <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:facilityId || null, assetId:assetId || null,
+        <script><![CDATA[
+            // the period: the date-period field's, else the last 30 days (the service's default)
+            if (!['_period', '_poffset', '_pdate', '_from', '_thru'].some((suffix) => context['statusDate' + suffix])) {
+                statusDate_period = '30d'
+                statusDate_poffset = '-1'
+            }
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            statusRange = findDates.dateRange('statusDate', ec.l10n.localize('Period'), context)
+            // the range is [from, thru); the service's as-of time ends its period inclusively and is when the backlog is counted, so
+            // the period's last instant, now at the latest (a period that runs on has no backlog yet past now)
+            statusFrom = statusRange.from
+            statusAsOf = statusRange.thru == null ? null
+                    : new Date(Math.min(ec.user.timestampMillis(statusRange.thru) - 1, ec.user.timestampMillis(ec.user.nowTimestamp)))
+        ]]></script>
+        <set field="filters" from="{organizationPartyId:organizationPartyId || null, facilityId:facilityId || null, assetId:assetId || null,
                 teamPartyId:teamPartyId || null, sourceEnumId:sourceEnumId || null, maintenanceKindEnumId:maintenanceKindEnumId || null,
-                fromDate:fromDate || null, thruDate:thruDate || null, groupBy:groupBy || null}"/>
+                groupBy:groupBy || null}"/>
+        <set field="options" from="Object.assign({}, filters, {statusDate_period:statusDate_period || null, statusDate_poffset:statusDate_poffset || null,
+                statusDate_pdate:statusDate_pdate || null, statusDate_from:statusDate_from || null, statusDate_thru:statusDate_thru || null})"/>
         <!-- read through AdminCalls (a service-call with ignore-error clears the message), so a refusal shows its own reason -->
-        <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport',
-                Object.assign({}, options, {measure:measure || null, groupKey:groupKey || null, pageIndex:pageIndex, pageSize:pageSize,
-                    pageNoLimit:pageNoLimit == 'true' || pageNoLimit === true}), 'This report is not available to you.')"/>
+        <!-- a period that has not begun counts nothing yet (the report runs up to now): said so, not Mantle's "ends before it starts" -->
+        <if condition="statusFrom != null &amp;&amp; ec.user.timestampMillis(statusFrom) &gt; ec.user.timestampMillis(ec.user.nowTimestamp)">
+            <then><set field="called" from="{out: null, failure: ec.l10n.localize('This period has not begun: work status counts up to now. Choose a period that has started.')}"/></then>
+            <else>
+                <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport',
+                        Object.assign({}, filters, {fromDate:statusFrom, thruDate:statusAsOf, measure:measure || null, groupKey:groupKey || null, pageIndex:pageIndex, pageSize:pageSize,
+                            pageNoLimit:pageNoLimit == 'true' || pageNoLimit === true}), 'This report is not available to you.')"/>
+            </else>
+        </if>
         <set field="report" from="called.out"/>
         <set field="reportError" from="called.failure"/>
         <set field="reportFound" from="!!report?.summary"/>
@@ -67,6 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="exporting" from="['csv', 'xlsx'].includes(sri.getRenderMode())"/>
         <set field="optionsText" from="'From ' + (summary.fromText || '') + ' to ' + (summary.asOfText || '') + ' · grouped by ' +
                 (groupOptions.find(row =&gt; row.value == (groupBy || 'team'))?.label || groupBy).toLowerCase()"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(statusRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -81,8 +109,10 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
         <form-single name="StatusOptions" transition="." map="options">
-            <field name="fromDate"><default-field title="From" tooltip="30 days before the end when empty"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="As of" tooltip="Now when empty: the end of the period, when the backlog is counted"><date-time type="date"/></default-field></field>
+            <field name="statusDate">
+                <default-field title="Period" tooltip="The last 30 days when empty; its end, now at the latest, is when the backlog is counted">
+                    <date-period allow-empty="true"/></default-field>
+            </field>
             <field name="organizationPartyId">
                 <default-field title="Organization">
                     <drop-down allow-empty="true">
@@ -136,7 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="submitButton"><default-field title=""><submit text="Show report" type="primary"/></default-field></field>
             <field-layout>
-                <field-row-big><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="groupBy"/></field-row-big>
+                <field-row-big><field-ref name="statusDate"/><field-ref name="groupBy"/></field-row-big>
                 <field-row-big><field-ref name="organizationPartyId"/><field-ref name="facilityId"/><field-ref name="assetId"/></field-row-big>
                 <field-row-big><field-ref name="teamPartyId"/><field-ref name="sourceEnumId"/><field-ref name="maintenanceKindEnumId"/></field-row-big>
                 <field-ref name="submitButton"/>

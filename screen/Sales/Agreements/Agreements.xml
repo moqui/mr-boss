@@ -22,25 +22,36 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="text"/>
     <parameter name="organizationPartyId"/>
     <parameter name="customerPartyId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="inEffect_period"/>
+    <parameter name="inEffect_poffset"/>
+    <parameter name="inEffect_pdate"/>
+    <parameter name="inEffect_from"/>
+    <parameter name="inEffect_thru"/>
     <parameter name="state"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <transition-include name="createSalesAgreement" location="component://mr-boss/template/SalesAgreements.xml"/>
     <actions>
         <set field="can" from="sales.capabilities"/>
+        <!-- the In effect period of the find (a date-period field), or its from and thru days: [from, thru) -->
+        <set field="findDates" from="ec.resource.script('component://mr-boss/template/FindDates.js')"/>
+        <set field="inEffect" from="findDates.dateRange('inEffect', ec.l10n.localize('In effect'))"/>
         <if condition="can.anyRead">
+            <!-- Mantle's find takes the agreements in effect at some time of fromDate to thruDate, thruDate itself included (one
+                that starts at thruDate is in), so the range's end goes in as its last instant -->
             <service-call name="mantle.party.SalesAgreementServices.find#SalesAgreements" out-map="context"
-                    in-map="{text:text, organizationPartyId:organizationPartyId, customerPartyId:customerPartyId, fromDate:(fromDate || null),
-                        thruDate:(thruDate || null), state:(state || null), pageIndex:pageIndex, pageNoLimit:ec.context.pageNoLimit}"/>
+                    in-map="{text:text, organizationPartyId:organizationPartyId, customerPartyId:customerPartyId, fromDate:inEffect.from,
+                        thruDate:(inEffect.thru == null ? null : new Date(ec.user.timestampMillis(inEffect.thru) - 1)), state:(state || null),
+                        pageIndex:pageIndex, pageNoLimit:ec.context.pageNoLimit}"/>
         </if>
         <set field="agreementList" from="agreementList || []"/>
         <set field="detailPath" from="sharedLinks['Agreements/AgreementDetail'] || null"/>
-        <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || fromDate || thruDate || (state &amp;&amp; state != 'open'))"/>
+        <set field="filtered" from="!!(text || organizationPartyId || customerPartyId || inEffect.from || inEffect.thru || (state &amp;&amp; state != 'open'))"/>
         <set field="newAgreementDefaults" from="{organizationPartyId: sales.defaultOrganizationPartyId, agreementTypeEnumId: 'AgrSales'}"/>
         <set field="savedLists" from="[{label: 'Open', state: 'open'}, {label: 'Active', state: 'active'}, {label: 'Expiring', state: 'expiring'},
                 {label: 'Drafts', state: 'draft'}, {label: 'Ended', state: 'ended'}, {label: 'Templates', state: 'templates'}]"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(inEffect)</script>
     </actions>
     <widgets>
         <label text="You do not read agreements in Sales." type="p" style="m-muted" condition="!can.anyRead"/>
@@ -121,7 +132,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <widgets>
                             <link url="." text="${saved.label}" link-type="anchor-button"
                                     style="${(state || 'open') == saved.state ? 'text-primary text-weight-bold' : ''}"
-                                    parameter-map="{state:saved.state, text:'', organizationPartyId:'', customerPartyId:'', fromDate:'', thruDate:'', pageIndex:''}"/>
+                                    parameter-map="{state:saved.state, text:'', organizationPartyId:'', customerPartyId:'', inEffect_period:'', inEffect_poffset:'',
+                                        inEffect_pdate:'', inEffect_from:'', inEffect_thru:'', pageIndex:''}"/>
                         </widgets>
                     </section-iterate>
                 </container>
@@ -145,8 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </header-field>
                     </field>
-                    <field name="fromDate"><header-field title="In effect from"><date-time type="date"/></header-field></field>
-                    <field name="thruDate"><header-field title="In effect through"><date-time type="date"/></header-field></field>
+                    <field name="inEffect"><header-field title="In effect"><date-period allow-empty="true"/></header-field></field>
                     <field name="description">
                         <conditional-field title="Agreement" condition="detailPath">
                             <link url="${detailPath}" text="${description}" link-type="anchor" parameter-map="{agreementId:agreementId}"/>

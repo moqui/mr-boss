@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const today = ec.l10n.format(new Date(nowMillis), 'yyyy-MM-dd')
                 const js = new Date(today + 'T12:00:00Z').getUTCDay()
                 const monday = new Date(Date.parse(today + 'T12:00:00Z') - ((js + 6) % 7 + 21) * 86400000).toISOString().slice(0, 10)
-                hoursReportUrl = '../Reports/Time?criterion1=project&period=week&fromDate=' + monday + '&thruDate=' + today
+                hoursReportUrl = '../Reports/Time?criterion1=project&period=week&workDate_from=' + monday + '&workDate_thru=' + today
                 try {
                     const time = ec.service.sync().name('mantle.work.ProjectReportServices.get#TimeReport').parameters({fromDate: monday, thruDate: today, period: 'week',
                         criteria: ['project'], withAmounts: false}).call() || {}

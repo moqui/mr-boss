@@ -27,8 +27,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="actorUserId"/>
     <parameter name="subject"/>
     <parameter name="correlation"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="loggedDate_period"/>
+    <parameter name="loggedDate_poffset"/>
+    <parameter name="loggedDate_pdate"/>
+    <parameter name="loggedDate_from"/>
+    <parameter name="loggedDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="pageNoLimit"/>
 
@@ -36,10 +39,17 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="renderMode" from="sri.getRenderMode()"/>
         <set field="printing" from="renderMode === 'html-print'"/>
         <set field="exporting" from="printing || pageNoLimit === 'true' || ['csv', 'xlsx', 'text'].includes(renderMode)"/>
-        <set field="findValues" from="{source:source, actorUserId:actorUserId, subject:subject, correlation:correlation,
-            fromDate:fromDate, thruDate:thruDate}"/>
+        <script><![CDATA[
+            // the Logged period of the find (a date-period field), or its from and thru days: [from, thru)
+            logged = ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('loggedDate', ec.l10n.localize('Logged'))
+            periodValues = {}
+            for (const suffix of ['_period', '_poffset', '_pdate', '_from', '_thru'])
+                periodValues['loggedDate' + suffix] = ec.context.get('loggedDate' + suffix) || null
+            findValues = Object.assign({source:source, actorUserId:actorUserId, subject:subject, correlation:correlation}, periodValues)
+        ]]></script>
         <service-call name="ironstone.admin.AuditServices.get#AccessLog" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="Object.assign({}, findValues, {pageIndex:(pageIndex || 0), forExport:exporting})"/>
+                in-map="{source:source, actorUserId:actorUserId, subject:subject, correlation:correlation, fromDate:logged.from,
+                    thruDate:logged.thru, pageIndex:(pageIndex || 0), forExport:exporting}"/>
         <!-- ignore-error clears a refusal's message: a list answered is the sign it was read; the service says why not -->
         <set field="available" from="!!found?.accessList &amp;&amp; !found.unavailable"/>
         <script><![CDATA[
@@ -54,7 +64,9 @@ along with this software (see the LICENSE.md file). If not, see
             accessListPageRangeHigh = Number(found?.accessListPageRangeHigh || 0)
             sourceOptions = Array.from(found?.sourceOptions || [])
             narrowed = [actorUserId && 'one user', subject && 'one subject', correlation && 'one trace'].filter(Boolean).join(', ')
-            clearValues = {source: source, fromDate: fromDate, thruDate: thruDate}
+            clearValues = Object.assign({source: source}, periodValues)
+            // last: a service is not run while the request has an error
+            ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(logged)
         ]]></script>
     </actions>
     <widgets>
@@ -82,11 +94,10 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="source">
                                 <default-field title="Source"><drop-down allow-empty="true"><list-options list="sourceOptions" key="${value}" text="${label}"/></drop-down></default-field>
                             </field>
-                            <field name="fromDate"><default-field title="From" tooltip="Empty shows what the instance still keeps"><date-time type="date"/></default-field></field>
-                            <field name="thruDate"><default-field title="Before"><date-time type="date"/></default-field></field>
+                            <field name="loggedDate"><default-field title="Logged" tooltip="Empty shows what the instance still keeps"><date-period allow-empty="true"/></default-field></field>
                             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
                             <field-layout>
-                                <field-row-big><field-ref name="source"/><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="submitButton"/></field-row-big>
+                                <field-row-big><field-ref name="source"/><field-ref name="loggedDate"/><field-ref name="submitButton"/></field-row-big>
                             </field-layout>
                         </form-single>
                     </widgets>

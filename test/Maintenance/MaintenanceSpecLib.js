@@ -480,7 +480,7 @@ const sweepRecords = {
     "Scheduling/ResourcePolicyDetail": {facilityId: ids.managedRoomId},
     "Scheduling/ResourceCalendar": {date: "2026-11-17"},
     "Scheduling/ResourceCalendarTui": {date: "2026-11-17"},
-    "Scheduling/BookingRequests": {fromDate: "2026-11-12"},
+    "Scheduling/BookingRequests": {bookingDate_from: "2026-11-12"},
     Settings: {organizationPartyId: ids.organizationId},
     "Settings/Teams": {organizationPartyId: ids.organizationId, teamPartyId: ids.fieldTeamId}
 }

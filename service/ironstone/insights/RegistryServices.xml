@@ -112,8 +112,10 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="entryId"/>
             <parameter name="organizationPartyId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
+            <parameter name="fromDate"><description>The range's first day (yyyy-MM-dd), sent as the contract's fromDate or
+                its owner's &lt;base&gt;_from</description></parameter>
+            <parameter name="thruDate"><description>The range's last day, inclusive (yyyy-MM-dd), or the as-of day of a contract
+                with no start; sent as the contract's thruDate or its owner's &lt;base&gt;_thru</description></parameter>
             <parameter name="timePeriodId"/>
         </in-parameters>
         <out-parameters>

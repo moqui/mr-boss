@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Maintenance › Reports › PM compliance (design-maintenance §8 PreventiveComplianceReport: ComplianceOptions, ComplianceSummary,
     ComplianceRows; style-guide §3.7 Report; impl-maintenance P14): compliance over obligations, not a count of work orders
     (mantle.work.MaintenanceReportServices.get#MaintenanceCompliance: MAINTENANCE_VIEW, the organizations of the user's scope). The
-    options: the due period (the last 90 days unless given), organization, equipment, facility (with those inside it) and one
+    options: the due period (a date-period field, the last 90 days unless given), organization, equipment, facility (with those inside it) and one
     outcome. The summary: the obligations due (the denominator: on time, late, outstanding and skipped), each count opening its
     rows, the on-time percentage, and what is left out of the denominator (unknown, not yet due). The rows: each obligation's plan,
     target, due date or threshold, outcome, when it was satisfied, its work order and a note (coalesced into a catch-up, a skip's
@@ -23,8 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
     named; the summary left out, review R2). No cost. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="PM compliance" default-menu-index="2">
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="dueDate_period"/>
+    <parameter name="dueDate_poffset"/>
+    <parameter name="dueDate_pdate"/>
+    <parameter name="dueDate_from"/>
+    <parameter name="dueDate_thru"/>
     <parameter name="organizationPartyId"/>
     <parameter name="assetId"/>
     <parameter name="facilityId"/>
@@ -34,9 +37,21 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageNoLimit"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <actions>
+        <script><![CDATA[
+            // the due period: the date-period field's, else the last 90 days (the service's default)
+            if (!['_period', '_poffset', '_pdate', '_from', '_thru'].some((suffix) => context['dueDate' + suffix])) {
+                dueDate_period = '30d'
+                dueDate_poffset = '-3'
+            }
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            dueRange = findDates.dateRange('dueDate', ec.l10n.localize('Due'), context)
+            // the range is [from, thru); the service takes its thru inclusively (due at or before it), so its last instant
+            dueFrom = dueRange.from
+            dueThru = dueRange.thru == null ? null : new Date(ec.user.timestampMillis(dueRange.thru) - 1)
+        ]]></script>
         <!-- read through AdminCalls (a service-call with ignore-error clears the message), so a refusal shows its own reason -->
         <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.work.MaintenanceReportServices.get#MaintenanceCompliance',
-                {fromDate:fromDate, thruDate:thruDate, organizationPartyId:organizationPartyId, assetId:assetId, facilityId:facilityId,
+                {fromDate:dueFrom, thruDate:dueThru, organizationPartyId:organizationPartyId, assetId:assetId, facilityId:facilityId,
                     outcome:outcome, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit == 'true' || pageNoLimit === true},
                 'This report is not available to you.')"/>
         <set field="report" from="called.out"/>
@@ -49,7 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="complianceListPageMaxIndex" from="report?.complianceListPageMaxIndex"/>
         <set field="complianceListPageRangeLow" from="report?.complianceListPageRangeLow"/>
         <set field="complianceListPageRangeHigh" from="report?.complianceListPageRangeHigh"/>
-        <set field="options" from="{fromDate: fromDate || null, thruDate: thruDate || null, organizationPartyId: organizationPartyId || null,
+        <set field="options" from="{dueDate_period: dueDate_period || null, dueDate_poffset: dueDate_poffset || null, dueDate_pdate: dueDate_pdate || null,
+                dueDate_from: dueDate_from || null, dueDate_thru: dueDate_thru || null, organizationPartyId: organizationPartyId || null,
                 assetId: assetId || null, facilityId: facilityId || null}"/>
         <set field="summaryRows" from="[
                 {label: 'Due', key: null, count: summary.dueCount},
@@ -62,13 +78,14 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- an export (CSV, XLSX) is ComplianceRows alone, not the summary's list before it (P17 review R2) -->
         <set field="exporting" from="['csv', 'xlsx'].includes(sri.getRenderMode())"/>
         <set field="percentText" from="summary.onTimePercent == null ? 'No obligation was due in the period' : summary.onTimePercent + '% on time'"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(dueRange)</script>
     </actions>
     <widgets>
         <context title="PM compliance"/>
         <label text="Preventive maintenance compliance" type="h5"/>
         <form-single name="ComplianceOptions" transition="." map="options">
-            <field name="fromDate"><default-field title="Due from" tooltip="90 days before the end when empty"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Due through" tooltip="Today when empty"><date-time type="date"/></default-field></field>
+            <field name="dueDate"><default-field title="Due" tooltip="The last 90 days when empty"><date-period allow-empty="true"/></default-field></field>
             <field name="organizationPartyId">
                 <default-field title="Organization">
                     <drop-down allow-empty="true">
@@ -93,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="submitButton"><default-field title="Show"><submit/></default-field></field>
             <field-layout>
-                <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row>
+                <field-ref name="dueDate"/>
                 <field-row><field-ref name="organizationPartyId"/><field-ref name="assetId"/><field-ref name="facilityId"/></field-row>
                 <field-ref name="submitButton"/>
             </field-layout>

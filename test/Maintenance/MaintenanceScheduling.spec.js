@@ -69,8 +69,9 @@ feature(
     {
         when() {
             return asUser(users.booking, () => ({
-                // from the demo's week, so the handover (Nov 18, 2026) is listed after its day has passed too
-                requests: page("Scheduling/BookingRequests", {fromDate: "2026-11-12"}),
+                // from the demo's week, so the handover (Nov 18, 2026) is listed after its day has passed too, through its day:
+                // the thru day is in the period
+                requests: page("Scheduling/BookingRequests", {bookingDate_from: "2026-11-12", bookingDate_thru: "2026-11-18"}),
                 calendar: page("Scheduling/ResourceCalendarTui", {date: "2026-11-17"})
             }))
         },

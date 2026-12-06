@@ -579,8 +579,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="priceUomId"/>
             <parameter name="productId"/>
             <parameter name="productPriceId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="fromDate" type="Timestamp"><description>Changes at or after it</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>Changes before it (exclusive)</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="historyRestricted" type="Boolean"/>
@@ -597,8 +597,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="organizationPartyId"/>
             <parameter name="direction"/>
             <parameter name="priceUomId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="fromDate" type="Timestamp"><description>Orders placed at or after it</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>Orders placed before it (exclusive); now when empty</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="statisticsRows" type="List"/>

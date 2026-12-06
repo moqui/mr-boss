@@ -23,8 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Work items" default-menu-index="2" menu-image="sym_o_checklist" menu-image-type="icon">
 
     <parameter name="rootWorkEffortId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="activityDate_period"/>
+    <parameter name="activityDate_poffset"/>
+    <parameter name="activityDate_pdate"/>
+    <parameter name="activityDate_from"/>
+    <parameter name="activityDate_thru"/>
     <parameter name="purposeEnumId"/>
     <parameter name="groupBy"/>
 
@@ -39,10 +42,19 @@ along with this software (see the LICENSE.md file). If not, see
                 .map(([value, label]) => ({value: value, label: L(label)}))
         if (!groupBy) groupBy = 'status'
         groupTitle = (groupOptions.find((one) => one.value === groupBy) || groupOptions[0]).label
+        // the dates items were created or resolved in (the date-period field activityDate, [from, thru)); none given: the last twelve weeks
+        if (!activityDate_period && !activityDate_poffset && !activityDate_pdate && !activityDate_from && !activityDate_thru) {
+            activityDate_period = '7d'; activityDate_poffset = '-12'
+        }
+        const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+        const activity = findDates.dateRange('activityDate', L('Created or resolved'), context)
+        // Mantle's report takes days, thru inclusive: the day before the range's end
+        const millis = (value) => value instanceof Date ? value.getTime() : Number(String(value))
+        const fromDay = activity.from == null ? null : ec.l10n.format(activity.from, 'yyyy-MM-dd')
+        const thruDay = activity.thru == null ? null : ec.l10n.format(new Date(millis(activity.thru) - 1), 'yyyy-MM-dd')
         const out = ec.service.sync().name('mantle.work.ProjectReportServices.get#WorkItemSummary').parameters({rootWorkEffortId: rootWorkEffortId || null,
-            fromDate: fromDate || null, thruDate: thruDate || null, purposeEnumId: purposeEnumId || null, groupBy: groupBy}).call() || {}
+            fromDate: fromDay, thruDate: thruDay, purposeEnumId: purposeEnumId || null, groupBy: groupBy}).call() || {}
         ec.message.clearErrors()
-        fromDate = out.fromDay; thruDate = out.thruDay
         const counts = out.counts || {open: 0, created: 0, resolved: 0, overdue: 0}
         const totals = out.totals || {}
         openValue = String(counts.open || 0); createdValue = String(counts.created || 0); resolvedValue = String(counts.resolved || 0); overdueValue = String(counts.overdue || 0)
@@ -88,8 +100,12 @@ along with this software (see the LICENSE.md file). If not, see
         ec.message.clearErrors()
         openHtml = openChart.html || ''
         openTui = openChart.tui || {t: 'text', text: ''}
-        const query = {rootWorkEffortId: rootWorkEffortId || '', fromDate: out.fromDay, thruDate: out.thruDay, purposeEnumId: purposeEnumId || '', groupBy: groupBy}
+        const query = {rootWorkEffortId: rootWorkEffortId || '', activityDate_period: activityDate_period || '', activityDate_poffset: activityDate_poffset || '',
+            activityDate_pdate: activityDate_pdate || '', activityDate_from: activityDate_from || '', activityDate_thru: activityDate_thru || '',
+            purposeEnumId: purposeEnumId || '', groupBy: groupBy}
         printParameters = Object.assign({}, query, {renderMode: 'html-print'})
+        // last: a service is not run while the request has an error
+        findDates.reportInvalid(activity)
     ]]></script></actions>
 
     <widgets>
@@ -100,15 +116,14 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="WorkItemReportParams" transition=".">
             <field name="rootWorkEffortId"><default-field title="Project">
                 <drop-down allow-empty="true"><list-options list="projectOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
-            <field name="fromDate"><default-field title="From"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
-            <field name="thruDate"><default-field title="Through"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+            <field name="activityDate"><default-field title="Created or resolved"><date-period allow-empty="true"/></default-field></field>
             <field name="purposeEnumId"><default-field title="Type">
                 <drop-down allow-empty="true"><list-options list="typeOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
             <field name="groupBy"><default-field title="Group by">
                 <drop-down><list-options list="groupOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
             <field name="runButton"><default-field title="Run"><submit icon="sym_o_play_arrow"/></default-field></field>
             <field-layout>
-                <field-row-big><field-ref name="rootWorkEffortId"/><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="purposeEnumId"/>
+                <field-row-big><field-ref name="rootWorkEffortId"/><field-ref name="activityDate"/><field-ref name="purposeEnumId"/>
                     <field-ref name="groupBy"/><field-ref name="runButton"/></field-row-big>
             </field-layout>
         </form-single>

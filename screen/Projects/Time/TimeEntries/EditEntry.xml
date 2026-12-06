@@ -115,8 +115,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="entryItemId"><default-field title="Work item">
                         <drop-down allow-empty="true"><list-options list="itemOptionsInitial" key="${value}" text="${label}"/></drop-down></default-field></field>
                     <field name="day"><default-field title="Day"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
-                    <field name="fromTime"><default-field title="From (HH:mm)"><text-line size="6"/></default-field></field>
-                    <field name="thruTime"><default-field title="To (HH:mm)"><text-line size="6"/></default-field></field>
+                    <field name="fromTime"><default-field title="From"><date-time type="time" format="HH:mm"/></default-field></field>
+                    <field name="thruTime"><default-field title="To"><date-time type="time" format="HH:mm"/></default-field></field>
                     <field name="hours"><default-field title="Hours (without from and to)"><text-line size="6" input-type="number"/></default-field></field>
                     <field name="breakHours"><default-field title="Break (hours)"><text-line size="6" input-type="number"/></default-field></field>
                     <field name="billable"><default-field title="Billable"><radio><option key="Y" text="Billable"/><option key="N" text="Not billable"/></radio></default-field></field>

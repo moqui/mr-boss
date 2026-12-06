@@ -26,8 +26,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Profitability" default-menu-index="6" menu-image="sym_o_trending_up" menu-image-type="icon">
 
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="reportDate_period"/>
+    <parameter name="reportDate_poffset"/>
+    <parameter name="reportDate_pdate"/>
+    <parameter name="reportDate_from"/>
+    <parameter name="reportDate_thru"/>
     <parameter name="clientPartyId"/>
     <parameter name="rootWorkEffortId"/>
     <parameter name="basis"/>
@@ -44,14 +47,23 @@ along with this software (see the LICENSE.md file). If not, see
         projectOptions = []; clientOptions = []
         billableValue = ''; costValue = ''; marginValue = ''; marginPctValue = ''; billedValue = ''; unbilledValue = ''; missingNote = ''
         rangeText = L('All time')
-        const query = {fromDate: fromDate || '', thruDate: thruDate || '', clientPartyId: clientPartyId || '', rootWorkEffortId: rootWorkEffortId || '', basis: basis}
+        // the period (the date-period field reportDate, [from, thru); empty for all time)
+        const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+        const reportRange = findDates.dateRange('reportDate', L('Period'))
+        // Mantle's report takes days, thru inclusive: the day before the range's end
+        const millis = (value) => value instanceof Date ? value.getTime() : Number(String(value))
+        const fromDay = reportRange.from == null ? null : ec.l10n.format(reportRange.from, 'yyyy-MM-dd')
+        const thruDay = reportRange.thru == null ? null : ec.l10n.format(new Date(millis(reportRange.thru) - 1), 'yyyy-MM-dd')
+        const query = {reportDate_period: reportDate_period || '', reportDate_poffset: reportDate_poffset || '', reportDate_pdate: reportDate_pdate || '',
+            reportDate_from: reportDate_from || '', reportDate_thru: reportDate_thru || '',
+            clientPartyId: clientPartyId || '', rootWorkEffortId: rootWorkEffortId || '', basis: basis}
         printParameters = Object.assign({}, query, {renderMode: 'html-print'})
         if (!managesMoney) return
         const options = ec.service.sync().name('ironstone.projects.ReportServices.get#ReportOptions').call() || {}
         ec.message.clearErrors()
         projectOptions = Array.from(options.projectOptions || [])
         clientOptions = Array.from(options.clientOptions || [])
-        const out = ec.service.sync().name('mantle.work.ProjectReportServices.get#ProjectProfitability').parameters({fromDate: fromDate || null, thruDate: thruDate || null,
+        const out = ec.service.sync().name('mantle.work.ProjectReportServices.get#ProjectProfitability').parameters({fromDate: fromDay, thruDate: thruDay,
             clientPartyId: clientPartyId || null, rootWorkEffortId: rootWorkEffortId || null, basis: basis}).call() || {}
         ec.message.clearErrors()
         const dayText = (day) => ec.l10n.format(ec.l10n.parseTimestamp(day + ' 12:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'), 'MMM d, yyyy')
@@ -93,6 +105,8 @@ along with this software (see the LICENSE.md file). If not, see
         ec.message.clearErrors()
         chartHtml = chart.html || ''
         chartTui = chart.tui || {t: 'text', text: ''}
+        // last: a service is not run while the request has an error
+        findDates.reportInvalid(reportRange)
     ]]></script></actions>
 
     <widgets>
@@ -109,8 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <section name="ProfitabilityReport" condition="managesMoney"><widgets>
             <form-single name="ProfitabilityParams" transition=".">
-                <field name="fromDate"><default-field title="From (empty: all time)"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
-                <field name="thruDate"><default-field title="Through"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+                <field name="reportDate"><default-field title="Period" tooltip="Empty: all time"><date-period allow-empty="true"/></default-field></field>
                 <field name="clientPartyId"><default-field title="Client">
                     <drop-down allow-empty="true"><list-options list="clientOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
                 <field name="rootWorkEffortId"><default-field title="Project">
@@ -119,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <drop-down><option key="billable" text="Billable value"/><option key="billed" text="Billed"/></drop-down></default-field></field>
                 <field name="runButton"><default-field title="Run"><submit icon="sym_o_play_arrow"/></default-field></field>
                 <field-layout>
-                    <field-row-big><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="clientPartyId"/><field-ref name="rootWorkEffortId"/>
+                    <field-row-big><field-ref name="reportDate"/><field-ref name="clientPartyId"/><field-ref name="rootWorkEffortId"/>
                         <field-ref name="basis"/><field-ref name="runButton"/></field-row-big>
                 </field-layout>
             </form-single>

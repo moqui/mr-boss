@@ -32,8 +32,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="productId"/>
     <parameter name="subscriptionResourceId"/>
     <parameter name="stateEnumId"/>
-    <parameter name="renewalFromDate"/>
-    <parameter name="renewalThruDate"/>
+    <parameter name="renewalDate_period"/>
+    <parameter name="renewalDate_poffset"/>
+    <parameter name="renewalDate_pdate"/>
+    <parameter name="renewalDate_from"/>
+    <parameter name="renewalDate_thru"/>
     <!-- Sales (impl-sales P16): its filters -->
     <parameter name="organizationPartyId"/>
     <parameter name="agreementId"/>
@@ -74,12 +77,17 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <!-- Commerce (impl-commerce P12): the contracts of the user's stores -->
         <if condition="appRoot != 'Sales'">
+            <!-- the next renewal in the period, [from, thru) as find#StoreSubscriptions reads it -->
+            <script><![CDATA[
+                findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+                renewalRange = findDates.dateRange('renewalDate', ec.l10n.localize('Renews'))
+            ]]></script>
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
                 const probed = ec.service.sync().name('mantle.product.ShopSubscriptionServices.find#StoreSubscriptions').requireNewTransaction(true)
                         .parameters({productStoreId:(productStoreId || null), customerPartyId:(customerPartyId || null), productId:(productId || null),
                         subscriptionResourceId:(subscriptionResourceId || null), stateEnumId:(stateEnumId || null),
-                        renewalFromDate:(renewalFromDate || null), renewalThruDate:(renewalThruDate || null), pageIndex:pageIndex, pageSize:pageSize}).call()
+                        renewalFromDate:renewalRange.from, renewalThruDate:renewalRange.thru, pageIndex:pageIndex, pageSize:pageSize}).call()
                 if (probed != null) found = Object.assign({}, found || {}, probed)
             }</script>
             <set field="failure" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
@@ -91,12 +99,15 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="subscriptionsPageMaxIndex" from="found?.subscriptionsPageMaxIndex || 0"/>
             <set field="subscriptionsPageRangeLow" from="found?.subscriptionsPageRangeLow || 0"/>
             <set field="subscriptionsPageRangeHigh" from="found?.subscriptionsPageRangeHigh || 0"/>
-            <set field="filtered" from="!!(productStoreId || customerPartyId || productId || subscriptionResourceId || stateEnumId || renewalFromDate || renewalThruDate)"/>
+            <set field="filtered" from="!!(productStoreId || customerPartyId || productId || subscriptionResourceId || stateEnumId ||
+                    renewalRange.from || renewalRange.thru)"/>
             <set field="findValues" from="{productStoreId:productStoreId, customerPartyId:customerPartyId, productId:productId,
-                    subscriptionResourceId:subscriptionResourceId, stateEnumId:stateEnumId, renewalFromDate:renewalFromDate, renewalThruDate:renewalThruDate}"/>
+                    subscriptionResourceId:subscriptionResourceId, stateEnumId:stateEnumId}"/>
             <!-- the mount's links; none outside a mount (the screen opened on its own), where the rows link nowhere -->
             <set field="contractPath" from="(sharedLinks || {})['Customers/SubscriptionDetail'] || null"/>
             <set field="contractCustomerPath" from="(sharedLinks || {})['Customers/Customer360'] || null"/>
+            <!-- last: a service is not run while the request has an error -->
+            <script>findDates.reportInvalid(renewalRange)</script>
         </if>
     </actions>
     <widgets>
@@ -272,8 +283,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="renewalFromDate"><default-field title="Renews from"><date-time type="date"/></default-field></field>
-                    <field name="renewalThruDate"><default-field title="Renews before"><date-time type="date"/></default-field></field>
+                    <field name="renewalDate"><default-field title="Renews"><date-period allow-empty="true"/></default-field></field>
                     <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
                     <field-layout>
                         <field-row-big>
@@ -285,8 +295,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field-row-big>
                         <field-row-big>
                             <field-ref name="subscriptionResourceId"/>
-                            <field-ref name="renewalFromDate"/>
-                            <field-ref name="renewalThruDate"/>
+                            <field-ref name="renewalDate"/>
                         </field-row-big>
                     </field-layout>
                 </form-single>

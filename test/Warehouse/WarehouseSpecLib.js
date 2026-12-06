@@ -179,7 +179,10 @@ function routeFixtures() {
             parameters: {lastStandalone: "true", lotId: "BOSS_WH_LOT_SHEET", fromDate: "2026-09-10", asOfDate: "2026-09-30"},
             text: "BOSS_WH_SHIP_SHEET_OUT"
         },
-        "Reports/OperationsHistory": {parameters: {fromDate: "2026-09-01", thruDate: "2026-09-30"}, text: "Operations history"},
+        "Reports/OperationsHistory": {
+            parameters: {historyDate_from: "2026-09-01", historyDate_thru: "2026-09-30"},
+            text: "Operations history"
+        },
         "Reports/InventoryValuation": {text: "Inventory valuation"},
         "Settings/StockPolicies/CountSchedule": {parameters: {lastStandalone: "true", facilityId: "ZIRET_WH"}, text: "Every 30 days"},
         // Warehouse P11: Picking on the demo's picklist "Morning picks" and its shipment of the pick demo bracket; Shipping's

@@ -1,4 +1,5 @@
-// Focused regressions for MyTime's submitted snapshots and pending responses; no server or workflow fixtures.
+// Focused regressions for MyTime's submitted snapshots and pending responses, and its entry dialog's date and time fields; no server or
+// workflow fixtures.
 let page
 spec({
     server: false,
@@ -156,12 +157,29 @@ feature("a cell save preserves newer drafts, failed cells remain retryable, and 
             page.evaluate(() => vm.$refs.screen.decision.reason),
             "A newer reason"
         )
-        // Leave with two writes pending: B's succeeds and A's (the retained failed hours) fails.
         page.evaluate(async () => {
             vm.$refs.screen.decision.open = false
             await settle()
             return true
         })
+        // The entry dialog's Day, From and To are m-date-time fields: the day is yyyy-MM-dd and the times HH:mm, as saveEntry reads them
+        page.evaluate(async () => {
+            vm.$refs.screen.newEntry("2026-11-09", "A")
+            await settle()
+            return true
+        })
+        page.locator("#boss-mytime-from").fill("09:00")
+        page.locator("#boss-mytime-thru").fill("10:30")
+        assert.deepEqual(
+            page.evaluate(() => { const e = vm.$refs.screen.entry; return [e.day, e.fromTime, e.thruTime] }),
+            ["2026-11-09", "09:00", "10:30"]
+        )
+        page.evaluate(async () => {
+            vm.$refs.screen.entry.open = false
+            await settle()
+            return true
+        })
+        // Leave with two writes pending: B's succeeds and A's (the retained failed hours) fails.
         page.getByLabel("B Monday").fill("6")
         page.getByLabel("A Monday").click()
         page.waitFor(() => pending.some(one => !one.done && one.name === "saveCell" && one.params.workEffortId === "B"))

@@ -26,8 +26,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Attendance" default-menu-index="8" menu-image="sym_o_fact_check" menu-image-type="icon">
     <parameter name="show"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="attendanceDate_period"/>
+    <parameter name="attendanceDate_poffset"/>
+    <parameter name="attendanceDate_pdate"/>
+    <parameter name="attendanceDate_from"/>
+    <parameter name="attendanceDate_thru"/>
     <parameter name="exceptionsOnly"/>
     <parameter name="pageIndex"/>
     <parameter name="attendanceDayId"/>
@@ -124,9 +127,17 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.AttendanceServices.find#Clocking" out-map="clockingFound" transaction="force-new"
                     ignore-error="true" in-map="{pageIndex:(pageIndex || 0)}"/>
         </if>
+        <!-- the days of the period [from, thru); find#Attendance reads its through as a day taken in, so it gets the period's last
+            instant -->
+        <script><![CDATA[
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            dayRange = findDates.dateRange('attendanceDate', ec.l10n.localize('Days'))
+            const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+            dayLast = dayRange.thru == null ? null : new Date(millis(dayRange.thru) - 1)
+        ]]></script>
         <if condition="showing != 'clocking'">
             <service-call name="mantle.humanres.AttendanceServices.find#Attendance" out-map="found" transaction="force-new" ignore-error="true"
-                    in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), fromDate:(fromDate || null), thruDate:(thruDate || null),
+                    in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), fromDate:dayRange.from, thruDate:dayLast,
                         exceptionsOnly:(exceptionsOnly == 'Y'), pageIndex:(pageIndex || 0), pageSize:(pageSize || null),
                         pageNoLimit:(pageNoLimit || null)}"/>
         </if>
@@ -161,13 +172,15 @@ along with this software (see the LICENSE.md file). If not, see
             punches = Array.from(opened?.punches || [])
             corrections = Array.from(opened?.corrections || [])
             waitingCorrectionId = opened?.waitingCorrectionId || null
-            findValues = {show: showing, fromDate: fromDate || null, thruDate: thruDate || null, exceptionsOnly: exceptionsOnly || null}
+            findValues = {show: showing, exceptionsOnly: exceptionsOnly || null}
             // a missed day of the user's own: their current employments (several need a visible choice)
             ownEmployments = Array.from(people?.employments || []).filter(row => !row.thruDate || new Date(row.thruDate).getTime() > Date.now())
             ownEmploymentOptions = ownEmployments.map(row => ({key: row.partyRelationshipId,
                 text: (ec.entity.find('mantle.party.Organization').condition('partyId', row.organizationPartyId).disableAuthz().one()?.organizationName) || row.organizationPartyId}))
             correctionKey = 'AC' + Date.now().toString(36) + Math.random().toString(36).substring(2, 8)
             importUrl = caps.import && caps.hrEdit ? sharedLinks?.['Time/TimeImport'] || null : null
+            // last: a service is not run while the request has an error
+            if (showing != 'clocking') findDates.reportInvalid(dayRange)
         ]]></script>
     </actions>
     <widgets>
@@ -353,15 +366,13 @@ along with this software (see the LICENSE.md file). If not, see
                     </radio>
                 </default-field>
             </field>
-            <field name="fromDate"><default-field title="From"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Through"><date-time type="date"/></default-field></field>
+            <field name="attendanceDate"><default-field title="Days"><date-period allow-empty="true"/></default-field></field>
             <field name="exceptionsOnly"><default-field title="Missing punches only"><check><option key="Y" text=" "/></check></default-field></field>
             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
             <field-layout>
                 <field-row-big>
                     <field-ref name="show"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="attendanceDate"/>
                     <field-ref name="exceptionsOnly"/>
                     <field-ref name="submitButton"/>
                 </field-row-big>

@@ -16,17 +16,28 @@ along with this software (see the LICENSE.md file). If not, see
     the user may read (ironstone.maintenance.ReportServices.get#ReportCatalogue, the same answer Insights' catalog reads) as linked
     number cards over one period and scope: Work status with the backlog now (Mantle's get#MaintenanceHome), PM compliance with its
     on-time percentage (get#MaintenanceCompliance), Downtime with the resources down, opening the Equipment area's Downtime list;
-    each card opens its report with the options chosen. No custom report builder and no amount. -->
+    each card opens its report with the options chosen, the period (a date-period field) as the report's own date-period field
+    (empty: each report's own default). No custom report builder and no amount. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1">
     <parameter name="organizationPartyId"/>
     <parameter name="facilityId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="reportDate_period"/>
+    <parameter name="reportDate_poffset"/>
+    <parameter name="reportDate_pdate"/>
+    <parameter name="reportDate_from"/>
+    <parameter name="reportDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <actions>
-        <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:facilityId || null, fromDate:fromDate || null,
-                thruDate:thruDate || null}"/>
+        <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:facilityId || null,
+                reportDate_period:reportDate_period || null, reportDate_poffset:reportDate_poffset || null, reportDate_pdate:reportDate_pdate || null,
+                reportDate_from:reportDate_from || null, reportDate_thru:reportDate_thru || null}"/>
+        <script><![CDATA[
+            // the period, [from, thru): the compliance card's due period (its service's thru is inclusive, so the last instant)
+            reportRange = ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('reportDate', ec.l10n.localize('Period'))
+            reportFrom = reportRange.from
+            reportThru = reportRange.thru == null ? null : new Date(ec.user.timestampMillis(reportRange.thru) - 1)
+        ]]></script>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('ironstone.maintenance.ReportServices.get#ReportCatalogue').requireNewTransaction(true)
@@ -43,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>{
                 const probed = ec.service.sync().name('mantle.work.MaintenanceReportServices.get#MaintenanceCompliance').requireNewTransaction(true)
                         .parameters({organizationPartyId:options.organizationPartyId, facilityId:options.facilityId,
-                        fromDate:options.fromDate, thruDate:options.thruDate, pageSize:1}).call()
+                        fromDate:reportFrom, thruDate:reportThru, pageSize:1}).call()
                 if (probed != null) compliance = Object.assign({}, compliance || {}, probed)
             }</script>
             <set field="figureError" from="ec.message.hasError() ? ec.message.getErrorsString().replace(/^[A-Z][A-Z0-9_]+: /, '') : null"/>
@@ -52,9 +63,15 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="counters" from="home?.counters || {}"/>
         <script><![CDATA[
             // a report's link with the options chosen: a screen path from this screen with its query (the catalogue's path is
-            // under Maintenance)
-            const query = (path, extra) => path + '?' + Object.entries(Object.assign({}, options, extra || {}))
-                .filter(([, value]) => value != null && value !== '').map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+            // under Maintenance), the period as the report's own date-period field
+            const periodBases = {WorkStatusReport: 'statusDate', PreventiveComplianceReport: 'dueDate', MaintenanceCostReport: 'costDate'}
+            const query = (path, extra) => {
+                const base = periodBases[path.split('/').pop()]
+                const values = {organizationPartyId: options.organizationPartyId, facilityId: options.facilityId}
+                if (base) for (const suffix of ['_period', '_poffset', '_pdate', '_from', '_thru']) values[base + suffix] = options['reportDate' + suffix]
+                return path + '?' + Object.entries(Object.assign(values, extra || {}))
+                    .filter(([, value]) => value != null && value !== '').map(([key, value]) => key + '=' + encodeURIComponent(value)).join('&')
+            }
             workStatusLink = query('../WorkStatusReport')
             complianceLink = query('../PreventiveComplianceReport')
             downtimeLink = '../../Equipment/Downtime?' + Object.entries({open: 'true', organizationPartyId: options.organizationPartyId,
@@ -70,6 +87,8 @@ along with this software (see the LICENSE.md file). If not, see
                 readable.length ? {title: 'Downtime · resources down', value: counters.downResourceCount == null ? '—' : String(counters.downResourceCount),
                     icon: 'sym_o_build_circle', link: downtimeLink} : null
             ].filter(Boolean)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(reportRange)</script>
     </actions>
     <widgets>
         <label text="Maintenance reports" type="h5"/>
@@ -93,12 +112,13 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate"><default-field title="From" tooltip="Each report's own default when empty"><date-time type="date"/></default-field></field>
-                    <field name="thruDate"><default-field title="As of" tooltip="Now when empty"><date-time type="date"/></default-field></field>
+                    <field name="reportDate">
+                        <default-field title="Period" tooltip="Each report's own default when empty"><date-period allow-empty="true"/></default-field>
+                    </field>
                     <field name="submitButton"><default-field title="Show"><submit/></default-field></field>
                     <field-layout>
                         <field-row><field-ref name="organizationPartyId"/><field-ref name="facilityId"/></field-row>
-                        <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="submitButton"/></field-row>
+                        <field-row><field-ref name="reportDate"/><field-ref name="submitButton"/></field-row>
                     </field-layout>
                 </form-single>
                 <label text="${figureError}" type="p" style="text-negative" condition="figureError"/>

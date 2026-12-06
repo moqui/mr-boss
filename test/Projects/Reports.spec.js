@@ -54,9 +54,10 @@ feature("the report index: seven reports for john.doe, five for joe.developer", 
 feature("the time report renders SUPP's and ACME's hours by project and person, in print and the terminal", {
     when() {
         const from = daysBack(35), thru = today()
-        const page = render("apps/Projects/Reports/Time", { fromDate: from, thruDate: thru, criterion1: "project", criterion2: "person" })
-        const print = render("apps/Projects/Reports/Time", { fromDate: from, thruDate: thru, criterion1: "project" }, "html-print")
-        const tui = render("apps/Projects/Reports/Time", { fromDate: from, thruDate: thru, criterion1: "project" }, "tui")
+        // the Worked field's days (a date-period, thru inclusive)
+        const page = render("apps/Projects/Reports/Time", { workDate_from: from, workDate_thru: thru, criterion1: "project", criterion2: "person" })
+        const print = render("apps/Projects/Reports/Time", { workDate_from: from, workDate_thru: thru, criterion1: "project" }, "html-print")
+        const tui = render("apps/Projects/Reports/Time", { workDate_from: from, workDate_thru: thru, criterion1: "project" }, "tui")
         return { page, print, tui }
     },
     then({ page, print, tui }) {
@@ -64,6 +65,7 @@ feature("the time report renders SUPP's and ACME's hours by project and person, 
         page.output.includes("Joe Developer")
         // Print: a link to this report with its options in html-print, in a new window (not a literal /apps URL, PPL-UI-001 class)
         linkTo(page.output, "Reports/Time").includes("renderMode=html-print") && linkTo(page.output, "Reports/Time").includes("criterion2=person")
+        linkTo(page.output, "Reports/Time").includes("workDate_from=")
         linkTo(page.output, "Reports/Time").includes('target="_blank"')
         ok(print) && print.output.includes("IronStone support desk (SUPP)")
         ok(tui) && tui.output.includes("TimeReportChart")
@@ -112,6 +114,8 @@ feature("the work item, sprint, portfolio and progress reports render on the dem
     then({ workItems, workItemsTui, sprints, sprintsPrint, portfolioPage, progress, progressPrint }) {
         ok(workItems) && workItems.output.includes("m-chart") && ok(workItemsTui)
         linkTo(workItems.output, "Reports/WorkItems").includes("renderMode=html-print") && linkTo(workItems.output, "Reports/WorkItems").includes("rootWorkEffortId=IRON")
+        // no dates given: the last twelve weeks, as a period of the date-period field
+        linkTo(workItems.output, "Reports/WorkItems").includes("activityDate_period=7d") && linkTo(workItems.output, "Reports/WorkItems").includes("activityDate_poffset=-12")
         ok(sprints) && sprints.output.includes("Sprint 1") && sprints.output.includes("m-chart") && ok(sprintsPrint)
         ok(portfolioPage) && portfolioPage.output.includes("IronStone Projects") && portfolioPage.output.includes("Client budget")
         ok(progress) && progress.output.includes("General availability") && progress.output.includes("IRON-1")
@@ -147,9 +151,9 @@ feature("joe.developer: no Profitability or Utilization, and no money in any rep
         return as("joe.developer", () => ({
             profit: render("apps/Projects/Reports/Profitability", {}),
             util: render("apps/Projects/Reports/Utilization", {}),
-            pages: [["Time", { criterion1: "project", fromDate: daysBack(42) }], ["WorkItems", {}], ["Sprints", { rootWorkEffortId: "IRON" }], ["Portfolio", {}],
+            pages: [["Time", { criterion1: "project", workDate_from: daysBack(42) }], ["WorkItems", {}], ["Sprints", { rootWorkEffortId: "IRON" }], ["Portfolio", {}],
                 ["Progress", { rootWorkEffortId: "IRON", depth: "2" }]].map(([name, params]) => Object.assign({ name }, render(`apps/Projects/Reports/${name}`, params))),
-            print: render("apps/Projects/Reports/Time", { criterion1: "project", fromDate: daysBack(42) }, "html-print"),
+            print: render("apps/Projects/Reports/Time", { criterion1: "project", workDate_from: daysBack(42) }, "html-print"),
         }))
     },
     then({ profit, util, pages, print }) {

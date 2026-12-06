@@ -31,6 +31,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pinnedOnly"/>
     <parameter name="entryId"/>
     <parameter name="organizationPartyId"/>
+    <parameter name="reportDate_period"/>
+    <parameter name="reportDate_poffset"/>
+    <parameter name="reportDate_pdate"/>
+    <parameter name="reportDate_from"/>
+    <parameter name="reportDate_thru"/>
 
     <transition name="pin" method="post">
         <service-call name="ironstone.insights.RegistryServices.store#ReportPins"
@@ -40,9 +45,27 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <transition name="openReport">
-        <service-call name="ironstone.insights.RegistryServices.get#ReportLink" out-map="link"
-                in-map="{entryId:entryId, organizationPartyId:organizationPartyId, fromDate:fromDate, thruDate:thruDate,
-                    timePeriodId:timePeriodId}"/>
+        <!-- the range (reportDate, half-open) goes to the owner as its first and last days, the last inclusive; a report with
+            no start takes the as-of day (thruDate) alone, one with no end its first day (fromDate) alone. A caller that posts
+            fromDate and thruDate days (thru inclusive), as before the range was one field, is read as that range. -->
+        <actions>
+            <script><![CDATA[
+                const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+                const posted = ec.web.parameters
+                const ownRange = ['_period', '_poffset', '_pdate', '_from', '_thru'].some(suffix => posted['reportDate' + suffix])
+                const range = findDates.dateRange('reportDate', ec.l10n.localize('Dates'),
+                        ownRange || !posted.fromDate ? posted : {reportDate_from: posted.fromDate, reportDate_thru: posted.thruDate || null})
+                const millis = value => value instanceof Date ? value.getTime() : ec.user.timestampMillis(value)
+                const dayText = value => value == null ? null : ec.l10n.format(new Date(value), 'yyyy-MM-dd')
+                const ranged = range.from != null || range.thru != null
+                linkFrom = range.from == null ? null : dayText(millis(range.from))
+                linkThru = range.thru != null ? dayText(millis(range.thru) - 1) : (ranged ? null : (thruDate || null))
+                findDates.reportInvalid(range)
+            ]]></script>
+            <service-call name="ironstone.insights.RegistryServices.get#ReportLink" out-map="link"
+                    in-map="{entryId:entryId, organizationPartyId:organizationPartyId, fromDate:linkFrom, thruDate:linkThru,
+                        timePeriodId:timePeriodId}"/>
+        </actions>
         <default-response url="${link.url}" url-type="plain"/>
         <error-response url="."><parameter name="entryId"/></error-response>
     </transition>
@@ -82,9 +105,15 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="optionsFailure" from="options?.refusal || (options?.fields ? null : 'This report\'s options could not be read now')"/>
             <script>ec.message.clearErrors()</script>
             <set field="optionFields" from="Object.fromEntries(Array.from(options?.fields || []).map(field =&gt; [field.name, field]))"/>
+            <!-- a report with a start takes a range, the last 30 days unless chosen; one with no start an as-of day -->
             <set field="contextValues" from="{entryId:entryId,
-                    organizationPartyId:optionFields.organizationPartyId?.value, fromDate:optionFields.fromDate?.value,
-                    thruDate:optionFields.thruDate?.value, timePeriodId:optionFields.timePeriodId?.value}"/>
+                    organizationPartyId:optionFields.organizationPartyId?.value,
+                    fromDate:(optionFields.thruDate ? null : optionFields.fromDate?.value),
+                    thruDate:(optionFields.fromDate ? null : optionFields.thruDate?.value), timePeriodId:optionFields.timePeriodId?.value}"/>
+            <if condition="optionFields.fromDate &amp;&amp; optionFields.thruDate &amp;&amp; !(reportDate_period || reportDate_from || reportDate_thru)">
+                <set field="reportDate_period" value="30d"/>
+                <set field="reportDate_poffset" value="-1"/>
+            </if>
             <set field="organizationChoices" from="optionFields.organizationPartyId?.options || []"/>
         </if>
     </actions>
@@ -148,11 +177,15 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="fromDate" hide="!optionFields.fromDate">
+                                <field name="reportDate" hide="!optionFields.fromDate || !optionFields.thruDate">
+                                    <default-field title="Dates"><date-period allow-empty="true"/></default-field>
+                                </field>
+                                <!-- a report with a start and no end (Utilization's first week) takes the one day -->
+                                <field name="fromDate" hide="!optionFields.fromDate || optionFields.thruDate">
                                     <default-field title="From"><date-time type="date"/></default-field>
                                 </field>
-                                <field name="thruDate" hide="!optionFields.thruDate">
-                                    <default-field title="Through"><date-time type="date"/></default-field>
+                                <field name="thruDate" hide="!optionFields.thruDate || optionFields.fromDate">
+                                    <default-field title="As of"><date-time type="date"/></default-field>
                                 </field>
                                 <field name="openButton"><default-field title="Open"><submit/></default-field></field>
                             </form-single>

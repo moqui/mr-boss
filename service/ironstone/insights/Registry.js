@@ -259,6 +259,10 @@ function storeReportPins(p) {
 
 // ===== report options (design §6 ReportContext) =====
 const day = offset => ec.l10n.format(new Date(Date.now() + offset * 86400000), "yyyy-MM-dd")
+// The end of a range a contract names: fromDate and thruDate (days, thru inclusive), or an owner's date-period field by its
+// <base>_from and <base>_thru (the same days). ReportContext offers either as one range and sends fromDate and thruDate.
+const rangeEnd = name =>
+    name === "fromDate" || /._from$/.test(name) ? "fromDate" : name === "thruDate" || /._thru$/.test(name) ? "thruDate" : null
 // The organization's own fiscal periods, newest first (design §6.3: fiscal ranges from the organization's calendar).
 function periodOptions(organizationPartyId) {
     if (!organizationPartyId) return []
@@ -284,8 +288,8 @@ function reportOptions(p) {
                 options: context.organizations.map(row => ({key: row.value, text: row.label})),
                 value: organizationPartyId
             })
-        else if (name === "fromDate") fields.push({name, title: "From", type: "date", value: day(-30)})
-        else if (name === "thruDate") fields.push({name, title: "Through", type: "date", value: day(0)})
+        else if (rangeEnd(name) === "fromDate") fields.push({name: "fromDate", title: "From", type: "date", value: day(-30)})
+        else if (rangeEnd(name) === "thruDate") fields.push({name: "thruDate", title: "Through", type: "date", value: day(0)})
         else if (name === "timePeriodId")
             fields.push({
                 name,
@@ -320,10 +324,12 @@ function reportLink(p) {
     if (blank(entry.routePath)) denied("REPORT_ROUTE_UNAVAILABLE", entry.title + " opens from a record")
     const parameters = {}
     for (const name of list(entry.parameterContract)) {
-        if (blank(p[name])) continue
+        // a range's end under the contract's own name: fromDate, or an owner's <base>_from
+        const value = p[rangeEnd(name) || name]
+        if (blank(value)) continue
         if (name === "organizationPartyId")
             insights.execute("context", {appRoot: "Insights", organizationPartyId: p.organizationPartyId})
-        parameters[name] = String(p[name])
+        parameters[name] = String(value)
     }
     const query = Object.entries(parameters)
         .map(([name, value]) => encodeURIComponent(name) + "=" + encodeURIComponent(value))

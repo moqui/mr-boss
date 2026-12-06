@@ -394,7 +394,8 @@ function run(op, parameters) {
             direction,
             currencyUomId: currency,
             fromDate: p.fromDate,
-            thruDate: p.thruDate || ec.user.nowTimestamp
+            // thru is exclusive here; get#PriceHistoryInfo takes its thruDate in, so it gets the instant before
+            thruDate: p.thruDate ? new Date(ms(p.thruDate) - 1) : ec.user.nowTimestamp
         })
         return {
             statisticsAvailable: got.searchAvailable,

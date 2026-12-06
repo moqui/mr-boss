@@ -256,13 +256,15 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
     <service verb="find" noun="AllocationRows">
         <description>Allocations' rows (design-projects.md §9 Allocations) over mantle.work.ResourceServices.find#Allocations: the list
             (requested, the default for one who approves; unstaffed; mine, the default for others; allocated; all), the find (project,
-            person, from, thru), each row with its texts, status color and links; counts of each list.</description>
+            person, and the allocations overlapping the range from fromDate to thruDate), each row with its texts, status color and links;
+            counts of each list.</description>
         <in-parameters>
             <parameter name="list"/>
             <parameter name="rootWorkEffortId"/>
             <parameter name="partyId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
+            <parameter name="fromDate" type="Timestamp"><description>The start of the range, included</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>The end of the range, not included: an allocation from that day on is
+                left out</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="list"/>
@@ -273,8 +275,12 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
         <actions><script><![CDATA[
             isApprover = !!ec.user.userId && (ec.user.isInGroup('ADMIN') || ec.user.hasPermission('ALLOCATION_APPROVE'))
             if (!['requested', 'unstaffed', 'mine', 'allocated', 'all'].includes(list)) list = isApprover ? 'requested' : 'mine'
+            // Mantle's find takes days, thru inclusive: the day of the range's start, and the day before its end
+            const millis = (value) => value instanceof Date ? value.getTime() : Number(String(value))
+            const fromDay = fromDate == null ? null : ec.l10n.format(fromDate, 'yyyy-MM-dd')
+            const thruDay = thruDate == null ? null : ec.l10n.format(new Date(millis(thruDate) - 1), 'yyyy-MM-dd')
             const out = ec.service.sync().name('mantle.work.ResourceServices.find#Allocations').parameters({list: list, rootWorkEffortId: rootWorkEffortId || null,
-                partyId: partyId || null, fromDate: fromDate || null, thruDate: thruDate || null}).call() || {}
+                partyId: partyId || null, fromDate: fromDay, thruDate: thruDay}).call() || {}
             counts = out.counts || {}
             rowList = ec.service.sync().name('ironstone.projects.ResourceServices.decorate#AllocationRows').parameters({rowList: Array.from(out.rowList || [])}).call()?.rowList || []
         ]]></script></actions>

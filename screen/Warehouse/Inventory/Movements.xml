@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Movements (design-warehouse §6 Movements; style-guide §3.2 List): MovementFind and MovementList, the stock ledger of the
     user's facilities (mantle.product.TraceabilityServices.find#Movements through
     ironstone.warehouse.InventoryServices.find#Movements): each quantity change with its source and document, its correction
-    chain and the revaluation split or partial move it belongs to, and its export. Unit cost is a column only for financial
+    chain and the revaluation split or partial move it belongs to, and its export. The dates are one date-period field. Unit cost is a column only for financial
     read, whose service answers it, so the export has none otherwise. Posted movements are never edited or deleted;
     corrections are adjustments. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -25,8 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="lotId"/>
     <parameter name="sourceType"/>
     <parameter name="varianceReasonEnumId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="effectiveDate_period"/>
+    <parameter name="effectiveDate_poffset"/>
+    <parameter name="effectiveDate_pdate"/>
+    <parameter name="effectiveDate_from"/>
+    <parameter name="effectiveDate_thru"/>
     <!-- P17: one shipment's movements, from OperationsHistory -->
     <parameter name="shipmentId"/>
     <parameter name="pageIndex"/>
@@ -34,11 +37,15 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <actions>
+        <!-- the dates, [from, thru) as the service takes them; from the context, which holds a saved find's too -->
+        <set field="effectiveRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('effectiveDate', ec.l10n.localize('Date'), context)"/>
         <service-call name="ironstone.warehouse.InventoryServices.find#Movements"
                 in-map="{facilityId:facilityId, productId:productId, lotId:lotId, sourceType:sourceType,
-                    varianceReasonEnumId:varianceReasonEnumId, fromDate:fromDate || null, thruDate:thruDate || null,
+                    varianceReasonEnumId:varianceReasonEnumId, fromDate:effectiveRange.from, thruDate:effectiveRange.thru,
                     shipmentId:shipmentId, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit}"
                 out-map="context"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(effectiveRange)</script>
     </actions>
     <widgets>
         <context title="Movements" selection-form="MovementList"/>
@@ -105,17 +112,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <ignored/>
                         </default-field>
                     </field>
-                    <field name="fromDate">
-                        <header-field title="From">
-                            <date-time type="date"/>
-                        </header-field>
-                        <default-field>
-                            <ignored/>
-                        </default-field>
-                    </field>
-                    <field name="thruDate">
-                        <header-field title="Through" tooltip="The day after the last day shown">
-                            <date-time type="date"/>
+                    <field name="effectiveDate">
+                        <header-field title="Date">
+                            <date-period allow-empty="true"/>
                         </header-field>
                         <default-field>
                             <ignored/>

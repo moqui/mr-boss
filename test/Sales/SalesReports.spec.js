@@ -7,7 +7,7 @@
 // Run: ./moq test mr-boss --spec SalesReports
 const {ids, asUser, page} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {hostHrefs, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
-const allDates = {organizationPartyId: ids.organizationId, fromDate: "2000-01-01", thruDate: "2100-01-01"}
+const allDates = {organizationPartyId: ids.organizationId, documentDate_from: "2000-01-01", documentDate_thru: "2100-01-01"}
 
 spec({
     setupSpec() {
@@ -54,7 +54,7 @@ feature("Pipeline analysis and Win/loss render for the report reader with their 
             pipeline: page("Reports/PipelineAnalysis", {organizationPartyId: ids.organizationId, groupBy: "source"}, "html"),
             winLoss: page(
                 "Reports/WinLoss",
-                {organizationPartyId: ids.organizationId, fromDate: "2000-01-01", thruDate: "2100-01-01"},
+                {organizationPartyId: ids.organizationId, closedDate_from: "2000-01-01", closedDate_thru: "2100-01-01"},
                 "html"
             )
         }))

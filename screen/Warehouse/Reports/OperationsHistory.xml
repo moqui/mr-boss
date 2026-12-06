@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     and transfers of a period in the user's facilities, one row per document and product with its expected and actual dates
     and the days between them, and its expected, accepted, rejected, picked, shipped and delivered quantities (HistoryFind,
     HistoryReport; ironstone.warehouse.ReportServices.get#OperationsHistory over Mantle's
-    mantle.product.InventoryReportServices.find#OperationsHistory). The period is on the movement dates or the document dates.
+    mantle.product.InventoryReportServices.find#OperationsHistory). The period (a date-period field, the last 30 days unless
+    chosen) is on the movement dates or the document dates.
     The totals are per unit and never add incompatible units. Each row opens its document (ReceiptDetail, ShipmentDetail,
     TransferShipmentDetail, ReturnReceipt or SupplierReturnShipment), its return and its movements. The export holds the
     find's filters. Every Warehouse user reads it. -->
@@ -24,8 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Operations history" default-menu-index="4">
     <parameter name="operation"/>
     <parameter name="dateBasis"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="historyDate_period"/>
+    <parameter name="historyDate_poffset"/>
+    <parameter name="historyDate_pdate"/>
+    <parameter name="historyDate_from"/>
+    <parameter name="historyDate_thru"/>
     <parameter name="facilityId"/>
     <parameter name="partyId"/>
     <parameter name="productId"/>
@@ -36,11 +40,20 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <!-- the selected facility until the find names one or clears it (every facility) -->
         <set field="reportFacilityId" from="facilityId == null ? (warehouse.facilityId || null) : (facilityId || null)"/>
-        <set field="options" from="{operation:operation, dateBasis:dateBasis || 'movement', fromDate:fromDate,
-                thruDate:thruDate, facilityId:reportFacilityId, partyId:partyId, productId:productId,
+        <script><![CDATA[
+            // the period: the date-period field's, else the last 30 days (the service's default)
+            if (!['_period', '_poffset', '_pdate', '_from', '_thru'].some((suffix) => context['historyDate' + suffix])) {
+                historyDate_period = '30d'
+                historyDate_poffset = '-1'
+            }
+            historyRange = ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('historyDate', ec.l10n.localize('Period'), context)
+        ]]></script>
+        <set field="options" from="{operation:operation, dateBasis:dateBasis || 'movement', historyDate_period:historyDate_period,
+                historyDate_poffset:historyDate_poffset, historyDate_pdate:historyDate_pdate, historyDate_from:historyDate_from,
+                historyDate_thru:historyDate_thru, facilityId:reportFacilityId, partyId:partyId, productId:productId,
                 carrierPartyId:carrierPartyId}"/>
         <service-call name="ironstone.warehouse.ReportServices.get#OperationsHistory" out-map="report"
-                in-map="{operation:operation, dateBasis:dateBasis, fromDate:fromDate || null, thruDate:thruDate || null,
+                in-map="{operation:operation, dateBasis:dateBasis, fromDate:historyRange.from, thruDate:historyRange.thru,
                     facilityId:reportFacilityId, partyId:partyId, productId:productId, carrierPartyId:carrierPartyId,
                     pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit}"
                 transaction="force-new" ignore-error="true"/>
@@ -53,6 +66,8 @@ along with this software (see the LICENSE.md file). If not, see
                 {value:'return', label:'Returns'}, {value:'transfer', label:'Transfers'}]"/>
         <set field="basisOptions" from="[{value:'movement', label:'Received or shipped'},
                 {value:'document', label:'Expected'}]"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(historyRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -78,14 +93,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="30 days before the last day when empty">
-                    <date-time type="date"/>
-                </default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty">
-                    <date-time type="date"/>
+            <field name="historyDate">
+                <default-field title="Period" tooltip="The last 30 days when empty">
+                    <date-period allow-empty="true"/>
                 </default-field>
             </field>
             <field name="facilityId">
@@ -129,8 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field-row-big>
                     <field-ref name="operation"/>
                     <field-ref name="dateBasis"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="historyDate"/>
                 </field-row-big>
                 <field-row-big>
                     <field-ref name="facilityId"/>

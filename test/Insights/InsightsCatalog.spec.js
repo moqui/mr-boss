@@ -157,6 +157,33 @@ feature("a reader sees only the entries their owner grants; SalesAnalysis is Sal
     }
 })
 
+// The options' one range goes to the owner as its first and last days under the contract's names (an owner's date-period field
+// here), the last inclusive; a caller that posts fromDate and thruDate, as before the range was one field, gets the same link; a
+// contract with a start and no end (Utilization) gets the start alone.
+feature("openReport sends the range's days under the owner's names, from one field or an old caller's fromDate and thruDate", {
+    when() {
+        const open = (user, parameters) =>
+            asUser(user, () => {
+                const result = ec.screen.makeTest().rootScreen("component://webroot/screen/webroot.xml")
+                    .render("apps/Insights/Reports/openReport", parameters, "post")
+                const answer = {errors: Array.from(result.errorMessages || []).join(" | "), location: String(result.header?.("Location") || "")}
+                ec.message.clearErrors()
+                return answer
+            })
+        return {
+            range: open(users.warehouse, {entryId: "Warehouse.OperationsHistory", reportDate_from: "2026-09-01", reportDate_thru: "2026-09-30"}),
+            old: open(users.warehouse, {entryId: "Warehouse.OperationsHistory", fromDate: "2026-09-01", thruDate: "2026-09-30"}),
+            start: open(users.system, {entryId: "Projects.Utilization", fromDate: "2026-10-05"})
+        }
+    },
+    then({range, old, start}) {
+        range.errors == "" && old.errors == "" && start.errors == ""
+        range.location.includes("Warehouse/Reports/OperationsHistory?historyDate_from=2026-09-01&historyDate_thru=2026-09-30")
+        old.location == range.location
+        start.location.includes("Projects/Reports/Utilization?fromDate=2026-10-05") && !start.location.includes("thruDate")
+    }
+})
+
 // An owner refuses in the reader's language (its refusal goes through ec.l10n.localize), and Insights still reads it as a
 // refusal, which hides the owner's entries rather than naming the owner unavailable: it reads the message's English original
 // back from the catalog. A made-up locale keeps the spec off the loaded language packs.

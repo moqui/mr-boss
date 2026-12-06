@@ -18,9 +18,19 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="direction"/>
     <parameter name="priceUomId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="changedDate_period"/>
+    <parameter name="changedDate_poffset"/>
+    <parameter name="changedDate_pdate"/>
+    <parameter name="changedDate_from"/>
+    <parameter name="changedDate_thru"/>
     <actions>
+        <!-- the changes and the orders of the period, [from, thru) as the two services read it -->
+        <script><![CDATA[
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            changedRange = findDates.dateRange('changedDate', ec.l10n.localize('When'))
+            fromDate = changedRange.from
+            thruDate = changedRange.thru
+        ]]></script>
         <service-call name="ironstone.products.CatalogServices.get#CatalogAccess" out-map="access"/>
         <service-call name="ironstone.products.CatalogServices.get#PriceOptions" out-map="context"/>
         <set field="auditRows" from="[]"/>
@@ -43,6 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="chartHtml" from="priceChart.html"/>
             <set field="chartTui" from="priceChart.tui"/>
         </if>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(changedRange)</script>
     </actions>
     <widgets>
         <container-box>
@@ -81,14 +93,9 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate">
-                        <default-field title="From">
-                            <date-time/>
-                        </default-field>
-                    </field>
-                    <field name="thruDate">
-                        <default-field title="Through">
-                            <date-time/>
+                    <field name="changedDate">
+                        <default-field title="When" tooltip="The days of the price changes and of the orders">
+                            <date-period allow-empty="true"/>
                         </default-field>
                     </field>
                     <field name="submitButton">
@@ -97,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field-layout>
-                        <field-row-big><field-ref name="productId"/><field-ref name="productPriceId"/><field-ref name="organizationPartyId"/><field-ref name="direction"/><field-ref name="priceUomId"/><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="submitButton"/></field-row-big>
+                        <field-row-big><field-ref name="productId"/><field-ref name="productPriceId"/><field-ref name="organizationPartyId"/><field-ref name="direction"/><field-ref name="priceUomId"/><field-ref name="changedDate"/><field-ref name="submitButton"/></field-row-big>
                         <fields-not-referenced/>
                     </field-layout>
                 </form-single>
