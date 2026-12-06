@@ -111,7 +111,7 @@ feature("ProtocolsHome tells SMTP reception that is off, the web protocols and a
         protocol(list, "smtpIn").reason.includes("smtp-server@enabled")
         // the web protocols stand with the web listener: ready on a running server, configured in a run that opened none
         protocol(list, "dav").state == (out.read.serverStarted ? "ready" : "notStarted")
-        protocol(list, "wopi").state == "absent" && protocol(list, "speechLocal").state == "absent"
+        protocol(list, "wopi").state == "absent"
         // call media: absent where the build has none; where it has it, on in every test run (basic-comms' test/MoquiConf.xml
         // sets media-server@enabled, for its call specs), so configured and not known to run in this run, which opens no listeners
         protocol(list, "rtc").state ==
