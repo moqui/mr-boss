@@ -4,8 +4,10 @@
 // Customer360 of a shared customer listing only the user's organizations' orders (F74); the audience of §2 (order amounts
 // withheld without price read, invoice amounts without receivables read, the credit status only for a credit reader, no payment details); a case's linked
 // records opening Customer Service; Products' Customer Service context (no cost or supplier price, price read by permission,
-// the customer-serving facilities, F52); and the one render of OrderDetail's and Customer360's Customer Service branches
-// (qvt). Run: ./moq test mr-boss --spec CustomerService/CustomerServiceOrders
+// the customer-serving facilities, F52); the order lookup's filters (the Ordered period's boundary, a tracking code, store and
+// sales channel), its order in the query before the paging (Total only for a price reader) and the truncated flag; and the
+// one render of Orders (html), and of OrderDetail's and Customer360's Customer Service branches (qvt).
+// Run: ./moq test mr-boss --spec CustomerServiceOrders
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib
 const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
@@ -14,6 +16,53 @@ const customers = "ironstone.customerservice.CustomerServices."
 const orders = "ironstone.customerservice.OrderServices."
 const orderIds = result => Array.from(result.orders || []).map(row => row.orderId)
 const state = {}
+// The lookup's own orders of the shared customer from Retail, in 2001 so no newest-first list of another spec reaches them:
+// A on the 10th at noon (in a store, on the web, approved, shipped with a tracking code), B at the first instant of the 11th
+// and C on the 8th, totals 30, 10 and 20.
+const sortName = "BOSS CS spec lookup"
+const trackingCode = "1ZBOSSCSSPEC0001"
+const storeId = "BOSS_CS_SPEC_STORE"
+const lookupOrders = [
+    {
+        orderId: "BOSS_CS_SPEC_LOOKUP_A",
+        at: "2001-03-10 12:00",
+        grandTotal: 30,
+        statusId: "OrderApproved",
+        productStoreId: storeId,
+        salesChannelEnumId: "ScWeb"
+    },
+    {orderId: "BOSS_CS_SPEC_LOOKUP_B", at: "2001-03-11 00:00", grandTotal: 10, statusId: "OrderPlaced"},
+    {orderId: "BOSS_CS_SPEC_LOOKUP_C", at: "2001-03-08 09:00", grandTotal: 20, statusId: "OrderPlaced"}
+]
+// a time in the agent's time zone, as the screen reads a day
+const agentTime = text => asUser(users.agent, () => ec.l10n.parseTimestamp(text + ":00.000", "yyyy-MM-dd HH:mm:ss.SSS"), false)
+const lookupIds = result => orderIds(result).filter(orderId => orderId.startsWith("BOSS_CS_SPEC_LOOKUP_"))
+function orderValues(orderId, fields) {
+    const header = ec.entity
+        .makeValue("mantle.order.OrderHeader")
+        .setAll(Object.assign({orderId, orderName: sortName, currencyUomId: "USD", statusId: "OrderPlaced"}, fields))
+    const part = ec.entity.makeValue("mantle.order.OrderPart").setAll({
+        orderId,
+        orderPartSeqId: "01",
+        vendorPartyId: ids.organizationId,
+        customerPartyId: ids.sharedCustomerId,
+        statusId: fields.statusId || "OrderPlaced"
+    })
+    return [header, part]
+}
+function removeOrders(orderIdList) {
+    for (const entityName of ["mantle.order.OrderPart", "mantle.order.OrderHeader"])
+        ec.entity.find(entityName).condition("orderId", "in", orderIdList).disableAuthz().deleteAll()
+}
+const shipmentId = "BOSS_CS_SPEC_LOOKUP_SHP"
+const shipmentEntities = [
+    "mantle.shipment.ShipmentPackageRouteSeg",
+    "mantle.shipment.ShipmentPackage",
+    "mantle.shipment.ShipmentRouteSegment",
+    "mantle.shipment.ShipmentItemSource",
+    "mantle.shipment.ShipmentItem",
+    "mantle.shipment.Shipment"
+]
 
 spec({
     setupSpec() {
@@ -62,10 +111,74 @@ spec({
                 .list()
             state.invoiceId = billing.length ? billing[0].invoiceId : null
         })
+        // the lookup's orders, a store of Retail and A's shipment, its package carrying the tracking code
+        const times = lookupOrders.map(row => agentTime(row.at))
+        system(() => {
+            removeOrders(lookupOrders.map(row => row.orderId))
+            for (const entityName of shipmentEntities) ec.entity.find(entityName).condition("shipmentId", shipmentId).deleteAll()
+            if (!ec.entity.find("mantle.product.store.ProductStore").condition("productStoreId", storeId).one())
+                ec.entity
+                    .makeValue("mantle.product.store.ProductStore")
+                    .setAll({productStoreId: storeId, storeName: "BOSS CS spec store", organizationPartyId: ids.organizationId})
+                    .create()
+            const values = []
+            lookupOrders.forEach((row, index) => {
+                const {orderId, at, ...fields} = row
+                values.push(...orderValues(orderId, Object.assign(fields, {entryDate: times[index], placedDate: times[index]})))
+            })
+            const shipment = {shipmentId}
+            values.push(
+                ec.entity.makeValue("mantle.shipment.Shipment").setAll({
+                    shipmentId,
+                    shipmentTypeEnumId: "ShpTpSales",
+                    statusId: "ShipShipped",
+                    fromPartyId: ids.organizationId,
+                    toPartyId: ids.sharedCustomerId,
+                    estimatedArrivalDate: times[0]
+                }),
+                ec.entity
+                    .makeValue("mantle.shipment.ShipmentItem")
+                    .setAll(Object.assign({productId: ids.filterProductId, quantity: 1}, shipment)),
+                ec.entity.makeValue("mantle.shipment.ShipmentItemSource").setAll(
+                    Object.assign(
+                        {
+                            shipmentItemSourceId: shipmentId,
+                            productId: ids.filterProductId,
+                            orderId: lookupOrders[0].orderId,
+                            quantity: 1
+                        },
+                        shipment
+                    )
+                ),
+                ec.entity
+                    .makeValue("mantle.shipment.ShipmentRouteSegment")
+                    .setAll(Object.assign({shipmentRouteSegmentSeqId: "01"}, shipment)),
+                ec.entity
+                    .makeValue("mantle.shipment.ShipmentPackage")
+                    .setAll(Object.assign({shipmentPackageSeqId: "01"}, shipment)),
+                ec.entity.makeValue("mantle.shipment.ShipmentPackageRouteSeg").setAll(
+                    Object.assign(
+                        {
+                            shipmentPackageSeqId: "01",
+                            shipmentRouteSegmentSeqId: "01",
+                            trackingCode,
+                            trackingUrl: "https://carrier.example/track/" + trackingCode
+                        },
+                        shipment
+                    )
+                )
+            )
+            ec.entity.createBulk(values)
+        })
     },
     cleanupSpec() {
         ec.message.clearErrors()
         login("john.doe")
+        system(() => {
+            for (const entityName of shipmentEntities) ec.entity.find(entityName).condition("shipmentId", shipmentId).deleteAll()
+            removeOrders(lookupOrders.map(row => row.orderId))
+            ec.entity.find("mantle.product.store.ProductStore").condition("productStoreId", storeId).deleteAll()
+        })
         ec.artifactExecution.enableAuthz()
     }
 })
@@ -101,6 +214,103 @@ feature(
         }
     }
 )
+
+feature(
+    "the order lookup filters by the Ordered period [from, thru), a shipment's tracking code, the store and the sales channel",
+    {
+        when() {
+            const find = parameters => invoke(cases + "find#ServiceOrders", Object.assign({term: sortName}, parameters))
+            // a term no store has, with the spec store selected: the selected value is read outside the page, for its own
+            // organization's user only
+            const options = (user, term = "no such store", selected = storeId) =>
+                asUser(user, () =>
+                    Array.from(
+                        invoke("ironstone.customerservice.AccessServices.get#Choices", {choice: "orderStores", term, selected})
+                            .options || []
+                    ).map(option => option.value)
+                )
+            // the 9th and the 10th: from the start of the 9th up to the start of the 11th
+            const fromDate = agentTime("2001-03-09 00:00")
+            const thruDate = agentTime("2001-03-11 00:00")
+            return Object.assign(
+                asUser(users.agent, () => ({
+                    period: find({fromDate, thruDate}),
+                    tracked: invoke(cases + "find#ServiceOrders", {term: trackingCode}),
+                    store: find({productStoreId: storeId}),
+                    channel: find({salesChannelEnumId: "ScWeb"}),
+                    storeOnly: invoke(cases + "find#ServiceOrders", {productStoreId: storeId})
+                })),
+                {
+                    agentStores: options(users.agent),
+                    servicesStores: options(users.services),
+                    searchedStores: options(users.agent, "cs spec st", null)
+                }
+            )
+        },
+        then({period, tracked, store, channel, storeOnly, agentStores, servicesStores, searchedStores}) {
+            // A on the last day is in, B at the thru instant and C before the from are not
+            lookupIds(period) == ["BOSS_CS_SPEC_LOOKUP_A"]
+            period.truncated == false
+            tracked.exact == true
+            orderIds(tracked) == ["BOSS_CS_SPEC_LOOKUP_A"]
+            tracked.orders[0].nextDeliveryUrl == "https://carrier.example/track/" + trackingCode
+            lookupIds(store) == ["BOSS_CS_SPEC_LOOKUP_A"]
+            lookupIds(channel) == ["BOSS_CS_SPEC_LOOKUP_A"]
+            orderIds(storeOnly) == ["BOSS_CS_SPEC_LOOKUP_A"]
+            agentStores.includes(storeId)
+            !servicesStores.includes(storeId)
+            searchedStores.includes(storeId)
+        }
+    }
+)
+
+feature("the order lookup orders in its query before the paging, and by Total only for a reader of order amounts", {
+    when() {
+        const first = (user, orderByField) =>
+            asUser(user, () => invoke(cases + "find#ServiceOrders", {term: sortName, orderByField, pageSize: 1}))
+        return {
+            newest: first(users.agent, null),
+            oldest: first(users.agent, "entryText"),
+            highest: first(users.agent, "-totalText"),
+            byStatus: first(users.agent, "statusText"),
+            readerHighest: first(users.read, "-totalText")
+        }
+    },
+    then({newest, oldest, highest, byStatus, readerHighest}) {
+        newest.ordersCount == 3
+        orderIds(newest) == ["BOSS_CS_SPEC_LOOKUP_B"]
+        orderIds(oldest) == ["BOSS_CS_SPEC_LOOKUP_C"]
+        orderIds(highest) == ["BOSS_CS_SPEC_LOOKUP_A"]
+        orderIds(byStatus) == ["BOSS_CS_SPEC_LOOKUP_A"]
+        // the withheld total orders nothing: newest first, and the row has no total
+        orderIds(readerHighest) == ["BOSS_CS_SPEC_LOOKUP_B"]
+        readerHighest.orders[0].totalText == "Withheld"
+        readerHighest.orders[0].grandTotal == null
+    }
+})
+
+feature("the order lookup reads at most 200 orders and says when more match", {
+    when() {
+        const capIds = Array.from({length: 201}, (unused, index) => "BOSS_CS_SPEC_CAP_" + String(index).padStart(3, "0"))
+        state.capIds = capIds
+        const entryDate = agentTime("2000-06-01 00:00")
+        // in one transaction each way, not one for each row
+        system(() =>
+            ec.transaction.runRequireNew(60, "Error making the spec orders", () =>
+                ec.entity.createBulk(capIds.flatMap(orderId => orderValues(orderId, {orderName: "BOSS CS spec cap", entryDate})))
+            )
+        )
+        return asUser(users.agent, () => invoke(cases + "find#ServiceOrders", {term: "BOSS CS spec cap"}))
+    },
+    then(found) {
+        found.truncated == true
+        found.ordersCount == 200
+        found.orders.length == 20
+    },
+    cleanup() {
+        system(() => ec.transaction.runRequireNew(60, "Error removing the spec orders", () => removeOrders(state.capIds)))
+    }
+})
 
 feature(
     "Customer360 of a shared customer lists only the user's organizations' orders and communications; another organization's customer is not found",
@@ -199,7 +409,9 @@ feature("Customer360 shows a customer's identifications, masked, only to a recei
         )
         const shown = user =>
             asUser(user, () =>
-                Array.from(invoke(customers + "get#Customer360", {customerPartyId: ids.customerId}).customerDetail.identifications)
+                Array.from(
+                    invoke(customers + "get#Customer360", {customerPartyId: ids.customerId}).customerDetail.identifications
+                )
             )
         return {agent: shown(users.agent), receivables: shown(users.returnsReceivables)}
     },
@@ -210,7 +422,12 @@ feature("Customer360 shows a customer's identifications, masked, only to a recei
         !JSON.stringify(receivables).includes("CSP98765432")
     },
     cleanup() {
-        system(() => ec.entity.find("mantle.party.PartyIdentification").condition({partyId: ids.customerId, partyIdTypeEnumId: "PtidPassport"}).deleteAll())
+        system(() =>
+            ec.entity
+                .find("mantle.party.PartyIdentification")
+                .condition({partyId: ids.customerId, partyIdTypeEnumId: "PtidPassport"})
+                .deleteAll()
+        )
     }
 })
 
@@ -295,5 +512,33 @@ feature("OrderDetail's and Customer360's Customer Service branches render for th
         !customer.output.includes("AccountingCustomerTabs")
         !customer.output.includes("Customer statement")
         other.output.includes("Order not available")
+    }
+})
+
+// the one render of Orders (html, from the webroot so the app's screen links resolve): the Ordered period's days (thru
+// inclusive), each row's links and actions
+feature("Orders renders the lookup's rows for the agent with their links and actions", {
+    when() {
+        return asUser(users.agent, () =>
+            webPage(
+                "CustomerService",
+                "Orders/Orders",
+                {term: sortName, entryDate_from: "2001-03-09", entryDate_thru: "2001-03-10"},
+                "html"
+            )
+        )
+    },
+    then(page) {
+        page.status == 200
+        page.errors == []
+        // A on the thru day is in; B on the day after and C before the from day are not
+        page.output.includes("BOSS_CS_SPEC_LOOKUP_A")
+        !page.output.includes("BOSS_CS_SPEC_LOOKUP_B")
+        !page.output.includes("BOSS_CS_SPEC_LOOKUP_C")
+        page.output.includes("https://carrier.example/track/" + trackingCode)
+        linkTo(page.output, "Customers/Customer360", {subscreens: true}).includes("customerPartyId=" + ids.sharedCustomerId)
+        linkTo(page.output, "Cases/NewCase").includes("orderId=BOSS_CS_SPEC_LOOKUP_A")
+        linkTo(page.output, "Returns/NewReturn").includes("orderId=BOSS_CS_SPEC_LOOKUP_A")
+        !page.output.includes("More than 200 orders match")
     }
 })

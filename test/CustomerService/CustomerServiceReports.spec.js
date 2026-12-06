@@ -230,20 +230,41 @@ feature("response times by hand: median and p90 in business time (the clock's ca
         timed("BOSS_CS_SPEC_RPT_T3", "SlsMet", "2026-10-08T12:00:00", "2026-10-08T12:30:00")
         // a clock a merge ended is never timed
         timed("BOSS_CS_SPEC_RPT_T4", "SlsMerged", "2026-10-06T09:00:00", "2026-10-06T09:05:00")
-        return asUser(
-            users.manager,
-            () =>
-                invoke(R + "get#ResponseTimes", {
-                    appRoot: "CustomerService",
-                    bandEnumId: band.priorityBandEnumId,
-                    fromDate: "2026-10-01",
-                    thruDate: "2026-10-09",
-                    groupBy: "none"
-                }).answer.total
+        // done at the thru instant, the start of the 9th in the manager's zone: after the period (thru is exclusive)
+        const thruMs = Number(
+            entityLib.ms(asUser(users.manager, () => ec.l10n.parseTimestamp("2026-10-09", "yyyy-MM-dd"), false))
         )
+        clock("BOSS_CS_SPEC_RPT_T5", () =>
+            Object.assign({}, band, {
+                stateEnumId: "SlsMet",
+                startDate: new Date(thruMs - 1800000),
+                dueDate: new Date(thruMs),
+                actualDate: new Date(thruMs),
+                pausedMinutes: 0
+            })
+        )
+        // the 1st through the 8th: thru is the start of the day after the last
+        const asked = {
+            appRoot: "CustomerService",
+            bandEnumId: band.priorityBandEnumId,
+            fromDate: "2026-10-01",
+            thruDate: "2026-10-09",
+            groupBy: "none"
+        }
+        // as of T3's day, a day: the whole of it, so T3 (done at 12:30 in Chicago) is counted
+        const t3Day = asUser(users.manager, () => ec.l10n.format(chicago("2026-10-08T12:30:00"), "yyyy-MM-dd"), false)
+        return asUser(users.manager, () => ({
+            total: invoke(R + "get#ResponseTimes", asked).answer.total,
+            asOfDay: invoke(R + "get#ResponseTimes", Object.assign({asOf: t3Day}, asked)).answer.total,
+            // as of a day before the period starts: no period, refused rather than inverted
+            inverted: lib.refusal(R + "get#ResponseTimes", Object.assign({}, asked, {asOf: "2026-09-15"}))
+        }))
     },
-    then(total) {
+    then({total, asOfDay, inverted}) {
+        // T1 to T3 (T3 on the last day); not T4 (merged) nor T5 (at the thru instant)
         total.count == 3
+        asOfDay.count == 3
+        inverted.includes("PERIOD_INVALID")
         // business [30, 120, 420]: the nearest-rank median 120, p90 420, mean 190
         total.businessMedianMinutes == 120
         total.businessP90Minutes == 420
@@ -309,8 +330,14 @@ feature("Home's dashboard with a failing queue count still gives the other provi
     }
 })
 
+// CaseVolumes as Insights' reportLink opens it (its former fromDate and thruDate days, thru inclusive), ResponseTimes with
+// Last 30 Days and an As of day (the period through that day)
 feature("ReportsHome, the four reports and Customer360's Service tab render (qvt)", {
     when() {
+        const parameters = {
+            "Reports/ResponseTimes": {actualDate_period: "30d", actualDate_poffset: "-1", asOf: "2026-11-30"},
+            "Reports/CaseVolumes": {fromDate: "2026-10-01", thruDate: "2026-10-31"}
+        }
         const pages = asUser(users.manager, () =>
             Object.fromEntries(
                 [
@@ -319,7 +346,7 @@ feature("ReportsHome, the four reports and Customer360's Service tab render (qvt
                     "Reports/ResponseTimes",
                     "Reports/CaseVolumes",
                     "Reports/ReturnAnalysis"
-                ].map(path => [path, lib.page(path, {})])
+                ].map(path => [path, lib.page(path, parameters[path] || {})])
             )
         )
         const service = asUser(users.admin, () =>
@@ -333,7 +360,13 @@ feature("ReportsHome, the four reports and Customer360's Service tab render (qvt
         pages["Reports/ReportsHome"].output.includes("CSAT results")
         pages["Reports/ServiceLevelCompliance"].output.includes("Open past due")
         pages["Reports/ResponseTimes"].output.includes("p90 (business)")
+        pages["Reports/ResponseTimes"].output.includes("As of 30 Nov 2026")
+        pages["Reports/ResponseTimes"].output.includes("to 2026-11-30 (")
         pages["Reports/CaseVolumes"].output.includes("Open at the as-of time")
+        pages["Reports/CaseVolumes"].output.includes("2026-10-01 to 2026-10-31 (")
+        pages["Reports/CaseVolumes"].output
+            .replace(/&amp;/g, "&")
+            .includes("requestDate_from=2026-10-01&requestDate_thru=2026-10-31")
         pages["Reports/ReturnAnalysis"].output.includes("Amounts per currency")
         service.errors.length == 0
         service.output.includes("Service agreements")

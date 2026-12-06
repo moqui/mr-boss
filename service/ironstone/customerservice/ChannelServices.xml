@@ -43,8 +43,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="customerPartyId"/>
             <parameter name="channel"/>
             <parameter name="agentPartyId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="fromDate" type="Timestamp"><description>Sessions started at or after this time.</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>Sessions started before this time (exclusive: the day after the
+                last day of a range).</description></parameter>
             <parameter name="linked"><description>Y, N or empty for both</description></parameter>
         </in-parameters>
         <out-parameters>

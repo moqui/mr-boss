@@ -122,26 +122,25 @@ function scopeOf(p, options = {}) {
 }
 // The start of a day (yyyy-MM-dd) in the user's time zone, in milliseconds.
 const dayStart = day => Number(ms(ec.l10n.parseTimestamp(String(day).slice(0, 10), "yyyy-MM-dd")))
-// The period [from, thru) of a report, the through day whole, else defaultDays to the end of today; and the as-of time: now,
-// or an earlier time asked for (the facts recorded by then), the period ending there at the latest. Refuses PERIOD_INVALID.
+// The start of the day after a day (yyyy-MM-dd), by the calendar, so a change of clocks in between does not move it.
+const nextDayStart = day => dayStart(ec.l10n.format(new Date(dayStart(day) + dayMs + 3 * 3600000), "yyyy-MM-dd"))
+const isDay = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value).trim())
+// The period [from, thru) of a report: from and thru as given (thru exclusive, so the day after the last day of a range; a day
+// text is the start of that day), else defaultDays to the end of the as-of day; and the as-of time: now, or an earlier time
+// asked for (the facts recorded by then), a day as the whole day (to the start of the next), the period ending there at the
+// latest. Refuses PERIOD_INVALID.
 function periodOf(p, defaultDays = 30) {
-    const asOf = blank(p.asOf) ? now() : Math.min(now(), msOf(p.asOf))
+    const asOf = blank(p.asOf) ? now() : Math.min(now(), isDay(p.asOf) ? nextDayStart(String(p.asOf).trim()) - 1 : msOf(p.asOf))
     if (!Number.isFinite(asOf)) denied("PERIOD_INVALID", "Choose a valid as-of time")
-    const thruDay = blank(p.thruDate)
-        ? dayOf(asOf)
-        : /^\d{4}-\d{2}-\d{2}/.test(String(p.thruDate))
-          ? String(p.thruDate).slice(0, 10)
-          : dayOf(msOf(p.thruDate))
-    const thru = dayStart(ec.l10n.format(new Date(dayStart(thruDay) + dayMs + 3 * 3600000), "yyyy-MM-dd"))
-    const from = blank(p.fromDate)
-        ? thru - defaultDays * dayMs
-        : /^\d{4}-\d{2}-\d{2}$/.test(String(p.fromDate).trim())
-          ? dayStart(p.fromDate)
-          : msOf(p.fromDate)
+    const instant = value => (isDay(value) ? dayStart(String(value).trim()) : msOf(value))
+    const thru = blank(p.thruDate) ? nextDayStart(dayOf(asOf)) : instant(p.thruDate)
+    const from = blank(p.fromDate) ? thru - defaultDays * dayMs : instant(p.fromDate)
     if (!Number.isFinite(from) || !Number.isFinite(thru) || thru <= from)
         denied("PERIOD_INVALID", "Choose a period that ends after it starts")
     if (thru - from > 731 * dayMs) denied("PERIOD_INVALID", "A report period is at most two years")
-    return {from, thru: Math.min(thru, asOf + 1), asOf, text: dayOf(from) + " to " + thruDay}
+    // the period ends at the as-of time at the latest, so an as-of time before it starts leaves no period
+    if (Math.min(thru, asOf + 1) <= from) denied("PERIOD_INVALID", "Choose an as-of time after the period starts")
+    return {from, thru: Math.min(thru, asOf + 1), asOf, text: dayOf(from) + " to " + dayOf(thru - 1)}
 }
 // The frame every report answers: the as-of time, the period and time zone, the filters in words, what it left out.
 function frame(scope, period, filters, omitted) {

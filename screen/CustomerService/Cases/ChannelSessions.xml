@@ -24,8 +24,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="customerPartyId"/>
     <parameter name="channel"/>
     <parameter name="agentPartyId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="sessionDate_period"/>
+    <parameter name="sessionDate_poffset"/>
+    <parameter name="sessionDate_pdate"/>
+    <parameter name="sessionDate_from"/>
+    <parameter name="sessionDate_thru"/>
     <parameter name="linked"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
@@ -36,17 +39,25 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="customerPartyId"/>
             <parameter name="channel"/>
             <parameter name="agentPartyId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
+            <parameter name="sessionDate_period"/>
+            <parameter name="sessionDate_poffset"/>
+            <parameter name="sessionDate_pdate"/>
+            <parameter name="sessionDate_from"/>
+            <parameter name="sessionDate_thru"/>
             <parameter name="linked"/>
         </default-response>
     </transition>
     <actions>
+        <!-- the When period of the find, [from, thru): a thru day takes in that day -->
+        <script>
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            sessionRange = findDates.dateRange('sessionDate', ec.l10n.localize('When'))
+        </script>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('ironstone.customerservice.ChannelServices.find#ChannelSessions').requireNewTransaction(true)
                     .parameters({appRoot:appRoot, customerPartyId:(customerPartyId || null), channel:(channel || null), agentPartyId:(agentPartyId || null),
-                    fromDate:(fromDate || null), thruDate:(thruDate || null), linked:(linked || null)}).call()
+                    fromDate:sessionRange.from, thruDate:sessionRange.thru, linked:(linked || null)}).call()
             if (probed != null) found = Object.assign({}, found || {}, probed)
         }</script>
         <set field="findError" from="ec.message.hasError() ? ec.message.getErrorsString() : null"/>
@@ -55,6 +66,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="customerService.capabilities"/>
         <set field="logRequestId" from="''"/>
         <set field="logCustomerPartyId" from="customerPartyId"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(sessionRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
@@ -72,8 +85,9 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-body>
                 <form-single name="SessionFind" transition="findSessions"
-                        map="{customerPartyId:customerPartyId, channel:channel, agentPartyId:agentPartyId, fromDate:fromDate, thruDate:thruDate,
-                            linked:linked}">
+                        map="{customerPartyId:customerPartyId, channel:channel, agentPartyId:agentPartyId, sessionDate_period:sessionDate_period,
+                            sessionDate_poffset:sessionDate_poffset, sessionDate_pdate:sessionDate_pdate, sessionDate_from:sessionDate_from,
+                            sessionDate_thru:sessionDate_thru, linked:linked}">
                     <field name="customerPartyId">
                         <default-field title="Customer">
                             <drop-down allow-empty="true">
@@ -95,8 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate"><default-field title="From"><date-time type="date"/></default-field></field>
-                    <field name="thruDate"><default-field title="Before"><date-time type="date"/></default-field></field>
+                    <field name="sessionDate"><default-field title="When"><date-period allow-empty="true"/></default-field></field>
                     <field name="linked">
                         <default-field title="On a case">
                             <drop-down allow-empty="true"><option key="Y" text="On a case"/><option key="N" text="Not on a case"/></drop-down>
@@ -105,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
                     <field-layout>
                         <field-row><field-ref name="customerPartyId"/><field-ref name="channel"/><field-ref name="agentPartyId"/></field-row>
-                        <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="linked"/></field-row>
+                        <field-row><field-ref name="sessionDate"/><field-ref name="linked"/></field-row>
                         <field-ref name="submitButton"/>
                     </field-layout>
                 </form-single>

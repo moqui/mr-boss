@@ -13,28 +13,49 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Orders (design-customer-service §4 Orders; style-guide §3.2 List; impl-customer-service P3): OrderLookup, the quick lookup
-    by order id, external id, customer reference, customer, email or phone, with the customer, product, status and the
-    ordered period in the advanced find, and OrderResults (ironstone.customerservice.CaseServices.find#ServiceOrders): an
-    exact id first, a missing and another organization's id answered alike (F30); each row with its customer, date, total,
-    the order, fulfillment and payment states and the next delivery, opening OrderDetail. -->
+    by order id, external id, customer reference, shipment tracking code, customer, email or phone, with the customer,
+    product, store, sales channel, status and the Ordered period (a date-period, FindDates.js) in the advanced find, and
+    OrderResults (ironstone.customerservice.CaseServices.find#ServiceOrders): an exact id first, a missing and another
+    organization's id answered alike (F30); each row with its customer (opening Customer360), date, total, the order,
+    fulfillment and payment states and the next delivery (its carrier's tracking link), opening OrderDetail, with New case and
+    New return on the order as OrderDetail offers them; Placed is a column the user may add (select-columns). Ordered, Total
+    and Status order the list in the service's query, before its cap of 200 and the paging; more than 200 matches says so.
+    A service error shows. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Orders" default-menu-index="1">
     <parameter name="term"/>
     <parameter name="customerPartyId"/>
     <parameter name="productId"/>
+    <parameter name="productStoreId"/>
+    <parameter name="salesChannelEnumId"/>
     <parameter name="statusId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="entryDate_period"/>
+    <parameter name="entryDate_poffset"/>
+    <parameter name="entryDate_pdate"/>
+    <parameter name="entryDate_from"/>
+    <parameter name="entryDate_thru"/>
+    <parameter name="orderByField"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <actions>
+        <!-- the Ordered period of the find, [from, thru): a thru day takes in that day -->
+        <script><![CDATA[
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            entryRange = findDates.dateRange('entryDate', ec.l10n.localize('Ordered'))
+            const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? '' : String(value) }
+            periodValues = {entryDate_period: param('entryDate_period'), entryDate_poffset: param('entryDate_poffset'),
+                entryDate_pdate: param('entryDate_pdate'), entryDate_from: param('entryDate_from'), entryDate_thru: param('entryDate_thru')}
+            // a period counts as a filter when it reads as one (a day that does not read is reported, not used)
+            filtersUsed = !!(customerPartyId || productId || productStoreId || salesChannelEnumId || statusId
+                || entryRange.from || entryRange.thru)
+        ]]></script>
         <service-call name="ironstone.customerservice.CaseServices.find#ServiceOrders" out-map="found" transaction="force-new"
-                ignore-error="true"
-                in-map="{appRoot:appRoot, term:term, customerPartyId:customerPartyId, productId:productId, statusId:statusId,
-                    fromDate:(fromDate || null), thruDate:(thruDate || null), pageIndex:pageIndex, pageSize:pageSize}"/>
-        <script>ec.message.clearErrors()</script>
+                in-map="{appRoot:appRoot, term:term, customerPartyId:customerPartyId, productId:productId,
+                    productStoreId:productStoreId, salesChannelEnumId:salesChannelEnumId, statusId:statusId,
+                    fromDate:entryRange.from, thruDate:entryRange.thru, orderByField:(orderByField || null),
+                    pageIndex:pageIndex, pageSize:pageSize}"/>
         <set field="orders" from="found?.orders || []"/>
         <set field="ordersCount" from="found?.ordersCount"/>
         <set field="ordersPageIndex" from="found?.ordersPageIndex"/>
@@ -42,9 +63,13 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="ordersPageMaxIndex" from="found?.ordersPageMaxIndex"/>
         <set field="ordersPageRangeLow" from="found?.ordersPageRangeLow"/>
         <set field="ordersPageRangeHigh" from="found?.ordersPageRangeHigh"/>
-        <set field="emptyText" from="found?.message || 'Enter an order id, customer, email or phone.'"/>
-        <set field="findValues" from="{term:term || '', customerPartyId:customerPartyId || '', productId:productId || '',
-                statusId:statusId || '', fromDate:fromDate || '', thruDate:thruDate || ''}"/>
+        <set field="truncated" from="!!found?.truncated"/>
+        <set field="emptyText" from="!(term || filtersUsed) ? 'Enter an order id, tracking code, customer, email or phone.'
+                : filtersUsed ? 'No order matches these filters.' : (found?.message || 'No order matches')"/>
+        <set field="findValues" from="Object.assign({term:term || '', customerPartyId:customerPartyId || '', productId:productId || '',
+                productStoreId:productStoreId || '', salesChannelEnumId:salesChannelEnumId || '', statusId:statusId || ''}, periodValues)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(entryRange)</script>
     </actions>
     <widgets>
         <context title="Orders"/>
@@ -53,8 +78,8 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body>
                 <form-single name="OrderLookup" transition="." map="findValues" focus-field="term">
                     <field name="term">
-                        <default-field title="Order or customer" tooltip="An order id, external id or customer reference finds
-                                that order; a name, email or phone finds the customer's orders">
+                        <default-field title="Order or customer" tooltip="An order id, external id, customer reference or
+                                tracking code finds that order; a name, email or phone finds the customer's orders">
                             <text-line size="40"/>
                         </default-field>
                     </field>
@@ -74,6 +99,27 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
+                    <!-- the stores of the user's organizations -->
+                    <field name="productStoreId">
+                        <default-field title="Product store">
+                            <drop-down allow-empty="true">
+                                <dynamic-options transition="choices" server-search="true" min-length="0"
+                                        parameter-map="{choice:'orderStores', selected:productStoreId}"/>
+                            </drop-down>
+                        </default-field>
+                    </field>
+                    <field name="salesChannelEnumId">
+                        <default-field title="Sales channel">
+                            <drop-down allow-empty="true">
+                                <entity-options key="${enumId}" text="${description}">
+                                    <entity-find entity-name="moqui.basic.Enumeration" cache="true">
+                                        <econdition field-name="enumTypeId" value="SalesChannel"/>
+                                        <order-by field-name="description"/>
+                                    </entity-find>
+                                </entity-options>
+                            </drop-down>
+                        </default-field>
+                    </field>
                     <field name="statusId">
                         <default-field title="Status">
                             <drop-down allow-empty="true">
@@ -86,8 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate"><default-field title="Ordered from"><date-time type="date"/></default-field></field>
-                    <field name="thruDate"><default-field title="Ordered before"><date-time type="date"/></default-field></field>
+                    <field name="entryDate"><default-field title="Ordered"><date-period allow-empty="true"/></default-field></field>
                     <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
                     <field-layout>
                         <field-row><field-ref name="term"/><field-ref name="submitButton"/></field-row>
@@ -98,7 +143,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-ref name="productId"/>
                                     <field-ref name="statusId"/>
                                 </field-row-big>
-                                <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row>
+                                <field-row-big>
+                                    <field-ref name="productStoreId"/>
+                                    <field-ref name="salesChannelEnumId"/>
+                                    <field-ref name="entryDate"/>
+                                </field-row-big>
                             </field-group>
                         </field-accordion>
                     </field-layout>
@@ -107,6 +156,8 @@ along with this software (see the LICENSE.md file). If not, see
         </container-box>
         <container-box>
             <box-body-nopad>
+                <label type="p" style="text-warning q-pa-sm q-mb-none" text="More than 200 orders match; narrow the search"
+                        condition="truncated"/>
                 <form-list name="OrderResults" list="orders" skip-form="true" paginate="true" select-columns="true">
                     <field name="orderId">
                         <default-field title="Order">
@@ -114,10 +165,24 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                     <field name="orderName"><default-field title="Name"><display/></default-field></field>
-                    <field name="customerName"><default-field title="Customer"><display/></default-field></field>
-                    <field name="entryText"><default-field title="Ordered"><display/></default-field></field>
-                    <field name="totalText" align="right"><default-field title="Total"><display/></default-field></field>
+                    <field name="customerName">
+                        <default-field title="Customer">
+                            <!-- a screen link, resolved with this screen's appRoot to Customer360's ServiceOverview (CS-UI-003) -->
+                            <link url="${sharedLinks['Customers/Customer360']}" text="${customerName}" link-type="anchor"
+                                    parameter-map="{customerPartyId:customerPartyId}" condition="customerPartyId"/>
+                        </default-field>
+                    </field>
+                    <field name="entryText">
+                        <header-field title="Ordered" show-order-by="true"/>
+                        <default-field title="Ordered"><display/></default-field>
+                    </field>
+                    <field name="placedText"><default-field title="Placed"><display/></default-field></field>
+                    <field name="totalText" align="right">
+                        <header-field title="Total" show-order-by="true"/>
+                        <default-field title="Total"><display/></default-field>
+                    </field>
                     <field name="statusText">
+                        <header-field title="Status" show-order-by="true"/>
                         <default-field title="Status">
                             <render-mode>
                                 <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${
@@ -129,7 +194,43 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="fulfillmentText"><default-field title="Fulfillment"><display/></default-field></field>
                     <field name="paymentText"><default-field title="Payment"><display/></default-field></field>
-                    <field name="nextDeliveryText"><default-field title="Next delivery"><display/></default-field></field>
+                    <field name="nextDeliveryText">
+                        <default-field title="Next delivery">
+                            <link url="${nextDeliveryUrl}" url-type="plain" text="${nextDeliveryText}" link-type="anchor"
+                                    target-window="_blank" condition="nextDeliveryUrl"/>
+                            <label text="${nextDeliveryText}" type="span" condition="!nextDeliveryUrl"/>
+                        </default-field>
+                    </field>
+                    <!-- the row's actions, with OrderDetail's conditions: New case for a case editor (NewCase checks the
+                        customer and the order), New return of an approved, sent or completed order (NewReturn checks it) -->
+                    <field name="actions">
+                        <default-field title="">
+                            <button-menu text="" icon="more_vert" tooltip="Actions on order ${orderId}">
+                                <link url="${url}" url-type="plain" text="Open" icon="sym_o_open_in_new" link-type="anchor"/>
+                                <link url="${sharedLinks['Cases/NewCase']}" text="New case" icon="sym_o_add" link-type="anchor"
+                                        parameter-map="{customerPartyId:customerPartyId, orderId:orderId}"
+                                        condition="customerService.capabilities.caseEdit &amp;&amp; customerPartyId"/>
+                                <link url="${sharedLinks['Returns/NewReturn']}" text="New return" icon="sym_o_assignment_return"
+                                        link-type="anchor" parameter-map="{orderId:orderId}"
+                                        condition="customerService.capabilities.returns &amp;&amp; (customerService.capabilities.caseEdit
+                                            || customerService.capabilities.returnAuthorize) &amp;&amp; ['OrderApproved', 'OrderSent',
+                                            'OrderCompleted'].includes(statusId)"/>
+                            </button-menu>
+                        </default-field>
+                    </field>
+                    <!-- the columns shown; Placed is offered in the column choice -->
+                    <columns>
+                        <column><field-ref name="orderId"/></column>
+                        <column><field-ref name="orderName"/></column>
+                        <column><field-ref name="customerName"/></column>
+                        <column><field-ref name="entryText"/></column>
+                        <column><field-ref name="totalText"/></column>
+                        <column><field-ref name="statusText"/></column>
+                        <column><field-ref name="fulfillmentText"/></column>
+                        <column><field-ref name="paymentText"/></column>
+                        <column><field-ref name="nextDeliveryText"/></column>
+                        <column><field-ref name="actions"/></column>
+                    </columns>
                     <columns type="mobile">
                         <column><field-ref name="orderId"/><field-ref name="customerName"/></column>
                         <column><field-ref name="totalText"/><field-ref name="statusText"/></column>

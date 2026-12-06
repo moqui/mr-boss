@@ -22,8 +22,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="orderId"/>
     <parameter name="customerPartyId"/>
     <parameter name="state"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="requestDate_period"/>
+    <parameter name="requestDate_poffset"/>
+    <parameter name="requestDate_pdate"/>
+    <parameter name="requestDate_from"/>
+    <parameter name="requestDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
@@ -31,11 +34,16 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="caps" from="customerService.capabilities || {}"/>
         <set field="mayRead" from="!!(caps.orderChangeRequest || caps.orderChangeApprove || caps.orderChangeApply)"/>
         <set field="found" from="null"/>
+        <!-- the Asked period of the find, [from, thru): a thru day takes in that day -->
+        <script>
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            askedRange = findDates.dateRange('requestDate', ec.l10n.localize('Asked'))
+        </script>
         <if condition="mayRead">
             <service-call name="mantle.order.OrderChangeServices.find#OrderChanges" out-map="found" transaction="force-new"
                     ignore-error="true"
                     in-map="{orderId:(orderId || null), customerPartyId:(customerPartyId || null), state:(state || null),
-                        fromDate:(fromDate || null), thruDate:(thruDate || null), pageIndex:pageIndex, pageSize:pageSize}"/>
+                        fromDate:askedRange.from, thruDate:askedRange.thru, pageIndex:pageIndex, pageSize:pageSize}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="changeList" from="found?.changeList || []"/>
@@ -49,7 +57,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="stateColors" from="{requested: 'info', needsInfo: 'warning', approved: 'positive', applied: 'positive',
                 rejected: 'negative', cancelled: 'grey-7', stale: 'warning'}"/>
         <set field="findValues" from="{orderId:orderId || '', customerPartyId:customerPartyId || '', state:state || '',
-                fromDate:fromDate || '', thruDate:thruDate || ''}"/>
+                requestDate_period:requestDate_period || '', requestDate_poffset:requestDate_poffset || '',
+                requestDate_pdate:requestDate_pdate || '', requestDate_from:requestDate_from || '', requestDate_thru:requestDate_thru || ''}"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(askedRange)</script>
     </actions>
     <widgets>
         <context title="Order changes"/>
@@ -92,8 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </default-field>
                             </field>
-                            <field name="fromDate"><default-field title="Asked from"><date-time type="date"/></default-field></field>
-                            <field name="thruDate"><default-field title="Asked before"><date-time type="date"/></default-field></field>
+                            <field name="requestDate"><default-field title="Asked"><date-period allow-empty="true"/></default-field></field>
                             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
                             <field-layout>
                                 <field-row-big>
@@ -101,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-ref name="customerPartyId"/>
                                     <field-ref name="state"/>
                                 </field-row-big>
-                                <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row>
+                                <field-ref name="requestDate"/>
                                 <field-ref name="submitButton"/>
                             </field-layout>
                         </form-single>

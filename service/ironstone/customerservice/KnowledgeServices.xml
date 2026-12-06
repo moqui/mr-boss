@@ -72,8 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="wikiPageId"/>
             <parameter name="helpful"/>
             <parameter name="statusId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="fromDate" type="Timestamp"><description>Feedback submitted at or after this time.</description></parameter>
+            <parameter name="thruDate" type="Timestamp"><description>Feedback submitted before this time (exclusive: the day after the
+                last day of a range).</description></parameter>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
         </in-parameters>

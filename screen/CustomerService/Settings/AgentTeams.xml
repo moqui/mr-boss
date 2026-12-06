@@ -47,8 +47,12 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="saveHours">
         <actions>
+            <!-- the time fields' HH:mm (Mantle's store#WorkingHours reads H:mm or HH:mm), seconds dropped if a client sends them -->
             <service-call name="ironstone.commons.CalendarServices.store#WorkingHours"
-                    in-map="{partyId:teamPartyId, workDays:workDays, workStart:workStart, workEnd:workEnd, timeZone:(timeZone || null),
+                    in-map="{partyId:teamPartyId, workDays:workDays,
+                        workStart:(workStart ? String(workStart).trim().replace(/^(\d{1,2}:\d{2}):\d{2}(\.\d+)?$/, '$1') : null),
+                        workEnd:(workEnd ? String(workEnd).trim().replace(/^(\d{1,2}:\d{2}):\d{2}(\.\d+)?$/, '$1') : null),
+                        timeZone:(timeZone || null),
                         fromDate:(fromDate || ec.user.nowTimestamp)}"/>
             <message type="success">Saved the team's working hours</message>
         </actions>
@@ -153,8 +157,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </check>
                                             </default-field>
                                         </field>
-                                        <field name="workStart"><default-field title="From (HH:mm)"><text-line size="5"/></default-field></field>
-                                        <field name="workEnd"><default-field title="To (HH:mm)"><text-line size="5"/></default-field></field>
+                                        <field name="workStart"><default-field title="Work starts"><date-time type="time" format="HH:mm"/></default-field></field>
+                                        <field name="workEnd"><default-field title="Work ends"><date-time type="time" format="HH:mm"/></default-field></field>
                                         <field name="timeZone"><default-field title="Time zone" tooltip="An IANA name such as America/Chicago"><text-line size="24"/></default-field></field>
                                         <field name="fromDate">
                                             <default-field title="From" tooltip="Empty: now; the days before keep their hours">

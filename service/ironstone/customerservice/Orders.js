@@ -48,41 +48,109 @@ function linkOf(userScope, kind, recordId) {
 }
 
 // ===== find#ServiceOrders (F30) =====
-// Exact first: an order id, the order's external id or the customer's reference (otherPartyOrderId); then the order name and
-// the customers the user serves by name, id, email or phone; narrowed by customer, product, status and the entry date.
+// Exact first: an order id, the order's external id, the customer's reference (otherPartyOrderId) or a tracking code of a
+// shipment of the order; then the order name and the customers the user serves by name, id, email or phone; narrowed by
+// customer, product, store, sales channel, status and the entry date, from fromDate up to (not including) thruDate.
 // A missing id and another organization's both find nothing ("No order matches").
 function exactIds(userScope, term) {
     const vendors = cs.vendorIds(userScope)
     const ids = new Set()
-    for (const field of ["orderId", "externalId", "otherPartyOrderId"])
+    const tracked = trackedOrderIds(term)
+    const conditions = ["orderId", "externalId", "otherPartyOrderId"].map(field => factory().makeCondition(field, "equals", term))
+    if (tracked.length) conditions.push(factory().makeCondition("orderId", "in", tracked))
+    for (const condition of conditions)
         for (const row of find(ORDER_PART)
             .condition("vendorPartyId", "in", vendors)
-            .condition(field, term)
+            .condition(condition)
             .selectField("orderId")
             .limit(10)
             .list())
             ids.add(row.orderId)
     return Array.from(ids)
 }
+// The orders a shipment with this tracking code carries: a package's code (ShipmentPackageRouteSeg.trackingCode) or a route
+// segment's master code (ShipmentRouteSegment.masterTrackingCode), to the orders of its ShipmentItemSource rows, as Mantle's
+// ShipmentFindView joins them. Only a term that can be a tracking code (one word of 6 characters or more) is looked up, as the
+// master code has no index. The shipments are read before the user's scope, which exactIds applies to their orders, so up to
+// 100 of them, far more than one code is on.
+function trackedOrderIds(code) {
+    if (code.length < 6 || /\s/.test(code)) return []
+    const shipmentIds = new Set()
+    for (const [entityName, field] of [
+        ["mantle.shipment.ShipmentPackageRouteSeg", "trackingCode"],
+        ["mantle.shipment.ShipmentRouteSegment", "masterTrackingCode"]
+    ])
+        for (const row of find(entityName).condition(field, code).selectField("shipmentId").limit(100).list())
+            shipmentIds.add(row.shipmentId)
+    if (!shipmentIds.size) return []
+    return Array.from(
+        new Set(
+            Array.from(
+                find("mantle.shipment.ShipmentItemSource")
+                    .condition("shipmentId", "in", Array.from(shipmentIds))
+                    .condition("orderId", "is-not-null", null)
+                    .selectField("orderId")
+                    .distinct(true)
+                    .list()
+            ).map(row => row.orderId)
+        )
+    )
+}
 function customersMatching(userScope, term) {
     const found = lib.call("ironstone.customerservice.CaseServices.find#ServiceCustomers", {term})
     return Array.from(found.customers || []).map(row => row.partyId)
 }
+// The order of the list (orderByField: an OrderResults column, Ordered, Total or Status, or its entity field, with "-" for
+// descending), in the query, so before the cap and the paging; newest first by default and after the field. Total orders only
+// for a reader of order amounts, since the order of a withheld value would show it.
+const orderFields = {
+    entryText: "entryDate",
+    entryDate: "entryDate",
+    totalText: "grandTotal",
+    grandTotal: "grandTotal",
+    statusText: "statusId",
+    statusId: "statusId"
+}
+function orderByOf(text) {
+    const value = String(text || "").trim()
+    const field = orderFields[value.replace(/^[-+^]+/, "")]
+    const newest = ["-entryDate", "-orderId"]
+    if (!field || (field === "grandTotal" && !amountRead())) return newest
+    const sign = value.startsWith("-") ? "-" : ""
+    return field === "entryDate" ? [sign + "entryDate", sign + "orderId"] : [sign + field].concat(newest)
+}
 function serviceOrders(p) {
     const userScope = cs.required()
     const term = String(p.term || "").trim()
-    const narrowed = !blank(p.customerPartyId) || !blank(p.productId) || !blank(p.statusId) || p.fromDate || p.thruDate
+    const narrowed =
+        !blank(p.customerPartyId) ||
+        !blank(p.productId) ||
+        !blank(p.productStoreId) ||
+        !blank(p.salesChannelEnumId) ||
+        !blank(p.statusId) ||
+        p.fromDate ||
+        p.thruDate
     if (!term && !narrowed)
         return {orders: [], exact: false, truncated: false, message: L("Enter an order id, customer, email or phone")}
+    const orderBy = orderByOf(p.orderByField)
+    const ordered = query => {
+        for (const field of orderBy) query = query.selectField(field.replace(/^-/, "")).orderBy(field)
+        return query
+    }
     let exact = false
     let ids = term ? exactIds(userScope, term) : []
-    if (ids.length) exact = true
-    if (!exact) {
+    if (ids.length) {
+        exact = true
+        // the exact ones in the list's order too
+        ids = Array.from(
+            ordered(find(ORDER_PART).condition("orderId", "in", ids).selectField("orderId").distinct(true)).list()
+        ).map(row => row.orderId)
+        ids = Array.from(new Set(ids))
+    } else {
         let query = find(ORDER_PART)
             .condition("vendorPartyId", "in", cs.vendorIds(userScope))
             .selectField("orderId")
             .distinct(true)
-            .orderBy("-entryDate")
         if (term) {
             const customers = customersMatching(userScope, term)
             const byTerm = [factory().makeCondition("orderName", "like", cs.likeText(term)).ignoreCase()]
@@ -90,6 +158,8 @@ function serviceOrders(p) {
             query = query.condition(factory().makeCondition(byTerm, "or"))
         }
         if (!blank(p.customerPartyId)) query = query.condition("customerPartyId", p.customerPartyId)
+        if (!blank(p.productStoreId)) query = query.condition("productStoreId", p.productStoreId)
+        if (!blank(p.salesChannelEnumId)) query = query.condition("salesChannelEnumId", p.salesChannelEnumId)
         if (!blank(p.statusId)) query = query.condition("statusId", p.statusId)
         if (p.fromDate) query = query.condition("entryDate", ">=", p.fromDate)
         if (p.thruDate) query = query.condition("entryDate", "<", p.thruDate)
@@ -104,32 +174,44 @@ function serviceOrders(p) {
             query = query.condition("orderId", "in", withProduct.length ? withProduct : ["_NA_"])
         }
         ids = Array.from(
-            query
-                .selectField("entryDate")
-                .limit(findCap + 1)
-                .list()
-        ).map(row => row.orderId)
-        ids = Array.from(new Set(ids))
+            new Set(
+                Array.from(
+                    ordered(query)
+                        .limit(findCap + 1)
+                        .list()
+                ).map(row => row.orderId)
+            )
+        )
     }
     const truncated = ids.length > findCap
-    const orders = []
-    // the held orders held only for a change read In revision, read once for the list
-    const inRevision = new Set(statusLabels.revisionHolds(ids.slice(0, findCap)))
-    for (const orderId of ids.slice(0, findCap)) {
-        // each order on its own: one out of scope is left out, one that fails to read is named in the log
+    // each order on its own: one out of scope is left out, one that fails to read is named in the log
+    const shown = ids.slice(0, findCap).filter(orderId => {
         try {
             cs.recordOf(userScope, "order", orderId)
-            orders.push(orderRow(orderId, inRevision.has(orderId)))
+            return true
         } catch (error) {
             if (lib.reasonCode(error) !== "RECORD_UNAVAILABLE")
                 ec.logger.error("Customer Service order " + orderId + " was not read: " + error.message)
+            return false
+        }
+    })
+    // the rows of the page only, in the order read; the held orders held only for a change read In revision, read once
+    const paged = lib.pageList(shown, p, "orders")
+    const pageIds = Array.from(paged.orders)
+    const inRevision = new Set(statusLabels.revisionHolds(pageIds))
+    const orders = []
+    for (const orderId of pageIds) {
+        try {
+            orders.push(orderRow(orderId, inRevision.has(orderId)))
+        } catch (error) {
+            ec.logger.error("Customer Service order " + orderId + " was not read: " + error.message)
         }
     }
-    const paged = lib.pageList(orders, p, "orders")
     return Object.assign(paged, {
+        orders,
         exact,
         truncated,
-        message: orders.length ? "" : L("No order matches")
+        message: shown.length ? "" : L("No order matches")
     })
 }
 // An order's row for OrderResults: customer, dates, total, the order, fulfillment and payment states and the next delivery;
@@ -150,7 +232,8 @@ function orderRow(orderId, inRevision = false) {
         customerName: customerIds.map(cs.partyName).join(", "),
         entryText: dayText(order.entryDate),
         placedText: dayText(order.placedDate),
-        grandTotal: order.grandTotal,
+        // withheld from a user who does not read order amounts, as the text is
+        grandTotal: amountRead() ? order.grandTotal : null,
         currencyUomId: order.currencyUomId,
         totalText: amountRead() ? money(order.grandTotal ?? 0, order.currencyUomId) : withheld(),
         statusId: order.statusId,
@@ -159,6 +242,8 @@ function orderRow(orderId, inRevision = false) {
         fulfillmentText: fulfillment,
         paymentText: paymentText(orderId),
         nextDeliveryText: next ? dayText(next.estimatedArrivalDate) : "",
+        // the carrier's tracking page of that shipment, as ShipmentDetail links it (trackingOf), when it is an https one
+        nextDeliveryUrl: next ? lib.httpsUrl(trackingOf(next.shipmentId).find(row => row.trackingUrl)?.trackingUrl) : null,
         url: cs.recordUrl("order", orderId)
     }
 }

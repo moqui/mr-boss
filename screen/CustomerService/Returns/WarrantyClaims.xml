@@ -26,8 +26,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="serialNumber"/>
     <parameter name="orderId"/>
     <parameter name="state"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="requestDate_period"/>
+    <parameter name="requestDate_poffset"/>
+    <parameter name="requestDate_pdate"/>
+    <parameter name="requestDate_from"/>
+    <parameter name="requestDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
@@ -36,12 +39,17 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="caps" from="customerService.capabilities || {}"/>
         <set field="mayRead" from="!!(caps.caseEdit || caps.caseManage || caps.warrantyApprove)"/>
         <set field="found" from="null"/>
+        <!-- the Claimed period of the find, [from, thru): a thru day takes in that day -->
+        <script>
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            claimedRange = findDates.dateRange('requestDate', ec.l10n.localize('Claimed'))
+        </script>
         <if condition="mayRead">
             <service-call name="mantle.request.WarrantyServices.find#WarrantyClaims" out-map="found" transaction="force-new"
                     ignore-error="true"
                     in-map="{customerPartyId:(customerPartyId || null), productId:(productId || null),
                         serialNumber:(serialNumber || null), orderId:(orderId || null), state:(state || null),
-                        fromDate:(fromDate || null), thruDate:(thruDate || null), queueIds:(customerService.queueIds || []),
+                        fromDate:claimedRange.from, thruDate:claimedRange.thru, queueIds:(customerService.queueIds || []),
                         visibleAssigneePartyId:(ec.user.userAccount?.partyId || '_NONE_'), pageIndex:pageIndex, pageSize:pageSize}"/>
             <script>ec.message.clearErrors()</script>
         </if>
@@ -56,7 +64,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="stateColors" from="{needsEvidence: 'warning', assessment: 'info', approved: 'positive', rejected: 'negative',
                 followUp: 'warning', closed: 'grey-7'}"/>
         <set field="findValues" from="{customerPartyId:customerPartyId || '', productId:productId || '', serialNumber:serialNumber || '',
-                orderId:orderId || '', state:state || '', fromDate:fromDate || '', thruDate:thruDate || ''}"/>
+                orderId:orderId || '', state:state || '', requestDate_period:requestDate_period || '',
+                requestDate_poffset:requestDate_poffset || '', requestDate_pdate:requestDate_pdate || '',
+                requestDate_from:requestDate_from || '', requestDate_thru:requestDate_thru || ''}"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(claimedRange)</script>
     </actions>
     <widgets>
         <context title="Warranty claims"/>
@@ -110,8 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </default-field>
                             </field>
-                            <field name="fromDate"><default-field title="Claimed from"><date-time type="date"/></default-field></field>
-                            <field name="thruDate"><default-field title="Claimed before"><date-time type="date"/></default-field></field>
+                            <field name="requestDate"><default-field title="Claimed"><date-period allow-empty="true"/></default-field></field>
                             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
                             <field-layout>
                                 <field-row-big>
@@ -122,8 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-row-big>
                                     <field-ref name="orderId"/>
                                     <field-ref name="state"/>
-                                    <field-ref name="fromDate"/>
-                                    <field-ref name="thruDate"/>
+                                    <field-ref name="requestDate"/>
                                 </field-row-big>
                                 <field-ref name="submitButton"/>
                             </field-layout>

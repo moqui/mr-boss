@@ -69,17 +69,20 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== P14: the reports (design §7, crosscut §3.2; Reporting.js) ===== -->
     <service verb="define" noun="ReportParameters" type="interface">
         <description>The filters the Customer Service reports share: the organization (one of the user's; empty, every one),
-            the queue and team (among those the user reports on), the period (from and through days in the user's zone; the
-            last 30 days, 90 for returns, by default), an as-of time (now by default; an earlier one reads the facts recorded
-            by then), the grouping, and output csv for the export.</description>
+            the queue and team (among those the user reports on), the period [fromDate, thruDate) (thruDate exclusive: the
+            start of the day after the last day; a yyyy-MM-dd text is the start of that day, in the user's zone; the last 30
+            days, 90 for returns, to the end of the as-of day by default), an as-of time (now by default; an earlier one reads
+            the facts recorded by then; a yyyy-MM-dd day is the whole day, to the start of the next), the grouping, and output
+            csv for the export.</description>
         <in-parameters>
             <parameter name="appRoot"/>
             <parameter name="organizationPartyId"/>
             <parameter name="requestCategoryId"/>
             <parameter name="teamPartyId"/>
-            <parameter name="fromDate"/>
-            <parameter name="thruDate"/>
-            <parameter name="asOf"/>
+            <parameter name="fromDate"><description>The first instant of the period (a Timestamp or a yyyy-MM-dd day).</description></parameter>
+            <parameter name="thruDate"><description>The end of the period, exclusive (a Timestamp, or a yyyy-MM-dd day: its
+                start).</description></parameter>
+            <parameter name="asOf"><description>A Timestamp, or a yyyy-MM-dd day: the whole day.</description></parameter>
             <parameter name="groupBy"/>
             <parameter name="output"/>
         </in-parameters>

@@ -23,6 +23,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="requestCategoryId"/>
     <parameter name="teamPartyId"/>
+    <parameter name="requestDate_period"/>
+    <parameter name="requestDate_poffset"/>
+    <parameter name="requestDate_pdate"/>
+    <parameter name="requestDate_from"/>
+    <parameter name="requestDate_thru"/>
+    <!-- the former period of a link (Insights' reportLink): days, thru inclusive, read as requestDate_from and _thru -->
     <parameter name="fromDate"/>
     <parameter name="thruDate"/>
     <parameter name="asOf"/>
@@ -39,7 +45,16 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <always-actions>
-        <set field="options" from="{organizationPartyId:organizationPartyId || null, requestCategoryId:requestCategoryId || null, teamPartyId:teamPartyId || null, fromDate:fromDate || null, thruDate:thruDate || null, asOf:asOf || null, groupBy:groupBy || null, requestTypeEnumId:requestTypeEnumId || null, salesChannelEnumId:salesChannelEnumId || null}"/>
+        <!-- the period, [from, thru) (a thru day takes in that day), following As of: the last 30 days through the As of day
+            when none is asked for; the former fromDate and thruDate days of a link (CustomerServiceReportPeriod.js) -->
+        <script><![CDATA[
+            const period = ec.resource.script('component://mr-boss/template/CustomerServiceReportPeriod.js')
+                    .reportPeriod('requestDate', ec.l10n.localize('Received'), '-1')
+            ec.context.putAll(period.values)
+            reportRange = period.range
+            periodValues = period.values
+        ]]></script>
+        <set field="options" from="{organizationPartyId:organizationPartyId || null, requestCategoryId:requestCategoryId || null, teamPartyId:teamPartyId || null, fromDate:reportRange.from, thruDate:reportRange.thru, asOf:asOf || null, groupBy:groupBy || null, requestTypeEnumId:requestTypeEnumId || null, salesChannelEnumId:salesChannelEnumId || null}"/>
     </always-actions>
     <actions>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
@@ -55,7 +70,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="groupRows" from="answer?.groupRows || []"/>
         <set field="totalRows" from="answer?.total ? [answer.total] : []"/>
         <set field="groupOptions" from="answer?.groupOptions || []"/>
-        <set field="exportParameters" from="options"/>
+        <!-- the export asks for the same period as this page -->
+        <set field="exportParameters" from="Object.assign(Object.fromEntries(Object.entries(options).filter((entry) =&gt; !['fromDate', 'thruDate']
+                .includes(entry[0]))), periodValues)"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid({invalid: Array.from(reportRange.invalid || [])})</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -92,14 +111,11 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="30 days before the end when empty"><date-time type="date"/></default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty"><date-time type="date"/></default-field>
+            <field name="requestDate">
+                <default-field title="Received" tooltip="The last 30 days to the as-of day when none is chosen"><date-period allow-empty="false"/></default-field>
             </field>
             <field name="asOf">
-                <default-field title="As of" tooltip="Now when empty: an earlier time reads what was recorded by then"><date-time/></default-field>
+                <default-field title="As of" tooltip="Now when empty: an earlier day reads what was recorded by its end"><date-time type="date"/></default-field>
             </field>
             <field name="groupBy">
                 <default-field title="By">
@@ -136,7 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field-layout>
                 <field-row-big><field-ref name="organizationPartyId"/><field-ref name="requestCategoryId"/><field-ref name="teamPartyId"/></field-row-big>
                 <field-row-big><field-ref name="requestTypeEnumId"/><field-ref name="salesChannelEnumId"/></field-row-big>
-                <field-row-big><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="asOf"/><field-ref name="groupBy"/></field-row-big>
+                <field-row-big><field-ref name="requestDate"/><field-ref name="asOf"/><field-ref name="groupBy"/></field-row-big>
                 <field-ref name="submit"/>
             </field-layout>
         </form-single>

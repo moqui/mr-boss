@@ -26,8 +26,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="wikiPageId"/>
     <parameter name="helpful"/>
     <parameter name="statusId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="submittedDate_period"/>
+    <parameter name="submittedDate_poffset"/>
+    <parameter name="submittedDate_pdate"/>
+    <parameter name="submittedDate_from"/>
+    <parameter name="submittedDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
@@ -57,10 +60,15 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <actions>
+        <!-- the Submitted period of the find, [from, thru): a thru day takes in that day -->
+        <script>
+            findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            submittedRange = findDates.dateRange('submittedDate', ec.l10n.localize('Submitted'))
+        </script>
         <service-call name="ironstone.customerservice.KnowledgeServices.find#ArticleFeedback" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{appRoot:appRoot, wikiSpaceId:wikiSpaceId, wikiPageId:wikiPageId, helpful:helpful,
-                    statusId:(statusId ?? 'AfbSubmitted'), fromDate:(fromDate || null), thruDate:(thruDate || null),
+                    statusId:(statusId ?? 'AfbSubmitted'), fromDate:submittedRange.from, thruDate:submittedRange.thru,
                     pageIndex:pageIndex, pageSize:pageSize}"/>
         <script>ec.message.clearErrors()</script>
         <set field="feedbackFound" from="!!found?.feedbackList"/>
@@ -74,7 +82,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="spaceOptions" from="found?.spaceOptions || []"/>
         <set field="canReview" from="!!found?.canReview"/>
         <set field="findValues" from="{wikiSpaceId:wikiSpaceId || '', helpful:helpful || '', statusId:statusId ?? 'AfbSubmitted',
-                fromDate:fromDate || '', thruDate:thruDate || ''}"/>
+                submittedDate_period:submittedDate_period || '', submittedDate_poffset:submittedDate_poffset || '',
+                submittedDate_pdate:submittedDate_pdate || '', submittedDate_from:submittedDate_from || '',
+                submittedDate_thru:submittedDate_thru || ''}"/>
+        <!-- last: a service is not run while the request has an error -->
+        <script>findDates.reportInvalid(submittedRange)</script>
     </actions>
     <widgets>
         <context title="Article feedback" selection-form="FeedbackList"/>
@@ -114,12 +126,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </default-field>
                             </field>
-                            <field name="fromDate"><default-field title="From"><date-time type="date"/></default-field></field>
-                            <field name="thruDate"><default-field title="Through"><date-time type="date"/></default-field></field>
+                            <field name="submittedDate"><default-field title="Submitted"><date-period allow-empty="true"/></default-field></field>
                             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
                             <field-layout>
                                 <field-row><field-ref name="wikiSpaceId"/><field-ref name="helpful"/><field-ref name="statusId"/></field-row>
-                                <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/><field-ref name="submitButton"/></field-row>
+                                <field-row><field-ref name="submittedDate"/><field-ref name="submitButton"/></field-row>
                             </field-layout>
                         </form-single>
                     </box-body>
