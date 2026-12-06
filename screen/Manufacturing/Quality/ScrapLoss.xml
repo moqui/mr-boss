@@ -51,11 +51,14 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <actions>
+        <!-- the loss dates of the find (its date-period field), the thru day inclusive; the service's thruDate is exclusive -->
+        <set field="lossRange" from="ec.resource.script('component://mr-boss/template/FindDates.js')
+                .dateRange('lossDate', ec.l10n.localize('Loss date'))"/>
         <service-call name="mantle.work.ProductionServices.find#ProductionLosses" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{workEffortId:workEffortId || null, productId:productId || null, reasonCode:reasonCode || null,
-                    lossTypeEnumId:lossTypeEnumId || null, statusId:statusId || null, fromDate:fromDate || null,
-                    thruDate:thruDate || null, pageIndex:pageIndex, pageSize:pageSize}"/>
+                    lossTypeEnumId:lossTypeEnumId || null, statusId:statusId || null, fromDate:lossRange.from,
+                    thruDate:lossRange.thru, pageIndex:pageIndex, pageSize:pageSize}"/>
         <set field="keyBase" from="'loss-' + ec.user.randomString(20)"/>
         <set field="lossRows" from="(found?.lossRows || []).map((row) =&gt; Object.assign({}, row, {
                 operationKey: keyBase + '-' + row.productionLossId, decision: 'approve'}))"/>
@@ -70,7 +73,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canOperate" from="!!manufacturing.capabilities.operate"/>
         <set field="pendingRows" from="lossRows.filter((row) =&gt; row.pending)"/>
         <set field="lossForm" from="{operationKey:keyBase + '-new', lossTypeEnumId:'PltComponentScrap', workEffortId:workEffortId}"/>
-        <set field="filtered" from="!!(workEffortId || productId || reasonCode || lossTypeEnumId || statusId || fromDate || thruDate)"/>
+        <set field="filtered" from="!!(workEffortId || productId || reasonCode || lossTypeEnumId || statusId || lossRange.from
+                || lossRange.thru)"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(lossRange)</script>
     </actions>
     <widgets>
         <context title="Scrap and loss"/>
@@ -182,12 +187,8 @@ along with this software (see the LICENSE.md file). If not, see
                         </header-field>
                         <default-field title="Status"><display text="${statusText}"/></default-field>
                     </field>
-                    <field name="fromDate">
-                        <header-field title="From"><date-time type="date"/></header-field>
-                        <default-field><ignored/></default-field>
-                    </field>
-                    <field name="thruDate">
-                        <header-field title="Before"><date-time type="date"/></header-field>
+                    <field name="lossDate">
+                        <header-field title="Loss date"><date-period allow-empty="true"/></header-field>
                         <default-field><ignored/></default-field>
                     </field>
                     <field name="costAmount" align="right" hide="!financialRead"><default-field title="Cost"><display currency-unit-field="costUomId"/></default-field></field>

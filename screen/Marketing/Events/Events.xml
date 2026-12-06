@@ -22,16 +22,22 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="marketingCampaignId"/>
     <parameter name="term"/>
     <parameter name="statusId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="startDate_period"/>
+    <parameter name="startDate_poffset"/>
+    <parameter name="startDate_pdate"/>
+    <parameter name="startDate_from"/>
+    <parameter name="startDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <transition-include name="createEvent" location="component://mr-boss/template/MarketingEvents.xml"/>
     <actions>
+        <!-- the start dates of the find (its date-period field), the thru day inclusive; the service's thruDate is exclusive -->
+        <set field="startRange" from="ec.resource.script('component://mr-boss/template/FindDates.js')
+                .dateRange('startDate', ec.l10n.localize('Starts'))"/>
         <service-call name="mantle.work.EventRegistrationServices.find#Events" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{marketingCampaignId:(marketingCampaignId || null), term:(term || null), statusId:(statusId || null),
-                    fromDate:(fromDate || null), thruDate:(thruDate || null), pageIndex:pageIndex, pageSize:pageSize}"/>
+                    fromDate:startRange.from, thruDate:startRange.thru, pageIndex:pageIndex, pageSize:pageSize}"/>
         <script>ec.message.clearErrors()</script>
         <set field="events" from="found?.eventList || []"/>
         <set field="eventsCount" from="found?.eventListCount || 0"/>
@@ -42,10 +48,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="eventsPageRangeHigh" from="found?.eventListPageRangeHigh || 0"/>
         <set field="canCreate" from="!!found?.canCreate"/>
         <set field="eventPath" from="marketing.capabilities.eventSetupRead ? sharedLinks['Events/RegistrationSetup'] : sharedLinks['Events/EventDetail']"/>
-        <set field="findValues" from="{marketingCampaignId:marketingCampaignId, term:term, statusId:statusId, fromDate:fromDate, thruDate:thruDate}"/>
+        <set field="findValues" from="{marketingCampaignId:marketingCampaignId, term:term, statusId:statusId}"/>
         <set field="newEventValues" from="{organizationPartyId:marketing.activeOrganizationPartyId || (marketing.organizationPartyIds || [])[0],
                 marketingCampaignId:(marketingCampaignId || null), campaignFixed:false}"/>
-        <set field="filtered" from="!!(marketingCampaignId || term || statusId || fromDate || thruDate)"/>
+        <set field="filtered" from="!!(marketingCampaignId || term || statusId || startRange.from || startRange.thru)"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(startRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
@@ -81,16 +88,14 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate"><default-field title="From"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Until"><date-time type="date"/></default-field></field>
+            <field name="startDate"><default-field title="Starts"><date-period/></default-field></field>
             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
             <field-layout>
                 <field-row-big>
                     <field-ref name="term"/>
                     <field-ref name="marketingCampaignId"/>
                     <field-ref name="statusId"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="startDate"/>
                     <field-ref name="submitButton"/>
                 </field-row-big>
             </field-layout>

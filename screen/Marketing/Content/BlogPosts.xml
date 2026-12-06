@@ -26,16 +26,22 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="wikiSpaceId"/>
     <parameter name="wikiPageCategoryId"/>
     <parameter name="marketingCampaignId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="publishDate_period"/>
+    <parameter name="publishDate_poffset"/>
+    <parameter name="publishDate_pdate"/>
+    <parameter name="publishDate_from"/>
+    <parameter name="publishDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <transition-include name="storeBlogPost" location="component://mr-boss/template/MarketingContent.xml"/>
     <actions>
+        <!-- the publish dates of the find (its date-period field), the thru day inclusive; the service's thruDate is exclusive -->
+        <set field="publishRange" from="ec.resource.script('component://mr-boss/template/FindDates.js')
+                .dateRange('publishDate', ec.l10n.localize('Published'))"/>
         <service-call name="mantle.marketing.MarketingContentServices.find#BlogPosts" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{term:(term || null), author:(author || null), wikiSpaceId:(wikiSpaceId || null), wikiPageCategoryId:(wikiPageCategoryId || null),
-                    marketingCampaignId:(marketingCampaignId || null), fromDate:(fromDate || null), thruDate:(thruDate || null),
+                    marketingCampaignId:(marketingCampaignId || null), fromDate:publishRange.from, thruDate:publishRange.thru,
                     pageIndex:pageIndex, pageSize:pageSize}"/>
         <script>ec.message.clearErrors()</script>
         <set field="posts" from="found?.posts || []"/>
@@ -48,9 +54,10 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="canEdit" from="!!marketing.capabilities.contentEdit"/>
         <set field="detailPath" from="sharedLinks['Content/BlogPostDetail']"/>
         <set field="findValues" from="{term:term, author:author, wikiSpaceId:wikiSpaceId, wikiPageCategoryId:wikiPageCategoryId,
-                marketingCampaignId:marketingCampaignId, fromDate:fromDate, thruDate:thruDate}"/>
+                marketingCampaignId:marketingCampaignId}"/>
         <set field="newPostValues" from="{wikiSpaceId:(wikiSpaceId || null), publishDate:ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd HH:mm')}"/>
-        <set field="filtered" from="!!(term || author || wikiSpaceId || wikiPageCategoryId || marketingCampaignId || fromDate || thruDate)"/>
+        <set field="filtered" from="!!(term || author || wikiSpaceId || wikiPageCategoryId || marketingCampaignId || publishRange.from || publishRange.thru)"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(publishRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
@@ -144,8 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate"><default-field title="Published from"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Before"><date-time type="date"/></default-field></field>
+            <field name="publishDate"><default-field title="Published"><date-period/></default-field></field>
             <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
             <field-layout>
                 <field-row-big>
@@ -153,8 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field-ref name="author"/>
                     <field-ref name="wikiPageCategoryId"/>
                     <field-ref name="marketingCampaignId"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="publishDate"/>
                     <field-ref name="submitButton"/>
                 </field-row-big>
             </field-layout>

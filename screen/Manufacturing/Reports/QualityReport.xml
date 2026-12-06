@@ -25,17 +25,28 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="inspectionTemplateId"/>
     <parameter name="productId"/>
     <parameter name="resultEnumId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="inspectionDate_period"/>
+    <parameter name="inspectionDate_poffset"/>
+    <parameter name="inspectionDate_pdate"/>
+    <parameter name="inspectionDate_from"/>
+    <parameter name="inspectionDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <actions>
         <!-- the selected plant until the parameters name a facility or clear it (every facility) -->
         <set field="reportFacilityId" from="facilityId == null ? (manufacturing.plantId || null) : (facilityId || null)"/>
         <set field="resultOptions" from="[{value:'QirAccepted', label:'Accepted'},
                 {value:'QirPartial', label:'Partly accepted'}, {value:'QirRejected', label:'Rejected'}]"/>
+        <!-- the inspection dates: the request's, else the days Insights opens the report with (fromDate, thruDate inclusive), else
+            the last 30 days; the service's thruDate is exclusive -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const linked = ec.web.parameters.fromDate || ec.web.parameters.thruDate
+            inspectionRange = findDates.dateRange('inspectionDate', ec.l10n.localize('Inspected'), findDates.withDefault('inspectionDate',
+                    linked ? {from: ec.web.parameters.fromDate, thru: ec.web.parameters.thruDate} : {period: '30d', poffset: '-1'}))
+        }</script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:reportFacilityId,
                 inspectionTemplateId:inspectionTemplateId || null, productId:productId || null,
-                resultEnumId:resultEnumId || null, fromDate:fromDate || null, thruDate:thruDate || null}"/>
+                resultEnumId:resultEnumId || null, fromDate:inspectionRange.from, thruDate:inspectionRange.thru}"/>
         <service-call name="mantle.work.ProductionReportServices.get#ProductionQualityReport" out-map="report"
                 in-map="Object.assign({}, options, {pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit})"
                 transaction="force-new" ignore-error="true"/>
@@ -45,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="totalRows" from="report?.totalRows || []"/>
         <script>if (report) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow',
             'PageRangeHigh']) context['qualityRows' + key] = report['qualityRows' + key]</script>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(inspectionRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -95,14 +107,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="30 days before the last day when empty">
-                    <date-time type="date"/>
-                </default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty">
-                    <date-time type="date"/>
+            <field name="inspectionDate">
+                <default-field title="Inspected" tooltip="The last 30 days when empty">
+                    <date-period/>
                 </default-field>
             </field>
             <field name="submit">
@@ -119,8 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row-big>
                 <field-row-big>
                     <field-ref name="resultEnumId"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="inspectionDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

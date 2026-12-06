@@ -48,9 +48,10 @@ feature("Home shows the plant's Kpis this month, each opening its report with th
         reader.kpis.every(kpi => kpi.url.startsWith("/qapps/Manufacturing/Reports/") && kpi.valueText != "")
         oee.url.startsWith("/qapps/Manufacturing/Reports/OperationPerformanceReport?")
         !reader.plantId || oee.url.includes("facilityId=" + reader.plantId)
-        oee.url.includes("fromDate=") && oee.url.includes("thruDate=")
+        // the month as the days of the report's date-period field
+        oee.url.includes("eventDate_from=") && oee.url.includes("eventDate_thru=")
         reader.summary.completedCount != null
-        reader.completedLink.includes("WorkOrderStatusReport") && reader.completedLink.includes("completedFrom=")
+        reader.completedLink.includes("WorkOrderStatusReport") && reader.completedLink.includes("completedDate_from=")
         reader.kpiStatus.withheldText.includes("WIP value")
         // WIP value is the financial reader's only, never a zero for others
         finance.kpis.some(kpi => kpi.kpiId == "wipValue")

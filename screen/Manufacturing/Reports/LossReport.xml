@@ -25,17 +25,28 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="reasonCode"/>
     <parameter name="lossTypeEnumId"/>
     <parameter name="statusId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="lossDate_period"/>
+    <parameter name="lossDate_poffset"/>
+    <parameter name="lossDate_pdate"/>
+    <parameter name="lossDate_from"/>
+    <parameter name="lossDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <actions>
         <!-- the selected plant until the parameters name a facility or clear it (every facility) -->
         <set field="reportFacilityId" from="facilityId == null ? (manufacturing.plantId || null) : (facilityId || null)"/>
         <set field="lossStatusOptions" from="[{value:'PlsApproved', label:'Recorded'},
                 {value:'PlsPending', label:'Waiting for approval'}, {value:'PlsRefused', label:'Refused'}]"/>
+        <!-- the loss dates: the request's, else the days Insights opens the report with (fromDate, thruDate inclusive), else
+            the last 30 days; the service's thruDate is exclusive -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const linked = ec.web.parameters.fromDate || ec.web.parameters.thruDate
+            lossRange = findDates.dateRange('lossDate', ec.l10n.localize('Loss date'), findDates.withDefault('lossDate',
+                    linked ? {from: ec.web.parameters.fromDate, thru: ec.web.parameters.thruDate} : {period: '30d', poffset: '-1'}))
+        }</script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:reportFacilityId,
                 productId:productId || null, reasonCode:reasonCode || null, lossTypeEnumId:lossTypeEnumId || null,
-                statusId:statusId || 'PlsApproved', fromDate:fromDate || null, thruDate:thruDate || null}"/>
+                statusId:statusId || 'PlsApproved', fromDate:lossRange.from, thruDate:lossRange.thru}"/>
         <service-call name="mantle.work.ProductionReportServices.get#ProductionLossReport" out-map="report"
                 in-map="Object.assign({}, options, {pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit})"
                 transaction="force-new" ignore-error="true"/>
@@ -47,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="trendRows" from="report?.trendRows || []"/>
         <script>if (report) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow',
             'PageRangeHigh']) context['lossRows' + key] = report['lossRows' + key]</script>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(lossRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -105,14 +117,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="30 days before the last day when empty">
-                    <date-time type="date"/>
-                </default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty">
-                    <date-time type="date"/>
+            <field name="lossDate">
+                <default-field title="Loss date" tooltip="The last 30 days when empty">
+                    <date-period/>
                 </default-field>
             </field>
             <field name="submit">
@@ -130,8 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field-row-big>
                     <field-ref name="lossTypeEnumId"/>
                     <field-ref name="statusId"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="lossDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

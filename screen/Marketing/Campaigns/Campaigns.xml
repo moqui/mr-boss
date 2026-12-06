@@ -23,8 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="statusId"/>
     <parameter name="parentCampaignId"/>
-    <parameter name="rangeFrom"/>
-    <parameter name="rangeThru"/>
+    <parameter name="running_period"/>
+    <parameter name="running_poffset"/>
+    <parameter name="running_pdate"/>
+    <parameter name="running_from"/>
+    <parameter name="running_thru"/>
     <parameter name="mine"/>
     <parameter name="orderByField"/>
     <parameter name="pageIndex"/>
@@ -34,10 +37,14 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <set field="can" from="marketing.capabilities"/>
         <set field="statusFilter" from="statusId || 'open'"/>
+        <!-- the dates the campaigns run in (the find's date-period field), the thru day inclusive; the service's rangeThru is
+            exclusive -->
+        <set field="runningRange" from="ec.resource.script('component://mr-boss/template/FindDates.js')
+                .dateRange('running', ec.l10n.localize('Running'))"/>
         <if condition="can.anyRead">
             <service-call name="mantle.marketing.CampaignServices.find#Campaigns" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{text:text, organizationPartyId:organizationPartyId, statusId:statusFilter, parentCampaignId:parentCampaignId,
-                        rangeFrom:(rangeFrom || null), rangeThru:(rangeThru || null), mine:mine, orderByField:orderByField,
+                        rangeFrom:runningRange.from, rangeThru:runningRange.thru, mine:mine, orderByField:orderByField,
                         pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
             <script>ec.message.clearErrors()</script>
         </if>
@@ -50,12 +57,13 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="campaignListPageRangeHigh" from="found?.campaignListPageRangeHigh"/>
         <set field="detailPath" from="sharedLinks['Campaigns/CampaignDetail'] || null"/>
         <set field="canEdit" from="!!can.campaignEdit"/>
-        <set field="filtered" from="!!(text || organizationPartyId || (statusId &amp;&amp; statusId != 'open') || parentCampaignId || rangeFrom || rangeThru || mine)"/>
+        <set field="filtered" from="!!(text || organizationPartyId || (statusId &amp;&amp; statusId != 'open') || parentCampaignId || runningRange.from || runningRange.thru || mine)"/>
         <set field="emptyText" from="filtered ? 'No campaign matches these filters.' : 'No open campaigns' + (canEdit ? ' · Plan one with New campaign.' : '.')"/>
         <set field="newDefaults" from="{organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)}"/>
         <set field="boardColumns" from="['Planned', 'Approved', 'In progress', 'Completed', 'Cancelled']"/>
         <set field="savedFinds" from="[{key:'mine', text:'Mine', icon:'sym_o_person', parameters:{mine:'Y'}},
                 {key:'all', text:'Every status', icon:'sym_o_view_list', parameters:{statusId:'all'}}]"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(runningRange)</script>
     </actions>
     <widgets>
         <label text="You do not read campaigns in Marketing." type="p" style="m-muted" condition="!can.anyRead"/>
@@ -120,8 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </header-field>
                             </field>
-                            <field name="rangeFrom"><header-field title="Running from"><date-time type="date"/></header-field></field>
-                            <field name="rangeThru"><header-field title="Running through"><date-time type="date"/></header-field></field>
+                            <field name="running"><header-field title="Running"><date-period allow-empty="true"/></header-field></field>
                             <field name="mine">
                                 <header-field title="Mine"><check><option key="Y" text="Campaigns I manage or contribute to"/></check></header-field>
                             </field>

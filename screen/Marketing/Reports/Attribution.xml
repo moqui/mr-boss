@@ -21,8 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Attribution" default-menu-index="4" menu-image="sym_o_conversion_path" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="placedDate_period"/>
+    <parameter name="placedDate_poffset"/>
+    <parameter name="placedDate_pdate"/>
+    <parameter name="placedDate_from"/>
+    <parameter name="placedDate_thru"/>
     <parameter name="marketingCampaignId"/>
     <parameter name="includeChildren"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
@@ -34,8 +37,17 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="organizationPartyId" from="organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)"/>
-        <set field="optionValues" from="{organizationPartyId, marketingCampaignId: marketingCampaignId || null, includeChildren: includeChildren || null, fromDate: fromDate || null, thruDate: thruDate || null}"/>
-        <set field="serviceValues" from="optionValues"/>
+        <set field="optionValues" from="{organizationPartyId, marketingCampaignId: marketingCampaignId || null, includeChildren: includeChildren || null}"/>
+        <!-- the placed dates of the orders: the request's, else the days Insights opens the report with (fromDate and
+            thruDate, thru inclusive), else the last 30 days; the service's thruDate is exclusive -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const linked = ec.web.parameters.fromDate || ec.web.parameters.thruDate
+            periodInputs = findDates.withDefault('placedDate',
+                    linked ? {from: ec.web.parameters.fromDate, thru: ec.web.parameters.thruDate} : {period: '30d', poffset: '-1'})
+            periodRange = findDates.dateRange('placedDate', ec.l10n.localize('Placed'), periodInputs)
+        }</script>
+        <set field="serviceValues" from="Object.assign({}, optionValues, {fromDate: periodRange.from, thruDate: periodRange.thru})"/>
         <set field="loadRefusal" value=""/>
         <set field="report" from="null"/>
         <if condition="marketing.capabilities.reportRead">
@@ -53,7 +65,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="outcomeRows" from="report?.outcomeRows || []"/>
         <set field="campaignPath" from="sharedLinks['Campaigns/CampaignDetail'] || null"/>
         <set field="canCorrect" from="!!marketing.capabilities.configure"/>
-        <set field="printParameters" from="Object.assign({}, optionValues, {renderMode: 'html-print'})"/>
+        <set field="printParameters" from="Object.assign({}, optionValues, periodInputs, {renderMode: 'html-print'})"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(periodRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -77,12 +90,11 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="includeChildren">
                 <default-field title="Children" tooltip="Each campaign with its child campaigns, each counted once"><check><option key="true" text="Include child campaigns"/></check></default-field>
             </field>
-            <field name="fromDate"><default-field title="From" tooltip="Empty: 30 days ago"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Through" tooltip="Empty: now"><date-time type="date"/></default-field></field>
+            <field name="placedDate"><default-field title="Placed" tooltip="The last 30 days when empty"><date-period/></default-field></field>
             <field name="submitButton"><default-field title=""><submit text="Run report" type="primary"/></default-field></field>
             <field-layout>
                 <field-row><field-ref name="organizationPartyId"/><field-ref name="marketingCampaignId"/><field-ref name="includeChildren"/></field-row>
-                <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row>
+                <field-row><field-ref name="placedDate"/></field-row>
                 <field-ref name="submitButton"/>
             </field-layout>
         </form-single>

@@ -27,17 +27,27 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId"/>
     <parameter name="productId"/>
     <parameter name="currencyUomId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="completedDate_period"/>
+    <parameter name="completedDate_poffset"/>
+    <parameter name="completedDate_pdate"/>
+    <parameter name="completedDate_from"/>
+    <parameter name="completedDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <actions>
         <!-- the selected plant until the parameters name a facility or clear it (every facility) -->
         <set field="reportFacilityId" from="facilityId == null ? (manufacturing.plantId || null) : (facilityId || null)"/>
         <set field="basisOptions" from="[{value:'completed', label:'Completed in the period'},
                 {value:'open', label:'Open now (WIP)'}]"/>
+        <!-- the completion dates (not read for open work orders): the request's, else the last 30 days; the service's thruDate
+            is exclusive -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            completedRange = findDates.dateRange('completedDate', ec.l10n.localize('Completed'), findDates.withDefault('completedDate',
+                    {period: '30d', poffset: '-1'}))
+        }</script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:reportFacilityId,
                 basis:basis || 'completed', workEffortId:workEffortId || null, productId:productId || null,
-                currencyUomId:currencyUomId || null, fromDate:fromDate || null, thruDate:thruDate || null}"/>
+                currencyUomId:currencyUomId || null, fromDate:completedRange.from, thruDate:completedRange.thru}"/>
         <service-call name="mantle.work.ProductionReportServices.get#ProductionCostReport" out-map="report"
                 in-map="Object.assign({}, options, {pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit})"
                 transaction="force-new" ignore-error="true"/>
@@ -48,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="moneyTotals" from="report?.moneyTotals || []"/>
         <script>if (report) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow',
             'PageRangeHigh']) context['costRows' + key] = report['costRows' + key]</script>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(completedRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -107,14 +118,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="30 days before the last day when empty">
-                    <date-time type="date"/>
-                </default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty">
-                    <date-time type="date"/>
+            <field name="completedDate">
+                <default-field title="Completed" tooltip="The last 30 days when empty; not used for open work orders">
+                    <date-period/>
                 </default-field>
             </field>
             <field name="submit">
@@ -132,8 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field-row-big>
                     <field-ref name="productId"/>
                     <field-ref name="currencyUomId"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="completedDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

@@ -25,15 +25,25 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="facilityId"/>
     <parameter name="productId"/>
     <parameter name="reasonCode"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="eventDate_period"/>
+    <parameter name="eventDate_poffset"/>
+    <parameter name="eventDate_pdate"/>
+    <parameter name="eventDate_from"/>
+    <parameter name="eventDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <actions>
         <!-- the selected plant until the parameters name a facility or clear it (every facility) -->
         <set field="reportFacilityId" from="facilityId == null ? (manufacturing.plantId || null) : (facilityId || null)"/>
+        <!-- the period (the events' dates): the request's, else the days Insights opens the report with (fromDate, thruDate
+            inclusive), else the last 7 days; the service's thruDate is exclusive -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const linked = ec.web.parameters.fromDate || ec.web.parameters.thruDate
+            periodRange = findDates.dateRange('eventDate', ec.l10n.localize('Period'), findDates.withDefault('eventDate',
+                    linked ? {from: ec.web.parameters.fromDate, thru: ec.web.parameters.thruDate} : {period: '7d', poffset: '-1'}))
+        }</script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:reportFacilityId,
-                productId:productId || null, reasonCode:reasonCode || null, fromDate:fromDate || null,
-                thruDate:thruDate || null}"/>
+                productId:productId || null, reasonCode:reasonCode || null, fromDate:periodRange.from, thruDate:periodRange.thru}"/>
         <service-call name="mantle.work.ProductionReportServices.get#OperationPerformanceReport" out-map="report"
                 in-map="Object.assign({}, options, {pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit})"
                 transaction="force-new" ignore-error="true"/>
@@ -44,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script>if (report) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow',
             'PageRangeHigh']) context['centerRows' + key] = report['centerRows' + key]</script>
         <set field="totals" from="report?.totals || {}"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(periodRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -89,14 +100,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="7 days before the last day when empty">
-                    <date-time type="date"/>
-                </default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty">
-                    <date-time type="date"/>
+            <field name="eventDate">
+                <default-field title="Period" tooltip="The last 7 days when empty">
+                    <date-period/>
                 </default-field>
             </field>
             <field name="submit">
@@ -112,8 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field-ref name="reasonCode"/>
                 </field-row-big>
                 <field-row-big>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="eventDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

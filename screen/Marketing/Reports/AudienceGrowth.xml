@@ -20,14 +20,26 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Audience growth" default-menu-index="3" menu-image="sym_o_group_add" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="changeDate_period"/>
+    <parameter name="changeDate_poffset"/>
+    <parameter name="changeDate_pdate"/>
+    <parameter name="changeDate_from"/>
+    <parameter name="changeDate_thru"/>
     <parameter name="contactListId"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <actions>
         <set field="organizationPartyId" from="organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)"/>
-        <set field="optionValues" from="{organizationPartyId, contactListId: contactListId || null, fromDate: fromDate || null, thruDate: thruDate || null}"/>
-        <set field="serviceValues" from="optionValues"/>
+        <set field="optionValues" from="{organizationPartyId, contactListId: contactListId || null}"/>
+        <!-- the period of the consent changes: the request's, else the days Insights opens the report with (fromDate and
+            thruDate, thru inclusive), else the last 30 days; the service's thruDate is exclusive -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            const linked = ec.web.parameters.fromDate || ec.web.parameters.thruDate
+            periodInputs = findDates.withDefault('changeDate',
+                    linked ? {from: ec.web.parameters.fromDate, thru: ec.web.parameters.thruDate} : {period: '30d', poffset: '-1'})
+            periodRange = findDates.dateRange('changeDate', ec.l10n.localize('Period'), periodInputs)
+        }</script>
+        <set field="serviceValues" from="Object.assign({}, optionValues, {fromDate: periodRange.from, thruDate: periodRange.thru})"/>
         <set field="loadRefusal" value=""/>
         <set field="report" from="null"/>
         <if condition="marketing.capabilities.reportRead">
@@ -43,7 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="listRows" from="report?.listRows || []"/>
         <set field="reasonRows" from="report?.reasonRows || []"/>
-        <set field="printParameters" from="Object.assign({}, optionValues, {renderMode: 'html-print'})"/>
+        <set field="printParameters" from="Object.assign({}, optionValues, periodInputs, {renderMode: 'html-print'})"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(periodRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -64,12 +77,11 @@ along with this software (see the LICENSE.md file). If not, see
                             parameter-map="{choice:'lists', organizationPartyId:organizationPartyId}"><depends-on field="organizationPartyId"/></dynamic-options>
                 </drop-down></default-field>
             </field>
-            <field name="fromDate"><default-field title="From" tooltip="Empty: 30 days ago"><date-time type="date"/></default-field></field>
-            <field name="thruDate"><default-field title="Through" tooltip="Empty: now"><date-time type="date"/></default-field></field>
+            <field name="changeDate"><default-field title="Period" tooltip="The last 30 days when empty"><date-period/></default-field></field>
             <field name="submitButton"><default-field title=""><submit text="Run report" type="primary"/></default-field></field>
             <field-layout>
                 <field-row><field-ref name="organizationPartyId"/><field-ref name="contactListId"/></field-row>
-                <field-row><field-ref name="fromDate"/><field-ref name="thruDate"/></field-row>
+                <field-row><field-ref name="changeDate"/></field-row>
                 <field-ref name="submitButton"/>
             </field-layout>
         </form-single>

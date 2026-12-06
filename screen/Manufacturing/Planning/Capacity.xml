@@ -23,8 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Capacity" default-menu-index="3">
     <parameter name="plantId"/>
     <parameter name="text"/>
-    <parameter name="fromDay"/>
-    <parameter name="thruDay"/>
+    <parameter name="loadDate_period"/>
+    <parameter name="loadDate_poffset"/>
+    <parameter name="loadDate_pdate"/>
+    <parameter name="loadDate_from"/>
+    <parameter name="loadDate_thru"/>
     <parameter name="bucket"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
@@ -34,17 +37,20 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:plant}"/>
         </if>
-        <set field="firstDay" from="/^\d{4}-\d{2}-\d{2}$/.test(String(fromDay || '')) ? String(fromDay) : ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')"/>
-        <set field="lastDay" from="/^\d{4}-\d{2}-\d{2}$/.test(String(thruDay || '')) ? String(thruDay) : new Date(Date.UTC(Number(firstDay.substring(0, 4)),
-                Number(firstDay.substring(5, 7)) - 1, Number(firstDay.substring(8, 10)) + 14)).toISOString().substring(0, 10)"/>
+        <!-- the days of the load: a period or days (the thru day inclusive), the next 14 days by default; with a first day
+            alone the service reads 14 days from it -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            loadRange = findDates.dateRange('loadDate', ec.l10n.localize('Dates'),
+                    findDates.withDefault('loadDate', {period: '7d', poffset: '1'}))
+        }</script>
+        <set field="firstDay" from="ec.l10n.format(loadRange.from || ec.user.nowTimestamp, 'yyyy-MM-dd')"/>
         <set field="theBucket" from="['day', 'week'].includes(bucket) ? bucket : 'range'"/>
         <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
         <script>{
             const probed = ec.service.sync().name('mantle.work.ProductionPlanningServices.get#WorkCenterLoad').requireNewTransaction(true)
                     .parameters({plantFacilityId:plant, text:text, bucket:theBucket == 'range' ? null : theBucket,
-                    pageIndex:pageIndex,
-                    fromDate:ec.l10n.parseTimestamp(firstDay + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'),
-                    thruDate:ec.l10n.parseTimestamp(lastDay + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')}).call()
+                    pageIndex:pageIndex, fromDate:loadRange.from, thruDate:loadRange.thru}).call()
             if (probed != null) load = Object.assign({}, load || {}, probed)
         }</script>
         <set field="loadError" from="load ? '' : ec.message.getErrorsString()"/>
@@ -68,8 +74,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="loadRowsPageMaxIndex" from="load?.centerListPageMaxIndex || 0"/>
         <set field="loadRowsPageRangeLow" from="load?.centerListPageRangeLow || 0"/>
         <set field="loadRowsPageRangeHigh" from="load?.centerListPageRangeHigh || 0"/>
-        <set field="parameterValues" from="{plantId: plant, text: text, fromDay: firstDay, thruDay: lastDay, bucket: theBucket}"/>
+        <set field="parameterValues" from="{plantId: plant, text: text, bucket: theBucket}"/>
         <set field="scheduleLink" from="{plantId: plant, fromDay: firstDay}"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(loadRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -93,8 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field>
             </field>
             <field name="text"><default-field title="Work center"><text-line size="16"/></default-field></field>
-            <field name="fromDay"><default-field title="From"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
-            <field name="thruDay"><default-field title="Through" tooltip="The day after the last"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+            <field name="loadDate"><default-field title="Dates" tooltip="The next 14 days when empty"><date-period/></default-field></field>
             <field name="bucket">
                 <default-field title="By">
                     <drop-down><option key="range" text="The whole range"/><option key="day" text="Day"/><option key="week" text="Week"/></drop-down>
@@ -105,8 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field-row-big>
                     <field-ref name="plantId"/>
                     <field-ref name="text"/>
-                    <field-ref name="fromDay"/>
-                    <field-ref name="thruDay"/>
+                    <field-ref name="loadDate"/>
                     <field-ref name="bucket"/>
                     <field-ref name="submit"/>
                 </field-row-big>

@@ -23,8 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="marketingCampaignId"/>
     <parameter name="statusId"/>
-    <parameter name="rangeFrom"/>
-    <parameter name="rangeThru"/>
+    <parameter name="scheduledDate_period"/>
+    <parameter name="scheduledDate_poffset"/>
+    <parameter name="scheduledDate_pdate"/>
+    <parameter name="scheduledDate_from"/>
+    <parameter name="scheduledDate_thru"/>
     <parameter name="mine"/>
     <parameter name="orderByField"/>
     <parameter name="pageIndex"/>
@@ -34,10 +37,13 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="createSend" location="component://mr-boss/template/MarketingSends.xml"/>
     <actions>
         <set field="can" from="marketing.capabilities"/>
+        <!-- the scheduled dates of the find (its date-period field), the thru day inclusive; the service's rangeThru is exclusive -->
+        <set field="scheduledRange" from="ec.resource.script('component://mr-boss/template/FindDates.js')
+                .dateRange('scheduledDate', ec.l10n.localize('Scheduled'))"/>
         <if condition="can.sendRead">
             <service-call name="mantle.marketing.CampaignSendServices.find#Sends" out-map="found" transaction="force-new" ignore-error="true"
                     in-map="{text:text, organizationPartyId:organizationPartyId, marketingCampaignId:marketingCampaignId,
-                        statusId:(statusId || 'open'), rangeFrom:(rangeFrom || null), rangeThru:(rangeThru || null), mine:mine,
+                        statusId:(statusId || 'open'), rangeFrom:scheduledRange.from, rangeThru:scheduledRange.thru, mine:mine,
                         orderByField:orderByField, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
             <script>ec.message.clearErrors()</script>
         </if>
@@ -50,7 +56,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sendListPageRangeHigh" from="found?.sendListPageRangeHigh"/>
         <set field="detailPath" from="sharedLinks['Sends/SendDetail'] || null"/>
         <set field="canEdit" from="!!found?.canCreate"/>
-        <set field="filtered" from="!!(text || organizationPartyId || marketingCampaignId || (statusId &amp;&amp; statusId != 'open') || rangeFrom || rangeThru || mine)"/>
+        <set field="filtered" from="!!(text || organizationPartyId || marketingCampaignId || (statusId &amp;&amp; statusId != 'open')
+                || scheduledRange.from || scheduledRange.thru || mine)"/>
         <set field="emptyText" from="filtered ? 'No send matches these filters.' : 'No open sends' + (canEdit ? ' · Start one with New send, or Use a template.' : '.')"/>
         <set field="newSendValues" from="{marketingCampaignId: marketingCampaignId || null, messageTemplateId: messageTemplateId || null,
                 organizationPartyId: organizationPartyId || marketing.activeOrganizationPartyId || (marketing.organizationPartyIds.length == 1 ? marketing.organizationPartyIds[0] : null)}"/>
@@ -65,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="savedFinds" from="[{key:'mine', text:'Mine', icon:'sym_o_person', parameters:{mine:'Y'}},
                 {key:'awaiting', text:'Awaiting approval', icon:'sym_o_approval', parameters:{statusId:'CsAwaitingApproval'}},
                 {key:'all', text:'Every state', icon:'sym_o_view_list', parameters:{statusId:'all'}}]"/>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(scheduledRange)</script>
     </actions>
     <widgets>
         <label text="You do not read sends in Marketing." type="p" style="m-muted" condition="!can.sendRead"/>
@@ -132,8 +140,6 @@ along with this software (see the LICENSE.md file). If not, see
                                     </render-mode>
                                 </default-field>
                             </field>
-                            <field name="rangeFrom"><header-field title="Scheduled from"><date-time type="date"/></header-field></field>
-                            <field name="rangeThru"><header-field title="Scheduled before"><date-time type="date"/></header-field></field>
                             <field name="mine">
                                 <header-field title="Mine"><check><option key="Y" text="Sends I started"/></check></header-field>
                             </field>
@@ -149,7 +155,10 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="channelText"><default-field title="Channel"><display/></default-field></field>
                             <field name="topicName"><default-field title="Topic"><display/></default-field></field>
                             <field name="scheduledText"><default-field title="Schedule"><display/></default-field></field>
-                            <field name="scheduledDate"><default-field title="Scheduled"><display format="yyyy-MM-dd HH:mm"/></default-field></field>
+                            <field name="scheduledDate">
+                                <header-field title="Scheduled"><date-period allow-empty="true"/></header-field>
+                                <default-field title="Scheduled"><display format="yyyy-MM-dd HH:mm"/></default-field>
+                            </field>
                             <field name="eligibleText" align="right"><default-field title="Eligible"><display/></default-field></field>
                             <field name="organizationName"><default-field title="Organization"><display/></default-field></field>
                             <columns>
