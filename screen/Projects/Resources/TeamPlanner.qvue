@@ -187,8 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
     <m-dialog v-model="form.open" :title="form.isNew ? t('New allocation') : t('Edit allocation')" width="560">
         <m-form :key="'alloc' + form.key" :action="action('saveAllocation')" :fields-initial="form.initial" @submitted="afterChange(form)" v-slot="formProps">
             <m-drop-down v-if="form.isNew" id="boss-alloc-project" name="allocWorkEffortId" v-model="formProps.fields.allocWorkEffortId"
-                    :options="(planner && planner.options && planner.options.requestProjectOptions) || []" :label="t('Project')"
-                    :rules="[value => !!value || t('Pick the project')]"></m-drop-down>
+                    :options="(planner && planner.options && planner.options.requestProjectOptions) || []" :label="t('Project')" required></m-drop-down>
             <div v-else class="text-body2 q-mb-sm">{{form.projectName}}<span v-if="form.who"> · {{form.who}}</span></div>
             <template v-if="form.isNew">
                 <q-toggle v-model="formProps.fields.placeholder" @update:model-value="value => { if (value === 'Y') formProps.fields.partyId = ''; }"

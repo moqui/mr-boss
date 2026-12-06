@@ -74,27 +74,55 @@ feature("staffing and people answers belong to the dialog that requested them; p
             page.evaluate(() => vm.$refs.screen.peopleOptions.map(one => one.value)),
             ["B"]
         )
-        const validation = page.evaluate(async () => {
-            const form = moqui.screenForms.find(one => one.action && one.action.endsWith("/saveAllocation"))
-            const qForm = form.$refs.qForm
-            const fields = form.fields
-            const selectedProjectValid = qForm.$el.checkValidity()
-            fields.partyId = ""
-            await settle()
-            const missingPerson = await qForm.validate()
-            fields.placeholder = "Y"
-            await settle()
-            const missingRoleAndSkill = await qForm.validate()
-            fields.allocRoleTypeId = "Programmer"
-            await settle()
-            const roleOnly = await qForm.validate()
-            fields.allocRoleTypeId = ""
-            fields.allocSkillTypeEnumId = "JS"
-            await settle()
-            const skillOnly = await qForm.validate()
-            return [selectedProjectValid, missingPerson, missingRoleAndSkill, roleOnly, skillOnly]
+        // The new allocation's choices, checked as the user submits them: the dialog's submit refuses a missing person,
+        // and a role to staff with neither role nor skill, before anything is sent (PR-UI-042)
+        // m-form posts with fetch: record the allocation posts, which stay unanswered
+        page.evaluate(() => {
+            window.posted = []
+            const realFetch = window.fetch
+            window.fetch = (url, init) => {
+                if (String(url).endsWith("/saveAllocation")) {
+                    posted.push(String(url))
+                    return new Promise(() => {})
+                }
+                return realFetch(url, init)
+            }
+            return true
         })
-        assert.deepEqual(validation, [true, false, false, true, true])
+        const setFields = values =>
+            page.evaluate(async values => {
+                const form = moqui.screenForms.find(one => one.action && one.action.endsWith("/saveAllocation"))
+                Object.assign(form.fields, values)
+                await settle()
+                return true
+            }, values)
+        const submitted = () => {
+            page.locator(".q-dialog button[type=submit]").click()
+            page.evaluate(async () => {
+                await settle()
+                await settle()
+                return true
+            })
+            return page.evaluate(() => posted.length)
+        }
+        setFields({partyId: "", allocFromDate: "2026-11-09", allocThruDate: "2026-11-15", amount: "8"})
+        assert.equal(submitted(), 0, "no person is refused")
+        assert.ok(
+            page
+                .locator(".q-dialog")
+                .evaluate(el => el.textContent)
+                .includes("Pick a person")
+        )
+        setFields({placeholder: "Y"})
+        assert.equal(submitted(), 0, "a role to staff with neither role nor skill is refused")
+        assert.ok(
+            page
+                .locator(".q-dialog")
+                .evaluate(el => el.textContent)
+                .includes("Choose a role or skill")
+        )
+        setFields({allocSkillTypeEnumId: "JS"})
+        assert.equal(submitted(), 1, "a skill alone is enough")
         const before = page.evaluate(async () => {
             const s = vm.$refs.screen
             s.form.open = false
