@@ -24,17 +24,26 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId"/>
     <parameter name="productId"/>
     <parameter name="movementType"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="movementDate_period"/>
+    <parameter name="movementDate_poffset"/>
+    <parameter name="movementDate_pdate"/>
+    <parameter name="movementDate_from"/>
+    <parameter name="movementDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <actions>
         <!-- the selected plant until the parameters name a facility or clear it (every facility) -->
         <set field="reportFacilityId" from="facilityId == null ? (manufacturing.plantId || null) : (facilityId || null)"/>
         <set field="movementOptions" from="[{value:'issue', label:'Issues'}, {value:'return', label:'Returns'},
                 {value:'receipt', label:'Output receipts'}]"/>
+        <!-- the movement dates: the request's, else the last 30 days; the service's thruDate is exclusive -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            movementRange = findDates.dateRange('movementDate', ec.l10n.localize('Moved'), findDates.withDefault('movementDate',
+                    {period: '30d', poffset: '-1'}))
+        }</script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:reportFacilityId,
                 workEffortId:workEffortId || null, productId:productId || null, movementType:movementType || null,
-                fromDate:fromDate || null, thruDate:thruDate || null}"/>
+                fromDate:movementRange.from, thruDate:movementRange.thru}"/>
         <service-call name="mantle.work.ProductionReportServices.get#ProductionMaterialReport" out-map="report"
                 in-map="Object.assign({}, options, {pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit})"
                 transaction="force-new" ignore-error="true"/>
@@ -44,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="totalRows" from="report?.totalRows || []"/>
         <script>if (report) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow',
             'PageRangeHigh']) context['lineRows' + key] = report['lineRows' + key]</script>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(movementRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -95,14 +105,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="30 days before the last day when empty">
-                    <date-time type="date"/>
-                </default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty">
-                    <date-time type="date"/>
+            <field name="movementDate">
+                <default-field title="Moved" tooltip="The last 30 days when empty">
+                    <date-period/>
                 </default-field>
             </field>
             <field name="submit">
@@ -119,8 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row-big>
                 <field-row-big>
                     <field-ref name="movementType"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="movementDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

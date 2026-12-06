@@ -29,7 +29,7 @@ feature("a reader opens Home's OEE Kpi and sees its three factors for the plant 
         page.getByText("OEE", {exact: true}).first().click()
         waitForText(page, "Operation performance")
         waitForText(page, "Availability")
-        page.url().includes("OperationPerformanceReport") && page.url().includes("fromDate=")
+        page.url().includes("OperationPerformanceReport") && page.url().includes("eventDate_from=")
         page.text().includes("Performance") && page.text().includes("Quality")
         page.text().includes("As of")
         !/Error rendering|Exception in render/.test(page.text())

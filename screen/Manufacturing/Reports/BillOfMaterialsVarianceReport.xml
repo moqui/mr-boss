@@ -27,16 +27,25 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="productBomId"/>
     <parameter name="workEffortId"/>
     <parameter name="quantityBasis"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="releaseDate_period"/>
+    <parameter name="releaseDate_poffset"/>
+    <parameter name="releaseDate_pdate"/>
+    <parameter name="releaseDate_from"/>
+    <parameter name="releaseDate_thru"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <actions>
         <!-- the selected plant until the parameters name a facility or clear it (every facility) -->
         <set field="reportFacilityId" from="facilityId == null ? (manufacturing.plantId || null) : (facilityId || null)"/>
         <set field="quantityBasisOptions" from="[{value:'good', label:'Good output'}, {value:'target', label:'Target'}]"/>
+        <!-- the release dates: the request's, else the last 30 days; the service's thruDate is exclusive -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            releaseRange = findDates.dateRange('releaseDate', ec.l10n.localize('Released'), findDates.withDefault('releaseDate',
+                    {period: '30d', poffset: '-1'}))
+        }</script>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:reportFacilityId,
                 productId:productId || null, productBomId:productBomId || null, workEffortId:workEffortId || null,
-                quantityBasis:quantityBasis || 'good', fromDate:fromDate || null, thruDate:thruDate || null}"/>
+                quantityBasis:quantityBasis || 'good', fromDate:releaseRange.from, thruDate:releaseRange.thru}"/>
         <service-call name="mantle.work.ProductionReportServices.get#BomVarianceReport" out-map="report"
                 in-map="Object.assign({}, options, {pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:pageNoLimit})"
                 transaction="force-new" ignore-error="true"/>
@@ -48,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="yieldRows" from="report?.yieldRows || []"/>
         <script>if (report) for (const key of ['Count', 'PageIndex', 'PageSize', 'PageMaxIndex', 'PageRangeLow',
             'PageRangeHigh']) context['lineRows' + key] = report['lineRows' + key]</script>
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(releaseRange)</script>
     </actions>
     <widgets>
         <container style="m-record-header">
@@ -109,14 +119,9 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </default-field>
             </field>
-            <field name="fromDate">
-                <default-field title="From" tooltip="30 days before the last day when empty">
-                    <date-time type="date"/>
-                </default-field>
-            </field>
-            <field name="thruDate">
-                <default-field title="Through" tooltip="Today when empty">
-                    <date-time type="date"/>
+            <field name="releaseDate">
+                <default-field title="Released" tooltip="The last 30 days when empty">
+                    <date-period/>
                 </default-field>
             </field>
             <field name="submit">
@@ -134,8 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field-row-big>
                     <field-ref name="workEffortId"/>
                     <field-ref name="quantityBasis"/>
-                    <field-ref name="fromDate"/>
-                    <field-ref name="thruDate"/>
+                    <field-ref name="releaseDate"/>
                 </field-row-big>
                 <field-ref name="submit"/>
             </field-layout>

@@ -228,11 +228,17 @@ feature("an offline time on line A previews the operation it moves in FacilityDe
 feature("Capacity shows nominal, calendar-adjusted, downtime, booked and available hours and names the missing data", {
     when() {
         return asUser(users.schedule, () =>
-            page("Planning/Capacity", {plantId: ids.plantId, fromDay: state.day(0), thruDay: state.day(5), bucket: "day"}, "html")
+            // the dates as the date-period field posts them: the thru day is the last day shown
+            page(
+                "Planning/Capacity",
+                {plantId: ids.plantId, loadDate_from: state.day(0), loadDate_thru: state.day(4), bucket: "day"},
+                "html"
+            )
         )
     },
     then(result) {
         result.errors.length == 0
+        result.output.includes(state.day(0) + " to " + state.day(4))
         result.output.includes("Calendar-adjusted")
         result.output.includes("Downtime")
         result.output.includes("Booked")
