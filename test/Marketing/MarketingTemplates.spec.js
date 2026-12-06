@@ -52,5 +52,8 @@ feature("SendingProfiles shows the administrator a profile not ready, with its r
         profiles.output.includes("Comms: mail accounts")
         // a relay by its id; never its host
         profiles.output.includes("BOSS_COM_DEMO_MAIL") && !profiles.output.includes("127.0.0.1")
+        // the quiet hours are chosen as times (HH:mm, as the profile keeps them), not typed as text
+        profiles.output.includes('<input type="time" name="quietFrom"')
+        profiles.output.includes('<input type="time" name="quietThru"')
     }
 })

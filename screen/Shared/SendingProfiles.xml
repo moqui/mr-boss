@@ -207,8 +207,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="throttlePerHour"><default-field title="At most an hour" tooltip="Empty: no throttle"><text-line size="8"/></default-field></field>
-                            <field name="quietFrom"><default-field title="Quiet from" tooltip="HH:mm"><text-line size="6"/></default-field></field>
-                            <field name="quietThru"><default-field title="Quiet until" tooltip="HH:mm"><text-line size="6"/></default-field></field>
+                            <field name="quietFrom"><default-field title="Quiet from"><date-time type="time" format="HH:mm"/></default-field></field>
+                            <field name="quietThru"><default-field title="Quiet until"><date-time type="time" format="HH:mm"/></default-field></field>
                             <field name="timeZone"><default-field title="Time zone" tooltip="As America/Chicago"><text-line size="20"/></default-field></field>
                             <field name="trackingPolicyEnumId">
                                 <default-field title="Tracking">
@@ -268,8 +268,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="throttlePerHour"><default-field title="At most an hour" tooltip="Empty: no throttle"><text-line size="8"/></default-field></field>
-                                    <field name="quietFrom"><default-field title="Quiet from" tooltip="HH:mm"><text-line size="6"/></default-field></field>
-                                    <field name="quietThru"><default-field title="Quiet until" tooltip="HH:mm"><text-line size="6"/></default-field></field>
+                                    <field name="quietFrom"><default-field title="Quiet from"><date-time type="time" format="HH:mm"/></default-field></field>
+                                    <field name="quietThru"><default-field title="Quiet until"><date-time type="time" format="HH:mm"/></default-field></field>
                                     <field name="timeZone"><default-field title="Time zone" tooltip="As America/Chicago"><text-line size="20"/></default-field></field>
                                     <field name="segmentCost"><default-field title="Cost a segment" tooltip="The provider's price of one segment, for the estimate shown before approval"><text-line size="10"/></default-field></field>
                                     <field name="segmentCostUomId"><default-field title="Currency"><text-line size="4"/></default-field></field>
