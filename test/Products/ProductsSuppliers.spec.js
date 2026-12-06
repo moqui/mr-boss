@@ -104,13 +104,13 @@ feature("one supplier has distinct offers to two buyers, including dimensional q
     then({services, retail, detail}) {
         services.offerRows.length == 2
         services.offerRows.every(r => r.customerPartyId === "ORG_ZIZI_SERVICES" && r.vendorPartyId === "BOSS_PRD_SUPPLIER")
-        services.offerRows.find(r => r.productPriceId === "BOSS_PRICE_SUPPLIER").standardLeadTimeDays == "3"
-        services.offerRows.find(r => r.productId === "BOSS_PRD_PACK").packSize == "12"
+        toDecimal(services.offerRows.find(r => r.productPriceId === "BOSS_PRICE_SUPPLIER").standardLeadTimeDays).eq(3)
+        toDecimal(services.offerRows.find(r => r.productId === "BOSS_PRD_PACK").packSize).eq(12)
         services.offerRows.find(r => r.productId === "BOSS_PRD_PACK").quantityUomId == "OTH_ea"
         retail.offerRows.length == 1
-        retail.offerRows[0].price == "9"
-        retail.offerRows[0].quantityIncrement == "12"
-        retail.offerRows[0].standardLeadTimeDays == "7"
+        toDecimal(retail.offerRows[0].price).eq(9)
+        toDecimal(retail.offerRows[0].quantityIncrement).eq(12)
+        toDecimal(retail.offerRows[0].standardLeadTimeDays).eq(7)
         detail.supplier.supplierName == "Services Supply"
         detail.contactRows.some(r => r.value === "supply@example.test")
         detail.supplier.canEditContact == false

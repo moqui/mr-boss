@@ -81,8 +81,6 @@ function run(op, parameters) {
                       : "Effective"
         })
         for (const field of ["fromDate", "thruDate"]) data[field + "Text"] = dateText(offer[field])
-        for (const field of ["price", "minQuantity", "quantityIncrement", "quantityIncluded", "standardLeadTimeDays", "packSize"])
-            if (data[field] != null) data[field] = String(data[field])
         return data
     }
     function offers(p) {

@@ -373,7 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <display/>
                         </default-field>
                     </field>
-                    <field name="price" align="right" from="sri.getRenderMode() == 'xlsx' &amp;&amp; price != null ? toDecimal(price) : price">
+                    <field name="price" align="right">
                         <default-field title="Unit price">
                             <display currency-unit-field="priceUomId"/>
                         </default-field>
