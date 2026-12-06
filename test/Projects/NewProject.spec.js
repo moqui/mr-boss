@@ -204,6 +204,8 @@ feature("a project past planning is not changed by the wizard: its steps send th
         })
         const unitBefore = settingOf("BTBNS", "WstEstimateUnit")
         const wizard = render("apps/Projects/Projects/NewProject", {workEffortId: "BTBNS", lastStandalone: "2"})
+        // a bookmark of the Start step alone, as the terminal requests it (PR-UI-038)
+        const start = render("apps/Projects/Projects/NewProject/Start", {workEffortId: "BTBNS", lastStandalone: "true"})
         const modules = post("Projects/NewProject/Modules/saveModules", {
             workEffortId: "BTBNS",
             modules: ["time"],
@@ -216,6 +218,7 @@ feature("a project past planning is not changed by the wizard: its steps send th
         })
         return {
             wizard,
+            start,
             modules,
             money,
             unitBefore,
@@ -223,12 +226,14 @@ feature("a project past planning is not changed by the wizard: its steps send th
             project: one("mantle.work.effort.WorkEffort", {workEffortId: "BTBNS"})
         }
     },
-    then({wizard, modules, money, unitBefore, unitAfter, project}) {
+    then({wizard, start, modules, money, unitBefore, unitAfter, project}) {
         wizard.status == 200
         !wizard.broken
         wizard.output.includes("BOSS_TEST Brand new site is In Progress. The new-project steps are for a project in planning")
         wizard.output.includes("ProjectDetail")
         !wizard.output.includes("NewProjectWizard")
+        start.status == 200 && !start.broken
+        !start.output.includes("ProjectStart") && !start.output.includes("What and for whom")
         modules.errors.includes("PROJECT_NOT_PLANNING")
         unitAfter == unitBefore
         money.errors.includes("PROJECT_NOT_PLANNING")
