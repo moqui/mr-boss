@@ -22,10 +22,16 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="customerPartyId"/>
     <parameter name="statusId"/>
     <parameter name="invoiceTypeEnumId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
-    <parameter name="dueFromDate"/>
-    <parameter name="dueThruDate"/>
+    <parameter name="invoiceDate_period"/>
+    <parameter name="invoiceDate_poffset"/>
+    <parameter name="invoiceDate_pdate"/>
+    <parameter name="invoiceDate_from"/>
+    <parameter name="invoiceDate_thru"/>
+    <parameter name="dueDate_period"/>
+    <parameter name="dueDate_poffset"/>
+    <parameter name="dueDate_pdate"/>
+    <parameter name="dueDate_from"/>
+    <parameter name="dueDate_thru"/>
     <parameter name="currencyUomId"/>
     <parameter name="summary"/>
     <parameter name="pageIndex"/>
@@ -56,10 +62,27 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
+        <!-- the invoice and due dates of the find (date-period fields in the list's Date and Due columns), as the service's
+            fromDate and thruDate, dueFromDate and dueThruDate, each thru exclusive -->
+        <script><![CDATA[
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            invoiceRange = findDates.dateRange('invoiceDate', ec.l10n.localize('Date'))
+            dueRange = findDates.dateRange('dueDate', ec.l10n.localize('Due'))
+            fromDate = invoiceRange.from
+            thruDate = invoiceRange.thru
+            dueFromDate = dueRange.from
+            dueThruDate = dueRange.thru
+        ]]></script>
         <if condition="organizationPartyId">
             <service-call name="ironstone.accounting.ReceivableServices.find#Invoices" in-map="context" out-map="context"/>
             <set field="queueTitle" from="queueTabs.find((tab) =&gt; tab.active)?.title || 'Invoices'"/>
         </if>
+        <!-- last: a service is not run while the request has an error -->
+        <script>{
+            const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')
+            findDates.reportInvalid(invoiceRange)
+            findDates.reportInvalid(dueRange)
+        }</script>
     </actions>
     <widgets>
         <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
@@ -312,26 +335,6 @@ along with this software (see the LICENSE.md file). If not, see
                                             </drop-down>
                                         </header-field>
                                     </field>
-                                    <field name="fromDate">
-                                        <header-field title="From">
-                                            <date-time type="date"/>
-                                        </header-field>
-                                    </field>
-                                    <field name="thruDate">
-                                        <header-field title="Through">
-                                            <date-time type="date"/>
-                                        </header-field>
-                                    </field>
-                                    <field name="dueFromDate">
-                                        <header-field title="Due from">
-                                            <date-time type="date"/>
-                                        </header-field>
-                                    </field>
-                                    <field name="dueThruDate">
-                                        <header-field title="Due through">
-                                            <date-time type="date"/>
-                                        </header-field>
-                                    </field>
                                     <field name="statusId">
                                         <header-field title="Status">
                                             <drop-down allow-empty="true">
@@ -361,13 +364,17 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="invoiceDate">
-                                        <header-field title="Date"/>
+                                        <header-field title="Date">
+                                            <date-period/>
+                                        </header-field>
                                         <default-field>
                                             <display text="${invoiceDateText || ''}"/>
                                         </default-field>
                                     </field>
                                     <field name="dueDate">
-                                        <header-field title="Due"/>
+                                        <header-field title="Due">
+                                            <date-period/>
+                                        </header-field>
                                         <default-field>
                                             <display text="${dueDateText || ''}"/>
                                         </default-field>

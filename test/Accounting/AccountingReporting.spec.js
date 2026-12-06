@@ -93,7 +93,7 @@ feature("the trial balance prints its organization by name and its period, witho
     },
     then({errors, output}) {
         errors == []
-        !text(output).includes("Compare from") && !output.includes(">Print<")
+        !text(output).includes("Compare with") && !output.includes(">Print<")
         text(output).includes("Accounting Demo Company")
     }
 })
@@ -115,7 +115,7 @@ feature("an account's Back to report keeps the report's own account filter, not 
                         recordId: "111100000",
                         glAccountId: "111100000",
                         reportReturn: "GeneralLedger",
-                        fromDate: "2026-10-01"
+                        accountingDate_from: "2026-10-01"
                     },
                     null
                 )
@@ -127,7 +127,7 @@ feature("an account's Back to report keeps the report's own account filter, not 
     },
     then({errors, backLink}) {
         errors == []
-        backLink.includes("Reports/GeneralLedger") && backLink.includes("fromDate=2026-10-01")
+        backLink.includes("Reports/GeneralLedger") && backLink.includes("accountingDate_from=2026-10-01")
         !backLink.includes("glAccountId=111100000")
     }
 })
@@ -137,7 +137,14 @@ feature("the general ledger's export with a comparison is one list with one head
     when() {
         const today = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
         const monthStart = today.slice(0, 8) + "01"
-        const options = {organizationPartyId: org, fromDate: monthStart, thruDate: today, compareFromDate: "2000-01-01", compareThruDate: today}
+        // the date-period fields' days, thru inclusive: each period's text names its first and last day
+        const options = {
+            organizationPartyId: org,
+            accountingDate_from: monthStart,
+            accountingDate_thru: today,
+            compareDate_from: "2000-01-01",
+            compareDate_thru: today
+        }
         const csv = as("finance.read", () => helper().page("Reports/GeneralLedger", Object.assign({pageNoLimit: "true"}, options), "csv"))
         return {csv: csv.output, errors: csv.errors, primary: monthStart + " to " + today, comparison: "2000-01-01 to " + today}
     },

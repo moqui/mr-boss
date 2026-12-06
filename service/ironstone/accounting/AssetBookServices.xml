@@ -29,8 +29,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="facilityId"/>
             <parameter name="depreciationTypeEnumId"/>
             <parameter name="disposed"/>
-            <parameter name="acquiredFrom" type="Date"/>
-            <parameter name="acquiredThru" type="Date"/>
+            <parameter name="acquiredFrom" type="Timestamp"/>
+            <parameter name="acquiredThru" type="Timestamp"><description>Exclusive: the assets acquired before
+                it.</description></parameter>
             <parameter name="pageIndex" type="Integer" default="0"/>
             <parameter name="pageSize" type="Integer" default="20"/>
         </in-parameters>
@@ -53,10 +54,6 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="canPostLedger" from="!!scope.capabilities.glPost"/>
             <set field="fixedTypes" from="['AstTpFixed', ...lib.policy.rows('moqui.basic.Enumeration',
                     {parentEnumId: 'AstTpFixed'}).map((row) =&gt; row.enumId)]"/>
-            <set field="fromStamp" from="acquiredFrom ? ec.l10n.parseTimestamp(lib.day(acquiredFrom) + ' 00:00:00',
-                    'yyyy-MM-dd HH:mm:ss') : null"/>
-            <set field="thruStamp" from="acquiredThru ? ec.l10n.parseTimestamp(lib.day(acquiredThru) + ' 23:59:59',
-                    'yyyy-MM-dd HH:mm:ss') : null"/>
             <set field="currency" from="lib.policy.preference(scope.organizationPartyId).baseCurrencyUomId"/>
             <entity-find-count entity-name="mantle.product.asset.Asset" count-field="recordsCount" disable-authz="true">
                 <econdition field-name="ownerPartyId" from="scope.organizationPartyId"/>
@@ -64,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <econdition field-name="classEnumId" ignore-if-empty="true"/>
                 <econdition field-name="facilityId" ignore-if-empty="true"/>
                 <econdition field-name="depreciationTypeEnumId" ignore-if-empty="true"/>
-                <econdition field-name="acquiredDate" operator="greater-equals" from="fromStamp" ignore-if-empty="true"/>
-                <econdition field-name="acquiredDate" operator="less-equals" from="thruStamp" ignore-if-empty="true"/>
+                <econdition field-name="acquiredDate" operator="greater-equals" from="acquiredFrom" ignore-if-empty="true"/>
+                <econdition field-name="acquiredDate" operator="less" from="acquiredThru" ignore-if-empty="true"/>
                 <econdition field-name="actualEndOfLife" operator="is-not-null" ignore="disposed != 'Y'"/>
                 <econdition field-name="actualEndOfLife" operator="is-null" ignore="disposed != 'N'"/>
             </entity-find-count>
@@ -81,8 +78,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <econdition field-name="classEnumId" ignore-if-empty="true"/>
                 <econdition field-name="facilityId" ignore-if-empty="true"/>
                 <econdition field-name="depreciationTypeEnumId" ignore-if-empty="true"/>
-                <econdition field-name="acquiredDate" operator="greater-equals" from="fromStamp" ignore-if-empty="true"/>
-                <econdition field-name="acquiredDate" operator="less-equals" from="thruStamp" ignore-if-empty="true"/>
+                <econdition field-name="acquiredDate" operator="greater-equals" from="acquiredFrom" ignore-if-empty="true"/>
+                <econdition field-name="acquiredDate" operator="less" from="acquiredThru" ignore-if-empty="true"/>
                 <econdition field-name="actualEndOfLife" operator="is-not-null" ignore="disposed != 'Y'"/>
                 <econdition field-name="actualEndOfLife" operator="is-null" ignore="disposed != 'N'"/>
                 <order-by field-name="assetName,assetId"/>

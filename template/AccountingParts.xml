@@ -251,14 +251,9 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="fromDate">
-                        <default-field title="From">
-                            <date-time/>
-                        </default-field>
-                    </field>
-                    <field name="thruDate">
-                        <default-field title="Through" tooltip="The report includes entries before this date, not on it">
-                            <date-time/>
+                    <field name="accountingDate">
+                        <default-field title="Accounting date">
+                            <date-period/>
                         </default-field>
                     </field>
                     <field name="amountUomId">
@@ -294,15 +289,9 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="compareFromDate">
-                        <default-field title="Compare from">
-                            <date-time/>
-                        </default-field>
-                    </field>
-                    <field name="compareThruDate">
-                        <default-field title="Compare through"
-                                tooltip="The comparison includes entries before this date, not on it">
-                            <date-time/>
+                    <field name="compareDate">
+                        <default-field title="Compare with">
+                            <date-period/>
                         </default-field>
                     </field>
                     <field name="submit">
@@ -317,18 +306,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-ref name="timePeriodId"/>
                         </field-row>
                         <field-row>
-                            <field-ref name="fromDate"/>
-                            <field-ref name="thruDate"/>
+                            <field-ref name="accountingDate"/>
                             <field-ref name="amountUomId"/>
                         </field-row>
                         <field-row>
                             <field-ref name="facilityId"/>
                             <field-ref name="costCenterId"/>
                         </field-row>
-                        <field-row>
-                            <field-ref name="compareFromDate"/>
-                            <field-ref name="compareThruDate"/>
-                        </field-row>
+                        <field-ref name="compareDate"/>
                         <field-ref name="submit"/>
                     </field-layout>
                 </form-single>
@@ -342,8 +327,10 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="BackToReport" condition="['TrialBalance','GeneralLedger'].includes(reportReturn)">
             <actions>
                 <set field="reportOptions"
-                        from="{organizationPartyId, glAccountId: reportGlAccountId || '', timePeriodId, fromDate, thruDate,
-                            amountUomId, facilityId, costCenterId, compareFromDate, compareThruDate}"/>
+                        from="Object.assign({organizationPartyId, glAccountId: reportGlAccountId || '', timePeriodId,
+                            amountUomId, facilityId, costCenterId},
+                            ec.resource.script('component://mr-boss/template/FindDates.js').rangeParameters('accountingDate'),
+                            ec.resource.script('component://mr-boss/template/FindDates.js').rangeParameters('compareDate'))"/>
             </actions>
             <widgets>
                 <link url="//Accounting/Reports/${reportReturn}"

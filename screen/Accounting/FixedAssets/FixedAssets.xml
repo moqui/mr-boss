@@ -26,19 +26,28 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="facilityId"/>
     <parameter name="depreciationTypeEnumId"/>
     <parameter name="disposed"/>
-    <parameter name="acquiredFrom"/>
-    <parameter name="acquiredThru"/>
+    <parameter name="acquiredDate_period"/>
+    <parameter name="acquiredDate_poffset"/>
+    <parameter name="acquiredDate_pdate"/>
+    <parameter name="acquiredDate_from"/>
+    <parameter name="acquiredDate_thru"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
+        <!-- the acquired dates of the find (a date-period), as the service's acquiredFrom and acquiredThru, thru exclusive -->
+        <set field="acquiredRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('acquiredDate',
+                ec.l10n.localize('Acquired'))"/>
         <set field="records" from="[]"/>
         <set field="canPostLedger" from="false"/>
         <if condition="organizationPartyId">
             <service-call name="ironstone.accounting.AssetBookServices.find#Assets" out-map="context"
                     in-map="{organizationPartyId:organizationPartyId, classEnumId:classEnumId,
                         assetTypeEnumId:assetTypeEnumId, facilityId:facilityId, depreciationTypeEnumId:depreciationTypeEnumId,
-                        disposed:disposed, acquiredFrom:acquiredFrom, acquiredThru:acquiredThru, pageIndex:pageIndex}"/>
+                        disposed:disposed, acquiredFrom:acquiredRange.from, acquiredThru:acquiredRange.thru,
+                        pageIndex:pageIndex}"/>
         </if>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(acquiredRange)</script>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm">
@@ -111,14 +120,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <display/>
                 </default-field>
             </field>
-            <field name="acquiredFrom">
-                <header-field title="Acquired from">
-                    <date-time type="date"/>
-                </header-field>
-            </field>
-            <field name="acquiredThru">
-                <header-field title="Acquired through">
-                    <date-time type="date"/>
+            <field name="acquiredDate">
+                <header-field title="Acquired">
+                    <date-period/>
                 </header-field>
             </field>
             <field name="acquireCost" align="right">

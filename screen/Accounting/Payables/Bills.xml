@@ -26,8 +26,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="supplierPartyId"/>
     <parameter name="statusId"/>
     <parameter name="currencyUomId"/>
-    <parameter name="fromDate"/>
-    <parameter name="thruDate"/>
+    <parameter name="invoiceDate_period"/>
+    <parameter name="invoiceDate_poffset"/>
+    <parameter name="invoiceDate_pdate"/>
+    <parameter name="invoiceDate_from"/>
+    <parameter name="invoiceDate_thru"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
@@ -78,6 +81,11 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <actions>
+        <!-- the bill dates of the find (a date-period), as the service's fromDate and thruDate, thru exclusive -->
+        <set field="billRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('invoiceDate',
+                ec.l10n.localize('Billed'))"/>
+        <set field="fromDate" from="billRange.from"/>
+        <set field="thruDate" from="billRange.thru"/>
         <if condition="organizationPartyId">
             <service-call name="ironstone.accounting.PayableScreenServices.find#Bills" in-map="context" out-map="context"/>
             <set field="queueTitle" from="queueTabs.find((tab) =&gt; tab.active)?.title || 'Bills'"/>
@@ -87,6 +95,8 @@ along with this software (see the LICENSE.md file). If not, see
                         out-map="context"/>
             </if>
         </if>
+        <!-- last: a service is not run while the request has an error -->
+        <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(billRange)</script>
     </actions>
     <widgets>
         <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
@@ -351,14 +361,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             </drop-down>
                                         </header-field>
                                     </field>
-                                    <field name="fromDate">
-                                        <header-field title="From">
-                                            <date-time type="date"/>
-                                        </header-field>
-                                    </field>
-                                    <field name="thruDate">
-                                        <header-field title="Through">
-                                            <date-time type="date"/>
+                                    <field name="invoiceDate">
+                                        <header-field title="Billed">
+                                            <date-period/>
                                         </header-field>
                                     </field>
                                     <field name="invoiceId">
