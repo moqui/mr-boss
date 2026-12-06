@@ -66,6 +66,8 @@ feature("CampaignPerformance shows the organization's campaigns with their basis
         // Print is a link to this report's print view, with its options, in a new window, not a literal /apps URL
         const print = linkTo(report.output, "Marketing/Reports/CampaignPerformance")
         print.includes("renderMode=html-print") && print.includes("includeChildren=true") && print.includes('target="_blank"')
+        // with no dates the report reads the last 30 days, its date-period field's default, which the print keeps
+        print.includes("activityDate_period=30d") && print.includes("activityDate_poffset=-1")
         // another organization's campaign is not shown
         !report.output.includes("Service plan renewals")
         // MKT-UI-001: the campaign links its CampaignDetail inside the app, not as a plain //Marketing URL
