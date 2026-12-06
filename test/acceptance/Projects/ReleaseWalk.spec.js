@@ -216,7 +216,7 @@ feature("joe generates the release notes, saves them, and publishes them to the 
 feature("joe releases 1.0: a tag v1.0 at main, the unfinished item out of any release, the release complete", {
     when() {
         const released = as("joe.developer", () => post("Projects/ReleaseDetail/releaseRelease", { workEffortId: "RLW-REL-1", moveUnfinishedTo: "none",
-            createTag: "Y", repositoryId: REPO, tagName: "v1.0", revision: "main", publishDocs: "Y", notify: "N" }))
+            createTag: "Y", repositoryId: REPO, releaseTagName: "v1.0", revision: "main", publishDocs: "Y", notify: "N" }))
         settle()
         const detail = as("joe.developer", () => render("apps/Projects/Projects/ReleaseDetail", { workEffortId: "RLW-REL-1" }))
         const roadmap = as("joe.developer", () => render("apps/Projects/Projects/Roadmap", { list: "completed", kind: "release" }))

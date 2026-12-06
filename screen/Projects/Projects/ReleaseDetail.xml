@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="releaseRelease">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.release#ReleaseBoss" out-map="releaseOut" in-map="{workEffortId:workEffortId,
-                    moveUnfinishedTo:(moveUnfinishedTo || 'none'), createTag:(createTag == 'Y'), repositoryId:repositoryId, tagName:(releaseTagName ?? tagName), revision:revision,
+                    moveUnfinishedTo:(moveUnfinishedTo || 'none'), createTag:(createTag == 'Y'), repositoryId:repositoryId, tagName:releaseTagName, revision:revision,
                     publish:(publishDocs == 'Y'), toChangelog:(toChangelog == 'Y'), notify:(notify == 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(releaseOut.message, 'success')</script></if>
         </actions>
@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createTag">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.create#ReleaseTag" out-map="tagOut" in-map="{workEffortId:workEffortId, repositoryId:repositoryId,
-                    tagName:(releaseTagName ?? tagName), revision:revision}"/>
+                    tagName:releaseTagName, revision:revision}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(tagOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
