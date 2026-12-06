@@ -170,15 +170,15 @@ along with this software (see the LICENSE.md file). If not, see
                                         || 'not set'}"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
-                            <label type="p" style="text-caption m-muted" text="A finance approver must approve this invoice."
-                                    condition="receivable.approvalRequired &amp;&amp; !receivable.canApprove"/>
+                            <!-- shown disabled, with the reason, to a user who may not approve it -->
                             <link url="financeChangeStatus"
                                     text="Approve invoice"
                                     btn-type="primary"
                                     link-type="hidden-form"
                                     icon="sym_o_task_alt"
-                                    condition="receivable.isDraft &amp;&amp; receivable.canApprove
-                                        &amp;&amp; !receivable.canFinalize"
+                                    condition="receivable.isDraft &amp;&amp; receivable.approvalRequired"
+                                    disable-condition="!receivable.canApprove"
+                                    disable-message="${receivable.approveRefusal || ''}"
                                     confirmation="Approve invoice ${invoiceId} for ${receivable.totalText}?"
                                     parameter-map="Object.assign({action:'approve'}, statusParameters)"/>
                             <link url="financeChangeStatus"

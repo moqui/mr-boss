@@ -347,22 +347,53 @@ feature("a customer statement shows the open balance on its screen and its print
     }
 })
 
+// With the organization requiring approval, AR, who may not approve, sees the draft's Approve disabled with Mantle's reason
+// (ACC-UI-045), and no Finalize.
 feature("an invoice's header colors its status, links its print and leaves the way back out of its actions", {
     when() {
-        return helper.asUser("finance.ar", () => {
-            const finalized = helper.page("Receivables/InvoiceDetail", {recordId: ids.finalizedInvoiceId}, "qvt")
-            return {
-                draft: helper.page("Receivables/InvoiceDetail", {recordId: ids.invoiceId}, "qvt"),
-                finalized,
-                finalizedColored: /m-tonal text-(primary|info|positive)/.test(finalized.output),
-                customer: helper.page("Receivables/Customer360", {customerPartyId: ids.customerPartyId}, "html")
+        const system = action => {
+            const wasDisabled = ec.artifactExecution.disableAuthz()
+            try {
+                return action()
+            } finally {
+                if (!wasDisabled) ec.artifactExecution.enableAuthz()
             }
-        })
+        }
+        const preference = system(
+            () =>
+                helper.call("mantle.ledger.LedgerServices.find#PartyAcctgPreference", {
+                    organizationPartyId: ids.organizationPartyId
+                }).partyAcctgPreference
+        )
+        const setApproval = value =>
+            system(() =>
+                helper.call("update#mantle.ledger.config.PartyAcctgPreference", {
+                    organizationPartyId: preference.organizationPartyId,
+                    invoiceApprovalRequired: value
+                })
+            )
+        setApproval("Y")
+        try {
+            return helper.asUser("finance.ar", () => {
+                const finalized = helper.page("Receivables/InvoiceDetail", {recordId: ids.finalizedInvoiceId}, "qvt")
+                return {
+                    draft: helper.page("Receivables/InvoiceDetail", {recordId: ids.invoiceId}, "qvt"),
+                    finalized,
+                    finalizedColored: /m-tonal text-(primary|info|positive)/.test(finalized.output),
+                    customer: helper.page("Receivables/Customer360", {customerPartyId: ids.customerPartyId}, "html")
+                }
+            })
+        } finally {
+            setApproval(preference.invoiceApprovalRequired ?? null)
+        }
     },
     then({draft, finalized, finalizedColored, customer}) {
         draft.errors == []
         finalized.errors == []
         draft.output.includes("m-tonal text-grey-7")
+        draft.output.includes("Approve invoice")
+        draft.output.includes("A finance approver must approve this invoice")
+        !draft.output.includes("Finalize invoice")
         finalizedColored
         finalized.output.includes("/apps/Accounting/Receivables/InvoicePrint?invoiceId=" + ids.finalizedInvoiceId)
         finalized.output.includes("/fop/apps/Accounting/Receivables/InvoicePrint?invoiceId=" + ids.finalizedInvoiceId)

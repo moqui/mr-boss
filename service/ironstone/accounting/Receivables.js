@@ -88,6 +88,7 @@ function invoiceContext(parameters) {
         canEdit: !!capabilities.canDraftEdit,
         approvalRequired: !!capabilities.approvalRequired,
         canApprove: !!capabilities.canApprove,
+        approveRefusal: capabilities.approveRefusal || null,
         canFinalize: !!capabilities.canFinalize,
         canSend: !!capabilities.canSend,
         canCredit: !!capabilities.canCredit,
