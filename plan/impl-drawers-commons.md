@@ -591,9 +591,11 @@ Built Oct 19:
   - Not built: PDF previews through Chromium, extracted text for search, file comments, office previews.
 
 Dec 9: Transcribe on an audio or video file (mr-moqui plans/Machine-Learning.md §2.9, M8): `Files.xml` `transcribeFile`,
-`transcriptOptions` and `saveTranscript` over the framework's `CallTranscriptServices`, the shared `m-transcript-save`
-dialog of `WebrootCall.js`, and a card while the file is transcribed. The terminal's Files leaves it to the browser.
-Tested by `test/Commons/FilesTranscribe.spec.js`.
+`transcriptStatus`, `discardTranscript`, `transcriptOptions` and `saveTranscript` (`service/ironstone/commons/FileTranscripts.js`,
+plain messages by reasonCode) over the framework's `CallTranscriptServices`, where a file's transcript is a job of the
+user's own; a card with its progress, polled, shown again when the page opens; the shared `m-transcript-save` dialog of
+`WebrootCall.js` when it is done. The terminal's Files leaves it to the browser. Tested by
+`test/Commons/FilesTranscribe.spec.js`.
 
 ### M9 — Knowledge and notes (mr-moqui, BOSS)
 
