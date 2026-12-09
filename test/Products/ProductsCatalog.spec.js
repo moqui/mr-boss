@@ -1,5 +1,6 @@
 // P2: actual user capabilities stay in force even with artifact authorization disabled for a local service call.
 const C = "ironstone.products.CatalogServices."
+const R = "mantle.product.CatalogRecordServices."
 const S = "mantle.product.ProductServices."
 function as(user, body) {
     login(user)
@@ -42,9 +43,9 @@ feature("an editor creates a draft, fills activation requirements, and transitio
         return as("catalog.edit", () => {
             const created = product("PRD_P2_LIFE")
             const cleared = invoke(C + "store#Product", {productId: created.productId, amountUomId: ""})
-            const refused = invoke(C + "transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
+            const refused = invoke(R + "transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
             const filled = invoke(C + "store#Product", {productId: created.productId, amountUomId: "OTH_ea"})
-            const active = invoke(C + "transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
+            const active = invoke(R + "transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
             const detail = invoke(C + "get#ProductDetail", {productId: created.productId})
             return {created, cleared, refused, filled, active, detail}
         })
@@ -218,8 +219,8 @@ feature("clone copies modern dimensions without external identifiers or status a
                 copyDimensions: true
             })
             const detail = invoke(C + "get#ProductDetail", {productId: "PRD_P2_COPIED"})
-            const deleted = invoke(C + "delete#UnusedDraft", {productId: "PRD_P2_COPIED"})
-            const active = invoke(C + "delete#UnusedDraft", {productId: "PRD_P2_LIFE"})
+            const deleted = invoke(R + "delete#UnusedDraft", {productId: "PRD_P2_COPIED"})
+            const active = invoke(R + "delete#UnusedDraft", {productId: "PRD_P2_LIFE"})
             return {dimension, cloned, detail, deleted, active}
         })
     },

@@ -67,44 +67,6 @@ function run(op, parameters) {
         return call("mantle.product.CatalogRecordServices.store#Product", p, true)
     }
 
-    function transition(p) {
-        const product = record(p.productId, "catalogEdit")
-        find("moqui.basic.EnumerationType", {enumTypeId: "ProductFeatureType"}).forUpdate(true).one()
-        find(P + "Product", {productId: p.productId})
-            .forUpdate(true)
-            .one()
-        const fresh = one(P + "Product", {productId: p.productId}),
-            before =
-                fresh.statusId ||
-                (ms(fresh.salesDiscontinuationDate) != null && ms(fresh.salesDiscontinuationDate) <= ms(ec.user.nowTimestamp)
-                    ? "PrdDiscontinued"
-                    : "PrdActive")
-        if (p.expectedStatusId && p.expectedStatusId !== before)
-            throw new Error("Product status changed; reload before moving it")
-        const allowed = {
-            PrdDraft: ["PrdActive"],
-            PrdActive: ["PrdDiscontinued"],
-            PrdDiscontinued: ["PrdActive", "PrdObsolete"],
-            PrdObsolete: []
-        }
-        if (!(allowed[before] || []).includes(p.statusId))
-            throw new Error("Product status transition " + before + " → " + p.statusId + " is not allowed")
-        if (p.statusId === "PrdActive") {
-            const checked = call(
-                "mantle.product.CatalogCheckServices.validate#Catalog",
-                {
-                    productIds: [p.productId],
-                    includeInactive: true,
-                    checkIds: ["requiredFields", "identifiers", "conversions", "kitCycles"]
-                },
-                true
-            )
-            const failures = checked.issueRows.filter(row => row.severity === "error")
-            if (failures.length) throw new Error("Cannot activate product: " + failures.map(row => row.evidence).join("; "))
-        }
-        call("update#" + P + "Product", {productId: p.productId, statusId: p.statusId}, true)
-        return {productId: p.productId, statusId: p.statusId}
-    }
     const kinds = {
         category: {
             entity: P + "category.ProductCategoryMember",
@@ -277,42 +239,6 @@ function run(op, parameters) {
             }
         }
         return result
-    }
-    function deleteProduct(p) {
-        const product = record(p.productId, "catalogEdit")
-        find(P + "Product", {productId: p.productId})
-            .forUpdate(true)
-            .one()
-        if (product.statusId !== "PrdDraft") throw new Error(ec.l10n.localize("Only unused drafts may be deleted"))
-        for (const entity of [
-            "mantle.order.OrderItem",
-            "mantle.account.invoice.InvoiceItem",
-            "mantle.shipment.ShipmentItem",
-            "mantle.product.asset.Asset",
-            "mantle.work.effort.WorkEffortProduct",
-            "mantle.request.RequestItem",
-            "mantle.party.agreement.AgreementItem"
-        ])
-            if (find(entity, {productId: p.productId}).count() > 0) throw new Error("Product is used by " + entity)
-        if (
-            find(P + "ProductAssoc", {toProductId: p.productId}).count() ||
-            find(P + "ProductAssoc", {productId: p.productId}).count()
-        )
-            throw new Error(ec.l10n.localize("Remove product relationships before deleting an unused draft"))
-        for (const entity of [
-            P + "ProductUomDimension",
-            P + "ProductOtherIdentification",
-            P + "maintenance.ProductMaintenance",
-            P + "maintenance.ProductMeter"
-        ]) {
-            for (const row of list(entity, {productId: p.productId})) {
-                const keys = Object.keys(ec.entity.makeValue(entity).getPrimaryKeys())
-                call("delete#" + entity, fields(map(row), keys.join(",")), true)
-            }
-        }
-        call("mantle.product.ProductServices.delete#Product", {productId: p.productId}, true)
-        if (one(P + "Product", {productId: p.productId})) throw new Error("Product is used and was not deleted")
-        return {productId: p.productId}
     }
     function bulk(p) {
         const ids = [
@@ -857,12 +783,10 @@ function run(op, parameters) {
     function execute(op, p) {
         return {
             storeProduct,
-            transition,
             storeRow,
             choices,
             detail,
             connections: productConnections,
-            deleteProduct,
             bulk,
             clone,
             findProducts,

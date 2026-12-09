@@ -1,4 +1,5 @@
 const C = "ironstone.products.CatalogServices.",
+    R = "mantle.product.CatalogRecordServices.",
     S = "ironstone.products.CheckServices."
 function as(user, fn) {
     login(user)
@@ -125,7 +126,7 @@ feature("activation uses native readiness checks and refuses a duplicate identif
                 productIds: ["BOSS_CHK_DUP_A"],
                 checkIds: ["identifiers"]
             }),
-            attempt: invoke(C + "transition#ProductStatus", {productId: "BOSS_CHK_DUP_A", statusId: "PrdActive"}),
+            attempt: invoke(R + "transition#ProductStatus", {productId: "BOSS_CHK_DUP_A", statusId: "PrdActive"}),
             after: call(C + "get#ProductDetail", {productId: "BOSS_CHK_DUP_A"})
         }))
     },
