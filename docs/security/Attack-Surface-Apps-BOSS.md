@@ -513,6 +513,19 @@ mr-marble's Marble ERP (`/qapps/marble`, `/apps/marble`, the terminal) is a seco
 
 **Payment method files.** `Party/PaymentMethod/PaymentMethodFiles.xml` is under Party, which `MarbleErpSetup` opens, and its file actions call `produce#PaymentMethodFileSystemMessage` and `cancel#PaymentMethodFile`, which check nothing, while `downloadFileText` answers a file's text (payees' account numbers); neither `PaymentMethod` nor `PaymentMethodFile` is in `MARBLE_USER_ORG`. So: Setup is denied the screen (artifact group `MarbleBankFiles`, `AUTHZT_DENY`, `data/ZmeMarbleErpSetupPermissionData.xml`, seed), which leaves it to Full, `MarbleErpAdmin` and `ADMIN` through the root's ALWAYS; every request, the list's own `actions/FileList` included, first passes `check#BankAccess` read for the screen's payment method (its `always-actions`, `PaymentMethodFiles.xml:28-33`, `PaymentMethodFiles.js` `requireRead`, which throws so nothing after it runs: an internal organization's account, an organization the user works in, bank or accounting read); and `sendSystemMessage`, `cancelFile` and `downloadFileText` act only on a file of that payment method and for a payment run approver of its organization (`template/account/PaymentMethodFiles.js` `fileOf`: `BANK_FILE_UNAVAILABLE`, `check#BankAccess` runApprove). mr-marble `test/PaymentMethodFiles.spec.js`: a Setup user is refused the screen and the download, a Money user reaches no Party screen, a Full user of another organization is refused the screen, the list's `actions/FileList`, the download and the cancel; the bank's own Full user downloads, but not another payment method's file named with its own (`BANK_FILE_UNAVAILABLE`); a reader of the organization without `PAYMENT_RUN_APPROVE` sees the list and is refused the download.
 
+**Record files and mail.** A Marble record screen's file download (`downloadContent` of Task Summary, Edit Request,
+Edit Party, Edit Payment Method, Edit Agreement, Edit Payment, Edit Invoice, Order Detail, Shipment Detail, Edit Asset
+Maintenance and the catalog's content screens, and the Content Detail and Compare reads), its mail (`EmailMessage`,
+`sendEmailMessage` of Edit Invoice, Order Detail, Shipment Detail and Party Emails), a shipment's label
+(`getShipmentLabel`) and a wiki blog's image go through `mr-marble/template/basic/RecordContent.js`: the parent's id is
+a required parameter; the parent is found as the user (the `MARBLE_USER_ORG` filters), or by Mantle's rule where no
+filter covers it (a task, only a `WetTask`, by `get#TaskAccess` and the hidden rule; a request and a party by
+`RecordScope`; an internal organization's payment method only for a user of that organization, another party's by the
+party rule; a maintenance by its asset; a blog by `get#WikiPageAccess`); the content row is found by the parent's id
+and its own, each field compared again, since a find holding the whole primary key answers by the key alone; each
+refusal throws, as an `always-actions` refusal does not stop an explicit transition's actions and a request without
+the parent's id skipped it. The content entities are in no filter set. mr-marble `test/RecordContent.spec.js`.
+
 ## Open questions
 
 These are gaps in this pass. A line that was read is stated above and is not repeated here.
