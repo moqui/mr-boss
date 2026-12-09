@@ -24,9 +24,11 @@ along with this software (see the LICENSE.md file). If not, see
     as its web variant where the browser cannot play the original: started by playPrepare, waited for, served by play); the
     details pane (preview: a PDF's first page with its page count or a spreadsheet's first
     rows; details and tags, sharing, versions with compare and restore, activity). Transcribe, in an audio or video file's
-    menu, takes its sound to text in one request (transcribeFile, with a card while it runs), then opens the save dialog
-    (m-transcript-save, webroot WebrootCall.js, which the shell registers for every signed-in page): a page in Knowledge or
-    a Markdown file in the user's Files, private to them (mr-moqui plans/Machine-Learning.md §2.9).
+    menu, starts a job on the server (transcribeFile), shown in a card with its progress (transcriptStatus, polled) and a
+    stop; when it is done the save dialog opens (m-transcript-save, webroot WebrootCall.js, which the shell registers for
+    every signed-in page): a page in Knowledge or a Markdown file in the user's Files, private to them (mr-moqui
+    plans/Machine-Learning.md §2.9). The page asks for the user's job when it opens, so one still running shows its
+    progress again, and one done and not saved offers Save and Discard.
     The view is in the URL (drive, path, view, tag, q, file) read from $root.currentParameters, so a view is a link; every
     read and change is a JSON transition of Files.xml. While a subscreen (Drives, DriveSettings, Shares) is in the path only it
     shows. On a phone the rail and the details open over the page and the folder is a list. Keys (the Files scope): Up and
@@ -668,16 +670,22 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== Save a file's transcript (m-transcript-save, webroot WebrootCall.js: a Knowledge page or a Markdown file) ===== -->
     <m-transcript-save v-model="transcript.open" :source="transcript.source" :request="transcriptRequest" @saved="transcriptSaved"></m-transcript-save>
 
-    <!-- a file being transcribed: in the request, with no measure of how far it is -->
-    <q-card v-if="transcript.running" flat bordered class="fixed-bottom-right q-mr-md shadow-4 boss-files-transcribing" :class="dark ? 'bg-dark' : 'bg-white'"
+    <!-- the user's file transcript job: its progress while it waits or runs (with a stop), then Save or Discard once it is
+        done, or why it failed -->
+    <q-card v-if="transcript.job" flat bordered class="fixed-bottom-right q-mr-md shadow-4 boss-files-transcribing" :class="dark ? 'bg-dark' : 'bg-white'"
             :style="{width: '320px', maxWidth: '92vw', zIndex: 2000, bottom: uploads.length ? '320px' : '48px'}">
         <div class="row items-center no-wrap q-px-md q-py-sm q-gutter-x-sm">
-            <q-icon name="sym_o_speech_to_text" color="primary" size="20px"></q-icon>
+            <q-icon name="sym_o_speech_to_text" :color="transcript.job.state === 'failed' ? 'negative' : 'primary'" size="20px"></q-icon>
             <div class="col">
-                <div class="text-subtitle2 ellipsis">{{t('Transcribing')}} {{transcript.running.name}}</div>
-                <div class="text-caption m-muted">{{t('A long file takes a while.')}}</div>
-                <q-linear-progress indeterminate rounded size="5px" class="q-mt-xs"></q-linear-progress>
+                <div class="text-subtitle2 ellipsis">{{transcriptHeading}}</div>
+                <div v-if="transcript.job.message" class="text-caption m-muted">{{transcript.job.message}}</div>
+                <div v-else-if="transcriptActive" class="text-caption m-muted">{{t('A long file takes a while. You may leave this page.')}}</div>
+                <q-linear-progress v-if="transcriptActive" :value="transcript.job.progress" :indeterminate="transcript.job.state === 'pending'"
+                        rounded size="5px" class="q-mt-xs"></q-linear-progress>
             </div>
+            <q-btn v-if="transcript.job.state === 'done'" flat dense no-caps color="primary" class="boss-files-transcript-save" :label="t('Save')" @click="transcriptOpen"></q-btn>
+            <q-btn flat round dense size="sm" icon="close" class="boss-files-transcript-discard" :aria-label="transcriptActive ? t('Stop') : t('Discard')"
+                    @click="transcriptDiscard"><q-tooltip>{{transcriptActive ? t('Stop') : t('Discard')}}</q-tooltip></q-btn>
         </div>
     </q-card>
 
@@ -737,12 +745,23 @@ module.exports = {
             confirmOpen: false,
             diff: { open: false, title: '', html: '', loading: false },
             uploads: [], uploadSeq: 0, picked: null, pickedFolder: null,
-            // a file's transcript: the file being transcribed, then the save dialog's source (the document transcribeFile made)
-            transcript: { running: null, open: false, source: {} }
+            // a file's transcript: the user's job (transcriptStatus: state, progress, fileName, message), its poll, and the save
+            // dialog's source (the job's id: its document stays on the server)
+            transcript: { job: null, open: false, source: {}, timer: null, polls: 0 }
         };
     },
     computed: {
         params() { return this.$root.currentParameters || {}; },
+        transcriptActive() { const job = this.transcript.job; return !!job && (job.state === 'pending' || job.state === 'running'); },
+        transcriptHeading() {
+            const job = this.transcript.job;
+            if (!job) return '';
+            const name = job.fileName || '';
+            if (job.state === 'pending') return t('Waiting to transcribe {name}').replace('{name}', name);
+            if (job.state === 'running') return t('Transcribing {name}').replace('{name}', name) + ' ' + Math.round(100 * (job.progress || 0)) + '%';
+            if (job.state === 'done') return t('The transcript of {name} is ready').replace('{name}', name);
+            return t('{name} was not transcribed').replace('{name}', name);
+        },
         view() { return this.params.q ? 'search' : (this.params.view || 'drive'); },
         driveId() {
             if (this.view === 'drive') return this.params.drive || this.rail.personalDriveId;
@@ -1195,22 +1214,73 @@ module.exports = {
             if (actions[key]) actions[key]();
         },
 
-        // ---- a file's transcript (mr-moqui plans/Machine-Learning.md §2.9): one at a time, in the request; then the save dialog ----
+        // ---- a file's transcript (mr-moqui plans/Machine-Learning.md §2.9): a job on the server, one at a time for a user,
+        // polled while it waits or runs; then the save dialog ----
         canTranscribe(row) { return !row.isDirectory && (row.fileType === 'audio' || row.fileType === 'video'); },
         transcribeRow(row) {
-            if (this.transcript.running) {
-                moqui.notifyMessages([{ type: 'warning', message: t('Wait until the transcript of {name} is made.').replace('{name}', this.transcript.running.name) }], []);
+            const job = this.transcript.job;
+            if (this.transcriptActive) {
+                moqui.notifyMessages([{ type: 'warning', message: t('Wait until the transcript of {name} is made.').replace('{name}', job.fileName) }], []);
                 return;
             }
-            const driveId = this.rowDriveId(row);
-            const path = row.path;
-            this.transcript.running = { name: row.name };
-            this.post('transcribeFile', { driveId, path }).then((json) => {
-                this.transcript.running = null;
-                if (!json.document) return;
-                this.transcript.source = { driveId, path, document: json.document, title: json.title || '' };
-                this.transcript.open = true;
-            }, () => { this.transcript.running = null; });
+            // a transcript made and not saved is not left behind unseen
+            if (job && job.state === 'done') {
+                moqui.notifyMessages([{ type: 'warning', message: t('Save or discard the transcript of {name} first.').replace('{name}', job.fileName) }], []);
+                return;
+            }
+            const start = () => this.post('transcribeFile', { driveId: this.rowDriveId(row), path: row.path }).then((json) => {
+                if (json.fileTranscript) this.transcriptShow(json.fileTranscript, true);
+            }, () => {});
+            // a failed one, already shown, goes
+            if (job) this.post('discardTranscript', { fileTranscriptId: job.fileTranscriptId }).then(() => { this.transcriptShow(null); start(); }, () => {});
+            else start();
+        },
+        // the job as transcriptStatus answers it: polled while it waits or runs; done while watched opens the save dialog
+        transcriptShow(job, watched) {
+            const was = this.transcript.job;
+            this.transcript.job = job;
+            clearTimeout(this.transcript.timer);
+            this.transcript.timer = null;
+            if (!job) return;
+            if (job.state === 'pending' || job.state === 'running') {
+                if (!was || was.fileTranscriptId !== job.fileTranscriptId) this.transcript.polls = 0;
+                const wait = Math.min(5000, 1000 + 250 * this.transcript.polls++);
+                this.transcript.timer = setTimeout(() => this.transcriptPoll(job.fileTranscriptId), wait);
+            } else if (watched && job.state === 'done') {
+                if (job.message) moqui.notifyMessages([{ type: 'warning', message: job.message }], []);
+                this.transcriptOpen();
+            }
+        },
+        transcriptPoll(fileTranscriptId) {
+            this.transcript.timer = null;
+            if (this.transcriptGone) return;
+            moqui.request(this.url('transcriptStatus'), { params: { fileTranscriptId } }).then((result) => {
+                const json = result.json || {};
+                if (this.transcriptGone || !this.transcript.job || this.transcript.job.fileTranscriptId !== fileTranscriptId) return;
+                this.transcriptShow(json.fileTranscript || null, true);
+            }, () => {
+                // the server not reached: ask again a little later
+                if (!this.transcriptGone && this.transcript.job) this.transcript.timer = setTimeout(() => this.transcriptPoll(fileTranscriptId), 5000);
+            });
+        },
+        // the user's job when the page opens: one still running shows its progress again, one done offers Save
+        transcriptResume() {
+            moqui.request(this.url('transcriptStatus'), { params: {} }).then((result) => {
+                const json = result.json || {};
+                if (!this.transcriptGone && json.fileTranscript) this.transcriptShow(json.fileTranscript, false);
+            }, () => {});
+        },
+        transcriptOpen() {
+            const job = this.transcript.job;
+            if (!job || job.state !== 'done') return;
+            this.transcript.source = { fileTranscriptId: job.fileTranscriptId, driveId: job.driveId, path: job.path };
+            this.transcript.open = true;
+        },
+        // Discard (an ended job) or Stop (one waiting or running): the job and its document are deleted on the server
+        transcriptDiscard() {
+            const job = this.transcript.job;
+            if (!job) return;
+            this.post('discardTranscript', { fileTranscriptId: job.fileTranscriptId }).then(() => this.transcriptShow(null), () => {});
         },
         // the save dialog's requests: transcriptOptions (its own error shows in the dialog) and saveTranscript
         transcriptRequest(name, params, method) {
@@ -1221,6 +1291,8 @@ module.exports = {
             }, (err) => { moqui.handleAjaxError(err); throw err; });
         },
         transcriptSaved(saved) {
+            // saved: the job is gone on the server
+            this.transcriptShow(null);
             if (saved && saved.target === 'files' && saved.driveId === this.driveId && this.view === 'drive') this.reload();
         },
 
@@ -1943,8 +2015,12 @@ module.exports = {
         this.registerKeys();
         this.loadRail().then(() => { this.applyParams(); this.$nextTick(() => this.measure()); });
         setTimeout(() => this.measure(), 300);
+        this.transcriptResume();
     },
     beforeUnmount() {
+        // the job goes on on the server; the page asks for it again when it opens
+        this.transcriptGone = true;
+        clearTimeout(this.transcript.timer);
         if (moqui.unregisterScreenForm) moqui.unregisterScreenForm(this);
         window.removeEventListener('resize', this.onResize);
         if (this.unregisterKeys) this.unregisterKeys();

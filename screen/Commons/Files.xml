@@ -18,8 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     as a list or a grid with breadcrumbs, sort, type filter and search, uploads (files or a folder, by drop or pick, with the
     replace, keep both or skip question and progress), new folders and text files, rename, move and copy, download and zip,
     trash and restore, favorites, tags, the share dialog (people and groups, links with a password and expiry), the details
-    pane (preview, details, sharing, versions with compare and restore, activity), Transcribe on an audio or video file (its
-    transcript saved to Knowledge or Files) and the Files key scope; its subscreens
+    pane (preview, details, sharing, versions with compare and restore, activity), Transcribe on an audio or video file (a
+    job on the server, its transcript saved to Knowledge or Files) and the Files key scope; its subscreens
     Drives, DriveSettings and Shares show in its place. The view is in the URL (drive, path, view, tag, q, file), so a view is
     a link. The data and every change go through the JSON transitions below, each a service of org.moqui.resource.FileServices
     (which checks the drive's members and shares, R21, and on the records drive the records: only those the user may see,
@@ -365,62 +365,49 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- Transcribe an audio or video file (mr-moqui plans/Machine-Learning.md §2.9, "Made from a file"): CallTranscriptServices
-        checks that the user may view the file, takes its sound to text in this request (no transaction while the model works)
-        and stores nothing; the document and its title go to the save dialog (m-transcript-save, WebrootCall.js), which asks
-        transcriptOptions and posts saveTranscript. A refusal is a plain message by its reasonCode. -->
+    <!-- Transcribe an audio or video file (mr-moqui plans/Machine-Learning.md §2.9, "Made from a file"): a job of the user's
+        own on the server (CallTranscriptServices transcribe#File, run by the files' transcripts' drain), so no request
+        waits on the model and leaving the page loses nothing. transcribeFile starts it, transcriptStatus answers it (by
+        fileTranscriptId, or the user's latest not yet saved) with its progress, and once it is done the save dialog
+        (m-transcript-save, WebrootCall.js) asks transcriptOptions and posts saveTranscript, which saves the job's document
+        (it never comes to the browser) to the user's own notes space or personal drive; discardTranscript drops it, or
+        stops one running. Each is service/ironstone/commons/FileTranscripts.js: a refusal or a failed job is a plain
+        message by its reasonCode, the services' own text logged. -->
     <transition name="transcribeFile" method="post" begin-transaction="false">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('org.moqui.call.CallTranscriptServices.transcribe#File').parameters({driveId: driveId || '',
-                path: path || ''}).disableAuthz().call() || {}
-            const errors = ec.message.hasError() ? ec.message.errorsString : null
-            ec.message.clearErrors()
-            const L = (text) => ec.l10n.localize(text)
-            if (out.reasonCode || !out.document) {
-                const plain = {
-                    notFound: L('This file is not there, or you may not open it.'),
-                    notAvailable: L('Only WAV and Ogg Opus files can be transcribed on this server.'),
-                    tooLarge: ec.resource.expand('This file is too long to transcribe: its sound is over ${mb} MB.', '',
-                        {mb: ec.factory.getConfValue('calls/transcript@max-file-mb')}),
-                    badAudio: L('The sound of this file could not be read.'),
-                    noProvider: L('Transcribing needs a speech to text model, and none is set up.'),
-                    notConfigured: L('No speech to text model is ready: none is set up, or the built-in one is not downloaded yet.'),
-                    notBuiltIn: L('This server was built without speech to text.'),
-                    quota: L('Your use of speech to text is at its limit for now. Try again later.')
-                }
-                ec.web.sendJsonResponse({reasonCode: out.reasonCode || null, messageInfos: [{type: 'warning',
-                    message: plain[out.reasonCode] || errors || L('The file could not be transcribed.')}]})
-                return
-            }
-            const infos = []
-            if (!out.turnCount) infos.push({type: 'warning', message: L('No speech was heard in this file.')})
-            else if (out.failedCount) infos.push({type: 'warning', message: L('Some of the file could not be transcribed.')})
-            ec.web.sendJsonResponse({document: out.document, title: out.title, baseName: out.baseName, turnCount: out.turnCount,
-                failedCount: out.failedCount, durationMs: out.durationMs, messageInfos: infos})
+            ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')
+                .start({driveId, path}))
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="transcriptStatus" method="get" read-only="true">
+        <actions><script><![CDATA[
+            ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')
+                .status({fileTranscriptId}))
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <transition name="discardTranscript" method="post" begin-transaction="false">
+        <actions><script><![CDATA[
+            ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')
+                .discard({fileTranscriptId}))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
     <!-- the save dialog's defaults (page name, file path, the notes space) and the summary's provider: a read -->
     <transition name="transcriptOptions" method="get" read-only="true">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('org.moqui.call.CallTranscriptServices.get#TranscriptOptions').parameters({driveId: driveId || null,
-                path: path || null}).requireNewTransaction(true).disableAuthz().call() || {}
-            const errors = ec.message.hasError() ? ec.message.errorsString : null
-            ec.message.clearErrors()
-            ec.web.sendJsonResponse({reasonCode: out.reasonCode || null, errors, options: out.options || null})
+            ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')
+                .options({fileTranscriptId, driveId, path}))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- the transcript transcribeFile made, saved where the user picks: a page in Knowledge or a Markdown file in their Files,
-        private to them -->
+    <!-- the job's transcript saved where the user picks: a page in their own Knowledge notes space or a Markdown file in
+        their own personal drive, private to them -->
     <transition name="saveTranscript" method="post" begin-transaction="false">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('org.moqui.call.CallTranscriptServices.save#Transcript').parameters({document: document || null,
-                title: title || null, target: target === 'files' ? 'files' : 'knowledge', pageName: pageName || null, filePath: filePath || null,
-                summary: String(summary) === 'true', summaryNoticeSeen: String(summaryNoticeSeen) === 'true'}).disableAuthz().call() || {}
-            const errors = ec.message.hasError() ? ec.message.errorsString : null
-            ec.message.clearErrors()
-            ec.web.sendJsonResponse({reasonCode: out.reasonCode || null, errors, saved: out.saved || null})
+            ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')
+                .save({fileTranscriptId, target, pageName, filePath, summary, summaryNoticeSeen}))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
