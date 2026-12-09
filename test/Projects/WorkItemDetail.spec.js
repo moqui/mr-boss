@@ -426,6 +426,38 @@ feature("Joe Developer, on IRON's team, sees and changes IRON-10; HIRE-1 of the 
     },
 })
 
+// "blocks" changes the other item's schedule (it waits), so Mantle's add#TaskDependency asks the right to change it: Joe, on IRON's
+// team, sees a General project of his organization he is not on, and is refused by name (mr-marble plan/impl-projects.md)
+feature("Joe links IRON-10 as blocking an item he sees but may not change: refused, the other item's schedule named; blocked by it is his", {
+    allowMessageErrors: true,
+    when() {
+        sys(() => {
+            call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_VIEW", workEffortTypeEnumId: "WetProject", workEffortName: "BOSS_TEST View only",
+                statusId: "WeInProgress", visibilityEnumId: "WevGeneral", ownerPartyId: "ORG_ZIZI_SERVICES" })
+            call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_VIEW-1", workEffortTypeEnumId: "WetTask", workEffortName: "BOSS_TEST View item",
+                rootWorkEffortId: "BOSS_TEST_VIEW", statusId: "WeInPlanning", ownerPartyId: "ORG_ZIZI_SERVICES" })
+        })
+        const out = as("joe.developer", () => ({
+            blocks: post("WorkItems/WorkItemDetail/addLink", { workEffortId: "IRON-10", kind: "blocks", otherWorkEffortId: "BOSS_TEST_VIEW-1" }),
+            blockedBy: post("WorkItems/WorkItemDetail/addLink", { workEffortId: "IRON-10", kind: "blockedBy", otherWorkEffortId: "BOSS_TEST_VIEW-1" }),
+        }))
+        out.waits = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: "BOSS_TEST_VIEW-1", workEffortAssocTypeEnumId: "WeatDependsOn" }).length
+        out.mine = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: "IRON-10", toWorkEffortId: "BOSS_TEST_VIEW-1" }).length
+        sys(() => {
+            ec.entity.find("mantle.work.effort.WorkEffortAssoc").condition("toWorkEffortId", "BOSS_TEST_VIEW-1").deleteAll()
+            ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "BOSS_TEST_VIEW-1").deleteAll()
+            ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "BOSS_TEST_VIEW").deleteAll()
+        })
+        return out
+    },
+    then({ blocks, blockedBy, waits, mine }) {
+        blocks.errors.includes("IRON-10 blocks BOSS_TEST_VIEW-1 changes the schedule of BOSS_TEST_VIEW-1, which you may not change")
+        waits == 0
+        blockedBy.errors == ""
+        mine == 1
+    },
+})
+
 feature("Move to project takes the item with its sub-items to a project the user is on; Delete for the owner of an item with no time", {
     allowMessageErrors: true,
     when() {
