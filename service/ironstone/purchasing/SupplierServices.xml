@@ -13,8 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Purchasing's supplier reads and bulk changes (design-purchasing Suppliers and Supplier360; impl-purchasing P2;
-    Suppliers.js): the supplier list, the duplicate candidates of a new supplier, Supplier360's Purchasing context and the
-    bulk buyer and category changes. Each reads within the user's supplier scope (Purchasing.js) and needs the buying lists
+    Suppliers.js): the supplier list, Supplier360's Purchasing context and the bulk buyer and category changes (the
+    duplicate candidates of a new supplier are Mantle's, mantle.party.SupplierServices.find#SupplierDuplicates). Each reads within the user's supplier scope (Purchasing.js) and needs the buying lists
     (listRead); a supplier's profile, buyer and category are written by mantle.party.SupplierServices, which checks
     SUPPLIER_PROFILE_EDIT and the organization itself. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
@@ -57,25 +57,6 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="supplierRowsPageMaxIndex" from="found.supplierRowsPageMaxIndex"/>
             <set field="supplierRowsPageRangeLow" from="found.supplierRowsPageRangeLow"/>
             <set field="supplierRowsPageRangeHigh" from="found.supplierRowsPageRangeHigh"/>
-        </actions>
-    </service>
-    <service verb="find" noun="SupplierDuplicates" allow-remote="false">
-        <description>The suppliers in the user's scope a new supplier may duplicate: by its organization name, or its person's
-            first and last name, ignoring case, its external ID or its email; at most ten. Refuses a user without the buying
-            lists (PERMISSION_DENIED).</description>
-        <in-parameters>
-            <parameter name="organizationName"/>
-            <parameter name="firstName"/>
-            <parameter name="lastName"/>
-            <parameter name="externalId"/>
-            <parameter name="emailAddress"/>
-        </in-parameters>
-        <out-parameters>
-            <parameter name="duplicateRows" type="List"/>
-        </out-parameters>
-        <actions>
-            <set field="module" value="component://mr-boss/service/ironstone/purchasing/Suppliers.js"/>
-            <set field="duplicateRows" from="ec.resource.script(module).execute('duplicates', context).duplicateRows"/>
         </actions>
     </service>
     <service verb="get" noun="SupplierContext" allow-remote="false">
