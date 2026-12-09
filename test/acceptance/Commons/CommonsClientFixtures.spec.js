@@ -89,9 +89,9 @@ feature("least-privilege review actors and disposable shared work exist", {
         })
         const permissions = as("commons.review.contacts", () => ({boss: ec.user.isInGroup("BOSS_USERS"),
             contactAdmin: ec.user.hasPermission("CONTACT_ADMIN"), admin: ec.user.isInGroup("ADMIN")}))
-        const joeTask = as("joe.developer", () => sys(() => call("ironstone.commons.TaskServices.get#TaskAccess", {workEffortId: taskId})))
-        const bobTask = as("bob.developer", () => sys(() => call("ironstone.commons.TaskServices.get#TaskAccess", {workEffortId: taskId})))
-        const otherTask = as("commons.review.other", () => sys(() => call("ironstone.commons.TaskServices.get#TaskAccess", {workEffortId: "BOSS_UI_OTHER_TASK"})))
+        const joeTask = as("joe.developer", () => sys(() => call("mantle.work.TaskServices.get#TaskAccess", {workEffortId: taskId})))
+        const bobTask = as("bob.developer", () => sys(() => call("mantle.work.TaskServices.get#TaskAccess", {workEffortId: taskId})))
+        const otherTask = as("commons.review.other", () => sys(() => call("mantle.work.TaskServices.get#TaskAccess", {workEffortId: "BOSS_UI_OTHER_TASK"})))
         // Use the app's authorization context: setup's sys() deliberately bypasses organization filters.
         const otherDenied = as("joe.developer", () => {
             const result = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Commons.xml")

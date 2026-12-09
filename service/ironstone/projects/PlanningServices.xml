@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     breakdown; a parent's estimate is its children's, and it is completed from the tree), and are in no open sprint, in rank order: one order over the project
     (mantle.work.TaskServices.set#TaskBacklogRank), which keeps the tree's order of siblings. A sprint (mantle.work.ProjectServices
     create#, update#, start#, complete#Sprint) is planned, in progress or complete; its items are the work items in it at any
-    depth (set#TaskSprint). Who sees the project sees its backlog and sprints (ironstone.projects.ProjectServices.get#ProjectAccess); its
+    depth (set#TaskSprint). Who sees the project sees its backlog and sprints (mantle.work.ProjectServices.get#ProjectAccess); its
     team (members and those who manage it) ranks and plans, makes, starts and completes sprints; turning sprints on for a project
     is for those who manage it. The items are as WorkItems shows them (ironstone.projects.WorkItemServices find# and decorate#WorkItemRows,
     which leave out the Restricted items the user may not see). A change of several items takes each on its own: one that fails
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             try {
                 const gate = ec.service.sync().name('mantle.work.ProjectServices.get#MilestoneApprovalAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
                 if (!gate.canView) return
-                const money = !!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+                const money = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
                 const me = ec.user.userAccount?.partyId || null
                 const named = !money && !!me && ec.entity.find('mantle.work.effort.WorkEffortApproval').condition({workEffortId: workEffortId,
                         workEffortContentId: workEffortContentId, approverPartyId: me}).condition('statusId', 'not-equals', 'WeaCancelled')
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="backlog" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             backlog = null
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'view'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'view'}).call() || {}
             if (ec.message.hasError()) return
             const L = (text) => ec.l10n.localize(text)
             const project = access.project
@@ -241,7 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             doneCount = 0; failedCount = 0; failures = []
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             const ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Choose the work items to move')); return }
@@ -259,7 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.pushErrors()
                 let reason = null
                 try {
-                    const access = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
+                    const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
                     if (!access.visible) reason = ec.l10n.localize('not available')
                     else if (access.workEffort.rootWorkEffortId !== rootWorkEffortId) reason = ec.l10n.localize('in another project')
                     else if (!access.canUpdate) reason = ec.l10n.localize('you may not change it')
@@ -335,7 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
             sprint = null; project = null; canView = false; canUpdate = false; canManage = false
             const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             if (row != null && row.workEffortTypeEnumId === 'WetSprint' && row.rootWorkEffortId) {
-                const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: row.rootWorkEffortId, need: 'none'}).call() || {}
+                const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: row.rootWorkEffortId, need: 'none'}).call() || {}
                 canView = !!access.canView; canUpdate = !!access.canUpdate; canManage = !!access.canManage
                 if (canView) { sprint = row.getMap(); project = access.project }
             }
@@ -381,7 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return
             }
             if (!rootWorkEffortId) { ec.message.addError(ec.l10n.localize('Choose the project of the sprint')); return }
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             workEffortId = ec.service.sync().name('mantle.work.ProjectServices.create#Sprint').parameters({rootWorkEffortId: rootWorkEffortId,
                 workEffortName: workEffortName || null, description: description || null, estimatedStartDate: start, estimatedCompletionDate: end,
@@ -446,7 +446,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters><parameter name="rootWorkEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'manage'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             const own = ec.entity.find('mantle.work.effort.WorkEffortSetting').condition('workEffortId', rootWorkEffortId).condition('settingTypeEnumId', 'WstModules').one()
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings || {}
@@ -467,7 +467,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             optionList = []
             if (!rootWorkEffortId) return
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'none'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'none'}).call() || {}
             if (!access.canView) return
             for (const sprint of ec.service.sync().name('ironstone.projects.PlanningServices.get#ProjectSprints').parameters({rootWorkEffortId: rootWorkEffortId}).call()?.sprintList || [])
                 optionList.push({key: sprint.workEffortId, text: sprint.workEffortName + ' · ' + sprint.stateLabel + (sprint.datesText ? ' · ' + sprint.datesText : '')})
@@ -514,7 +514,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // the visibility of WorkItems: only the rows find#WorkItems would show
                 const visible = new Set(Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.find#WorkItems').parameters({list: 'all', rootWorkEffortId: sprint.rootWorkEffortId,
                     sprintId: state === 'closed' ? null : workEffortId, pageNoLimit: true, withCounts: false}).call()?.rowList || []).map((row) => row.workEffortId))
-                const shown = state === 'closed' ? tasks.filter((task) => ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess')
+                const shown = state === 'closed' ? tasks.filter((task) => ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess')
                         .parameters({workEffortId: task.workEffortId, need: 'check', app: 'projects'}).call()?.visible) : tasks.filter((task) => visible.has(task.workEffortId))
                 rows = Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.decorate#WorkItemRows').parameters({taskList: shown}).call()?.rowList || [])
                 const sizes = {}
@@ -581,7 +581,7 @@ along with this software (see the LICENSE.md file). If not, see
             const types = kind === 'milestone' ? ['WetMilestone'] : kind === 'release' ? ['WetRelease'] : ['WetMilestone', 'WetRelease']
             const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             if (row != null && types.includes(row.workEffortTypeEnumId) && row.rootWorkEffortId) {
-                const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: row.rootWorkEffortId, need: 'none'}).call() || {}
+                const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: row.rootWorkEffortId, need: 'none'}).call() || {}
                 canView = !!access.canView; canUpdate = !!access.canUpdate; canManage = !!access.canManage
                 if (canView) { plan = row.getMap(); project = access.project }
                 // a client contact: no cost of it (design-projects.md §1.1; impl-projects.md P10)
@@ -700,7 +700,7 @@ along with this software (see the LICENSE.md file). If not, see
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             let projectIds = null
             if (rootWorkEffortId) {
-                const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'none'}).call() || {}
+                const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'none'}).call() || {}
                 if (!access.canView) return
                 projectIds = [rootWorkEffortId]
             } else if (!vis.allProjects) {
@@ -793,7 +793,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return
             }
             if (!rootWorkEffortId) { ec.message.addError(L('Choose the project')); return }
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             const release = kind === 'release'
             workEffortId = ec.service.sync().name(release ? 'mantle.work.ProjectServices.create#Release' : 'mantle.work.ProjectServices.create#Milestone')
@@ -944,7 +944,7 @@ along with this software (see the LICENSE.md file). If not, see
             for (const id of ids) {
                 ec.message.pushErrors()
                 try {
-                    const item = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
+                    const item = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
                     if (ec.message.hasError() || !item.visible) throw new Error(ec.resource.expand('${id} is not available', '', {id}))
                     if (remove) {
                         const current = Array.from(ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', workEffortId).condition('toWorkEffortId', id)
@@ -1300,7 +1300,7 @@ along with this software (see the LICENSE.md file). If not, see
             let project = null
             let access = {}
             if (rootWorkEffortId) {
-                access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'none'}).call() || {}
+                access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'none'}).call() || {}
                 if (!access.canView) { timeline.notAvailable = true; return }
                 project = access.project
                 timeline.project = {workEffortId: rootWorkEffortId, workEffortName: project.workEffortName || rootWorkEffortId, canUpdate: !!access.canUpdate,
@@ -1438,9 +1438,9 @@ along with this software (see the LICENSE.md file). If not, see
             const record = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             if (record == null) { ec.message.addError(L('${id} is not available', {id: workEffortId})); return }
             if (record.workEffortTypeEnumId === 'WetTask') {
-                ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
+                ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
             } else if (['WetMilestone', 'WetRelease'].includes(record.workEffortTypeEnumId)) {
-                ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: record.rootWorkEffortId || '', need: 'update'}).call()
+                ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: record.rootWorkEffortId || '', need: 'update'}).call()
             } else { ec.message.addError(L('${id} is not moved on the timeline', {id: workEffortId})); return }
             if (ec.message.hasError()) return
             const out = ec.service.sync().name('mantle.work.TaskServices.set#TaskDates').parameters({workEffortId: workEffortId, startDay: startDay,
@@ -1466,9 +1466,9 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text, values) => ec.resource.expand(ec.l10n.localize(text), '', values || {})
-            ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
+            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
             if (ec.message.hasError()) return
-            ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: toWorkEffortId, need: 'view', app: 'projects'}).call()
+            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: toWorkEffortId, need: 'view', app: 'projects'}).call()
             if (ec.message.hasError()) return
             const lagText = lagDays == null ? '' : String(lagDays).trim()
             const lag = lagText === '' ? null : Number(lagText)
@@ -1488,7 +1488,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
+            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.TaskServices.remove#TaskDependency').parameters({workEffortId: workEffortId, toWorkEffortId: toWorkEffortId}).call()
             if (ec.message.hasError()) return
@@ -1515,7 +1515,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             eventList = []
             failedSources = []
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'view'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'view'}).call() || {}
             if (ec.message.hasError()) return
             const dayOk = (text) => /^\d{4}-\d{2}-\d{2}$/.test(String(text || ''))
             if (!dayOk(start) || !dayOk(end) || String(end) < String(start)) { ec.message.addError(ec.l10n.localize('The range is two days, yyyy-MM-dd')); return }
@@ -1655,7 +1655,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const estimateId = ec.entity.find('mantle.work.effort.WorkEffortSetting').condition('workEffortId', projectId).condition('settingTypeEnumId', 'WstEstimateMilestone').one()?.settingValue
                 const isEstimate = estimateId === workEffortId
                 // billing shares, for those who manage money
-                const managesMoney = !!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+                const managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
                 let shareRows = [], lineOptions = [], dueCount = 0
                 if (managesMoney) {
                     const billing = ec.service.sync().name('mantle.work.ProjectServices.get#MilestoneBilling').parameters({workEffortId: workEffortId}).call() || {}

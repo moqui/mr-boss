@@ -178,7 +178,7 @@ feature("a confidential issue's task is nowhere for the tracker's project manage
             manages: Array.from(call("mantle.work.ProjectServices.get#VisibleProjectInfo", {}).managedProjectIds || []).includes(tracker.projectId),
             list: Array.from(call("ironstone.projects.WorkItemServices.find#WorkItems", { list: "all", text: "hole in the wall", withCounts: false }).rowList || [])
                 .some((row) => row.workEffortId === secret),
-            detail: !!call("ironstone.commons.TaskServices.get#TaskAccess", { workEffortId: secret, need: "check", app: "projects" }).visible,
+            detail: !!call("mantle.work.TaskServices.get#TaskAccess", { workEffortId: secret, need: "check", app: "projects" }).visible,
             today: JSON.stringify(call("ironstone.commons.CommonsServices.get#TodayView", {})).includes(secret),
             // a time entry asked for the task by its id: the item is offered, with its name, only to one who sees it
             time: Array.from(call("ironstone.projects.TimeServices.get#TimeEntryEdit", { workEffortId: secret }).edit?.itemOptions || [])

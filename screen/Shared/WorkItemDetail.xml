@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     the amounts for the Projects managers, ironstone.projects.TimeServices.get#ItemTime, impl-projects.md P6b), Development (when the item's project has the Code module on or a repository linked: its branches with
     ahead and behind, merge request and checks, Create branch and New merge request; its merge requests, commits and tags;
     ironstone.projects.CodeServices get#WorkItemDevelopment, read only when the tab is open), Files and Chatter.
-    The team of the item's project, its owner and assignees may change it (ironstone.commons.TaskServices.get#TaskAccess app
+    The team of the item's project, its owner and assignees may change it (mantle.work.TaskServices.get#TaskAccess app
     projects). The timer (impl-projects.md P6a): Start timer beside Assign to me, or Stop timer with the elapsed time while the
     user's timer runs on the item; one timer runs per person, so a start stops a timer on another item
     (mantle.work.TimesheetServices.start#Timer); the Time tab's Clock in and Clock out are the same timer (Start and Stop timer in
@@ -398,7 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="moveSubItem" method="post">
         <parameter name="workEffortId"/>
         <actions><script><![CDATA[
-            const access = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: subItemId, need: 'update', app: 'projects'}).call()
+            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: subItemId, need: 'update', app: 'projects'}).call()
             let out = null
             if (!ec.message.hasError()) out = ec.service.sync().name('mantle.work.TaskServices.move#Task').parameters({workEffortId: subItemId,
                 parentWorkEffortId: parentWorkEffortId || workEffortId, previousSiblingId: previousSiblingId || null}).call()

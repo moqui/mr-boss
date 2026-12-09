@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                 totalClientCostAllowed: num(draftProject.totalClientCostAllowed)}
             rateList = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectRates').parameters({workEffortId: workEffortId}).call()?.rateList || [])
             // the order line it fulfils (impl-projects.md P8b), for those who manage money
-            managesMoney = !!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             orderLineRows = []
             hasClient = false
             if (managesMoney) {

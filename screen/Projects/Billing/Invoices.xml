@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             clientView = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
-            managesMoney = !clientView && !!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            managesMoney = !clientView && !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             invoiceRows = []
             if (!managesMoney && !clientView) return
             const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }

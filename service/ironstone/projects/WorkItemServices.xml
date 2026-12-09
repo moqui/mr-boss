@@ -551,7 +551,7 @@ along with this software (see the LICENSE.md file). If not, see
             let root = rootWorkEffortId || null
             let parent = null
             if (parentWorkEffortId) {
-                const access = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: parentWorkEffortId, need: 'update', app: 'projects'}).call() || {}
+                const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: parentWorkEffortId, need: 'update', app: 'projects'}).call() || {}
                 if (ec.message.hasError()) return
                 parent = access.workEffort
                 if (root && parent.rootWorkEffortId !== root) { ec.message.addError(ec.resource.expand('${parentWorkEffortId} is in another project', '', {parentWorkEffortId})); return }
@@ -619,7 +619,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="valueText"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
                 const text = value == null ? '' : String(value).trim()
@@ -783,7 +783,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.pushErrors()
                 let reason = null
                 try {
-                    const access = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
+                    const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
                     if (!access.visible) reason = ec.l10n.localize('not available')
                     else if (!access.canUpdate || (action === 'delete' && !access.canManage && !access.isOwner)) reason = ec.l10n.localize('you may not change it')
                     else {
@@ -1023,10 +1023,10 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="otherId" from="String(otherWorkEffortId).trim()"/>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:otherId, need:'view', app:'projects'}"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:otherId, need:'view', app:'projects'}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="otherId == workEffortId"><return error="true" message="A work item is not linked to itself"/></if>
             <script><![CDATA[
@@ -1064,7 +1064,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="fromWorkEffortId != workEffortId &amp;&amp; toWorkEffortId != workEffortId"><return error="true" message="Not a link of ${workEffortId}"/></if>
             <entity-find entity-name="mantle.work.effort.WorkEffortAssoc" list="assocList">
@@ -1092,7 +1092,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
                 let rule = ''

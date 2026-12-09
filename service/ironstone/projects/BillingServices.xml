@@ -24,42 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Access ========== -->
 
-    <service verb="check" noun="Money" allow-remote="false">
-        <description>Money is for ADMIN and the holders of TIME_ENTRY_RATE (design-projects.md §1.1: the Projects managers), never for a
-            client (PROJECT_CLIENT, whatever its other groups: impl-projects.md P10); anyone else gets an error, or with need none only
-            the answer.</description>
-        <in-parameters><parameter name="need" default-value="error"/></in-parameters>
-        <out-parameters><parameter name="managesMoney" type="Boolean"/></out-parameters>
-        <actions><script><![CDATA[
-            managesMoney = !!ec.user.userId && !ec.user.hasPermission('PROJECT_CLIENT') && (ec.user.isInGroup('ADMIN') || ec.user.hasPermission('TIME_ENTRY_RATE'))
-            if (!managesMoney && need !== 'none') ec.message.addError(ec.l10n.localize('Only those who manage money see billing'))
-        ]]></script></actions>
-    </service>
-
-    <service verb="check" noun="RateAccess" allow-remote="false">
-        <description>What Rates shows the user (People P10, impl-people F57; design-projects §10, design-people §13 Rates): client
-            billing and contractors' worker rates to those who manage money (check#Money); an employee's pay rate (a RaprVendor
-            rate of a person employed now, mantle.humanres.EmploymentServices.get#PayRateAccess) to a holder of PAYROLL_VIEW too,
-            changed with PAYROLL_EDIT; the labor costing rates (RaprCost) read only to either. client, worker and cost say which
-            lists the user reads; payOnly that the worker rates are the employees' pay rates alone (PAYROLL_VIEW without money).
-            Never for a client (PROJECT_CLIENT). With need error, a user who reads none of them gets an error.</description>
-        <in-parameters><parameter name="need" default-value="error"/></in-parameters>
-        <out-parameters>
-            <parameter name="client" type="Boolean"/>
-            <parameter name="worker" type="Boolean"/>
-            <parameter name="cost" type="Boolean"/>
-            <parameter name="payOnly" type="Boolean"/>
-        </out-parameters>
-        <actions><script><![CDATA[
-            const money = !!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
-            const payroll = !!ec.user.userId && !ec.user.hasPermission('PROJECT_CLIENT') && ec.user.hasPermission('PAYROLL_VIEW')
-            client = money
-            worker = money || payroll
-            cost = money || payroll
-            payOnly = !money && payroll
-            if (!worker && need !== 'none') ec.message.addError(ec.l10n.localize('Rates are for those who manage money or payroll'))
-        ]]></script></actions>
-    </service>
+    <!-- check#Money and check#RateAccess, who manages money and reads which rates, are Mantle's:
+        mantle.work.ProjectBillingServices (MR-Upgrade §6.14) -->
 
     <service verb="get" noun="PayrollEmployees" allow-remote="false">
         <description>Of the people given, those whose pay rate a payroll user without money reads in Rates (check#RateAccess payOnly):
@@ -248,7 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!canView && need !== 'none') ec.message.addError(ec.resource.expand('Invoice ${invoiceId} is not available', '', {invoiceId}))
                 return
             }
-            const money = ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            const money = ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             if (money) {
                 const row = ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', invoiceId).disableAuthz().one()
                 const found = row ? (ec.service.sync().name('ironstone.projects.BillingServices.get#InvoiceProjects').parameters({invoiceIds: [invoiceId]}).call()?.invoiceMap || {})[invoiceId] : null
@@ -279,7 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             rowList = []; totals = {}; clientOptions = []; projectOptions = []
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
             const L = (text) => ec.l10n.localize(text)
             const out = ec.service.sync().name('mantle.work.ProjectServices.get#UnbilledSummary').parameters({workEffortId: rootWorkEffortId || null}).call() || {}
@@ -338,9 +304,9 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="draft" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             draft = null
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             const L = (text) => ec.l10n.localize(text)
             const out = ec.service.sync().name('mantle.work.ProjectServices.get#UnbilledSummary').parameters({workEffortId: workEffortId, withEntries: true}).call() || {}
@@ -378,103 +344,8 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <service verb="create" noun="ProjectInvoice">
-        <description>Unbilled's Create invoice (design-projects.md §10 CreateProjectInvoice): a client invoice of a project's approved
-            billable time (mantle.account.InvoiceServices.create#ProjectInvoiceItems with approvedOnly and billableOnly), the selected
-            entries only when timeEntryIds is given, and of its milestone billing shares due (milestoneIds, each 'milestoneId:orderId:orderItemSeqId'
-            or a milestone id: create#MilestoneInvoiceItems; impl-projects.md P8b), added to an open draft of the project to the same
-            client (invoiceId) or a new one dated invoiceDate with the payment terms; the time's lines per entry, per worker or one line
-            (entryGrouping). The project's expenses not billed through go with the time. For one who manages money and manages the
-            project; refused when the project has no client or vendor, a selected entry is not approved, invoiced already or has no rate,
-            or a selected share is not due. All or nothing, in one transaction.</description>
-        <in-parameters>
-            <parameter name="workEffortId" required="true"/>
-            <parameter name="invoiceId"/>
-            <parameter name="timeEntryIds" type="Object"><description>The selected entries: a list or a comma list.</description></parameter>
-            <parameter name="milestoneIds" type="Object"><description>The selected milestone shares: a list or a comma list.</description></parameter>
-            <parameter name="selection" type="Boolean" default="false"><description>The dialog's selection: none selected is an error
-                rather than all.</description></parameter>
-            <parameter name="entryGrouping" default-value="entry"/>
-            <parameter name="settlementTermId"/>
-            <parameter name="invoiceDate" type="Timestamp"/>
-        </in-parameters>
-        <out-parameters>
-            <parameter name="invoiceId"/>
-            <parameter name="itemCount" type="Integer"/>
-            <parameter name="message"/>
-        </out-parameters>
-        <actions><script><![CDATA[
-            const L = (text) => ec.l10n.localize(text)
-            itemCount = 0
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
-            if (ec.message.hasError()) return
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
-            if (ec.message.hasError()) return
-            if (!['entry', 'worker', 'all'].includes(entryGrouping)) { ec.message.addError(L('Group by entry, by worker or in one line')); return }
-            const out = ec.service.sync().name('mantle.work.ProjectServices.get#UnbilledSummary').parameters({workEffortId: workEffortId, withEntries: true}).call() || {}
-            if (ec.message.hasError()) return
-            const row = Array.from(out.projectList || [])[0]
-            if (!row) { ec.message.addError(L('The project has no billable time to invoice')); return }
-            if (!row.clientPartyId) { ec.message.addError(L('The project has no client')); return }
-            if (!row.vendorPartyId) { ec.message.addError(L('The project has no vendor to bill from')); return }
-            const listOf = (value) => value == null ? [] : (typeof value === 'string' ? value.split(',') : Array.from(value).map(String)).map((id) => id.trim()).filter((id) => id)
-            const ready = {}
-            for (const entry of Array.from(row.entryList || [])) if (entry.ready) ready[entry.timeEntryId] = entry
-            const givenTime = listOf(timeEntryIds)
-            const givenShares = Array.from(new Set(listOf(milestoneIds)))
-            if (selection && !givenTime.length && !givenShares.length) { ec.message.addError(L('Select the time or the milestones to invoice')); return }
-            // the shares due chosen, by milestone
-            const due = Array.from(row.milestoneDueList || [])
-            const shareKey = (share) => share.workEffortId + ':' + share.orderId + ':' + share.orderItemSeqId
-            const chosenShares = []
-            for (const key of givenShares) {
-                const matches = due.filter((share) => shareKey(share) === key || share.workEffortId === key)
-                if (!matches.length) { ec.message.addError(ec.resource.expand('Not a milestone share due: ${key}', '', {key})); return }
-                for (const share of matches) if (!chosenShares.includes(share)) chosenShares.push(share)
-            }
-            let chosen = []
-            if (givenTime.length) {
-                const selected = Array.from(new Set(givenTime))
-                const notReady = selected.filter((id) => !ready[id])
-                if (notReady.length) { ec.message.addError(ec.resource.expand('Not approved time to invoice: ${ids}', '', {ids: notReady.join(', ')})); return }
-                chosen = selected.map((id) => ready[id])
-            } else if (!selection) chosen = Object.values(ready)
-            if (!chosen.length && !chosenShares.length) { ec.message.addError(L('No approved time to invoice')); return }
-            const noRate = chosen.filter((entry) => entry.missingRate)
-            if (noRate.length) { ec.message.addError(ec.resource.expand('${count} entries have no client rate: set the rates first (${ids})', '', {count: noRate.length,
-                ids: noRate.slice(0, 5).map((entry) => entry.timeEntryId).join(', ')})); return }
-            if (invoiceId) {
-                const target = ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', invoiceId).disableAuthz().one()
-                if (!target || !Array.from(row.draftInvoiceList || []).some((inv) => inv.invoiceId === invoiceId)) {
-                    ec.message.addError(ec.resource.expand('Invoice ${invoiceId} is not an open draft of this project to its client', '', {invoiceId})); return }
-            }
-            const wasDisabled = ec.artifactExecution.disableAuthz()
-            try {
-                // the shares first (a new invoice of them when none is given), then the time on the same invoice
-                const byMilestone = {}
-                for (const share of chosenShares) (byMilestone[share.workEffortId] || (byMilestone[share.workEffortId] = [])).push(share)
-                for (const [milestoneId, shares] of Object.entries(byMilestone)) {
-                    for (const share of shares) {
-                        const made = ec.service.sync().name('mantle.account.InvoiceServices.create#MilestoneInvoiceItems').parameters({workEffortId: milestoneId,
-                            invoiceId: invoiceId || null, orderId: share.orderId, orderItemSeqId: share.orderItemSeqId, invoiceDate: invoiceDate || ec.user.nowTimestamp,
-                            settlementTermId: settlementTermId || null}).call() || {}
-                        if (ec.message.hasError()) return
-                        invoiceId = made.invoiceId
-                        itemCount += Number(made.invoiceItemCreatedCount || 0)
-                    }
-                }
-                if (chosen.length) {
-                    const made = ec.service.sync().name('mantle.account.InvoiceServices.create#ProjectInvoiceItems').parameters({workEffortId: workEffortId, invoiceId: invoiceId || null,
-                        approvedOnly: true, billableOnly: true, timeEntryIdList: chosen.map((entry) => entry.timeEntryId), entryGrouping: entryGrouping,
-                        settlementTermId: settlementTermId || null, invoiceDate: invoiceDate || ec.user.nowTimestamp}).call() || {}
-                    if (ec.message.hasError()) return
-                    invoiceId = made.invoiceId
-                    itemCount += Number(made.invoiceItemCreatedCount || 0)
-                }
-            } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
-            message = ec.resource.expand('Invoice ${invoiceId}: ${count} lines added', '', {invoiceId: invoiceId, count: itemCount})
-        ]]></script></actions>
-    </service>
+    <!-- create#ProjectInvoice, the project's client invoice from its time and milestone shares, is Mantle's:
+        mantle.work.ProjectBillingServices.create#ProjectInvoice (MR-Upgrade §6.14) -->
 
     <!-- ========== Invoices ========== -->
 
@@ -508,7 +379,7 @@ along with this software (see the LICENSE.md file). If not, see
             const lists = clientView ? ['sent', 'overdue', 'paid', 'all'] : ['drafts', 'toSend', 'sent', 'overdue', 'paid', 'worker', 'all']
             if (!lists.includes(list)) list = 'all'
             if (!clientView) {
-                ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+                ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
                 if (ec.message.hasError()) return
             }
             const L = (text) => ec.l10n.localize(text)
@@ -946,7 +817,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             rowList = []; counts = {}
-            const rateAccess = ec.service.sync().name('ironstone.projects.BillingServices.check#RateAccess').call() || {}
+            const rateAccess = ec.service.sync().name('mantle.work.ProjectBillingServices.check#RateAccess').call() || {}
             if (ec.message.hasError()) return
             const purposes = ['RaprClient', 'RaprVendor', 'RaprCost'].filter((purpose) => rateAccess[{RaprClient: 'client', RaprVendor: 'worker', RaprCost: 'cost'}[purpose]])
             for (const purpose of purposes) counts[purpose] = 0
@@ -1088,7 +959,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rateAmountId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            const rateAccess = ec.service.sync().name('ironstone.projects.BillingServices.check#RateAccess').call() || {}
+            const rateAccess = ec.service.sync().name('mantle.work.ProjectBillingServices.check#RateAccess').call() || {}
             if (ec.message.hasError()) return
             const text = String(rateAmount ?? '').trim().replace(/,/g, '')
             if (!/^\d+(\.\d{1,4})?$/.test(text)) { ec.message.addError(L('The rate is an amount, 0 or more')); return }
@@ -1171,7 +1042,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            const rateAccess = ec.service.sync().name('ironstone.projects.BillingServices.check#RateAccess').call() || {}
+            const rateAccess = ec.service.sync().name('mantle.work.ProjectBillingServices.check#RateAccess').call() || {}
             if (ec.message.hasError()) return
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const wasDisabled = ec.artifactExecution.disableAuthz()
@@ -1248,7 +1119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="answer" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             answer = null
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
             const L = (text) => ec.l10n.localize(text)
             if (workEffortId) {
@@ -1342,7 +1213,7 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
             if (ec.message.hasError()) return
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
             const org = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call()?.organizationPartyId
             if (!org) { ec.message.addError(L('You belong to no organization, so there is nowhere to keep the setting')); return }
@@ -1376,9 +1247,9 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="money" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             money = null
-            const managesMoney = ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            const managesMoney = ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             if (!managesMoney) return
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
             if (!access.canView) return
             const L = (text) => ec.l10n.localize(text)
             const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectMoneySummary').parameters({workEffortId: workEffortId}).call() || {}
@@ -1478,8 +1349,8 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             optionList = []
-            if (!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney) return
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
+            if (!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney) return
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
             if (!access.canManage) return
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
@@ -1525,9 +1396,9 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             if (orderLine) { const parts = String(orderLine).split(':'); orderId = parts[0]; orderItemSeqId = parts[1] }
             if (!orderId || !orderItemSeqId) { ec.message.addError(L('Choose the order line')); return }
@@ -1565,7 +1436,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
             const access = ec.service.sync().name('ironstone.projects.PlanningServices.get#PlanItemAccess').parameters({workEffortId: workEffortId, kind: 'milestone'}).call() || {}
             if (ec.message.hasError()) return
@@ -1598,7 +1469,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="invoiceId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
             const access = ec.service.sync().name('ironstone.projects.PlanningServices.get#PlanItemAccess').parameters({workEffortId: workEffortId, kind: 'milestone'}).call() || {}
             if (ec.message.hasError()) return
@@ -1628,7 +1499,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rowList" type="List"/><parameter name="totalText"/></out-parameters>
         <actions><script><![CDATA[
             rowList = []; totalText = ''
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
             const out = ec.service.sync().name('mantle.work.ProjectServices.get#UnbilledSummary').parameters({workEffortId: rootWorkEffortId || null, clientPartyId: clientPartyId || null}).call() || {}
             if (ec.message.hasError()) return
@@ -1668,7 +1539,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             canView = false; canManage = false; projectIds = []
-            const money = ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            const money = ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             if (money) {
                 const wasDisabled = ec.artifactExecution.disableAuthz()
                 try {
@@ -1690,7 +1561,7 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     for (const id of ids) {
                         if (!id) continue
-                        const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: id, need: 'none'}).call() || {}
+                        const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: id, need: 'none'}).call() || {}
                         if (!access.canView) continue
                         projectIds.push(id)
                         if (access.canManage) canManage = true
@@ -1804,9 +1675,9 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="milestoneId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.BillingServices.check#Money').call()
+            ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').call()
             if (ec.message.hasError()) return
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             const wasDisabled = ec.artifactExecution.disableAuthz()
             let out = {}

@@ -319,7 +319,7 @@ feature(
                     levels,
                     billing: render("Billing", {}),
                     unbilled: render("Billing/Unbilled", {}),
-                    money: service("ironstone.projects.BillingServices.check#Money", {need: "none"})
+                    money: service("mantle.work.ProjectBillingServices.check#Money", {need: "none"})
                 }
             })
         },

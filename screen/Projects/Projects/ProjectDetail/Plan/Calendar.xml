@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="calendarSetup" method="get" read-only="true">
         <actions><script><![CDATA[
             const projectId = ec.context.get('projectTabId') || null
-            const access = projectId ? ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'none'}).call() || {} : {}
+            const access = projectId ? ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'none'}).call() || {} : {}
             if (!access.canView) { ec.web.sendJsonResponse({project: {workEffortId: workEffortId || null, workEffortName: '', canUpdate: false, notAvailable: true}}); return }
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarSetup').call() || {}
             ec.message.clearErrors()
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createEvent">
         <actions><script><![CDATA[
             const projectId = ec.context.get('projectTabId') || ''
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
             if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.create#QuickEvent').parameters({workEffortName: workEffortName || '',
                 start: start || '', end: end || null, allDay: allDay || 'N', calendarId: calendarId || null, facilityId: facilityId || null,

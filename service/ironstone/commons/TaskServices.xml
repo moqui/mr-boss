@@ -46,140 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Access ========== -->
 
-    <service verb="get" noun="TaskAccess" allow-remote="false">
-        <description>Whether the current user may see and change a task: found (a WetTask), visible (get#RecordLinkInfo with
-            checkOnly), the user's current roles on it (not declined or unassigned), isOwner, isAssignee, isWatcher (the Watcher
-            role or a RecordFollower row) and canUpdate (owner or assignee; never in a closed project or for a production run's operation, F38, which is not found in Projects; a maintenance work order and its steps are not
-            found at all, MANAGED_WORK naming the work order to open in Maintenance, impl-maintenance P3). need: check answers without an error, view adds
-            "not available" when it is not found or not visible, update adds an error also when the user may not change it.</description>
-        <in-parameters>
-            <parameter name="workEffortId" required="true"/>
-            <parameter name="need" default-value="view"/>
-            <parameter name="app" default-value="commons"><description>commons, or projects: IronStone Projects' rule (design-projects.md
-                §1.1): an item of a project the user sees (mantle.work.ProjectServices.get#VisibleProjectInfo; a Restricted or
-                Confidential one for its parties and the project's managers) is visible, besides the Commons rule; and its owner,
-                its assignees, the project's team (a current role on the project other than a client's) and ADMIN may change it,
-                its project's managers (and a Projects manager who sees it) manage it too (canManage).</description></parameter>
-        </in-parameters>
-        <out-parameters>
-            <parameter name="found" type="Boolean"/>
-            <parameter name="visible" type="Boolean"/>
-            <parameter name="workEffort" type="Map"/>
-            <parameter name="roleList" type="List"/>
-            <parameter name="isOwner" type="Boolean"/>
-            <parameter name="isAssignee" type="Boolean"/>
-            <parameter name="isWatcher" type="Boolean"/>
-            <parameter name="isParty" type="Boolean"/>
-            <parameter name="canUpdate" type="Boolean"/>
-            <parameter name="isMember" type="Boolean"><description>projects: on the item's project's team</description></parameter>
-            <parameter name="canManage" type="Boolean"><description>projects: a manager of the item's project</description></parameter>
-        </out-parameters>
-        <actions><script><![CDATA[
-            found = false; visible = false; workEffort = null; roleList = []
-            isOwner = false; isAssignee = false; isWatcher = false; isParty = false; canUpdate = false; isMember = false; canManage = false
-            const notAvailable = () => ec.resource.expand('Task ${workEffortId} is not available', '', {workEffortId: workEffortId})
-            const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
-            if (row == null || row.workEffortTypeEnumId !== 'WetTask') {
-                if (need !== 'check') ec.message.addError(notAvailable())
-                return
-            }
-            // a confidential issue's task (Smithy) that the user is no Owner of is as a task that does not exist, whatever the role
-            // on its project and for its own parties too (projects/HiddenItems.js; Mantle's get#VisibleProjectInfo hiddenItemIds)
-            if (!ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').shown(workEffortId)) {
-                if (need !== 'check') ec.message.addError(notAvailable())
-                return
-            }
-            // a production run's operation (a WetTask whose root or parent is a WepProductionRun, impl-manufacturing F38) is
-            // shop-floor work, changed only through Manufacturing's production services: no work item in Projects, and
-            // read only in Commons
-            const productionRun = (id) => !!id && ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', id)
-                    .selectField('purposeEnumId').disableAuthz().one()?.purposeEnumId === 'WepProductionRun'
-            const production = row.purposeEnumId === 'WepProductionRun' || productionRun(row.rootWorkEffortId)
-                    || (row.parentWorkEffortId !== row.rootWorkEffortId && productionRun(row.parentWorkEffortId))
-            if (production && app === 'projects') {
-                if (need !== 'check') ec.message.addError(notAvailable())
-                return
-            }
-            // a maintenance work order and its steps (managed work, impl-maintenance P3) are no task here: they are worked from
-            // their work order in Maintenance, and the generic task services refuse them (MANAGED_WORK)
-            if (ec.resource.script('component://mr-mantle/service/mantle/work/WorkProcesses.js').managedIds([workEffortId]).length) {
-                if (need !== 'check') ec.message.addError(ec.resource.expand('MANAGED_WORK: Work ${workEffortId} is a maintenance work order\'s; open it in Maintenance (/qapps/Maintenance/WorkOrders/WorkOrderDetail?workEffortId=${rootId})', '',
-                        {workEffortId: workEffortId, rootId: row.rootWorkEffortId || workEffortId}))
-                return
-            }
-            found = true
-            // Projects: the project's visibility first (get#VisibleProjectInfo, impl-projects.md F1)
-            let projectVisible = false
-            let projectInfo = null
-            if (app === 'projects' && row.rootWorkEffortId) {
-                projectInfo = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-                const ids = (name) => Array.from(projectInfo[name] || [])
-                projectVisible = !!projectInfo.allProjects || (ids('visibleProjectIds').includes(row.rootWorkEffortId)
-                        && (!['WevRestricted', 'WevConfidential'].includes(row.visibilityEnumId) || ids('managedProjectIds').includes(row.rootWorkEffortId)
-                            || ids('restrictedItemIds').includes(workEffortId)))
-                // a client contact: an item shared with it only (impl-projects.md P10)
-                if (projectInfo.itemVisibilityIds && !ids('itemVisibilityIds').includes(row.visibilityEnumId)) projectVisible = false
-            }
-            const info = projectVisible ? {recordVisible: true} : ec.service.sync().name('mantle.party.CommunicationServices.get#RecordLinkInfo').parameters({
-                recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId, checkOnly: true}).call()
-            if (ec.message.hasError()) return
-            visible = info?.recordVisible === true
-            if (!visible) {
-                ec.logger.info(`Task ${workEffortId} is not visible to user ${ec.user.userId}: ${info?.notVisibleReason || ''}`)
-                if (need !== 'check') ec.message.addError(notAvailable())
-                return
-            }
-            workEffort = row.getMap()
-            const partyId = ec.user.userAccount?.partyId || null
-            const cf = ec.entity.conditionFactory
-            if (partyId) {
-                for (const wep of ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId).condition('partyId', partyId)
-                        .condition(cf.makeConditionDate('fromDate', 'thruDate', null))
-                        .condition(cf.makeCondition('statusId', 'not-in', ['WeptDeclined', 'WeptUnassigned'], true)).list()) {
-                    if (!roleList.includes(wep.roleTypeId)) roleList.push(wep.roleTypeId)
-                }
-            }
-            isOwner = !!partyId && row.ownerPartyId === partyId
-            isAssignee = roleList.includes('Assignee')
-            isParty = roleList.length > 0
-            isWatcher = roleList.includes('Watcher') || ec.entity.find('mantle.party.communication.RecordFollower')
-                    .condition('recordEntityName', 'mantle.work.effort.WorkEffort').condition('recordId', workEffortId)
-                    .condition('userId', ec.user.userId).count() > 0
-            canUpdate = isOwner || isAssignee
-            if (app === 'projects' && row.rootWorkEffortId) {
-                if (!projectInfo) projectInfo = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-                const clientRoles = ['Customer', 'CustomerBillTo', 'ClientManager', 'ClientBilling']
-                isMember = !!partyId && ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', row.rootWorkEffortId)
-                        .condition('partyId', partyId).condition(cf.makeConditionDate('fromDate', 'thruDate', null))
-                        .condition(cf.makeCondition('roleTypeId', 'not-in', clientRoles)).count() > 0
-                canManage = !!projectInfo.allProjects || Array.from(projectInfo.managedProjectIds || []).includes(row.rootWorkEffortId)
-                        || (projectVisible && ec.user.isInGroup('BOSS_PROJECT_MANAGER'))
-                canUpdate = canUpdate || isMember || canManage || roleList.includes('Manager')
-                // a client contact changes nothing (impl-projects.md P10; P10b opens its messages)
-                if (projectInfo.isClient) {
-                    isMember = false; canManage = false; canUpdate = false
-                    // and no cost of it (design-projects.md §1.1)
-                    for (const field of ['actualCost', 'actualClientCost', 'totalClientCostAllowed', 'costUomId']) delete workEffort[field]
-                }
-            }
-            const closedProject = row.rootWorkEffortId && ec.entity.find('mantle.work.effort.WorkEffort')
-                    .condition('workEffortId', row.rootWorkEffortId).one()?.statusId === 'WeClosed'
-            if (closedProject) canUpdate = false
-            if (production) {
-                canUpdate = false
-                // and no cost of it: the task roll-up writes the operation's cost at pay rates (F36)
-                for (const field of ['actualCost', 'actualClientCost', 'totalClientCostAllowed', 'costUomId']) delete workEffort[field]
-                if (need === 'update') ec.message.addError(ec.resource.expand('Operation ${workEffortId} is production work: record it on the shop floor in Manufacturing', '', {workEffortId: workEffortId}))
-                return
-            }
-            if (need === 'update' && closedProject) {
-                ec.message.addError(ec.l10n.localize('PROJECT_CLOSED: The project is closed; reopen it before changing its work or plan'))
-                return
-            }
-            if (need === 'update' && !canUpdate)
-                ec.message.addError(ec.resource.expand('You may not change task ${workEffortId}', '', {workEffortId: workEffortId}))
-        ]]></script></actions>
-    </service>
+    <!-- get#TaskAccess, who may see and change a task, is Mantle's: mantle.work.TaskServices.get#TaskAccess (MR-Upgrade §6.14) -->
 
     <!-- ========== The list ========== -->
 
@@ -660,7 +527,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="workEffortName"/><parameter name="statusLabel"/><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="app != 'projects' &amp;&amp; !['WeInPlanning', 'WeInProgress', 'WeOnHold', 'WeInReview', 'WeInTesting', 'WeComplete', 'WeCancelled'].includes(toStatusId)">
                 <!-- the status by its words (Closed, Approved), never its id -->
@@ -690,7 +557,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="isDone" type="Boolean"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="fromStatusId" from="access.workEffort.statusId"/>
             <set field="isDone" from="!['WeComplete', 'WeClosed'].includes(fromStatusId)"/>
@@ -713,7 +580,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="valueText"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
                 const text = value == null ? '' : String(value).trim()
@@ -762,7 +629,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
                 if (expectedRevision) {
@@ -819,7 +686,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="dueChanged" type="Boolean"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="!access.isParty"><return error="true" message="Today has the tasks you are on: assign this one to yourself first"/></if>
             <if condition="['WeComplete', 'WeClosed', 'WeCancelled'].includes(access.workEffort.statusId)">
@@ -858,7 +725,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find-one entity-name="mantle.party.PartyDetail" value-field="assignee"><field-map field-name="partyId" from="assignToPartyId"/></entity-find-one>
             <if condition="assignee == null || assignee.disabled == 'Y' || (assignee.privateOwnerUserId &amp;&amp; assignee.privateOwnerUserId != ec.user.userId)">
@@ -915,7 +782,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.pushErrors()
                 let reason = null
                 try {
-                    const access = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check'}).call() || {}
+                    const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check'}).call() || {}
                     if (!access.visible) reason = ec.l10n.localize('not available')
                     else if (!access.canUpdate) reason = ec.l10n.localize('you may not change it')
                     else if (action === 'complete' && ['WeComplete', 'WeClosed'].includes(access.workEffort.statusId)) reason = null
@@ -998,7 +865,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="canManage" type="Boolean"/>
         </out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'check', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'check', app:app}" out-map="access"/>
             <set field="found" from="!!access.found"/>
             <set field="visible" from="!!access.visible"/>
             <if condition="!visible"><return/></if>
@@ -1155,7 +1022,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="subTaskId"/><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <!-- a sub-task goes into the parent's project only for one who may put tasks in it (SEC-BOS-110), not any assignee; a
                 root that is no project (a production run's, a goal's) is no project to check -->
@@ -1187,7 +1054,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="newWorkEffortId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="base" from="access.workEffort"/>
             <set field="cloneName" from="ec.resource.expand('${name} (copy)', '', {name:(base.workEffortName || workEffortId)})"/>
@@ -1225,7 +1092,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="requestId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find entity-name="mantle.work.effort.WorkEffortRecord" list="partyLinkList" limit="1">
                 <econdition field-name="workEffortId"/><econdition field-name="recordEntityName" value="mantle.party.Party"/></entity-find>
@@ -1254,7 +1121,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="!access.isOwner &amp;&amp; !access.canManage"><return error="true" message="${ec.l10n.localize('Only the task\'s owner may delete it; cancel it instead')}"/></if>
             <script><![CDATA[
@@ -1296,7 +1163,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="timeEntryId"/><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find entity-name="mantle.work.time.TimeEntry" list="openList" limit="1">
                 <econdition field-name="workEffortId"/><econdition field-name="partyId" from="ec.user.userAccount.partyId"/>
@@ -1319,7 +1186,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="hours" type="BigDecimal"/><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find entity-name="mantle.work.time.TimeEntry" list="openList" limit="1">
                 <econdition field-name="workEffortId"/><econdition field-name="partyId" from="ec.user.userAccount.partyId"/>
@@ -1344,7 +1211,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="timeEntryId"/><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="!(toDecimal(hours).compare(0) &gt; 0 &amp;&amp; toDecimal(hours).compare(24) &lt;= 0)"><return error="true" message="Hours are more than 0 and at most 24"/></if>
             <service-call name="mantle.work.TaskServices.add#TaskTime" out-map="timeOut" in-map="{workEffortId:workEffortId, partyId:ec.user.userAccount.partyId,
@@ -1365,7 +1232,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <entity-find-one entity-name="mantle.work.time.TimeEntry" value-field="entry"/>
             <if condition="entry == null || entry.workEffortId != workEffortId || entry.partyId != ec.user.userAccount?.partyId">
