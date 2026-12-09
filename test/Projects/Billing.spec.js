@@ -169,7 +169,7 @@ feature("the invoice dialog refuses nothing selected, and a project with no clie
             call("create#mantle.work.effort.WorkEffortParty", { workEffortId: PROJECT, partyId: "BIL_CLIENT", roleTypeId: "Customer", fromDate: "2027-01-01 00:00:00" })
         })
         const noneSelected = post("Billing/Unbilled/CreateInvoice/createInvoice", { workEffortId: PROJECT, entryGrouping: "entry" })
-        const joeSummary = as("joe.developer", () => sys(() => errorOf("ironstone.projects.BillingServices.create#ProjectInvoice", { workEffortId: PROJECT })))
+        const joeSummary = as("joe.developer", () => sys(() => errorOf("mantle.work.ProjectBillingServices.create#ProjectInvoice", { workEffortId: PROJECT })))
         return { noClient, unbilled, noneSelected, joeSummary, invoiced: entries().filter((row) => row.invoiceId).length }
     },
     then({ noClient, unbilled, noneSelected, joeSummary, invoiced }) {

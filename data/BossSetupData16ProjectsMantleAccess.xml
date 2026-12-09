@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The Projects managers manage the projects they see: Mantle's PROJECT_MANAGE, which mantle.work.ProjectServices.get#ProjectAccess and
+    mantle.work.TaskServices.get#TaskAccess check since they moved to Mantle (mr-marble plan/MR-Upgrade.md §6.14); as IronStone's
+    services they held this group by name. With its capability registry row (BossSetupData08CapabilityRegistry.xml). Seed, so a
+    database made before it gets it with the move, or its project managers would manage only the projects they are managers of. -->
+<entity-facade-xml type="seed">
+    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="PROJECT_MANAGE" fromDate="0"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="PROJECT_MANAGE" capabilityKindEnumId="CpkEdit"/>
+</entity-facade-xml>

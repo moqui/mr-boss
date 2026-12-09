@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             // what the user reads (check#RateAccess): client billing with money, worker pay with money or payroll, labor costing read only
-            rateAccess = ec.service.sync().name('ironstone.projects.BillingServices.check#RateAccess').parameters({need: 'none'}).call() || {}
+            rateAccess = ec.service.sync().name('mantle.work.ProjectBillingServices.check#RateAccess').parameters({need: 'none'}).call() || {}
             const purposes = [['RaprClient', 'Client billing', 'sym_o_request_quote', 'client'], ['RaprVendor', 'Worker pay', 'sym_o_badge', 'worker'],
                 ['RaprCost', 'Labor costing', 'sym_o_calculate', 'cost']].filter((entry) => rateAccess[entry[3]])
             if (!purposes.some((entry) => entry[0] === purpose)) purpose = purposes.length ? purposes[0][0] : 'RaprClient'

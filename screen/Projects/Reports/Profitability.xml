@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions><script><![CDATA[
         const L = (text) => ec.l10n.localize(text)
         const pct = (value) => value == null ? '' : ec.l10n.format(Math.round(Number(String(value)) * 10) / 10, '#,##0.#') + '%'
-        managesMoney = !!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+        managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
         ec.message.clearErrors()
         if (!basis) basis = 'billable'
         projectRows = []; clientRows = []; projectRowsCount = 0; clientRowsCount = 0; rowsFound = false; hasChart = false; chartHtml = ''; chartTui = {t: 'text', text: ''}

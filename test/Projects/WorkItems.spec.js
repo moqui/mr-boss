@@ -59,7 +59,7 @@ feature("closed project work is read only in Projects and Commons, while its man
                 workEffortName: "Closed access task", ownerPartyId: "EX_JOHN_DOE"})
             call("update#mantle.work.effort.WorkEffort", {workEffortId: projectId, statusId: "WeClosed"})
         })
-        const access = (app) => sys(() => call("ironstone.commons.TaskServices.get#TaskAccess", {workEffortId: projectId + "-1", app, need: "check"}))
+        const access = (app) => sys(() => call("mantle.work.TaskServices.get#TaskAccess", {workEffortId: projectId + "-1", app, need: "check"}))
         const refusal = (service, parameters) => sys(() => {
             try { call(service, parameters); return ec.message.getErrorsString() || "" }
             catch (error) { return String(error.message || error) }
@@ -67,7 +67,7 @@ feature("closed project work is read only in Projects and Commons, while its man
         })
         const projects = access("projects")
         const commons = access("commons")
-        const project = sys(() => call("ironstone.projects.ProjectServices.get#ProjectAccess", {workEffortId: projectId, need: "none"}))
+        const project = sys(() => call("mantle.work.ProjectServices.get#ProjectAccess", {workEffortId: projectId, need: "none"}))
         const settings = sys(() => call("ironstone.projects.ProjectServices.get#ProjectSettingsInfo", {workEffortId: projectId}).info)
         const team = sys(() => call("ironstone.projects.ProjectServices.get#ProjectTeam", {workEffortId: projectId}))
         const fixedAdd = post("Projects/ProjectDetail/WorkItems/quickAdd", {workEffortId: projectId, projectId: "IRON",
@@ -78,7 +78,7 @@ feature("closed project work is read only in Projects and Commons, while its man
         const described = post("Projects/ProjectDetail/Overview/saveDescription", {workEffortId: projectId, description: "Refused description"})
         const description = one("mantle.work.effort.WorkEffort", {workEffortId: projectId}).description
         const otherReopen = as("joe.developer", () => refusal("ironstone.projects.ProjectServices.set#ProjectStatus", {workEffortId: projectId, statusId: "WeInPlanning"}))
-        const managerScope = refusal("ironstone.projects.ProjectServices.get#ProjectAccess", {workEffortId: projectId, need: "manage"})
+        const managerScope = refusal("mantle.work.ProjectServices.get#ProjectAccess", {workEffortId: projectId, need: "manage"})
         const reopened = refusal("ironstone.projects.ProjectServices.set#ProjectStatus", {workEffortId: projectId, statusId: "WeInPlanning"})
         return {projects, commons, project, settings, team, fixedAdd, misplacedCount, renamed, changedName, described, description, otherReopen, managerScope, reopened,
             status: one("mantle.work.effort.WorkEffort", {workEffortId: projectId}).statusId,

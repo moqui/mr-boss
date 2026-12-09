@@ -81,7 +81,7 @@ function mayName(workEffortId) {
         try {
             return !!ec.service
                 .sync()
-                .name("ironstone.commons.TaskServices.get#TaskAccess")
+                .name("mantle.work.TaskServices.get#TaskAccess")
                 .parameters({workEffortId: effort.workEffortId, need: "check", app: effort.rootWorkEffortId ? "projects" : "commons"})
                 .call()?.visible
         } catch (error) {

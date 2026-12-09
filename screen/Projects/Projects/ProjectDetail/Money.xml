@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- ProjectMoney (design-projects.md §4 ProjectMoney; style-guide §3.3 Detail; impl-projects.md P8b): the project's money, for those who
-    manage money (ironstone.projects.BillingServices.check#Money: TIME_ENTRY_RATE holders and ADMIN); anyone else sees that it is theirs. Always
+    manage money (mantle.work.ProjectBillingServices.check#Money: TIME_ENTRY_RATE holders and ADMIN); anyone else sees that it is theirs. Always
     there (impl-projects.md F24): without the Money module the project's money is still here. The number cards: value at the client
     rates, budget used, invoiced, unbilled, milestone shares due. The boxes (service/ironstone/projects/BillingServices.xml get#ProjectMoney over
     mantle.work.ProjectServices.get#ProjectMoneySummary): Budget and actuals (the billing basis and the caps against the hours and their

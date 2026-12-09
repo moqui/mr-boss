@@ -1,5 +1,9 @@
 # IronStone BOSS — Projects implementation
 
+Dec 9, 2026 — mr-marble MR-Upgrade §6.14: `get#TaskAccess`, `get#ProjectAccess`, `check#Money`, `check#RateAccess` and
+`create#ProjectInvoice` are Mantle's (`mantle.work`), and Projects and Commons call them there; `BOSS_PROJECT_MANAGER` holds
+Mantle's `PROJECT_MANAGE` for what the group name gave. Mantle's generic task writes now check the user, so a work item's
+"blocks" link needs the right to change the other item (it waits on this one; `add#WorkItemLink` refuses it by name).
 Nov 12, 2026 — impl-maintenance P11 (owner contract, design-projects ProjectMoney): `get#ProjectMoneySummary` and `get#ProjectMoney` add the
 maintenance work charged to the project and its cost by currency, shown in a Maintenance box of the Money tab; Projects' specs pass unchanged.
 Oct 22, 2026 — built: P0 through P11 done; what remains is §7 Later and the open findings of §6. Oct 28, 2026
