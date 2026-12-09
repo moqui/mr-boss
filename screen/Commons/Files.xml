@@ -365,7 +365,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- Transcribe an audio or video file (mr-moqui plans/Machine-Learning.md §2.9, "Made from a file"): a job of the user's
+    <!-- Transcribe an audio or video file (mr-moqui plans/archive/Machine-Learning.md §2.9, "Made from a file"): a job of the user's
         own on the server (CallTranscriptServices transcribe#File, run by the files' transcripts' drain), so no request
         waits on the model and leaving the page loses nothing. transcribeFile starts it, transcriptStatus answers it (by
         fileTranscriptId, or the user's latest not yet saved) with its progress, and once it is done the save dialog
