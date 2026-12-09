@@ -66,6 +66,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="status">
         <actions>
+            <!-- this app root's edit gate (get#ProductDetail's canEdit: no catalog edit from a Purchasing, Warehouse,
+                Manufacturing, Sales or Customer Service root), then Mantle's own check -->
+            <if condition="!canEdit"><return error="true" message="${ec.l10n.localize('Catalog record is not available for this action')}"/></if>
             <service-call name="mantle.product.CatalogRecordServices.transition#ProductStatus" in-map="context"/>
         </actions>
         <default-response url=".">
@@ -87,6 +90,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="deleteDraft">
         <actions>
+            <!-- this app root's edit gate (get#ProductDetail's canEdit: no catalog edit from a Purchasing, Warehouse,
+                Manufacturing, Sales or Customer Service root), then Mantle's own check -->
+            <if condition="!canEdit"><return error="true" message="${ec.l10n.localize('Catalog record is not available for this action')}"/></if>
             <service-call name="mantle.product.CatalogRecordServices.delete#UnusedDraft" in-map="{productId:productId}"/>
         </actions>
         <default-response url="../List"/>

@@ -357,7 +357,11 @@ feature("catalog writes need the editor grant over the owner, and shared records
                     {baseProductId: "BOSS_PRD_OWN", productId: "DENIED_CLONE"},
                     "Catalog editor authority is required"
                 ],
-                ["mantle.product.CatalogRecordServices.delete#UnusedDraft", {productId: "BOSS_PRD_DRAFT"}, "Catalog edit authority is required"],
+                [
+                    "mantle.product.CatalogRecordServices.delete#UnusedDraft",
+                    {productId: "BOSS_PRD_DRAFT"},
+                    "Catalog edit authority is required"
+                ],
                 [
                     "ironstone.products.CategoryServices.store#Category",
                     {productCategoryId: "BOSS_PRD_CAT", categoryName: "Denied"},
