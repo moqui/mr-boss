@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
     menu, starts a job on the server (transcribeFile), shown in a card with its progress (transcriptStatus, polled) and a
     stop; when it is done the save dialog opens (m-transcript-save, webroot WebrootCall.js, which the shell registers for
     every signed-in page): a page in Knowledge or a Markdown file in the user's Files, private to them (mr-moqui
-    plans/Machine-Learning.md §2.9). The page asks for the user's job when it opens, so one still running shows its
-    progress again, and one done and not saved offers Save and Discard.
+    plans/archive/Machine-Learning.md §2.9). The page asks for the user's job when it opens, so one still running shows
+    its progress again, and one done and not saved offers Save and Discard.
     The view is in the URL (drive, path, view, tag, q, file) read from $root.currentParameters, so a view is a link; every
     read and change is a JSON transition of Files.xml. While a subscreen (Drives, DriveSettings, Shares) is in the path only it
     shows. On a phone the rail and the details open over the page and the folder is a list. Keys (the Files scope): Up and
@@ -1214,7 +1214,7 @@ module.exports = {
             if (actions[key]) actions[key]();
         },
 
-        // ---- a file's transcript (mr-moqui plans/Machine-Learning.md §2.9): a job on the server, one at a time for a user,
+        // ---- a file's transcript (mr-moqui plans/archive/Machine-Learning.md §2.9): a job on the server, one at a time for a user,
         // polled while it waits or runs; then the save dialog ----
         canTranscribe(row) { return !row.isDirectory && (row.fileType === 'audio' || row.fileType === 'video'); },
         transcribeRow(row) {

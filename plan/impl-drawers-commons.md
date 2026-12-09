@@ -590,7 +590,8 @@ Built Oct 19:
   - Shares is three boxes (with me, by me, links), not tabs.
   - Not built: PDF previews through Chromium, extracted text for search, file comments, office previews.
 
-Dec 9: Transcribe on an audio or video file (mr-moqui plans/Machine-Learning.md §2.9, M8): `Files.xml` `transcribeFile`,
+Dec 9: Transcribe on an audio or video file (mr-moqui plans/archive/Machine-Learning.md §2.9, M8): `Files.xml`
+`transcribeFile`,
 `transcriptStatus`, `discardTranscript`, `transcriptOptions` and `saveTranscript` (`service/ironstone/commons/FileTranscripts.js`,
 plain messages by reasonCode) over the framework's `CallTranscriptServices`, where a file's transcript is a job of the
 user's own; a card with its progress, polled, shown again when the page opens; the shared `m-transcript-save` dialog of

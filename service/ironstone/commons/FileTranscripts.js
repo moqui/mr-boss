@@ -1,10 +1,10 @@
 // Transcribe in Commons Files (screen/Commons/Files.xml transcribeFile, transcriptStatus, discardTranscript,
-// transcriptOptions and saveTranscript; mr-moqui plans/Machine-Learning.md §2.9, "Made from a file"): the answers of
-// mr-moqui's CallTranscriptServices, called with authorization off as the Calls screens do (each checks the signed-in
-// user itself), made into what the screen shows. A file's transcript is a job of the user's own: started here, polled
-// for its progress, saved from the job (its document never comes to the browser) or discarded. Every refusal and every
-// failed job is a plain message by its reasonCode; the services' own text (a provider's or the media helper's error)
-// goes to the log, never to the user. CC0 plus patent grant.
+// transcriptOptions and saveTranscript; mr-moqui plans/archive/Machine-Learning.md §2.9, "Made from a file"): the
+// answers of mr-moqui's CallTranscriptServices, called with authorization off as the Calls screens do (each checks the
+// signed-in user itself), made into what the screen shows. A file's transcript is a job of the user's own: started
+// here, polled for its progress, saved from the job (its document never comes to the browser) or discarded. Every
+// refusal and every failed job is a plain message by its reasonCode; the services' own text (a provider's or the media
+// helper's error) goes to the log, never to the user. CC0 plus patent grant.
 const SERVICES = "org.moqui.call.CallTranscriptServices"
 const L = text => ec.l10n.localize(text)
 

@@ -1,13 +1,13 @@
 // Commons Files' Transcribe (screen/Commons/Files.xml transcribeFile, transcriptStatus, discardTranscript,
 // transcriptOptions and saveTranscript, service/ironstone/commons/FileTranscripts.js, over mr-moqui's
-// CallTranscriptServices; plans/Machine-Learning.md §2.9, "Made from a file"): a WAV in john.doe's files transcribed by a
+// CallTranscriptServices; plans/archive/Machine-Learning.md §2.9, "Made from a file"): a WAV in john.doe's files transcribed by a
 // job on the fake speech model (the built-in engine's local endpoint), its status and the user's latest job, the save
 // dialog's options, the transcript saved to his Files and to a page of his Knowledge notes space from the job; the
 // messages of a job done with no speech or with parts not transcribed; the refusals and failed jobs as plain messages (a
-// missing file, a file not WAV or Ogg Opus with no media helper, one over calls/transcript@max-file-mb, no speech model, a
-// second job while one runs), never the services' own text; and joe.developer refused on john.doe's file and job, his
-// save landing in his own notes space and drive whatever space or drive he posts. The services' own rules (Ogg Opus, the
-// helper, the progress, the expiry, the summary) are the framework's CallTranscript spec.
+// missing file, a file not WAV or Ogg Opus with no media helper, one over calls/transcript@max-file-mb, no speech
+// model, a second job while one runs), never the services' own text; and joe.developer refused on john.doe's file and
+// job, his save landing in his own notes space and drive whatever space or drive he posts. The services' own rules (Ogg
+// Opus, the helper, the progress, the expiry, the summary) are the framework's CallTranscript spec.
 // Run: ./moq test mr-boss --spec FilesTranscribe
 const commons = "component://mr-boss/screen/Commons.xml"
 const FOLDER = "Spec transcripts"
