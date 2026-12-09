@@ -31,9 +31,13 @@ along with this software (see the LICENSE.md file). If not, see
                     transaction="force-new"
                     ignore-error="true"/>
         </if>
+        <!-- the bill's approval as Mantle reads it for this side: on an intercompany bill, its buyer's own approval
+            (get#InvoiceFinanceDetail projects the payable approval fields), not its seller's -->
+        <set field="approverName" from="receivable?.approvedByUserId ? (ec.entity.find('moqui.security.UserAccount')
+            .condition('userId', receivable.approvedByUserId).disableAuthz().one()?.username ?? receivable.approvedByUserId) : null"/>
         <set field="approvalText"
                 from="!receivable?.approvedByUserId ? 'Not approved' : (receivable.approvedDateText || 'Approved')
-                    + (receivable.isSelfApproved == 'Y' ? ' · self-approved' : '')"/>
+                    + ' · ' + approverName + (receivable.isSelfApproved == 'Y' ? ' · self-approved' : '')"/>
     </actions>
     <widgets>
         <section name="BillOverview" condition="recordFound">
