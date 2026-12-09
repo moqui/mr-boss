@@ -1,7 +1,7 @@
 // Purchasing's supplier reads and bulk changes (design-purchasing Suppliers and Supplier360; impl-purchasing P2): the
-// supplier list of the user's scope with each supplier's buying profile in an organization, the duplicate candidates a new
-// supplier is checked against, Supplier360's Purchasing context (contact, the profile in effect and its rows, the buyer and
-// its history, the category and the supplier check), and the bulk buyer and category changes, one result per supplier. The
+// supplier list of the user's scope with each supplier's buying profile in an organization, Supplier360's Purchasing context
+// (contact, the profile in effect and its rows, the buyer and its history, the category and the supplier check), and the bulk
+// buyer and category changes, one result per supplier (a new supplier's duplicates are Mantle's find#SupplierDuplicates). The
 // scope is Purchasing.js's (the user's organizations' suppliers and the shared ones); the writes are Mantle's
 // mantle.party.SupplierServices, which check SUPPLIER_PROFILE_EDIT and the organization again.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
@@ -207,59 +207,6 @@ function contactValue(partyId, contactMechTypeEnumId) {
     return ""
 }
 
-// find#SupplierDuplicates: the suppliers in the user's scope a new one may duplicate, by its organization or person name,
-// external ID or email (ignoring case), at most ten.
-function duplicates(p) {
-    const userScope = listScope()
-    const factory = ec.entity.conditionFactory
-    const conditions = []
-    const name = String(p.organizationName || "").trim()
-    if (name) conditions.push(factory.makeCondition("organizationName", "like", likeText(name)).ignoreCase())
-    if (!blank(p.firstName) && !blank(p.lastName))
-        conditions.push(
-            factory.makeCondition(
-                [
-                    factory.makeCondition("firstName", "like", likeText(String(p.firstName).trim())).ignoreCase(),
-                    factory.makeCondition("lastName", "like", likeText(String(p.lastName).trim())).ignoreCase()
-                ],
-                "and"
-            )
-        )
-    if (!blank(p.externalId)) conditions.push(factory.makeCondition("externalId", "equals", String(p.externalId).trim()))
-    const found = new Set()
-    if (conditions.length)
-        for (const row of purchasing
-            .supplierFind(userScope)
-            .condition(factory.makeCondition(conditions, "or"))
-            .selectField("partyId")
-            .distinct(true)
-            .limit(10)
-            .list())
-            found.add(row.partyId)
-    if (!blank(p.emailAddress)) {
-        const email = String(p.emailAddress).trim()
-        const mechIds = Array.from(
-            find("mantle.party.contact.ContactMech", {contactMechTypeEnumId: "CmtEmailAddress"})
-                .condition(factory.makeCondition("infoString", "equals", email).ignoreCase())
-                .limit(20)
-                .list()
-        ).map(row => row.contactMechId)
-        if (mechIds.length)
-            for (const row of find("mantle.party.contact.PartyContactMech").condition("contactMechId", "in", mechIds).list())
-                if (found.size < 10 && purchasing.supplierOf(userScope, row.partyId)) found.add(row.partyId)
-    }
-    return {
-        duplicateRows: Array.from(found)
-            .slice(0, 10)
-            .map(partyId => ({
-                partyId,
-                pseudoId: one("mantle.party.Party", {partyId})?.pseudoId || partyId,
-                supplierName: partyName(partyId),
-                emailText: contactValue(partyId, "CmtEmailAddress")
-            }))
-    }
-}
-
 // get#SupplierContext: Supplier360's Purchasing context of a supplier in scope: its contact (as Products' supplier detail),
 // the organization's profile in effect and its rows newest first (history), the buyer in effect and the buyers before, the
 // category, the supplier check against the buying policy, and what the user may change.
@@ -400,7 +347,7 @@ function bulkChange(p) {
     }
 }
 
-const operations = {findSuppliers, duplicates, supplierContext, bulkChange}
+const operations = {findSuppliers, supplierContext, bulkChange}
 ;({
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Purchasing supplier operation " + op)

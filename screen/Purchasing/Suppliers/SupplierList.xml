@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Suppliers (design-purchasing §3 Suppliers; style-guide §3.2 List; impl-purchasing P2): SupplierFind and SupplierList over
     ironstone.purchasing.SupplierServices.find#Suppliers (the user's organizations' suppliers and the shared ones, each with
     the buying organization's profile, buyer and category), the New supplier organization and person dialogs
-    (CreateSupplierOrganization, CreateSupplierPerson), which search for duplicates first (find#SupplierDuplicates) and offer
+    (CreateSupplierOrganization, CreateSupplierPerson), which search for duplicates first (Mantle's find#SupplierDuplicates) and offer
     the existing Supplier360 before mantle.party.SupplierServices.create#Supplier makes one (owned by the organization, in
     the Supplier role, Pending where the buying policy requires approval), and the bulk buyer and category changes of the
     selected suppliers (bulk#SupplierChanges), a result per supplier. Creating and changing need SUPPLIER_PROFILE_EDIT. -->
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <set field="duplicateRows" from="[]"/>
             <if condition="createAnyway != 'Y'">
-                <service-call name="ironstone.purchasing.SupplierServices.find#SupplierDuplicates" out-map="duplicates"
+                <service-call name="mantle.party.SupplierServices.find#SupplierDuplicates" out-map="duplicates"
                         in-map="{organizationName:organizationName, firstName:firstName, lastName:lastName,
                             externalId:externalId, emailAddress:emailAddress}"/>
                 <set field="duplicateRows" from="duplicates?.duplicateRows || []"/>
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ? 'No supplier yet. Add one with New supplier.' : 'No supplier is shared with your organizations yet.')"/>
         <set field="checkingNew" from="!!(newOrganizationName || newLastName)"/>
         <if condition="checkingNew">
-            <service-call name="ironstone.purchasing.SupplierServices.find#SupplierDuplicates" out-map="candidates"
+            <service-call name="mantle.party.SupplierServices.find#SupplierDuplicates" out-map="candidates"
                     transaction="force-new" ignore-error="true"
                     in-map="{organizationName:newOrganizationName, firstName:newFirstName, lastName:newLastName,
                         externalId:newExternalId, emailAddress:newEmailAddress}"/>

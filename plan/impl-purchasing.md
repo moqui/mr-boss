@@ -524,8 +524,8 @@ organization filters pass: every BOSS spec naming ZiddlemanInc or listing suppli
     the organization's buyer in effect, never another organization's); `set#SupplierCategory`.
   - Spec `test/order/PurchasePolicy` (5 features).
 - BOSS:
-  - `ironstone.purchasing.SupplierServices` (`Suppliers.js`): `find#Suppliers`, `find#SupplierDuplicates`,
-    `get#SupplierContext` (Supplier360's Purchasing read) and `bulk#SupplierChanges` (buyer or category, a result per
+  - `ironstone.purchasing.SupplierServices` (`Suppliers.js`): `find#Suppliers`, `find#SupplierDuplicates` (moved to Mantle's
+    `mantle.party.SupplierServices` on Dec 9, 2026, MR-Upgrade §6.14), `get#SupplierContext` (Supplier360's Purchasing read) and `bulk#SupplierChanges` (buyer or category, a result per
     supplier); `ironstone.purchasing.SettingsServices` (`Settings.js`): `get#PurchasingSettings` (the settings rows and
     PolicyDependencies: Accounting's match and budget control and Warehouse's receiving read only, with their owners'
     links), `store#RequestPurpose` and `store#SupplierCategory`.
