@@ -435,6 +435,8 @@ function carrierSetup(p) {
         const served = gatewayCarriers.filter(item => item.carrierPartyId === row.carrierPartyId)
         return {
             carrierPartyId: row.carrierPartyId,
+            // the version read, which an edit posts back (store#CarrierShipmentMethod's stale guard)
+            lastUpdatedStamp: row.lastUpdatedStamp == null ? null : String(Number(row.lastUpdatedStamp)),
             carrierName: carrierName(names, row.carrierPartyId),
             shipmentMethodEnumId: row.shipmentMethodEnumId,
             methodText: methodTexts.get(row.shipmentMethodEnumId) || row.shipmentMethodEnumId,

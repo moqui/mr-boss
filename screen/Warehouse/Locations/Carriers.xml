@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.shipment.carrier.CarrierSetupServices.store#CarrierShipmentMethod" out-map="stored"
                     in-map="{carrierPartyId:carrierPartyId, shipmentMethodEnumId:shipmentMethodEnumId,
                         description:description ?? null, sequenceNum:sequenceNum || null,
-                        gatewayServiceCode:gatewayServiceCode ?? null, remove:remove || null}"/>
+                        gatewayServiceCode:gatewayServiceCode ?? null, remove:remove || null, lastUpdatedStamp:lastUpdatedStamp || null}"/>
             <message type="success">${({CREATED: 'Method added', UPDATED: 'Method saved',
                 REMOVED: 'Method removed'})[stored.resultCode]
                 || 'Nothing changed'}</message>
@@ -169,7 +169,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="EditMethod" transition="storeCarrierMethod"
                                             map="{carrierPartyId:carrierPartyId, shipmentMethodEnumId:shipmentMethodEnumId,
                                                 description:description, sequenceNum:sequenceNum,
-                                                gatewayServiceCode:gatewayServiceCode}">
+                                                gatewayServiceCode:gatewayServiceCode, lastUpdatedStamp:lastUpdatedStamp}">
+                                        <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                         <field name="carrierPartyId">
                                             <default-field>
                                                 <hidden/>
