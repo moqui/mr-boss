@@ -1,13 +1,13 @@
 // Purchasing's suppliers (impl-purchasing P2; design-purchasing Suppliers and Supplier360): the supplier list's buying
-// profile columns and finds (find#Suppliers), the duplicate candidates a new supplier is checked against
-// (find#SupplierDuplicates), and Supplier360's Purchasing branch in its one render (html: the supplier check of a blocked
-// supplier, the buying profile with the finance fields read only, the category and the profile's history). The rules of the
-// profile, policy and supplier check are Mantle's (mr-mantle test/order/PurchasePolicy); the access cases are PurchasingAccess's.
+// profile columns and finds (find#Suppliers), and Supplier360's Purchasing branch in its one render (html: the supplier check
+// of a blocked supplier, the buying profile with the finance fields read only, the category and the profile's history). The
+// rules of the profile, policy, supplier check and a new supplier's duplicates are Mantle's (mr-mantle
+// test/order/PurchasePolicy); the access cases are PurchasingAccess's.
 // Run: ./moq test mr-boss --spec PurchasingSuppliers
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
 const {ids, users, asUser, invoke} = lib
 const supplierService = "ironstone.purchasing.SupplierServices."
-const partyIds = result => Array.from(result.supplierRows || result.duplicateRows || []).map(row => row.partyId)
+const partyIds = result => Array.from(result.supplierRows || []).map(row => row.partyId)
 
 spec({
     cleanupSpec() {
@@ -44,25 +44,6 @@ feature("the supplier list shows each supplier's buying profile and finds by app
         pendingRow.approvalText == "Pending approval"
         pendingRow.approvalColor == "warning"
         organizationName.includes("Ziziwork Retail")
-    }
-})
-
-feature("a new supplier's duplicates are the suppliers in scope by name or email, never another organization's", {
-    when() {
-        const duplicates = (user, parameters) =>
-            asUser(user, () => partyIds(invoke(supplierService + "find#SupplierDuplicates", parameters)))
-        return {
-            byName: duplicates(users.buyer, {organizationName: "brightline"}),
-            byEmail: duplicates(users.buyer, {emailAddress: "ORDERS@ziddleman.example.com"}),
-            none: duplicates(users.buyer, {organizationName: "No Such Supplier Name"}),
-            otherOrganization: duplicates(users.services, {organizationName: "brightline"})
-        }
-    },
-    then({byName, byEmail, none, otherOrganization}) {
-        byName == [ids.supplierId]
-        byEmail == [ids.sharedSupplierId]
-        none == []
-        otherOrganization == []
     }
 })
 
