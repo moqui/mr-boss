@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="ProjectRequestAccess" allow-remote="false">
         <description>Whether the user may see a request in Projects (as get#RecordLinkInfo has it) and triage it (canTriage:
-            one who may work in its project, ironstone.projects.ProjectServices.get#ProjectAccess canUpdate; for a request with no
+            one who may work in its project, mantle.work.ProjectServices.get#ProjectAccess canUpdate; for a request with no
             project a Projects team member or manager), with the user's part in it (isRaiser, isAssignee, isParty). need:
             check answers without an error; view adds "not available" when it is not seen; triage adds an error when the user
             may not triage it.</description>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             isParty = !!access.isParty
             const projects = ec.user.isInGroup('BOSS_PROJECT_TEAM') || ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
             if (request.rootWorkEffortId) {
-                const projectAccess = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: request.rootWorkEffortId,
+                const projectAccess = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: request.rootWorkEffortId,
                     need: 'none'}).call() || {}
                 project = projectAccess.project || null
                 canTriage = !!projectAccess.canUpdate
@@ -341,7 +341,7 @@ along with this software (see the LICENSE.md file). If not, see
             const name = String(requestName || '').trim()
             if (!name) { ec.message.addError(L('A request needs a name')); return }
             if (rootWorkEffortId) {
-                ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
+                ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
                 if (ec.message.hasError()) return
             }
             const settings = ec.service.sync().name('mantle.request.RequestServices.get#IntakeSettings').parameters({workEffortId: rootWorkEffortId || null,
@@ -445,7 +445,7 @@ along with this software (see the LICENSE.md file). If not, see
                     // on a support case, the rule of every case change (the agent's own or an unassigned case)
                     caseGuard.change(requestId)
                     if (text) {
-                        const projectAccess = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: text, need: 'update'}).call()
+                        const projectAccess = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: text, need: 'update'}).call()
                         if (ec.message.hasError()) return
                         update({rootWorkEffortId: text})
                         if (!ec.message.hasError()) message = ec.resource.expand('Moved to ${project}', '', {project: projectAccess.project?.workEffortName || text})
@@ -597,7 +597,7 @@ along with this software (see the LICENSE.md file). If not, see
                 fields.customerPartyId = customerPartyId
             }
             if (rootWorkEffortId && rootWorkEffortId !== access.request.rootWorkEffortId) {
-                ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
+                ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
                 if (ec.message.hasError()) return
                 fields.rootWorkEffortId = rootWorkEffortId
             }
@@ -651,7 +651,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const projectId = rootWorkEffortId || access.request.rootWorkEffortId
             if (!projectId) { ec.message.addError(L('Choose the project of the work item')); return }
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
             if (ec.message.hasError()) return
             if (parentWorkEffortId) {
                 const parent = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', parentWorkEffortId).one()
@@ -685,7 +685,7 @@ along with this software (see the LICENSE.md file). If not, see
             const access = ec.service.sync().name('ironstone.projects.ProjectRequestServices.get#ProjectRequestAccess').parameters({requestId: requestId, need: 'triage'}).call() || {}
             if (ec.message.hasError()) return
             const key = String(workEffortId).trim().toUpperCase()
-            const taskAccess = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: key, need: 'view', app: 'projects'}).call() || {}
+            const taskAccess = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: key, need: 'view', app: 'projects'}).call() || {}
             if (ec.message.hasError()) return
             const item = taskAccess.workEffort
             if (item == null || item.workEffortTypeEnumId !== 'WetTask') { ec.message.addError(ec.resource.expand('${key} is not a work item', '', {key})); return }
@@ -787,7 +787,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the items the user may not see (a Restricted item of another's) are left out
             const visibleItems = items.filter((item) => {
                 ec.message.pushErrors()
-                try { return !!ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: item.workEffortId, need: 'check', app: 'projects'}).call()?.visible }
+                try { return !!ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: item.workEffortId, need: 'check', app: 'projects'}).call()?.visible }
                 catch (err) { return false } finally { ec.message.clearErrors(); ec.message.popErrors() }
             })
             const workList = visibleItems.length ? Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.decorate#WorkItemRows').parameters({taskList: visibleItems})
@@ -839,7 +839,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="intake" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             intake = {}
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
             if (ec.message.hasError()) return
             const settings = ec.service.sync().name('mantle.request.RequestServices.get#IntakeSettings').parameters({workEffortId: workEffortId}).call()?.settings || {}
             const account = settings.accountId ? ec.entity.find('moqui.basic.email.EmailAccount').condition('emailAccountId', settings.accountId).disableAuthz().one() : null
@@ -880,7 +880,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             const store = (type, value) => ec.service.sync().name('mantle.work.ProjectServices.store#ProjectSetting').parameters({workEffortId: workEffortId,
                 settingTypeEnumId: type, settingValue: value}).call()
@@ -923,7 +923,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             if (change === 'off') {
                 ec.service.sync().name('mantle.request.RequestServices.remove#IntakeToken').parameters({workEffortId: workEffortId}).call()
@@ -952,7 +952,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="emailRuleId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
             if (ec.message.hasError()) return
             const store = (type, value) => ec.service.sync().name('mantle.work.ProjectServices.store#ProjectSetting').parameters({workEffortId: workEffortId,
                 settingTypeEnumId: type, settingValue: value}).call()

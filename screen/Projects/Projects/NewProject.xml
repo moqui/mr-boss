@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             draftProject = null
             startedProject = null
             if (workEffortId) {
-                const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
+                const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
                 if (access.canManage && access.inPlanning) draftProject = access.project
                 else if (access.canManage) startedProject = Object.assign({}, access.project, {statusText: access.statusText})
             }

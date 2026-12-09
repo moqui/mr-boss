@@ -22,79 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Access ========== -->
 
-    <service verb="get" noun="ProjectAccess" allow-remote="false">
-        <description>Whether the user may see (view), work in (update: a member, or one who manages) or manage (manage) a
-            project; a need not met is an error ("not available" when the user does not see it), except with need none, which
-            only answers. isMember: the user holds a current role on it. A client contact (get#VisibleProjectInfo isClient) sees
-            its client projects only and neither works in nor manages one (impl-projects.md P10). Closed is read only:
-            canUpdate is false, and change requires both a manager and an open project. canManage retains role authority
-            for reopening and late billing; it does not authorize manual project changes by itself. need draft is what the
-            new-project wizard's steps change: a project the user manages that is still In Planning (PR-UI-038).</description>
-        <in-parameters>
-            <parameter name="workEffortId" required="true"/>
-            <parameter name="need" default-value="view"/>
-        </in-parameters>
-        <out-parameters>
-            <parameter name="project" type="Map"/>
-            <parameter name="canView" type="Boolean"/>
-            <parameter name="canUpdate" type="Boolean"/>
-            <parameter name="canManage" type="Boolean"/>
-            <parameter name="canChange" type="Boolean"><description>A manager may change manual project settings while the project is not Closed.</description></parameter>
-            <parameter name="isMember" type="Boolean"/>
-            <parameter name="inPlanning" type="Boolean"><description>The project is In Planning, the new-project wizard's draft</description></parameter>
-            <parameter name="statusText"><description>The project's status, as the user reads it</description></parameter>
-            <parameter name="isClient" type="Boolean"><description>A client contact (get#VisibleProjectInfo isClient)</description></parameter>
-            <parameter name="sharesHours" type="Boolean"><description>For a client contact, whether the project shares its hours with the
-                client (get#ClientProjectInfo shareHoursProjectIds); true for everyone else</description></parameter>
-        </out-parameters>
-        <actions><script><![CDATA[
-            canView = false; canUpdate = false; canManage = false; canChange = false; isMember = false; project = null; isClient = false; sharesHours = true
-            inPlanning = false; statusText = null
-            const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
-            const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            if (row != null && row.workEffortTypeEnumId === 'WetProject') {
-                const all = !!vis.allProjects
-                isMember = Array.from(vis.memberProjectIds || []).includes(workEffortId)
-                canView = all || Array.from(vis.visibleProjectIds || []).includes(workEffortId)
-                // a template is seen by those who make projects, as Settings/Templates lists it
-                if (!canView && !vis.isClient && row.isTemplate === 'Y' && ec.user.isInGroup('BOSS_PROJECT_MANAGER')) canView = true
-                canManage = canView && (all || Array.from(vis.managedProjectIds || []).includes(workEffortId) || ec.user.isInGroup('BOSS_PROJECT_MANAGER'))
-                canUpdate = canView && (canManage || isMember) && row.statusId !== 'WeClosed'
-                // a client contact sees its client projects (get#VisibleProjectInfo) and changes nothing (impl-projects.md P10)
-                if (vis.isClient) { canManage = false; canUpdate = false; isMember = false }
-                canChange = canManage && row.statusId !== 'WeClosed'
-                isClient = !!vis.isClient
-                if (isClient && canView) {
-                    // strict: a failure shares nothing
-                    ec.message.pushErrors()
-                    try {
-                        const client = ec.service.sync().name('mantle.work.ProjectServices.get#ClientProjectInfo').call() || {}
-                        sharesHours = !ec.message.hasError() && Array.from(client.shareHoursProjectIds || []).includes(workEffortId)
-                    } catch (err) { sharesHours = false } finally { ec.message.clearErrors(); ec.message.popErrors() }
-                } else if (isClient) sharesHours = false
-                if (canView) {
-                    project = row.getMap()
-                    inPlanning = row.statusId === 'WeInPlanning'
-                    statusText = ec.entity.find('moqui.basic.StatusItem').condition('statusId', row.statusId).useCache(true).one()?.description || row.statusId
-                }
-                // and no cost of it (design-projects.md §1.1: clients never see costs)
-                if (project && vis.isClient) for (const field of ['actualCost', 'actualClientCost', 'totalClientCostAllowed', 'costUomId']) delete project[field]
-            }
-            if (need === 'none') return
-            if (!canView) { ec.message.addError(ec.resource.expand('Project ${workEffortId} is not available', '', {workEffortId})); return }
-            if (need === 'update' && !canUpdate) {
-                if ((canManage || isMember) && row.statusId === 'WeClosed') ec.service.sync()
-                    .name('mantle.work.WorkEffortServices.check#WorkEffortOpen').parameters({workEffortId}).call()
-                else ec.message.addError(ec.resource.expand('You are not on project ${workEffortId}', '', {workEffortId}))
-            } else if (['manage', 'change'].includes(need) && !canManage) ec.message.addError(ec.resource.expand('Only the managers of ${workEffortId} change that', '', {workEffortId}))
-            else if (need === 'change') ec.service.sync().name('mantle.work.WorkEffortServices.check#WorkEffortOpen').parameters({workEffortId}).call()
-            else if (need === 'draft') {
-                if (!canManage) ec.message.addError(ec.resource.expand('Only the managers of ${workEffortId} change that', '', {workEffortId}))
-                else if (!inPlanning) ec.message.addError(ec.resource.expand(ec.l10n.localize('PROJECT_NOT_PLANNING: ${name} is ${status}; the new-project steps are for a project in planning, change it from its page'),
-                    '', {name: row.workEffortName || workEffortId, status: ec.l10n.localize(statusText)}))
-            }
-        ]]></script></actions>
-    </service>
+    <!-- get#ProjectAccess, who may see, work in and manage a project, is Mantle's: mantle.work.ProjectServices.get#ProjectAccess
+        (MR-Upgrade §6.14) -->
 
     <!-- ========== The list ========== -->
 
@@ -374,7 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.pushErrors()
                 let reason = null
                 try {
-                    const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: id, need: 'none'}).call() || {}
+                    const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: id, need: 'none'}).call() || {}
                     if (!access.canView) reason = ec.l10n.localize('not available')
                     else if (!access.canManage) reason = ec.l10n.localize('you do not manage it')
                     else if (action === 'manager') ec.service.sync().name('mantle.work.WorkEffortServices.replace#WorkEffortParty').parameters({workEffortId: id,
@@ -416,7 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call() || {}
             if (ec.message.hasError()) return
             const project = access.project
             if (project.statusId === statusId) { message = ec.l10n.localize('No change'); return }
@@ -452,7 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             visible = false; header = {}
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
             if (!access.canView) return
             visible = true
             const project = access.project
@@ -507,7 +436,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             overview = {updateList: [], milestoneList: [], statusCountList: [], topItemList: [], timeBudget: null, memberList: [], repositoryList: [],
                 activityList: [], activityMore: false, failedBoxes: []}
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
             if (ec.message.hasError()) return
             const project = access.project
             const cf = ec.entity.conditionFactory
@@ -672,7 +601,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             const percent = percentComplete == null || String(percentComplete).trim() === '' ? null : Number(String(percentComplete).trim())
             if (percent != null && (!Number.isInteger(percent) || percent < 0 || percent > 100)) { ec.message.addError(ec.l10n.localize('The percent complete is a whole number from 0 to 100')); return }
@@ -700,7 +629,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             memberList = []; teamList = []; clientList = []; roleOptions = []
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
             if (ec.message.hasError()) return
             canManage = !!access.canChange
             const clientRoles = ['Customer', 'CustomerBillTo', 'ClientManager', 'ClientBilling']
@@ -740,7 +669,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             const inGroup = ec.entity.find('mantle.party.RoleGroupMember').condition('roleGroupEnumId', 'RgpProject').condition('roleTypeId', roleTypeId).useCache(true).one()
             if (inGroup == null || roleTypeId === 'Vendor' || roleTypeId === 'VendorBillFrom') { ec.message.addError(ec.resource.expand('${roleTypeId} is not a project role', '', {roleTypeId})); return }
@@ -763,7 +692,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.WorkEffortServices.remove#WorkEffortParty').parameters({workEffortId: workEffortId, partyId: partyId, roleTypeId: roleTypeId}).call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Taken off the project')
@@ -783,7 +712,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="info" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             info = {}
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId}).call() || {}
             if (ec.message.hasError()) return
             const project = access.project
             const out = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: workEffortId}).call() || {}
@@ -838,7 +767,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
             if (ec.message.hasError()) return
             const dayOf = (text, label) => {
                 const value = text == null ? '' : String(text).trim().substring(0, 10)
@@ -892,7 +821,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             const listOf = (value) => value == null ? [] : (Array.isArray(value) ? value : (typeof value === 'object' && value.length != null ? Array.from(value) : String(value).split(',')))
                     .map((part) => String(part).trim()).filter((part) => part)
@@ -945,7 +874,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             const flag = isTemplate === 'Y' ? 'Y' : 'N'
             ec.service.sync().name('update#mantle.work.effort.WorkEffort').parameters({workEffortId: workEffortId, isTemplate: flag}).call()
@@ -965,7 +894,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             if (!ec.user.isInGroup('BOSS_PROJECT_MANAGER') && !ec.user.isInGroup('ADMIN')) { ec.message.addError(ec.l10n.localize('Only project managers make templates')); return }
             if (baseWorkEffortId) {
-                ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: baseWorkEffortId}).call()
+                ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: baseWorkEffortId}).call()
                 if (ec.message.hasError()) return
             }
             const key = String(workEffortId || '').trim().toUpperCase()
@@ -984,7 +913,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
             if (ec.message.hasError()) return
             const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectSettingsInfo').parameters({workEffortId: workEffortId}).call()?.info || {}
             if (!info.canDelete) { ec.message.addError(ec.l10n.localize('Only a project with no work items, time, invoices or commits is deleted; close or cancel it instead')); return }
@@ -1065,7 +994,7 @@ along with this software (see the LICENSE.md file). If not, see
             const orgId = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call()?.organizationPartyId || null
             const purpose = purposeEnumId || (clientPartyId ? 'WepPrClient' : null)
             if (cloneFromWorkEffortId) {
-                ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: cloneFromWorkEffortId}).call()
+                ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: cloneFromWorkEffortId}).call()
                 if (ec.message.hasError()) return
             }
             const baseId = templateWorkEffortId || cloneFromWorkEffortId
@@ -1115,7 +1044,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/><parameter name="repositoryId"/><parameter name="wikiSpaceId"/></out-parameters>
         <actions><script><![CDATA[
             // the wizard's step: a project still in planning (PR-UI-038); a project under way changes its modules in its settings
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'draft'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'draft'}).call() || {}
             if (ec.message.hasError()) return
             const project = access.project
             ec.service.sync().name('ironstone.projects.ProjectServices.save#ProjectSettingValues').parameters({workEffortId: workEffortId, box: 'modules', modules: modules,
@@ -1172,7 +1101,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
             if (ec.message.hasError()) return
             const amount = (value, label) => {
                 const text = value == null ? '' : String(value).trim().replace(/,/g, '')
@@ -1201,7 +1130,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rateList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             rateList = []
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             const enumText = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : ''
             const rows = Array.from(ec.entity.find('mantle.humanres.rate.RateAmount').condition('workEffortId', workEffortId)
@@ -1237,7 +1166,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="rateAmountId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call() || {}
             if (ec.message.hasError()) return
             if (!['RaprClient', 'RaprVendor'].includes(ratePurposeEnumId)) { ec.message.addError(ec.l10n.localize('A rate is for client billing or worker pay')); return }
             if (ratePurposeEnumId === 'RaprVendor' && partyId && Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
@@ -1261,7 +1190,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             const rate = ec.entity.find('mantle.humanres.rate.RateAmount').condition('rateAmountId', rateAmountId).one()
             if (rate == null || rate.workEffortId !== workEffortId) { ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not one of this project', '', {rateAmountId})); return }
@@ -1669,7 +1598,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="docs" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             docs = null
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'view'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'view'}).call() || {}
             if (ec.message.hasError()) return
             const L = (text) => ec.l10n.localize(text)
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: workEffortId}).call()?.settings || {}
@@ -1734,7 +1663,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="wikiSpaceId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
             const out = ec.service.sync().name('mantle.work.ProjectServices.create#ProjectDocsSpace').parameters({workEffortId: workEffortId, storage: storage === 'repository' ? 'repository' : 'db',
                 repositoryId: storage === 'repository' ? (repositoryId || null) : null}).call() || {}
@@ -1754,7 +1683,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             const pageAccess = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess').parameters({wikiPageId: wikiPageId}).call() || {}
             if (ec.message.hasError() || !pageAccess.canView) { ec.message.clearErrors(); ec.message.addError(ec.l10n.localize('Page not found')); return }

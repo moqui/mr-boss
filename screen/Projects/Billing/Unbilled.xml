@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             if (!['all', 'ready', 'milestones'].includes(list)) list = 'all'
-            const money = ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            const money = ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             managesMoney = !!money
             unbilledRows = []
             if (!managesMoney) return

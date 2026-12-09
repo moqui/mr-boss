@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     terminal twin), Timesheets, TimesheetDetail, QuickTime, Home's timer strip and WorkItemDetail's timer, over Mantle's
     mantle.work.TimesheetServices (the week, the flow, the timer, who may do what) and TimeServices (the entries). Who may change a
     week is the timesheet's access (get#TimesheetAccess canEdit: the person or an approver while it is In-Process); an entry of
-    one's own goes on a work item of a project one is on (a task the user may update in Projects, ironstone.commons.TaskServices.get#TaskAccess
+    one's own goes on a work item of a project one is on (a task the user may update in Projects, mantle.work.TaskServices.get#TaskAccess
     app projects; a project the user is a member of, or sees as a Projects manager). The rows added to a week without time
     (Add row, Copy last week's rows) are the user's preference ironstone.mytime.rows.<weekStart>, a comma list.
 
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="check" noun="TimeItem" allow-remote="false">
         <description>Whether the user may log their own time on a work item: a task they may update in Projects
-            (ironstone.commons.TaskServices.get#TaskAccess app projects), or a project they are on (or see, with TIMESHEET_APPROVE as
+            (mantle.work.TaskServices.get#TaskAccess app projects), or a project they are on (or see, with TIMESHEET_APPROVE as
             a Projects manager or ADMIN holds it). An error otherwise.</description>
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="workEffort" type="Map"/></out-parameters>
@@ -144,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return
             }
             if (item.workEffortTypeEnumId !== 'WetTask') { ec.message.addError(notAvailable); return }
-            ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
+            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
         ]]></script></actions>
     </service>
 
@@ -1024,7 +1024,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             projectTime = null
             const L = (text) => ec.l10n.localize(text)
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
             if (!access.canView) return
             const out = ec.service.sync().name('ironstone.projects.TimeServices.find#TimeEntryRows').parameters(Object.assign({}, findParameters || {}, {rootWorkEffortId: workEffortId,
                 withTotals: true, pageSize: 1})).call() || {}
@@ -1058,7 +1058,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            const access = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
             if (!access.canView) { ec.message.addError(ec.resource.expand('Project ${workEffortId} is not available', '', {workEffortId})); return }
             if (!access.canManage || !ec.user.hasPermission('TIME_ENTRY_RATE')) { ec.message.addError(L('Only a manager of the project who manages money updates its rates')); return }
             ec.service.sync().name('mantle.work.TimeServices.resetAndGet#ProjectTimeEntryRates').parameters({rootWorkEffortId: workEffortId}).call()
@@ -1068,7 +1068,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="ItemTime">
         <description>WorkItemDetail's All time box in Projects (design-projects.md §5 WorkItemDetail: everyone's time, rates for those
-            who manage money): every entry on a work item the user sees (ironstone.commons.TaskServices.get#TaskAccess app projects), the
+            who manage money): every entry on a work item the user sees (mantle.work.TaskServices.get#TaskAccess app projects), the
             latest first (100 at most), with who, the day, hours, work type, billable and the comment, the week's status, and the
             client and worker amounts for the Projects managers and ADMIN (the worker amount of an employee's time, employed on its
             date or now, is pay: only with PAYROLL_VIEW, mantle.humanres.EmploymentServices.get#PayRateAccess); the totals by person. Nothing for a client (PROJECT_CLIENT:
@@ -1079,7 +1079,7 @@ along with this software (see the LICENSE.md file). If not, see
             itemTime = null
             if (!ec.user.userId || ec.user.hasPermission('PROJECT_CLIENT')) return
             const L = (text) => ec.l10n.localize(text)
-            const access = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'check', app: 'projects'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'check', app: 'projects'}).call() || {}
             if (!access.visible) return
             const money = ec.user.hasPermission('TIME_ENTRY_RATE')
             const n = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.##')
