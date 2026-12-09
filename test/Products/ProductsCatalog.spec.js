@@ -42,9 +42,9 @@ feature("an editor creates a draft, fills activation requirements, and transitio
         return as("catalog.edit", () => {
             const created = product("PRD_P2_LIFE")
             const cleared = invoke(C + "store#Product", {productId: created.productId, amountUomId: ""})
-            const refused = invoke(C + "transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
+            const refused = invoke("mantle.product.CatalogRecordServices.transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
             const filled = invoke(C + "store#Product", {productId: created.productId, amountUomId: "OTH_ea"})
-            const active = invoke(C + "transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
+            const active = invoke("mantle.product.CatalogRecordServices.transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
             const detail = invoke(C + "get#ProductDetail", {productId: created.productId})
             return {created, cleared, refused, filled, active, detail}
         })
@@ -218,8 +218,8 @@ feature("clone copies modern dimensions without external identifiers or status a
                 copyDimensions: true
             })
             const detail = invoke(C + "get#ProductDetail", {productId: "PRD_P2_COPIED"})
-            const deleted = invoke(C + "delete#UnusedDraft", {productId: "PRD_P2_COPIED"})
-            const active = invoke(C + "delete#UnusedDraft", {productId: "PRD_P2_LIFE"})
+            const deleted = invoke("mantle.product.CatalogRecordServices.delete#UnusedDraft", {productId: "PRD_P2_COPIED"})
+            const active = invoke("mantle.product.CatalogRecordServices.delete#UnusedDraft", {productId: "PRD_P2_LIFE"})
             return {dimension, cloned, detail, deleted, active}
         })
     },

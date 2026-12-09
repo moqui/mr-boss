@@ -125,7 +125,7 @@ feature("activation uses native readiness checks and refuses a duplicate identif
                 productIds: ["BOSS_CHK_DUP_A"],
                 checkIds: ["identifiers"]
             }),
-            attempt: invoke(C + "transition#ProductStatus", {productId: "BOSS_CHK_DUP_A", statusId: "PrdActive"}),
+            attempt: invoke("mantle.product.CatalogRecordServices.transition#ProductStatus", {productId: "BOSS_CHK_DUP_A", statusId: "PrdActive"}),
             after: call(C + "get#ProductDetail", {productId: "BOSS_CHK_DUP_A"})
         }))
     },
