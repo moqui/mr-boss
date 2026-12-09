@@ -213,6 +213,8 @@ function facilityLocations(p) {
         return {
             facilityId: facility.facilityId,
             locationSeqId: location.locationSeqId,
+            // the version read, which an edit posts back (store#FacilityLocation's stale guard)
+            lastUpdatedStamp: location.lastUpdatedStamp == null ? null : String(ms(location.lastUpdatedStamp)),
             description: location.description || "",
             locationTypeEnumId: location.locationTypeEnumId,
             typeText: [enumText(location.locationTypeEnumId), enumText(location.storageTypeEnumId)].filter(Boolean).join(" · "),

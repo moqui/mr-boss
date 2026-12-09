@@ -36,7 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{facilityId:facilityId, locationSeqId:locationSeqId, isNew:isNew == 'true',
                         locationTypeEnumId:locationTypeEnumId, description:description, areaId:areaId, aisleId:aisleId,
                         sectionId:sectionId, levelId:levelId, positionId:positionId, capacity:capacity,
-                        capacityUomId:capacityUomId, sequenceNum:sequenceNum, storageTypeEnumId:storageTypeEnumId}"/>
+                        capacityUomId:capacityUomId, sequenceNum:sequenceNum, storageTypeEnumId:storageTypeEnumId,
+                        lastUpdatedStamp:lastUpdatedStamp || null}"/>
         </actions>
         <default-response url=".">
             <parameter name="includeClosed"/>
@@ -380,6 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             width="720"
                                             condition="canEdit &amp;&amp; !closed">
                                         <form-single name="EditLocation" transition="storeLocation">
+                                            <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                             <field name="facilityId" from="facilityId">
                                                 <default-field>
                                                     <hidden/>

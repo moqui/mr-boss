@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                         description:description || null, dimensionUomId:dimensionUomId || null,
                         boxLength:boxLength || null, boxWidth:boxWidth || null, boxHeight:boxHeight || null,
                         weightUomId:weightUomId || null, boxWeight:boxWeight || null, maxWeight:maxWeight || null,
-                        retire:retire || null}"/>
+                        retire:retire || null, lastUpdatedStamp:lastUpdatedStamp || null}"/>
             <message type="success">Box type ${stored.shipmentBoxTypeId} saved</message>
         </actions>
         <default-response url="."/>
@@ -218,7 +218,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             map="{shipmentBoxTypeId:shipmentBoxTypeId, description:description,
                                                 boxLength:boxLength, boxWidth:boxWidth, boxHeight:boxHeight,
                                                 dimensionUomId:dimensionUomId, boxWeight:boxWeight, maxWeight:maxWeight,
-                                                weightUomId:weightUomId}">
+                                                weightUomId:weightUomId, lastUpdatedStamp:lastUpdatedStamp}">
+                                        <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                         <field name="shipmentBoxTypeId">
                                             <default-field>
                                                 <hidden/>
@@ -276,7 +277,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                                 <form-single name="RetireBoxType" transition="storeBoxType"
-                                        map="{shipmentBoxTypeId:shipmentBoxTypeId, retire:retired ? 'N' : 'Y'}">
+                                        map="{shipmentBoxTypeId:shipmentBoxTypeId, retire:retired ? 'N' : 'Y', lastUpdatedStamp:lastUpdatedStamp}">
+                                    <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                     <field name="shipmentBoxTypeId">
                                         <default-field>
                                             <hidden/>

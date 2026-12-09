@@ -279,6 +279,8 @@ function boxTypes(p) {
     return {
         boxRows: boxes.map(box => ({
             shipmentBoxTypeId: box.shipmentBoxTypeId,
+            // the version read, which an edit posts back (store#ShipmentBoxType's stale guard)
+            lastUpdatedStamp: box.lastUpdatedStamp == null ? null : String(Number(box.lastUpdatedStamp)),
             description: box.description || box.shipmentBoxTypeId,
             dimensionsText: dims(box),
             boxWeightText: weightText(box.boxWeight, box),
