@@ -590,6 +590,11 @@ Built Oct 19:
   - Shares is three boxes (with me, by me, links), not tabs.
   - Not built: PDF previews through Chromium, extracted text for search, file comments, office previews.
 
+Dec 9: Transcribe on an audio or video file (mr-moqui plans/Machine-Learning.md §2.9, M8): `Files.xml` `transcribeFile`,
+`transcriptOptions` and `saveTranscript` over the framework's `CallTranscriptServices`, the shared `m-transcript-save`
+dialog of `WebrootCall.js`, and a card while the file is transcribed. The terminal's Files leaves it to the browser.
+Tested by `test/Commons/FilesTranscribe.spec.js`.
+
 ### M9 — Knowledge and notes (mr-moqui, BOSS)
 
 - **Framework:** WikiPageReview; WikiPageLink with backlinks indexed in `update#WikiPage`; `move#WikiPage`, which

@@ -23,7 +23,10 @@ along with this software (see the LICENSE.md file). If not, see
     rows with a tab per sheet; a video with its poster, duration and size, audio with its waveform and duration, each played
     as its web variant where the browser cannot play the original: started by playPrepare, waited for, served by play); the
     details pane (preview: a PDF's first page with its page count or a spreadsheet's first
-    rows; details and tags, sharing, versions with compare and restore, activity).
+    rows; details and tags, sharing, versions with compare and restore, activity). Transcribe, in an audio or video file's
+    menu, takes its sound to text in one request (transcribeFile, with a card while it runs), then opens the save dialog
+    (m-transcript-save, webroot WebrootCall.js, which the shell registers for every signed-in page): a page in Knowledge or
+    a Markdown file in the user's Files, private to them (mr-moqui plans/Machine-Learning.md §2.9).
     The view is in the URL (drive, path, view, tag, q, file) read from $root.currentParameters, so a view is a link; every
     read and change is a JSON transition of Files.xml. While a subscreen (Drives, DriveSettings, Shares) is in the path only it
     shows. On a phone the rail and the details open over the page and the folder is a list. Keys (the Files scope): Up and
@@ -662,6 +665,22 @@ along with this software (see the LICENSE.md file). If not, see
         <m-file ref="folderPicker" v-model="pickedFolder" name="pickFolder" multiple webkitdirectory @update:model-value="onPicked"></m-file>
     </div>
 
+    <!-- ===== Save a file's transcript (m-transcript-save, webroot WebrootCall.js: a Knowledge page or a Markdown file) ===== -->
+    <m-transcript-save v-model="transcript.open" :source="transcript.source" :request="transcriptRequest" @saved="transcriptSaved"></m-transcript-save>
+
+    <!-- a file being transcribed: in the request, with no measure of how far it is -->
+    <q-card v-if="transcript.running" flat bordered class="fixed-bottom-right q-mr-md shadow-4 boss-files-transcribing" :class="dark ? 'bg-dark' : 'bg-white'"
+            :style="{width: '320px', maxWidth: '92vw', zIndex: 2000, bottom: uploads.length ? '320px' : '48px'}">
+        <div class="row items-center no-wrap q-px-md q-py-sm q-gutter-x-sm">
+            <q-icon name="sym_o_speech_to_text" color="primary" size="20px"></q-icon>
+            <div class="col">
+                <div class="text-subtitle2 ellipsis">{{t('Transcribing')}} {{transcript.running.name}}</div>
+                <div class="text-caption m-muted">{{t('A long file takes a while.')}}</div>
+                <q-linear-progress indeterminate rounded size="5px" class="q-mt-xs"></q-linear-progress>
+            </div>
+        </div>
+    </q-card>
+
     <!-- the uploads under way and just done -->
     <q-card v-if="uploads.length" flat bordered class="fixed-bottom-right q-mr-md shadow-4" :class="dark ? 'bg-dark' : 'bg-white'"
             style="width:320px;max-width:92vw;z-index:2000;bottom:48px">
@@ -717,7 +736,9 @@ module.exports = {
             conflicts: { open: false, list: [], note: '', resolve: null },
             confirmOpen: false,
             diff: { open: false, title: '', html: '', loading: false },
-            uploads: [], uploadSeq: 0, picked: null, pickedFolder: null
+            uploads: [], uploadSeq: 0, picked: null, pickedFolder: null,
+            // a file's transcript: the file being transcribed, then the save dialog's source (the document transcribeFile made)
+            transcript: { running: null, open: false, source: {} }
         };
     },
     computed: {
@@ -1148,6 +1169,7 @@ module.exports = {
             if (this.view === 'drive' && this.canShareHere) add('share', t('Share'), 'sym_o_person_add');
             add('copyLink', t('Copy a link to it'), 'sym_o_link');
             if (this.canEditText(row)) add('edit', t('Edit'), 'sym_o_edit');
+            if (this.canTranscribe(row)) add('transcribe', t('Transcribe'), 'sym_o_speech_to_text');
             if (this.canWriteHere) add('rename', t('Rename'), 'sym_o_drive_file_rename_outline');
             if (this.canWriteHere) add('move', t('Move'), 'sym_o_drive_file_move');
             if (this.view === 'drive' && !this.isRecordsView) add('copy', t('Copy'), 'sym_o_file_copy');
@@ -1168,9 +1190,38 @@ module.exports = {
                 favorite: () => this.toggleFavorite(row), tags: () => this.openTags(row), versions: () => this.showDetail(row, 'versions'),
                 details: () => this.showDetail(row), record: () => this.go(row.recordUrl), accept: () => this.answerShare(row, 'accept'),
                 decline: () => this.answerShare(row, 'decline'), trash: () => this.trashRows([row]), restore: () => this.restoreRows([row]),
-                deleteForever: () => this.deleteForeverRows([row]), revoke: () => this.revokeShare(row)
+                deleteForever: () => this.deleteForeverRows([row]), revoke: () => this.revokeShare(row), transcribe: () => this.transcribeRow(row)
             };
             if (actions[key]) actions[key]();
+        },
+
+        // ---- a file's transcript (mr-moqui plans/Machine-Learning.md §2.9): one at a time, in the request; then the save dialog ----
+        canTranscribe(row) { return !row.isDirectory && (row.fileType === 'audio' || row.fileType === 'video'); },
+        transcribeRow(row) {
+            if (this.transcript.running) {
+                moqui.notifyMessages([{ type: 'warning', message: t('Wait until the transcript of {name} is made.').replace('{name}', this.transcript.running.name) }], []);
+                return;
+            }
+            const driveId = this.rowDriveId(row);
+            const path = row.path;
+            this.transcript.running = { name: row.name };
+            this.post('transcribeFile', { driveId, path }).then((json) => {
+                this.transcript.running = null;
+                if (!json.document) return;
+                this.transcript.source = { driveId, path, document: json.document, title: json.title || '' };
+                this.transcript.open = true;
+            }, () => { this.transcript.running = null; });
+        },
+        // the save dialog's requests: transcriptOptions (its own error shows in the dialog) and saveTranscript
+        transcriptRequest(name, params, method) {
+            return moqui.request(this.url(name), { method: method || 'GET', params: params || {} }).then((result) => {
+                const json = result.json || {};
+                if (json.errors && name === 'saveTranscript') moqui.notifyMessages([], json.errors);
+                return json;
+            }, (err) => { moqui.handleAjaxError(err); throw err; });
+        },
+        transcriptSaved(saved) {
+            if (saved && saved.target === 'files' && saved.driveId === this.driveId && this.view === 'drive') this.reload();
         },
 
         // ---- the details pane ----

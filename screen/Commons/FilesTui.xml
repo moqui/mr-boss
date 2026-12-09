@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     user may open, then a folder of one (drive, path: the browser's parameters) with its items, a folder opening Files there
     and a file downloading through Files' own download transition. The same services as Files.qvue (DriveServices
     get#FilesData and list#FolderView over FileServices, which check the drive's members and shares, R21, and on the records
-    drive the records the user may see, R5). Uploads, sharing, the views and the details pane are the browser's. -->
+    drive the records the user may see, R5). Uploads, sharing, transcripts, the views and the details pane are the browser's. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files" default-menu-include="false">
 
@@ -92,6 +92,6 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" style="text-caption m-muted" condition="hiddenCount &gt; 0"
                     text="${hiddenCount} more record folders are not listed: open them from their records or search in the browser."/>
         </widgets></section>
-        <label type="p" style="text-caption m-muted q-mt-sm" text="Uploads, sharing, versions and the other views of Files are in the browser."/>
+        <label type="p" style="text-caption m-muted q-mt-sm" text="Uploads, sharing, versions, transcripts and the other views of Files are in the browser."/>
     </widgets>
 </screen>
