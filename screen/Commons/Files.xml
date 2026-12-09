@@ -106,16 +106,44 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- what a preview shows: the kind (image, pdf, spreadsheet, text, none); a text file's first characters; a PDF's page
-        count and whether its first page is drawn at size (hasImage: the thumb transition sends it); a spreadsheet's first
-        rows of sheetName, else the first sheet, with the sheet names. The open is recent. -->
+    <!-- what a preview shows: the kind (image, pdf, spreadsheet, text, video, audio, none); a text file's first characters; a
+        PDF's page count and whether its first page is drawn at size (hasImage: the thumb transition sends it); a
+        spreadsheet's first rows of sheetName, else the first sheet, with the sheet names; a video's poster (hasImage), its
+        duration and size; an audio file's duration and waveform peaks (video and audio by the media helper, none without
+        it). The open is recent. -->
     <transition name="preview" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.get#Preview').parameters({driveId: driveId || '',
                 path: path || '', size: Math.max(16, Math.min(Number(size) || 64, 2048)), sheetName: sheetName || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {kind: out.kind, text: out.text, contentType: out.contentType,
-                hasImage: out.kind === 'pdf' && !!out.previewLocation, pages: out.pages, rows: out.rows, sheetNames: out.sheetNames,
-                sheetName: out.sheetName, truncated: out.truncated})
+                hasImage: ['pdf', 'video'].includes(out.kind) && !!out.previewLocation, pages: out.pages, rows: out.rows, sheetNames: out.sheetNames,
+                sheetName: out.sheetName, truncated: out.truncated, durationMs: out.durationMs, width: out.width, height: out.height,
+                peaks: out.peaks})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- a video or audio file a browser cannot play, as its web-video or web-audio variant once it is kept (FileServices
+        get#PlaybackVariant), sent inline, else 404; with check=true its state (ready, preparing, notReady, unavailable
+        with the reason). It never makes one: playPrepare starts it. The download stays the original. -->
+    <transition name="play" method="get" read-only="true">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.get#PlaybackVariant').parameters({driveId: driveId || '',
+                path: path || ''}).call()
+            if (String(check) === 'true') ec.web.sendJsonResponse(ec.message.hasError() ? {} : {state: out.state, contentType: out.contentType || null,
+                reasonCode: out.reasonCode || null, message: out.message || null})
+            else if (!ec.message.hasError() && out.state === 'ready' && out.variantLocation) ec.web.sendResourceResponse(out.variantLocation, true)
+            else { ec.message.clearErrors(); ec.web.sendJsonError(404, ec.l10n.localize('No playable copy of this file is ready')) }
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- starts the web variant of a video or audio file on a service worker (a POST with the session token, so no
+        cross-site link starts one): its state as play's check answers it -->
+    <transition name="playPrepare" method="post">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('org.moqui.resource.FileServices.get#PlaybackVariant').parameters({driveId: driveId || '',
+                path: path || '', start: true}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {state: out.state, contentType: out.contentType || null,
+                reasonCode: out.reasonCode || null, message: out.message || null})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

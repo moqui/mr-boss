@@ -20,7 +20,9 @@ along with this software (see the LICENSE.md file). If not, see
     and favorite marks), sort, the type chips, search across the drives or in the folder, selection with the checkboxes (Shift
     for a range) and the actions on it, a drop zone for files and folders, the upload tracker; the preview overlay with
     previous and next (a PDF in the browser's viewer, on a phone its first page drawn by the server; a spreadsheet's first
-    rows with a tab per sheet); the details pane (preview: a PDF's first page with its page count or a spreadsheet's first
+    rows with a tab per sheet; a video with its poster, duration and size, audio with its waveform and duration, each played
+    as its web variant where the browser cannot play the original: started by playPrepare, waited for, served by play); the
+    details pane (preview: a PDF's first page with its page count or a spreadsheet's first
     rows; details and tags, sharing, versions with compare and restore, activity).
     The view is in the URL (drive, path, view, tag, q, file) read from $root.currentParameters, so a view is a link; every
     read and change is a JSON transition of Files.xml. While a subscreen (Drives, DriveSettings, Shares) is in the path only it
@@ -489,8 +491,23 @@ along with this software (see the LICENSE.md file). If not, see
                     <div v-if="!(preview.sheet.rows || []).length" class="q-pa-lg m-muted text-center">{{t('This sheet is empty')}}</div>
                     <div v-if="preview.sheet.truncated" class="text-caption m-muted q-mt-sm">{{t('The first rows and columns of the sheet; download it for the rest.')}}</div>
                 </div>
-                <video v-else-if="preview.kind === 'video'" :src="downloadUrl(preview.row, true)" controls style="max-width:100%;max-height:72vh"></video>
-                <audio v-else-if="preview.kind === 'audio'" :src="downloadUrl(preview.row, true)" controls class="q-my-xl"></audio>
+                <div v-else-if="(preview.kind === 'video' || preview.kind === 'audio') && preview.media.preparing" class="q-pa-xl">
+                    <q-spinner size="32px"></q-spinner><div class="text-caption m-muted q-mt-sm">{{t('Making a copy this browser can play')}}</div></div>
+                <div v-else-if="(preview.kind === 'video' || preview.kind === 'audio') && preview.media.unplayable" class="q-pa-xl m-muted">
+                    <q-icon :name="preview.kind === 'video' ? 'sym_o_movie' : 'sym_o_music_note'" size="64px"></q-icon>
+                    <div class="text-body1 q-mt-sm">{{t('This browser cannot play this file')}}</div>
+                    <q-btn unelevated no-caps color="primary" class="q-mt-md" icon="sym_o_download" :label="t('Download')" @click="downloadRow(preview.row)"></q-btn></div>
+                <div v-else-if="preview.kind === 'video'">
+                    <video :key="preview.media.src" :src="preview.media.src" :poster="preview.hasImage ? thumbUrl(preview.row, 1200) : undefined" controls
+                        style="max-width:100%;max-height:72vh" @error="playVariant"></video>
+                    <div v-if="mediaFacts" class="text-caption m-muted q-mt-xs">{{mediaFacts}}</div></div>
+                <div v-else-if="preview.kind === 'audio'" class="q-my-lg">
+                    <svg v-if="(preview.media.peaks || []).length" :viewBox="'0 0 ' + preview.media.peaks.length + ' 64'" preserveAspectRatio="none"
+                        role="img" :aria-label="t('Waveform')" class="text-primary" style="width:100%;max-width:640px;height:64px">
+                        <rect v-for="(peak, index) in preview.media.peaks" :key="index" :x="index + 0.15" :width="0.7"
+                            :y="32 - Math.max(1, peak / 8)" :height="Math.max(2, peak / 4)" fill="currentColor"></rect></svg>
+                    <div><audio :key="preview.media.src" :src="preview.media.src" controls class="q-mt-sm" @error="playVariant"></audio></div>
+                    <div v-if="mediaFacts" class="text-caption m-muted q-mt-xs">{{mediaFacts}}</div></div>
                 <q-card v-else-if="preview.kind === 'text'" flat bordered class="text-left q-pa-md scroll" style="max-height:72vh">
                     <div class="text-body2" style="white-space:pre-wrap;font-family:ui-monospace,monospace">{{preview.text}}</div>
                     <div v-if="preview.text && preview.text.length >= 4000" class="text-caption m-muted q-mt-sm">{{t('The first part of the file; download it for the rest.')}}</div>
@@ -688,7 +705,8 @@ module.exports = {
             loadedKey: null, requestSeq: 0, selected: {}, lastIndex: null, focusIndex: -1, dragOver: false, dragDepth: 0, draggedRows: null,
             detail: { key: null, driveId: null, path: null, loading: false, error: null, item: null, drive: null, access: null, shareList: [], linkList: [],
                 record: null, tab: 'details', versions: null, activity: null, preview: null },
-            preview: { open: false, index: 0, row: null, kind: 'none', text: null, loading: false, hasImage: false, pages: null, sheet: null },
+            preview: { open: false, index: 0, row: null, kind: 'none', text: null, loading: false, hasImage: false, pages: null, sheet: null,
+                media: { src: null, variant: false, preparing: false, unplayable: false, durationMs: null, width: null, height: null, peaks: null } },
             nameDialog: { open: false, kind: 'folder', title: '', okLabel: '', name: '', row: null, saving: false },
             linkDialog: { open: false, text: '' },
             editor: { open: false, isNew: true, folder: '', path: '', name: '', text: '', note: '', saving: false, loading: false, driveId: null },
@@ -817,6 +835,11 @@ module.exports = {
             return count >= this.shownRows.length ? true : null;
         },
         previewRows() { return this.shownRows.filter((row) => !row.isDirectory && this.view !== 'trash'); },
+        // the duration and size of the video or audio in the preview, as the media helper said them
+        mediaFacts() {
+            const media = this.preview.media;
+            return [this.durationText(media.durationMs), media.width && media.height ? media.width + ' × ' + media.height : ''].filter((part) => part).join(' · ');
+        },
         detailRow() {
             if (!this.detail.item) return null;
             return Object.assign({ driveId: this.detail.driveId }, this.detail.item);
@@ -1043,7 +1066,7 @@ module.exports = {
         gridCaption(row) {
             if (row.recordTypeLabel) return row.recordTypeLabel;
             if (row.isDirectory) return this.view === 'drive' ? t('Folder') : this.locationText(row);
-            return [this.sizeText(row.size), this.shortDate(row.when || row.modified)].filter((part) => part).join(' · ');
+            return [this.sizeText(row.size), this.durationText(row.durationMs), this.shortDate(row.when || row.modified)].filter((part) => part).join(' · ');
         },
         locationText(row) {
             const drive = this.rail.drives.find((item) => item.driveId === row.driveId);
@@ -1054,7 +1077,9 @@ module.exports = {
         cellText(row, key) {
             if (key === 'modified') return this.shortDate(row.when || row.modified);
             if (key === 'by') return row.modifiedByName || '';
-            if (key === 'size') return row.isDirectory ? '' : this.sizeText(row.size);
+            // a video or audio file's duration and size once something probed it (list#Folder reads only what is kept)
+            if (key === 'size') return row.isDirectory ? '' : [this.sizeText(row.size), this.durationText(row.durationMs),
+                row.width && row.height ? row.width + '×' + row.height : ''].filter((part) => part).join(' · ');
             if (key === 'location') return this.locationText(row);
             if (key === 'from') return row.fromName || row.createdByName || '';
             if (key === 'with') return row.isLink ? (row.withText || t('Link')) : (row.withText || '');
@@ -1239,7 +1264,8 @@ module.exports = {
             if (!row) return;
             const kinds = { image: 'image', pdf: 'pdf', video: 'video', audio: 'audio' };
             Object.assign(this.preview, { index: Math.max(0, index), row, text: null, kind: kinds[row.fileType] || 'none', loading: false,
-                hasImage: false, pages: null, sheet: null });
+                hasImage: false, pages: null, sheet: null, media: { src: null, variant: false, preparing: false, unplayable: false,
+                    durationMs: row.durationMs ?? null, width: row.width ?? null, height: row.height ?? null, peaks: null } });
             if (!kinds[row.fileType]) {
                 this.preview.loading = true;
                 moqui.request(this.url('preview'), { params: { driveId: this.rowDriveId(row), path: row.path } }).then((result) => {
@@ -1257,10 +1283,66 @@ module.exports = {
                     const json = result.json || {};
                     Object.assign(this.preview, { hasImage: !!json.hasImage, pages: json.pages || null });
                 }, () => {});
+            } else if (row.fileType === 'video' || row.fileType === 'audio') {
+                // the original plays first (an iPhone's H.264 .mov plays as it is) and its web variant on a play error; only a
+                // type browsers do not play goes to the variant at once, when this browser says so; the poster, duration and
+                // waveform come from the preview (none without the media helper); the open counts as recent
+                const foreign = ['video/x-msvideo', 'video/x-ms-wmv', 'video/3gpp', 'audio/amr', 'audio/x-ms-wma'];
+                if (foreign.includes(row.contentType) && !document.createElement(row.fileType).canPlayType(row.contentType)) this.playVariant();
+                else this.preview.media.src = this.downloadUrl(row, true);
+                moqui.request(this.url('preview'), { params: { driveId: this.rowDriveId(row), path: row.path, size: 1200 } }).then((result) => {
+                    if (this.preview.row !== row) return;
+                    const json = result.json || {};
+                    if (json.kind !== row.fileType) return;
+                    this.preview.hasImage = !!json.hasImage;
+                    Object.assign(this.preview.media, { durationMs: json.durationMs ?? this.preview.media.durationMs, width: json.width ?? this.preview.media.width,
+                        height: json.height ?? this.preview.media.height, peaks: json.peaks || null });
+                }, () => {});
             } else {
                 // the open counts as recent (the preview transition records it)
                 moqui.request(this.url('preview'), { params: { driveId: this.rowDriveId(row), path: row.path } }).catch(() => {});
             }
+        },
+        // the web-video or web-audio variant of the file in the preview, for a browser that cannot play the original: started
+        // on the server (playPrepare), asked after with a growing pause until it is ready (play with check, at most about
+        // two minutes), then played when this browser takes its type (iOS Safari and WebM); otherwise the download
+        playVariant() {
+            const row = this.preview.row;
+            const media = this.preview.media;
+            if (!row) return;
+            // the variant itself would not play
+            if (media.variant) { if (!media.preparing) media.unplayable = true; return; }
+            const params = { driveId: this.rowDriveId(row), path: row.path };
+            Object.assign(media, { variant: true, preparing: true, src: null });
+            const give = () => Object.assign(media, { preparing: false, unplayable: true });
+            // true when the wait is over
+            const answered = (json) => {
+                if (this.preview.row !== row) return true;
+                if (json.state === 'ready') {
+                    if (json.contentType && !document.createElement(row.fileType).canPlayType(json.contentType)) give();
+                    else Object.assign(media, { preparing: false, src: this.url('play') + '?' + moqui.objToSearch(Object.assign({ v: row.modified || row.versionName || '' }, params)) });
+                    return true;
+                }
+                if (json.state !== 'preparing' && json.state !== 'notReady') { give(); return true; }
+                return false;
+            };
+            let tries = 0;
+            const ask = () => {
+                if (this.preview.row !== row) return;
+                if (++tries > 15) { give(); return; }
+                moqui.request(this.url('play'), { params: Object.assign({ check: 'true' }, params) }).then((result) => {
+                    if (!answered(result.json || {})) setTimeout(ask, Math.min(15000, Math.round(1000 * Math.pow(1.4, tries))));
+                }, () => { if (this.preview.row === row) give(); });
+            };
+            this.post('playPrepare', params).then((json) => { if (!answered(json)) setTimeout(ask, 1000); }, () => { if (this.preview.row === row) give(); });
+        },
+        durationText(ms) {
+            if (ms == null || ms === '') return '';
+            const seconds = Math.round(Number(ms) / 1000);
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const rest = String(seconds % 60).padStart(2, '0');
+            return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + rest : minutes + ':' + rest;
         },
         // another sheet of the spreadsheet in the preview
         showSheet(name) {
