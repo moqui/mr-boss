@@ -178,7 +178,7 @@ feature("a confidential issue's task is nowhere for the tracker's project manage
             manages: Array.from(call("mantle.work.ProjectServices.get#VisibleProjectInfo", {}).managedProjectIds || []).includes(tracker.projectId),
             list: Array.from(call("ironstone.projects.WorkItemServices.find#WorkItems", { list: "all", text: "hole in the wall", withCounts: false }).rowList || [])
                 .some((row) => row.workEffortId === secret),
-            detail: !!call("ironstone.commons.TaskServices.get#TaskAccess", { workEffortId: secret, need: "check", app: "projects" }).visible,
+            detail: !!call("mantle.work.TaskServices.get#TaskAccess", { workEffortId: secret, need: "check", app: "projects" }).visible,
             today: JSON.stringify(call("ironstone.commons.CommonsServices.get#TodayView", {})).includes(secret),
             // a time entry asked for the task by its id: the item is offered, with its name, only to one who sees it
             time: Array.from(call("ironstone.projects.TimeServices.get#TimeEntryEdit", { workEffortId: secret }).edit?.itemOptions || [])
@@ -423,6 +423,38 @@ feature("Joe Developer, on IRON's team, sees and changes IRON-10; HIRE-1 of the 
         !hire.output.includes("List the roles for next year")
         edit.errors == ""
         priority == 4
+    },
+})
+
+// "blocks" changes the other item's schedule (it waits), so Mantle's add#TaskDependency asks the right to change it: Joe, on IRON's
+// team, sees a General project of his organization he is not on, and is refused by name (mr-marble plan/impl-projects.md)
+feature("Joe links IRON-10 as blocking an item he sees but may not change: refused, the other item's schedule named; blocked by it is his", {
+    allowMessageErrors: true,
+    when() {
+        sys(() => {
+            call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_VIEW", workEffortTypeEnumId: "WetProject", workEffortName: "BOSS_TEST View only",
+                statusId: "WeInProgress", visibilityEnumId: "WevGeneral", ownerPartyId: "ORG_ZIZI_SERVICES" })
+            call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_VIEW-1", workEffortTypeEnumId: "WetTask", workEffortName: "BOSS_TEST View item",
+                rootWorkEffortId: "BOSS_TEST_VIEW", statusId: "WeInPlanning", ownerPartyId: "ORG_ZIZI_SERVICES" })
+        })
+        const out = as("joe.developer", () => ({
+            blocks: post("WorkItems/WorkItemDetail/addLink", { workEffortId: "IRON-10", kind: "blocks", otherWorkEffortId: "BOSS_TEST_VIEW-1" }),
+            blockedBy: post("WorkItems/WorkItemDetail/addLink", { workEffortId: "IRON-10", kind: "blockedBy", otherWorkEffortId: "BOSS_TEST_VIEW-1" }),
+        }))
+        out.waits = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: "BOSS_TEST_VIEW-1", workEffortAssocTypeEnumId: "WeatDependsOn" }).length
+        out.mine = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: "IRON-10", toWorkEffortId: "BOSS_TEST_VIEW-1" }).length
+        sys(() => {
+            ec.entity.find("mantle.work.effort.WorkEffortAssoc").condition("toWorkEffortId", "BOSS_TEST_VIEW-1").deleteAll()
+            ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "BOSS_TEST_VIEW-1").deleteAll()
+            ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "BOSS_TEST_VIEW").deleteAll()
+        })
+        return out
+    },
+    then({ blocks, blockedBy, waits, mine }) {
+        blocks.errors.includes("IRON-10 blocks BOSS_TEST_VIEW-1 changes the schedule of BOSS_TEST_VIEW-1, which you may not change")
+        waits == 0
+        blockedBy.errors == ""
+        mine == 1
     },
 })
 

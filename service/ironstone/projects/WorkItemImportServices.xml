@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     draft.json: file name, preset, character set, project, mapping, value maps, estimate unit, options, the result once imported).
     The folder comes from the current user, never from a parameter, so an importId never opens another user's import. The Mantle
     services (mantle.work.WorkItemImportServices) read the file by its location. The import is the managers' (the screen's
-    BOSS_PROJECTS_MANAGERS) into a project they may work in (ironstone.projects.ProjectServices.get#ProjectAccess update). -->
+    BOSS_PROJECTS_MANAGERS) into a project they may work in (mantle.work.ProjectServices.get#ProjectAccess update). -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
 
     <service verb="get" noun="ImportDraft">
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             const userId = ec.user.userId
             if (!userId) { ec.message.addError(L('An import needs a user')); return }
             if (!rootWorkEffortId) { ec.message.addValidationError(null, 'rootWorkEffortId', null, L('Choose the project the work items go into'), null); return }
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             let current = importId ? ec.service.sync().name('ironstone.projects.WorkItemImportServices.get#ImportDraft').parameters({importId: importId}).call() : null
             if (!current?.found) {
@@ -179,7 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
             const draft = current.draft
             if (draft.status === 'done') { result = draft.result; return }
             if (draft.status === 'running') { running = true; return }
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: draft.rootWorkEffortId || '', need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: draft.rootWorkEffortId || '', need: 'update'}).call()
             if (ec.message.hasError()) return
             const inBackground = background != null ? !!background : Number(draft.rowCount || 0) > 100
             if (!inBackground) {

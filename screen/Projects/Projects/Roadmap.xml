@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the projects: of the find, and those a milestone or release may be made in (the user's own)
             projectOptions = projectFixed ? [] : Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').call()?.projectList || [])
             addProjectOptions = projectFixed ? [] : Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').parameters({memberOnly: true}).call()?.projectList || [])
-            canAdd = projectFixed ? !!ec.context.get('canManage') || !!ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'none'}).call()?.canUpdate
+            canAdd = projectFixed ? !!ec.context.get('canManage') || !!ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'none'}).call()?.canUpdate
                     : addProjectOptions.length > 0
             addProjectId = projectFixed ? projectId : (projectId && addProjectOptions.some((option) => option.key === projectId) ? projectId : (addProjectOptions[0]?.key || ''))
             const empty = {upcoming: 'No open milestones or releases', overdue: 'Nothing overdue', awaiting: 'No milestone waits for approval', completed: 'Nothing reached or released yet',

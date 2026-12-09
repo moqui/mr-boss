@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             organizationName = info.organizationName || ''
             defaultsValue = Object.assign({}, info.defaults || {})
             termOptions = Array.from(info.termOptions || [])
-            managesMoney = !!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
         ]]></script>
     </actions>
 

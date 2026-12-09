@@ -398,8 +398,8 @@ feature("the client's own project: its lists, timeline and services hold its pro
                     tree: (service("mantle.work.ProjectServices.get#WorkItemTree", { rootWorkEffortId: "ACME", topLevel: true }).workItemList || []).map((row) => row.workEffortId),
                     time: (service("mantle.work.TimeServices.find#TimeEntries", { rootWorkEffortId: "ACME", withRates: true }).rowList || []).length,
                     sprints: (service("ironstone.projects.PlanningServices.get#ProjectSprints", { rootWorkEffortId: "IRON", includeClosed: true }).sprintList || []).length,
-                    access: service("ironstone.projects.ProjectServices.get#ProjectAccess", { workEffortId: "ACME", need: "none" }),
-                    task: service("ironstone.commons.TaskServices.get#TaskAccess", { workEffortId: "ACME-1", app: "projects", need: "check" }),
+                    access: service("mantle.work.ProjectServices.get#ProjectAccess", { workEffortId: "ACME", need: "none" }),
+                    task: service("mantle.work.TaskServices.get#TaskAccess", { workEffortId: "ACME-1", app: "projects", need: "check" }),
                     clientInfo: service("mantle.work.ProjectServices.get#ClientProjectInfo"),
                 })),
             }
@@ -699,8 +699,8 @@ feature("a client reads no record of another client nor an internal one: by its 
                 seen: ["BLUTH", "BLUTH-1", "IRON", "IRON-MS-2", "IRON-REL-2", "ACMEAPP"].filter((id) => seen("mantle.work.effort.WorkEffort", id))
                     .concat(seen("mantle.request.Request", "BOSS_DEMO_PREQ_IRON1") ? ["BOSS_DEMO_PREQ_IRON1"] : []),
                 direct: sys(() => ({
-                    projects: ["BLUTH", "IRON", "ACMEAPP"].filter((id) => service("ironstone.projects.ProjectServices.get#ProjectAccess", { workEffortId: id, need: "none" }).canView),
-                    items: ["BLUTH-1", "ACME-3", "IRON-3"].filter((id) => service("ironstone.commons.TaskServices.get#TaskAccess", { workEffortId: id, app: "projects", need: "check" }).visible),
+                    projects: ["BLUTH", "IRON", "ACMEAPP"].filter((id) => service("mantle.work.ProjectServices.get#ProjectAccess", { workEffortId: id, need: "none" }).canView),
+                    items: ["BLUTH-1", "ACME-3", "IRON-3"].filter((id) => service("mantle.work.TaskServices.get#TaskAccess", { workEffortId: id, app: "projects", need: "check" }).visible),
                 })),
                 ironRequest: render("Requests/RequestDetail", { requestId: "BOSS_DEMO_PREQ_IRON1" }),
                 json: [hit("Projects/WorkItems/Timeline/timeline", { rootWorkEffortId: "BLUTH" }),

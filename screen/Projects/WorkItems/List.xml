@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="fieldValue" read-only="true">
         <actions><script><![CDATA[
-            const access = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'view', app: 'projects'}).call()
+            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'view', app: 'projects'}).call()
             let value = ''
             if (!ec.message.hasError() && access.workEffort) {
                 const item = access.workEffort
@@ -150,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the tree: a move (a drag, Tab, Shift+Tab, Alt+Up or Down) posts the row, its new parent and its new previous sibling -->
     <transition name="moveWorkItem" method="post">
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
+            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
             if (!ec.message.hasError()) ec.service.sync().name('mantle.work.TaskServices.move#Task').parameters({workEffortId: workEffortId,
                 parentWorkEffortId: parentWorkEffortId || null, previousSiblingId: previousSiblingId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success',

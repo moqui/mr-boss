@@ -259,7 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (importUrl && !/^https?:\/\//i.test(String(importUrl).trim())) {
                 ec.message.addError(ec.l10n.localize('Import from an https URL')); return }
             if (workEffortId) {
-                ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'manage'}).call()
+                ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'manage'}).call()
                 if (ec.message.hasError()) return
                 const out = ec.service.sync().name('mantle.work.GitServices.create#ProjectRepository').parameters({workEffortId, repositoryId: repositoryId || null,
                     description: description || null, repositoryKind: repositoryKind || null, contentRepository: content}).disableAuthz().call()
@@ -294,7 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'manage'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             const access = ec.service.sync().name('org.moqui.git.GitServices.get#GitRepositoryAccess').parameters({repositoryId}).call() || {}
             if (!access.canView) { ec.message.addError(ec.resource.expand('Repository ${repositoryId} is not available', '', {repositoryId})); return }
@@ -312,7 +312,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'manage'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.GitServices.remove#ProjectRepository').parameters({workEffortId, repositoryId}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.resource.expand('${repositoryId} unlinked from ${workEffortId}', '', {repositoryId, workEffortId})
@@ -590,7 +590,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="link" noun="RefWorkEffort">
         <description>RepositoryTags' Link: a tag (or branch) to a project, milestone, release or work item the user may work in
-            (its project's ironstone.projects.ProjectServices.get#ProjectAccess update), in a repository the user may push to.</description>
+            (its project's mantle.work.ProjectServices.get#ProjectAccess update), in a repository the user may push to.</description>
         <in-parameters>
             <parameter name="repositoryId" required="true"/>
             <parameter name="refName" required="true"/>
@@ -605,7 +605,7 @@ along with this software (see the LICENSE.md file). If not, see
             const effort = found && ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').shown(found.workEffortId) ? found : null
             const projectId = effort ? (effort.workEffortTypeEnumId === 'WetProject' ? effort.workEffortId : effort.rootWorkEffortId) : null
             if (!projectId) { ec.message.addError(ec.resource.expand('${workEffortId} is not a project or one of its plan items or work items', '', {workEffortId})); return }
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.GitServices.add#WorkEffortRef').parameters({workEffortId: effort.workEffortId, repositoryId, refName}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.resource.expand('${refName} linked to ${workEffortId}', '', {refName: String(refName).replace(/^refs\/(heads|tags)\//, ''), workEffortId: effort.workEffortId})
@@ -626,7 +626,7 @@ along with this software (see the LICENSE.md file). If not, see
             // a link is taken off an item the user may see (HiddenItems.js mayName)
             if (effort && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(effort.workEffortId)) { ec.message.addError(ec.resource.expand('Work item ${workEffortId} not found', '', {workEffortId})); return }
             const projectId = effort ? (effort.workEffortTypeEnumId === 'WetProject' ? effort.workEffortId : effort.rootWorkEffortId) : null
-            if (projectId) ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
+            if (projectId) ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.GitServices.remove#WorkEffortRef').parameters({workEffortId, repositoryId, refName}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Link removed')
@@ -915,7 +915,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!access.canView) { ec.message.addError(ec.resource.expand('Repository ${repositoryId} is not available', '', {repositoryId})); return }
             const task = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', String(workEffortId).trim()).one()
             if (task == null || task.workEffortTypeEnumId !== 'WetTask' || !task.rootWorkEffortId || !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').shown(task.workEffortId)) { ec.message.addError(ec.resource.expand('Work item ${workEffortId} not found', '', {workEffortId})); return }
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: task.rootWorkEffortId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: task.rootWorkEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.GitServices.add#TaskCommit').parameters({workEffortId: task.workEffortId, repositoryId, commitId}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.resource.expand('Linked to ${workEffortId}', '', {workEffortId: task.workEffortId})
@@ -935,7 +935,7 @@ along with this software (see the LICENSE.md file). If not, see
             const task = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             // a link is taken off an item the user may see (HiddenItems.js mayName)
             if (task && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(task.workEffortId)) { ec.message.addError(ec.resource.expand('Work item ${workEffortId} not found', '', {workEffortId})); return }
-            if (task?.rootWorkEffortId) ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: task.rootWorkEffortId, need: 'update'}).call()
+            if (task?.rootWorkEffortId) ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: task.rootWorkEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.GitServices.remove#TaskCommit').parameters({workEffortId, repositoryId, commitId}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Link removed')
@@ -1773,7 +1773,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="link" noun="MergeRequestItem">
-        <description>MergeRequestDetail's Link: a work item of a project the user works in (ironstone.projects.ProjectServices.get#ProjectAccess
+        <description>MergeRequestDetail's Link: a work item of a project the user works in (mantle.work.ProjectServices.get#ProjectAccess
             update) to a merge request whose repository the user may view (mantle.work.GitServices.add#MergeRequestItem), completed
             on merge when asked.</description>
         <in-parameters>
@@ -1785,7 +1785,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const task = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', String(workEffortId).trim()).one()
             if (task == null || task.workEffortTypeEnumId !== 'WetTask' || !task.rootWorkEffortId || !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').shown(task.workEffortId)) { ec.message.addError(ec.resource.expand('Work item ${workEffortId} not found', '', {workEffortId})); return }
-            ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: task.rootWorkEffortId, need: 'update'}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: task.rootWorkEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.GitServices.add#MergeRequestItem').parameters({mergeRequestId, workEffortId: task.workEffortId,
                 completeOnMerge: completeOnMerge === 'Y' ? 'Y' : 'N'}).call()
@@ -1803,7 +1803,7 @@ along with this software (see the LICENSE.md file). If not, see
             const task = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             // a link is taken off an item the user may see (HiddenItems.js mayName)
             if (task && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(task.workEffortId)) { ec.message.addError(ec.resource.expand('Work item ${workEffortId} not found', '', {workEffortId})); return }
-            if (task?.rootWorkEffortId) ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: task.rootWorkEffortId, need: 'update'}).call()
+            if (task?.rootWorkEffortId) ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: task.rootWorkEffortId, need: 'update'}).call()
             if (ec.message.hasError()) return
             ec.service.sync().name('mantle.work.GitServices.remove#MergeRequestItem').parameters({mergeRequestId, workEffortId}).call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Link removed')
@@ -1844,7 +1844,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== A work item's development (design-projects.md §5 WorkItemDetail, the Development tab) ========== -->
 
     <service verb="get" noun="WorkItemDevelopment">
-        <description>WorkItemDetail's Development tab for a work item the user sees (ironstone.commons.TaskServices.get#TaskAccess, projects):
+        <description>WorkItemDetail's Development tab for a work item the user sees (mantle.work.TaskServices.get#TaskAccess, projects):
             whether it shows (the item's project has the Code module on or a repository linked); its branches (WorkEffortGitRef of
             repositories the user may view) with their head, ahead and behind the default branch, open merge request and check;
             its commits (WorkEffortGitCommit, the newest 30) with their branch and how they were linked; its merge requests
@@ -1855,7 +1855,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="development" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             development = null
-            const access = ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId, need: 'check', app: 'projects'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId, need: 'check', app: 'projects'}).call() || {}
             if (ec.message.hasError() || !access.visible) { ec.message.clearErrors(); return }
             const L = (text) => ec.l10n.localize(text)
             const task = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
@@ -2006,7 +2006,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="create" noun="WorkItemBranch">
-        <description>WorkItemDetail's Create branch: for one who may work on the item (ironstone.commons.TaskServices.get#TaskAccess update,
+        <description>WorkItemDetail's Create branch: for one who may work on the item (mantle.work.TaskServices.get#TaskAccess update,
             projects), mantle.work.GitServices.create#TaskBranch in a repository of the item's project (the user's push right and
             the branch rules apply), from the default branch unless fromRef is given; message with the checkout commands.</description>
         <in-parameters>
@@ -2017,7 +2017,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="branchName"/><parameter name="repositoryId"/></out-parameters>
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.commons.TaskServices.get#TaskAccess').parameters({workEffortId, need: 'update', app: 'projects'}).call()
+            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId, need: 'update', app: 'projects'}).call()
             if (ec.message.hasError()) return
             const task = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             if (repositoryId && task?.rootWorkEffortId && !ec.entity.find('mantle.work.effort.WorkEffortGitRepository').condition({workEffortId: task.rootWorkEffortId, repositoryId})

@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the project for the tabs, which the client loads on their own (their actions run without this screen's): visible and
         managed by the user, cheap enough for every transition (a task's id in a Work items transition is not a project) -->
     <always-actions><script><![CDATA[
-        const projectAccess = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId || '', need: 'none'}).call() || {}
+        const projectAccess = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId || '', need: 'none'}).call() || {}
         recordFound = !!projectAccess.canView
         project = projectAccess.project || null
         projectTabId = recordFound ? workEffortId : null

@@ -108,7 +108,7 @@ feature(
             // refusals are their data checks
             return asUser(users.tech, () =>
                 system(() => {
-                    const access = refusal("ironstone.commons.TaskServices.get#TaskAccess", {
+                    const access = refusal("mantle.work.TaskServices.get#TaskAccess", {
                         app: "commons",
                         workEffortId: ids.inProgressOrderId,
                         need: "update"

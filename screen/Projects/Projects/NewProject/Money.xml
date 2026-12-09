@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                 totalClientCostAllowed: num(draftProject.totalClientCostAllowed)}
             rateList = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectRates').parameters({workEffortId: workEffortId}).call()?.rateList || [])
             // the order line it fulfils (impl-projects.md P8b), for those who manage money
-            managesMoney = !!ec.service.sync().name('ironstone.projects.BillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
+            managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             orderLineRows = []
             hasClient = false
             if (managesMoney) {
@@ -153,7 +153,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <row-col md="6">
                     <container-box><box-header title="Rates on this project"/>
                         <box-toolbar>
-                            <container-dialog id="NewProjectAddRate" button-text="Add rate" icon="sym_o_payments" width="520" title="A rate on this project">
+                            <!-- a rate is money: Mantle's create#RateAmount refuses one who does not manage it (check#Money) -->
+                            <container-dialog id="NewProjectAddRate" button-text="Add rate" icon="sym_o_payments" width="520" title="A rate on this project"
+                                    condition="managesMoney">
                                 <form-single name="AddRate" transition="addRate">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="ratePurposeEnumId" from="'RaprClient'"><default-field title="For">
