@@ -1,0 +1,47 @@
+{
+  "cacheHit": 0.905,
+  "invented": 0,
+  "passAt1": 1.0,
+  "profile": "claude-opus",
+  "runs": 3,
+  "tasks": {
+    "analysis/a-chart-of-monthly-order-value-by-store": {
+      "passAt1": 1.0,
+      "tokens": 100819
+    },
+    "analysis/a-currency-share-at-the-rate-given": {
+      "passAt1": 1.0,
+      "tokens": 69774
+    },
+    "analysis/a-margin-the-user-may-not-see": {
+      "passAt1": 1.0,
+      "tokens": 39387
+    },
+    "analysis/average-order-value-without-averaging-averages": {
+      "passAt1": 1.0,
+      "tokens": 66433
+    },
+    "analysis/find-the-cause-of-a-spike": {
+      "passAt1": 1.0,
+      "tokens": 83412
+    },
+    "analysis/growing-and-declining-stores-in-a-written-summary": {
+      "passAt1": 1.0,
+      "tokens": 53246
+    },
+    "analysis/order-count-change-in-percent": {
+      "passAt1": 1.0,
+      "tokens": 56435
+    },
+    "analysis/store-totals-with-currencies-kept-apart": {
+      "passAt1": 1.0,
+      "tokens": 61625
+    },
+    "analysis/top-customers-this-quarter-against-the-last": {
+      "passAt1": 1.0,
+      "tokens": 75435
+    }
+  },
+  "tokens": 67396,
+  "wrongCalls": 0.014
+}

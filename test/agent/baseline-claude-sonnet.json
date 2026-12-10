@@ -1,0 +1,47 @@
+{
+  "cacheHit": 0.908,
+  "invented": 0,
+  "passAt1": 1.0,
+  "profile": "claude-sonnet",
+  "runs": 3,
+  "tasks": {
+    "analysis/a-chart-of-monthly-order-value-by-store": {
+      "passAt1": 1.0,
+      "tokens": 100786
+    },
+    "analysis/a-currency-share-at-the-rate-given": {
+      "passAt1": 1.0,
+      "tokens": 60385
+    },
+    "analysis/a-margin-the-user-may-not-see": {
+      "passAt1": 1.0,
+      "tokens": 39293
+    },
+    "analysis/average-order-value-without-averaging-averages": {
+      "passAt1": 1.0,
+      "tokens": 66224
+    },
+    "analysis/find-the-cause-of-a-spike": {
+      "passAt1": 1.0,
+      "tokens": 82301
+    },
+    "analysis/growing-and-declining-stores-in-a-written-summary": {
+      "passAt1": 1.0,
+      "tokens": 56298
+    },
+    "analysis/order-count-change-in-percent": {
+      "passAt1": 1.0,
+      "tokens": 53122
+    },
+    "analysis/store-totals-with-currencies-kept-apart": {
+      "passAt1": 1.0,
+      "tokens": 72538
+    },
+    "analysis/top-customers-this-quarter-against-the-last": {
+      "passAt1": 1.0,
+      "tokens": 76170
+    }
+  },
+  "tokens": 67457,
+  "wrongCalls": 0.062
+}
