@@ -87,14 +87,14 @@ along with this software (see the LICENSE.md file). If not, see
             locationSeqId="0801" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="12.50" acquireCostUomId="USD" receivedDate="2026-07-15 00:00:00"/>
     <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_HOLD" assetId="BOSS_WH_LOT_HOLD" productId="BOSS_WH_LOTTED"
-            effectiveDate="2026-07-15 00:00:00" quantityOnHandDiff="10" availableToPromiseDiff="0"/>
+            effectiveDate="2026-07-15 00:00:00" quantityOnHandDiff="10" availableToPromiseDiff="10"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_LOT_QUARANTINE" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" statusId="AstQuarantine" productId="BOSS_WH_LOTTED" lotId="BOSS_WH_LOT_B"
             facilityId="ZIRET_WH" locationSeqId="0901" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y"
             quantityOnHandTotal="0" availableToPromiseTotal="0" acquireCost="11.75" acquireCostUomId="USD"
             receivedDate="2025-02-01 00:00:00"/>
     <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_QUARANTINE" assetId="BOSS_WH_LOT_QUARANTINE"
-            productId="BOSS_WH_LOTTED" effectiveDate="2025-02-01 00:00:00" quantityOnHandDiff="5" availableToPromiseDiff="0"/>
+            productId="BOSS_WH_LOTTED" effectiveDate="2025-02-01 00:00:00" quantityOnHandDiff="5" availableToPromiseDiff="5"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_LOT_MORGUE" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstMorgue" productId="BOSS_WH_LOTTED" lotId="BOSS_WH_LOT_B" facilityId="ZIRET_WH"
             locationSeqId="0991" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
