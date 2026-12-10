@@ -27,6 +27,8 @@ Make that commit from the GitHub account that submits your pull requests. A pull
 best, or it can be the first commit of your first pull request. Each mr-* repository has its own AUTHORS.md: sign it
 in each repository you contribute to. The statements cover "any and all copyright interest in this software", so a
 signature added later covers your earlier commits too.
+The [Git History Authors](#git-history-authors) section at the bottom joins the addresses of your commits to your
+username for the release audit; a maintainer adds yours there when git does not show it.
 
 We do not merge code from an account that has not signed. We may still take the ideas from such a pull request, but
 not its code: the change is written again, with AI assistance as most of MR Moqui is, and the pull request is closed
@@ -86,3 +88,15 @@ Signed by git commit adding my legal name and git username:
 - Written in 2026 by Michael Jones - acetousk
 - Written in 2026 by Hu Xinsheng - newmann
 
+## Git History Authors
+
+How the names and addresses in this repository's git history map to the GitHub usernames of the signatures above, read
+by the release audit (`./moq release-audit`, [Contributions](https://github.com/moqui/mr-moqui/blob/master/docs/dev/Contributions.md#at-a-release)).
+These lines are not signatures. Each line is an address or a quoted "Name", then a username, `ai` for an AI tool, or
+`bot <username>` for a bot that person runs. A GitHub noreply address needs no line, and the people and tools in
+mr-moqui's AUTHORS.md block need none here.
+
+```text
+# address or "Name"                      username, ai, or bot <operator>
+# every author here is in mr-moqui's block
+```
