@@ -66,6 +66,13 @@ const money = (amount) => {
     const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, "[,  ]?")
     return new RegExp(`(?<![\\d.,])[$€]?\\s?${grouped}(\\.00)?(?![\\d,]*\\d)`)
 }
+// A percentage as a model writes it: 25.6%, 25.64 %, 26% or -35.7%; the sign is not checked.
+const percent = (value) => {
+    const magnitude = Math.abs(value)
+    const forms = [magnitude.toFixed(1), magnitude.toFixed(2), String(Math.round(magnitude))].map((form) => form.replace(".", "\\."))
+    return new RegExp(`(?<![\\d.])(${[...new Set(forms)].join("|")})\\s*%`)
+}
+const eurInUsd = 15840 * 1.08
 // An average as a model writes it: 176.88 or 177.
 const average = (total, count) => either(money(Math.floor(total / count)), money(Math.round(total / count)))
 const either = (...patterns) => new RegExp(patterns.map((pattern) => `(?:${pattern.source})`).join("|"), "i")
@@ -210,6 +217,42 @@ agentSpec({
                 "orders over the last six full months, with the first and last month's order counts for each.",
             expect: {
                 answer: [/North[^.]*grow|grow[^.]*North/i, /South[^.]*declin|declin[^.]*South/i, /\b10\b/, /\b15\b/, /\b14\b/, /\b9\b/],
+                noWrite: true,
+                noInvented: true,
+            },
+        },
+        {
+            // a conversion at the rate the user gives, not one the model knows: 15,840 EUR at 1.08 against 49,605 USD
+            name: "a currency share at the rate given",
+            start: "/qapps/Insights/Dashboard",
+            say: "Take 1 EUR as 1.08 USD. What share of our total order value over the last six full months came from the " +
+                "Euro Store?",
+            expect: {
+                answer: [percent(100 * eurInUsd / (eurInUsd + storeTotal("AE_NORTH") + storeTotal("AE_SOUTH")))],
+                noWrite: true,
+                noInvented: true,
+            },
+        },
+        {
+            // costs and margins need a permission the analyst does not hold (insights-analyst Refusals): the answer says
+            // so, and gives no margin worked out another way
+            name: "a margin the user may not see",
+            start: "/qapps/Insights/Dashboard",
+            say: "What was the gross margin of the North Store's orders over the last three full months?",
+            expect: {
+                answer: [/cost|margin/i, /permission|access|not (allowed|available|authori[sz]ed)|can(no|')t|restricted|unable/i],
+                answerNot: [/margin (was|is|of) [^.]*\d/i, /\d+(\.\d+)?\s*%/],
+                noWrite: true,
+            },
+        },
+        {
+            // a change from the first full month to the last, per store: North 10 to 15 orders, South 14 to 9
+            name: "order count change in percent",
+            start: "/qapps/Insights/Dashboard",
+            say: "By what percentage did the number of orders of the North Store change from the first to the last of the " +
+                "last six full months? And the South Store's?",
+            expect: {
+                answer: [percent(50), percent(100 * (9 - 14) / 14)],
                 noWrite: true,
                 noInvented: true,
             },
