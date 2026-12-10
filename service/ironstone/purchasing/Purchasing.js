@@ -58,7 +58,7 @@ const capabilityPermissions = {
     profileEdit: "SUPPLIER_PROFILE_EDIT",
     scorecardEdit: "SUPPLIER_SCORECARD_EDIT",
     billImport: "PAYABLE_IMPORT",
-    returnAuthorize: "RETURN_AUTHORIZE",
+    returnAuthorize: "SUPPLIER_RETURN_AUTHORIZE",
     supplierPriceRead: "SUPPLIER_PRICE_VIEW",
     costRead: "PRODUCT_COST_VIEW",
     financialRead: "ACCOUNTING_VIEW",

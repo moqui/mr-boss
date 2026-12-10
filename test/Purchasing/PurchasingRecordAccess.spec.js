@@ -6,7 +6,7 @@
 // state. A later phase adds a case here for an access rule it adds on a record. The rules: P14a a replenishment facility and
 // the approval policies; P5 a purchase receipt's scope and the receive permission on it; P6 a supplier bill's scope, the match
 // for the match group only (the shared InvoiceMatch's one render) and its re-evaluation; P7 a supplier's drop-ship setup for
-// the purchase administrator; P8 a supplier return's scope, its authorization for RETURN_AUTHORIZE only and its record link to
+// the purchase administrator; P8 a supplier return's scope, its authorization for SUPPLIER_RETURN_AUTHORIZE only and its record link to
 // ReturnDetail; P9 a purchase order's revisions and acknowledgement for its organization, and starting a change for the buyer
 // only; P10 the quick create of a purchase request (requestCreate), a request's detail for its requester and organization,
 // and its sourcing for the buyer only; P13 an agreement's scope, its change and release for the buyer only and its record
@@ -231,9 +231,9 @@ feature("a supplier's drop-ship setup is the purchase administrator's, on a supp
 })
 
 // P8: a supplier return is the buying organization's: another organization's return is refused like a missing one; authorizing
-// it needs RETURN_AUTHORIZE (the buyer holds it, the reader does not) on the same return; its record link opens Purchasing's
+// it needs SUPPLIER_RETURN_AUTHORIZE (the buyer holds it, the reader does not) on the same return; its record link opens Purchasing's
 // ReturnDetail for a Purchasing user and stays Warehouse's for a Warehouse user without Purchasing
-feature("a supplier return is its organization's; authorizing it needs RETURN_AUTHORIZE; its link opens under Purchasing", {
+feature("a supplier return is its organization's; authorizing it needs SUPPLIER_RETURN_AUTHORIZE; its link opens under Purchasing", {
     when() {
         const problems = []
         const fixture = returnFixture("Spec access return")

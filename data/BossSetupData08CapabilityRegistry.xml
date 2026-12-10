@@ -167,7 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_ORDER_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PAYABLE_IMPORT" capabilityKindEnumId="CpkExport"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_PROFILE_EDIT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="RETURN_AUTHORIZE" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_RETURN_AUTHORIZE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_APPROVE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_ORDER_APPROVE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_HOLD_RELEASE" capabilityKindEnumId="CpkEdit"/>
@@ -186,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PURCHASE_ORDER_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PAYABLE_IMPORT" capabilityKindEnumId="CpkExport"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_PROFILE_EDIT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="RETURN_AUTHORIZE" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_RETURN_AUTHORIZE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_SCORECARD_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PURCHASING" appName="Purchasing" description="Purchasing app users (the launcher)" scopeDependency="organization" sequenceNum="350"/>

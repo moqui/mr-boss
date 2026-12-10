@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Shared/ReturnDetail's Purchasing branch (crosscut §3.18 Purchasing row; design-purchasing §9 ReturnDetail; impl-purchasing
     P8), section-included by Shared/ReturnDetail with its transitions: a supplier return of the user's organizations
     (ironstone.purchasing.ReturnServices.get#ReturnDetail) with
-    - the record header: status, supplier, organization, facility, the supplier's RMA, Authorize (RETURN_AUTHORIZE:
+    - the record header: status, supplier, organization, facility, the supplier's RMA, Authorize (SUPPLIER_RETURN_AUTHORIZE:
       mantle.order.ReturnServices.authorize#SupplierReturn, which makes the outbound shipment), Record RMA on an authorized
       return, Print authorization, Cancel before authorization (cancel#Return);
     - Eligible receipts by receipt and lot with Add (PURCHASE_ORDER_EDIT: add#ReceiptToReturn) while it is created or
