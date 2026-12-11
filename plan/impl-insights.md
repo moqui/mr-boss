@@ -688,6 +688,10 @@ index's freshness).
     admitted dataset's document, rows scoped;
   - never grant an Insights group `org.moqui.report.dataset.*` or a DataDocument-by-id or `index:` dataset artifact: those resolve
     without the admission rule and the row filter (F53).
+  - Dec 11, 2026 (the user's call): the framework's MCP tool `report_run_query` (mr-moqui 149381c10) runs the engine's own
+    query as the caller, so an MCP client reads an Insights dataset it is granted through the engine, a cost dataset too,
+    beside Insights' `insights_operations_query`, which keeps refusing costs; accepted, and InsightsSettings now holds only
+    that no assistant tool exposes the engine's query.
 
 **Review Nov 7 (P3).** A fresh review of mr-moqui d8302df5, mr-mantle 816dc6fd and mr-boss 589b2240/6e0c0ef6, weighted on the row
 filter and admission.

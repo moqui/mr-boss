@@ -11,8 +11,9 @@
 // dataset, and refuses an unadmitted one, a cost dataset and a cost field (an MCP client whatever the caller holds) and
 // a forged organization; a reader without product costs reads the sales items without their costs and is refused those
 // with them (impl-insights F158), which a reader of costs reads; a dashboard's number is its saved panel's own result,
-// and a panel any of whose queries reads a cost dataset is refused; no tool exposes the engine's own query; "Add to my
-// dashboard" saves an author's panel through Analysis and refuses a reader. The screens' one render each is here. The
+// and a panel any of whose queries reads a cost dataset is refused; no assistant tool exposes the engine's own query (the
+// framework's MCP tool for it reads what the caller is granted); "Add to my dashboard" saves an author's panel through
+// Analysis and refuses a reader. The screens' one render each is here. The
 // sales dataset and its two orders are InsightsDatasets'. The "usable when" scenario is the acceptance
 // InsightsSettingsUsable.
 // Run: ./moq test mr-boss --spec InsightsSettings
@@ -262,7 +263,11 @@ feature(
                 mcpSources: asUser(users.finance, () =>
                     invoke(A + "find#OperationsSources", {}).datasets.map(row => row.datasetId)
                 ),
-                engineTools: exposures.filter(row => String(row.serviceName).startsWith("org.moqui.report.")).length,
+                // the engine's own query is no assistant tool; over MCP the framework's report_run_query reads the datasets
+                // the caller is granted, an Insights dataset too (accepted Dec 11, 2026; impl-insights)
+                engineAssistTools: exposures.filter(
+                    row => String(row.serviceName).startsWith("org.moqui.report.") && row.exposeAssistant == "Y"
+                ).length,
                 assistTool: tool("insights_query").exposeAssistant + tool("insights_query").exposeMcp,
                 mcpTool: tool("insights_operations_query").exposeAssistant + tool("insights_operations_query").exposeMcp
             }
@@ -286,7 +291,7 @@ feature(
                 !r.readerSources.includes("mantle-sales-items") &&
                 r.readerSources.includes(linesId)
             !r.mcpSources.includes("mantle-sales-items")
-            r.engineTools == 0
+            r.engineAssistTools == 0
             r.assistTool == "YN" && r.mcpTool == "NY"
         }
     }
