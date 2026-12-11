@@ -1,5 +1,5 @@
 // BOSS's record panels on Marble's record screens (mr-marble plan/MR-Upgrade.md D4; mr-marble plan/impl-r3-reports.md): when
-// both components are installed, screen-extend/mr-marble/ mounts Shared/Chatter.xml and Shared/RecordFiles.xml under Marble's
+// both components are installed, screen-extend/mr-marble/ mounts screen/marble/Chatter.xml and RecordFiles.xml (Shared/'s panels) under Marble's
 // root and adds them to Marble's lead record screens in a closed box. Marble does not depend on BOSS: without mr-boss none of
 // this is loaded, and Marble's own notes and attachments are all there is.
 //
@@ -23,12 +23,10 @@ function opens() {
 function offered(compact, renderMode) {
     return !compact && ["qvt", "vuet", "qvue", "vue"].includes(String(renderMode || "")) && opens()
 }
-// Marble's root asks this before it serves the Chatter or RecordFiles mount, or any transition of theirs: the subscreen named
-// next after the root in the request's path
-function guard(pathNames) {
-    const names = Array.from(pathNames || []).map(String)
-    const panelName = names[names.indexOf("marble") + 1]
-    if ((panelName === "Chatter" || panelName === "RecordFiles") && !opens())
+// Each panel screen Marble mounts (screen/marble/) asks this in its always-actions, before any request under it (its
+// transitions and its terminal subscreen) is served, whatever name it or Marble's root is mounted under
+function guard() {
+    if (!opens())
         throw Object.assign(
             new Error(
                 ec.l10n.localize("RECORD_PANEL_UNAVAILABLE: Notes and files are kept in Commons, which is not available to you")

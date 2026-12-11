@@ -155,3 +155,37 @@ feature(
         }
     }
 )
+
+// each extend's anchor is an element of its Marble screen by that name or id: a widgets-extend that finds none adds nothing
+// and says nothing, so a renamed anchor fails here (the files read as text; nothing renders)
+const EXTENDED = [
+    "Order/OrderDetail",
+    "Accounting/Invoice/EditInvoice",
+    "Accounting/Payment/EditPayment",
+    "Shipment/ShipmentDetail",
+    "Return/EditReturn",
+    "Party/EditParty",
+    "Customer/EditCustomer",
+    "Supplier/EditSupplier",
+    "Catalog/Product/EditProduct",
+    "Project/EditProject",
+    "Task/TaskSummary"
+]
+feature("each of the eleven extends names an anchor its Marble record screen has, and adds the panels' section", {
+    when() {
+        if (!marble()) return {skipped: true, problems: []}
+        const text = location => String(ec.resource.getLocationReference(location)?.getText() || "")
+        const problems = []
+        for (const path of EXTENDED) {
+            const extend = text("component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/" + path + ".xml")
+            const anchor = (extend.match(/<widgets-extend name="([^"]+)"/) || [])[1]
+            const screen = text("component://mr-marble/screen/SimpleScreens/" + path + ".xml")
+            if (!anchor || !extend.includes('<section name="BossRecordPanels"')) problems.push(path + ": no panels section")
+            else if (!new RegExp(`\\s(name|id)="${anchor}"`).test(screen)) problems.push(path + ": no element " + anchor)
+        }
+        return {skipped: false, problems}
+    },
+    then({skipped, problems}) {
+        skipped || problems.join("; ") == ""
+    }
+})
