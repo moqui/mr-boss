@@ -2237,6 +2237,22 @@ function expensesAreaOpens(grants = rootGrants()) {
     const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
     return groupIds.length > 0 && screenGrants(expensesLocation, screenAuthz(groupIds)).allowed.length > 0
 }
+// P15: an expense claim's link (its notice through Commons' openRecord, the record link): ExpenseClaimDetail under People for
+// one Expenses opens to who may read the claim (get#Claim); else Marble's HR claim page for a holder of Marble's HumanRes
+// grant (an approver who works in Marble, mr-marble plan/ui-review-my-account.md MYA-UI-001: the notice opened People's page
+// and said View not permitted); else none.
+function claimLink(invoiceId) {
+    if (!ec.user.userId || !invoiceId) return null
+    try {
+        lib.probe("mantle.humanres.ExpenseServices.get#Claim", {invoiceId})
+    } catch (error) {
+        return null
+    }
+    if (expensesAreaOpens()) return "/qapps/People/Expenses/ExpenseClaimDetail?invoiceId=" + encodeURIComponent(invoiceId)
+    if (ec.artifactExecution.isPermittedOwn("component://mr-marble/screen/SimpleScreens/HumanRes.xml", "AT_XML_SCREEN", "view"))
+        return "/qapps/marble/HumanRes/EditExpenseClaim?invoiceId=" + encodeURIComponent(invoiceId)
+    return null
+}
 // P18: whether People's Skills & training area opens to the user: through the root, or by the area's own grant for a self-service
 // employee.
 function developmentAreaOpens(grants = rootGrants()) {
@@ -2395,4 +2411,4 @@ function run(op, p) {
     if (!Object.hasOwn(operations, op)) throw new Error("Unknown People operation " + op)
     return operations[op](p || {})
 }
-;({execute: run, employmentLink, changeParameters, decisionUrl, qualificationLink, caseLink, reviewLink})
+;({execute: run, employmentLink, changeParameters, decisionUrl, qualificationLink, caseLink, reviewLink, claimLink})
