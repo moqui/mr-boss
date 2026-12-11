@@ -49,7 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
                 order, supplier quote or purchase agreement opens under Purchasing for its users; a sales quote (and P8 a request for quote) under Sales for its users; a
                 sales order under Customer Service for its users),
                 mantle.product.store.ProductStore (a store opens under Commerce for its users), moqui.security.DeviceCredential (a
-                shared device opens Admin's Security › Devices for one who may read it there)</description></parameter>
+                shared device opens Admin's Security › Devices for one who may read it there), mantle.humanres.expense.ExpenseClaim
+                (People's claim page for one Expenses opens to, else Marble's HR claim page for a holder of its grant)</description></parameter>
             <parameter name="id" required="true"/>
             <parameter name="workEffortTypeEnumId"/>
             <parameter name="partyTypeEnumId"/>
@@ -60,6 +61,13 @@ along with this software (see the LICENSE.md file). If not, see
                 'mantle.account.invoice.Invoice':'invoices','mantle.account.payment.Payment':'payments','mantle.ledger.account.GlAccount':'accounts','mantle.ledger.transaction.AcctgTrans':'journals'}
             // an employment (People's HR host, impl-people P2): its Employee360 under People for an HR reader of the employer,
             // else nowhere
+            // an expense claim (People P15, mr-marble MYA-UI-001): People's ExpenseClaimDetail for one Expenses opens to, else
+            // Marble's HR claim page for a holder of its grant, else nowhere
+            if (recordEntityName === 'mantle.humanres.expense.ExpenseClaim') {
+                url = ec.resource.script('component://mr-boss/service/ironstone/people/People.js').claimLink(id)
+                icon = 'sym_o_receipt_long'
+                return
+            }
             if (recordEntityName === 'mantle.humanres.employment.Employment') {
                 url = ec.resource.script('component://mr-boss/service/ironstone/people/People.js').employmentLink(id)
                 icon = 'sym_o_badge'

@@ -164,8 +164,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PEOPLE_EXPENSE_MANAGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_HR" userPermissionId="PEOPLE_EXPENSE_MANAGE" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PEOPLE_EXPENSE_MANAGE" capabilityKindEnumId="CpkSensitive"/>
+    <!-- a claim's notice opens the claim where the user may (Commons' openRecord: People's page, else Marble's HR page, MYA-UI-001) -->
     <moqui.security.user.NotificationTopic topic="PeopleExpenseApproval"
-            linkTemplate="/qapps/People/Expenses/ExpenseClaimDetail?invoiceId=${invoiceId}"/>
+            linkTemplate="/apps/Commons/openRecord?recordEntityName=mantle.humanres.expense.ExpenseClaim&amp;id=${invoiceId}"/>
     <moqui.security.user.NotificationTopic topic="PeopleAdvanceApproval"
             linkTemplate="/qapps/People/Expenses/EmployeeAdvances?show=decide"/>
     <!-- impl-people P18 (design-people §10 SkillsMatrix and Qualifications, §1.2; PE-14): Skills & training (People/Development) is every

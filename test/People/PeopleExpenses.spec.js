@@ -208,6 +208,28 @@ const newClaimOffered = username =>
         )
     })
 
+// the claim's notice opens through Commons' openRecord (get#RecordLink): People's ExpenseClaimDetail for the manager who
+// decides it, nothing for another app's user, who neither opens Expenses nor reads the claim (mr-marble MYA-UI-001: the
+// notice opened People's page for an approver People does not open to)
+feature("a claim's record link is People's claim page for its manager and none for another app's user", {
+    when() {
+        const link = username =>
+            asUser(username, () =>
+                system(() =>
+                    invoke("ironstone.commons.PaletteServices.get#RecordLink", {
+                        recordEntityName: "mantle.humanres.expense.ExpenseClaim",
+                        id: state.claim
+                    })
+                )
+            )
+        return {manager: link(users.manager), otherApp: link(users.otherApp)}
+    },
+    then({manager, otherApp}) {
+        manager.url == "/qapps/People/Expenses/ExpenseClaimDetail?invoiceId=" + state.claim
+        otherApp.url == null
+    }
+})
+
 feature("the New claim quick create: offered to the employee from Commons, not to a People user without self-service", {
     when() {
         return {offered: newClaimOffered(users.employee), notOffered: newClaimOffered(users.reader)}
