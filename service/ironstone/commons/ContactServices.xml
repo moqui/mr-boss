@@ -1270,7 +1270,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="DuplicatePairs">
         <description>
             The candidate duplicate pairs the last scan found (parties with hasDuplicates Y, mantle.party.DuplicateServices
-            find#PartyDuplicates for their matches, each with its matchType), among the directory parties the user may see (the
+            find#PartyDuplicateMatches for their matches, each with its matchType; read only, so a screen showing them
+            writes nothing, and the flags are set by the scan and Duplicates' Run the scan), among the directory parties the user may see (the
             duplicate services leave personal contacts out, and they are left out here too; and the pairs marked not
             duplicates, mark#PartyNotDuplicate), grouped by reason: same email, same phone, same name (a similar name, with
             Mantle's nameScore, or the same name and birthday), same address and same identification.
@@ -1314,8 +1315,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (nameScore != null) pair.nameScore = Math.max(pair.nameScore, Number(nameScore) || 0)
             }
             for (const party of flagged) {
-                // find#PartyDuplicates is anonymous-all (the scan job's), and writes the flags again
-                const out = ec.service.sync().name('mantle.party.DuplicateServices.find#PartyDuplicates').parameters({partyId: party.partyId}).call()
+                // the matches only: find#PartyDuplicates would write the flags again in a render
+                const out = ec.service.sync().name('mantle.party.DuplicateServices.find#PartyDuplicateMatches').parameters({partyId: party.partyId}).call()
                 if (ec.message.hasError()) {
                     ec.logger.warn(`Duplicates of ${party.partyId} not found: ${ec.message.getErrorsString()}`)
                     ec.message.clearErrors()

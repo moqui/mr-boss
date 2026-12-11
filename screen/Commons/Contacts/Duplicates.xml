@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Duplicates (design-drawers-commons.md §6 Duplicates; style-guide §3.2 List): the candidate duplicate pairs of the directory,
     grouped by reason (same email, same phone, same name, same address, same identification), from the duplicate scan
-    (mantle.party.DuplicateServices.check#AllPartyDuplicates, run on demand here; find#PartyDuplicates for each flagged
+    (mantle.party.DuplicateServices.check#AllPartyDuplicates, run on demand here, which then checks each flagged party again
+    with find#PartyDuplicates so a stale flag clears; the render reads only, find#PartyDuplicateMatches for each flagged
     party, with what matched and how alike the names are: ironstone.commons.ContactServices.get#DuplicatePairs); DuplicateFind
     narrows by reason, book and minimum score. Each pair opens the Compare dialog (Contacts/Compare: both records side by
     side, the field-level choice, Merge) or is marked Not a duplicate (mark#PartyNotDuplicate). Personal contacts never
@@ -32,7 +33,20 @@ along with this software (see the LICENSE.md file). If not, see
             if (!(ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN'))) {
                 ec.message.addError(ec.l10n.localize('Only contact admins review duplicates')); return }
             ec.service.sync().name('mantle.party.DuplicateServices.check#AllPartyDuplicates').call()
-            if (!ec.message.hasError()) ec.message.addMessage(ec.l10n.localize('The duplicate scan is done'), 'success')
+            if (ec.message.hasError()) return
+            // the parties flagged now, checked again (the scan skips one checked in the last day): a flag whose duplicate
+            // was merged, disabled or marked not a duplicate clears; one party's failure is logged and the rest go on
+            const cf = ec.entity.conditionFactory
+            const flagged = Array.from(ec.entity.find('mantle.party.Party').condition('hasDuplicates', 'Y')
+                    .condition(cf.makeCondition('privateOwnerUserId', 'equals', null)).selectField('partyId').orderBy('partyId').limit(500).list())
+            for (const party of flagged) {
+                ec.service.sync().name('mantle.party.DuplicateServices.find#PartyDuplicates').parameters({partyId: party.partyId}).call()
+                if (ec.message.hasError()) {
+                    ec.logger.warn(`Duplicates of ${party.partyId} not checked again: ${ec.message.getErrorsString()}`)
+                    ec.message.clearErrors()
+                }
+            }
+            ec.message.addMessage(ec.l10n.localize('The duplicate scan is done'), 'success')
         ]]></script></actions>
         <default-response url="."/>
     </transition>

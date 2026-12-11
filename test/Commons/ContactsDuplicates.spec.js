@@ -107,20 +107,33 @@ feature("Compare shows both side by side with the field choice, never another us
     },
 })
 
-feature("Not a duplicate keeps a pair out of the list (Mantle's PartyNotDuplicate), as Merge does the merged pair; Run the scan runs on demand", {
+feature("Not a duplicate keeps a pair out of the list (Mantle's PartyNotDuplicate), as Merge does the merged pair; the list writes no flag, and Run the scan clears a stale one", {
     when() {
         const marked = post("Contacts/Duplicates/notDuplicate", { partyId: QUINN_ORG, otherPartyId: QUINN_LLC })
+        // a flag whose duplicate is gone, checked an hour ago: the list leaves it as it is, the scan clears it
+        const stale = "DUP_STALE_ORG"
+        const checked = ec.user.timestampMillis(ec.user.nowTimestamp) - 3600000
+        sys(() => {
+            ec.entity.makeValue("mantle.party.Party").setAll({ partyId: stale, partyTypeEnumId: "PtyOrganization",
+                hasDuplicates: "Y", lastDupCheckDate: checked }).create()
+            ec.entity.makeValue("mantle.party.Organization").setAll({ partyId: stale, organizationName: "Xyloquent Brambleworth Cooperative" }).create()
+        })
         const after = render("apps/Commons/Contacts/Duplicates", {})
+        const rendered = one("mantle.party.Party", { partyId: stale })
         // last, as each list after a scan has more flagged parties to read
         const scan = post("Contacts/Duplicates/runScan", {})
-        return { marked, after, scan, decision: one("mantle.party.PartyNotDuplicate", { partyId: QUINN_ORG, otherPartyId: QUINN_LLC }) }
+        return { marked, after, rendered, checked, scan, scanned: one("mantle.party.Party", { partyId: stale }),
+            decision: one("mantle.party.PartyNotDuplicate", { partyId: QUINN_ORG, otherPartyId: QUINN_LLC }) }
     },
-    then({ marked, after, scan, decision }) {
+    then({ marked, after, rendered, checked, scan, scanned, decision }) {
         marked.errors == ""
         decision.decidedByUserId == "EX_JOHN_DOE"
         !after.output.includes("Quinn Consulting LLC")
         !after.output.includes(PATRICIA)
+        rendered.hasDuplicates == "Y"
+        ec.user.timestampMillis(rendered.lastDupCheckDate) == checked
         scan.errors == ""
+        scanned.hasDuplicates == "N"
     },
 })
 
