@@ -332,7 +332,8 @@ feature("the dataset's readiness and index refresh are in Admin's registries, th
 
 // the steward adds a field to a document only Insights groups read (MantleSalesOrderPart, of a dataset of the steward's
 // own), by its widen grant of those groups (BOSS_INS_DATASET_WIDEN; SEC-TLS-92); the field is taken away again after, and
-// the shared sales orders dataset is left as it was
+// the shared sales orders dataset is left as it was. Where another app's groups read the document too (mr-marble's report
+// groups, data/ZmeMarbleErpSetupReportsData.xml), the steward widens it for none of them: the add is refused, nothing added
 feature("the steward adds a field to a dataset over a document only Insights groups read, never to the sales items without costs (SEC-TLS-92)", {
     when() {
         const fieldsOf = () => system(() => Array.from(ec.entity.find("moqui.entity.document.DataDocumentField")
@@ -353,14 +354,18 @@ feature("the steward adds a field to a dataset over a document only Insights gro
         const linesWiden = asUser(users.steward, () => refusal(R + "store#BusinessDatasetFields",
             {datasetId: "mantle-sales-lines", fields: [{fieldPath: costPath.fieldPath, fieldNameAlias: "insWidenAcquireCost"}]}))
         const linesCost = system(() => ec.entity.find("moqui.entity.document.DataDocumentField").condition(costPath).useCache(false).count())
-        return {added, after: after.length, removed, left, linesWiden, linesCost}
+        // the document's readers outside Insights (and ADMIN), whom the steward may not widen for
+        const outside = system(() => Array.from(ec.entity.find("moqui.entity.document.DataDocumentUserGroup")
+            .condition("dataDocumentId", "MantleSalesOrderPart").useCache(false).list()))
+            .map(row => row.userGroupId).filter(id => id !== "ADMIN" && !id.startsWith("BOSS_INSIGHTS"))
+        return {added, after: after.length, removed, left, linesWiden, linesCost, outside: outside.length}
     },
-    then({added, after, removed, left, linesWiden, linesCost}) {
+    then({added, after, removed, left, linesWiden, linesCost, outside}) {
         linesWiden.includes("not yours to widen")
         linesCost == 0
-        added == ""
-        after == 1
-        removed == ""
+        outside ? added.includes("not yours to widen") : added == ""
+        after == (outside ? 0 : 1)
+        removed == (outside ? "none added" : "")
         left == 0
     }
 })
