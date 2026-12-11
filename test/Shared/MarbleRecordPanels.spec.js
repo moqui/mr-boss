@@ -1,6 +1,7 @@
 // BOSS's record panels on Marble's record screens (mr-marble plan/MR-Upgrade.md D4; screen-extend/mr-marble/,
 // template/marble/RecordPanels.js, data/BossSetupData17MarbleRecordPanels.xml): a Marble Sell user who is a BOSS user is
-// offered Chatter and RecordFiles on Order Detail, served under Marble's root, and reads the panel of their organization's order
+// offered Chatter and RecordFiles (the one qvt render of Edit Customer, which no other spec renders in qvt), served under
+// Marble's root, and reads the panel of their organization's order
 // and nothing of another organization's; a MarbleErpFull user with no BOSS group, whom Marble's root grant would let in, is
 // not offered them and a direct request for them is refused with a plain word, never an error of the panel's services.
 // Skipped where mr-marble is not installed. Run: ./moq test mr-boss --spec MarbleRecordPanels
@@ -95,6 +96,10 @@ spec({
                 statusId: "OrderPlaced"
             })
         }
+        // a customer of the organization, whose Edit Customer the Sell user opens
+        make("mantle.party.Party", {partyId: "SPEC_MRP_CUST", partyTypeEnumId: "PtyOrganization", ownerPartyId: ORG})
+        make("mantle.party.Organization", {partyId: "SPEC_MRP_CUST", organizationName: "Spec customer"})
+        make("mantle.party.PartyRole", {partyId: "SPEC_MRP_CUST", roleTypeId: "Customer"})
         for (const fromPartyId of [BOSSY, FULL])
             make("mantle.party.PartyRelationship", {
                 relationshipTypeEnumId: "PrtAgent",
@@ -118,7 +123,11 @@ feature(
                 skipped: false,
                 bossy: as(BOSSY, () => ({
                     offered: offered(),
-                    detail: request("apps/marble/Order/OrderDetail", {orderId: ORG + "_SO", lastStandalone: "true"}, "qvt"),
+                    detail: request(
+                        "apps/marble/Customer/EditCustomer",
+                        {partyId: "SPEC_MRP_CUST", lastStandalone: "true"},
+                        "qvt"
+                    ),
                     own: request("apps/marble/Chatter/chatterData", order(ORG + "_SO")),
                     other: request("apps/marble/Chatter/chatterData", order(OTHER + "_SO")),
                     files: request("apps/marble/RecordFiles/filesData", order(ORG + "_SO"))
@@ -132,9 +141,9 @@ feature(
         then({skipped, bossy, full}) {
             skipped || bossy.offered == true
             skipped || bossy.detail.errors == ""
-            skipped || /<m-chatter[^>]*id="BossRecordChatter"[^>]*record-id="SPEC_MRP_ORG_SO"/.test(bossy.detail.output)
+            skipped || /<m-chatter[^>]*id="BossRecordChatter"[^>]*record-id="SPEC_MRP_CUST"/.test(bossy.detail.output)
             skipped || bossy.detail.output.includes('id="BossRecordFiles"')
-            // Marble's own Order Notes box is where notes are written: the chatter offers no Log note
+            // Marble's own Notes box is where a party's notes are written: the chatter offers no Log note
             skipped || /<m-chatter[^>]*hide="log"/.test(bossy.detail.output)
             skipped || bossy.own.json?.visible == true
             skipped || bossy.other.json?.visible == false
