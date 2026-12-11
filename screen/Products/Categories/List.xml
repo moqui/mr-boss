@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="move">
         <actions>
-            <service-call name="ironstone.products.CategoryServices.move#CategoryParent" in-map="context" out-map="moved"/>
+            <service-call name="mantle.product.CatalogRecordServices.move#CategoryParent" in-map="context" out-map="moved"/>
             <script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {moved:true})</script>
         </actions>
         <default-response type="none"/>

@@ -1,4 +1,6 @@
 const CAT = "ironstone.products.CategoryServices.",
+    // the tree's guarded changes are Mantle's (mr-marble plan/MR-Upgrade.md §6.14)
+    TREE = "mantle.product.CatalogRecordServices.",
     F = "ironstone.products.FeatureServices.",
     C = "ironstone.products.CatalogServices."
 const time = Date.now()
@@ -53,7 +55,7 @@ feature(
             return as("catalog.edit", () => {
                 for (const id of ["P3_A", "P3_B", "P3_C", "P3_CHILD"]) category(id)
                 for (const parent of ["P3_A", "P3_B"])
-                    call(CAT + "store#CategoryParent", {
+                    call(TREE + "store#CategoryParent", {
                         productCategoryId: "P3_CHILD",
                         parentProductCategoryId: parent,
                         fromDate: time - 10000
@@ -69,7 +71,7 @@ feature(
                 const selected = before.find(
                     row => row.productCategoryId === "P3_CHILD" && row.originalParentProductCategoryId === "P3_A"
                 )
-                const moved = invoke(CAT + "move#CategoryParent", {
+                const moved = invoke(TREE + "move#CategoryParent", {
                     productCategoryId: selected.productCategoryId,
                     occurrenceId: selected.occurrenceId,
                     originalParentProductCategoryId: selected.originalParentProductCategoryId,
@@ -77,7 +79,7 @@ feature(
                     parentProductCategoryId: "P3_C"
                 })
                 const after = call(CAT + "get#CategoryDetail", {productCategoryId: "P3_CHILD"}).detail
-                const cycle = invoke(CAT + "store#CategoryParent", {
+                const cycle = invoke(TREE + "store#CategoryParent", {
                     productCategoryId: "P3_C",
                     parentProductCategoryId: "P3_CHILD",
                     fromDate: time
@@ -103,19 +105,19 @@ feature("cycles are checked across effective overlaps, while disjoint reciprocal
         return as("catalog.edit", () => {
             category("P3_DATE_A")
             category("P3_DATE_B")
-            const first = invoke(CAT + "store#CategoryParent", {
+            const first = invoke(TREE + "store#CategoryParent", {
                 productCategoryId: "P3_DATE_A",
                 parentProductCategoryId: "P3_DATE_B",
                 fromDate: time - 10000,
                 thruDate: time - 5000
             })
-            const disjoint = invoke(CAT + "store#CategoryParent", {
+            const disjoint = invoke(TREE + "store#CategoryParent", {
                 productCategoryId: "P3_DATE_B",
                 parentProductCategoryId: "P3_DATE_A",
                 fromDate: time - 4000,
                 thruDate: time - 1000
             })
-            const overlap = invoke(CAT + "store#CategoryParent", {
+            const overlap = invoke(TREE + "store#CategoryParent", {
                 productCategoryId: "P3_DATE_B",
                 parentProductCategoryId: "P3_DATE_A",
                 fromDate: time - 6000,
@@ -241,7 +243,7 @@ feature("readers cannot mutate taxonomy, forged child owners are refused and sou
     when() {
         return as("catalog.reader", () => ({
             create: category("P3_READER_DENIED"),
-            edge: invoke(CAT + "store#CategoryParent", {productCategoryId: "P3_CHILD", parentProductCategoryId: "P3_A"}),
+            edge: invoke(TREE + "store#CategoryParent", {productCategoryId: "P3_CHILD", parentProductCategoryId: "P3_A"}),
             feature: invoke(F + "store#Feature", {productFeatureId: "P3_F_A", description: "Denied"})
         }))
     },
@@ -329,13 +331,13 @@ feature("a keyboard sibling move creates an ordering gap without changing a seco
         return as("catalog.edit", () => {
             for (const id of ["P3_ORDER_PARENT", "P3_ORDER_OTHER", "P3_ORDER_X", "P3_ORDER_Y", "P3_ORDER_Z"]) category(id)
             for (const id of ["P3_ORDER_X", "P3_ORDER_Y", "P3_ORDER_Z"])
-                call(CAT + "store#CategoryParent", {
+                call(TREE + "store#CategoryParent", {
                     productCategoryId: id,
                     parentProductCategoryId: "P3_ORDER_PARENT",
                     fromDate: time - 1000,
                     sequenceNum: 1
                 })
-            call(CAT + "store#CategoryParent", {
+            call(TREE + "store#CategoryParent", {
                 productCategoryId: "P3_ORDER_Z",
                 parentProductCategoryId: "P3_ORDER_OTHER",
                 fromDate: time - 1000,
@@ -345,7 +347,7 @@ feature("a keyboard sibling move creates an ordering gap without changing a seco
             const children = call(CAT + "find#Categories", {parentOccurrenceId: root.occurrenceId}).categoryRows
             const selected = children.find(row => row.productCategoryId === "P3_ORDER_Z"),
                 previous = children.find(row => row.productCategoryId === "P3_ORDER_X")
-            const moved = invoke(CAT + "move#CategoryParent", {
+            const moved = invoke(TREE + "move#CategoryParent", {
                 productCategoryId: selected.productCategoryId,
                 occurrenceId: selected.occurrenceId,
                 originalParentProductCategoryId: "P3_ORDER_PARENT",
