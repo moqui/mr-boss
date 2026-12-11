@@ -165,19 +165,22 @@ feature("each report's CSV is its rows alone, every column named and filled", {
             asUser(users.supervisor, () =>
                 page(path, Object.assign({pageNoLimit: "true", lastStandalone: "true"}, parameters), "csv")
             )
-        const lines = out => out.output.split("\n").filter(line => line.trim())
+        // a CSV starts with a UTF-8 BOM, so Excel reads it as UTF-8; the rows are what follows it
+        const lines = out => out.output.replace(/^\uFEFF/, "").split("\n").filter(line => line.trim())
         const status = csv("Reports/WorkStatusReport", {organizationPartyId: ids.organizationId})
         // the due period's thru day is in it: November's obligation, due 2026-11-14 09:00 America/Chicago, on its last day
         const compliance = csv("Reports/PreventiveComplianceReport", {dueDate_from: "2026-08-01", dueDate_thru: "2026-11-14"})
         return {
             status: lines(status),
+            statusBom: status.output.startsWith("\uFEFF") && !status.output.slice(1).includes("\uFEFF"),
             statusErrors: status.errors,
             compliance: lines(compliance),
             complianceErrors: compliance.errors
         }
     },
-    then({status, statusErrors, compliance, complianceErrors}) {
+    then({status, statusBom, statusErrors, compliance, complianceErrors}) {
         statusErrors == []
+        statusBom
         status[0] == "Work order,Name,State at the end,Counted as,For,Team,Technicians,Due,Days open,Source,Kind,Organization"
         status.some(line => line.startsWith(ids.inProgressOrderId + ","))
         !status.some(line => /^(Measure|Group),/.test(line))
