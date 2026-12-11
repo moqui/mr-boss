@@ -3051,6 +3051,9 @@ With Admin P19.
     added back to them (review of Dec 5; InsightsDatasets' SEC-TLS-92 feature asserts the refusal). Regression:
     InsightsSettings' "a reader without product costs reads the sales items without costs and is refused the items with
     costs".
+    Where mr-marble is installed with its report grants (loaded by default), MantleSalesOrderPart and MantleInventoryAsset are
+    read by Marble's groups too, so the steward no longer widens them either; the instance administrator still does (mr-marble
+    docs/Upgrading.md, Reports; plan/impl-r3-reports.md). InsightsDatasets widens a document of its own, only Insights' readers.
   - F159 (open): an author's bundle import waits on F42; the export is every reader's.
   - F160 (low): `get#Delivery`'s own delivery, as a recipient reads it, did not carry their name in the export (the
     engine's row is the recipient's own), so the export names the caller from their account.

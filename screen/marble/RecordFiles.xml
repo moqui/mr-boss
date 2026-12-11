@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- BOSS's Files panel where Marble mounts it (mr-marble plan/MR-Upgrade.md D4; template/marble/RecordPanels.js): Shared/RecordFiles.xml's
+    transitions and component at a location of its own, so the grant that opens it to a BOSS user in one of Marble's area groups
+    (data/BossSetupData17MarbleRecordPanels.xml) names this screen and nothing BOSS's own app roots mount: under them Shared/RecordFiles.xml
+    keeps its roots' grants and filters. Every transition is the shared screen's, each finding the record under the user's filters
+    first. It is served only to a user whose own grants open Commons; Marble's record screens offer it in the browser only. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Files" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
+    <parameter name="recordEntity"/>
+    <parameter name="recordId"/>
+    <parameter name="appRoot"/>
+
+    <transition-include name="filesData" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="upload" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="remove" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="versions" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="driveDownload" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="uploadVersion" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="restoreVersion" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="addFromFiles" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="download" location="component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <transition-include name="pickerData" location="component://mr-boss/template/FilePickerTransitions.xml"/>
+    <transition-include name="pickerFolder" location="component://mr-boss/template/FilePickerTransitions.xml"/>
+    <transition-include name="pickerSearch" location="component://mr-boss/template/FilePickerTransitions.xml"/>
+
+    <subscreens><subscreens-item name="RecordFilesTui" location="component://mr-boss/screen/Shared/RecordFilesTui.xml" menu-include="false"/></subscreens>
+    <!-- served only to a user whose own grants open Commons, for every request under this screen (its transitions and its
+        terminal subscreen), whatever name it is mounted under: Marble's root grant would otherwise open it -->
+    <always-actions>
+        <script>ec.resource.script('component://mr-boss/template/marble/RecordPanels.js').guard()</script>
+    </always-actions>
+    <widgets>
+        <render-mode>
+            <text type="qvue" location="component://mr-boss/screen/Shared/RecordFiles.qvue" template="false"/>
+            <!-- the terminal: RecordFilesTui on the same record -->
+            <text type="tui"><![CDATA[${JSON.stringify([{t: "dynamicContainer", id: "RecordFilesTui", url: sri.buildUrl("RecordFilesTui")
+                .addParameters({recordEntity: recordEntity || null, recordId: recordId || null, appRoot: appRoot || null}).getUrlWithParams()}])}]]></text>
+            <text type="html,qvt"><![CDATA[<p class="m-muted">Files is a panel: a record screen's record-files element loads it under /qapps.</p>]]></text>
+        </render-mode>
+    </widgets>
+</screen>

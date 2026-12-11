@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- BOSS's record panels under Marble's root (mr-marble plan/MR-Upgrade.md D4; template/marble/RecordPanels.js has who gets them
+    and why): the chatter and record-files elements of Marble's record screens (the extends beside this file) load the
+    subscreens the theme values STRT_CHATTER_SCREEN and STRT_RECORD_FILES_SCREEN name under the current app root, so Marble
+    mounts them here, hidden from the menu, as screens of their own (screen/marble/: Shared/Chatter.xml's and
+    Shared/RecordFiles.xml's transitions and components), so their grant reaches nothing BOSS's own roots mount. Each refuses,
+    in its own always-actions, a user whose own grants do not open Commons: Marble's root grant would otherwise open them to a
+    user given Marble alone. A BOSS user in a Marble area group opens them by data/BossSetupData17MarbleRecordPanels.xml,
+    Marble's Full group through its root. -->
+<screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <subscreens>
+        <subscreens-item name="Chatter" location="component://mr-boss/screen/marble/Chatter.xml" menu-include="false"/>
+        <subscreens-item name="RecordFiles" location="component://mr-boss/screen/marble/RecordFiles.xml" menu-include="false"/>
+    </subscreens>
+</screen-extend>

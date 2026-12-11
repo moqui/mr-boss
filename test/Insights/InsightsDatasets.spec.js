@@ -330,37 +330,69 @@ feature("the dataset's readiness and index refresh are in Admin's registries, th
     }
 })
 
-// the steward adds a field to a document only Insights groups read (MantleSalesOrderPart, of a dataset of the steward's
-// own), by its widen grant of those groups (BOSS_INS_DATASET_WIDEN; SEC-TLS-92); the field is taken away again after, and
-// the shared sales orders dataset is left as it was
-feature("the steward adds a field to a dataset over a document only Insights groups read, never to the sales items without costs (SEC-TLS-92)", {
+// the steward adds a field to a document only Insights groups read, by its widen grant of those groups (BOSS_INS_DATASET_WIDEN;
+// SEC-TLS-92): a document this spec makes over the order parts, in a manual feed of its own, read by the Insights groups alone,
+// so the widen runs whatever else is installed; the field is taken away again after. A document another app's groups read too
+// is refused: the sales items without costs (the Insights administrator's row, F158), and the sales orders where mr-marble's
+// report groups read them (mr-marble data/ZmeMarbleErpSetupReportsData.xml; docs/Upgrading.md, Reports)
+const WIDEN_DOC = "SpecInsWidenOrderPart"
+const INSIGHTS_READERS = ["BOSS_INSIGHTS_READ", "BOSS_INSIGHTS_AUTHOR", "BOSS_INSIGHTS_DISTRIBUTE", "BOSS_INSIGHTS_FLOW", "BOSS_INSIGHTS_DATA"]
+feature("the steward adds a field to a dataset over a document only Insights groups read, never to one another app's groups read (SEC-TLS-92)", {
     when() {
-        const fieldsOf = () => system(() => Array.from(ec.entity.find("moqui.entity.document.DataDocumentField")
-            .condition({dataDocumentId: "MantleSalesOrderPart", fieldPath: "orderHeader:externalId"}).useCache(false).list()))
-        // the steward's own dataset over the document, made through Insights' route and deleted after
-        const widen = "insights-ins-ds-widen"
-        transition(users.steward, insightsRoot, "ReportBuilder/Datasets/createDataset", {title: "Spec widen orders",
-            name: "INS DS widen", dataDocumentId: "MantleSalesOrderPart", scopePolicyId: "MantleOrganization", scopeField: "vendorPartyId"})
-        const added = asUser(users.steward, () => refusal(R + "store#BusinessDatasetFields",
-            {datasetId: widen, fields: [{fieldPath: "orderHeader:externalId", fieldNameAlias: "insWidenExternalId"}]}))
-        const after = fieldsOf()
-        const removed = after.length ? asUser(users.steward, () => refusal(R + "store#BusinessDatasetFields",
-            {datasetId: widen, fields: [{fieldSeqId: after[0].fieldSeqId, remove: true}]})) : "none added"
-        const left = fieldsOf().length
-        asUser(users.steward, () => refusal(R + "delete#Definition", {definitionId: widen}))
+        system(() => {
+            if (ec.entity.find("moqui.entity.document.DataDocument").condition("dataDocumentId", WIDEN_DOC).one()) return
+            make("moqui.entity.feed.DataFeed", {dataFeedId: "SpecInsWiden", dataFeedTypeEnumId: "DTFDTP_MAN_PULL", feedName: "Spec widen"})
+            make("moqui.entity.document.DataDocument", {dataDocumentId: WIDEN_DOC, indexName: "spec_ins_widen", documentName: "Spec order part",
+                primaryEntityName: "mantle.order.OrderPart", documentTitle: "${orderId}:${orderPartSeqId}"})
+            for (const [fieldSeqId, fieldPath] of [["01", "orderId"], ["02", "orderPartSeqId"], ["03", "vendorPartyId"]])
+                make("moqui.entity.document.DataDocumentField", {dataDocumentId: WIDEN_DOC, fieldSeqId, fieldPath})
+            make("moqui.entity.feed.DataFeedDocument", {dataFeedId: "SpecInsWiden", dataDocumentId: WIDEN_DOC})
+            for (const userGroupId of INSIGHTS_READERS) make("moqui.entity.document.DataDocumentUserGroup", {dataDocumentId: WIDEN_DOC, userGroupId})
+        })
+        const fieldsOf = documentId => system(() => Array.from(ec.entity.find("moqui.entity.document.DataDocumentField")
+            .condition({dataDocumentId: documentId, fieldPath: "orderHeader:externalId"}).useCache(false).list()))
+        // the steward's own datasets over a document, made through Insights' route and deleted after
+        const widenOver = (documentId, name, datasetId) => {
+            transition(users.steward, insightsRoot, "ReportBuilder/Datasets/createDataset", {title: "Spec widen " + name, name,
+                dataDocumentId: documentId, scopePolicyId: "MantleOrganization", scopeField: "vendorPartyId"})
+            const added = asUser(users.steward, () => refusal(R + "store#BusinessDatasetFields",
+                {datasetId, fields: [{fieldPath: "orderHeader:externalId", fieldNameAlias: "insWidenExternalId"}]}))
+            const after = fieldsOf(documentId)
+            const removed = after.length ? asUser(users.steward, () => refusal(R + "store#BusinessDatasetFields",
+                {datasetId, fields: [{fieldSeqId: after[0].fieldSeqId, remove: true}]})) : "none added"
+            const left = fieldsOf(documentId).length
+            asUser(users.steward, () => refusal(R + "delete#Definition", {definitionId: datasetId}))
+            return {added, after: after.length, removed, left}
+        }
+        const own = widenOver(WIDEN_DOC, "INS DS widen", "insights-ins-ds-widen")
+        // the sales orders: another app's groups read them where mr-marble is installed
+        const outside = system(() => Array.from(ec.entity.find("moqui.entity.document.DataDocumentUserGroup")
+            .condition("dataDocumentId", "MantleSalesOrderPart").useCache(false).list()))
+            .map(row => row.userGroupId).filter(id => id !== "ADMIN" && !id.startsWith("BOSS_INSIGHTS"))
+        const shared = outside.length ? widenOver("MantleSalesOrderPart", "INS DS widen orders", "insights-ins-ds-widen-orders") : null
         // the sales items without costs: the Insights administrator's row keeps the steward from adding a cost back (F158)
         const costPath = {dataDocumentId: "MantleSalesOrderLine", fieldPath: "issuances:asset:acquireCost"}
         const linesWiden = asUser(users.steward, () => refusal(R + "store#BusinessDatasetFields",
             {datasetId: "mantle-sales-lines", fields: [{fieldPath: costPath.fieldPath, fieldNameAlias: "insWidenAcquireCost"}]}))
         const linesCost = system(() => ec.entity.find("moqui.entity.document.DataDocumentField").condition(costPath).useCache(false).count())
-        return {added, after: after.length, removed, left, linesWiden, linesCost}
+        return {own, shared, linesWiden, linesCost}
     },
-    then({added, after, removed, left, linesWiden, linesCost}) {
+    then({own, shared, linesWiden, linesCost}) {
+        own.added == ""
+        own.after == 1
+        own.removed == ""
+        own.left == 0
+        shared == null || (shared.added.includes("not yours to widen") && shared.after == 0 && shared.left == 0)
         linesWiden.includes("not yours to widen")
         linesCost == 0
-        added == ""
-        after == 1
-        removed == ""
-        left == 0
+    },
+    // the spec's document and feed go, so no later spec lists them among the registered feeds' documents
+    cleanup() {
+        system(() => {
+            for (const entityName of ["moqui.entity.document.DataDocumentUserGroup", "moqui.entity.feed.DataFeedDocument",
+                "moqui.entity.document.DataDocumentField", "moqui.entity.document.DataDocument"])
+                ec.entity.find(entityName).condition("dataDocumentId", WIDEN_DOC).deleteAll()
+            ec.entity.find("moqui.entity.feed.DataFeed").condition("dataFeedId", "SpecInsWiden").deleteAll()
+        })
     }
 })

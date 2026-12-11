@@ -162,7 +162,8 @@ along with this software (see the LICENSE.md file). If not, see
         MantleSalesOrderPart); a document an app's group also reads stays closed to it, by the owner's decision, and is widened
         by that app's administrator: MantleSalesOrderItem, the sales items with costs, which the groups holding
         PRODUCT_COST_VIEW read, and MantleSalesOrderLine, the sales items without costs, which the Insights administrator's row
-        keeps closed so no cost is added back (BossSetupData09, impl-insights F158). -->
+        keeps closed so no cost is added back (BossSetupData09, impl-insights F158). With mr-marble's report grants loaded,
+        MantleSalesOrderPart and MantleInventoryAsset are Marble's groups' too and closed to the steward (mr-marble docs/Upgrading.md). -->
     <artifactGroups artifactGroupId="BOSS_INS_DATASET_WIDEN" description="Insights: adding fields to the documents the Insights groups read">
         <artifacts artifactName="org.moqui.report.widen.BOSS_INSIGHTS_READ" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.widen.BOSS_INSIGHTS_AUTHOR" artifactTypeEnumId="AT_SERVICE"/>

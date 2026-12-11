@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- BOSS's record panels under Marble's root (mr-marble plan/MR-Upgrade.md D4; template/marble/RecordPanels.js): Marble mounts
+    screen/marble/Chatter.xml and RecordFiles.xml (Shared/Chatter.xml's and Shared/RecordFiles.xml's transitions and components,
+    screen-extend/mr-marble/screen/marble.xml) where its record screens load them, and Marble's area groups open its root without
+    an inheritable grant, so a BOSS user in one of them opens the two panels by this grant. It names those two screens, which
+    only Marble's root mounts, never the shared locations: an own grant of a screen wins over its root's inherited one and its
+    filters replace the root's, so a grant of Shared/Chatter.xml would change the chatter of every BOSS app root (an
+    administrator's MANTLE_ACTIVE_ORG narrowed to MANTLE_USER_ORG). What the panels show is decided per record (Mantle's
+    get#RecordLinkInfo under the user's filters), and Marble's root serves them only to a user whose own grants open Commons.
+    Marble's Full group opens them through its root's grant. With no mr-marble installed nothing mounts them. -->
+<entity-facade-xml type="seed-initial">
+    <artifactGroups artifactGroupId="BOSS_MARBLE_RECORD_PANELS" description="IronStone record panels (Chatter, RecordFiles) under Marble ERP">
+        <artifacts artifactName="component://mr-boss/screen/marble/Chatter.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
+        <artifacts artifactName="component://mr-boss/screen/marble/RecordFiles.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
+        <authz artifactAuthzId="BOSS_MARBLE_RECORD_PANELS_USERS" userGroupId="BOSS_USERS" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+    </artifactGroups>
+</entity-facade-xml>

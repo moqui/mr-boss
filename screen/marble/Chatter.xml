@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- BOSS's Chatter panel where Marble mounts it (mr-marble plan/MR-Upgrade.md D4; template/marble/RecordPanels.js): Shared/Chatter.xml's
+    transitions and component at a location of its own, so the grant that opens it to a BOSS user in one of Marble's area groups
+    (data/BossSetupData17MarbleRecordPanels.xml) names this screen and nothing BOSS's own app roots mount: under them Shared/Chatter.xml
+    keeps its roots' grants and filters. Every transition is the shared screen's, each finding the record under the user's filters
+    first. It is served only to a user whose own grants open Commons; Marble's record screens offer it in the browser only. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Chatter" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
+    <parameter name="recordEntity"/>
+    <parameter name="recordId"/>
+    <parameter name="appRoot"/>
+    <parameter name="defaultTab"/>
+    <parameter name="hide"/>
+
+    <transition-include name="chatterData" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="timeline" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="searchRecords" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="searchUsers" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="recordCard" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="avatar" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="downloadFile" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="attachment" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="logNote" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="sendMessage" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="reply" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="unlink" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="editEntry" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="deleteEntry" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="scheduleActivity" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="markDone" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="updateActivity" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="cancelActivity" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="follow" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="unfollow" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+    <transition-include name="addFollowers" location="component://mr-boss/screen/Shared/Chatter.xml"/>
+
+    <subscreens><subscreens-item name="ChatterTui" location="component://mr-boss/screen/Shared/ChatterTui.xml" menu-include="false"/></subscreens>
+    <!-- served only to a user whose own grants open Commons, for every request under this screen (its transitions and its
+        terminal subscreen), whatever name it is mounted under: Marble's root grant would otherwise open it -->
+    <always-actions>
+        <script>ec.resource.script('component://mr-boss/template/marble/RecordPanels.js').guard()</script>
+    </always-actions>
+    <widgets>
+        <render-mode>
+            <text type="qvue" location="component://mr-boss/screen/Shared/Chatter.qvue" template="false"/>
+            <!-- the terminal: ChatterTui on the same record -->
+            <text type="tui"><![CDATA[${JSON.stringify([{t: "dynamicContainer", id: "ChatterTui", url: sri.buildUrl("ChatterTui")
+                .addParameters({recordEntity: recordEntity || null, recordId: recordId || null, appRoot: appRoot || null}).getUrlWithParams()}])}]]></text>
+            <text type="html,qvt"><![CDATA[<p class="m-muted">Chatter is a panel: a record screen's chatter element loads it under /qapps.</p>]]></text>
+        </render-mode>
+    </widgets>
+</screen>
