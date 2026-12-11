@@ -67,63 +67,9 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Taxonomy.js').execute('storeMaster',Object.assign({},context,{kind:'category'})))</script>
         </actions>
     </service>
-    <service verb="store" noun="CategoryParent">
-        <in-parameters>
-            <parameter name="productCategoryId"/>
-            <parameter name="parentProductCategoryId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
-            <parameter name="sequenceNum" type="Long"/>
-        </in-parameters>
-        <out-parameters>
-            <parameter name="productCategoryId"/>
-            <parameter name="productFeatureId"/>
-            <parameter name="productFeatureGroupId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-        </out-parameters>
-        <actions>
-            <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Taxonomy.js').execute('storeRollup',context))</script>
-        </actions>
-    </service>
-    <service verb="move" noun="CategoryParent">
-        <in-parameters>
-            <parameter name="productCategoryId"/>
-            <parameter name="parentProductCategoryId"/>
-            <parameter name="originalParentProductCategoryId"/>
-            <parameter name="occurrenceId"/>
-            <parameter name="parentOccurrenceId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="previousSiblingId"/>
-            <parameter name="effectiveDate" type="Timestamp"/>
-            <parameter name="asOfDate" type="Timestamp"/>
-        </in-parameters>
-        <out-parameters>
-            <parameter name="productCategoryId"/>
-            <parameter name="productFeatureId"/>
-            <parameter name="productFeatureGroupId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-        </out-parameters>
-        <actions>
-            <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Taxonomy.js').execute('move',context))</script>
-        </actions>
-    </service>
-    <service verb="expire" noun="CategoryParent">
-        <in-parameters>
-            <parameter name="productCategoryId"/>
-            <parameter name="parentProductCategoryId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="operation"/>
-        </in-parameters>
-        <out-parameters>
-            <parameter name="productCategoryId"/>
-            <parameter name="productFeatureId"/>
-            <parameter name="productFeatureGroupId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-        </out-parameters>
-        <actions>
-            <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Taxonomy.js').execute('expireRollup',context))</script>
-        </actions>
-    </service>
+    <!-- a category's parent edges (store#, move#, expire#CategoryParent) and its deletion (delete#UnusedCategory) are
+        Mantle's mantle.product.CatalogRecordServices, with the cycle and the unused checks (mr-marble plan/MR-Upgrade.md
+        §6.14) -->
     <service verb="get" noun="CategoryDetail">
         <in-parameters>
             <parameter name="productCategoryId"/>
@@ -169,20 +115,6 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions>
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Taxonomy.js').execute('storeRow',context))</script>
-        </actions>
-    </service>
-    <service verb="delete" noun="UnusedCategory">
-        <in-parameters>
-            <parameter name="productCategoryId"/>
-        </in-parameters>
-        <out-parameters>
-            <parameter name="productCategoryId"/>
-            <parameter name="productFeatureId"/>
-            <parameter name="productFeatureGroupId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-        </out-parameters>
-        <actions>
-            <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Taxonomy.js').execute('deleteMaster',Object.assign({},context,{kind:'category'})))</script>
         </actions>
     </service>
     <service verb="preview" noun="CategorySlug">

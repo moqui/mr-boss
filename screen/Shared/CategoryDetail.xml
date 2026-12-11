@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="delete">
         <actions>
-            <service-call name="ironstone.products.CategoryServices.delete#UnusedCategory" in-map="context"/>
+            <service-call name="mantle.product.CatalogRecordServices.delete#UnusedCategory" in-map="context"/>
         </actions>
         <default-response url="../List"/>
         <error-response url="."/>

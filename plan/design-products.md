@@ -601,7 +601,7 @@ appearing under multiple parents has one record identity and multiple occurrence
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
 | CategoryFind | find | Select taxonomy and ownership | name/ID, type, owner, parent, as-of date | parent lookup | none | Catalog `FindCategory` |
-| Categories | list | Browse and open categories | category, name, type, owner, active members | `view-tree` with occurrence keys | entity read; `ironstone.products.CategoryServices.move#CategoryParent` for drag/keyboard move | Catalog `FindCategory` `CategoriesForm`; Dolibarr category tree |
+| Categories | list | Browse and open categories | category, name, type, owner, active members | `view-tree` with occurrence keys | entity read; `mantle.product.CatalogRecordServices.move#CategoryParent` (moved from `ironstone.products.CategoryServices`) for drag/keyboard move | Catalog `FindCategory` `CategoriesForm`; Dolibarr category tree |
 | NewCategory | dialog | Create a node | name, type, owner, optional parent | parent lookup | entity create plus guarded rollup creation | Catalog `FindCategory` `NewCategoryForm` |
 
 **Actions.** Create; open; view products in this branch. Drag moves only the selected parent

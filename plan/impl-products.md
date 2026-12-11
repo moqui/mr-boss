@@ -308,7 +308,8 @@ P2 validation evidence:
   in the gallery's Views, with explicit Move/Add-parent forms for terminal parity (F38).
 - **PRD-TAXONOMY.**
   - The guarded category-rollup service and `ironstone.products.CategoryServices.move#CategoryParent`: cycles are
-    refused across effective dates, and branch counts are deduplicated.
+    refused across effective dates, and branch counts are deduplicated. (Dec 10, 2026: the edge and move services and
+    `delete#UnusedCategory` moved to Mantle's `mantle.product.CatalogRecordServices`, mr-marble MR-Upgrade §6.14.)
   - The `PctTag` category type, Product360's ProductTags chips, and ProductFind's tag filter.
 - **Screens.**
   - Design §5: Categories and CategoryDetail. CategoryDetail's Content tab comes in P10.

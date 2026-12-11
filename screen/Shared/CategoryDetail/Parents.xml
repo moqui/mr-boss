@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
             <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
-                <service-call name="ironstone.products.CategoryServices.store#CategoryParent" in-map="context"/>
+                <service-call name="mantle.product.CatalogRecordServices.store#CategoryParent" in-map="context"/>
             </else></if>
         </actions>
         <default-response url="."/>
@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
             <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
-                <service-call name="ironstone.products.CategoryServices.store#CategoryParent" in-map="{productCategoryId:childProductCategoryId,parentProductCategoryId:productCategoryId,fromDate:fromDate,thruDate:thruDate,sequenceNum:sequenceNum}"/>
+                <service-call name="mantle.product.CatalogRecordServices.store#CategoryParent" in-map="{productCategoryId:childProductCategoryId,parentProductCategoryId:productCategoryId,fromDate:fromDate,thruDate:thruDate,sequenceNum:sequenceNum}"/>
             </else></if>
         </actions>
         <default-response url="."/>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
             <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
-                <service-call name="ironstone.products.CategoryServices.move#CategoryParent" in-map="context"/>
+                <service-call name="mantle.product.CatalogRecordServices.move#CategoryParent" in-map="context"/>
             </else></if>
         </actions>
         <default-response url="."/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
             <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
-                <service-call name="ironstone.products.CategoryServices.expire#CategoryParent" in-map="context"/>
+                <service-call name="mantle.product.CatalogRecordServices.expire#CategoryParent" in-map="context"/>
             </else></if>
         </actions>
         <default-response url=".">

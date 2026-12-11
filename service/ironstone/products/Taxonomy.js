@@ -144,68 +144,15 @@ function storeMaster(p) {
             fromDate: p.fromDate,
             thruDate: p.thruDate
         })
+    // the tree's rules (the cycle and overlap checks) are Mantle's (mr-marble plan/MR-Upgrade.md §6.14)
     if (kind === "category" && p.parentProductCategoryId && !old)
-        storeRollup({
+        call("mantle.product.CatalogRecordServices.store#CategoryParent", {
             productCategoryId: id,
             parentProductCategoryId: p.parentProductCategoryId,
             fromDate: p.fromDate,
             thruDate: p.thruDate
         })
     return {[key]: id}
-}
-function assertAcyclic(child, parent, from, thru, ignore) {
-    const all = rows(R).filter(
-        row =>
-            !ignore ||
-            !(
-                row.productCategoryId === ignore.productCategoryId &&
-                row.parentProductCategoryId === ignore.parentProductCategoryId &&
-                ms(row.fromDate) === ms(ignore.fromDate)
-            )
-    )
-    const walk = (id, low, high, path) => {
-        if (id === child) throw new Error("Category cycle: " + path.concat(id).join(" → "))
-        if (path.length >= 100 || path.includes(id))
-            throw new Error("Invalid existing category path: " + path.concat(id).join(" → "))
-        for (const edge of all.filter(row => row.productCategoryId === id)) {
-            const a = Math.max(low, ms(edge.fromDate) ?? -Infinity),
-                b = Math.min(high, ms(edge.thruDate) ?? Infinity)
-            if (a < b) walk(edge.parentProductCategoryId, a, b, path.concat(id))
-        }
-    }
-    walk(parent, from, thru, [])
-}
-function storeRollup(p) {
-    record("category", p.productCategoryId, "catalogEdit")
-    record("category", p.parentProductCategoryId)
-    graphLock()
-    const from = p.fromDate || ec.user.nowTimestamp,
-        thru = p.thruDate || null
-    if (ms(thru) != null && ms(thru) <= ms(from)) throw new Error(ec.l10n.localize("Category edge end must follow its start"))
-    for (const row of rows(R, {productCategoryId: p.productCategoryId, parentProductCategoryId: p.parentProductCategoryId})) {
-        if (
-            ms(row.fromDate) !== ms(from) &&
-            Math.max(ms(row.fromDate), ms(from)) < Math.min(ms(row.thruDate) ?? Infinity, ms(thru) ?? Infinity)
-        )
-            throw new Error(ec.l10n.localize("This parent edge already overlaps that interval"))
-    }
-    assertAcyclic(p.productCategoryId, p.parentProductCategoryId, ms(from), ms(thru) ?? Infinity, {
-        productCategoryId: p.productCategoryId,
-        parentProductCategoryId: p.parentProductCategoryId,
-        fromDate: from
-    })
-    call(
-        "store#" + R,
-        {
-            productCategoryId: p.productCategoryId,
-            parentProductCategoryId: p.parentProductCategoryId,
-            fromDate: from,
-            thruDate: thru,
-            sequenceNum: p.sequenceNum
-        },
-        true
-    )
-    return {productCategoryId: p.productCategoryId, fromDate: from}
 }
 function parseOccurrence(value) {
     if (!value) return []
@@ -389,130 +336,6 @@ function ancestors(p) {
     }
     return {categoryRows: Array.from(result.values())}
 }
-function move(p) {
-    record("category", p.productCategoryId, "catalogEdit")
-    graphLock()
-    const oldParent = p.originalParentProductCategoryId || null,
-        old = oldParent
-            ? one(R, {productCategoryId: p.productCategoryId, parentProductCategoryId: oldParent, fromDate: p.fromDate})
-            : null
-    if (oldParent && !old) throw new Error("Category edge changed; reload before moving it")
-    if (!oldParent && rows(R, {productCategoryId: p.productCategoryId}).some(row => current(row)))
-        throw new Error("This category acquired a parent; reload or use Add parent")
-    const parts = parseOccurrence(p.parentOccurrenceId),
-        newParent = p.parentProductCategoryId || (parts.length ? parts[parts.length - 1][0] : null)
-    if (newParent) record("category", newParent)
-    if (parts.length) ancestors({ids: p.parentOccurrenceId, asOfDate: p.asOfDate})
-    if (p.occurrenceId) {
-        const selected = parseOccurrence(p.occurrenceId),
-            last = selected[selected.length - 1]
-        if (
-            !last ||
-            last[0] !== p.productCategoryId ||
-            (selected.length > 1 ? selected[selected.length - 2][0] : null) !== oldParent ||
-            (old && Number(last[1]) !== ms(old.fromDate))
-        )
-            throw new Error("Category occurrence changed; reload before moving it")
-    }
-    if (old && !current(old, ms(p.asOfDate) ?? now())) throw new Error(ec.l10n.localize("Only an effective parent edge can be moved"))
-    const ordering = Object.keys(p).includes("previousSiblingId")
-    let sequence = Number(old?.sequenceNum || 0)
-    if (oldParent !== newParent || ordering) {
-        if (!newParent && ordering)
-            throw new Error("Root categories are sorted by name; use the Move parent dialog to change a root placement")
-        const siblings = newParent
-            ? rows(R, {parentProductCategoryId: newParent})
-                  .filter(
-                      row =>
-                          row.productCategoryId !== p.productCategoryId &&
-                          current(row, ms(p.effectiveDate) ?? now()) &&
-                          record("category", row.productCategoryId, "read", true)
-                  )
-                  .sort(
-                      (a, b) =>
-                          Number(a.sequenceNum || 0) - Number(b.sequenceNum || 0) ||
-                          String(record("category", a.productCategoryId).categoryName).localeCompare(
-                              String(record("category", b.productCategoryId).categoryName)
-                          )
-                  )
-            : []
-        let previous = ordering ? -1 : siblings.length - 1
-        if (p.previousSiblingId) {
-            const path = parseOccurrence(p.previousSiblingId),
-                last = path[path.length - 1]
-            previous = siblings.findIndex(row => row.productCategoryId === last?.[0] && ms(row.fromDate) === Number(last?.[1]))
-            if (previous < 0) throw new Error("Previous sibling changed; reload before moving")
-        }
-        if (previous < 0) sequence = siblings.length ? Number(siblings[0].sequenceNum || 0) - 10 : 10
-        else if (previous === siblings.length - 1) sequence = Number(siblings[previous].sequenceNum || 0) + 10
-        else {
-            const left = Number(siblings[previous].sequenceNum || 0),
-                right = Number(siblings[previous + 1].sequenceNum || 0)
-            if (right - left > 1) sequence = Math.floor((left + right) / 2)
-            else {
-                // Renumber only after every affected child edge passed its own write guard.
-                if (siblings.some(row => !record("category", row.productCategoryId, "catalogEdit", true)))
-                    throw new Error("This order has no gap; an administrator must renumber the shared siblings")
-                for (let index = 0; index < siblings.length; index++)
-                    call(
-                        "update#" + R,
-                        {
-                            productCategoryId: siblings[index].productCategoryId,
-                            parentProductCategoryId: newParent,
-                            fromDate: siblings[index].fromDate,
-                            sequenceNum: (index + 1) * 10
-                        },
-                        true
-                    )
-                sequence = (previous + 1) * 10 + 5
-            }
-        }
-    }
-    if (oldParent === newParent) {
-        if (old)
-            call(
-                "update#" + R,
-                {
-                    productCategoryId: p.productCategoryId,
-                    parentProductCategoryId: oldParent,
-                    fromDate: old.fromDate,
-                    sequenceNum: sequence
-                },
-                true
-            )
-        return {productCategoryId: p.productCategoryId}
-    }
-    const effective = p.effectiveDate || ec.user.nowTimestamp
-    if (old && ms(effective) < ms(old.fromDate)) throw new Error(ec.l10n.localize("Move date precedes the selected edge"))
-    if (newParent)
-        storeRollup({
-            productCategoryId: p.productCategoryId,
-            parentProductCategoryId: newParent,
-            fromDate: effective,
-            thruDate: old?.thruDate || null,
-            sequenceNum: sequence
-        })
-    if (old) {
-        if (ms(effective) === ms(old.fromDate))
-            call(
-                "delete#" + R,
-                {productCategoryId: p.productCategoryId, parentProductCategoryId: oldParent, fromDate: old.fromDate},
-                true
-            )
-        else
-            call(
-                "update#" + R,
-                {
-                    productCategoryId: p.productCategoryId,
-                    parentProductCategoryId: oldParent,
-                    fromDate: old.fromDate,
-                    thruDate: effective
-                },
-                true
-            )
-    }
-    return {productCategoryId: p.productCategoryId, parentProductCategoryId: newParent}
-}
 function listMasters(p) {
     const kind = p.kind,
         key = K[kind],
@@ -688,42 +511,14 @@ function storeRow(p) {
     }
     return call((p.rowKind === "identifier" && !p.productCategoryIdentId ? "create#" : "store#") + entity, values, true)
 }
-function expireRollup(p) {
-    record("category", p.productCategoryId, "catalogEdit")
-    graphLock()
-    const old = one(R, pick(p, "productCategoryId,parentProductCategoryId,fromDate"))
-    if (p.operation === "delete") {
-        if (!old || ms(old.fromDate) <= now())
-            throw new Error("Only a future category edge may be removed; end effective relationships instead")
-        call("delete#" + R, pick(p, "productCategoryId,parentProductCategoryId,fromDate"), true)
-        return {productCategoryId: p.productCategoryId}
-    }
-    if (!old || !current(old) || ms(old.fromDate) >= now())
-        throw new Error("Effective category edge changed; reload before ending it")
-    call(
-        "update#" + R,
-        Object.assign(pick(p, "productCategoryId,parentProductCategoryId,fromDate"), {thruDate: ec.user.nowTimestamp}),
-        true
-    )
-    return {productCategoryId: p.productCategoryId}
-}
 function deleteMaster(p) {
     const kind = p.kind,
         key = K[kind]
-    if (!key) throw new Error(ec.l10n.localize("Unknown catalog master type"))
+    // a category's is Mantle's delete#UnusedCategory (mr-marble plan/MR-Upgrade.md §6.14)
+    if (!key || kind === "category") throw new Error(ec.l10n.localize("Unknown catalog master type"))
     record(kind, p[key], "catalogEdit")
-    if (kind === "category") graphLock()
-    else featureLock()
+    featureLock()
     const uses = {
-        category: [
-            ["mantle.product.category.ProductCategoryMember", "productCategoryId"],
-            [R, "productCategoryId"],
-            [R, "parentProductCategoryId"],
-            ["mantle.product.feature.ProductCategoryFeatGrpAppl", "productCategoryId"],
-            ["mantle.product.store.ProductStoreCategory", "productCategoryId"],
-            ["mantle.product.category.ProductCategoryContent", "productCategoryId"],
-            ["mantle.product.category.ProductCategoryIdent", "productCategoryId"]
-        ],
         feature: [
             ["mantle.product.feature.ProductFeatureAppl", "productFeatureId"],
             ["mantle.product.feature.ProductFeatureGroupAppl", "productFeatureId"],
@@ -835,14 +630,11 @@ function execute(op, p) {
     accessCache = null
     const operations = {
         storeMaster,
-        storeRollup,
         findCategories,
         ancestors,
-        move,
         listMasters,
         detail,
         storeRow,
-        expireRollup,
         deleteMaster,
         interactions,
         storeInteraction,

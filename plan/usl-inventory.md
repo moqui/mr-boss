@@ -1618,12 +1618,12 @@ Added in the Projects build (Oct 21–22, 2026; impl-projects.md P1–P10), call
 | ironstone.products.CategoryServices | find#Categories | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/Categories/List |
 | ironstone.products.CategoryServices | get#CategoryAncestors | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/Categories/List tree ancestors |
 | ironstone.products.CategoryServices | store#Category | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/Categories/NewCategory; CategoryDetail/Summary |
-| ironstone.products.CategoryServices | store#CategoryParent | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail/Parents |
-| ironstone.products.CategoryServices | move#CategoryParent | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/Categories/List; CategoryDetail/Parents |
-| ironstone.products.CategoryServices | expire#CategoryParent | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail/Parents |
+| mantle.product.CatalogRecordServices (moved from ironstone.products.CategoryServices) | store#CategoryParent | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail/Parents |
+| mantle.product.CatalogRecordServices (moved from ironstone.products.CategoryServices) | move#CategoryParent | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/Categories/List; CategoryDetail/Parents |
+| mantle.product.CatalogRecordServices (moved from ironstone.products.CategoryServices) | expire#CategoryParent | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail/Parents |
 | ironstone.products.CategoryServices | get#CategoryDetail | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail tabs |
 | ironstone.products.CategoryServices | store#CategoryRow | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail relationships/identifiers |
-| ironstone.products.CategoryServices | delete#UnusedCategory | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail guarded deletion |
+| mantle.product.CatalogRecordServices (moved from ironstone.products.CategoryServices) | delete#UnusedCategory | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail guarded deletion |
 | ironstone.products.CategoryServices | preview#CategorySlug | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/CategoryDetail/Identifiers |
 | ironstone.products.CategoryServices | get#CategoryOptions | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/Category/tag form options |
 | ironstone.products.FeatureServices | find#Features | PRD-TAXONOMY; PRD-ACCESS; P3 | Products/Features/List |
