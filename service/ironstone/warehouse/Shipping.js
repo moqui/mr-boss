@@ -156,6 +156,10 @@ function shipContext(p) {
     const units = uomTexts(packages.map(row => row.weightUomId))
     const requestStatuses = statusTexts(requests.map(row => row.statusId))
     const trackingTexts = enumTexts(routeSegs.map(row => row.trackingStatusEnumId))
+    // the label requests that got no answer from a gateway that cannot be asked, the one each was sent to: a person's to send again
+    const sendAgain = ec.resource
+        .script("component://mr-mantle/service/mantle/shipment/Shipping.js")
+        .sendAgainPackages(shipment.shipmentId)
     const packageRows = packages.map(row => {
         const routeSeg = routeSegs.find(item => item.shipmentPackageSeqId === row.shipmentPackageSeqId) || {}
         const last = requests.find(
@@ -184,8 +188,7 @@ function shipContext(p) {
                 ? (requestStatuses.get(last.statusId) || last.statusId) + (last.reasonCode ? " · " + last.reasonCode : "")
                 : "",
             requestMessage: last?.resultMessage || null,
-            // a request that got no answer from a gateway that cannot be asked waits for a person to send it again
-            sendAgain: last?.statusId === "SgrqUnknown" && !!gateway && blank(gateway.findLabelServiceName),
+            sendAgain: sendAgain.includes(row.shipmentPackageSeqId),
             lastPrint: lastPrintOf("ShipmentLabel" + shipment.shipmentId + "-" + row.shipmentPackageSeqId)
         }
     })
