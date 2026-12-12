@@ -222,9 +222,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="localeStringList" from="[]"/>
         <iterate list="ec.l10n.getAvailableLocales()" entry="lcl"><script>localeStringList.push({locale: lcl.locale, name: lcl.name})</script></iterate>
         <order-map-list list="localeStringList"><order-by field-name="name"/></order-map-list>
-        <!-- the SMS factor only when an SMS service other than the framework's stub is there -->
-        <set field="sendSmsLoc" from="ec.service.getServiceDefinition('org.moqui.SmsServices.send#SmsMessage')?.serviceNode?.fileLocation"/>
-        <set field="isSmsActive" from="!!(sendSmsLoc &amp;&amp; !sendSmsLoc.includes('classpath'))"/>
+        <!-- a factor by text is offered only when the system has a number to text from -->
+        <service-call name="org.moqui.SmsServices.check#SystemSender" out-map="smsSender"/>
+        <set field="isSmsActive" from="!!smsSender?.available"/>
     </actions>
 
     <widgets>
