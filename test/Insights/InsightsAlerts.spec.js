@@ -87,6 +87,15 @@ function setCap(value) {
         }
     })
 }
+// The engine's minute job off while this spec runs the engine itself: a test process runs its jobs from two minutes after it
+// starts, and a pass between a rule's activation and the spec's evaluation told the recipients first, so the spec's told nobody.
+const alertJob = paused =>
+    system(() =>
+        ec.entity
+            .find("moqui.service.job.ServiceJob")
+            .condition("jobName", "evaluate_ReportAlerts_minute")
+            .updateAll({paused})
+    )
 let ruleId
 let authorRuleId
 
@@ -95,9 +104,11 @@ spec({
     dependsOn: ["InsightsDatasets"],
     setupSpec() {
         login(users.system)
+        alertJob("Y")
         notes.enable()
     },
     cleanupSpec() {
+        alertJob("N")
         notes.disable()
         notes.clear()
         ec.user.setEffectiveTime(null)
