@@ -206,7 +206,7 @@ feature("rules: the demo's in words with the blocked sender apart; a new rule sa
             conditionsJson: JSON.stringify([{ field: "subject", operator: "contains", value: "invoice" }]) })
         const testedEdit = rules("testRule", { emailRuleId: ruleId, emailFolderId: ownInbox, conditionsJson: JSON.stringify([{ field: "from", operator: "contains", value: "ada@" }]) })
         const untouched = rows("moqui.basic.email.EmailMessage", { emailAccountId: ownId }).find((row) => row.subject == "Invoice 7 is due").emailFolderId
-        const matchedBefore = one("moqui.basic.email.EmailRule", { emailRuleId: ruleId }).matchedCount || 0
+        const matchedBefore = one("moqui.basic.email.EmailRuleUse", { emailRuleId: ruleId })?.matchedCount || 0
         const run = rules("runRules", { emailFolderId: ownInbox })
         const invoice = rows("moqui.basic.email.EmailMessage", { emailAccountId: ownId }).find((row) => row.subject == "Invoice 7 is due")
         const hello = rows("moqui.basic.email.EmailMessage", { emailAccountId: ownId }).find((row) => row.subject == "Hello")

@@ -62,7 +62,8 @@ feature("the demo's requests: by email through IRON's rule, from IRON's form, an
         const form = byName("Add a dark theme to the request form")
         return { email, form, emailLink: email ? all("mantle.request.RequestEmailMessage", { requestId: email.requestId }) : [],
             formNote: form ? all("mantle.request.RequestNote", { requestId: form.requestId }) : [],
-            rule: one("moqui.basic.email.EmailRule", { emailRuleId: "BOSS_DEMO_MAIL_R_INTAKE_IRON" }) }
+            // the rule's count is kept apart from it (EmailRuleUse; plans/Data-Model-Review.md, fault T7)
+            rule: one("moqui.basic.email.EmailRuleUse", { emailRuleId: "BOSS_DEMO_MAIL_R_INTAKE_IRON" }) }
     },
     then({ email, form, emailLink, formNote, rule }) {
         email.rootWorkEffortId == "IRON"
