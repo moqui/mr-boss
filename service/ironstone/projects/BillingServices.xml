@@ -1161,8 +1161,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== BillingSettings ========== -->
 
     <service verb="get" noun="BillingSettings">
-        <description>BillingSettings (design-projects.md §12): the organization's billing defaults for its projects (PartySetting
-            ProjBillingDefaults, a JSON object; mantle.work.ProjectServices.get#ProjectSettings reads the keys of the project settings
+        <description>BillingSettings (design-projects.md §12): the organization's billing defaults for its projects (the setting
+            ProjBillingDefaults, ProjectPolicy.js; mantle.work.ProjectServices.get#ProjectSettings reads the keys of the project settings
             WstBillingBasis billingBasis, WstInvoiceGrouping invoiceGrouping, WstTimeDetail timeDetail and WstShareHours shareHours):
             billingBasis (TimeAndMaterials, FixedPrice, Milestones, NotBilled), invoiceGrouping (PerEntry, PerWorker, OneLine),
             timeDetail (time detail on invoices), shareHours (hours shared with clients), settlementTermId (the payment terms of a new
@@ -1181,13 +1181,8 @@ along with this software (see the LICENSE.md file). If not, see
                 organizationPartyId = org.organizationPartyId || null
                 organizationName = org.organizationName || ''
             } else organizationName = ec.entity.find('mantle.party.PartyDetail').condition('partyId', organizationPartyId).disableAuthz().one()?.organizationName || organizationPartyId
-            let stored = {}
-            const row = organizationPartyId ? ec.entity.find('mantle.party.PartySetting').condition('partyId', organizationPartyId)
-                    .condition('partySettingTypeId', 'ProjBillingDefaults').disableAuthz().one() : null
-            if (row?.settingValue) {
-                try { const parsed = JSON.parse(row.settingValue); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) stored = parsed }
-                catch (err) { ec.logger.error(`Billing settings of ${organizationPartyId} are not JSON, the defaults are shown: ${err}`) }
-            }
+            const stored = organizationPartyId
+                    ? ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('setting', {organizationPartyId, settingTypeId: 'ProjBillingDefaults'}).setting || {} : {}
             const yn = (value, dflt) => value == null ? (dflt ? 'Y' : 'N') : (value === true || value === 'Y' ? 'Y' : 'N')
             defaults = {billingBasis: stored.billingBasis || 'TimeAndMaterials', invoiceGrouping: stored.invoiceGrouping || 'PerEntry', timeDetail: yn(stored.timeDetail, true),
                 shareHours: yn(stored.shareHours, false), settlementTermId: stored.settlementTermId || '', workerInvoicing: stored.workerInvoicing || 'Monthly'}
@@ -1197,8 +1192,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="store" noun="BillingSettings">
-        <description>BillingSettings' form, for the Projects managers who manage money: the organization's ProjBillingDefaults (a JSON
-            object under the 255 characters of a PartySetting, impl-projects.md F9). Each project may set its own billing basis,
+        <description>BillingSettings' form, for the Projects managers who manage money: the organization's ProjBillingDefaults (the setting
+            ProjBillingDefaults, ProjectPolicy.js, impl-projects.md F9). Each project may set its own billing basis,
             grouping, time detail and shared hours (its Settings, WorkEffortSetting rows), which win over these.</description>
         <in-parameters>
             <parameter name="billingBasis"/>
@@ -1222,12 +1217,9 @@ along with this software (see the LICENSE.md file). If not, see
             if (!['Monthly', 'ByProject'].includes(workerInvoicing || 'Monthly')) { ec.message.addError(L('Choose how contractors bill their time')); return }
             if (settlementTermId && !ec.entity.find('mantle.account.invoice.SettlementTerm').condition('settlementTermId', settlementTermId).useCache(true).one()) {
                 ec.message.addError(L('Not a payment term')); return }
-            const value = JSON.stringify({billingBasis: billingBasis, invoiceGrouping: invoiceGrouping, timeDetail: timeDetail === 'Y', shareHours: shareHours === 'Y',
-                settlementTermId: settlementTermId || undefined, workerInvoicing: workerInvoicing || 'Monthly'})
-            const wasDisabled = ec.artifactExecution.disableAuthz()
-            try {
-                ec.service.sync().name('store#mantle.party.PartySetting').parameters({partyId: org, partySettingTypeId: 'ProjBillingDefaults', settingValue: value}).call()
-            } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
+            ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('store', {organizationPartyId: org, settingTypeId: 'ProjBillingDefaults', setting: {billingBasis: billingBasis,
+                invoiceGrouping: invoiceGrouping, timeDetail: timeDetail === 'Y', shareHours: shareHours === 'Y', settlementTermId: settlementTermId || null,
+                workerInvoicing: workerInvoicing || 'Monthly'}, changeReason: 'Billing defaults'})
             if (!ec.message.hasError()) message = L('Billing defaults saved')
         ]]></script></actions>
     </service>

@@ -347,9 +347,9 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffortSetting workEffortId="TPLWEB" settingTypeEnumId="WstModules" settingValue="requests,time,money,client"/>
     <mantle.work.effort.WorkEffortSetting workEffortId="TPLWEB" settingTypeEnumId="WstShareNewItems" settingValue="Y"/>
 
-    <!-- the organization's Projects settings: billing defaults and the commit conventions -->
-    <mantle.party.PartySetting partyId="ORG_ZIZI_SERVICES" partySettingTypeId="ProjBillingDefaults"
-            settingValue="{&quot;billingBasis&quot;:&quot;TimeAndMaterials&quot;,&quot;invoiceGrouping&quot;:&quot;PerWorker&quot;,&quot;timeDetail&quot;:true,&quot;shareHours&quot;:false,&quot;settlementTermId&quot;:&quot;Net30&quot;,&quot;workerInvoicing&quot;:&quot;Monthly&quot;}"/>
-    <mantle.party.PartySetting partyId="ORG_ZIZI_SERVICES" partySettingTypeId="ProjConventions"
-            settingValue="{&quot;keywordComplete&quot;:true,&quot;branchPattern&quot;:&quot;&lt;KEY&gt;-&lt;n&gt;-&lt;words&gt;&quot;,&quot;mergeRequestMoves&quot;:true}"/>
+    <!-- the organization's Projects settings (ProjectPolicy): billing defaults and the commit conventions; its intake is in
+        32ProjectRequests.xml, on the same row -->
+    <mantle.work.effort.ProjectPolicy projectPolicyId="ZIZI_SERVICES_PROJECTS" organizationPartyId="ORG_ZIZI_SERVICES" fromDate="2026-01-01 00:00:00"
+            billingBasis="TimeAndMaterials" invoiceGrouping="PerWorker" billingTimeDetail="Y" billingShareHours="N" settlementTermId="Net30"
+            workerInvoicing="Monthly" keywordComplete="Y" branchPattern="&lt;KEY&gt;-&lt;n&gt;-&lt;words&gt;" mergeRequestMoves="Y"/>
 </entity-facade-xml>

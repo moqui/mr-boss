@@ -1345,13 +1345,8 @@ along with this software (see the LICENSE.md file). If not, see
             const defaults = ['WepTask', 'WepFix', 'WepNewFeature', 'WepFeatureEnhance', 'WepDocument', 'WepSupport']
             organizationPartyId = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call()?.organizationPartyId || null
             let appSetting = {}
-            if (organizationPartyId) {
-                const row = ec.entity.find('mantle.party.PartySetting').condition('partyId', organizationPartyId).condition('partySettingTypeId', 'ProjWorkItemTypes').one()
-                if (row?.settingValue) {
-                    try { const parsed = JSON.parse(row.settingValue); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) appSetting = parsed }
-                    catch (err) { ec.logger.error(`Work item types of ${organizationPartyId}: the ProjWorkItemTypes setting is not JSON, skipped: ${err}`) }
-                }
-            }
+            if (organizationPartyId)
+                appSetting = ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('setting', {organizationPartyId, settingTypeId: 'ProjWorkItemTypes'}).setting || {}
             const chosenIcons = appSetting.icons && typeof appSetting.icons === 'object' ? appSetting.icons : {}
             let offered = null
             if (rootWorkEffortId) {
@@ -1373,7 +1368,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="store" noun="WorkItemTypes">
-        <description>The organization's work item types (PartySetting ProjWorkItemTypes, a JSON object: offered, the types in
+        <description>The organization's work item types (the setting ProjWorkItemTypes, ProjectPolicy.js: offered, the types in
             order as a comma list; icons, the icon chosen for a type when it is not the standard one). offered a list or
             comma text; icons a map of enumId to a Material Symbols name. For the Projects managers.</description>
         <in-parameters>
@@ -1393,9 +1388,8 @@ along with this software (see the LICENSE.md file). If not, see
             const unknown = list.filter((id) => !known.includes(id))
             if (unknown.length) { ec.message.addError(ec.resource.expand('Not a work item type: ${ids}', '', {ids: unknown.join(', ')})); return }
             if (!list.length) { ec.message.addError(ec.l10n.localize('Offer at least one work item type')); return }
-            let current = {}
-            const row = ec.entity.find('mantle.party.PartySetting').condition('partyId', orgId).condition('partySettingTypeId', 'ProjWorkItemTypes').one()
-            if (row?.settingValue) { try { current = JSON.parse(row.settingValue) || {} } catch (err) { current = {} } }
+            const policy = ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js')
+            const current = policy.execute('setting', {organizationPartyId: orgId, settingTypeId: 'ProjWorkItemTypes'}).setting || {}
             const value = {offered: Array.from(new Set(list)).join(',')}
             const iconMap = Object.assign({}, current.icons || {})
             if (icons) for (const [id, icon] of Object.entries(icons)) {
@@ -1404,7 +1398,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (icon) iconMap[id] = String(icon); else delete iconMap[id]
             }
             if (Object.keys(iconMap).length) value.icons = iconMap
-            ec.service.sync().name('store#mantle.party.PartySetting').parameters({partyId: orgId, partySettingTypeId: 'ProjWorkItemTypes', settingValue: JSON.stringify(value)}).call()
+            policy.execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjWorkItemTypes', setting: value, changeReason: 'Work item types'})
             if (!ec.message.hasError()) message = ec.l10n.localize('Work item types saved')
         ]]></script></actions>
     </service>

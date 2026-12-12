@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- CodeSettings (design-projects.md §12 CodeSettings; style-guide §3.9 Settings), for the Projects managers: the organization's
-    repository defaults for new project repositories (PartySetting ProjRepositoryDefaults: storage, default branch, merge method
+    repository defaults for new project repositories (the setting ProjRepositoryDefaults: storage, default branch, merge method
     and the default branch's rule, which mantle.work.GitServices.create#ProjectRepository applies), its commit and branch
     conventions (ProjConventions: Fixes keywords, the branch pattern of a work item's branch, merge requests moving their items;
     a project may choose its own in its settings), and who may use git over SSH (SSH_GIT by user group). Webhooks are not a

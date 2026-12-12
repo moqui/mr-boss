@@ -95,7 +95,7 @@ feature("the work item types: stop offering one, move one up, set an icon and ad
         const byJoe = as("joe.developer", () => sys(() => { try { call("ironstone.projects.ProjectServices.store#WorkItemTypes", { offered: ["WepTask"] }); return null }
             catch (e) { ec.message.clearErrors(); return String(e.message) } }))
         // back: the organization's setting as the demo had it (none)
-        sys(() => ec.entity.find("mantle.party.PartySetting").condition({ partyId: "ORG_ZIZI_SERVICES", partySettingTypeId: "ProjWorkItemTypes" }).deleteAll())
+        sys(() => call("mantle.work.ProjectPolicyServices.store#ProjectSetting", { organizationPartyId: "ORG_ZIZI_SERVICES", settingTypeId: "ProjWorkItemTypes", setting: {} }))
         return { before, stopped, up, icon, made, after, quick, byJoe, restored: types().offeredList.map((row) => row.enumId) }
     },
     then({ before, stopped, up, icon, made, after, quick, byJoe, restored }) {

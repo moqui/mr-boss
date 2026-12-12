@@ -170,8 +170,7 @@ spec({
             made.org = org
             for (const type of ["ProjTimesheetPolicy", "ProjWorkTypes"])
                 made[type] = org
-                    ? (ec.entity.find("mantle.party.PartySetting").condition({partyId: org, partySettingTypeId: type}).one()
-                          ?.settingValue ?? null)
+                    ? (call("mantle.work.ProjectPolicyServices.get#ProjectSetting", {organizationPartyId: org, settingTypeId: type}).settingValue ?? null)
                     : null
         })
         setNow(at(13, 10))
@@ -209,18 +208,12 @@ spec({
                 .list())
                 timer.delete()
             if (made.org)
-                for (const type of ["ProjTimesheetPolicy", "ProjWorkTypes"]) {
-                    const row = ec.entity
-                        .find("mantle.party.PartySetting")
-                        .condition({partyId: made.org, partySettingTypeId: type})
-                        .one()
-                    if (made[type] == null) {
-                        if (row) row.delete()
-                    } else if (row) {
-                        row.settingValue = made[type]
-                        row.update()
-                    }
-                }
+                for (const type of ["ProjTimesheetPolicy", "ProjWorkTypes"])
+                    call("mantle.work.ProjectPolicyServices.store#ProjectSetting", {
+                        organizationPartyId: made.org,
+                        settingTypeId: type,
+                        settingValue: made[type] ?? "{}"
+                    })
         })
     }
 })

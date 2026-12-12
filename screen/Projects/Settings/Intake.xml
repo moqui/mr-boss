@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- IntakeSettings (design-projects.md §12 IntakeSettings; style-guide §3.9 Settings), for the Projects managers: how requests
-    arrive at the organization's projects. Request types (PartySetting ProjIntake: the types offered on new requests and the
+    arrive at the organization's projects. Request types (the setting ProjIntake: the types offered on new requests and the
     public form, those Projects triages with no project, the default type and the default triage assignee), request categories
     (RequestCategory: name, parent, responsible party), the intake addresses (each project's mail account and plus tag, and the
     email rule that makes its requests, or work items for internal senders: ProjectRequestServices save#IntakeAddress, written

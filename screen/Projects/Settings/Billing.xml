@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- BillingSettings (design-projects.md §12 BillingSettings; style-guide §3.9 Settings; impl-projects.md P8a), for the Projects managers
-    who manage money: the organization's billing defaults for its projects (PartySetting ProjBillingDefaults through
+    who manage money: the organization's billing defaults for its projects (the setting ProjBillingDefaults through
     service/ironstone/projects/BillingServices.xml get# and store#BillingSettings): the billing basis of a new project, the grouping of invoice
     lines (per entry, per worker, one line), the time detail on invoices, hours shared with clients, the payment terms of a new invoice
     and how contractors bill their time. A project's own settings (WorkEffortSetting) win over these. -->

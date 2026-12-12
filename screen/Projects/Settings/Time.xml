@@ -13,13 +13,13 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- TimeSettings (design-projects.md §12 TimeSettings; style-guide §3.9 Settings; impl-projects.md P6b), for the Projects managers: the
-    organization's timesheet policy (PartySetting ProjTimesheetPolicy through mantle.work.TimesheetServices store#TimesheetPolicy,
+    organization's timesheet policy (the setting ProjTimesheetPolicy through mantle.work.TimesheetServices store#TimesheetPolicy,
     its short keys under 255 characters, impl-projects.md F9): the week's first day, who approves (the projects' managers, the
     person's line manager, or any holder of TIMESHEET_APPROVE), the lock on submit, a work item required, a comment required (an
     approver's flag), the smallest entry (the rounding of the grid, quick time and the import), future days, the hours of a working
     day and the working days (the working hours until Capacity), the missing-time reminder's day and hour, and whether every employee
     keeps a weekly timesheet (People P10: a line manager's missing lists and My team count each report); and the work types
-    offered (PartySetting ProjWorkTypes through get# and store#WorkTypes: offered in order, Offer or Stop offering, Up and Down,
+    offered (the setting ProjWorkTypes through get# and store#WorkTypes: offered in order, Offer or Stop offering, Up and Down,
     Rename of the organization's own) with NewWorkType (an Enumeration of WorkType, WktpOrg and a number). MyTime, QuickTime,
     TimeEntries and the import offer these. Service: ironstone.projects.TimeServices get# and store#TimeSettings, change#WorkTypes,
     create#WorkType. -->

@@ -527,8 +527,8 @@ along with this software (see the LICENSE.md file). If not, see
         week's approvers are the managers of the projects its time is on (Joe has a line manager, Bob), so line there would change
         Projects' behavior. A deployment chooses its policy in Projects' settings. Retail's policy also says every employee keeps a
         weekly timesheet (rq; the user's call of Nov 11, 2026), so a Retail manager's My team shows each report's last week. -->
-    <mantle.party.PartySetting partyId="ORG_ZIZI_RETAIL" partySettingTypeId="ProjTimesheetPolicy"
-            settingValue="{&quot;ap&quot;:&quot;line&quot;,&quot;rq&quot;:&quot;Y&quot;}"/>
+    <mantle.work.effort.ProjectPolicy projectPolicyId="ZIZI_RETAIL_PROJECTS" organizationPartyId="ORG_ZIZI_RETAIL" fromDate="2026-01-01 00:00:00"
+            timesheetApprovers="line" timesheetRequired="Y"/>
 
     <!-- impl-people P11 (design-people §7): Retail's annual leave policy in days, accruing 1.75 days a month (2 from five years of
         service) up to 30, with 5 days carried into a new year. Nobody is under it in the demo, so no balance exists until HR assigns

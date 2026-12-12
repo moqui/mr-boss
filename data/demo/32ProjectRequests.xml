@@ -23,10 +23,10 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- Ziziwork Services' intake: the types offered and triaged with no project, John Doe the default triage assignee; the form
         takes files and sends no confirmation (the demo's Support account has no real server) -->
-    <mantle.party.PartySetting partyId="ORG_ZIZI_SERVICES" partySettingTypeId="ProjIntake"
-            settingValue="{&quot;offered&quot;:&quot;RqtBugFix,RqtNewFeature,RqtSupport,RqtInformation,RqtProposal&quot;,&quot;triaged&quot;:&quot;RqtBugFix,RqtNewFeature,RqtProposal&quot;,&quot;defaultType&quot;:&quot;RqtSupport&quot;,&quot;triagePartyId&quot;:&quot;EX_JOHN_DOE&quot;}"/>
-    <mantle.party.PartySetting partyId="ORG_ZIZI_SERVICES" partySettingTypeId="ProjPublicForm"
-            settingValue="{&quot;captcha&quot;:&quot;N&quot;,&quot;files&quot;:&quot;Y&quot;,&quot;maxFiles&quot;:5,&quot;maxMb&quot;:10,&quot;confirm&quot;:&quot;N&quot;}"/>
+    <mantle.work.effort.ProjectPolicy projectPolicyId="ZIZI_SERVICES_PROJECTS" organizationPartyId="ORG_ZIZI_SERVICES" fromDate="2026-01-01 00:00:00"
+            intakeTypesOffered="RqtBugFix,RqtNewFeature,RqtSupport,RqtInformation,RqtProposal" intakeTypesTriaged="RqtBugFix,RqtNewFeature,RqtProposal"
+            intakeDefaultType="RqtSupport" intakeTriagePartyId="EX_JOHN_DOE" publicFormCaptcha="N" publicFormFiles="Y" publicFormMaxFiles="5"
+            publicFormMaxMb="10" publicFormConfirm="N"/>
 
     <!-- ACME: a feature the client asked for, accepted, with its work item; a bug to triage -->
     <mantle.request.Request requestId="BOSS_DEMO_PREQ_ACME1" requestTypeEnumId="RqtNewFeature" statusId="ReqReviewed" priority="4"

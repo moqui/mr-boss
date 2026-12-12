@@ -128,9 +128,9 @@ along with this software (see the LICENSE.md file). If not, see
             else if (Array.from(vis.visibleProjectIds || []).length) reach.push(cf.makeCondition('rootWorkEffortId', 'in', Array.from(vis.visibleProjectIds)))
             const triaged = new Set()
             const orgIds = Array.from(vis.orgIds || [])
-            for (const setting of ec.entity.find('mantle.party.PartySetting').condition('partySettingTypeId', 'ProjIntake')
-                    .condition(vis.allProjects ? cf.makeCondition('partyId', 'is-not-null', null) : cf.makeCondition('partyId', 'in', orgIds.length ? orgIds : ['_NA_'])).list())
-                for (const id of Array.from(ec.service.sync().name('mantle.request.RequestServices.get#IntakeSettings').parameters({organizationPartyId: setting.partyId})
+            for (const orgId of ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('organizationsWith', {settingTypeId: 'ProjIntake',
+                    organizationPartyIdList: vis.allProjects ? null : orgIds}).organizationPartyIdList)
+                for (const id of Array.from(ec.service.sync().name('mantle.request.RequestServices.get#IntakeSettings').parameters({organizationPartyId: orgId})
                         .call()?.settings?.triagedTypes || [])) triaged.add(id)
             // a request in a service queue (a case, or one held for review there) is Customer Service's, not Projects' triage (impl-customer-service P6)
             const serviceQueueIds = triaged.size ? Array.from(new Set(Array.from(ec.entity.find('mantle.request.support.ServiceQueue')
@@ -999,7 +999,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="IntakeSettingsInfo">
         <description>IntakeSettings (design-projects.md §12): the organization's request types offered and triaged with no
-            project, the default type and the default triage assignee (PartySetting ProjIntake), the request categories, the
+            project, the default type and the default triage assignee (the setting ProjIntake), the request categories, the
             intake addresses (each project's account, plus tag and rule, of the projects the user sees), the public form
             settings (ProjPublicForm) and the mail accounts the user may manage.</description>
         <out-parameters>
@@ -1053,7 +1053,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="store" noun="IntakeTypes">
         <description>IntakeSettings' IntakeTypes, for the Projects managers: the request types offered (on the form and new
             requests), those Projects triages with no project, the default type and the default triage assignee, as the
-            organization's PartySetting ProjIntake (short keys within its 255 characters, impl-projects.md F9).</description>
+            organization's setting ProjIntake (ProjectPolicy.js, impl-projects.md F9).</description>
         <in-parameters>
             <parameter name="offered" type="Object"/>
             <parameter name="triaged" type="Object"/>
@@ -1082,16 +1082,14 @@ along with this software (see the LICENSE.md file). If not, see
                 if (party == null || party.disabled === 'Y') { ec.message.addError(ec.resource.expand('${id} is not someone requests can be assigned to', '', {id: triagePartyId})); return }
                 value.triagePartyId = triagePartyId
             }
-            const text = JSON.stringify(value)
-            if (text.length > 255) { ec.message.addError(L('Too many types for the setting: offer fewer')); return }
-            ec.service.sync().name('store#mantle.party.PartySetting').parameters({partyId: orgId, partySettingTypeId: 'ProjIntake', settingValue: text}).call()
+            ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjIntake', setting: value, changeReason: 'Request types'})
             if (!ec.message.hasError()) message = L('Request types saved')
         ]]></script></actions>
     </service>
     <service verb="store" noun="PublicForm">
         <description>IntakeSettings' PublicForm, for the Projects managers: the CAPTCHA on (it needs the reCAPTCHA keys of the
             reCAPTCHA.site.key and reCAPTCHA.secret.key preferences), files taken, at most how many and how large each (MB),
-            and whether a confirmation email goes from the project's intake account, as PartySetting ProjPublicForm.</description>
+            and whether a confirmation email goes from the project's intake account, as the setting ProjPublicForm.</description>
         <in-parameters>
             <parameter name="captcha" default-value="N"/>
             <parameter name="files" default-value="N"/>
@@ -1115,8 +1113,8 @@ along with this software (see the LICENSE.md file). If not, see
             const sizeMax = count(maxMb ?? 10, 50, 'Size of a file (MB)')
             if (ec.message.hasError()) return
             const yn = (value) => value === 'Y' || value === true || value === 'true' ? 'Y' : 'N'
-            ec.service.sync().name('store#mantle.party.PartySetting').parameters({partyId: orgId, partySettingTypeId: 'ProjPublicForm',
-                settingValue: JSON.stringify({captcha: yn(captcha), files: yn(files), maxFiles: filesMax, maxMb: sizeMax, confirm: yn(confirm)})}).call()
+            ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjPublicForm',
+                setting: {captcha: yn(captcha), files: yn(files), maxFiles: filesMax, maxMb: sizeMax, confirm: yn(confirm)}, changeReason: 'Public form'})
             if (!ec.message.hasError()) message = L('Public form saved')
         ]]></script></actions>
     </service>

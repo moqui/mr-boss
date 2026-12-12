@@ -57,7 +57,7 @@ spec({
     setupSpec() {
         login("john.doe")
         ec.artifactExecution.enableAuthz()
-        made.settings = one("mantle.party.PartySetting", { partyId: "ORG_ZIZI_SERVICES", partySettingTypeId: "ProjBillingDefaults" })?.settingValue ?? null
+        made.settings = sys(() => call("mantle.work.ProjectPolicyServices.get#ProjectSetting", { organizationPartyId: "ORG_ZIZI_SERVICES", settingTypeId: "ProjBillingDefaults" }).settingValue ?? null)
     },
     cleanupSpec() {
         sys(() => {
@@ -72,8 +72,7 @@ spec({
                 if (noProject.includes(rate.rateAmountId) || (rate.organizationPartyId === "ORG_ZIZI_SERVICES" && dec(rate.rateAmount) === "222.22")) rate.delete()
             const project = ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", PROJECT).one()
             if (project) { project.statusId = "WeCancelled"; project.update() }
-            const setting = ec.entity.find("mantle.party.PartySetting").condition({ partyId: "ORG_ZIZI_SERVICES", partySettingTypeId: "ProjBillingDefaults" }).one()
-            if (setting && made.settings != null) { setting.settingValue = made.settings; setting.update() }
+            call("mantle.work.ProjectPolicyServices.store#ProjectSetting", { organizationPartyId: "ORG_ZIZI_SERVICES", settingTypeId: "ProjBillingDefaults", settingValue: made.settings ?? "{}" })
         })
         ec.user.setEffectiveTime(null)
     },
@@ -249,7 +248,7 @@ feature("the billing settings saved and shown again", {
         const saved = post("Settings/Billing/saveDefaults", { billingBasis: "Milestones", invoiceGrouping: "OneLine", timeDetail: "N", shareHours: "Y", settlementTermId: "Net15",
             workerInvoicing: "ByProject" })
         const page = render("apps/Projects/Settings/Billing", {})
-        const stored = JSON.parse(one("mantle.party.PartySetting", { partyId: "ORG_ZIZI_SERVICES", partySettingTypeId: "ProjBillingDefaults" }).settingValue)
+        const stored = sys(() => call("mantle.work.ProjectPolicyServices.get#ProjectSetting", { organizationPartyId: "ORG_ZIZI_SERVICES", settingTypeId: "ProjBillingDefaults" }).setting)
         const grouping = sys(() => call("ironstone.projects.BillingServices.get#InvoiceDraft", { workEffortId: PROJECT }).draft.entryGrouping)
         return { saved, page, stored, grouping }
     },

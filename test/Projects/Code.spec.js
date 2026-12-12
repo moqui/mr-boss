@@ -67,7 +67,7 @@ spec({
                 ec.entity.find("moqui.resource.GitMergeRequestReviewer").condition("mergeRequestId", "in", mrIds).deleteAll()
                 ec.entity.find("moqui.resource.GitMergeRequest").condition("mergeRequestId", "in", mrIds).deleteAll()
             }
-            ec.entity.find("mantle.party.PartySetting").condition("partyId", "ORG_ZIZI_SERVICES").condition("partySettingTypeId", "ProjRepositoryDefaults").deleteAll()
+            call("mantle.work.ProjectPolicyServices.store#ProjectSetting", { organizationPartyId: "ORG_ZIZI_SERVICES", settingTypeId: "ProjRepositoryDefaults", setting: {} })
             ec.entity.find("moqui.security.UserGroupPermission").condition({ userGroupId: "BOSS_PROJECT_CLIENT", userPermissionId: "SSH_GIT" }).deleteAll()
         })
         settle()

@@ -1062,7 +1062,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="CodeSettings">
         <description>CodeSettings (design-projects.md §12): the organization's repository defaults (mantle.work.GitServices
-            get#RepositoryDefaults, with the defaults filled in), its commit and branch conventions (the PartySetting
+            get#RepositoryDefaults, with the defaults filled in), its commit and branch conventions (the setting
             ProjConventions: keywordComplete, branchPattern, mergeRequestMoves), and the user groups with whether they hold
             SSH_GIT: the Projects staff groups, which a Projects manager changes (changeable; never the client group), and any
             other group that holds it, which changes in Admin. With more than one top-level internal organization a group's grant
@@ -1086,11 +1086,8 @@ along with this software (see the LICENSE.md file). If not, see
                 mergeMethod: ['GmmMerge', 'GmmSquash'].includes(stored.mergeMethod) ? stored.mergeMethod : 'GmmMerge', protectDefault: yn(stored.protectDefault, 'N'),
                 requireMergeRequest: yn(stored.requireMergeRequest, 'N'), approvals: stored.approvals ?? 1, dismissStale: yn(stored.dismissStale, 'N'), isSet: !!Object.keys(stored).length}
             let conv = {}
-            if (organizationPartyId) {
-                const row = ec.entity.find('mantle.party.PartySetting').condition('partyId', organizationPartyId).condition('partySettingTypeId', 'ProjConventions').one()
-                if (row?.settingValue) { try { const parsed = JSON.parse(row.settingValue); if (parsed && typeof parsed === 'object') conv = parsed }
-                    catch (err) { ec.logger.error(`Code settings of ${organizationPartyId}: ProjConventions is not JSON, skipped: ${err}`) } }
-            }
+            if (organizationPartyId)
+                conv = ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('setting', {organizationPartyId, settingTypeId: 'ProjConventions'}).setting || {}
             conventions = {keywordComplete: yn(conv.keywordComplete, 'Y'), branchPattern: conv.branchPattern || '<id>-<words>', mergeRequestMoves: yn(conv.mergeRequestMoves, 'N')}
             const holders = new Set(Array.from(ec.entity.find('moqui.security.UserGroupPermission').condition('userPermissionId', 'SSH_GIT')
                     .conditionDate('fromDate', 'thruDate', null).disableAuthz().list()).map((row) => row.userGroupId))
@@ -1117,8 +1114,8 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="store" noun="RepositoryDefaults">
-        <description>The organization's repository defaults (PartySetting ProjRepositoryDefaults, short keys to fit its 255
-            characters, impl-projects.md F9), for the Projects managers.</description>
+        <description>The organization's repository defaults (the setting ProjRepositoryDefaults, ProjectPolicy.js,
+            impl-projects.md F9), for the Projects managers.</description>
         <in-parameters>
             <parameter name="storage"/>
             <parameter name="branch"/>
@@ -1139,12 +1136,13 @@ along with this software (see the LICENSE.md file). If not, see
             const yn = (value) => value === 'Y' || value === true || value === 'true' ? 'Y' : 'N'
             const value = {storage: storage === 'db' ? 'db' : 'local', branch: name, mergeMethod: mergeMethod === 'GmmSquash' ? 'GmmSquash' : 'GmmMerge',
                 protectDefault: yn(protectDefault), requireMergeRequest: yn(requireMergeRequest), approvals: Math.max(0, Math.min(Number(approvals) || 0, 20)), dismissStale: yn(dismissStale)}
-            ec.service.sync().name('store#mantle.party.PartySetting').parameters({partyId: orgId, partySettingTypeId: 'ProjRepositoryDefaults', settingValue: JSON.stringify(value)}).call()
+            ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjRepositoryDefaults', setting: value,
+                changeReason: 'Repository defaults'})
             if (!ec.message.hasError()) message = ec.l10n.localize('Repository defaults saved')
         ]]></script></actions>
     </service>
     <service verb="store" noun="Conventions">
-        <description>The organization's commit and branch conventions (PartySetting ProjConventions, which the projects' own
+        <description>The organization's commit and branch conventions (the setting ProjConventions, which the projects' own
             WstKeywordComplete, WstBranchPattern and WstMergeRequestMoves fall back to), for the Projects managers.</description>
         <in-parameters>
             <parameter name="keywordComplete" default-value="N"/>
@@ -1160,13 +1158,8 @@ along with this software (see the LICENSE.md file). If not, see
             const pattern = String(branchPattern || '').trim() || '<id>-<words>'
             if (pattern.length > 120 || !/<(id|n)>/.test(pattern)) { ec.message.addError(ec.l10n.localize('A branch pattern names the work item: <id>, or <KEY>-<n>')); return }
             const yn = (value) => value === 'Y' || value === true || value === 'true' ? 'Y' : 'N'
-            let current = {}
-            const row = ec.entity.find('mantle.party.PartySetting').condition('partyId', orgId).condition('partySettingTypeId', 'ProjConventions').one()
-            if (row?.settingValue) { try { current = JSON.parse(row.settingValue) || {} } catch (err) { current = {} } }
-            const value = Object.assign({}, current, {keywordComplete: yn(keywordComplete), branchPattern: pattern, mergeRequestMoves: yn(mergeRequestMoves)})
-            const text = JSON.stringify(value)
-            if (text.length > 255) { ec.message.addError(ec.l10n.localize('The conventions are too long to keep; shorten the branch pattern')); return }
-            ec.service.sync().name('store#mantle.party.PartySetting').parameters({partyId: orgId, partySettingTypeId: 'ProjConventions', settingValue: text}).call()
+            ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjConventions',
+                setting: {keywordComplete: yn(keywordComplete), branchPattern: pattern, mergeRequestMoves: yn(mergeRequestMoves)}, changeReason: 'Conventions'})
             if (!ec.message.hasError()) message = ec.l10n.localize('Conventions saved')
         ]]></script></actions>
     </service>

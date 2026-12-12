@@ -12,7 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- WorkItemTypes (design-projects.md §12 WorkItemTypes; style-guide §3.9 Settings): the organization's work item types (PartySetting
+<!-- WorkItemTypes (design-projects.md §12 WorkItemTypes; style-guide §3.9 Settings): the organization's work item types (the setting
     ProjWorkItemTypes: the types offered in their order and the icons chosen), each type's icon, label, whether it is offered and
     its place (Offer or Stop offering, Up and Down, Icon), and NewType: a type of the organization's own (a WorkEffortPurpose under
     WetTask). A project offers these unless it chooses its own in its settings (WstWorkItemTypes); QuickCreate and the WorkItems
