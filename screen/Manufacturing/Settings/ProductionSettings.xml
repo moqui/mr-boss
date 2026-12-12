@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                         overConsumePercent:overConsumePercent, overProducePercent:overProducePercent,
                         substituteApproval:substituteApproval, outputInspection:outputInspection,
                         firstPieceInspection:firstPieceInspection, completeOnFinalReceipt:completeOnFinalReceipt,
-                        strictRelease:strictRelease,
+                        strictRelease:strictRelease, allowSelfApproval:allowSelfApproval,
                         timeLogEnforcementEnumId:timeLogEnforcementEnumId, machineRuntimeEnumId:machineRuntimeEnumId,
                         workTypeEnumId:workTypeEnumId, pieceRate:pieceRate, laborCostSync:laborCostSync,
                         estimateRefresh:estimateRefresh, closeApproval:closeApproval,
@@ -194,6 +194,14 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
+                                <field name="allowSelfApproval">
+                                    <default-field title="Supervisors approve their own" tooltip="Yes: a supervisor may approve a loss, downtime, override, substitution or amendment they reported or asked for; No (the default) leaves it to another supervisor. Empty inherits">
+                                        <drop-down allow-empty="true">
+                                            <option key="Y" text="Yes"/>
+                                            <option key="N" text="No"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
                                 <field name="outputInspection">
                                     <default-field title="Inspect output" tooltip="Empty inherits">
                                         <drop-down allow-empty="true">
@@ -258,6 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-row>
                                         <field-ref name="completeOnFinalReceipt"/>
                                         <field-ref name="strictRelease"/>
+                                        <field-ref name="allowSelfApproval"/>
                                     </field-row>
                                     <field-row>
                                         <field-ref name="effectiveFromDate"/>
