@@ -42,6 +42,8 @@ const CHOICE_APPS = [
     { app: "Manufacturing", known: "organizations" },
     { app: "People", known: "employers" },
 ]
+// a refusal may name the choice asked for: the answers are compared without it
+const withoutName = (res, name) => String(res.text).split(name).join("")
 const PROTOTYPE_NAMES = ["__proto__", "constructor", "toString", "hasOwnProperty", "valueOf"]
 feature("v5.0.0-15.3.6: an app's choices take a prototype name as unknown, never as a source", {
     when() {
@@ -52,8 +54,15 @@ feature("v5.0.0-15.3.6: an app's choices take a prototype name as unknown, never
         for (const { app, known } of CHOICE_APPS) {
             const control = ask(app, known)
             if (!isList(control)) continue
-            const unknown = ask(app, `proofNoSuchChoice${Date.now()}`)
-            apps.push({ app, control, unknown, prototype: PROTOTYPE_NAMES.map((name) => ({ name, res: ask(app, name) })) })
+            const unknownName = `proofNoSuchChoice${Date.now()}`
+            const unknown = ask(app, unknownName)
+            apps.push({
+                app, control, unknown, unknownText: withoutName(unknown, unknownName),
+                prototype: PROTOTYPE_NAMES.map((name) => {
+                    const res = ask(app, name)
+                    return { name, res, text: withoutName(res, name) }
+                }),
+            })
         }
         if (!apps.length) skip(`${username} opens none of ${CHOICE_APPS.map(({ app }) => app).join(", ")}`)
         return { apps }
@@ -61,8 +70,8 @@ feature("v5.0.0-15.3.6: an app's choices take a prototype name as unknown, never
     then({ apps }) {
         // the control: each app answered its known choice with a list
         apps.every(({ control }) => isList(control))
-        apps.every(({ unknown, prototype }) =>
-            prototype.every(({ res }) => !isList(res) && res.status == unknown.status && res.text == unknown.text))
+        apps.every(({ unknown, unknownText, prototype }) =>
+            prototype.every(({ res, text }) => !isList(res) && res.status == unknown.status && text == unknownText))
     },
 })
 

@@ -112,7 +112,9 @@ feature("the report options' fiscal periods are the chosen organization's, and a
         JSON.parse(retail.output).some(option => option.label === "Ziziwork Retail 2026-11" && option.value === "BOSS_SAL_TP_2026_11")
         JSON.parse(none.output) == []
         other.errors.includes("ORGANIZATION_UNAVAILABLE")
-        !other.output.includes("BOSS_ACCT")
+        // the answer is the refusal, which names the organization asked for, and no choices
+        JSON.parse(other.output).errorCode == 400
+        !other.output.includes('"label"') && !other.output.includes('"value"')
     }
 })
 
