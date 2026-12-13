@@ -121,7 +121,8 @@ function ensureMenu() {
     let revision = 0
     for (const item of [
         {label: "Office supplies", destinationTypeEnumId: "SdtCategory", destinationValue: "ZIZI_OFFICE"},
-        {label: "Returns", destinationTypeEnumId: "SdtPage", destinationValue: page.sitePageId}
+        {label: "Returns", destinationTypeEnumId: "SdtPage", destinationValue: page.sitePageId},
+        {label: "MR Moqui demo tour ↗", destinationTypeEnumId: "SdtExternal", destinationValue: "https://moqui.org/#order"}
     ])
         revision = call(S + "ThemeServices.store#SiteNavigation", {
             siteId: demoPage.siteId,
