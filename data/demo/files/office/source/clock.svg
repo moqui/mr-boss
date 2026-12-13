@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+<defs>
+<linearGradient id="metal"><stop stop-color="#9a4c20"/><stop offset=".17" stop-color="#ffbe44"/><stop offset=".37" stop-color="#fff5ad"/><stop offset=".55" stop-color="#ed9633"/><stop offset=".85" stop-color="#c56528"/><stop offset="1" stop-color="#f9a432"/></linearGradient>
+<linearGradient id="glass"><stop stop-color="#558e98"/><stop offset=".23" stop-color="#fffbd9"/><stop offset=".41" stop-color="#b4ebe4"/><stop offset=".92" stop-color="#6ea5a4"/><stop offset="1" stop-color="#38676e"/></linearGradient>
+<linearGradient id="panel" x2=".25" y2="1"><stop stop-color="#53c1ac"/><stop offset="1" stop-color="#17847c"/></linearGradient>
+</defs>
+<ellipse cx="242" cy="306" rx="184" ry="17" fill="#143540" opacity=".2"/>
+<g stroke="#142b34" stroke-linejoin="round" stroke-linecap="round" stroke-width="5" fill="#fff3ce"><path d="M97 262V298H130L141 258M298 260V298H332L343 260" fill="#142b34"/>
+<rect x="290" y="60" width="55" height="36" rx="8" fill="url(#metal)"/>
+<path d="M68 108L125 78H377Q409 77 409 116V213Q409 243 392 252L339 280Z" fill="#175454"/>
+<rect x="51" y="104" width="306" height="178" rx="29" fill="url(#panel)"/>
+<rect x="70" y="123" width="267" height="117" rx="15" fill="#142b34"/>
+<g stroke="#ffebc2" stroke-width="13" fill="none"><path d="M99 153L114 145V218M167 218V145L138 190H182M223 146H261V181H224V215H261M310 144H282V178H305V215H276"/>
+<path d="M201 163V165M201 199V201"/></g>
+<path d="M78 181H319M110 260H199M376 144L393 134M376 162L393 152M376 180L393 170M376 198L393 188"/>
+<circle cx="310" cy="260" r="10" fill="#ff582e"/></g></svg>

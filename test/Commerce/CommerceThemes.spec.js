@@ -125,3 +125,24 @@ feature("the editors' terminal twins: the theme's sections with a move, and a se
         source.output.includes("Add, rename or remove a file")
     }
 })
+
+feature("reloading the demo preserves the initial Shop release and the merchant's current draft", {
+    when() {
+        login("john.doe")
+        const current = () => system(() => {
+            const binding = ec.entity.find("mantle.public.PublicThemeBinding").condition({siteId: ids.siteId, appMountId: "shop"}).one()
+            const draft = ec.entity.find("mantle.public.PublicTheme").condition({themeId: state.themeId}).one()
+            return {release: binding?.releaseId, theme: binding?.themeId, revision: binding?.revision, draft: draft.draftRevision}
+        })
+        const before = current()
+        invoke("ironstone.commerce.DemoServices.run#CommerceDemoStep", {step: "theme"})
+        return {before, after: current()}
+    },
+    then({before, after}) {
+        !!before.release
+        before.theme == state.themeId
+        after.release == before.release
+        after.revision == before.revision
+        after.draft == before.draft
+    }
+})

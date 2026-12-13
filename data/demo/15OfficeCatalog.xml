@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-facade-xml type="demo">
+    <!-- Ziziwork Retail's mail-order line. Keep the original catalog, its product ids and its routes intact. -->
+    <mantle.product.category.ProductCategory productCategoryId="ZIZI_OFFICE" productCategoryTypeEnumId="PctCatalog"
+            categoryName="Office supplies" description="Interoffice mail equipment, supplies and spare parts."
+            ownerPartyId="ORG_ZIZI_RETAIL"/>
+    <mantle.product.category.ProductCategoryRollup productCategoryId="ZIZI_OFFICE"
+            parentProductCategoryId="PopcBrowseRoot" fromDate="1265184000000" sequenceNum="1"/>
+
+    <mantle.product.Product productId="ZIZI_MX76" pseudoId="MX76" productTypeEnumId="PtAsset"
+            assetTypeEnumId="AstTpInventory" assetClassEnumId="AsClsInventoryFin" chargeShipping="Y" returnable="Y"
+            ownerPartyId="ORG_ZIZI_RETAIL" productName="Pneumatic Memo Express"
+            description="Slide your memo into the capsule and press the red button. Includes a brass desk terminal, one capsule and twelve feet of tubing. For two-way conversations, order the return tube.">
+        <prices productPriceId="ZIZI_MX76_C" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent"
+                fromDate="1265184000000" minQuantity="1" price="129.95" priceUomId="USD"/>
+        <categories productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
+        <categories productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="1"/>
+        <categories productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="1"/>
+        <mantle.product.asset.Asset assetId="ZIZI_MX76_A" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+                statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
+                hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+                acquireCost="58.00" acquireCostUomId="USD" receivedDate="1265184000000">
+            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_MX76_A" effectiveDate="1265184000000"
+                    quantityOnHandDiff="50" availableToPromiseDiff="50"/>
+        </mantle.product.asset.Asset>
+    </mantle.product.Product>
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_MX76" fromDate="1265184000000"
+            publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="3"/>
+
+    <mantle.product.Product productId="ZIZI_RT12" pseudoId="RT12" productTypeEnumId="PtAsset"
+            assetTypeEnumId="AstTpInventory" assetClassEnumId="AsClsInventoryFin" chargeShipping="Y" returnable="Y"
+            ownerPartyId="ORG_ZIZI_RETAIL" productName="Return Tube Kit"
+            description="A second lane for the MX-76. Includes two elbows and twelve feet of tube. Particularly useful when the answer is no.">
+        <prices productPriceId="ZIZI_RT12_C" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent"
+                fromDate="1265184000000" minQuantity="1" price="34.95" priceUomId="USD"/>
+        <categories productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
+        <categories productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="2"/>
+        <categories productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="2"/>
+        <mantle.product.asset.Asset assetId="ZIZI_RT12_A" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+                statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
+                hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+                acquireCost="13.00" acquireCostUomId="USD" receivedDate="1265184000000">
+            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_RT12_A" effectiveDate="1265184000000"
+                    quantityOnHandDiff="50" availableToPromiseDiff="50"/>
+        </mantle.product.asset.Asset>
+    </mantle.product.Product>
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_RT12" fromDate="1265184000000"
+            publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="4"/>
+
+    <mantle.product.Product productId="ZIZI_MC03" pseudoId="MC03" productTypeEnumId="PtAsset"
+            assetTypeEnumId="AstTpInventory" assetClassEnumId="AsClsInventoryFin" chargeShipping="Y" returnable="Y"
+            ownerPartyId="ORG_ZIZI_RETAIL" productName="Memo Capsules · Set of 3"
+            description="Three reusable carriers for the MX-76. Color-coded for urgent, very urgent and lunch.">
+        <prices productPriceId="ZIZI_MC03_C" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent"
+                fromDate="1265184000000" minQuantity="1" price="12.50" priceUomId="USD"/>
+        <categories productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
+        <categories productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="3"/>
+        <categories productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="3"/>
+        <mantle.product.asset.Asset assetId="ZIZI_MC03_A" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+                statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
+                hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+                acquireCost="4.00" acquireCostUomId="USD" receivedDate="1265184000000">
+            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_MC03_A" effectiveDate="1265184000000"
+                    quantityOnHandDiff="50" availableToPromiseDiff="50"/>
+        </mantle.product.asset.Asset>
+    </mantle.product.Product>
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_MC03" fromDate="1265184000000"
+            publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="5"/>
+
+    <mantle.product.Product productId="ZIZI_AF11" pseudoId="AF11" productTypeEnumId="PtAsset"
+            assetTypeEnumId="AstTpInventory" assetClassEnumId="AsClsInventoryFin" chargeShipping="Y" returnable="Y"
+            ownerPartyId="ORG_ZIZI_RETAIL" productName="Replacement Air Filter"
+            description="Fits the MX-76 intake. Traps dust, pencil shavings and most of the confetti from Accounting.">
+        <prices productPriceId="ZIZI_AF11_C" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent"
+                fromDate="1265184000000" minQuantity="1" price="8.95" priceUomId="USD"/>
+        <categories productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
+        <categories productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="4"/>
+        <categories productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="4"/>
+        <mantle.product.asset.Asset assetId="ZIZI_AF11_A" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
+                statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
+                hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
+                acquireCost="2.00" acquireCostUomId="USD" receivedDate="1265184000000">
+            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_AF11_A" effectiveDate="1265184000000"
+                    quantityOnHandDiff="50" availableToPromiseDiff="50"/>
+        </mantle.product.asset.Asset>
+    </mantle.product.Product>
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_AF11" fromDate="1265184000000"
+            publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="6"/>
+
+    <!-- Store-specific art takes precedence over the shared demo thumbnails. -->
+    <mantle.product.ProductContent productContentId="ZIZI_ART_MAIL" productId="ZIZI_MX76" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Green pneumatic mail terminal with a brass pressure gauge and red dispatch button" contentLocation="component://mr-boss/data/demo/files/office/mail.png"/>
+    <mantle.product.ProductContent productContentId="ZIZI_ART_RETURN" productId="ZIZI_RT12" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Curved return tube with brass couplings" contentLocation="component://mr-boss/data/demo/files/office/return.png"/>
+    <mantle.product.ProductContent productContentId="ZIZI_ART_CAPSULES" productId="ZIZI_MC03" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Three memo carriers with colored end caps" contentLocation="component://mr-boss/data/demo/files/office/capsules.png"/>
+    <mantle.product.ProductContent productContentId="ZIZI_ART_FILTER" productId="ZIZI_AF11" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Pleated office air filter with a turquoise gasket" contentLocation="component://mr-boss/data/demo/files/office/filter.png"/>
+    <mantle.product.ProductContent productContentId="ZIZI_ART_PHONE" productId="DEMO_1_1" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Orange office telephone" contentLocation="component://mr-boss/data/demo/files/office/phone.png"/>
+    <mantle.product.ProductContent productContentId="ZIZI_ART_CLOCK" productId="DEMO_1_2" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Desk clock with a flip display" contentLocation="component://mr-boss/data/demo/files/office/clock.png"/>
+    <mantle.product.ProductContent productContentId="ZIZI_ART_LAMP" productId="DEMO_2_1" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Adjustable task lamp" contentLocation="component://mr-boss/data/demo/files/office/lamp.png"/>
+    <mantle.product.ProductContent productContentId="ZIZI_ART_PAD" productId="DEMO_3_1" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Memo pad and pencil" contentLocation="component://mr-boss/data/demo/files/office/pad.png"/>
+    <mantle.product.ProductContent productContentId="ZIZI_ART_MUG" productId="DEMO_UNIT" productStoreId="POPC_DEFAULT"
+            productContentTypeEnumId="PcntImageSmall" sequenceNum="0" fromDate="1265184000000"
+            description="Coffee mug" contentLocation="component://mr-boss/data/demo/files/office/mug.png"/>
+</entity-facade-xml>

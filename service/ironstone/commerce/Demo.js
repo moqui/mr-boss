@@ -3,8 +3,8 @@
 // shop.zizi.localhost for POPC_DEFAULT's organization, Ziziwork Retail, and ZIZI_DIGITAL on digital.zizi.localhost for
 // BOSS_COM_DIGITAL's, Ziziwork Services, each with Shop, Account, Billing and Support mounts (Billing and Support targeting the
 // store's organization, F38); (P4) ZIZI_SHOP's published returns policy page and main menu; and (P6 review) its published
-// terms policy page, which checkout readiness asks of each Shop site; (P5) POPC_DEFAULT's theme draft copied from the
-// starter and ZIZI_SHOP's theme preview host, preview.shop.zizi.localhost (PshkPreview, never canonical). Each site, and
+// terms policy page, which checkout readiness asks of each Shop site; (P5) POPC_DEFAULT's starter theme with its
+// initial release and ZIZI_SHOP's theme preview host, preview.shop.zizi.localhost (PshkPreview, never canonical). Each site, and
 // each page, on its own (one that fails is named and the rest are made); (P10) Joe Q Public's cart reminders for POPC_DEFAULT;
 // (Shop P7) BOSS_COM_DIGITAL's monthly membership offer; (P15, Shop F107) ZIZI_DIGITAL's Forum mount and its members' paid
 // category, which the offer's paid access opens; idempotent.
@@ -85,7 +85,7 @@ function ensureSite(site) {
         )
 }
 
-// P4: ZIZI_SHOP's returns policy page, published, and its main menu linking the page and a published product
+// P4: ZIZI_SHOP's returns policy page, published, and its main menu linking the page and the office category
 // (mantle.public.ThemeServices and SiteServices.publish#SitePage, as Commerce's publisher would); made once
 const demoPage = {siteId: "ZIZI_SHOP", title: "Returns policy", routePath: "returns", pageRole: "returns"}
 const demoPageText =
@@ -120,7 +120,7 @@ function ensureMenu() {
     const menu = call(S + "ThemeServices.store#SiteNavigation", {siteId: demoPage.siteId, menuKey: "main", name: "Main menu"})
     let revision = 0
     for (const item of [
-        {label: "Demo Product One-One", destinationTypeEnumId: "SdtProduct", destinationValue: "DEMO_1_1"},
+        {label: "Office supplies", destinationTypeEnumId: "SdtCategory", destinationValue: "ZIZI_OFFICE"},
         {label: "Returns", destinationTypeEnumId: "SdtPage", destinationValue: page.sitePageId}
     ])
         revision = call(S + "ThemeServices.store#SiteNavigation", {
@@ -143,7 +143,38 @@ const demoTheme = {productStoreId: "POPC_DEFAULT", starter: "mr-pass/starter", n
 const previewHost = {hostname: "preview.shop.zizi.localhost", siteId: "ZIZI_SHOP"}
 function ensureTheme() {
     if (lib.rows("mantle.public.PublicTheme", {productStoreId: demoTheme.productStoreId}).length) return
-    call("mantle.public.ThemeServices.create#ThemeDraft", demoTheme)
+    // Bind the initial release only on a new demo. The site itself stays disabled until explicitly published.
+    const siteId = sites.shop.siteId
+    if (one("mantle.public.PublicThemeBinding", {siteId, appMountId: "shop"})) return
+    const service = "mantle.public.ThemeServices."
+    const {themeId, draftRevision} = call(service + "create#ThemeDraft", demoTheme)
+    const home = call(service + "store#ThemeSettings", {
+        themeId,
+        expectedRevision: draftRevision,
+        template: "home",
+        sectionId: "hero",
+        settings: {
+            spotlight: "ZIZI_MX76",
+            kicker: "Interoffice mail / Model MX-76",
+            text: "Get a memo to Bob before he gets back to his desk. Compressed air does the legwork."
+        }
+    })
+    call(service + "store#ThemeSettings", {
+        themeId,
+        expectedRevision: home.draftRevision,
+        template: "product",
+        sectionId: "main",
+        settings: {showSku: true}
+    })
+    const {ok, diagnostics, validationDigest} = call(service + "validate#Theme", {themeId})
+    if (!ok) throw new Error("Ziziwork theme validation failed: " + JSON.stringify(diagnostics))
+    call(service + "publish#Theme", {
+        themeId,
+        siteId,
+        expectedActiveRevision: 0,
+        validationDigest,
+        operationKey: "demo-theme-" + themeId
+    })
 }
 function ensurePreviewHost() {
     createOnce(
