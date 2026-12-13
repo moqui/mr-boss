@@ -28,15 +28,24 @@ function recordOf(recordEntityName, recordId, known) {
     if (known) known.records.set(key, record)
     return record
 }
+// Whether a content row's file is kept as it is, never replaced or removed by anyone: one marked immutable (an issued
+// invoice's), a posted payment's, a published production instruction (only ended, Mantle's store#OperationInstruction), an
+// agreement's PDF as approved, and the evidence a check names. content is RecordFilesServices.get#ContentType's contentType.
+function kept(content, row, entityName) {
+    return (
+        row.isImmutable === "Y" ||
+        !!content.paymentContentLocked ||
+        (entityName === "mantle.work.effort.WorkEffort" && row.contentTypeEnumId === "WectInstruction") ||
+        (entityName === "mantle.party.agreement.Agreement" && row.contentTypeEnumId === "AcntApprovedVersion") ||
+        (content.protectedContentIds || []).includes(String(row.workEffortContentId))
+    )
+}
 function mayChange(content, row, entityName, recordId, record = null) {
     if (
         !content ||
         content.catalogCanChange === false ||
-        row.isImmutable === "Y" ||
-        content.paymentContentLocked ||
-        (row.contentTypeEnumId === "PctCheckImage" && !content.paymentCanReadCheck) ||
-        (entityName === "mantle.work.effort.WorkEffort" && row.contentTypeEnumId === "WectInstruction") ||
-        (content.protectedContentIds || []).includes(String(row.workEffortContentId))
+        kept(content, row, entityName) ||
+        (row.contentTypeEnumId === "PctCheckImage" && !content.paymentCanReadCheck)
     )
         return false
     if (row.userId && row.userId === ec.user.userId) return true
@@ -79,4 +88,4 @@ function recoverable(trash, known = null) {
     return {drive: access.drive, content, row}
 }
 
-;({forCall, mayChange, recoverable})
+;({forCall, kept, mayChange, recoverable})

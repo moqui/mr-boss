@@ -182,15 +182,26 @@ feature("a posted payment takes new supporting files, readable to readers and ke
             ),
             removed = helper.asUser("finance.treasury", () =>
                 refused(files + "remove#RecordFile", Object.assign({}, record, {contentKey: added.contentKey}))
+            ),
+            replaced = helper.asUser("finance.treasury", () =>
+                refused(
+                    files + "upload#RecordFileVersion",
+                    Object.assign({}, record, {
+                        drivePath: read.contentLocation.slice("dbresource://mantle/content/".length),
+                        contentFile: uploadedFile("Payment-support-note.txt", "Tampered note")
+                    })
+                )
             )
-        return {result, added, read, removed}
+        return {result, added, read, removed, replaced, kept: ec.resource.getLocationReference(read.contentLocation).getText()}
     },
-    then({result, added, read, removed}) {
+    then({result, added, read, removed, replaced, kept}) {
         result.createdList.length == 1
         result.failedList == []
         added.isImmutable == true
         added.canRemove == false
         read.fileName == "Payment-support-note.txt"
         !!removed
+        replaced.includes("may not change the files")
+        kept == "Supporting payment note"
     }
 })

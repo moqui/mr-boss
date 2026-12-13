@@ -428,6 +428,47 @@ feature("a new version of a record's file with its note, a past one restored, a 
     },
 })
 
+feature("an approved agreement's PDF is kept as approved: its storer neither replaces, restores over nor removes it; another document stays theirs to change", {
+    when() {
+        const agreementId = sys(() => call("create#mantle.party.agreement.Agreement", { agreementTypeEnumId: "AgrPurchase",
+            fromPartyId: "ORG_ZIZI_RETAIL", toPartyId: "ORG_ACME", fromDate: ec.user.nowTimestamp })).agreementId
+        const record = { recordEntity: "mantle.party.agreement.Agreement", recordId: agreementId }
+        const stored = (folder, contentTypeEnumId) => {
+            const drivePath = `agreement/${agreementId}/${folder}/Agreement.txt`
+            const contentLocation = "dbresource://mantle/content/" + drivePath
+            sys(() => ec.resource.getLocationReference(contentLocation).putText("first"))
+            const { agreementContentId } = sys(() => call("create#mantle.party.agreement.AgreementContent", { agreementId, contentLocation, contentTypeEnumId }))
+            return { drivePath, contentLocation, contentKey: JSON.stringify({ agreementContentId }), contentTypeEnumId }
+        }
+        const tries = (file) => {
+            const versionName = sys(() => ec.resource.getLastChange(file.contentLocation).versionName)
+            return {
+                listed: (call_("filesData", record).json.fileList || []).find((item) => item.contentKey === file.contentKey),
+                upload: call_("uploadVersion", { ...record, drivePath: file.drivePath, contentFile: uploadedFile("Agreement.txt", "second") }, "post"),
+                text: sys(() => ec.resource.getLocationReference(file.contentLocation).getText()),
+                restore: call_("restoreVersion", { ...record, drivePath: file.drivePath, versionName }, "post"),
+                remove: call_("remove", { ...record, contentKey: file.contentKey }, "post"),
+                exists: sys(() => ec.resource.getLocationReference(file.contentLocation).getExists())
+            }
+        }
+        return { approved: tries(stored("approved", "AcntApprovedVersion")), other: tries(stored("content_spec", "AcntDocument")) }
+    },
+    then({ approved, other }) {
+        approved.listed.isImmutable
+        !approved.listed.canRemove
+        approved.upload.errors.includes("You may not change the files")
+        approved.text == "first"
+        approved.restore.errors.includes("You may not change the files")
+        approved.remove.errors.includes("You may not remove")
+        approved.exists
+        other.listed.canRemove
+        other.upload.errors == ""
+        other.text == "second"
+        other.remove.errors == ""
+        !other.exists
+    },
+})
+
 feature("Add from Files: a copy of a drive file on the record, with its content row", {
     when() {
         const driveId = sys(() => call("org.moqui.resource.FileServices.ensure#PersonalDrive", {})).driveId
