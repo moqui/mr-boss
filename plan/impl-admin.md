@@ -1952,7 +1952,10 @@ Design §7 InstanceSettings, Localization and ReferenceData; ADM-SETTINGS.
     properties read at start (l10n.rs `server_time_zone`, also the zone the server reads timestamps in), and Mantle's
     `create#StaffAccount` and invitation acceptance set neither. `instance.defaultLocale` and `instance.defaultTimeZone` are
     registered, stored and shown, and read by nothing yet; applying them (new accounts, or the session fallback apart from the
-    server's zone) is a framework and Mantle follow-up. `instance.displayName` is read by Admin Home only.
+    server's zone) is a framework and Mantle follow-up. `instance.displayName` is read by Admin Home only. Resolved
+    2026-12-12: the two preferences were removed; the system's defaults are only the conf's `instance@default-locale` and
+    `instance@default-time-zone` (System › Configuration), which the session falls back to (the user's choice, then the
+    browser's, then the conf's) and every job uses; Settings › Instance links to them.
   - **F112** Design §7's approved theme and logo and date and number formats are not registered: the shell reads no instance
     value of them (themes are `UserGroupScreenTheme` rows, an owner store), so a preference would do nothing.
   - **F113** Framework seed data is loaded only when MoquiDefaultConf's `load-data` names its file; the new file adds a line
@@ -3703,7 +3706,8 @@ Design §10 Jobs, JobDetail, JobRuns, JobRunDetail, Topics and TopicDetail; ADM-
     parameter), JobFind's and RunFind's organization, and a change of the lock expiry or the time limit (shown, never
     changed: lowering either can start a second run of a long job).
   - **F217** A job's zone is the machine's time zone (jobs.rs `job_time_zone`), not the instance's default time zone
-    or the viewer's: Jobs, JobDetail and the run screens name it and show times in it.
+    or the viewer's: Jobs, JobDetail and the run screens name it and show times in it. Changed 2026-12-12: a job's zone
+    is the server's, `instance@default-time-zone` (as Java's, whose start makes it the JVM default), never the machine's.
 - Decisions: nothing of a job or a topic is changed without its owner's registration; the registrations are seed
   records of the layer that reads them (framework), one per job and per topic; a job's service, run-as identity, topic,
   limits and dates are never parameters of the service; a text parameter is plain words; a run outside the schedule is

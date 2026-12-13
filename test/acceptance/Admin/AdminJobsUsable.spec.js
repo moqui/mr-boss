@@ -1,7 +1,7 @@
 // Admin P14's "usable when" (impl-admin P14; design-admin §10 Jobs, JobDetail, JobRuns and JobRunDetail, §15.3 "Monitor
 // reuse"), as an acceptance walk with artifact authorization on, through the screens and their transitions, on the demo:
 // - Ziziwork Retail's operations operator pauses and resumes a registered job (the framework's send of produced system
-//   messages) in JobDetail, and the job then shows its next run in the machine's time zone, the zone its schedule is read in;
+//   messages) in JobDetail, and the job then shows its next run in the server's time zone (instance@default-time-zone), the zone its schedule is read in;
 //   a job nobody registered stays as its owner deployed it;
 // - a run's trace opens in Monitor only by System's own grant (Monitor is a section of System): the operator, who holds
 //   none, is shown the trace id and no link, and is refused Monitor's trace screen itself; an instance administrator's
@@ -94,7 +94,7 @@ spec({
     }
 })
 
-feature("the operator pauses and resumes a registered job, whose next run is shown in the machine's time zone", {
+feature("the operator pauses and resumes a registered job, whose next run is shown in the server's time zone", {
     when() {
         const out = {}
         const save = (jobName, paused) =>
@@ -119,7 +119,7 @@ feature("the operator pauses and resumes a registered job, whose next run is sho
         out.paused.state == "paused" && !out.paused.nextRunText
         row(JOB, {jobName: SEND_JOB}).paused == "N"
         out.resumed.paused === false && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(out.resumed.nextRunText)
-        out.resumed.timeZone == ec.user.machineTimeZone
+        out.resumed.timeZone == ec.user.defaultTimeZone
         // the next run is the schedule's next occurrence, as the scheduler reads it
         Date.parse(out.resumed.nextRun) == ec.service.nextCronExecution(out.resumed.cronExpression, Date.now())
         opened(out.detail) && out.detail.output.includes(out.resumed.nextRunText + " (" + out.resumed.timeZone + ")")
