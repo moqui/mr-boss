@@ -33,8 +33,9 @@ const blank = value => value == null || String(value).trim() === ""
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
 const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
-const todayText = () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
-const startOfToday = () => ec.l10n.parseTimestamp(todayText() + " 00:00:00", "yyyy-MM-dd HH:mm:ss")
+// today at a facility and the Timestamp it starts at, in the facility's zone (null facilityId: the instance's default)
+const todayText = facilityId => warehouse.facilityToday(facilityId)
+const startOfToday = facilityId => warehouse.facilityDayStart(todayText(facilityId), facilityId)
 const bySeq = field => (a, b) => String(a[field]).localeCompare(String(b[field]))
 const inEffect = row =>
     (row.fromDate == null || lib.ms(row.fromDate) <= lib.ms(ec.user.nowTimestamp)) &&
@@ -218,7 +219,9 @@ function shipContext(p) {
             typeId: shipment.shipmentTypeEnumId,
             toName: names[shipment.toPartyId] || shipment.toPartyId || "",
             fromName: names[shipment.fromPartyId] || shipment.fromPartyId || "",
-            scheduledText: shipment.estimatedShipDate ? lib.bookDay(null, shipment.estimatedShipDate) : "Not set"
+            scheduledText: shipment.estimatedShipDate
+                ? warehouse.facilityDay(shipment.estimatedShipDate, sh.facility.facilityId)
+                : "Not set"
         },
         facilityId: sh.facility.facilityId,
         facilityName: sh.facility.facilityName || sh.facility.facilityId,
@@ -280,18 +283,19 @@ function shipmentsToShip(userScope, p) {
     query = ids ? query.condition("originFacilityId", "in", ids) : query.condition("originFacilityId", "is-not-null", null)
     const found = Array.from(
         query
-            .selectField("shipmentId,toPartyId,estimatedShipDate")
+            .selectField("shipmentId,toPartyId,estimatedShipDate,originFacilityId")
             .distinct(true)
             .orderBy("estimatedShipDate,shipmentId")
             .limit(listLimit)
             .list()
-    )
+    ).filter((row, index, all) => all.findIndex(other => other.shipmentId === row.shipmentId) === index)
+    // (one row a shipment: a shipment leaving from two of the user's facilities is listed once, by its first)
     const names = lib.partyNames(found.map(row => row.toPartyId))
     return {
         shipmentRows: found.map(row => ({
             shipmentId: row.shipmentId,
             toName: names[row.toPartyId] || row.toPartyId || "",
-            scheduledText: row.estimatedShipDate ? lib.bookDay(null, row.estimatedShipDate) : "Not set"
+            scheduledText: row.estimatedShipDate ? warehouse.facilityDay(row.estimatedShipDate, row.originFacilityId) : "Not set"
         }))
     }
 }
@@ -396,8 +400,8 @@ function tracking(p) {
         subStatus: row.trackingSubStatus || "",
         delivered: row.trackingStatusEnumId === "ShTsDelivered",
         exception: ["ShTsFailure", "ShTsReturned"].includes(row.trackingStatusEnumId),
-        etaText: row.trackingEta ? lib.bookDay(null, row.trackingEta) : "",
-        shippedText: row.actualStartDate ? lib.bookDay(null, row.actualStartDate) : "",
+        etaText: row.trackingEta ? warehouse.facilityDay(row.trackingEta, row.destinationFacilityId || row.originFacilityId) : "",
+        shippedText: row.actualStartDate ? warehouse.facilityDay(row.actualStartDate, row.originFacilityId) : "",
         latestText: row.trackingStatusDate ? lib.dateText(row.trackingStatusDate) : "",
         recipientText: row.deliveryRecipientName || row.deliveryNote || "",
         shipped: row.statusId === "ShipShipped"
@@ -541,8 +545,8 @@ function bindingRowsOf(facilities, printerTexts, purposeTexts) {
         networkPrinterId: row.networkPrinterId,
         printerText: printerTexts.get(row.networkPrinterId) || row.networkPrinterId || "",
         copies: number(row.copies) || 1,
-        fromText: row.fromDate ? lib.bookDay(null, row.fromDate) : "",
-        thruText: row.thruDate ? lib.bookDay(null, row.thruDate) : "",
+        fromText: row.fromDate ? warehouse.facilityDay(row.fromDate, row.facilityId) : "",
+        thruText: row.thruDate ? warehouse.facilityDay(row.thruDate, row.facilityId) : "",
         inEffect: inEffect(row)
     }))
 }
@@ -636,7 +640,7 @@ function labelSheet(p) {
                 const lot = one("mantle.product.asset.Lot", {lotId})
                 add(lotId, "Lot " + (lot.lotNumber || lotId), [
                     record.label,
-                    lot.expirationDate ? "Expires " + lib.bookDay(null, lot.expirationDate) : ""
+                    lot.expirationDate ? "Expires " + lib.calendarDateText(lot.expirationDate) : ""
                 ])
             } catch (error) {
                 ec.logger.info("Lot label " + lotId + ": " + error.message)
@@ -688,8 +692,8 @@ function manifest(p) {
     const userScope = warehouse.required(warehouse.scope())
     const facility = facilityOf(userScope, p.facilityId)
     if (!facility) denied("FACILITY_UNAVAILABLE", L("Choose a facility"))
-    const day = blank(p.day) ? todayText() : String(p.day).slice(0, 10)
-    const from = ec.l10n.parseTimestamp(day + " 00:00:00", "yyyy-MM-dd HH:mm:ss")
+    const day = blank(p.day) ? todayText(facility.facilityId) : String(p.day).slice(0, 10)
+    const from = warehouse.facilityDayStart(day, facility.facilityId)
     const thru = new Date(lib.ms(from) + 86400000)
     let shipped = find(TRACKING, {originFacilityId: facility.facilityId})
         .condition("shipmentTypeEnumId", "not-in", notShipped)
@@ -755,7 +759,7 @@ function homeQueue(p) {
     return {
         readyCount: distinctCount(base("ShipPacked")),
         waitingCount: distinctCount(base("ShipShipped")),
-        lateCount: distinctCount(base("ShipPacked").condition("estimatedShipDate", "less", startOfToday()))
+        lateCount: distinctCount(base("ShipPacked").condition("estimatedShipDate", "less", startOfToday(facility.facilityId)))
     }
 }
 
@@ -817,8 +821,9 @@ function invoiceEvidence(p) {
             statusText: statusTexts([invoice.statusId]).get(invoice.statusId) || invoice.statusId,
             fromName: names[invoice.fromPartyId] || invoice.fromPartyId || "",
             toName: names[invoice.toPartyId] || invoice.toPartyId || "",
-            invoiceDateText: invoice.invoiceDate ? lib.bookDay(null, invoice.invoiceDate) : "",
-            dueDateText: invoice.dueDate ? lib.bookDay(null, invoice.dueDate) : "",
+            // an invoice's days are its books' days: in its organization's zone (EntityLib.bookDay)
+            invoiceDateText: invoice.invoiceDate ? lib.bookDay(null, invoice.invoiceDate, lib.internalOrganizationOf(invoice)) : "",
+            dueDateText: invoice.dueDate ? lib.bookDay(null, invoice.dueDate, lib.internalOrganizationOf(invoice)) : "",
             postedText: posted.some(row => row.isPosted === "Y") ? L("Posted") : posted.length ? L("Not posted yet") : "No posting"
         },
         lineRows,

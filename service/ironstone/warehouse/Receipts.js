@@ -32,11 +32,12 @@ function namesOf(entity, field, nameField, values) {
     if (!ids.length) return new Map()
     return new Map(Array.from(find(entity).condition(field, "in", ids).list()).map(row => [row[field], row[nameField]]))
 }
-function todayText() {
-    return ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+// today at a facility and the Timestamp it starts at, in the facility's zone (null facilityId: the instance's default)
+function todayText(facilityId) {
+    return warehouse.facilityToday(facilityId)
 }
-function startOfToday() {
-    return ec.l10n.parseTimestamp(todayText() + " 00:00:00", "yyyy-MM-dd HH:mm:ss")
+function startOfToday(facilityId) {
+    return warehouse.facilityDayStart(todayText(facilityId), facilityId)
 }
 function facilityOf(userScope, facilityId) {
     if (!facilityId) return null
@@ -58,8 +59,11 @@ function receiptQuery(userScope, p) {
     else query = query.condition("statusId", "in", openStatuses)
     if (p.supplierPartyId) query = query.condition("fromPartyId", p.supplierPartyId)
     if (p.overdue === "Y" || p.overdue === true)
-        // overdue by the calendar day in the user's zone, as each row's flag and Home's late count (P7 review C5)
-        query = query.condition("statusId", "in", openStatuses).condition("estimatedArrivalDate", "less", startOfToday())
+        // overdue by the calendar day in the chosen facility's zone (else the instance's default), as each row's flag (in
+        // its own facility's zone) and Home's late count (P7 review C5)
+        query = query
+            .condition("statusId", "in", openStatuses)
+            .condition("estimatedArrivalDate", "less", startOfToday(facility?.facilityId))
     if (p.text && String(p.text).trim())
         query = query.condition(
             cf().makeCondition(
@@ -98,8 +102,10 @@ function progressOf(shipmentIds) {
     }
     return progress
 }
-function receiptRow(shipment, progress, names, statuses, facilityNames, today) {
-    const expectedDay = shipment.estimatedArrivalDate ? lib.bookDay(null, shipment.estimatedArrivalDate) : ""
+function receiptRow(shipment, progress, names, statuses, facilityNames) {
+    const expectedDay = shipment.estimatedArrivalDate
+        ? warehouse.facilityDay(shipment.estimatedArrivalDate, shipment.destinationFacilityId)
+        : ""
     const due = Math.max(0, progress.expected - progress.accepted - progress.rejected)
     const open = openStatuses.includes(shipment.statusId)
     return {
@@ -117,7 +123,7 @@ function receiptRow(shipment, progress, names, statuses, facilityNames, today) {
         expectedText: expectedDay || "Not set",
         allDay: true,
         calendarTitle: shipment.shipmentId + " · " + (names[shipment.fromPartyId] || shipment.fromPartyId || ""),
-        overdue: open && !!expectedDay && expectedDay < today,
+        overdue: open && !!expectedDay && expectedDay < todayText(shipment.destinationFacilityId),
         expectedQuantity: progress.expected,
         acceptedQuantity: progress.accepted,
         rejectedQuantity: progress.rejected,
@@ -171,10 +177,9 @@ function receipts(p) {
         "facilityName",
         paged.rows.map(row => row.destinationFacilityId)
     )
-    const today = todayText()
     const out = Object.assign({}, paged)
     delete out.rows
-    out.receiptRows = paged.rows.map(row => receiptRow(row, progress.get(row.shipmentId), names, statuses, facilityNames, today))
+    out.receiptRows = paged.rows.map(row => receiptRow(row, progress.get(row.shipmentId), names, statuses, facilityNames))
     out.canReceive = !!userScope.capabilities.receive
     out.receiptRowsTruncated = truncated
     return out
@@ -372,7 +377,9 @@ function receiptDetail(p) {
     const due = lineRows.reduce((total, line) => total + line.dueQuantity, 0)
     const status = one("moqui.basic.StatusItem", {statusId: shipment.statusId})
     const returnIds = unique(rows("mantle.shipment.ShipmentItemSource", {shipmentId: shipment.shipmentId}).map(r => r.returnId))
-    const expectedDay = shipment.estimatedArrivalDate ? lib.bookDay(null, shipment.estimatedArrivalDate) : ""
+    const expectedDay = shipment.estimatedArrivalDate
+        ? warehouse.facilityDay(shipment.estimatedArrivalDate, facility.facilityId)
+        : ""
     return Object.assign(
         {
             receiptFound: true,
@@ -390,7 +397,7 @@ function receiptDetail(p) {
                 statusText: status?.description || shipment.statusId,
                 statusColor: statusColors[shipment.statusId] || "grey",
                 expectedText: expectedDay || "Not set",
-                overdue: open && !!expectedDay && expectedDay < todayText(),
+                overdue: open && !!expectedDay && expectedDay < todayText(facility.facilityId),
                 reference: shipment.otherPartyOrderId || "",
                 orderIds: unique(
                     rows("mantle.shipment.ShipmentItemSource", {shipmentId: shipment.shipmentId}).map(row => row.orderId)
@@ -633,13 +640,13 @@ function supplierReceiving(p) {
                 ),
             0
         )
-        const expectedDay = part.estimatedDeliveryDate ? lib.bookDay(null, part.estimatedDeliveryDate) : ""
+        const expectedDay = part.estimatedDeliveryDate ? warehouse.facilityDay(part.estimatedDeliveryDate, part.facilityId) : ""
         return {
             orderId: part.orderId,
             orderPartSeqId: part.orderPartSeqId,
             statusText: statuses.get(part.statusId) || part.statusId,
             expectedText: expectedDay || "Not set",
-            late: !!expectedDay && expectedDay < todayText(),
+            late: !!expectedDay && expectedDay < todayText(part.facilityId),
             orderedQuantity: ordered,
             receivedQuantity: received,
             outstandingQuantity: Math.max(0, ordered - received)

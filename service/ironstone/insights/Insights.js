@@ -12,6 +12,7 @@
 // Later phases extend the tables below rather than the functions: capabilityPermissions (a capability from a permission), areas
 // (menu areas whose authorization is a capability) and linkPaths (sharedLinks).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
+const zones = ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js")
 const {find, one, rows, denied, call} = lib
 const access = lib.access
 
@@ -377,6 +378,8 @@ function context(p) {
         .map(partyId => ({value: partyId, label: partyName(partyId)}))
         .sort((a, b) => a.label.localeCompare(b.label))
     const settings = organizationPartyId ? organizationSettings(organizationPartyId).values : {}
+    // no display zone of Insights' own: the organization's time zone when it sets one, else each viewer's own
+    if (organizationPartyId && !settings.displayTimeZone) settings.displayTimeZone = zones.settingZone(organizationPartyId)
     return {
         capabilities: userScope.capabilities,
         organizations,

@@ -26,8 +26,9 @@ function namesOf(entity, field, nameField, values) {
 function checkRecord(recordType, recordId, extra = {}) {
     return warehouse.execute("checkRecord", Object.assign({recordType, recordId}, extra))
 }
-function todayText() {
-    return ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+// today (yyyy-MM-dd) at a facility, in its zone
+function todayText(facilityId) {
+    return warehouse.facilityToday(facilityId)
 }
 
 // The facility of the task: the one given (refused outside the scope) or the user's selected one.
@@ -59,11 +60,11 @@ function contentRows(rows) {
         "description",
         rows.map(row => row.statusId)
     )
-    const today = todayText()
     return rows.map(row => {
         const onHand = number(row.quantityOnHandTotal) || 0
         const available = number(row.availableToPromiseTotal) || 0
         const expiry = row.expirationDate ? calendarDateText(row.expirationDate) : null
+        const today = todayText(row.facilityId)
         return {
             assetId: row.assetId,
             productId: row.productId,

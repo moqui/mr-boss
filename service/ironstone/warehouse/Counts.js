@@ -356,7 +356,6 @@ function homeQueue(p) {
     const facilityIds = facilityIdsFor(userScope, facility)
     const open = Array.from(call(C + "find#Counts", {facilityIds, openOnly: true, pageNoLimit: "true"}).counts || [])
     const due = call(C + "find#DueCounts", {facilityIds, summaryOnly: true})
-    const today = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
     // the planned requests and short-pick recounts past their date are among the overdue dues already
     const adHoc = ["CntSrcRequest", "CntSrcShortPick"]
     return {
@@ -369,7 +368,7 @@ function homeQueue(p) {
                     row.statusId === "PIInPlanning" &&
                     !adHoc.includes(row.countSourceEnumId) &&
                     row.plannedDateText &&
-                    row.plannedDateText.slice(0, 10) < today
+                    row.plannedDateText.slice(0, 10) < warehouse.facilityToday(row.facilityId)
             ).length,
         dueCount: due.dueCount
     }
@@ -388,7 +387,8 @@ function todayCounts() {
         title: "Count " + row.physicalInventoryId + " at " + row.facilityName,
         step: row.statusText,
         url: "/qapps/Warehouse/Counts/CountDetail?physicalInventoryId=" + encodeURIComponent(row.physicalInventoryId),
-        dueDate: row.plannedDate || null
+        dueDate: row.plannedDate || null,
+        facilityId: row.facilityId || null
     }))
 }
 

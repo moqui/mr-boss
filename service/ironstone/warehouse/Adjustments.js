@@ -75,7 +75,7 @@ function assetRow(assetId) {
     )
     const onHand = number(row.quantityOnHandTotal) || 0
     const expiry = row.expirationDate ? calendarDateText(row.expirationDate) : null
-    const today = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+    const today = warehouse.facilityToday(row.facilityId)
     return {
         assetId: row.assetId,
         productId: row.productId,

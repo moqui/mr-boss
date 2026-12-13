@@ -147,7 +147,7 @@ function runSource(p, app = warehouseApp) {
             assetId: row.assetId,
             lotId: row.lotId || "",
             quantity: number(row.quantity),
-            dateText: row.issuedDate ? lib.bookDay(null, row.issuedDate) : "",
+            dateText: row.issuedDate ? warehouse.facilityDay(row.issuedDate, run.facilityId) : "",
             valueText: money(row.value)
         }))
         .concat(
@@ -157,7 +157,7 @@ function runSource(p, app = warehouseApp) {
                 assetId: row.assetId,
                 lotId: row.lotId || "",
                 quantity: number(row.quantity),
-                dateText: row.receivedDate ? lib.bookDay(null, row.receivedDate) : "",
+                dateText: row.receivedDate ? warehouse.facilityDay(row.receivedDate, run.facilityId) : "",
                 valueText: money(row.value)
             }))
         )

@@ -347,7 +347,8 @@ function todayInspections() {
         kind: "warehouseInspection",
         title: "Inspect " + (products[row.productId] || row.productId) + " (inspection " + row.qualityInspectionId + ")",
         url: "/qapps/Warehouse/QualityInspection?qualityInspectionId=" + encodeURIComponent(row.qualityInspectionId),
-        dueDate: row.dueDate || null
+        dueDate: row.dueDate || null,
+        facilityId: row.facilityId || null
     }))
 }
 // Home's inspection queue for a facility: ready (drafts), waiting (submitted or verified, waiting for a decision) and late

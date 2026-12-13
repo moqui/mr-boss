@@ -177,7 +177,7 @@ function controls(organizationPartyId, values, ceiling) {
         {
             control: ec.l10n.localize("Display time zone and week"),
             value:
-                (values.displayTimeZone || ec.l10n.localize("Each viewer's own time zone")) +
+                (values.displayTimeZone || ec.l10n.localize("The organization's time zone when it sets one, else each viewer's own")) +
                 "; " +
                 (values.weekStart
                     ? ec.resource.expand("weeks start on ${day}", "", {

@@ -27,6 +27,10 @@ spec({
                 fromDate: "2020-01-01 00:00:00",
                 statusId: "WeptAssigned"
             })
+        // the services organization keeps its books in Berlin here, where the invoice is entered just after midnight: its
+        // book day is November 9 there (EntityLib.bookDay), whichever zone views it
+        call("create#mantle.party.PartySetting", {partyId: "ORG_ZIZI_SERVICES", partySettingTypeId: "OrganizationTimeZone", settingValue: "Europe/Berlin"})
+        ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js").forget()
         ec.user.setTimeZone("Europe/Berlin")
         made.id = call("mantle.account.InvoiceServices.create#Invoice", {
             invoiceTypeEnumId: "InvoiceSales",
@@ -52,6 +56,8 @@ spec({
         ec.user.setTimeZone(made.zone)
         call("update#mantle.account.invoice.Invoice", {invoiceId: made.id, statusId: "InvoiceCancelled"})
         call("update#mantle.work.effort.WorkEffort", {workEffortId: project, statusId: "WeCancelled"})
+        call("delete#mantle.party.PartySetting", {partyId: "ORG_ZIZI_SERVICES", partySettingTypeId: "OrganizationTimeZone"})
+        ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js").forget()
         ec.artifactExecution.enableAuthz()
     }
 })

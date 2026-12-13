@@ -19,7 +19,8 @@ const cf = () => ec.entity.conditionFactory
 const number = value => (value == null || value === "" ? null : Number(String(value)))
 const blank = value => value == null || String(value).trim() === ""
 const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
-const todayText = () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+// today at a facility, in its zone (null facilityId: the instance's default)
+const todayText = facilityId => warehouse.facilityToday(facilityId)
 
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)
@@ -85,7 +86,7 @@ function resolveFor(parameters) {
     }
 }
 function stockRow(row, statuses, today) {
-    const received = row.receivedDate ? ec.l10n.format(row.receivedDate, "yyyy-MM-dd") : ""
+    const received = row.receivedDate ? warehouse.facilityDay(row.receivedDate, row.facilityId) : ""
     const days = received ? Math.max(0, Math.round((Date.parse(today) - Date.parse(received)) / 86400000)) : null
     return {
         assetId: row.assetId,
@@ -143,7 +144,7 @@ function putawayContext(p) {
         "description",
         paged.rows.map(row => row.statusId)
     )
-    const today = todayText()
+    const today = todayText(facility.facilityId)
     const rows = paged.rows.map(row =>
         withDestination(stockRow(row, statuses, today), resolveFor({assetId: row.assetId, explain: false}))
     )
@@ -190,7 +191,7 @@ function queueCounts(p) {
     const userScope = warehouse.required(warehouse.scope())
     const facility = facilityOf(userScope, p.facilityId)
     if (!facility) return {readyCount: null, lateCount: null}
-    const startOfToday = ec.l10n.parseTimestamp(todayText() + " 00:00:00", "yyyy-MM-dd HH:mm:ss")
+    const startOfToday = warehouse.facilityDayStart(todayText(facility.facilityId), facility.facilityId)
     return {
         readyCount: queueFind(facility.facilityId).count(),
         lateCount: queueFind(facility.facilityId).condition("receivedDate", "less", startOfToday).count()

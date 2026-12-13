@@ -24,8 +24,9 @@ const listLimit = 50
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
 const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
-const todayText = () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
-const startOfToday = () => ec.l10n.parseTimestamp(todayText() + " 00:00:00", "yyyy-MM-dd HH:mm:ss")
+// today at a facility and the Timestamp it starts at, in the facility's zone (null facilityId: the instance's default)
+const todayText = facilityId => warehouse.facilityToday(facilityId)
+const startOfToday = facilityId => warehouse.facilityDayStart(todayText(facilityId), facilityId)
 const retired = box => box?.thruDate != null && lib.ms(box.thruDate) <= lib.ms(ec.user.nowTimestamp)
 
 function namesOf(entity, field, nameField, values) {
@@ -250,7 +251,7 @@ function shipmentsToPack(userScope, p) {
             shipmentId: row.shipmentId,
             statusText: statuses.get(row.statusId) || row.statusId,
             toName: names[row.toPartyId] || row.toPartyId || "",
-            scheduledText: row.estimatedShipDate ? lib.bookDay(null, row.estimatedShipDate) : "Not set"
+            scheduledText: row.estimatedShipDate ? warehouse.facilityDay(row.estimatedShipDate, row.originFacilityId) : "Not set"
         }))
     }
 }
@@ -430,7 +431,7 @@ function assemblySource(p) {
                     assetId: row.assetId,
                     lotId: stock?.lotId || "",
                     quantity: number(row.quantity),
-                    dateText: row.issuedDate ? lib.bookDay(null, row.issuedDate) : "",
+                    dateText: row.issuedDate ? warehouse.facilityDay(row.issuedDate, facility.facilityId) : "",
                     valueText: moneyText(number(row.quantity) * number(stock?.acquireCost), stock?.acquireCostUomId)
                 }
             })
@@ -443,7 +444,7 @@ function assemblySource(p) {
                         assetId: row.assetId,
                         lotId: kit?.lotId || "",
                         quantity: number(row.quantityAccepted),
-                        dateText: row.receivedDate ? lib.bookDay(null, row.receivedDate) : "",
+                        dateText: row.receivedDate ? warehouse.facilityDay(row.receivedDate, facility.facilityId) : "",
                         valueText:
                             kit?.acquireCost == null
                                 ? financial
@@ -512,7 +513,7 @@ function homeQueue(p) {
     return {
         readyCount: distinctCount(base("ShipPicked")),
         waitingCount: distinctCount(base("ShipScheduled")),
-        lateCount: distinctCount(base("ShipPicked").condition("estimatedShipDate", "less", startOfToday()))
+        lateCount: distinctCount(base("ShipPicked").condition("estimatedShipDate", "less", startOfToday(facility.facilityId)))
     }
 }
 

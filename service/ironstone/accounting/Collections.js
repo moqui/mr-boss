@@ -6,13 +6,14 @@ const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting
 const {policy, array, money} = lib
 const OPEN_INVOICE_STATUSES = ["InvoiceFinalized", "InvoiceSent", "InvoiceAcked"]
 const GROUP_LIMIT = 1000
-const today = () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
-const startOf = day => ec.l10n.parseTimestamp(day + " 00:00:00", "yyyy-MM-dd HH:mm:ss")
+// days of the organization's books: today and a day's start in its zone, a timestamp's day there
+const today = org => policy.todayOf(org)
+const startOf = (day, org) => policy.dayStartOf(day, org)
 const dayNumber = day => {
     const [year, month, date] = String(day).split("-").map(Number)
     return Date.UTC(year, month - 1, date) / 86400000
 }
-const stampDay = value => (value == null || value === "" ? "" : policy.lib.bookDay(null, value))
+const stampDay = (value, org) => (value == null || value === "" ? "" : policy.lib.bookDay(null, value, org))
 const calendarDay = value => (value == null || value === "" ? "" : policy.calendarDateText(value))
 const inIds = (entity, field, ids, conditions = {}) =>
     ids.length ? array(policy.find(entity, conditions).condition(field, "in", ids).list()) : []
@@ -37,7 +38,7 @@ function work(parameters) {
         .find("mantle.account.invoice.CollectionOverdueSummary", {fromPartyId: org})
         .condition("statusId", "in", OPEN_INVOICE_STATUSES)
         .condition("unpaidTotal", "greater", toDecimal(0))
-        .condition("dueDate", "less", startOf(today()))
+        .condition("dueDate", "less", startOf(today(org), org))
     // People P27 review (AC-23): a receivable from a person a pay run made is a reader of payroll's (its payrollOrigin mark)
     const payrollHidden = ec.resource.script("component://mr-mantle/service/mantle/account/PayrollOrigin.js").invoiceCondition()
     if (payrollHidden) query = query.condition(payrollHidden)
@@ -79,7 +80,7 @@ function work(parameters) {
         .promiseStates(
             inIds("mantle.account.invoice.CollectionPromise", "customerPartyId", customerIds, {organizationPartyId: org})
         )
-    const now = today()
+    const now = today(org)
     let rows = list
         .filter(row => names[row.toPartyId])
         .map(row => {
@@ -98,7 +99,7 @@ function work(parameters) {
             const promise = promiseRows
                 .filter(promise => promise.customerPartyId === customerPartyId && promise.currencyUomId === row.currencyUomId)
                 .sort((a, b) => policy.ms(b.createdDate) - policy.ms(a.createdDate))[0]
-            const oldest = stampDay(row.oldestDueDate)
+            const oldest = stampDay(row.oldestDueDate, org)
             const daysOverdue = oldest ? dayNumber(now) - dayNumber(oldest) : 0
             const bucket = bucketOf(daysOverdue)
             return {
@@ -113,8 +114,8 @@ function work(parameters) {
                 bucketText: bucketLabels[bucket],
                 disputedCount: disputed[customerPartyId] || 0,
                 lastContactText: done.length ? policy.dateText(done[0].actualCompletionDate) : "",
-                nextActionText: next ? next.workEffortName + " · " + stampDay(next.estimatedCompletionDate) : "",
-                nextActionOverdue: !!next && stampDay(next.estimatedCompletionDate) < now,
+                nextActionText: next ? next.workEffortName + " · " + stampDay(next.estimatedCompletionDate, org) : "",
+                nextActionOverdue: !!next && stampDay(next.estimatedCompletionDate, org) < now,
                 collectorPartyId,
                 collectorName: collectorNames[collectorPartyId] || "",
                 promiseState: promise?.state || "none",
@@ -476,7 +477,7 @@ const sources = {
             query = query.condition(ec.entity.conditionFactory.makeCondition("invoiceId", "like", "%" + term + "%").ignoreCase())
         return array(query.orderBy("dueDate").limit(50).list()).map(row => ({
             value: row.invoiceId,
-            label: row.invoiceId + " · " + stampDay(row.dueDate) + " · " + money(row.unpaidTotal, row.currencyUomId)
+            label: row.invoiceId + " · " + stampDay(row.dueDate, org) + " · " + money(row.unpaidTotal, row.currencyUomId)
         }))
     },
     // SEC-BOS-92: the organization's receivables to a receivables reader, its bills to a payables reader (both to a reports

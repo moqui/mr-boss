@@ -6,6 +6,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const L = text => ec.l10n.localize(text)
 const {find, one, rows, denied, call} = lib
 const access = lib.access
+const zones = ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js")
 
 const rootLocation = "component://mr-boss/screen/Warehouse.xml"
 // the user preference of the selected facility, the one Mantle's get#ScannedIdGeneral reads
@@ -701,6 +702,23 @@ function scannedRecord(p) {
     return {matches, facilityId: facility?.facilityId || null}
 }
 
+// The day (yyyy-MM-dd) of a warehouse time (a ship, arrival, issue or due date) where the work happens: in the facility's zone
+// (TimeZones.js facilityZone: its own, an ancestor's, else its owner organization's), so every user sees the same day for it;
+// "" for none.
+function facilityDay(stamp, facilityId) {
+    if (stamp == null || stamp === "") return ""
+    return zones.dayIn(lib.ms(stamp), zones.facilityZone(facilityId))
+}
+
+// Today (yyyy-MM-dd) at a facility, in its zone: the day an overdue or late warehouse date is compared with.
+function facilityToday(facilityId) {
+    return zones.dayIn(lib.ms(ec.user.nowTimestamp), zones.facilityZone(facilityId))
+}
+// The start of a day (yyyy-MM-dd) at a facility, in its zone (a Timestamp), for a query of the day's records.
+function facilityDayStart(day, facilityId) {
+    return zones.dayStart(day, zones.facilityZone(facilityId))
+}
+
 const operations = {sharedContext, selectFacility, checkRecord, search, choices, scannedRecord}
 ;({
     recordLink,
@@ -713,6 +731,9 @@ const operations = {sharedContext, selectFacility, checkRecord, search, choices,
     facilityIds,
     recordOf,
     recordUrl,
+    facilityDay,
+    facilityToday,
+    facilityDayStart,
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Warehouse operation " + op)
         return operations[op](parameters)

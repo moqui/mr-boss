@@ -44,8 +44,9 @@ function namesOf(entity, field, nameField, values) {
 function statusText(statusId) {
     return statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : ""
 }
-function startOfToday() {
-    return ec.l10n.parseTimestamp(ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd") + " 00:00:00", "yyyy-MM-dd HH:mm:ss")
+// the start of today at a facility, in its zone (null facilityId: the instance's default)
+function startOfToday(facilityId) {
+    return warehouse.facilityDayStart(warehouse.facilityToday(facilityId), facilityId)
 }
 function facilityOf(userScope, facilityId) {
     if (!facilityId) return null
@@ -133,7 +134,9 @@ function candidates(userScope, p) {
     } else if (p.statusId) query = query.condition("statusId", p.statusId)
     else query = query.condition("statusId", "in", openStatuses)
     if (p.overdue === "Y" || p.overdue === true)
-        query = query.condition("statusId", "in", openStatuses).condition("estimatedArrivalDate", "less", startOfToday())
+        query = query
+            .condition("statusId", "in", openStatuses)
+            .condition("estimatedArrivalDate", "less", startOfToday(facility?.facilityId))
     if (p.custody === "Y" || p.custody === true) {
         const custodyIds = [...custodians(warehouse.facilityIds(userScope)).keys()]
         query = query.condition(
@@ -194,14 +197,16 @@ function transfers(p) {
     const facilityNames = namesOf("mantle.facility.Facility", "facilityId", "facilityName",
         [...routes.values()].flatMap(route => [route.originFacilityId, route.destinationFacilityId]))
     const statuses = namesOf("moqui.basic.StatusItem", "statusId", "description", pageRows.map(row => row.statusId))
-    const today = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
     const out = Object.assign({}, paged)
     delete out.rows
     out.transferRows = pageRows.map(shipment => {
         const route = routes.get(shipment.shipmentId) || {}
+        const today = warehouse.facilityToday(route.destinationFacilityId || route.originFacilityId)
         const totals = byShipment.get(shipment.shipmentId)
         const kind = kindOf(shipment, route, custody)
-        const dueDay = shipment.estimatedArrivalDate ? lib.bookDay(null, shipment.estimatedArrivalDate) : ""
+        const dueDay = shipment.estimatedArrivalDate
+            ? warehouse.facilityDay(shipment.estimatedArrivalDate, route.destinationFacilityId || route.originFacilityId)
+            : ""
         const sent = sentOf(totals)
         return {
             shipmentId: shipment.shipmentId,
@@ -469,8 +474,12 @@ function transferDetail(p) {
         statusId: shipment.statusId,
         statusText: statuses.get(shipment.statusId) || shipment.statusId,
         statusColor: statusColors[shipment.statusId] || "grey",
-        shipText: shipment.estimatedShipDate ? lib.bookDay(null, shipment.estimatedShipDate) : "not set",
-        arrivalText: shipment.estimatedArrivalDate ? lib.bookDay(null, shipment.estimatedArrivalDate) : "not set",
+        shipText: shipment.estimatedShipDate
+            ? warehouse.facilityDay(shipment.estimatedShipDate, route.originFacilityId)
+            : "not set",
+        arrivalText: shipment.estimatedArrivalDate
+            ? warehouse.facilityDay(shipment.estimatedArrivalDate, route.destinationFacilityId || route.originFacilityId)
+            : "not set",
         reference: shipment.handlingInstructions || "",
         runId: run?.workEffortId || null,
         runText: run ? (run.workEffortName || run.workEffortId) + " (" + run.workEffortId + ")" : "",
@@ -638,7 +647,9 @@ function requestQuery(userScope, p) {
         query = query.condition("requestId", "in", requestIds.length ? requestIds : ["_none_"])
     }
     if (p.overdue === "Y" || p.overdue === true)
-        query = query.condition("statusId", "in", requestOpenStatuses).condition("responseRequiredDate", "less", startOfToday())
+        query = query
+            .condition("statusId", "in", requestOpenStatuses)
+            .condition("responseRequiredDate", "less", startOfToday(facility?.facilityId))
     if (p.text && String(p.text).trim())
         query = query.condition(
             cf().makeCondition(
@@ -653,10 +664,10 @@ function requestPage(paged, pageRows) {
     const facilityNames = namesOf("mantle.facility.Facility", "facilityId", "facilityName", pageRows.map(row => row.facilityId))
     const parties = lib.partyNames(pageRows.map(row => row.filedByPartyId))
     const statuses = namesOf("moqui.basic.StatusItem", "statusId", "description", pageRows.map(row => row.statusId))
-    const today = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
     const out = Object.assign({}, paged)
     delete out.rows
     out.requestRows = pageRows.map(request => {
+        const today = warehouse.facilityToday(request.facilityId)
         let progress = null
         try {
             progress = lib.probe("mantle.request.RequestServices.get#InventoryRequestProgress", {requestId: request.requestId})
@@ -665,7 +676,7 @@ function requestPage(paged, pageRows) {
         }
         const itemRows = Array.from(progress?.itemRows || [])
         const total = field => itemRows.reduce((sum, row) => sum + number(row[field]), 0)
-        const dueDay = request.responseRequiredDate ? lib.bookDay(null, request.responseRequiredDate) : ""
+        const dueDay = request.responseRequiredDate ? warehouse.facilityDay(request.responseRequiredDate, request.facilityId) : ""
         return {
             requestId: request.requestId,
             requestName: request.requestName || request.requestId,
@@ -734,7 +745,9 @@ function requestDetail(p) {
             statusId: request.statusId,
             statusText: statusText(request.statusId),
             statusColor: requestColors[request.statusId] || "grey",
-            dueText: request.responseRequiredDate ? lib.bookDay(null, request.responseRequiredDate) : "not set",
+            dueText: request.responseRequiredDate
+                ? warehouse.facilityDay(request.responseRequiredDate, facility.facilityId)
+                : "not set",
             requestDateText: dateText(request.requestDate),
             canAddItem: ["ReqDraft", "ReqSubmitted"].includes(request.statusId),
             canSubmit: draft && itemRows.length > 0,
@@ -757,7 +770,7 @@ function transferQueue(p) {
         let query = find("mantle.shipment.ShipmentAndRouteSegment", {shipmentTypeEnumId: "ShpTpTransfer"})
             .condition(field, facility.facilityId)
             .condition("statusId", "in", statuses)
-        if (late) query = query.condition("estimatedArrivalDate", "less", startOfToday())
+        if (late) query = query.condition("estimatedArrivalDate", "less", startOfToday(facility.facilityId))
         return query.selectField("shipmentId").distinct(true).count()
     }
     return {

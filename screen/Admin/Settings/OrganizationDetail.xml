@@ -392,7 +392,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="partySettingTypeId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
-                                            <field name="settingValue"><default-field title="Value" tooltip="Empty uses the default"><text-line size="30"/></default-field></field>
+                                            <field name="settingValue">
+                                                <!-- the organization's time zone, from the zones the server knows (TimeZones.js) -->
+                                                <conditional-field condition="zone" title="Value" tooltip="Empty uses its working-hours calendar's zone, else the instance's default">
+                                                    <drop-down allow-empty="true"><list-options list="ec.l10n.getAvailableTimeZones()"/></drop-down></conditional-field>
+                                                <default-field title="Value" tooltip="Empty uses the default"><text-line size="30"/></default-field></field>
                                             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>

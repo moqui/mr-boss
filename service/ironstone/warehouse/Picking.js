@@ -40,8 +40,9 @@ const number = value => (value == null || value === "" ? 0 : Number(String(value
 const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
 const like = term => "%" + String(term).replace(/[\\%_]/g, character => "\\" + character) + "%"
-const todayText = () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
-const startOfToday = () => ec.l10n.parseTimestamp(todayText() + " 00:00:00", "yyyy-MM-dd HH:mm:ss")
+// today at a facility and the Timestamp it starts at, in the facility's zone (null facilityId: the instance's default)
+const todayText = facilityId => warehouse.facilityToday(facilityId)
+const startOfToday = facilityId => warehouse.facilityDayStart(todayText(facilityId), facilityId)
 
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)
@@ -104,7 +105,9 @@ function picklists(p) {
             // every status
         } else if (p.statusId) query = query.condition("statusId", p.statusId)
         else query = query.condition("statusId", "in", openLoad)
-        if (p.overdue === "Y") query = query.condition("statusId", "in", openLoad).condition("estimatedStartDate", "less", startOfToday())
+        if (p.overdue === "Y")
+            query = query.condition("statusId", "in", openLoad)
+                .condition("estimatedStartDate", "less", startOfToday(p.facilityId))
         if (assigned) query = query.condition("workEffortId", "in", assigned.length ? assigned : ["_none_"])
         if (p.text && String(p.text).trim())
             query = query.condition(cf().makeCondition([
@@ -125,7 +128,6 @@ function picklists(p) {
     const names = lib.partyNames(people.map(row => row.partyId))
     const statuses = statusTexts(loads.map(row => row.statusId))
     const facilities = facilityNames(loads.map(row => row.facilityId))
-    const today = todayText()
     const out = Object.assign({}, paged)
     delete out.rows
     out.picklistRows = loads.map(load => {
@@ -134,7 +136,7 @@ function picklists(p) {
             const one = progress.get(row.shipmentId)
             return {quantity: sum.quantity + one.quantity, picked: sum.picked + one.picked, short: sum.short + one.short}
         }, {quantity: 0, picked: 0, short: 0})
-        const startDay = load.estimatedStartDate ? lib.bookDay(null, load.estimatedStartDate) : ""
+        const startDay = load.estimatedStartDate ? warehouse.facilityDay(load.estimatedStartDate, load.facilityId) : ""
         return {
             workEffortId: load.workEffortId,
             workEffortName: load.workEffortName || load.workEffortId,
@@ -151,7 +153,7 @@ function picklists(p) {
             shipmentCount: members.length,
             pickedText: quantityText(totals.picked) + " of " + quantityText(totals.quantity),
             shortQuantity: totals.short,
-            overdue: openLoad.includes(load.statusId) && !!startDay && startDay < today,
+            overdue: openLoad.includes(load.statusId) && !!startDay && startDay < todayText(load.facilityId),
             calendarTitle: (load.workEffortName || load.workEffortId) + " · " + members.length + " shipments"
         }
     })
@@ -184,7 +186,8 @@ function picklistDetail(p) {
             orderText: [...totals.orderIds].join(", "),
             carrierText: [segment?.carrierPartyId && segment.carrierPartyId !== "_NA_" ? segment.carrierPartyId : "",
                 segment?.shipmentMethodEnumId || ""].filter(Boolean).join(" · "),
-            dueText: shipment.estimatedShipDate ? lib.bookDay(null, shipment.estimatedShipDate) : "",
+            dueText: shipment.estimatedShipDate
+                ? warehouse.facilityDay(shipment.estimatedShipDate, segment?.originFacilityId || load.facilityId) : "",
             statusId: shipment.statusId,
             statusText: statuses.get(shipment.statusId) || shipment.statusId,
             statusColor: statusColors[shipment.statusId] || "grey",
@@ -201,7 +204,7 @@ function picklistDetail(p) {
     const equipment = rows("mantle.work.effort.WorkEffortAssetAssign", {workEffortId: load.workEffortId})
     const assets = namesOf("mantle.product.asset.Asset", "assetId", "assetName", equipment.map(row => row.assetId))
     const outstanding = shipmentRows.filter(row => pickable.includes(row.statusId))
-    const startDay = load.estimatedStartDate ? lib.bookDay(null, load.estimatedStartDate) : ""
+    const startDay = load.estimatedStartDate ? warehouse.facilityDay(load.estimatedStartDate, load.facilityId) : ""
     const closed = !openLoad.includes(load.statusId)
     return {
         found: true,
@@ -215,10 +218,10 @@ function picklistDetail(p) {
             statusText: statuses.get(load.statusId) || load.statusId,
             statusColor: statusColors[load.statusId] || "grey",
             startText: startDay || "Not set",
-            endText: load.estimatedCompletionDate ? lib.bookDay(null, load.estimatedCompletionDate) : "",
+            endText: load.estimatedCompletionDate ? warehouse.facilityDay(load.estimatedCompletionDate, load.facilityId) : "",
             estimatedStartDate: load.estimatedStartDate,
             estimatedCompletionDate: load.estimatedCompletionDate,
-            overdue: !closed && !!startDay && startDay < todayText(),
+            overdue: !closed && !!startDay && startDay < todayText(load.facilityId),
             closed
         },
         shipmentRows,
@@ -441,7 +444,7 @@ function shipmentQuery(userScope, p) {
     if (p.customerPartyId) query = query.condition("toPartyId", p.customerPartyId)
     if (p.carrierPartyId) query = query.condition("carrierPartyId", p.carrierPartyId)
     if (p.overdue === "Y")
-        query = query.condition("statusId", "in", openShipment).condition("estimatedShipDate", "less", startOfToday())
+        query = query.condition("statusId", "in", openShipment).condition("estimatedShipDate", "less", startOfToday(p.facilityId))
     if (p.text && String(p.text).trim()) query = query.condition(cf().makeCondition("shipmentId", "like", like(String(p.text).trim())).ignoreCase())
     return query
 }
@@ -466,13 +469,12 @@ function shipmentList(p) {
     const statuses = statusTexts(paged.rows.map(row => row.statusId))
     const types = namesOf("moqui.basic.Enumeration", "enumId", "description", paged.rows.map(row => row.shipmentTypeEnumId))
     const facilities = facilityNames(paged.rows.map(row => origins.get(row.shipmentId)?.originFacilityId))
-    const today = todayText()
     const out = Object.assign({}, paged)
     delete out.rows
     out.shipmentRows = paged.rows.map(shipment => {
         const totals = progress.get(shipment.shipmentId)
         const origin = origins.get(shipment.shipmentId)
-        const day = shipment.estimatedShipDate ? lib.bookDay(null, shipment.estimatedShipDate) : ""
+        const day = shipment.estimatedShipDate ? warehouse.facilityDay(shipment.estimatedShipDate, origin?.originFacilityId) : ""
         return {
             shipmentId: shipment.shipmentId,
             typeText: types.get(shipment.shipmentTypeEnumId) || shipment.shipmentTypeEnumId,
@@ -492,7 +494,7 @@ function shipmentList(p) {
             exceptionText: [totals.short > 0 ? "Short " + quantityText(totals.short) : "",
                 totals.putBack > 0 ? "Put back " + quantityText(totals.putBack) : ""].filter(Boolean).join(" · "),
             loadId: shipment.shipWorkEffortId || "",
-            overdue: openShipment.includes(shipment.statusId) && !!day && day < today,
+            overdue: openShipment.includes(shipment.statusId) && !!day && day < todayText(origin?.originFacilityId),
             calendarTitle: shipment.shipmentId + " · " + (names[shipment.toPartyId] || shipment.toPartyId || "")
         }
     })
@@ -559,7 +561,8 @@ function outboundDetail(p) {
             statusId: shipment.statusId,
             statusText: statuses.get(shipment.statusId) || shipment.statusId,
             statusColor: statusColors[shipment.statusId] || "grey",
-            scheduledText: shipment.estimatedShipDate ? lib.bookDay(null, shipment.estimatedShipDate) : "Not set",
+            scheduledText: shipment.estimatedShipDate
+                ? warehouse.facilityDay(shipment.estimatedShipDate, facility.facilityId) : "Not set",
             loadId: shipment.shipWorkEffortId || null,
             bin: binOf(shipment, sources).bin,
             pickContainerId: shipment.pickContainerId || null,
@@ -637,7 +640,7 @@ function orderFulfillment(p) {
             statusId: header.statusId,
             statusText: statuses.get(header.statusId) || header.statusId,
             customerName: names[ownParts[0].customerPartyId] || ownParts[0].customerPartyId || "",
-            entryText: header.entryDate ? lib.bookDay(null, header.entryDate) : "",
+            entryText: header.entryDate ? warehouse.facilityDay(header.entryDate, ownParts[0].facilityId) : "",
             held,
             holdText: holds.map(row => (holdTypes.get(row.holdTypeEnumId) || row.holdTypeEnumId) +
                 (row.holdComment ? ": " + row.holdComment : "")).join("; "),
@@ -732,12 +735,14 @@ function todayLoads() {
     const ids = warehouse.facilityIds(userScope)
     const loads = Array.from(inFacilities(find(LOAD, {purposeEnumId: "WepShipmentShip"}), "facilityId", ids)
         .condition("workEffortId", "in", unique(assigned)).condition("statusId", "in", openLoad)
-        .condition("estimatedStartDate", "less", startOfToday()).orderBy("estimatedStartDate").limit(50).list())
+        .condition("estimatedStartDate", "less", startOfToday(null)).orderBy("estimatedStartDate").limit(50).list())
     return loads.map(load => ({
         kind: "warehousePick",
-        title: "Pick " + (load.workEffortName || load.workEffortId) + " (from " + lib.bookDay(null, load.estimatedStartDate) + ")",
+        title: "Pick " + (load.workEffortName || load.workEffortId) + " (from " +
+            warehouse.facilityDay(load.estimatedStartDate, load.facilityId) + ")",
         url: "/qapps/Warehouse/Picking/PicklistDetail?workEffortId=" + encodeURIComponent(load.workEffortId),
-        dueDate: load.estimatedStartDate
+        dueDate: load.estimatedStartDate,
+        facilityId: load.facilityId || null
     }))
 }
 // ===== Short of stock =====
@@ -786,7 +791,7 @@ function homeQueue(p) {
     const loads = find(LOAD, {purposeEnumId: "WepShipmentShip", facilityId: facility.facilityId}).condition("statusId", "in", openLoad)
     const ready = loads.count()
     const late = find(LOAD, {purposeEnumId: "WepShipmentShip", facilityId: facility.facilityId}).condition("statusId", "in", openLoad)
-        .condition("estimatedStartDate", "less", startOfToday()).count()
+        .condition("estimatedStartDate", "less", startOfToday(facility.facilityId)).count()
     const waiting = Array.from(find("mantle.shipment.ShipmentAndRouteSegment", {originFacilityId: facility.facilityId})
         .condition("statusId", "in", pickable).condition("shipmentTypeEnumId", "not-in", incoming.concat(["ShpTpDrop"]))
         .condition("shipWorkEffortId", "is-null", null).selectField("shipmentId").distinct(true).limit(candidateLimit).list()).length

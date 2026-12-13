@@ -75,18 +75,21 @@ function like(field, text) {
 function anyOf(conditions) {
     return conditions.length === 1 ? conditions[0] : ec.entity.conditionFactory.makeCondition(conditions, "or")
 }
-function todayText() {
-    return ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+// today (yyyy-MM-dd) at a facility, in its zone (null facilityId: the instance's default)
+function todayText(facilityId) {
+    return warehouse.facilityToday(facilityId)
 }
-function dayText(offsetDays) {
-    return ec.l10n.format(new Date(lib.ms(ec.user.nowTimestamp) + offsetDays * 86400000), "yyyy-MM-dd")
+// the calendar day offsetDays from today at a facility
+function dayText(offsetDays, facilityId) {
+    return new Date(Date.parse(todayText(facilityId) + "T00:00:00Z") + offsetDays * 86400000).toISOString().slice(0, 10)
 }
-// the expiry state of a lot or asset by its calendar date: expired, near (within nearExpiryDays) or none
-function expiryState(expirationDate) {
+// the expiry state of a lot or asset by its calendar date against today at the facility: expired, near (within
+// nearExpiryDays) or none
+function expiryState(expirationDate, facilityId) {
     if (expirationDate == null || expirationDate === "") return {expiryText: "", expiryColor: "grey"}
     const day = calendarDateText(expirationDate)
-    if (day < todayText()) return {expiryText: "Expired " + day, expiryColor: "negative"}
-    if (day <= dayText(nearExpiryDays)) return {expiryText: "Expires " + day, expiryColor: "warning"}
+    if (day < todayText(facilityId)) return {expiryText: "Expired " + day, expiryColor: "negative"}
+    if (day <= dayText(nearExpiryDays, facilityId)) return {expiryText: "Expires " + day, expiryColor: "warning"}
     return {expiryText: "Expires " + day, expiryColor: "positive"}
 }
 function pageFields(paged, field) {
@@ -183,7 +186,7 @@ function assetRows(rows, financialRead) {
             equipment: !["AstTpInventory", "AstTpSupplies"].includes(row.assetTypeEnumId),
             receivedDateText: dateText(row.receivedDate)
         }
-        Object.assign(out, expiryState(row.expirationDate))
+        Object.assign(out, expiryState(row.expirationDate, row.facilityId))
         if (financialRead) {
             out.acquireCost = number(row.acquireCost)
             out.acquireCostUomId = row.acquireCostUomId
@@ -442,11 +445,12 @@ function lotQuery(facilityIds, p) {
                   .selectField(lotFields)
                   .distinct(true)
     if (p.text) query = query.condition(anyOf([like("lotNumber", p.text), like("lotId", p.text)]))
-    if (p.expiry === "expired") query = query.condition("expirationDate", "less", todayText())
+    // a lot list over several facilities counts the days at the chosen one, else the instance's default
+    if (p.expiry === "expired") query = query.condition("expirationDate", "less", todayText(p.facilityId))
     else if (p.expiry === "near")
         query = query
-            .condition("expirationDate", "greater-equals", todayText())
-            .condition("expirationDate", "less-equals", dayText(nearExpiryDays))
+            .condition("expirationDate", "greater-equals", todayText(p.facilityId))
+            .condition("expirationDate", "less-equals", dayText(nearExpiryDays, p.facilityId))
     else if (p.expiry === "none") query = query.condition("expirationDate", "is-null", null)
     return query
 }
@@ -480,7 +484,7 @@ function findLots(p) {
                         expirationDateText: row.expirationDate ? calendarDateText(row.expirationDate) : "",
                         quantityOnHand: totals.get(row.lotId) ?? 0
                     },
-                    expiryState(row.expirationDate)
+                    expiryState(row.expirationDate, p.facilityId)
                 )
             )
         },
@@ -517,7 +521,7 @@ function lotDetail(p) {
                 manufacturedDateText: dateText(lot.manufacturedDate),
                 expirationDateText: lot.expirationDate ? calendarDateText(lot.expirationDate) : ""
             },
-            expiryState(lot.expirationDate)
+            expiryState(lot.expirationDate, null)
         ),
         lotStockRows: rows,
         lotProducts: Array.from(products.values())
@@ -720,7 +724,7 @@ function productLocations(p) {
                     quantityOnHand: number(row.quantityOnHandTotal),
                     availableToPromise: number(row.availableToPromiseTotal)
                 },
-                expiryState(lotById.get(row.lotId)?.expirationDate)
+                expiryState(lotById.get(row.lotId)?.expirationDate, row.facilityId)
             )
         )
     }

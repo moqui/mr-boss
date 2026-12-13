@@ -49,12 +49,12 @@ function todayItems(p) {
     return {items, label: "Warehouse"}
 }
 // Home's Your work (design §3 MyWork): every Today item as a row with its document, step, due day and exception (overdue
-// when due before today in the user's zone).
+// when due before today in the zone of the item's facility).
 const steps = {warehouseCount: "Count", warehouseInspection: "Inspect", warehousePick: "Pick"}
 function workRows() {
-    const today = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
     return todayItems({}).items.map(item => {
-        const dueDay = item.dueDate ? lib.bookDay(null, item.dueDate) : ""
+        const dueDay = item.dueDate ? warehouse.facilityDay(item.dueDate, item.facilityId) : ""
+        const today = warehouse.facilityToday(item.facilityId)
         return {
             title: item.title,
             url: item.url,
