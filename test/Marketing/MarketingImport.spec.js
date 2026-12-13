@@ -60,7 +60,7 @@ spec({
 feature("AudienceImport renders an import's header, evidence, counts and rows with outcomes, masked addresses and reasons", {
     when() {
         // the expiry as loaded: 27 days after the load day (load#CampaignDatesDemo), a --db snapshot up to a day old. Past it the
-        // scheduler's purge and retention jobs, which run in a test run of over two minutes, clear the rows this page shows
+        // nightly purge and retention jobs clear the rows this page shows
         const loaded = system(() =>
             ec.entity
                 .find("mantle.marketing.contact.AudienceImport")
