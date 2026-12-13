@@ -4288,7 +4288,8 @@ P7) merged in before the last runs; mr-moqui and mr-pass unchanged, no Rust buil
     (CustomerService.js readOrder and isSalesOrder, which left out only quote templates), the PASS Support portal's customer orders
     (CustomerOrders.js, which offered a base for cancel and return) and Shop's own orders (ShopCustomer.js, which hid a base only by
     its cadence, cleared when its contract is cancelled);
-  - "due in the base's zone": the framework reads a cron expression in the machine's zone only; SalesRecurrence.js reads the cadence in
+  - "due in the base's zone": the framework reads a cron expression in the machine's zone only (the server's,
+    `instance@default-time-zone`, from 2026-12-12); SalesRecurrence.js reads the cadence in
     the base's zone by moving a moment to the instant with the same wall clock in the machine's zone and back (exact but for the
     hour a clock change repeats or skips); no framework change;
   - "one child for an occurrence under its key": the occurrence is the latest scheduled time after the last order and resumption;
