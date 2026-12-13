@@ -109,8 +109,10 @@ feature(
                 {organizationPartyId: ids.organizationId, invoiceId: bill, lastUpdatedStamp: invoiceRow(bill).lastUpdatedStamp},
                 "post"
             ).errors
-            // the payment run's check to Tomas, delivered and applied to the bill as a run's paySupplier does
-            system(() => {
+            // the payment run's check to Tomas, delivered and applied to the bill as a run's paySupplier does, by the finance
+            // user who approved the bill: an application's book day is its day in the user's zone (EntityLib bookDay), and
+            // john.doe's (US/Central) is a day behind the bill's from 18:00 to midnight Chicago time
+            asUser(finance, () => system(() => {
                 const payment = invoke("mantle.account.PaymentServices.create#Payment", {
                     paymentTypeEnumId: "PtInvoicePayment",
                     fromPartyId: ids.organizationId,
@@ -122,7 +124,7 @@ feature(
                     effectiveDate: ec.user.nowTimestamp
                 })
                 invoke("mantle.account.PaymentServices.apply#InvoicePayment", {paymentId: payment.paymentId, invoiceId: bill})
-            })
+            }))
             out.bill = bill
             out.after = (read(users.employee, E + "find#Advances", {mine: true}).advances || []).find(
                 row => row.employeeAdvanceId === state.advance

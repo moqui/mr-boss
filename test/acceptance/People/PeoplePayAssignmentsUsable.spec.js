@@ -26,7 +26,10 @@ function request(user, path, parameters, method) {
 // a Mantle read or call as the user, for the walk's set-up and checks (the screens show the same answer)
 const as = (user, service, parameters) => asUser(user, () => system(() => invoke(service, parameters)))
 const compensation = (user, partyId) => as(user, P + "get#Compensation", {partyId})
-const today = () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
+// today in the payroll operator's time zone, which reads the dates the walk posts: the spec's own session (john.doe,
+// US/Central) is a day behind the server's UTC from 18:00 to midnight Chicago time, and a publication dated a day that
+// has passed in the operator's zone starts at its approval, after the assignment's day
+const today = () => asUser(users.payroll, () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"))
 const state = {}
 
 spec({

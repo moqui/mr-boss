@@ -257,7 +257,7 @@ feature("an MCP client is refused the cost dataset whatever its user holds, and 
             assistFinance: asUser(users.finance, () => invoke(A + "run#DatasetQuery", cost)),
             assistReader: asUser(users.reader, () => invoke(A + "run#DatasetQuery", cost)),
             mcpTools: tools("exposeMcp"),
-            engineTools: exposures.filter(row => String(row.serviceName).startsWith("org.moqui.report.")).length
+            engineTools: exposures.filter(row => String(row.serviceName).startsWith("org.moqui.report.")).map(row => row.toolName)
         }
     },
     then({mcpFinance, mcpSources, mcpOrders, assistFinance, assistReader, mcpTools, engineTools}) {
@@ -268,7 +268,9 @@ feature("an MCP client is refused the cost dataset whatever its user holds, and 
         assistReader.available === false && assistReader.refusedCode == "DATASET_RESTRICTED"
         !mcpTools.includes("insights_query") && !mcpTools.includes("insights_panel") && !mcpTools.includes("insights_datasets")
         mcpTools.includes("insights_operations_query")
-        engineTools == 0
+        // the report engine's one MCP tool is the framework's seeded query (149381c10), which runs on the caller's own
+        // dataset grants; Insights' own tools stay the ones held to the cost rule above
+        engineTools == ["report_run_query"]
     }
 })
 
