@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- IronStone Marketing's demo loader (impl-marketing P14; MarketingDemo.js), called from data/demo/80Marketing.xml: what demo
     data cannot write as rows, the wiki pages of the content demo, through the wiki services, (P16) the webinar's call link, and
-    (follow-up 3) the events' dates and (follow-up 6) the campaigns' and the December send's dates relative to the load. Data, not a
-    business service: only data loading or a system administrator runs it. -->
+    (follow-up 3) the events' dates and (follow-up 6) the campaigns' and the December send's dates and the audience import's expiry
+    relative to the load. Data, not a business service: only data loading or a system administrator runs it. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
     <service verb="load" noun="ContentDemo" transaction="ignore" authenticate="anonymous-all" allow-remote="false">
         <description>Idempotent Marketing content demo for ORG_ZIZI_RETAIL, by fixed ID: the garden blog space (Marketing Author writes
@@ -38,9 +38,11 @@ along with this software (see the LICENSE.md file). If not, see
             from 14 days before to 77 days after (started 13 days before at 09:00), its launch evening 56 to 58 days after, the holiday
             gift guide 16 to 46 days after and Services' renewals 16 to 105 days after, each at 00:00 in the server's zone as the demo's
             fixed dates are read; and the approved December newsletter's schedule 16 days after at 08:00 wall-clock in its schedule's
-            time zone (America/Chicago), whatever the server's zone. A load on Nov 15, 2026 gives the old dates (Nov 1 to Jan 31, Jan 10
-            to 12, Dec 1 to 31, Dec 1 to Feb 28, and Dec 1 at 08:00). Loading again moves them; a missing row is logged and skipped. Only
-            data loading or a system administrator may run it.</description>
+            time zone (America/Chicago), whatever the server's zone; and the fall fair import's expiry 27 days after at 10:00, not purged
+            (past a fixed date, purge#AudienceImports and run#MarketingRetention clear its rows' names and masked addresses). A load on
+            Nov 15, 2026 gives the old dates (Nov 1 to Jan 31, Jan 10 to 12, Dec 1 to 31, Dec 1 to Feb 28, Dec 1 at 08:00, and Dec 12 at
+            10:00). Loading again moves them; a missing row is logged and skipped. Only data loading or a system administrator may run
+            it.</description>
         <out-parameters><parameter name="scheduledDate" type="Timestamp"/></out-parameters>
         <actions><script><![CDATA[
             if (ec.user.userId && !ec.user.isInGroup('ADMIN')) throw new Error('Demo loading requires system administration')
@@ -77,6 +79,9 @@ along with this software (see the LICENSE.md file). If not, see
                 scheduledDate = afterIn(send.scheduleTimeZone || 'America/Chicago', 16, 8)
                 move(SEND, {campaignSendId: 'BOSS_MKT_SEND_DEC'}, {scheduledDate})
             }
+            // a load again gives the import's rows their names and addresses back, so it is not purged either
+            move('mantle.marketing.contact.AudienceImport', {audienceImportId: 'BOSS_MKT_IMP_FAIR'},
+                {expireDate: after(27, 10), purgedDate: null})
         ]]></script></actions>
     </service>
     <service verb="load" noun="EventDatesDemo" authenticate="anonymous-all" allow-remote="false">
