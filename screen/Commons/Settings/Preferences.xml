@@ -49,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.set#CalendarDefaults" out-map="calendarOut" in-map="{view:view, weekStart:weekStart, workStart:workStart,
                     workEnd:workEnd, workDays:(workDays ?? null), defaultDuration:defaultDuration, defaultReminder:(defaultReminder ?? null),
                     showDeclined:(view != null ? (showDeclined || 'N') : null), showWeekNumbers:(view != null ? (showWeekNumbers || 'N') : null),
+                    secondTimeZone:(secondTimeZone == null ? null : (secondTimeZone == 'auto' ? '' : secondTimeZone)),
                     defaultCalendarId:(defaultCalendarId || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(calendarOut.message, 'success')</script></if>
         </actions>
@@ -105,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
             calendarDefaults = {view: defaults.view, weekStart: String(defaults.weekStart ?? 0), workStart: defaults.workStart, workEnd: defaults.workEnd,
                 workDays: (defaults.workDays || []).map(String), defaultDuration: String(defaults.defaultDuration || 60), defaultReminder: defaults.defaultReminder || '',
                 showDeclined: defaults.showDeclined ? 'Y' : 'N', showWeekNumbers: defaults.showWeekNumbers ? 'Y' : 'N',
-                defaultCalendarId: userCalendarsOut.defaultCalendarId || ''}
+                secondTimeZone: defaults.secondTimeZone || 'auto', defaultCalendarId: userCalendarsOut.defaultCalendarId || ''}
             personalCalendarOptions = Array.from(userCalendarsOut.calendarList || []).filter((calendar) => calendar.isOwner && calendar.calendarKindEnumId === 'CalkPersonal')
                     .map((calendar) => ({key: calendar.calendarId, text: calendar.calendarName}))
         ]]></script>
@@ -151,6 +152,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <drop-down><list-options list="personalCalendarOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                         <field name="showDeclined"><default-field title=""><check><option key="Y" text="Show the events I declined"/></check></default-field></field>
                         <field name="showWeekNumbers"><default-field title=""><check><option key="Y" text="Show week numbers"/></check></default-field></field>
+                        <!-- the grid's second hour column (CalendarServices.get#CalendarSetup) -->
+                        <field name="secondTimeZone"><default-field title="Also show the hours of"
+                                tooltip="A second hour column in the day and week views; your organization's zone shows only when it is not yours">
+                            <drop-down><option key="auto" text="My organization's time zone"/><option key="none" text="No other time zone"/>
+                                <list-options list="ec.l10n.getAvailableTimeZones()"/></drop-down></default-field></field>
                         <field name="saveButton"><default-field title="Save"><submit/></default-field></field>
                         <field-layout>
                             <field-row><field-ref name="view"/><field-ref name="weekStart"/></field-row>
@@ -159,10 +165,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-row><field-ref name="defaultDuration"/><field-ref name="defaultReminder"/></field-row>
                             <field-ref name="defaultCalendarId"/>
                             <field-row><field-ref name="showDeclined"/><field-ref name="showWeekNumbers"/></field-row>
+                            <field-ref name="secondTimeZone"/>
                             <field-ref name="saveButton"/>
                         </field-layout>
                     </form-single>
-                    <label type="p" text="Your time zone is on your Account; the calendar shows every time in it." style="text-caption m-muted q-mb-none q-mt-sm"/>
+                    <label type="p" text="Your time zone is on your Account; the calendar shows every time in it, and an event that is local to another zone (its room's, its organizer's) its time there too." style="text-caption m-muted q-mb-none q-mt-sm"/>
                 </box-body></container-box>
                 <container-box><box-header title="Mail"/><box-body>
                     <form-single name="MailDefaults" transition="saveMailDefaults" map="mailDefaultsOut.mailDefaults">

@@ -60,6 +60,15 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!facilityName.has(facilityId)) facilityName.set(facilityId, ec.entity.find('mantle.facility.Facility').condition('facilityId', facilityId).one()?.facilityName || facilityId)
                 return facilityName.get(facilityId)
             }
+            // a resource local to another zone than the user's (its facility's, TimeZones.js) says so: localZoneText
+            const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')
+            const nowMs = Number(String(ec.user.nowTimestamp))
+            const userNow = ec.l10n.format(String(nowMs), 'yyyy-MM-dd HH:mm')
+            const localOf = (facilityId) => {
+                if (!facilityId) return {}
+                const zone = zones.knownFacilityZone(facilityId)
+                return !zone || zones.wallIn(nowMs, zone) === userNow ? {} : {localZone: zone, localZoneText: L('Local time') + ': ' + zones.zoneLabel(zone)}
+            }
             if (resourceType !== 'equipment') {
                 for (const room of ec.entity.find('mantle.facility.Facility').condition('facilityTypeEnumId', 'FcTpRoom').condition('bookable', 'Y')
                         .condition('closedDate', 'is-null', null).orderBy('facilityName').limit(200).list()) {
@@ -72,7 +81,8 @@ along with this software (see the LICENSE.md file). If not, see
                         name: room.facilityName || room.facilityId, typeLabel: L('Meeting room'), icon: 'sym_o_meeting_room', site: site,
                         description: room.description || null, capacity: room.capacity != null ? toNumber(room.capacity) : null,
                         sizeText: room.facilitySize != null ? ec.l10n.format(room.facilitySize, '#,##0') : null,
-                        url: '/qapps/Commons/Calendar/Schedules/ResourceDetail?resourceType=room&resourceId=' + encodeURIComponent(room.facilityId)}, policy(approvers)))
+                        url: '/qapps/Commons/Calendar/Schedules/ResourceDetail?resourceType=room&resourceId=' + encodeURIComponent(room.facilityId)}, policy(approvers),
+                        localOf(room.facilityId)))
                 }
             }
             if (resourceType !== 'room') {
@@ -90,7 +100,8 @@ along with this software (see the LICENSE.md file). If not, see
                     resourceList.push(Object.assign({resourceType: 'equipment', resourceId: asset.assetId, key: 'equipment|' + asset.assetId,
                         name: asset.assetName || asset.assetId, typeLabel: classLabel || L('Equipment'), icon: 'sym_o_devices', site: site,
                         description: asset.comments || null, capacity: asset.capacity != null ? toNumber(asset.capacity) : null, sizeText: null,
-                        url: '/qapps/Commons/Calendar/Schedules/ResourceDetail?resourceType=equipment&resourceId=' + encodeURIComponent(asset.assetId)}, policy(approvers)))
+                        url: '/qapps/Commons/Calendar/Schedules/ResourceDetail?resourceType=equipment&resourceId=' + encodeURIComponent(asset.assetId)}, policy(approvers),
+                        localOf(asset.facilityId)))
                 }
             }
         ]]></script></actions>
@@ -137,10 +148,23 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 return names.get(id)
             }
+            // a booking's time where its resource is, when that is another zone than the user's (the room's facility, the
+            // equipment's facility; TimeZones.js)
+            const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')
             for (const key of keyList) {
                 const at = key.indexOf('|')
                 const type = key.substring(0, at)
                 const id = key.substring(at + 1)
+                const resourceFacilityId = type === 'room' ? id
+                        : ec.entity.find('mantle.product.asset.Asset').condition('assetId', id).selectField('assetId,facilityId').one()?.facilityId || null
+                const resourceZone = resourceFacilityId ? zones.knownFacilityZone(resourceFacilityId) : null
+                const localTimeOf = (event) => {
+                    if (!resourceZone || event.allDay || event.startMillis == null) return null
+                    const from = zones.wallIn(event.startMillis, resourceZone)
+                    if (from === wall(event.start)) return null
+                    return from.substring(11, 16) + (event.endMillis != null ? '–' + zones.wallIn(event.endMillis, resourceZone).substring(11, 16) : '')
+                        + ' ' + zones.zoneLabel(resourceZone)
+                }
                 ec.message.pushErrors()
                 try {
                     const out = ec.service.sync().name('mantle.work.EventServices.get#FullCalendarData').parameters(Object.assign({start: start, end: end,
@@ -161,7 +185,8 @@ along with this software (see the LICENSE.md file). If not, see
                             title: seen ? event.title : L('Busy'), start: event.allDay ? event.start : wall(event.start), end: event.allDay ? event.end : wall(event.end),
                             allDay: !!event.allDay, bookingStatusId: event.bookingStatusId || null, statusLabel: L(info[0]), statusColor: info[1],
                             organizerName: seen ? nameOf(row?.ownerPartyId) : null, mine: mine, canCancel: mine && !event.recurring,
-                            recurring: !!event.recurring, url: seen ? '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.workEffortId) : null})
+                            recurring: !!event.recurring, localTimeText: localTimeOf(event),
+                            url: seen ? '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.workEffortId) : null})
                     }
                     // Maintenance's resource calendar: the outages and blocks, apart from the bookings (a safe label, no event)
                     if (includeUnavailable) Array.from(out?.unavailableList || []).forEach((block, index) => {

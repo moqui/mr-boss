@@ -18,7 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     subscreen is in the path it shows only that subscreen. Its state is in the URL (view, date, showTasks) and the user's
     preferences (the calendars turned off, tasks, declined: ironstone.commons.CalendarServices.get#CalendarDefaults); the data and every
     change go through the JSON transitions below (service/ironstone/commons/CalendarServices.xml), as the user: each checks what the user
-    may see and change, and every day and time is wall-clock text in the user's time zone. -->
+    may see and change, and every day and time is wall-clock text in the user's time zone; an event local to another zone (its room's,
+    its calendar's, its organizer's) carries its time there too, and the grid may show a second zone's hours (the preference). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Calendar" default-menu-index="3" render-modes="vue,qvue,tui" server-static="vue,qvue" menu-image="sym_o_calendar_month" menu-image-type="icon">
 
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarSetup').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {calendarList: out.calendarList, defaultCalendarId: out.defaultCalendarId,
                 defaults: out.defaults, timeZone: out.timeZone, todayText: out.todayText, nowText: out.nowText, me: out.me,
+                secondTimeZone: out.secondTimeZone, secondTimeZoneLabel: out.secondTimeZoneLabel,
                 roomOptions: out.roomOptions, failedSources: out.failedSources})
         ]]></script></actions>
         <default-response type="none"/>

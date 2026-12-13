@@ -289,7 +289,9 @@ along with this software (see the LICENSE.md file). If not, see
                     + (cls ? ' ' + cls : '') + '">' + value + '</div></div>'
             const where = [event.location].concat(roomList.map((room) => room.name)).filter((part, index, all) => part && all.indexOf(part) === index)
             factsHtml = '<div class="row q-col-gutter-lg m-event-facts">'
-                + fact('When', enc(event.whenText) + (event.recurrenceText ? '<div class="text-caption m-muted">' + enc(event.recurrenceText) + '</div>' : ''), '')
+                + fact('When', enc(event.whenText)
+                    + (event.homeWhenText ? '<div class="text-caption m-muted m-event-home-time">' + enc(event.homeWhenText) + '</div>' : '')
+                    + (event.recurrenceText ? '<div class="text-caption m-muted">' + enc(event.recurrenceText) + '</div>' : ''), '')
                 + (where.length ? fact('Where', enc(where.join(' · ')), '') : '')
                 + (event.organizer ? fact('Organizer', enc(event.organizer.name) + (event.organizer.isMe ? ' (' + enc(L('you')) + ')' : ''), '') : '')
                 + (hasAttendees ? fact('Guests', enc(otherAttendees.length) + ' · ' + enc(otherAttendees.filter((party) => party.statusId === 'WeptAssigned').length) + ' ' + enc(L('yes')), '') : '')
@@ -489,7 +491,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field-ref name="scope"/><field-ref name="notify"/><field-ref name="allowConflicts"/><field-ref name="submitButton"/>
                                             </field-layout>
                                         </form-single>
-                                        <label type="p" text="Times are in your time zone, ${event.timeZone || ''}; all-day events end on their last day." style="text-caption m-muted q-mb-none q-mt-sm"/>
+                                        <label type="p" text="Times are in your time zone, ${ec.user.timeZone || ''}${event.homeWhenText ? '; the event is local to ' + event.homeZoneLabel + ': ' + event.homeWhenText : ''}; all-day events end on their last day." style="text-caption m-muted q-mb-none q-mt-sm"/>
                                     </widgets><fail-widgets>
                                         <label type="p" text="${event.whenText}" style="text-body2"/>
                                     </fail-widgets></section>

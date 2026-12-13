@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <div class="col" style="min-width:0">
                             <div class="text-body2 ellipsis cursor-pointer text-primary" @click="go(resource.url)">{{resource.name}}
                                 <q-icon v-if="resource.requiresApproval" name="sym_o_lock" size="xs" color="grey-7"><q-tooltip>{{resource.policyText}}</q-tooltip></q-icon></div>
-                            <div class="text-caption m-muted ellipsis">{{[resource.typeLabel, resource.site].filter((part) => part).join(' · ')}}</div>
+                            <div class="text-caption m-muted ellipsis">{{[resource.typeLabel, resource.site, resource.localZoneText].filter((part) => part).join(' · ')}}</div>
                         </div>
                     </div>
                     <q-separator vertical></q-separator>
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     :style="{left: booking.leftPct + '%', width: 'calc(' + booking.widthPct + '% - 2px)', top: (4 + booking.lane * 26) + 'px', height: '24px', lineHeight: '24px', zIndex: 2}"
                                     @pointerdown.stop @click.stop="openBookingDetail(booking, resource)">
                                 <q-icon v-if="booking.mine" name="sym_o_person" size="xs" class="q-mr-xs"></q-icon>{{booking.title}}
-                                <q-tooltip>{{booking.title}} · {{booking.timeText}} · {{booking.statusLabel}}</q-tooltip>
+                                <q-tooltip>{{booking.title}} · {{booking.timeText}}{{booking.localTimeText ? ' (' + booking.localTimeText + ')' : ''}} · {{booking.statusLabel}}</q-tooltip>
                             </div>
                         </template>
                         <div v-if="selection && selection.key === resource.key" class="absolute rounded-borders bg-primary text-white text-caption q-px-xs"
@@ -150,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
     <m-dialog v-model="detail.open" :title="detail.booking ? detail.booking.title : ''" width="440">
         <div v-if="detail.booking">
             <div class="text-body2">{{detail.booking.dayText}} · {{detail.booking.timeText}}</div>
+            <div v-if="detail.booking.localTimeText" class="text-caption m-muted m-booking-local-time">{{t('Local time')}}: {{detail.booking.localTimeText}}</div>
             <div class="row items-center q-gutter-xs q-mt-sm">
                 <q-icon :name="detail.resource.icon" size="xs"></q-icon><span class="text-body2">{{detail.resource.name}}</span>
                 <q-chip dense square class="m-tonal" :class="'text-' + detail.booking.statusColor">{{detail.booking.statusLabel}}</q-chip>

@@ -104,6 +104,58 @@ feature("the rail has john.doe's calendars: his own, the subscription with its f
     },
 })
 
+feature("an event local to another zone shows its time there too; the second hour column follows the preference", {
+    when() {
+        const zones = ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js")
+        const board = () => sys(() => ec.entity.find("mantle.facility.Facility").condition("facilityId", "BOSS_DEMO_ROOM_BOARD").one())
+        const before = board().timeZone || null
+        sys(() => board().set("timeZone", "Europe/London").update())
+        zones.forget()
+        try {
+            const week = events(weekStart, weekEnd)
+            const workshop = byId(week, "BOSS_DEMO_EV_WORKSHOP")[0] || {}
+            const sync = byId(week, "BOSS_DEMO_EV_SYNC")[0] || {}
+            const workshopStart = sys(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "BOSS_DEMO_EV_WORKSHOP").one().estimatedStartDate)
+            const expected = zones.wallIn(Number(String(workshopStart)), "Europe/London")
+            const setupWith = (secondTimeZone) => {
+                let refused = false
+                try { sys(() => call("ironstone.commons.CalendarServices.set#CalendarDefaults", { secondTimeZone })) } catch (err) { refused = true }
+                refused = refused || ec.message.hasError()
+                ec.message.clearErrors()
+                return { refused, setup: get("calendarSetup").json }
+            }
+            const tokyo = setupWith("Asia/Tokyo")
+            const off = setupWith("none")
+            const bad = setupWith("Mars/Olympus")
+            // the default: the zone set for john.doe's organization, and the demo's organizations set none
+            const auto = setupWith("")
+            const rooms = auto.setup.roomOptions || []
+            return { workshop, sync, expected, tokyo, off, bad, auto, boardLabel: (rooms.find((room) => room.value === "BOSS_DEMO_ROOM_BOARD") || {}).label,
+                mapleLabel: (rooms.find((room) => room.value === "BOSS_DEMO_ROOM_MAPLE") || {}).label }
+        } finally {
+            sys(() => board().set("timeZone", before).update())
+            zones.forget()
+        }
+    },
+    then({ workshop, sync, expected, tokyo, off, bad, auto, boardLabel, mapleLabel }) {
+        // the workshop books the Board room, now in London: its time there beside john.doe's own
+        workshop.homeZone == "Europe/London"
+        workshop.homeZoneLabel == "London"
+        workshop.homeStart == expected
+        workshop.homeEnd > workshop.homeStart
+        // the sync repeats in john.doe's own zone: no second time
+        sync.homeStart == null
+        !tokyo.refused && tokyo.setup.secondTimeZone == "Asia/Tokyo" && tokyo.setup.secondTimeZoneLabel == "Tokyo"
+        tokyo.setup.defaults.secondTimeZone == "Asia/Tokyo"
+        !off.refused && off.setup.secondTimeZone == null
+        bad.refused && bad.setup.defaults.secondTimeZone == "none"
+        !auto.refused && auto.setup.secondTimeZone == null && auto.setup.defaults.secondTimeZone == ""
+        // a room in another zone says where it is
+        boardLabel == "Board room · London"
+        mapleLabel == "Maple meeting room"
+    },
+})
+
 feature("the week has the team sync, the invitation to answer, the closure, the workshop, Joe's dentist and Bob's interview as Busy; not the declined demo", {
     when() {
         const week = events(weekStart, weekEnd)

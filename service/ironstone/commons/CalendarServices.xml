@@ -32,7 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
             17:00), workDays (CALENDAR_WORK_DAYS, weekday numbers 0-6; 1,2,3,4,5), defaultDuration (CALENDAR_DEFAULT_DURATION,
             minutes; 60), defaultReminder (CALENDAR_DEFAULT_REMINDER, minutes before, empty for none; 10), showDeclined
             (CALENDAR_SHOW_DECLINED, Y or N; N), showWeekNumbers (CALENDAR_SHOW_WEEK_NUMBERS; N), showTasks (CALENDAR_SHOW_TASKS;
-            N) and the calendars the user turned off (CALENDAR_HIDDEN, a comma list).</description>
+            N), the calendars the user turned off (CALENDAR_HIDDEN, a comma list) and secondTimeZone (CALENDAR_SECOND_TIME_ZONE: a
+            zone for the grid's second hour column, none for no column, empty for the zone of the user's organization).</description>
         <out-parameters><parameter name="defaults" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             const pref = (key) => { const value = ec.user.getPreference(key); return value == null ? '' : String(value).trim() }
@@ -51,7 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
                 defaultReminder: /^\d+$/.test(reminder) && Number(reminder) <= 43200 ? reminder : '',
                 showDeclined: pref('CALENDAR_SHOW_DECLINED') === 'Y', showWeekNumbers: pref('CALENDAR_SHOW_WEEK_NUMBERS') === 'Y',
                 showTasks: pref('CALENDAR_SHOW_TASKS') === 'Y',
-                hiddenCalendarIds: pref('CALENDAR_HIDDEN').split(',').map((id) => id.trim()).filter((id) => id)}
+                hiddenCalendarIds: pref('CALENDAR_HIDDEN').split(',').map((id) => id.trim()).filter((id) => id),
+                secondTimeZone: pref('CALENDAR_SECOND_TIME_ZONE')}
             if (defaults.workEnd <= defaults.workStart) { defaults.workStart = '09:00'; defaults.workEnd = '17:00' }
         ]]></script></actions>
     </service>
@@ -69,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="defaultReminder"/>
             <parameter name="showDeclined"/>
             <parameter name="showWeekNumbers"/>
+            <parameter name="secondTimeZone"><description>A zone, none, or empty for the zone of the user's organization</description></parameter>
             <parameter name="defaultCalendarId"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
@@ -107,6 +110,12 @@ along with this software (see the LICENSE.md file). If not, see
             }
             if (showDeclined != null) ec.user.setPreference('CALENDAR_SHOW_DECLINED', yes(showDeclined) ? 'Y' : 'N')
             if (showWeekNumbers != null) ec.user.setPreference('CALENDAR_SHOW_WEEK_NUMBERS', yes(showWeekNumbers) ? 'Y' : 'N')
+            if (secondTimeZone != null) {
+                const zone = String(secondTimeZone).trim()
+                if (zone && zone !== 'none' && !ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js').isZone(zone)) {
+                    ec.message.addError(L('Choose a time zone from the list')); return }
+                ec.user.setPreference('CALENDAR_SECOND_TIME_ZONE', zone)
+            }
             // the working hours as Mantle reads them for free/busy and Find a time: a weekly WetAvailable of the user's
             if (workStart != null || workEnd != null || workDays != null) {
                 ec.message.pushErrors()
@@ -193,8 +202,10 @@ along with this software (see the LICENSE.md file). If not, see
         <description>What the calendar needs before its events: the user's calendars for the rail (mine, subscriptions and shared
             with me, from mantle.work.CalendarServices.get#UserCalendars, the default made on first use), each with whether it is
             shown and may take new events, a subscription's last fetch with a warning when it failed; the calendar defaults; the
-            user's time zone, today and now in it; the user's party and name; the bookable meeting rooms for the quick event. A
-            part that fails is logged and named in failedSources.</description>
+            user's time zone, today and now in it; secondTimeZone and secondTimeZoneLabel, the zone of the grid's second hour column
+            (the preference, else the zone of the user's organization when it is not the user's; none when the user turned it
+            off); the user's party and name; the bookable meeting rooms for the quick event, a room in another zone with its city in
+            its label. A part that fails is logged and named in failedSources.</description>
         <out-parameters>
             <parameter name="calendarList" type="List"/>
             <parameter name="defaultCalendarId"/>
@@ -202,6 +213,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="timeZone"/>
             <parameter name="todayText"/>
             <parameter name="nowText"/>
+            <parameter name="secondTimeZone"/>
+            <parameter name="secondTimeZoneLabel"/>
             <parameter name="me" type="Map"/>
             <parameter name="roomOptions" type="List"/>
             <parameter name="failedSources" type="List"/>
@@ -226,6 +239,22 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = ec.user.userAccount?.partyId || null
             me = {partyId: partyId, name: ec.user.userAccount?.userFullName || ec.user.username, userId: ec.user.userId}
             const hidden = new Set(defaults.hiddenCalendarIds || [])
+            // the second hour column: the chosen zone, else the zone set for the user's organization (TimeZones.js), none when
+            // turned off, when the organization sets none, or when it shows the user's own times
+            const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')
+            secondTimeZone = null
+            attempt('second time zone', () => {
+                const chosen = String(defaults.secondTimeZone || '')
+                if (chosen === 'none') return
+                let zone = zones.isZone(chosen) ? chosen : null
+                if (!zone && partyId) {
+                    const orgIds = Array.from(ec.service.sync().name('mantle.party.PartyServices.get#PartyInternalOrgIds')
+                            .parameters({partyId: partyId}).call()?.userOrgIds || [])
+                    zone = orgIds.length ? zones.knownOrganizationZone(orgIds[0]) : null
+                }
+                if (zone && zones.wallIn(nowMs, zone) !== nowText) secondTimeZone = zone
+            })
+            secondTimeZoneLabel = secondTimeZone ? zones.zoneLabel(secondTimeZone) : null
             attempt('calendars', () => {
                 const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').call()
                 if (ec.message.hasError()) return
@@ -244,7 +273,11 @@ along with this software (see the LICENSE.md file). If not, see
             attempt('rooms', () => {
                 for (const room of ec.entity.find('mantle.facility.Facility').condition('facilityTypeEnumId', 'FcTpRoom').condition('bookable', 'Y')
                         .condition('closedDate', 'is-null', null).orderBy('facilityName').limit(200).list())
-                    roomOptions.push({value: room.facilityId, label: room.facilityName || room.facilityId})
+                {
+                    const zone = zones.knownFacilityZone(room.facilityId)
+                    const local = !!zone && zones.wallIn(nowMs, zone) !== nowText
+                    roomOptions.push({value: room.facilityId, label: (room.facilityName || room.facilityId) + (local ? ' · ' + zones.zoneLabel(zone) : '')})
+                }
             })
         ]]></script></actions>
     </service>
@@ -260,7 +293,9 @@ along with this software (see the LICENSE.md file). If not, see
             after its last), allDay, color (its calendar's), calendarId, statusId, partyStatusId (the user's answer: WeptOffered
             is an invitation to answer), recurring, recurringEventId, instanceStart, freeBusyOnly, location, canEdit (organizer
             or an editor of a calendar that holds it for its editors, not one it was only put in to be seen, and never an event an
-            application keeps: check#EventAccess's rule, Commons calendar editors of Nov 12, 2026), hasAttendees, isOrganizer, url}. With showTasks the user's tasks come too, by their
+            application keeps: check#EventAccess's rule, Commons calendar editors of Nov 12, 2026), hasAttendees, isOrganizer, url, and for
+            a timed event local to another zone than the user's (get#FullCalendarData's homeZone) homeZone, homeZoneLabel (its city)
+            and homeStart and homeEnd (yyyy-MM-dd HH:mm there)}. With showTasks the user's tasks come too, by their
             due date ({kind: task, ...}). A part that fails is logged and named in failedSources.
         </description>
         <in-parameters>
@@ -288,6 +323,16 @@ along with this software (see the LICENSE.md file). If not, see
             const shownIds = textList(calendarIds)
             const hiddenIds = new Set(textList(hiddenCalendarIds))
             const wall = (text) => text ? String(text).replace('T', ' ').substring(0, 16) : null
+            // an event's home zone and its start and end there (yyyy-MM-dd HH:mm), for a timed event whose local time is not the
+            // user's (another zone, or another name of the user's zone never counts)
+            const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')
+            const homeTimes = (event) => {
+                if (!event.homeZone || event.allDay || event.freeBusyOnly || event.startMillis == null) return {}
+                const homeStart = zones.wallIn(event.startMillis, event.homeZone)
+                if (homeStart === wall(event.start)) return {}
+                return {homeZone: event.homeZone, homeZoneLabel: zones.zoneLabel(event.homeZone), homeStart,
+                    homeEnd: event.endMillis != null ? zones.wallIn(event.endMillis, event.homeZone) : null}
+            }
             const attempt = (name, run) => {
                 ec.message.pushErrors()
                 try { run(); if (ec.message.hasError()) throw new Error(ec.message.getErrorsString()) }
@@ -340,6 +385,8 @@ along with this software (see the LICENSE.md file). If not, see
                         color: event.color || null, calendarId: event.calendarId || null, statusId: event.statusId || null, partyStatusId: event.partyStatusId || null,
                         recurring: !!event.recurring, recurringEventId: event.recurringEventId || null, instanceStart: instanceStart,
                         freeBusyOnly: !!event.freeBusyOnly, location: event.freeBusyOnly ? null : (event.location || null), canEdit: canEdit,
+                        // its times where it is local, when that is another zone than the user's (TimeZones.js)
+                        ...homeTimes(event),
                         isOrganizer: isOrganizer, hasAttendees: (others.get(event.workEffortId) || 0) > 0,
                         url: event.freeBusyOnly ? null : '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.workEffortId)
                             + (instanceStart && event.recurringEventId === event.workEffortId ? '&instanceStart=' + encodeURIComponent(instanceStart) : '')})
@@ -460,7 +507,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="EventFacts" allow-remote="false">
         <description>The facts of an event shared by the popover and EventDetail, for a caller that checked access: name, status,
-            when (whenText; startText and endText as yyyy-MM-dd HH:mm, or days for an all-day event), the recurrence and its
+            when (whenText; startText and endText as yyyy-MM-dd HH:mm, or days for an all-day event; homeWhenText, homeZone and
+            homeZoneLabel when a timed event is local to another zone than the user's, TimeZones.eventHomeZone), the recurrence and its
             summary, the series and instance, location, join link, description, visibility, the calendars it is in, organizer,
             attendees (with answer, required or optional, invited or not), meeting rooms and equipment with their booking
             status, and the user's own answer. An instance left out of its series (an EXDATE) is cancelled and excluded.</description>
@@ -513,7 +561,7 @@ along with this software (see the LICENSE.md file). If not, see
                 endMs = toMillis(span?.endDate)
             }
             const allDay = startMs == null && row.allDayStart != null
-            let startText = null, endText = null, whenText = L('Time to be set')
+            let startText = null, endText = null, whenText = L('Time to be set'), shownStartMs = null, shownEndMs = null
             let instanceText = instanceStart ? String(instanceStart).replace('T', ' ') : null
             if (allDay) {
                 let first = dayTextOf(row.allDayStart)
@@ -535,6 +583,8 @@ along with this software (see the LICENSE.md file). If not, see
                     if (parsed != null) shownStart = parsed
                 }
                 const shownEnd = endMs != null ? shownStart + (endMs - startMs) : null
+                shownStartMs = shownStart
+                shownEndMs = shownEnd
                 startText = fmt(shownStart, 'yyyy-MM-dd HH:mm')
                 endText = shownEnd != null ? fmt(shownEnd, 'yyyy-MM-dd HH:mm') : null
                 whenText = fmt(shownStart, 'EEE, MMM d, yyyy · h:mm a')
@@ -606,7 +656,22 @@ along with this software (see the LICENSE.md file). If not, see
             for (const link of ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', seriesId).list()) {
                 const calendar = ec.entity.find('mantle.work.calendar.Calendar').condition('calendarId', link.calendarId).one()
                 if (calendar) calendars.push({calendarId: calendar.calendarId, calendarName: calendar.calendarName, color: calendar.color || null,
-                    calendarKindEnumId: calendar.calendarKindEnumId})
+                    calendarKindEnumId: calendar.calendarKindEnumId, timeZone: calendar.timeZone || null})
+            }
+            // where its times are local (TimeZones.eventHomeZone: its recurrence's, its room's, its calendar's, its organizer's),
+            // and its time there when that is not the user's
+            const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')
+            const bookedRoom = rooms.find((room) => !room.legacy && ['WefRequested', 'WefAssigned'].includes(room.statusId))
+            const homeZone = allDay || shownStartMs == null ? null : zones.eventHomeZone({recurrenceZone: recurrence?.timeZone,
+                facilityId: row.facilityId || bookedRoom?.facilityId || null, calendarZone: calendars[0]?.timeZone,
+                ownerPartyId: row.ownerPartyId, viewerPartyId: myPartyId})
+            let homeWhenText = null
+            if (homeZone && zones.wallIn(shownStartMs, homeZone) !== startText) {
+                const there = (millis, format) => ec.l10n.format(new Date(millis), format, null, homeZone)
+                homeWhenText = there(shownStartMs, 'EEE, MMM d · h:mm a')
+                if (shownEndMs != null) homeWhenText += ' – ' + (there(shownStartMs, 'yyyy-MM-dd') === there(shownEndMs, 'yyyy-MM-dd')
+                        ? there(shownEndMs, 'h:mm a') : there(shownEndMs, 'EEE, MMM d, h:mm a'))
+                homeWhenText += ' ' + ec.resource.expand('in ${place}', '', {place: zones.zoneLabel(homeZone)})
             }
             const statusLabels = {WeInPlanning: ['Planned', 'grey-7'], WeApproved: ['Confirmed', 'primary'], WeCancelled: ['Cancelled', 'negative'],
                 WeInProgress: ['In progress', 'primary'], WeComplete: ['Done', 'positive']}
@@ -626,7 +691,8 @@ along with this software (see the LICENSE.md file). If not, see
                     : (instanceText ? instanceText.substring(0, allDay ? 10 : 16) : null),
                 name: row.workEffortName || L('(no title)'), statusId: excluded ? 'WeCancelled' : (row.statusId || null), statusLabel: L(status[0]), statusColor: status[1],
                 cancelled: row.statusId === 'WeCancelled' || excluded, excluded: excluded, allDay: allDay, startText: startText, endText: endText, whenText: whenText,
-                timeZone: recurrence?.timeZone || ec.user.timeZone || null, isRecurring: isRecurring, rrule: recurrence?.rrule || null, recurrenceText: recurrenceText,
+                timeZone: recurrence?.timeZone || ec.user.timeZone || null, homeZone: homeWhenText ? homeZone : null,
+                homeZoneLabel: homeWhenText ? zones.zoneLabel(homeZone) : null, homeWhenText: homeWhenText, isRecurring: isRecurring, rrule: recurrence?.rrule || null, recurrenceText: recurrenceText,
                 location: row.location || null, joinUrl: joinUrl, infoUrl: row.infoUrl || null, description: row.description || null,
                 purposeEnumId: row.purposeEnumId || null, visibilityEnumId: row.visibilityEnumId || null,
                 visibilityLabel: L(visibilityLabels[row.visibilityEnumId] || 'Its people and calendars'),

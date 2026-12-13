@@ -18,7 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     opens EventDetail); a drag moves an event and its bottom edge resizes it, asking "this event, this and following or all"
     for a recurring one and whether to tell the attendees; a click on an event opens its popover with the answers and the
     user's RSVP. Every day and time is wall-clock text in the user's time zone (Calendar.xml), done as UTC date arithmetic here
-    so the browser's own zone never counts. The keys follow Google Calendar (t, d, x, w, m, a, j/n or Right, k/p or Left, c, /).
+    so the browser's own zone never counts; an event local to another zone shows its time there too (homeStart, homeEnd), and the
+    day and week grids show a second hour column in the zone of the user's preference (secondTimeZone). The keys follow Google Calendar (t, d, x, w, m, a, j/n or Right, k/p or Left, c, /).
     On a phone the views are day and agenda, the rail opens over the page and a tap creates in a full-screen dialog. While a
     subscreen (EventDetail, Schedules) is in the path only it shows. Calendar colors are the user's data, so the event blocks
     and the calendar dots take them as inline colors; everything else is brand color names (style-guide §4.8, §5).
@@ -209,6 +210,8 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- ===== day, work week and week: the time grid ===== -->
             <q-card v-else-if="isTimeGrid" flat bordered class="overflow-hidden" :style="{userSelect: drag ? 'none' : 'auto'}">
                 <div class="row no-wrap" :style="{paddingRight: scrollbarWidth + 'px'}">
+                    <div v-if="secondOffset != null" class="text-caption m-muted text-right q-pr-xs q-pt-xs ellipsis m-cal-second-zone"
+                            :style="{width: gutter + 'px'}" :title="secondTimeZone">{{secondShort}}</div>
                     <div class="text-caption m-muted text-right q-pr-xs q-pt-xs" :style="{width: gutter + 'px'}">{{zoneShort}}</div>
                     <div v-for="cell in gridDays" :key="cell.date" class="col text-center q-py-xs cursor-pointer" style="min-width:0" @click="goDay(cell.date)">
                         <div class="text-caption" :class="cell.isToday ? 'text-primary text-weight-medium' : 'm-muted'">{{cell.weekdayShort}}</div>
@@ -219,6 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-separator></q-separator>
                 <!-- the all-day row -->
                 <div class="row no-wrap" :style="{paddingRight: scrollbarWidth + 'px'}">
+                    <div v-if="secondOffset != null" :style="{width: gutter + 'px'}"></div>
                     <div class="text-caption m-muted text-right q-pr-xs" :style="{width: gutter + 'px', paddingTop: '4px'}">{{t('All day')}}</div>
                     <div class="col relative-position" :style="{height: allDayHeight + 'px'}">
                         <div class="absolute-full row no-wrap">
@@ -240,6 +244,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- the hours -->
                 <div ref="tgScroll" class="scroll relative-position" :style="{height: gridBodyHeight}">
                     <div class="row no-wrap relative-position" :style="{height: (24 * hourPx) + 'px'}">
+                        <div v-if="secondOffset != null" class="relative-position m-cal-second-hours" :style="{width: gutter + 'px'}">
+                            <template v-for="hour in 23" :key="'s' + hour">
+                                <div class="absolute text-caption m-muted text-right q-pr-xs" :style="{top: (hour * hourPx - 9) + 'px', left: 0, right: 0}">{{secondHourLabel(hour)}}</div>
+                            </template>
+                        </div>
                         <div class="relative-position" :style="{width: gutter + 'px'}">
                             <template v-for="hour in 23" :key="'h' + hour">
                                 <div class="absolute text-caption m-muted text-right q-pr-xs" :style="{top: (hour * hourPx - 9) + 'px', left: 0, right: 0}">{{hourLabel(hour)}}</div>
@@ -258,12 +267,14 @@ along with this software (see the LICENSE.md file). If not, see
                                     </template>
                                     <template v-for="item in timedByDay[cell.date] || []" :key="item.key">
                                         <div :id="'boss-ev-' + item.domKey" class="absolute rounded-borders overflow-hidden q-px-xs"
-                                                :class="eventClass(item)" :style="eventStyle(item)" @pointerdown.stop="onEventDown($event, item, cell.date)">
+                                                :class="eventClass(item)" :style="eventStyle(item)" :title="item.tooltip || undefined"
+                                                @pointerdown.stop="onEventDown($event, item, cell.date)">
                                             <div class="text-caption text-weight-medium ellipsis" style="line-height:1.25">
                                                 <q-icon v-if="kindIcon(item)" :name="kindIcon(item)" size="xs" class="q-mr-xs"></q-icon>
                                                 <q-icon v-else-if="item.recurring" name="sym_o_repeat" size="12px" class="q-mr-xs"></q-icon>{{item.title}}<span v-if="item.height < 34"> · {{item.shortTime}}</span>
                                             </div>
-                                            <div v-if="item.height >= 34" class="text-caption ellipsis" style="line-height:1.2;opacity:.9">{{item.timeText}}</div>
+                                            <div v-if="item.height >= 34" class="text-caption ellipsis" style="line-height:1.2;opacity:.9">{{item.timeText}}<span
+                                                    v-if="item.homeText" class="m-cal-home-time"> · {{item.homeText}}</span></div>
                                             <div v-if="item.height >= 52 && item.location" class="text-caption ellipsis" style="line-height:1.2;opacity:.85">{{item.location}}</div>
                                             <div v-if="item.canEdit && item.kind === 'event' && !phone" class="absolute-bottom" style="height:7px;cursor:ns-resize"
                                                     @pointerdown.stop="onResizeDown($event, item, cell.date)"></div>
@@ -343,7 +354,8 @@ along with this software (see the LICENSE.md file). If not, see
                     </div>
                     <q-list dense class="q-pb-xs">
                         <q-item v-for="item in group.items" :key="item.key" :id="'boss-ev-g' + group.date + item.domKey" :clickable="openable(item)" @click="openItem($event, item)">
-                            <q-item-section side class="text-caption" :style="{width: phone ? '74px' : '150px'}">{{item.long ? t('All day') : (phone ? item.shortTime : item.timeText)}}</q-item-section>
+                            <q-item-section side class="text-caption" :style="{width: phone ? '74px' : '150px'}">{{item.long ? t('All day') : (phone ? item.shortTime : item.timeText)}}<div
+                                    v-if="item.homeText && !item.long" class="m-muted m-cal-home-time">{{item.homeText}}</div></q-item-section>
                             <q-item-section avatar style="min-width:18px"><span class="rounded-borders" :class="dotClass(item)" :style="dotStyle(item, 10)"></span></q-item-section>
                             <q-item-section>
                                 <q-item-label :class="item.partyStatusId === 'WeptDeclined' || item.done ? 'text-strike m-muted' : ''">
@@ -414,6 +426,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <div class="col" style="min-width:0">
                         <div v-if="!phone" class="text-h6" style="line-height:1.3" :class="pop.event.cancelled ? 'text-strike' : ''">{{pop.event.name}}</div>
                         <div class="text-body2">{{pop.event.whenText}}</div>
+                        <div v-if="pop.event.homeWhenText" class="text-caption m-muted m-event-home-time">{{pop.event.homeWhenText}}</div>
                         <div v-if="pop.event.recurrenceText" class="text-caption m-muted row items-center no-wrap"><q-icon name="sym_o_repeat" size="xs" class="q-mr-xs"></q-icon>{{pop.event.recurrenceText}}</div>
                     </div>
                     <q-btn v-if="!phone" flat dense round icon="close" :aria-label="t('Close event details')" v-close-popup></q-btn>
@@ -546,6 +559,7 @@ module.exports = {
         return {
             ready: false, project: null, resource: null, loadingEvents: false, setupFailed: [], failedSources: [], skipped: [],
             calendars: [], defaultCalendarId: null, roomOptions: [], me: {}, timeZone: '', todayText: '', nowMinutes: 0,
+            secondTimeZone: null, secondTimeZoneLabel: null,
             defaults: { view: 'week', weekStart: 0, workStart: '09:00', workEnd: '17:00', workDays: [1, 2, 3, 4, 5], defaultDuration: 60,
                 defaultReminder: '10', showDeclined: false, showWeekNumbers: false, showTasks: false, hiddenCalendarIds: [] },
             view: 'week', date: '', showTasks: false, showDeclined: false, hidden: [],
@@ -716,8 +730,13 @@ module.exports = {
                     lastDay = dayText(Math.floor((eAbs - 1) / 1440));
                 }
                 const long = !!event.allDay || lastDay > startDay;
-                return Object.assign({}, event, { sAbs, eAbs, startDay, lastDay, long, domKey: index,
-                    shortTime: event.allDay ? '' : this.fmtTime(sAbs), timeText: event.allDay ? '' : this.fmtTime(sAbs) + ' – ' + this.fmtTime(eAbs) });
+                // a timed event local to another zone shows its time there too (homeStart, homeEnd: CalendarServices.get#CalendarEvents)
+                const homeText = event.homeStart ? this.fmtTime(absOf(event.homeStart)) + (event.homeEnd ? ' – ' + this.fmtTime(absOf(event.homeEnd)) : '')
+                    + ' ' + (event.homeZoneLabel || event.homeZone) : '';
+                const timeText = event.allDay ? '' : this.fmtTime(sAbs) + ' – ' + this.fmtTime(eAbs);
+                return Object.assign({}, event, { sAbs, eAbs, startDay, lastDay, long, domKey: index, homeText,
+                    shortTime: event.allDay ? '' : this.fmtTime(sAbs), timeText,
+                    tooltip: homeText ? timeText + ' ' + this.t('your time') + ' · ' + homeText : '' });
             });
         },
         timedByDay() {
@@ -798,6 +817,29 @@ module.exports = {
             return groups;
         },
         gridBodyHeight() { return this.phone ? 'calc(100vh - 230px)' : 'calc(100vh - 250px)'; },
+        // the second hour column (Settings › Preferences): minutes its zone is ahead of the user's on the first shown day, at
+        // noon (one column, one offset), null for no column; both zones by name, never the browser's
+        secondOffset() {
+            if (!this.secondTimeZone || !this.timeZone || !this.gridDays.length) return null;
+            const at = new Date(dayNum(this.gridDays[0].date) * 86400000 + 12 * 3600000);
+            const offsetOf = (zone) => {
+                const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit',
+                    day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(at);
+                const value = (type) => Number(parts.find((part) => part.type === type).value);
+                return (Date.UTC(value('year'), value('month') - 1, value('day'), value('hour') % 24, value('minute')) - at.getTime()) / 60000;
+            };
+            try {
+                const difference = offsetOf(this.secondTimeZone) - offsetOf(this.timeZone);
+                return difference === 0 ? null : difference;
+            } catch (err) { return null; }
+        },
+        secondShort() {
+            try {
+                const parts = new Intl.DateTimeFormat(this.locale, { timeZone: this.secondTimeZone, timeZoneName: 'short' }).formatToParts(new Date());
+                const zone = parts.find((part) => part.type === 'timeZoneName');
+                return zone ? zone.value : (this.secondTimeZoneLabel || '');
+            } catch (err) { return this.secondTimeZoneLabel || ''; }
+        },
         zoneShort() {
             try {
                 const parts = new Intl.DateTimeFormat(this.locale, { timeZone: this.timeZone || undefined, timeZoneName: 'short' }).formatToParts(new Date());
@@ -884,6 +926,13 @@ module.exports = {
             try { return new Intl.DateTimeFormat(this.locale, { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }).format(new Date(minutes * 60000)); }
             catch (err) { return pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60); }
         },
+        // an hour of the grid in the second zone (the user's hour plus its offset): the hour alone, as the user's column shows
+        // it, when the zones are whole hours apart
+        secondHourLabel(hour) {
+            const offset = this.secondOffset || 0;
+            if (offset % 60 === 0) return this.hourLabel((((hour + offset / 60) % 24) + 24) % 24);
+            return this.fmtTime(hour * 60 + offset);
+        },
         hourLabel(hour) {
             try { return new Intl.DateTimeFormat(this.locale, { timeZone: 'UTC', hour: 'numeric' }).format(new Date(hour * 3600000)); }
             catch (err) { return pad(hour) + ':00'; }
@@ -911,6 +960,8 @@ module.exports = {
                 this.hidden = (this.defaults.hiddenCalendarIds || []).slice();
                 this.showDeclined = !!this.defaults.showDeclined;
                 this.timeZone = json.timeZone || '';
+                this.secondTimeZone = json.secondTimeZone || null;
+                this.secondTimeZoneLabel = json.secondTimeZoneLabel || null;
                 this.todayText = json.todayText || this.todayText;
                 this.me = json.me || {};
                 this.roomOptions = json.roomOptions || [];

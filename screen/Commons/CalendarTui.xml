@@ -50,6 +50,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const start = String(event.start || ''), end = String(event.end || '')
                 const timeText = event.allDay ? L('All day') : start.substring(11, 16) + (event.kind === 'task' ? ' ' + L('due') :
                     (end.length > 11 ? ' – ' + (end.substring(0, 10) === start.substring(0, 10) ? end.substring(11, 16) : dayLabel(end) + ' ' + end.substring(11, 16)) : ''))
+                    // an event local to another zone: its time there too (get#CalendarEvents homeStart, homeEnd)
+                    + (event.homeStart ? ' (' + String(event.homeStart).substring(11, 16) + (event.homeEnd ? '–' + String(event.homeEnd).substring(11, 16) : '')
+                        + ' ' + (event.homeZoneLabel || event.homeZone) + ')' : '')
                 return {sortKey: start, dayText: start ? dayLabel(start) : '', timeText: timeText, title: event.title || L('(no title)'),
                     eventId: event.workEffortId, isTask: event.kind === 'task', freeBusyOnly: !!event.freeBusyOnly,
                     linkInstanceStart: event.instanceStart && event.recurringEventId === event.workEffortId ? event.instanceStart : null,

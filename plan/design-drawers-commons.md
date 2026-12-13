@@ -1067,6 +1067,14 @@ follow-ups' review, R1 and R2).
   (ICS), subscribe (URL), share (opens Settings/Calendars).
 - **Views:** day, work week, week, month, agenda (list); the same component in resource mode is
   `Schedules`; year `later`.
+- **Time zones:** every time is in the user's zone. An event local to another zone (its repeat
+  rule's, its room's facility, its calendar's, else its organizer's own for a colleague in one of
+  the organizer's internal organizations, else the zone set for the organizer's organization;
+  `TimeZones.eventHomeZone` in mr-mantle) also shows its time there, on the block, in the agenda,
+  the popover and `EventDetail` ("16:00–17:00 London"). A room in another zone names it in the
+  room choices and on Schedules. The day and week grids show a second hour column in the zone of
+  the `CalendarDefaults` choice; its default is the zone set for the user's organization, shown
+  only when it is not the user's.
 - **States:** no calendar yet creates the default one; an unreachable subscription shows its
   last fetch and a warning chip in the rail.
 - **Devices:** phone (day and agenda views; a tap creates with the quick form maximized).
@@ -1596,7 +1604,7 @@ records who saved each version and the page's moves. Until the editor lands, the
 | `Appearance` | single | Look | dark mode (`QUASAR_DARK`), left drawer (`QUASAR_LEFT_OPEN`), density, start app | | `org.moqui.impl.UserServices.set#Preference` | the account menu toggles today |
 | `Keymap` | list, editable rows | Every binding | scope, action, keys, default; reset | a key capture field by `render-mode` | `set#Preference` `KEYMAP` (JSON) | Zimbra shortcuts page; Gmail keyboard settings |
 | `MailDefaults` | single | How mail behaves | reading pane (right, bottom, off), conversation view, mark read after n seconds, archive opens next, undo send seconds, default account, signature placement, swipe actions on a phone | | `set#Preference` | Gmail and Outlook settings; Nextcloud Mail settings |
-| `CalendarDefaults` | single | How the calendar opens and new events start | week starts on, working hours (`WetAvailable`), default duration, default reminder, show week numbers, time zone for the grid | | `set#Preference`; `WorkEffort` `WetAvailable` rows | Nextcloud Calendar settings; Google Calendar |
+| `CalendarDefaults` | single | How the calendar opens and new events start | week starts on, working hours (`WetAvailable`), default duration, default reminder, show week numbers, a second time zone for the grid's hours (default the zone set for the user's organization; the user's own zone is on Account) | | `set#Preference`; `WorkEffort` `WetAvailable` rows | Nextcloud Calendar settings; Google Calendar |
 | `Sounds` | single | Notification, chat and call sounds | notification sound, chat sound, call ringtone | | `set#Preference` | Zimbra notifications page |
 
 ### NotificationSettings
