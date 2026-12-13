@@ -20,6 +20,9 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.Party partyId="BOSS_ACCT_ORG" pseudoId="ACCTDEMO" partyTypeEnumId="PtyOrganization" ownerPartyId="BOSS_ACCT_ORG"/>
     <mantle.party.Organization partyId="BOSS_ACCT_ORG" organizationName="Accounting Demo Company"/>
     <mantle.party.PartyRole partyId="BOSS_ACCT_ORG" roleTypeId="OrgInternal"/>
+    <!-- the billing address its payment reminders are sent from (Collections' fromAddress; a send with no From is refused) -->
+    <mantle.party.contact.ContactMech contactMechId="BOSS_ACCT_ORG_BE" contactMechTypeEnumId="CmtEmailAddress" infoString="billing@acctdemo.example"/>
+    <mantle.party.contact.PartyContactMech partyId="BOSS_ACCT_ORG" contactMechId="BOSS_ACCT_ORG_BE" contactMechPurposeId="EmailBilling" fromDate="2026-01-01 00:00:00"/>
     <mantle.ledger.LedgerServices.initPartyAccountingConfiguration sourcePartyId="DefaultSettings"
             organizationPartyId="BOSS_ACCT_ORG" realTimeGlSummary="Y"/>
     <!-- An organization whose accounting is not set up: Home offers it Setup first, and the setup walk

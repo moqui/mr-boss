@@ -357,7 +357,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <!-- the expiry list's Scrap: the adjustment task's Scrap dialog with this asset (P6) -->
-                                    <field name="scrap" hide="!(expiring &amp;&amp; warehouse.capabilities.adjust)">
+                                    <!-- the expiry list's action stays as the list narrows: priority 1 -->
+                                    <field name="scrap" hide="!(expiring &amp;&amp; warehouse.capabilities.adjust)" priority="1">
                                         <conditional-field
                                                 condition="quantityOnHand &gt; 0 &amp;&amp; statusId != 'AstQuarantine'">
                                             <link url="../Adjustments" text="Scrap" link-type="anchor" icon="sym_o_delete"

@@ -154,7 +154,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${statusText}" type="div" style="text-caption m-muted" condition="!statusId?.endsWith('Requested')"/>
                         </default-field>
                     </field>
-                    <field name="decide" align="right">
+                    <!-- the row's primary action stays as the list narrows (a phone keeps Approve): priority 1 -->
+                    <field name="decide" align="right" priority="1">
                         <default-field title="">
                             <section name="DecideActions" condition="canDecide">
                                 <widgets>

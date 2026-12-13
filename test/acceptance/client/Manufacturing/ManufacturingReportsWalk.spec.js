@@ -45,6 +45,8 @@ feature("a reader's cost report has the quantities and no money columns; a finan
         const finance = pages["manufacturing.finance:1280"]
         finance.goto(reports + "ProductionCostReport?basis=open&facilityId=ZIRET_WH").status == 200
         waitForText(finance, "Allocated to output")
+        // the amounts leave the 1280 px list too wide for every column: its +n control shows the ones it left out
+        if (finance.locator(".m-cols-more").count() > 0) finance.locator(".m-cols-more").first().click()
         finance.text().includes("Cost close")
     }
 })

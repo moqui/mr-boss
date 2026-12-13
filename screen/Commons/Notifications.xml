@@ -253,7 +253,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="caption"><default-field title="Summary"><display/></default-field></field>
                             <field name="requestedByName"><default-field title="Requested by"><display/></default-field></field>
                             <field name="whenText"><default-field title="Waiting since"><display/></default-field></field>
-                            <field name="decide" align="right"><default-field title="">
+                            <!-- the row's decision stays as the list narrows (a phone keeps Approve): priority 1 -->
+                            <field name="decide" align="right" priority="1"><default-field title="">
                                 <container style="row no-wrap justify-end items-center q-gutter-xs">
                                     <link url="approve" link-type="hidden-form-link" btn-type="success" icon="sym_o_check" text="Approve"
                                             parameter-map="{notificationMessageId:notificationMessageId}"/>

@@ -697,7 +697,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <display/>
                                 </default-field>
                             </field>
-                            <field name="errorMessage">
+                            <!-- a row's error is what the review is for: it stays as the list narrows (a phone keeps it), priority 1 -->
+                            <field name="errorMessage" priority="1">
                                 <default-field title="Error">
                                     <display/>
                                 </default-field>
