@@ -59,9 +59,22 @@ spec({
 
 feature("AudienceImport renders an import's header, evidence, counts and rows with outcomes, masked addresses and reasons", {
     when() {
-        return {detail: asUser(users.audience, () => page("Audiences/AudienceImport", {audienceImportId: ids.fairImportId}))}
+        // the expiry as loaded: 27 days after the load day (load#CampaignDatesDemo), a --db snapshot up to a day old. Past it the
+        // nightly purge and retention jobs clear the rows this page shows
+        const loaded = system(() =>
+            ec.entity
+                .find("mantle.marketing.contact.AudienceImport")
+                .condition("audienceImportId", ids.fairImportId)
+                .disableAuthz()
+                .one()
+        )
+        return {
+            expireDays: (ec.user.timestampMillis(loaded.expireDate) - Date.now()) / 86400000,
+            detail: asUser(users.audience, () => page("Audiences/AudienceImport", {audienceImportId: ids.fairImportId}))
+        }
     },
-    then({detail}) {
+    then({expireDays, detail}) {
+        expireDays > 25 && expireDays < 28
         detail.status == 200 && detail.errors.length == 0
         detail.output.includes("fall-fair-signups.csv")
         detail.output.includes("Store announcements")

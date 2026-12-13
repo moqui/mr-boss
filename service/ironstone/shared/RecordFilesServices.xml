@@ -340,12 +340,10 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     return names[userId]
                 }
+                const keptFiles = ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js')
                 for (const value of rows.slice(0, limit || 200)) {
                     const row = value.getMap()
-                    // a production instruction is published once and only ended (Mantle store#OperationInstruction)
-                    const immutable = row.isImmutable === 'Y' || (isPayment && !!content.paymentContentLocked) ||
-                            (entityName === 'mantle.work.effort.WorkEffort' && row.contentTypeEnumId === 'WectInstruction') ||
-                            (content.protectedContentIds || []).includes(String(row.workEffortContentId))
+                    const immutable = keptFiles.kept(content, row, entityName)
                     const location = row.contentLocation ? String(row.contentLocation) : ''
                     const fileName = location ? baseName(location) : null
                     const key = {}
@@ -666,7 +664,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A path of the records drive that is in the record's own folder, for the versions, downloads and new
             versions of the record's files: the record must be one the user may see (get#RecordInfo, R5) and the path in the
             folder ironstone.commons.DriveServices.get#RecordFolder finds for it; with requireChange the user must be the one who added
-            the file (its content row's userId) or one the record's authorization lets update the record.</description>
+            the file (its content row's userId) or one the record's authorization lets update the record, and the file not one
+            that is kept as it is (RecordTrash.js kept).</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -712,8 +711,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const row = rows.find((item) => String(item.contentLocation || '') === `${folder.rootLocation}/${path}`)
                 contentRow = row ? row.getMap() : null
                 const location = `${folder.rootLocation}/${path}`
-                const protectedIds = content?.protectedContentIds || []
-                const immutablePath = rows.some((item) => (item.getMap().isImmutable === 'Y' || protectedIds.includes(String(item.workEffortContentId))) &&
+                const keptFiles = ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js')
+                const immutablePath = rows.some((item) => keptFiles.kept(content, item.getMap(), entityName) &&
                     (item.contentLocation === location || String(item.contentLocation || '').startsWith(location + '/')))
                 // SEC-BAP-95: check#MayChangeRecord (the owning app's rule, the record's owners and managers, else the user's own grant)
                 const mayChangeRecord = (rule, name) => !!ec.service.sync().name('ironstone.shared.ChatterServices.check#MayChangeRecord')

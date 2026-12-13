@@ -230,8 +230,7 @@ feature("the operator pauses, resumes and asks for a run; a topic's default and 
             operationKey: "spec-adm-job-run"
         })
         out.lockMoved = Number(row(LOCK, {jobName: jobs.registered}).lastRunTime) < Number(before.lastRunTime)
-        // read at once: the request ran nothing itself, and the scheduler's next pass (a catch-up one comes within a second
-        // when due jobs waited) may take the job due from then on
+        // the request ran nothing itself, and no scheduled job starts in a spec run: the job stays due
         out.lockHolder = row(LOCK, {jobName: jobs.registered}).jobRunId ?? null
         out.runsAfterRequest = system(() => find(RUN, {jobName: jobs.registered}).count())
         out.state = jobRevision(jobs.registered).state
