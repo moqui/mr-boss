@@ -6,6 +6,7 @@
 // Run: ./moq accept mr-boss --spec SalesSetupUsable
 const lib = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const S = "mantle.sales.OpportunityServices."
 const westPipeline = "BOSS_SAL_PL_WEST"
 const state = {}
@@ -129,14 +130,9 @@ feature("Admin's Health names a pipeline without stages with its fix place; the 
             })
         )
         const check = Array.from(health.checks || []).find(row => row.checkKey === "sales.pipelineStages")
-        const index = asUser(users.admin, () =>
-            ec.screen
-                .makeTest()
-                .rootScreen("component://mr-boss/screen/Admin.xml")
-                .renderMode("html")
-                .render("Settings/SettingsHome", {}, null)
-        )
-        return {created, check, index: {status: index.status, output: String(index.output || "")}}
+        // from the webroot, so that Sales' //Sales path resolves as it does in the shell
+        const index = asUser(users.admin, () => webPage("Admin", "Settings/SettingsHome", {}, "html"))
+        return {created, check, index}
     },
     then({created, check, index}) {
         check != null
@@ -145,6 +141,7 @@ feature("Admin's Health names a pipeline without stages with its fix place; the 
         check.fixId == created.salesPipelineId
         index.status == 200
         index.output.includes("Sales settings")
-        index.output.includes("/qapps/Sales/Settings")
+        // a screen link the resolver gives, not a literal /qapps URL
+        linkTo(index.output, "Sales/Settings", {subscreens: true}) != "" && !index.output.includes("/qapps/Sales/Settings")
     }
 })

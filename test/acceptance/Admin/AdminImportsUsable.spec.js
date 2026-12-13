@@ -12,6 +12,7 @@
 // Run: ./moq accept mr-boss --spec AdminImportsUsable
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, page} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const T = "org.moqui.admin.DataTransferServices."
 const INVITATION = "mantle.party.UserInvitation"
 const run = String(Date.now()).slice(-7)
@@ -373,8 +374,9 @@ feature("Accounting's statement imports appear in Imports with a link to their o
         })
         out.statementImportId = statementImportId
         // an instance administrator (who reads Accounting) and the Retail data operator (who may not read a bank)
-        out.system = screen("Admin", users.system, "Data/Imports", {targetId: "statementImports"}, "qvt")
-        out.data = screen("Admin", users.data, "Data/Imports", {}, "qvt")
+        // from the webroot, so that the owner's //Accounting path resolves as it does in the shell
+        out.system = asUser(users.system, () => webPage("Admin", "Data/Imports", {targetId: "statementImports"}, "html"))
+        out.data = asUser(users.data, () => webPage("Admin", "Data/Imports", {}, "html"))
         // the link is the owner's own place, which the owner opens by its own rules
         out.owner = screen(
             "Accounting",
@@ -396,14 +398,16 @@ feature("Accounting's statement imports appear in Imports with a link to their o
         out.system.status == 200 && out.system.errors.length == 0
         out.system.output.includes("usable-statement-" + run + ".csv")
         out.system.output.includes("Open in Accounting")
-        out.system.output.includes("/qapps/Accounting/Banking/StatementImport?")
-        out.system.output.includes("statementImportId=" + out.statementImportId)
+        // the owner's screen is a screen link the resolver gives, not a literal /qapps URL
+        linkTo(out.system.output, "Accounting/Banking/StatementImport").includes("statementImportId=" + out.statementImportId)
+        !out.system.output.includes("/qapps/Accounting/Banking/StatementImport")
         !out.system.output.includes("USABLE PRIVATE BANK LINE")
         // the targets that keep no runs yet are listed with their place
         out.data.status == 200 && out.data.errors.length == 0
         out.data.output.includes("Keeps no runs yet")
-        out.data.output.includes("/qapps/Commons/Contacts/Import")
-        out.data.output.includes("/qapps/Projects/WorkItems/Import")
+        // an owner's wizard is named; it is a screen link only where the owner's app opens to the viewer, never a /qapps URL
+        out.data.output.includes("own wizard")
+        !out.data.output.includes("/qapps/Commons/Contacts/Import") && !out.data.output.includes("/qapps/Projects/WorkItems/Import")
         !out.data.output.includes("usable-statement-" + run + ".csv")
         out.owner.status == 200
         // an owner's run has no detail in Admin

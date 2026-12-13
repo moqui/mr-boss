@@ -467,6 +467,7 @@ const sweepRecords = {
     "WorkOrders/WorkOrderDetail/Costs": {workEffortId: ids.beltOrderId},
     "WorkOrders/WorkItemDetail": {workEffortId: ids.followUpTaskId},
     "WorkOrders/MaterialIssueReceipt": {workEffortId: ids.inProgressOrderId},
+    "WorkOrders/ShareLocation": {workEffortId: ids.inProgressOrderId},
     "WorkOrders/InventoryAvailability": {productId: ids.gasketId},
     "WorkOrders/OrderDetail": {orderId: ids.rewindOrderId},
     "Requests/RequestDetail": {requestId: ids.triagedRequestId},

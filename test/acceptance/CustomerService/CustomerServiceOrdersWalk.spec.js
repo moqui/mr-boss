@@ -9,6 +9,7 @@
 // Run: ./moq accept mr-boss --spec CustomerServiceOrdersWalk
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, invoke, refusal} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const webroot = "component://webroot/screen/webroot.xml"
 const capture = ec.factory.getTool("MailCapture")
 const rows = (entity, conditions) => system(() => Array.from(ec.entity.find(entity).condition(conditions).list()))
@@ -54,7 +55,8 @@ feature(
     "the agent finds Joe by email, opens Customer360 with the open case and orders and no payment details, and a held order's reason read only",
     {
         when() {
-            const found = html(users.agent, "Customers/Customers", {term: "joe@public.com"})
+            // from the webroot, so that the row's screen link resolves as it does in the shell
+            const found = asUser(users.agent, () => webPage("CustomerService", "Customers/Customers", {term: "joe@public.com"}, "html"))
             const cases = html(users.agent, "Customers/Customer360/ServiceCases", {customerPartyId: ids.customerId})
             const ordersTab = html(users.agent, "Customers/Customer360/ServiceOrders", {customerPartyId: ids.customerId})
             const overview = html(users.agent, "Customers/Customer360/ServiceOverview", {customerPartyId: ids.customerId})
@@ -63,7 +65,8 @@ feature(
         },
         then({found, cases, ordersTab, overview, held}) {
             found.errors == []
-            found.output.includes("Customer360?customerPartyId=" + ids.customerId)
+            // a row opens Customer360 on its ServiceOverview tab (CS-UI-003)
+            linkTo(found.output, "Customers/Customer360/ServiceOverview").includes("customerPartyId=" + ids.customerId)
             cases.errors == []
             cases.output.includes(ids.thermostatCaseId)
             ordersTab.output.includes(ids.deliveredOrderId)

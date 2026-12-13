@@ -218,7 +218,8 @@ feature("a merchandiser reads StoreDetail but cannot save; another organization'
         read.output.includes("Ziziwork Retail Store")
         opened(readGeneral)
         !readGeneral.output.includes("Reason for the change")
-        save.errors.join(" ").includes("COMMERCE_STORE_EDIT")
+        // the refusal names the access in words (COMMERCE_STORE_EDIT is its permission)
+        save.errors.join(" ").includes("PERMISSION_DENIED") && save.errors.join(" ").includes("store editing access")
         name == "Ziziwork Retail Store"
         other.status == 200
         other.output.includes("is not available")

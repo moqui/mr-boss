@@ -17,6 +17,7 @@
 // Run: ./moq accept mr-boss --spec AdminRecoveryUsable
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {users, asUser, system, invoke, page} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const O = "org.moqui.admin.OperationServices."
 const I = "mantle.product.StoreChannelServices."
 const MESSAGE = "moqui.service.message.SystemMessage"
@@ -205,10 +206,10 @@ feature(
                     })
             })
             out.held = queueRow(walk.failedIds[0])
-            out.listed = post(users.operations, "Integrations/SystemMessages", {
-                systemMessageRemoteId: walk.remoteId,
-                state: "all"
-            })
+            // from the webroot, so that the owner's //Commerce path resolves as it does in the shell
+            out.listed = asUser(users.operations, () =>
+                webPage("Admin", "Integrations/SystemMessages", {systemMessageRemoteId: walk.remoteId, state: "all"}, "html")
+            )
             return out
         },
         then(out) {
@@ -224,7 +225,8 @@ feature(
             out.held.ownerRef == walk.remoteId
             opened(out.listed)
             out.listed.output.includes("Store channels") && out.listed.output.includes(ext(2))
-            out.listed.output.includes("Commerce/Integrations/IntegrationDetail")
+            // the owner's screen is a screen link the resolver gives, not a literal /qapps URL
+            linkTo(out.listed.output, "Commerce/Integrations/IntegrationDetail") != ""
             // never a message's content
             !out.listed.output.includes(itemId)
         }

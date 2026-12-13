@@ -8,6 +8,7 @@
 // Run: ./moq accept mr-boss --spec MarketingReadinessWalk
 const lib = ec.resource.script("component://mr-boss/test/Marketing/MarketingSpecLib.js")
 const {ids, users, asUser, system, page} = lib
+const {webPage, hostHrefs} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const entityLib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const M = "mantle.party.MessageServices."
 const capture = ec.factory.getTool("MailCapture")
@@ -193,13 +194,17 @@ feature("a profile with no bounce account reads not ready with its reason and a 
     when() {
         return {
             profiles: asUser(users.admin, () =>
-                page("Settings/SendingProfiles", {sendingProfileId: ids.servicesProfileId}, "html")
+                // from the webroot, so that the mail accounts' //Comms path resolves as it does in the shell
+                webPage("Marketing", "Settings/SendingProfiles", {sendingProfileId: ids.servicesProfileId}, "html")
             )
         }
     },
     then({profiles}) {
         profiles.output.includes("Not ready: nothing goes out from this profile")
         profiles.output.includes("No bounce account bounces@bounce.services.example")
-        profiles.output.includes("/qapps/Comms/Settings/MailAccounts")
+        // the fix place is named; it is a screen link the resolver gives (a link only where Comms' screen opens to the user),
+        // never a literal /qapps URL nor a //Comms address a browser reads as a host
+        profiles.output.includes("Comms: mail accounts") && !profiles.output.includes("/qapps/Comms/Settings/MailAccounts")
+        hostHrefs(profiles.output) == []
     }
 })

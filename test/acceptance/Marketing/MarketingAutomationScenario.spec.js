@@ -169,11 +169,30 @@ spec({
             state.quinn = person("Quinn")
             state.ruth = person("Ruth")
             state.sam = person("Sam", {account: true})
+            // the Retail profile's demo quiet hours (21:00 to 07:00 Chicago time) would hold the sends at those hours of a
+            // run; they are taken off for the scenario and put back after it (as MarketingClientFixtures does for the walks)
+            const profile = ec.entity.find("mantle.party.MessageSendingProfile").condition("sendingProfileId", ids.retailProfileId)
+                .disableAuthz().one()
+            state.quiet = profile ? {quietFrom: profile.quietFrom, quietThru: profile.quietThru} : null
+            if (profile && (profile.quietFrom || profile.quietThru)) {
+                profile.set("quietFrom", null)
+                profile.set("quietThru", null)
+                profile.update()
+            }
         })
     },
     cleanupSpec() {
         settle()
         capture.reset()
+        system(() => {
+            const profile = state.quiet && ec.entity.find("mantle.party.MessageSendingProfile")
+                .condition("sendingProfileId", ids.retailProfileId).disableAuthz().one()
+            if (profile) {
+                profile.set("quietFrom", state.quiet.quietFrom)
+                profile.set("quietThru", state.quiet.quietThru)
+                profile.update()
+            }
+        })
     }
 })
 

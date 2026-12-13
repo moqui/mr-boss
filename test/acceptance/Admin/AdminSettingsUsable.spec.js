@@ -10,6 +10,7 @@
 // Run: ./moq accept mr-boss --spec AdminSettingsUsable
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {users, asUser, system, invoke, page} = lib
+const {webPage} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const C = "org.moqui.admin.ConfigurationServices."
 const original = "Acceptance settings: ${count} checks to do"
 const keys = ["instance.displayName", "signin.newDeviceWindowDays"]
@@ -128,7 +129,8 @@ feature("a message is translated with its placeholder kept", {
 feature("ReferenceData sends a unit change to Products", {
     when() {
         return {
-            owner: asUser(users.system, () => page("Settings/ReferenceData", {text: "unit"})),
+            // from the webroot, so that the owner's //Products path resolves as it does in the shell
+            owner: asUser(users.system, () => webPage("Admin", "Settings/ReferenceData", {text: "unit"}, "html")),
             units: asUser(users.system, () => {
                 const result = ec.screen
                     .makeTest()
@@ -138,18 +140,20 @@ feature("ReferenceData sends a unit change to Products", {
                 ec.message.clearErrors()
                 return {status: result.status, output: String(result.output || "")}
             }),
-            configure: asUser(users.configure, () => page("Settings/ReferenceData", {}, "html")),
+            configure: asUser(users.configure, () => webPage("Admin", "Settings/ReferenceData", {}, "html")),
             index: asUser(users.configure, () => page("Settings/SettingsHome", {text: "reference"}, "html"))
         }
     },
     then({owner, units, configure, index}) {
         owner.status == 200 && owner.errors.length == 0
+        // the owner's screen is a screen link the resolver gives, not a literal /qapps URL
         owner.output.includes("Units of measure") &&
-            owner.output.includes("/qapps/Products/Units") &&
+            owner.output.includes('href="/apps/Products/Units') &&
+            !owner.output.includes("/qapps/Products/Units") &&
             owner.output.includes("Products")
         units.status == 200 && units.output.includes("Unit")
         // the configuration administrator is in no Products group: Admin links no unit screen to them and edits none itself
-        configure.status == 200 && !configure.output.includes("/qapps/Products/Units")
+        configure.status == 200 && configure.errors.length == 0 && !configure.output.includes("Products/Units")
         index.output.includes("Reference data")
     }
 })

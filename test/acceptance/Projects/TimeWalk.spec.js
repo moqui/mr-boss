@@ -1,6 +1,6 @@
 // The usable-when walk of IronStone Projects P6a (impl-projects.md P6; design-projects.md §8 MyTime, Timesheets, TimesheetDetail, §3
 // Home and QuickCreate) through the screens' transitions, with authorization on: in a project of its own (TWK, john.doe its manager
-// and joe.developer a programmer), in a week of December 2026, joe adds a row, times work with the timer (one runs at a time: a
+// and joe.developer a programmer), in a week of December 2037, joe adds a row, times work with the timer (one runs at a time: a
 // start on another item stops the first), types hours in the grid and logs one entry in full; bob.developer may not see his week;
 // joe submits it, and the week is locked; john.doe finds it in Timesheets' To approve, opens TimesheetDetail and returns it with a
 // reason; joe sees the reason, fixes the week and submits again; john.doe approves it from Timesheets. The screens render along the
@@ -9,8 +9,9 @@
 // Run: ./moq accept mr-boss --spec TimeWalk
 const webroot = "component://webroot/screen/webroot.xml"
 const PROJECT = "TWK"
-// a moment of a day of the week of Monday December 7, 2026, in the session's time zone
-const at = (day, hour, minute) => Number(String(ec.l10n.parseTimestamp(`2026-12-${String(day).padStart(2, "0")} ${String(hour).padStart(2, "0")}:${String(minute || 0).padStart(2, "0")}:00.000`,
+// a moment of a day of the week of Monday December 7, 2037, in the session's time zone: a week far from the demo's time,
+// which load#TimeDemo logs in the week the data is loaded and the two before it, so the walk's week starts empty
+const at = (day, hour, minute) => Number(String(ec.l10n.parseTimestamp(`2037-12-${String(day).padStart(2, "0")} ${String(hour).padStart(2, "0")}:${String(minute || 0).padStart(2, "0")}:00.000`,
         "yyyy-MM-dd HH:mm:ss.SSS")))
 let now = null
 
@@ -47,7 +48,7 @@ function as(username, run) {
     try { return run() } finally { login("john.doe"); if (now) ec.user.setEffectiveTime(now) }
 }
 const setNow = (millis) => { now = millis; ec.user.setEffectiveTime(millis) }
-const weekOf = (who, partyId) => as(who, () => json("Time/MyTime/week", Object.assign({ weekDate: "2026-12-09" }, partyId ? { partyId } : {})).json)
+const weekOf = (who, partyId) => as(who, () => json("Time/MyTime/week", Object.assign({ weekDate: "2037-12-09" }, partyId ? { partyId } : {})).json)
 const rowOf = (week, id) => Array.from(week.rowList).find((row) => row.workEffortId === id)
 const sheetId = () => sys(() => ec.entity.find("mantle.work.time.Timesheet").condition({ partyId: "ORG_ZIZI_JD" })
         .condition("fromDate", "less-equals", new Date(at(9, 12))).condition("thruDate", "greater-than", new Date(at(9, 12))).one()?.timesheetId)
@@ -82,7 +83,7 @@ spec({
 feature("joe opens an empty week, adds a row, and times TWK-1 then switches the timer to TWK-2: one runs at a time", {
     when() {
         const empty = weekOf("joe.developer")
-        const added = as("joe.developer", () => post("Time/MyTime/rows", { change: "add", weekDate: "2026-12-09", workEffortId: "TWK-2" }))
+        const added = as("joe.developer", () => post("Time/MyTime/rows", { change: "add", weekDate: "2037-12-09", workEffortId: "TWK-2" }))
         const options = as("joe.developer", () => json("Time/MyTime/itemOptions", { term: "Timer" }).json)
         const started = as("joe.developer", () => post("Time/MyTime/startTimer", { workEffortId: "TWK-1" }))
         setNow(at(7, 10, 30))
@@ -94,7 +95,7 @@ feature("joe opens an empty week, adds a row, and times TWK-1 then switches the 
         return { empty, added, options, started, switched, running, stopped, after: weekOf("joe.developer") }
     },
     then({ empty, added, options, started, switched, running, stopped, after }) {
-        empty.week.weekStart == "2026-12-07"
+        empty.week.weekStart == "2037-12-07"
         empty.week.rowList.length == 0
         empty.week.timesheet.statusId == "TmshInProcess"
         empty.week.access.canSubmit == true
@@ -103,10 +104,10 @@ feature("joe opens an empty week, adds a row, and times TWK-1 then switches the 
         started.json.timeEntryId != null
         switched.json.messageInfos[0].message.includes("Switched")
         running.week.timer.workEffortId == "TWK-2"
-        rowOf(running.week, "TWK-1").cells["2026-12-07"].hours == 1.5
+        rowOf(running.week, "TWK-1").cells["2037-12-07"].hours == 1.5
         stopped.json.stopped == true
         stopped.json.messageInfos[0].message.includes("1.50 h")
-        rowOf(after.week, "TWK-2").cells["2026-12-07"].hours == 1.5
+        rowOf(after.week, "TWK-2").cells["2037-12-07"].hours == 1.5
         after.week.timer == null
         after.week.total == 3
     },
@@ -116,15 +117,15 @@ feature("joe types hours in the grid and logs one entry in full; the grid's rule
     when() {
         setNow(at(11, 16))
         const cell = (workEffortId, day, hours) => as("joe.developer", () => post("Time/MyTime/saveCell", { workEffortId, day, hours }))
-        const monday = cell("TWK-2", "2026-12-07", "3")
-        const second = as("joe.developer", () => post("Time/MyTime/saveEntry", { workEffortId: "TWK-2", day: "2026-12-07", fromTime: "14:00", thruTime: "15:00" }))
-        const tuesday = cell("TWK-1", "2026-12-08", "7.6")
-        const tuesday2 = cell("TWK-2", "2026-12-08", "0.5")
-        const several = cell("TWK-2", "2026-12-07", "2")
-        const full = as("joe.developer", () => post("Time/MyTime/saveEntry", { workEffortId: "TWK-1", day: "2026-12-09", fromTime: "08:30", thruTime: "17:00",
+        const monday = cell("TWK-2", "2037-12-07", "3")
+        const second = as("joe.developer", () => post("Time/MyTime/saveEntry", { workEffortId: "TWK-2", day: "2037-12-07", fromTime: "14:00", thruTime: "15:00" }))
+        const tuesday = cell("TWK-1", "2037-12-08", "7.6")
+        const tuesday2 = cell("TWK-2", "2037-12-08", "0.5")
+        const several = cell("TWK-2", "2037-12-07", "2")
+        const full = as("joe.developer", () => post("Time/MyTime/saveEntry", { workEffortId: "TWK-1", day: "2037-12-09", fromTime: "08:30", thruTime: "17:00",
             breakHours: "0.5", billable: "N", workTypeEnumId: "WktpDevelopment", comments: "Keyboard moves between cells" }))
-        const thursday = cell("TWK-1", "2026-12-10", "6")
-        const cleared = cell("TWK-1", "2026-12-10", "")
+        const thursday = cell("TWK-1", "2037-12-10", "6")
+        const cleared = cell("TWK-1", "2037-12-10", "")
         const bob = weekOf("bob.developer", "ORG_ZIZI_JD")
         return { monday, second, tuesday, tuesday2, several, full, thursday, cleared, bob, week: weekOf("joe.developer").week }
     },
@@ -139,12 +140,12 @@ feature("joe types hours in the grid and logs one entry in full; the grid's rule
         thursday.json.hours == 6
         cleared.json != null
         bob.notAvailable == true
-        rowOf(week, "TWK-1").cells["2026-12-08"].hours == 7.5
-        rowOf(week, "TWK-1").cells["2026-12-09"].hours == 8
-        rowOf(week, "TWK-1").cells["2026-12-10"].hours == 0
-        week.entryList.find((entry) => entry.day == "2026-12-09").billable == false
-        rowOf(week, "TWK-2").cells["2026-12-07"].hours == 4
-        rowOf(week, "TWK-2").cells["2026-12-07"].entryIds.length == 2
+        rowOf(week, "TWK-1").cells["2037-12-08"].hours == 7.5
+        rowOf(week, "TWK-1").cells["2037-12-09"].hours == 8
+        rowOf(week, "TWK-1").cells["2037-12-10"].hours == 0
+        week.entryList.find((entry) => entry.day == "2037-12-09").billable == false
+        rowOf(week, "TWK-2").cells["2037-12-07"].hours == 4
+        rowOf(week, "TWK-2").cells["2037-12-07"].entryIds.length == 2
         week.total == 21.5
         week.billableTotal == 13.5
         week.dayList[0].below == true
@@ -153,8 +154,8 @@ feature("joe types hours in the grid and logs one entry in full; the grid's rule
 
 feature("joe submits the week: it is locked; john.doe finds it in To approve and opens TimesheetDetail; bob may not", {
     when() {
-        const submitted = as("joe.developer", () => post("Time/MyTime/decide", { action: "submit", weekDate: "2026-12-09" }))
-        const locked = as("joe.developer", () => post("Time/MyTime/saveCell", { workEffortId: "TWK-1", day: "2026-12-11", hours: "4" }))
+        const submitted = as("joe.developer", () => post("Time/MyTime/decide", { action: "submit", weekDate: "2037-12-09" }))
+        const locked = as("joe.developer", () => post("Time/MyTime/saveCell", { workEffortId: "TWK-1", day: "2037-12-11", hours: "4" }))
         const list = render("apps/Projects/Time/Timesheets", { list: "toApprove" })
         const rows = sys(() => call("ironstone.projects.TimeServices.find#TimesheetRows", { list: "toApprove" })).rowList
         const detail = render("apps/Projects/Time/TimesheetDetail", { timesheetId: sheetId() })
@@ -184,9 +185,9 @@ feature("john.doe returns the week with a reason; joe sees it, fixes Friday and 
         const returned = post("Time/TimesheetDetail/decide", { timesheetId: sheetId(), action: "return", reason: "Friday is missing: add the review you did" })
         const seen = weekOf("joe.developer").week
         setNow(at(11, 17))
-        const fixed = as("joe.developer", () => post("Time/MyTime/saveCell", { workEffortId: "TWK-2", day: "2026-12-11", hours: "4" }))
-        const again = as("joe.developer", () => post("Time/MyTime/decide", { action: "submit", weekDate: "2026-12-09" }))
-        return { returned, seen, fixed, again, tui: as("joe.developer", () => render("apps/Projects/Time/MyTimeTui", { weekDate: "2026-12-09" })) }
+        const fixed = as("joe.developer", () => post("Time/MyTime/saveCell", { workEffortId: "TWK-2", day: "2037-12-11", hours: "4" }))
+        const again = as("joe.developer", () => post("Time/MyTime/decide", { action: "submit", weekDate: "2037-12-09" }))
+        return { returned, seen, fixed, again, tui: as("joe.developer", () => render("apps/Projects/Time/MyTimeTui", { weekDate: "2037-12-09" })) }
     },
     then({ returned, seen, fixed, again, tui }) {
         returned.errors == ""

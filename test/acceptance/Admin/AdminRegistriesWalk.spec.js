@@ -6,6 +6,7 @@
 // Run: ./moq accept mr-boss --spec AdminRegistriesWalk
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {users, outsiders, asUser, refusal} = lib
+const {webPage, linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const opened = rendered => rendered.status === 200 && rendered.errors.length === 0
 const appPage = (root, path, parameters = {}) => {
     const result = ec.screen
@@ -24,7 +25,8 @@ const appPage = (root, path, parameters = {}) => {
 
 feature("Home names the mail and backup warnings with their fix links for an instance administrator", {
     when() {
-        return {home: asUser(users.system, () => lib.page("Home"))}
+        // from the webroot, so that a fix place's //Admin path resolves as it does in the shell
+        return {home: asUser(users.system, () => webPage("Admin", "Home", {}, "html"))}
     },
     then({home}) {
         home.status == 200
@@ -32,11 +34,12 @@ feature("Home names the mail and backup warnings with their fix links for an ins
         home.output.includes("The SYSTEM mail server has no SMTP host, so the instance sends no mail")
         home.output.includes("The nightly database backup is paused")
         home.output.includes("Backups are not mirrored off the server")
-        // the mail server's fix place is the mail relays, Admin's own (the framework's adminMailRelay route)
-        home.output.includes("/qapps/Admin/Protocols/MailRelays")
-        home.output.includes("/qapps/Admin/Operations/JobDetail?jobName=backup_EmbeddedDatabase_daily")
-        // an anchor's address in html, its ampersand escaped
-        home.output.includes("/qapps/Admin/Integrations/ConnectionDetail?adapterKey=remote&amp;connectionKey=EmbeddedDbBackup")
+        // the mail server's fix place is the mail relays, Admin's own (the framework's adminMailRelay route); each fix place
+        // is a screen link the resolver gives, not a literal /qapps URL
+        linkTo(home.output, "Admin/Protocols/MailRelays") != ""
+        linkTo(home.output, "Admin/Operations/JobDetail").includes("jobName=backup_EmbeddedDatabase_daily")
+        linkTo(home.output, "Admin/Integrations/ConnectionDetail").includes("adapterKey=remote&connectionKey=EmbeddedDbBackup")
+        !home.output.includes("/qapps/Admin/")
     }
 })
 
@@ -88,7 +91,8 @@ feature("the settings index opens Warehouse's settings for a warehouse manager, 
     when() {
         const user = outsiders.warehouseManager
         return {
-            index: asUser(user, () => lib.page("Settings/SettingsHome", {}, "html")),
+            // from the webroot, so that Warehouse's //Warehouse path resolves as it does in the shell
+            index: asUser(user, () => webPage("Admin", "Settings/SettingsHome", {}, "html")),
             areas: ["Home", "Operations", "Agents", "System"].filter(area =>
                 opened(asUser(user, () => lib.page(area, {}, "html")))
             ),
@@ -98,7 +102,7 @@ feature("the settings index opens Warehouse's settings for a warehouse manager, 
     },
     then({index, areas, warehouseSettings, launcher}) {
         opened(index)
-        index.output.includes("/qapps/Warehouse/Settings/Index")
+        linkTo(index.output, "Warehouse/Settings/Index") != "" && !index.output.includes("/qapps/Warehouse/Settings/Index")
         areas == []
         opened(warehouseSettings)
         !launcher.includes("Admin")
