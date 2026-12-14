@@ -2064,7 +2064,7 @@ and service names, and `Shared/SupplyPlanning`, which Purchasing mounts when it 
   requirement's organization (R-SA-15) is a RequirementParty in the OrgInternal role, not a new field
   (impl-drawers-commons §4); `Requirement.quantityUomId` (crosscut §3.20).
 - **`mantle.product.SupplyPlanningServices`:**
-  - `run#SupplyPlan`, under `SUPPLY_PLAN_RUN`: one current run per organization and facility set; it nets
+  - `run#SupplyPlan`, under `SUPPLY_PLAN_RUN`: each facility in one current run of the organization; it nets
     `get#InventoryProjectedInfo`, drafts' WeptConsume and WeptProduce rows included, by the run's line and its parent
     warehouse, with kit assemblies told apart from production (F16); it explodes make demand through
     `get#BomExplosion`'s requirements and nets level by level (§4, Q8; F24): a non-phantom sub-assembly nets against

@@ -113,7 +113,9 @@ function planContext(p) {
         )
         const run = planned.find(row => row.organizationPartyId === preferred) || planned[0]
         const plannedId = run
-            ? rows("mantle.request.requirement.PlanningRunFacility", {planningRunId: run.planningRunId})[0]?.facilityId
+            ? rows("mantle.request.requirement.PlanningRunFacility", {planningRunId: run.planningRunId}).find(
+                  row => !row.supersededByRunId
+              )?.nodeFacilityId
             : null
         facilityId = plannedId || (facilities.find(row => row.ownerPartyId === preferred) || facilities[0])?.facilityId || null
     }

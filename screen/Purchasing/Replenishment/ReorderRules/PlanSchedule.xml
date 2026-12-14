@@ -68,7 +68,6 @@ along with this software (see the LICENSE.md file). If not, see
                 <message type="success">Plan calculated: ${ran.suggestionCount} suggestions, ${ran.exceptionCount} with an
                 exception</message>
             </if>
-            <if condition="ran.skippedText"><message type="warning">${ran.skippedText}</message></if>
         </actions>
         <default-response url=".">
             <parameter name="planFacilityId"/>
@@ -89,6 +88,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="schedule" from="plan?.schedule || {}"/>
         <set field="planned" from="(plan?.facilityIds || []).length &gt; 0"/>
         <set field="mayPlanRest" from="!schedule.exists &amp;&amp; !(plan?.schedules || []).some(row =&gt; row.plansRest)"/>
+        <!-- the facility shown is planned by a schedule that does not name it, with one above it or the rest -->
+        <set field="mayPlanAlone" from="!!can.plan &amp;&amp; !!schedule.exists &amp;&amp; !(schedule.namedFacilityIds || []).includes(planFacilityId)
+                &amp;&amp; (!planScheduleId || (schedule.facilityIds || []).includes(planFacilityId))"/>
         <set field="run" from="plan?.run || null"/>
         <set field="buyCount" from="(plan?.suggestions || []).filter(row =&gt; row.methodEnumId == 'PsmBuy').length"/>
         <set field="otherSchedules" from="(plan?.schedules || []).filter(row =&gt; row.planScheduleId != schedule.planScheduleId)"/>
@@ -130,6 +132,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Plan schedule of ${plan.organizationName}"/>
                     <box-toolbar>
+                        <link url="storeSchedule" text="Schedule ${planContext.facilityName} on its own" link-type="hidden-form"
+                                btn-type="default" icon="sym_o_event_repeat" condition="mayPlanAlone"
+                                parameter-map="{planFacilityId:planFacilityId}"
+                                confirmation="Start a schedule for ${planContext.facilityName}, paused until you turn it on? The one that plans it now leaves it."/>
                         <link url="removeSchedule" text="Remove" link-type="hidden-form" btn-type="danger" icon="sym_o_delete"
                                 condition="can.plan &amp;&amp; schedule.exists"
                                 parameter-map="{planFacilityId:planFacilityId, planScheduleId:schedule.planScheduleId}"
@@ -144,6 +150,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Plans ${schedule.facilityNames}${schedule.plansRest ? ' (every facility no other schedule names)' : ''}"
                                 type="p" style="text-caption m-muted"
                                 condition="planned &amp;&amp; (schedule.plansRest || schedule.facilityIds?.length &gt; 1)"/>
+                        <label text="Without ${schedule.withoutFacilityNames}, which another schedule plans." type="p"
+                                style="text-caption m-muted" condition="schedule.withoutFacilityNames"/>
                         <label text="No facility left: other schedules plan every warehouse and plant." type="p"
                                 condition="schedule.exists &amp;&amp; !planned"/>
                         <label text="${schedule.lastRunMessage}" type="p" style="text-negative"
@@ -162,7 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field name="scheduleScope">
-                                        <conditional-field condition="mayPlanRest" title="Plans">
+                                        <conditional-field condition="mayPlanRest" title="Facilities to plan">
                                             <drop-down>
                                                 <option key="facility" text="This facility"/>
                                                 <option key="rest" text="Every facility no other schedule names"/>
@@ -253,6 +261,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${run ? ['Calculated ' + run.ageText, 'as of ' + run.planDateText, run.suggestionCount + ' suggestions',
                                 buyCount + ' to buy', run.exceptionCount + ' with an exception', run.stale ? run.staleReason : '']
                                 .filter(Boolean).join(' · ') : ''}" type="p" condition="run"/>
+                        <label text="Calculated for ${run?.facilityNames}." type="p" style="text-caption m-muted"
+                                condition="run &amp;&amp; run.facilityNames != plan.facilityNames"/>
                         <link url="${planPath}" text="Open the plan" link-type="anchor" icon="sym_o_arrow_forward"
                                 condition="run" parameter-map="{planFacilityId:planFacilityId, methodEnumId:'_ALL_'}"/>
                     </box-body>

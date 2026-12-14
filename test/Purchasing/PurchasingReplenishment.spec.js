@@ -165,13 +165,32 @@ feature(
                 page(at + "/removeSchedule", {planFacilityId: other, planScheduleId: plans.other.planScheduleId})
             )
             const left = schedules(other)
+            // a facility under the one planned: shown with its schedule, then given one of its own
+            const under = "BOSS_PUR_SPEC_WH3"
+            system(() =>
+                call("create#mantle.facility.Facility", {
+                    facilityId: under,
+                    facilityTypeEnumId: "FcTpWarehouse",
+                    facilityName: "Spec inner warehouse",
+                    parentFacilityId: ids.facilityId,
+                    ownerPartyId: one("mantle.facility.Facility", {facilityId: ids.facilityId}).ownerPartyId
+                })
+            )
+            const shared = asUser(users.planner, () => page(at, {planFacilityId: under}, "html"))
+            const alone = save(under, {})
+            const ofUnder = schedules(under).schedule
+            const without = asUser(users.planner, () => page(at, {planFacilityId: ids.facilityId}, "html"))
+            asUser(users.planner, () =>
+                page(at + "/removeSchedule", {planFacilityId: under, planScheduleId: ofUnder.planScheduleId})
+            )
             system(() => {
                 call("mantle.product.SupplyPlanningServices.delete#PlanSchedule", {planScheduleId: mine.planScheduleId})
                 call("delete#mantle.facility.Facility", {facilityId: other})
+                call("delete#mantle.facility.Facility", {facilityId: under})
             })
-            return {first, second, changed, plans, screen, removed, left}
+            return {first, second, changed, plans, screen, removed, left, shared, alone, ofUnder, without}
         },
-        then({first, second, changed, plans, screen, removed, left}) {
+        then({first, second, changed, plans, screen, removed, left, shared, alone, ofUnder, without}) {
             first.errors == [] && second.errors == [] && changed.errors == []
             plans.mine.intervalHours == 48 && plans.mine.facilityIds == [ids.facilityId]
             plans.other.intervalHours == 12 && plans.other.facilityIds == ["BOSS_PUR_SPEC_WH2"]
@@ -179,6 +198,10 @@ feature(
             screen.output.includes("planScheduleId=" + plans.other.planScheduleId)
             removed.errors == []
             left.schedule.exists == false && left.schedules.length == 1
+            shared.errors == [] && shared.output.includes("Schedule Spec inner warehouse on its own")
+            alone.errors == [] && ofUnder.active == "N" && Array.from(ofUnder.facilityIds) == ["BOSS_PUR_SPEC_WH3"]
+            without.output.includes("Without Spec inner warehouse, which another schedule plans.")
+            !without.output.includes("on its own")
         }
     }
 )

@@ -366,6 +366,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md">
                             <label text="${[run?.stale ? run.staleReason + '; recalculate before converting.' : '',
                                 scheduleText].filter(Boolean).join(' · ')}" type="p" style="q-mb-none"/>
+                            <label text="Calculated for ${run?.facilityNames}." type="p" style="q-mb-none"
+                                    condition="run &amp;&amp; run.facilityNames != plan.facilityNames"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
                             <container-dialog id="RecalculatePlanDialog" button-text="Recalculate" icon="sym_o_calculate"
@@ -411,6 +413,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     disable-message="Needs supply planning access, which an administrator can grant.">
                                 <label text="The schedule plans ${schedule.facilityNames}." type="p"
                                         condition="schedule.plansRest || schedule.facilityIds?.length &gt; 1"/>
+                                <label text="Without ${schedule.withoutFacilityNames}, which another schedule plans." type="p"
+                                        condition="schedule.withoutFacilityNames"/>
                                 <form-single name="PlanSchedule" transition="storeSchedule" map="scheduleDefaults">
                                     <field name="planScheduleId">
                                         <default-field>
