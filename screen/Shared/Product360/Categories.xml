@@ -75,11 +75,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <display-entity entity-name="mantle.product.category.ProductCategory" text="${categoryName}"/>
                                                 </default-field>
                                             </field>
+                                            <field name="productCategoryMemberId"><default-field><hidden/></default-field></field>
                                             <field name="fromDate">
-                                                <default-field>
-                                                    <hidden/>
-                                                    <display text="${fromDateText || ''}"/>
-                                                </default-field>
+                                                <default-field title="From"><date-time type="timestamp"/></default-field>
                                             </field>
                                             <field name="thruDate">
                                                 <default-field title="Through">

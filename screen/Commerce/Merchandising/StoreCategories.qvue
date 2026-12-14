@@ -11,7 +11,7 @@
                 <p class="text-caption">Drag a category onto another to move it under that one, or onto the top edge of a sibling to place it before. Moves start now.</p>
                 <p v-if="!tree.length">This store has no categories yet. Give it a browse root under Roles and members.</p>
                 <q-list dense bordered separator data-category-tree>
-                    <q-item v-for="node in tree" :key="node.productCategoryId + '-' + (node.parentProductCategoryId || '')" clickable :active="node.productCategoryId === selectedId"
+                    <q-item v-for="node in tree" :key="node.productCategoryRollupId ? 'edge-' + node.productCategoryRollupId : 'root-' + node.productCategoryId" clickable :active="node.productCategoryId === selectedId"
                             :draggable="canMove && !node.root" :data-category-id="node.productCategoryId"
                             @click="select(node)" @dragstart="dragStart(node, $event)" @dragover.prevent @drop.prevent="drop(node, $event)">
                         <q-item-section avatar :style="{paddingLeft: (node.depth * 18) + 'px'}"><q-icon :name="node.root ? 'sym_o_account_tree' : 'sym_o_drag_indicator'"></q-icon></q-item-section>
@@ -33,7 +33,7 @@
             <m-container-box :title="selected ? 'Products in ' + selected.categoryName : 'Products'">
                 <p v-if="!selected">Choose a category to see its products.</p>
                 <q-list v-else dense separator>
-                    <q-item v-for="member in members" :key="member.productId + '-' + member.fromDate"><q-item-section>
+                    <q-item v-for="member in members" :key="member.productCategoryMemberId"><q-item-section>
                         <q-item-label>{{member.productName}}</q-item-label><q-item-label caption>{{member.productId}} · {{member.stateText}}</q-item-label>
                     </q-item-section></q-item>
                     <q-item v-if="!members.length"><q-item-section>No products in this category.</q-item-section></q-item>
@@ -64,7 +64,7 @@ module.exports = {
             else this.move(node,{toParentCategoryId:target.productCategoryId},'under '+target.categoryName)},
         step(node,direction){this.move(node,{direction,fromParentCategoryId:node.parentProductCategoryId||''},direction==='up'?'up':'down')},
         // preview first: a category other stores of yours show is named and confirmed before it moves
-        async move(node,where,text){this.busy=true;this.error='';try{const params=Object.assign({productStoreId:this.productStoreId,productCategoryId:node.productCategoryId,fromParentCategoryId:node.parentProductCategoryId||''},where);
+        async move(node,where,text){this.busy=true;this.error='';try{const params=Object.assign({productStoreId:this.productStoreId,productCategoryId:node.productCategoryId,productCategoryRollupId:node.productCategoryRollupId||'',fromParentCategoryId:node.parentProductCategoryId||''},where);
             const preview=await this.request('move',Object.assign({previewOnly:true},params),true),stores=preview.affectedStores||[];let confirmShared=false;
             if(stores.length>1){if(!(await moqui.confirmAction('Move '+node.categoryName+' '+text+'? It changes '+stores.map(s=>s.storeName).join(', ')+'.',document.activeElement)))return;confirmShared=true}
             await this.request('move',Object.assign({confirmShared},params),true);moqui.notifyMessages('Moved '+node.categoryName+' '+text+'.')}catch(e){this.error=String(e.message||e)}finally{this.busy=false;await this.load()}},

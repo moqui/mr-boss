@@ -176,15 +176,14 @@ feature("retrying the failed order once its product is sold keeps its identity a
                 .call()
         )
         // and in the store's view and purchase category (PopcAllProducts)
-        const memberFrom = ec.user.nowTimestamp
-        system(() =>
+        const member = system(() =>
             ec.service
                 .sync()
                 .name("create#mantle.product.category.ProductCategoryMember")
                 .parameters({
                     productCategoryId: "PopcAllProducts",
                     productId: itemId,
-                    fromDate: memberFrom
+                    fromDate: ec.user.nowTimestamp
                 })
                 .call()
         )
@@ -218,9 +217,7 @@ feature("retrying the failed order once its product is sold keeps its identity a
                 .sync()
                 .name("update#mantle.product.category.ProductCategoryMember")
                 .parameters({
-                    productCategoryId: "PopcAllProducts",
-                    productId: itemId,
-                    fromDate: memberFrom,
+                    productCategoryMemberId: member.productCategoryMemberId,
                     thruDate: ec.user.nowTimestamp
                 })
                 .call()

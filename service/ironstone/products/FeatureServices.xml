@@ -153,6 +153,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="sequenceNum" type="Long"/>
             <parameter name="quantity" type="BigDecimal"/>
             <parameter name="productFeatureGroupId"/>
+            <parameter name="productCategoryFeatGrpApplId"/>
+            <parameter name="productFeatureGroupApplId"/>
             <parameter name="applTypeEnumId"/>
             <parameter name="productCategoryIdentId"/>
             <parameter name="identTypeEnumId"/>
@@ -168,6 +170,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productCategoryId"/>
             <parameter name="productFeatureId"/>
             <parameter name="productFeatureGroupId"/>
+            <parameter name="productCategoryFeatGrpApplId"/>
+            <parameter name="productFeatureGroupApplId"/>
             <parameter name="fromDate" type="Timestamp"/>
         </out-parameters>
         <actions>

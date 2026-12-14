@@ -169,6 +169,7 @@ function parseOccurrence(value) {
         throw new Error("Category occurrence changed; reload the tree")
     }
 }
+const {matchesStep} = ec.resource.script("component://mr-mantle/service/mantle/product/CategoryTree.js")
 const occurrence = parts => encodeURIComponent(JSON.stringify(parts))
 function graph(p) {
     const a = access()
@@ -231,7 +232,8 @@ function findCategories(p) {
             occurrenceId: occurrence(parts),
             parentOccurrenceId: parts.length > 1 ? occurrence(parts.slice(0, -1)) : "",
             originalParentProductCategoryId: edge?.parentProductCategoryId || null,
-            fromDate: edge?.fromDate || null,
+            productCategoryRollupId: edge?.productCategoryRollupId || null,
+            fromDate: edge?.fromDate ?? null,
             fromDateText: edge?.fromDate ? lib.dateText(edge.fromDate, "yyyy-MM-dd HH:mm") : null,
             sequenceNum: edge?.sequenceNum || 0,
             childCount: (g.childrenOf.get(row.productCategoryId) || []).length,
@@ -248,7 +250,7 @@ function findCategories(p) {
                         edge =>
                             edge.productCategoryId === path[i][0] &&
                             edge.parentProductCategoryId === path[i - 1][0] &&
-                            ms(edge.fromDate) === Number(path[i][1])
+                            matchesStep(edge, path[i][1])
                     ))
             )
                 throw new Error("Category occurrence changed; reload the tree")
@@ -256,7 +258,7 @@ function findCategories(p) {
         const parent = path[path.length - 1][0]
         found = g.edges
             .filter(edge => edge.parentProductCategoryId === parent)
-            .map(edge => make(g.byId[edge.productCategoryId], path.concat([[edge.productCategoryId, ms(edge.fromDate)]]), edge))
+            .map(edge => make(g.byId[edge.productCategoryId], path.concat([[edge.productCategoryId, edge.productCategoryRollupId]]), edge))
             .filter(match)
     } else if (needle || p.productCategoryTypeEnumId || p.ownerPartyId || p.allCategories) {
         const parents = (id, seen = []) => {
@@ -267,7 +269,7 @@ function findCategories(p) {
             const links = g.edges.filter(edge => edge.productCategoryId === id)
             return links.length
                 ? links.flatMap(edge =>
-                      parents(edge.parentProductCategoryId, seen.concat(id)).map(up => up.concat([[id, ms(edge.fromDate)]]))
+                      parents(edge.parentProductCategoryId, seen.concat(id)).map(up => up.concat([[id, edge.productCategoryRollupId]]))
                   )
                 : [[[id, null]]]
         }
@@ -279,7 +281,7 @@ function findCategories(p) {
                               edge =>
                                   edge.productCategoryId === row.productCategoryId &&
                                   edge.parentProductCategoryId === parts[parts.length - 2][0] &&
-                                  ms(edge.fromDate) === parts[parts.length - 1][1]
+                                  edge.productCategoryRollupId === parts[parts.length - 1][1]
                           )
                         : null
                 found.push(make(row, parts, edge))
@@ -313,20 +315,15 @@ function ancestors(p) {
                 last = head[head.length - 1],
                 row = g.byId[last[0]]
             if (!row) throw new Error(ec.l10n.localize("Category ancestor is not available"))
-            if (
-                count > 1 &&
-                !g.edges.some(
-                    edge =>
-                        edge.productCategoryId === last[0] &&
-                        edge.parentProductCategoryId === head[count - 2][0] &&
-                        ms(edge.fromDate) === Number(last[1])
-                )
-            )
-                throw new Error("Category occurrence changed; reload the tree")
+            const edge = count > 1 && g.edges.find(link =>
+                link.productCategoryId === last[0] && link.parentProductCategoryId === head[count - 2][0] && matchesStep(link, last[1]))
+            if (count > 1 && !edge) throw new Error("Category occurrence changed; reload the tree")
             result.set(
                 occurrence(head),
                 Object.assign(data(row), {
                     occurrenceId: occurrence(head),
+                    originalParentProductCategoryId: edge?.parentProductCategoryId || null,
+                    productCategoryRollupId: edge?.productCategoryRollupId || null,
                     parentOccurrenceId: count > 1 ? occurrence(head.slice(0, -1)) : "",
                     childCount: g.edges.filter(edge => edge.parentProductCategoryId === last[0]).length,
                     branchProductCount: g.branch(last[0]).size
@@ -441,7 +438,7 @@ function detail(p) {
     return {detail: out}
 }
 function storeRow(p) {
-    let entity, values, keys
+    let entity, values
     if (p.rowKind === "member") {
         record("category", p.productCategoryId, "catalogEdit")
         return call(C + "store#CatalogRow", Object.assign({}, p, {kind: "category"}))
@@ -452,22 +449,17 @@ function storeRow(p) {
         featureLock()
         record("group", p.productFeatureGroupId, "catalogEdit")
         record("feature", p.productFeatureId)
-        entity = "mantle.product.feature.ProductFeatureGroupAppl"
-        keys = "productFeatureGroupId,productFeatureId,fromDate"
-        values = pick(p, keys + ",thruDate,sequenceNum")
+        return call("mantle.product.CatalogRecordServices.store#CatalogMaster", {...p, kind: "groupFeature"})
     } else if (p.rowKind === "categoryGroup") {
         featureLock()
         record("category", p.productCategoryId, "catalogEdit")
         record("group", p.productFeatureGroupId)
-        entity = "mantle.product.feature.ProductCategoryFeatGrpAppl"
-        keys = "productCategoryId,productFeatureGroupId,fromDate"
-        values = pick(p, keys + ",thruDate,applTypeEnumId")
-        if (!["PfatStandard", "PfatSelectable", "PfatDistinguishing"].includes(values.applTypeEnumId))
+        if (p.operation !== "expire" && !["PfatStandard", "PfatSelectable", "PfatDistinguishing"].includes(p.applTypeEnumId))
             throw new Error(ec.l10n.localize("Choose a feature application type"))
+        return call("mantle.product.CatalogRecordServices.store#CatalogMaster", {...p, kind: "categoryFeatureGroup"})
     } else if (p.rowKind === "identifier") {
         record("category", p.productCategoryId, "catalogEdit")
         entity = "mantle.product.category.ProductCategoryIdent"
-        keys = "productCategoryIdentId"
         values = pick(p, "productCategoryIdentId,productCategoryId,identTypeEnumId,productStoreId,marketSegmentId,idValue")
         if (
             p.productCategoryIdentId &&
@@ -491,25 +483,7 @@ function storeRow(p) {
         if (rows(entity, {idValue: values.idValue}).some(row => row.productCategoryIdentId !== p.productCategoryIdentId))
             throw new Error(ec.l10n.localize("Category identifier is already assigned"))
     } else throw new Error(ec.l10n.localize("Unknown taxonomy row type"))
-    if (keys.includes("fromDate")) {
-        values.fromDate = p.fromDate || ec.user.nowTimestamp
-        if (p.operation === "expire") {
-            const old = one(entity, pick(values, keys))
-            if (!old || ms(old.fromDate) >= now()) throw new Error("Effective row changed; reload before ending it")
-            values = Object.assign(pick(values, keys), {thruDate: ec.user.nowTimestamp})
-        } else {
-            if (ms(values.thruDate) != null && ms(values.thruDate) <= ms(values.fromDate))
-                throw new Error(ec.l10n.localize("End must follow start"))
-            for (const other of rows(entity, pick(values, keys.replace(",fromDate", ""))))
-                if (
-                    ms(other.fromDate) !== ms(values.fromDate) &&
-                    Math.max(ms(other.fromDate), ms(values.fromDate)) <
-                        Math.min(ms(other.thruDate) ?? Infinity, ms(values.thruDate) ?? Infinity)
-                )
-                    throw new Error(ec.l10n.localize("This relationship already overlaps that interval"))
-        }
-    }
-    return call((p.rowKind === "identifier" && !p.productCategoryIdentId ? "create#" : "store#") + entity, values, true)
+    return call((p.productCategoryIdentId ? "store#" : "create#") + entity, values, true)
 }
 function deleteMaster(p) {
     const kind = p.kind,

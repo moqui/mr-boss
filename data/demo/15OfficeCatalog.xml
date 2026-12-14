@@ -4,7 +4,7 @@
     <mantle.product.category.ProductCategory productCategoryId="ZIZI_OFFICE" productCategoryTypeEnumId="PctCatalog"
             categoryName="Office supplies" description="Interoffice mail equipment, supplies and spare parts."
             ownerPartyId="ORG_ZIZI_RETAIL"/>
-    <mantle.product.category.ProductCategoryRollup productCategoryId="ZIZI_OFFICE"
+    <mantle.product.category.ProductCategoryRollup productCategoryRollupId="BROWSE_ZIZI_OFFICE" productCategoryId="ZIZI_OFFICE"
             parentProductCategoryId="PopcBrowseRoot" fromDate="1265184000000" sequenceNum="1"/>
 
     <mantle.product.Product productId="ZIZI_MX76" pseudoId="MX76" productTypeEnumId="PtAsset"
@@ -13,9 +13,9 @@
             description="Slide your memo into the capsule and press the red button. Includes a brass desk terminal, one capsule and twelve feet of tubing. For two-way conversations, order the return tube.">
         <prices productPriceId="ZIZI_MX76_C" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent"
                 fromDate="1265184000000" minQuantity="1" price="129.95" priceUomId="USD"/>
-        <categories productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
-        <categories productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="1"/>
-        <categories productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="1"/>
+        <categories productCategoryMemberId="OFFICE_PCM_001" productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
+        <categories productCategoryMemberId="OFFICE_PCM_002" productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="1"/>
+        <categories productCategoryMemberId="OFFICE_PCM_003" productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="1"/>
         <mantle.product.asset.Asset assetId="ZIZI_MX76_A" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
                 statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
                 hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
@@ -33,9 +33,9 @@
             description="A second lane for the MX-76. Includes two elbows and twelve feet of tube. Particularly useful when the answer is no.">
         <prices productPriceId="ZIZI_RT12_C" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent"
                 fromDate="1265184000000" minQuantity="1" price="34.95" priceUomId="USD"/>
-        <categories productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
-        <categories productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="2"/>
-        <categories productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="2"/>
+        <categories productCategoryMemberId="OFFICE_PCM_004" productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
+        <categories productCategoryMemberId="OFFICE_PCM_005" productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="2"/>
+        <categories productCategoryMemberId="OFFICE_PCM_006" productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="2"/>
         <mantle.product.asset.Asset assetId="ZIZI_RT12_A" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
                 statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
                 hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
@@ -53,9 +53,9 @@
             description="Three reusable carriers for the MX-76. Color-coded for urgent, very urgent and lunch.">
         <prices productPriceId="ZIZI_MC03_C" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent"
                 fromDate="1265184000000" minQuantity="1" price="12.50" priceUomId="USD"/>
-        <categories productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
-        <categories productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="3"/>
-        <categories productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="3"/>
+        <categories productCategoryMemberId="OFFICE_PCM_007" productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
+        <categories productCategoryMemberId="OFFICE_PCM_008" productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="3"/>
+        <categories productCategoryMemberId="OFFICE_PCM_009" productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="3"/>
         <mantle.product.asset.Asset assetId="ZIZI_MC03_A" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
                 statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
                 hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
@@ -73,9 +73,9 @@
             description="Fits the MX-76 intake. Traps dust, pencil shavings and most of the confetti from Accounting.">
         <prices productPriceId="ZIZI_AF11_C" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent"
                 fromDate="1265184000000" minQuantity="1" price="8.95" priceUomId="USD"/>
-        <categories productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
-        <categories productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="4"/>
-        <categories productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="4"/>
+        <categories productCategoryMemberId="OFFICE_PCM_010" productCategoryId="PopcAllProducts" fromDate="1265184000000"/>
+        <categories productCategoryMemberId="OFFICE_PCM_011" productCategoryId="PopcFeatured" fromDate="1265184000000" sequenceNum="4"/>
+        <categories productCategoryMemberId="OFFICE_PCM_012" productCategoryId="ZIZI_OFFICE" fromDate="1265184000000" sequenceNum="4"/>
         <mantle.product.asset.Asset assetId="ZIZI_AF11_A" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
                 statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
                 hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"

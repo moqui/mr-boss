@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
             <if condition="appRoot == 'Commerce'"><then><message error="true">Under Commerce a category's parents, children and products change in Store categories, which checks the stores that share it.</message></then><else>
-                <service-call name="mantle.product.CatalogRecordServices.store#CategoryParent" in-map="{productCategoryId:childProductCategoryId,parentProductCategoryId:productCategoryId,fromDate:fromDate,thruDate:thruDate,sequenceNum:sequenceNum}"/>
+                <service-call name="mantle.product.CatalogRecordServices.store#CategoryParent" in-map="{productCategoryRollupId:productCategoryRollupId || null, productCategoryId:childProductCategoryId,parentProductCategoryId:productCategoryId,fromDate:fromDate,thruDate:thruDate,sequenceNum:sequenceNum}"/>
             </else></if>
         </actions>
         <default-response url="."/>
@@ -113,11 +113,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <display-entity entity-name="mantle.product.category.ProductCategory" text="${categoryName}"/>
                                                 </default-field>
                                             </field>
+                                            <field name="productCategoryRollupId"><default-field><hidden/></default-field></field>
                                             <field name="fromDate">
-                                                <default-field title="From">
-                                                    <hidden/>
-                                                    <display/>
-                                                </default-field>
+                                                <default-field title="From"><date-time/></default-field>
                                             </field>
                                             <field name="thruDate">
                                                 <default-field title="Through">
@@ -148,11 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <hidden/>
                                                 </default-field>
                                             </field>
-                                            <field name="fromDate">
-                                                <default-field>
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
+                                            <field name="productCategoryRollupId"><default-field><hidden/></default-field></field>
                                             <field name="parentProductCategoryId">
                                                 <default-field title="New parent">
                                                     <drop-down allow-empty="true">
@@ -173,8 +167,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                     </container-dialog>
                                     <button-menu text="" icon="more_vert" condition="canEdit">
-                                        <link url="endParent" text="End this edge" icon="sym_o_event_busy" link-type="hidden-form-link" btn-type="danger" confirmation="End this category parent edge now?" parameter-map="{productCategoryId:productCategoryId,parentProductCategoryId:parentProductCategoryId,fromDate:fromDate}" condition="Number(fromDate) &lt; Number(ec.user.nowTimestamp) &amp;&amp; (!thruDate || Number(thruDate) &gt; Number(ec.user.nowTimestamp))"/>
-                                        <link url="endParent" text="Remove future edge" icon="sym_o_delete" link-type="hidden-form-link" btn-type="danger" confirmation="Remove this future category edge?" parameter-map="{productCategoryId:productCategoryId,parentProductCategoryId:parentProductCategoryId,fromDate:fromDate,operation:'delete'}" condition="Number(fromDate) &gt; Number(ec.user.nowTimestamp)"/>
+                                        <link url="endParent" text="End this edge" icon="sym_o_event_busy" link-type="hidden-form-link" btn-type="danger" confirmation="End this category parent edge now?" parameter-map="{productCategoryId:productCategoryId,parentProductCategoryId:parentProductCategoryId,productCategoryRollupId:productCategoryRollupId}" condition="Number(fromDate) &lt;= Number(ec.user.nowTimestamp) &amp;&amp; (!thruDate || Number(thruDate) &gt; Number(ec.user.nowTimestamp))"/>
+                                        <link url="endParent" text="Remove future edge" icon="sym_o_delete" link-type="hidden-form-link" btn-type="danger" confirmation="Remove this future category edge?" parameter-map="{productCategoryId:productCategoryId,parentProductCategoryId:parentProductCategoryId,productCategoryRollupId:productCategoryRollupId,operation:'delete'}" condition="Number(fromDate) &gt; Number(ec.user.nowTimestamp)"/>
                                     </button-menu>
                                 </default-field>
                             </field>
@@ -263,11 +257,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <display/>
                                                 </default-field>
                                             </field>
+                                            <field name="productCategoryRollupId"><default-field><hidden/></default-field></field>
                                             <field name="fromDate">
-                                                <default-field title="From">
-                                                    <hidden/>
-                                                    <display/>
-                                                </default-field>
+                                                <default-field title="From"><date-time/></default-field>
                                             </field>
                                             <field name="thruDate">
                                                 <default-field title="Through">

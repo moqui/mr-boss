@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.move#StoreCategory"
                     in-map="{productStoreId:productStoreId, productCategoryId:moveCategoryId, toParentCategoryId:(toParentCategoryId || null),
-                        fromParentCategoryId:(fromParentCategoryId || null), sequenceNum:(sequenceNum || null), direction:(direction || null),
+                        productCategoryRollupId:(productCategoryRollupId || null), fromParentCategoryId:(fromParentCategoryId || null), sequenceNum:(sequenceNum || null), direction:(direction || null),
                         confirmShared:(confirmShared == 'Y' || confirmShared == 'true')}"/>
         </actions>
         <default-response url="."><parameter name="productStoreId"/><parameter name="productCategoryId"/></default-response>
@@ -48,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.store#CategoryMembership" out-map="saved"
                     in-map="{productStoreId:productStoreId, productCategoryId:productCategoryId,
+                        productCategoryMemberId:(productCategoryMemberId || null),
                         productIds:(Array.isArray(memberProductIds) ? memberProductIds : String(memberProductIds || '').split(',').filter(Boolean)),
                         fromDate:(fromDate || null), sequenceNum:(sequenceNum || null), end:(end == 'true'),
                         confirmShared:(confirmShared == 'Y' || confirmShared == 'true')}"/>
@@ -179,19 +180,20 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="moveCategory" text="Move up" link-type="hidden-form-link" icon="sym_o_arrow_upward"
                                             condition="can.merchandise &amp;&amp; !root"
                                             parameter-map="{productStoreId:productStoreId, moveCategoryId:productCategoryId,
-                                                fromParentCategoryId:parentProductCategoryId, direction:'up'}"/>
+                                                productCategoryRollupId:productCategoryRollupId, fromParentCategoryId:parentProductCategoryId, direction:'up'}"/>
                                     <link url="moveCategory" text="Move down" link-type="hidden-form-link" icon="sym_o_arrow_downward"
                                             condition="can.merchandise &amp;&amp; !root"
                                             parameter-map="{productStoreId:productStoreId, moveCategoryId:productCategoryId,
-                                                fromParentCategoryId:parentProductCategoryId, direction:'down'}"/>
+                                                productCategoryRollupId:productCategoryRollupId, fromParentCategoryId:parentProductCategoryId, direction:'down'}"/>
                                     <container-dialog id="MoveCategory_${productCategoryId}" button-text="Move" icon="sym_o_drive_file_move" width="560"
                                             title="Move ${categoryName}" condition="can.merchandise &amp;&amp; !root">
                                         <form-single name="MoveCategoryForm_${productCategoryId}" transition="moveCategory"
                                                 map="{productStoreId:productStoreId, moveCategoryId:productCategoryId,
-                                                    fromParentCategoryId:parentProductCategoryId, toParentCategoryId:parentProductCategoryId,
+                                                    productCategoryRollupId:productCategoryRollupId, fromParentCategoryId:parentProductCategoryId, toParentCategoryId:parentProductCategoryId,
                                                     sequenceNum:sequenceNum}">
                                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                                             <field name="moveCategoryId"><default-field><hidden/></default-field></field>
+                                            <field name="productCategoryRollupId"><default-field><hidden/></default-field></field>
                                             <field name="fromParentCategoryId"><default-field><hidden/></default-field></field>
                                             <field name="toParentCategoryId">
                                                 <default-field title="Parent">
@@ -254,10 +256,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="endMember">
                                         <default-field title="">
                                             <link url="storeMembers" text="Remove" link-type="hidden-form-link" btn-type="danger" icon="sym_o_event_busy"
-                                                    condition="can.merchandise &amp;&amp; stateText === 'Current'"
+                                                    condition="can.merchandise &amp;&amp; productCategoryMemberId"
                                                     confirmation="Remove ${productName} from ${chosen.categoryName}?"
                                                     parameter-map="{productStoreId:productStoreId, productCategoryId:productCategoryId,
-                                                        memberProductIds:productId, end:'true'}"/>
+                                                        memberProductIds:productId, productCategoryMemberId:productCategoryMemberId, end:'true'}"/>
                                         </default-field>
                                     </field>
                                     <columns type="mobile">

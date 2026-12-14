@@ -70,7 +70,8 @@ function run(op, parameters) {
     const kinds = {
         category: {
             entity: P + "category.ProductCategoryMember",
-            names: "productCategoryId,fromDate,thruDate,sequenceNum,comments,quantity"
+            names: "productCategoryMemberId,productCategoryId,fromDate,thruDate,sequenceNum,comments,quantity",
+            id: "productCategoryMemberId"
         },
         feature: {
             entity: P + "feature.ProductFeatureAppl",

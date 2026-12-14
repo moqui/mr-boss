@@ -67,9 +67,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <display-entity entity-name="mantle.product.category.ProductCategory" text="${categoryName}"/>
                                                 </default-field>
                                             </field>
+                                            <field name="productCategoryFeatGrpApplId"><default-field><hidden/></default-field></field>
                                             <field name="fromDate">
                                                 <default-field title="From">
-                                                    <hidden/>
                                                     <display/>
                                                 </default-field>
                                             </field>

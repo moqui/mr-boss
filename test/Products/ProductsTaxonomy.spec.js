@@ -75,7 +75,7 @@ feature(
                     productCategoryId: selected.productCategoryId,
                     occurrenceId: selected.occurrenceId,
                     originalParentProductCategoryId: selected.originalParentProductCategoryId,
-                    fromDate: selected.fromDate,
+                    productCategoryRollupId: selected.productCategoryRollupId,
                     parentProductCategoryId: "P3_C"
                 })
                 const after = call(CAT + "get#CategoryDetail", {productCategoryId: "P3_CHILD"}).detail
@@ -351,7 +351,7 @@ feature("a keyboard sibling move creates an ordering gap without changing a seco
                 productCategoryId: selected.productCategoryId,
                 occurrenceId: selected.occurrenceId,
                 originalParentProductCategoryId: "P3_ORDER_PARENT",
-                fromDate: selected.fromDate,
+                productCategoryRollupId: selected.productCategoryRollupId,
                 parentOccurrenceId: root.occurrenceId,
                 previousSiblingId: previous.occurrenceId
             })
@@ -386,5 +386,29 @@ feature("Features offers the feature groups and the interactions beside the feat
     },
     then({tabs}) {
         tabs == ["List", "FeatureGroups", "FeatureInteractions"]
+    }
+})
+
+feature("a feature group editor changes the selected period without creating a second link", {
+    when() {
+        return as("catalog.edit", () => {
+            const productFeatureId = "P3_LINK_VALUE", productFeatureGroupId = "P3_LINK_GROUP"
+            newFeature(productFeatureId)
+            call(F + "store#FeatureGroup", {
+                productFeatureGroupId, description: "Values", ownerPartyId: "ORG_ZIZI_SERVICES", createOnly: true
+            })
+            const p = {rowKind: "groupFeature", productFeatureId, productFeatureGroupId}
+            const name = F + "store#FeatureRow"
+            const made = call(name, {...p, fromDate: time - 5000})
+            const updated = call(name, {...p, productFeatureGroupApplId: made.productFeatureGroupApplId, fromDate: time - 1000})
+            const detail = call(F + "get#FeatureGroupDetail", {productFeatureGroupId}).detail
+            return {made, updated, rows: detail.features}
+        })
+    },
+    then({made, updated, rows}) {
+        rows.length == 1
+        made.productFeatureGroupApplId && made.productFeatureGroupApplId == updated.productFeatureGroupApplId
+        rows[0].productFeatureGroupApplId == made.productFeatureGroupApplId
+        Number(rows[0].fromDate) == time - 1000
     }
 })

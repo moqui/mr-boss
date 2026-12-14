@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="${categoryCount} categories · ${categoryRows.length} placements" type="p"/>
         <label text="A category may appear under several parents. Move changes the selected dated edge; Add parent keeps the existing edges." type="p"/>
         <form-list name="Categories" list="categoryRows" views="tree,list" skip-form="true" paginate="false" header-dialog="true" saved-finds="true" show-csv-button="true" show-xlsx-button="true">
-            <view-tree parent-field="parentOccurrenceId" key-fields="occurrenceId,productCategoryId,originalParentProductCategoryId,fromDate" child-count-field="childCount" children-transition="children" ancestor-transition="ancestors" transition="move" confirm-move="true" move-condition="canMoveCategories"/>
+            <view-tree parent-field="parentOccurrenceId" key-fields="occurrenceId,productCategoryId,originalParentProductCategoryId,productCategoryRollupId" child-count-field="childCount" children-transition="children" ancestor-transition="ancestors" transition="move" confirm-move="true" move-condition="canMoveCategories"/>
             <field name="occurrenceId">
                 <default-field>
                     <hidden/>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <hidden/>
                 </default-field>
             </field>
-            <field name="fromDate">
+            <field name="productCategoryRollupId">
                 <default-field>
                     <hidden/>
                 </default-field>
