@@ -82,8 +82,8 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="statusId">
                 <default-field title="Registration">
                     <drop-down allow-empty="true">
-                        <option key="ErpPublished" text="Published"/>
-                        <option key="ErpDraft" text="Draft"/>
+                        <option key="EroPublished" text="Published"/>
+                        <option key="EroDraft" text="Draft"/>
                         <option key="none" text="No offer"/>
                     </drop-down>
                 </default-field>
