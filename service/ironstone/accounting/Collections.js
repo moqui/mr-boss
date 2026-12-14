@@ -35,7 +35,7 @@ function work(parameters) {
     const scope = receivableScope(parameters)
     const org = scope.organizationPartyId
     let query = policy
-        .find("mantle.account.invoice.CollectionOverdueSummary", {fromPartyId: org})
+        .find("mantle.account.invoice.CollectionOverdueSummary", {organizationPartyId: org, direction: "receivable"})
         .condition("statusId", "in", OPEN_INVOICE_STATUSES)
         .condition("unpaidTotal", "greater", toDecimal(0))
         .condition("dueDate", "less", startOf(today(org), org))
@@ -58,7 +58,9 @@ function work(parameters) {
     const customerIds = [...new Set(list.map(row => row.toPartyId))]
     const names = policy.lib.partyNames(customerIds)
     const disputed = {}
-    for (const row of inIds("mantle.account.invoice.Invoice", "toPartyId", customerIds, {fromPartyId: org}).filter(
+    for (const row of inIds("mantle.account.invoice.InvoiceAndOrganization", "toPartyId", customerIds, {
+        fromPartyId: org, organizationPartyId: org, direction: "receivable"
+    }).filter(
         row => row.disputedDate && OPEN_INVOICE_STATUSES.includes(row.statusId)
     ))
         disputed[row.toPartyId] = (disputed[row.toPartyId] || 0) + 1
@@ -253,9 +255,10 @@ function schedules(parameters) {
     const names = policy.lib.partyNames(list.map(row => row.partyId))
     const templates = Object.fromEntries(
         inIds(
-            "mantle.account.invoice.Invoice",
+            "mantle.account.invoice.InvoiceAndOrganization",
             "invoiceId",
-            list.map(row => row.templateInvoiceId)
+            list.map(row => row.templateInvoiceId),
+            {organizationPartyId: org}
         ).map(row => [row.invoiceId, row])
     )
     const intervals = {TF_wk: ["week", "weeks"], TF_mon: ["month", "months"], TF_yr: ["year", "years"]}
@@ -267,7 +270,7 @@ function schedules(parameters) {
         const last = own.find(item => item.statusId === "IsoGenerated")
         const failed = own.find(item => item.statusId === "IsoFailed")
         const template = templates[row.templateInvoiceId]
-        const receivable = template?.fromPartyId === org
+        const receivable = template?.direction === "receivable"
         const quantity = Number(row.intervalQuantity || 1)
         const unit = intervals[row.intervalUomId] || [row.intervalUomId, row.intervalUomId]
         return Object.assign(policy.display(row), {
@@ -464,7 +467,7 @@ const sources = {
         const org = policy.organization(parameters).organizationPartyId
         if (!parameters.partyId) return []
         let query = policy
-            .find("mantle.account.invoice.Invoice", {fromPartyId: org, toPartyId: parameters.partyId})
+            .find("mantle.account.invoice.InvoiceAndOrganization", {organizationPartyId: org, direction: "receivable", toPartyId: parameters.partyId})
             .condition("statusId", "in", OPEN_INVOICE_STATUSES)
             .condition("unpaidTotal", "greater", toDecimal(0))
         // People P27 review (AC-23): a payroll-origin receivable is a reader of payroll's
@@ -487,23 +490,16 @@ const sources = {
         const org = scope.organizationPartyId
         const can = scope.capabilities
         const broad = !!(can.reportRead || can.admin || can.systemAdmin)
-        const sideFields = [].concat(broad || can.arRead ? ["fromPartyId"] : [], broad || can.apRead ? ["toPartyId"] : [])
-        if (!sideFields.length) return []
+        const directions = [].concat(broad || can.arRead ? ["receivable"] : [], broad || can.apRead ? ["payable"] : [])
+        if (!directions.length) return []
         const cf = ec.entity.conditionFactory
         const notPayroll = cf.makeCondition(
             [cf.makeCondition("payrollOrigin", "is-null", null), cf.makeCondition("payrollOrigin", "not-equals", "Y")],
             "or"
         )
         let query = policy
-            .find("mantle.account.invoice.Invoice")
-            // field, operator, value: a two-argument comparison took the organization for the operator, and the
-            // choice failed for every search (ACC-UI-031)
-            .condition(
-                cf.makeCondition(
-                    sideFields.map(field => cf.makeCondition(field, "equals", org)),
-                    "or"
-                )
-            )
+            .find("mantle.account.invoice.InvoiceAndOrganization", {organizationPartyId: org})
+            .condition("direction", "in", directions)
             .condition("statusId", "not-equals", "InvoiceCancelled")
             .condition(notPayroll)
         const term = String(parameters.term || "").trim()
@@ -519,8 +515,9 @@ const sources = {
             )
         const rows = array(query.orderBy("-invoiceDate").limit(30).list())
         if (parameters.selected && !rows.some(row => row.invoiceId === parameters.selected)) {
-            const chosen = policy.one("mantle.account.invoice.Invoice", {invoiceId: parameters.selected})
-            if (chosen && sideFields.some(field => chosen[field] === org) && chosen.payrollOrigin !== "Y") rows.push(chosen)
+            const chosen = policy.find("mantle.account.invoice.InvoiceAndOrganization", {invoiceId: parameters.selected, organizationPartyId: org})
+                .condition("direction", "in", directions).condition("statusId", "not-equals", "InvoiceCancelled").condition(notPayroll).one()
+            if (chosen) rows.push(chosen)
         }
         const names = policy.lib.partyNames(rows.map(row => (row.fromPartyId === org ? row.toPartyId : row.fromPartyId)))
         return rows

@@ -275,9 +275,9 @@ feature("with one unit billed, a return of three released units is credited for 
         // finance approves the bill (a credit is made only against a finalized bill)
         system(() => {
             for (const statusId of ["InvoiceReceived", "InvoiceApproved"]) {
-                const invoice = one("mantle.account.invoice.Invoice", {invoiceId})
-                if (invoice.statusId != statusId)
-                    invoke("update#mantle.account.invoice.Invoice", {invoiceId, lastUpdatedStamp: invoice.lastUpdatedStamp, statusId})
+                const books = ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceOrganizations.js")
+                if (books.side(invoiceId, null, "payable").statusId != statusId)
+                    books.set({invoiceId, direction: "payable", statusId})
             }
         })
         const created = newReturn("3", "RrspCredit")

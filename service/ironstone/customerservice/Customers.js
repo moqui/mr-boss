@@ -91,7 +91,8 @@ function ordersOf(userScope, customerPartyId) {
 // The customer's invoices from the user's organizations, newest first.
 function invoicesOf(userScope, customerPartyId) {
     return Array.from(
-        find("mantle.account.invoice.Invoice")
+        find("mantle.account.invoice.InvoiceAndOrganization", {direction: "receivable"})
+            .condition("organizationPartyId", "in", cs.vendorIds(userScope))
             .condition("toPartyId", customerPartyId)
             .condition("fromPartyId", "in", cs.vendorIds(userScope))
             .condition("statusId", "not-equals", "InvoiceCancelled")

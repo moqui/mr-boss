@@ -278,7 +278,7 @@ feature("the buyer asks for the hold's release; no buyer releases it; finance re
             buyerRelease,
             released,
             approved,
-            bill: one("mantle.account.invoice.Invoice", {invoiceId: state.invoiceId})
+            bill: one("mantle.account.invoice.InvoiceAndOrganization", {invoiceId: state.invoiceId, direction: "payable"})
         }
     },
     then({asked, requested, buyerRelease, released, approved, bill}) {

@@ -98,7 +98,7 @@ feature(
             ).rows[0]
             const after = system(() => ({
                 claim: ec.entity.find("mantle.humanres.expense.ExpenseClaim").condition("invoiceId", state.claim).one(),
-                invoice: ec.entity.find("mantle.account.invoice.Invoice").condition("invoiceId", state.claim).one()
+                invoice: ec.entity.find("mantle.account.invoice.InvoiceAndOrganization").condition("direction", "payable").condition("invoiceId", state.claim).one()
             }))
             return {rendered, notice, tray, approved, after}
         },

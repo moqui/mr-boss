@@ -82,7 +82,7 @@ function returnContext(parameters) {
     const invoiceIds = [...new Set(billings.flatMap(row => [row.invoiceId, row.originalInvoiceId]).filter(Boolean))]
     const invoices = invoiceIds.length
         ? Object.fromEntries(
-              array(policy.find("mantle.account.invoice.Invoice").condition("invoiceId", "in", invoiceIds).list()).map(row => [
+              array(policy.find("mantle.account.invoice.InvoiceAndOrganization", {organizationPartyId}).condition("invoiceId", "in", invoiceIds).list()).map(row => [
                   row.invoiceId,
                   row
               ])
@@ -91,9 +91,7 @@ function returnContext(parameters) {
     const invoiceRoute = invoiceId => {
         const invoice = invoices[invoiceId]
         if (!invoice) return null
-        const payable = invoice.financeDirection
-            ? invoice.financeDirection === "payable"
-            : invoice.toPartyId === organizationPartyId
+        const payable = invoice.direction === "payable"
         return payable ? "Payables/BillDetail" : "Receivables/InvoiceDetail"
     }
     const billingRows = billings.map(row =>

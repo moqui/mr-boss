@@ -194,8 +194,11 @@ spec({
         store("mantle.account.invoice.InvoiceContent", {invoiceContentId: "BOSS_P21_INVOICE_FILE", invoiceId: other.invoice,
             contentLocation: "dbresource://p21/secret-invoice.txt", description: "P21 secret invoice file"})
         store("mantle.account.invoice.Invoice", {invoiceId: other.bill, invoiceTypeEnumId: "InvoiceSales",
-            statusId: "InvoiceReceived", fromPartyId: SUPPLIER, toPartyId: OTHER, currencyUomId: "USD", invoiceDate: now,
+            statusId: "InvoiceFinalized", fromPartyId: SUPPLIER, toPartyId: OTHER, currencyUomId: "USD", invoiceDate: now,
             referenceNumber: "P21 secret bill ref", description: "P21 secret bill"})
+        ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceOrganizations.js").restore({
+            invoiceId: other.bill, organizationPartyId: OTHER, statusId: "InvoiceReceived"
+        })
         store("mantle.account.payment.Payment", {paymentId: other.payment, paymentTypeEnumId: "PtInvoicePayment",
             paymentInstrumentEnumId: "PiCompanyCheck", statusId: "PmntDelivered", fromPartyId: CUSTOMER, toPartyId: OTHER,
             amount: 77.77, amountUomId: "USD", effectiveDate: now, paymentRefNum: "P21SECRET", comments: "P21 secret payment"})

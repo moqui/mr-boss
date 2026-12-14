@@ -31,7 +31,7 @@ const read = (user, service, parameters) => asUser(user, () => system(() => invo
 const claimRow = invoiceId =>
     system(() => ec.entity.find("mantle.humanres.expense.ExpenseClaim").condition("invoiceId", invoiceId).one())
 const invoiceRow = invoiceId =>
-    system(() => ec.entity.find("mantle.account.invoice.Invoice").condition("invoiceId", invoiceId).one())
+    system(() => ec.entity.find("mantle.account.invoice.InvoiceAndOrganization").condition("direction", "payable").condition("invoiceId", invoiceId).one())
 const state = {}
 
 spec({

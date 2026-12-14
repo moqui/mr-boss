@@ -240,7 +240,7 @@ function orderRow(orderId, inRevision = false) {
         statusText: orderText(order.statusId, {inRevision}),
         statusColor: order.statusId === "OrderHold" ? "warning" : order.statusId === "OrderCancelled" ? "grey-7" : "primary",
         fulfillmentText: fulfillment,
-        paymentText: paymentText(orderId),
+        paymentText: paymentText(orderId, parts),
         nextDeliveryText: next ? dayText(next.estimatedArrivalDate) : "",
         // the carrier's tracking page of that shipment, as ShipmentDetail links it (trackingOf), when it is an https one
         nextDeliveryUrl: next ? lib.httpsUrl(trackingOf(next.shipmentId).find(row => row.trackingUrl)?.trackingUrl) : null,
@@ -279,10 +279,12 @@ function invoiceIdsOf(orderId) {
     )
 }
 // Paid, not paid or not invoiced: a state, never an amount.
-function paymentText(orderId) {
+function paymentText(orderId, parts) {
     const ids = invoiceIdsOf(orderId)
     if (!ids.length) return L("Not invoiced")
-    const invoices = Array.from(find("mantle.account.invoice.Invoice").condition("invoiceId", "in", ids).list()).filter(
+    const invoices = Array.from(find("mantle.account.invoice.InvoiceAndOrganization", {direction: "receivable"})
+        .condition("organizationPartyId", "in", parts.map(part => part.vendorPartyId))
+        .condition("invoiceId", "in", ids).list()).filter(
         row => row.statusId !== "InvoiceCancelled"
     )
     if (!invoices.length) return L("Not invoiced")
@@ -328,7 +330,8 @@ function orderDetail(p) {
         })
     const shipmentRows = shipments.map(shipment => shipmentRow(userScope, shipment, sources))
     const invoiceRows = invoiceIdsOf(orderId)
-        .map(invoiceId => one("mantle.account.invoice.Invoice", {invoiceId}))
+        .map(invoiceId => find("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "receivable"})
+            .condition("organizationPartyId", "in", cs.vendorIds(userScope)).one())
         .filter(Boolean)
         .map(invoice => invoiceRow(userScope, invoice))
     const confirmation = confirmationOf(orderId)
@@ -357,7 +360,7 @@ function orderDetail(p) {
             totalText: amounts ? money(order.grandTotal ?? 0, currencyUomId) : withheld(),
             currencyUomId,
             fulfillmentText: fulfillmentText(order, shipments),
-            paymentText: paymentText(orderId)
+            paymentText: paymentText(orderId, parts)
         },
         holds,
         itemRows,
@@ -598,7 +601,7 @@ function invoiceDetail(p) {
     const userScope = cs.required()
     cs.recordOf(userScope, "invoice", p.invoiceId)
     const invoiceId = String(p.invoiceId)
-    const invoice = one("mantle.account.invoice.Invoice", {invoiceId})
+    const invoice = one("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "receivable"})
     const read = moneyRead()
     const currencyUomId = invoice.currencyUomId
     const lines = rows("mantle.account.invoice.InvoiceItem", {invoiceId})

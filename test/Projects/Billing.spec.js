@@ -147,8 +147,8 @@ feature("the invoice dialog refuses nothing selected, and a project with no clie
         made.now = NOW
         ec.user.setEffectiveTime(NOW)
         sys(() => {
-            call("mantle.work.ProjectServices.create#Project", { workEffortId: PROJECT, workEffortName: "Billing settings walk", visibilityEnumId: "WevWorkGroup" })
-            call("update#mantle.work.effort.WorkEffort", { workEffortId: PROJECT, statusId: "WeInProgress", ownerPartyId: "ORG_ZIZI_SERVICES" })
+            call("mantle.work.ProjectServices.create#Project", { workEffortId: PROJECT, workEffortName: "Billing settings walk", ownerPartyId: "ORG_ZIZI_SERVICES", visibilityEnumId: "WevWorkGroup" })
+            call("update#mantle.work.effort.WorkEffort", { workEffortId: PROJECT, statusId: "WeInProgress" })
             for (const [partyId, roleTypeId] of [["EX_JOHN_DOE", "ProjectManager"], ["ORG_ZIZI_JD", "Programmer"], ["ORG_ZIZI_SERVICES", "Vendor"]])
                 call("create#mantle.work.effort.WorkEffortParty", { workEffortId: PROJECT, partyId, roleTypeId, fromDate: "2027-01-01 00:00:00", statusId: "WeptAssigned" })
             call("mantle.humanres.RateServices.create#RateAmount", { workEffortId: PROJECT, ratePurposeEnumId: "RaprClient", rateTypeEnumId: "RatpStandard", rateAmount: 120,

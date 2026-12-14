@@ -110,6 +110,8 @@ function billFind(buyers) {
     // People P27 review (AC-23): a payroll-origin bill (a person's net pay, its payrollOrigin mark) is a reader of payroll's
     const payrollHidden = ec.resource.script("component://mr-mantle/service/mantle/account/PayrollOrigin.js").invoiceCondition()
     return (payrollHidden ? find(FINANCE).condition(payrollHidden) : find(FINANCE))
+        .condition("direction", "payable")
+        .condition("organizationPartyId", "in", buyers.length ? buyers : ["_NA_"])
         .condition("toPartyId", "in", buyers.length ? buyers : ["_NA_"])
         .condition("fromPartyId", "not-in", internalIds())
         .condition("creditForInvoiceId", "is-null", null)
@@ -458,7 +460,8 @@ function billDetail(p) {
     const record = purchasing.recordOf(userScope, "bill", p.invoiceId)
     const can = userScope.capabilities
     const invoiceId = record.recordId
-    const bill = one(INVOICE, {invoiceId})
+    const bill = billFind(buyerIdsOf(userScope)).condition("invoiceId", invoiceId).one()
+    if (!bill) denied("RECORD_UNAVAILABLE", ec.l10n.localize("The bill is not available"))
     const currency = bill.currencyUomId
     const showAmounts = amountsVisible(can)
     const showPayments = paymentsVisible(can)
@@ -618,7 +621,7 @@ function orderBills(p) {
     const part = rows("mantle.order.OrderPart", {orderId})[0]
     const invoiceIds = [...new Set(rows("mantle.order.OrderItemBilling", {orderId}).map(row => row.invoiceId))]
     const bills = invoiceIds.length
-        ? Array.from(find(FINANCE).condition("invoiceId", "in", invoiceIds).orderBy("-invoiceDate").list())
+        ? Array.from(billFind(buyersFor(userScope, part.customerPartyId)).condition("invoiceId", "in", invoiceIds).orderBy("-invoiceDate").list())
         : []
     const showPayments = paymentsVisible(can)
     const payments = showPayments ? rows("mantle.account.payment.Payment", {orderId}) : []

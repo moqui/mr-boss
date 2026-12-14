@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const ids = Object.keys(found).filter((id) => found[id].kind === 'client')
                 const wasDisabled = ec.artifactExecution.disableAuthz()
                 try {
-                    for (let i = 0; i < ids.length; i += 1000) for (const inv of ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', 'in', ids.slice(i, i + 1000))
+                    for (let i = 0; i < ids.length; i += 1000) for (const inv of ec.entity.find('mantle.account.invoice.InvoiceAndOrganization').condition('direction', 'receivable').condition('invoiceId', 'in', ids.slice(i, i + 1000))
                             .selectField('invoiceId').selectField('toPartyId').selectField('statusId').list()) {
                         if (!inv.toPartyId || !parties.includes(String(inv.toPartyId)) || !shownStatuses.includes(inv.statusId)) continue
                         const own = Array.from(found[inv.invoiceId].projectIds || []).filter((id) => projects.includes(String(id)))
@@ -202,13 +202,20 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             canView = false; invoice = null; kind = null; projectIds = []; clientView = false; shareHoursProjectIds = []
+            // Only the effective status goes with the commercial document. Project access does not expose approval or ledger fields.
+            const projectInvoice = (kind) => {
+                const status = ec.entity.find('mantle.account.invoice.InvoiceOrganization').condition('invoiceId', invoiceId)
+                    .condition('direction', kind === 'client' ? 'receivable' : 'payable').selectField('statusId').disableAuthz().one()
+                const row = status ? ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', invoiceId).disableAuthz().one() : null
+                return row ? Object.assign(row.getMap(), {statusId: status.statusId}) : null
+            }
             if (ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')) {
                 // a client reads its own sent invoices and changes none (impl-projects.md P10b)
                 if (need === 'view' || need === 'none') {
                     const client = ec.service.sync().name('ironstone.projects.BillingServices.get#ClientInvoices').parameters({invoiceIds: [invoiceId]}).call() || {}
                     const found = (client.invoiceMap || {})[invoiceId]
-                    const row = found ? ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', invoiceId).disableAuthz().one() : null
-                    if (row) { canView = true; clientView = true; invoice = row.getMap(); kind = 'client'; projectIds = found.projectIds
+                    invoice = found ? projectInvoice('client') : null
+                    if (invoice) { canView = true; clientView = true; kind = 'client'; projectIds = found.projectIds
                         shareHoursProjectIds = Array.from(client.shareHoursProjectIds || []) }
                 }
                 if (!canView && need !== 'none') ec.message.addError(ec.resource.expand('Invoice ${invoiceId} is not available', '', {invoiceId}))
@@ -216,9 +223,9 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const money = ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
             if (money) {
-                const row = ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', invoiceId).disableAuthz().one()
-                const found = row ? (ec.service.sync().name('ironstone.projects.BillingServices.get#InvoiceProjects').parameters({invoiceIds: [invoiceId]}).call()?.invoiceMap || {})[invoiceId] : null
-                if (row && found) { canView = true; invoice = row.getMap(); kind = found.kind; projectIds = found.projectIds }
+                const found = (ec.service.sync().name('ironstone.projects.BillingServices.get#InvoiceProjects').parameters({invoiceIds: [invoiceId]}).call()?.invoiceMap || {})[invoiceId]
+                invoice = found ? projectInvoice(found.kind) : null
+                if (invoice) { canView = true; kind = found.kind; projectIds = found.projectIds }
             }
             if (!canView && need !== 'none') ec.message.addError(ec.resource.expand('Invoice ${invoiceId} is not available', '', {invoiceId}))
         ]]></script></actions>
@@ -390,7 +397,10 @@ along with this software (see the LICENSE.md file). If not, see
             const invoices = []
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
-                for (let i = 0; i < ids.length; i += 1000) for (const row of ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', 'in', ids.slice(i, i + 1000)).list()) invoices.push(row)
+                for (let i = 0; i < ids.length; i += 1000) for (const row of ec.entity.find('mantle.account.invoice.InvoiceAndOrganization')
+                        .condition('invoiceId', 'in', ids.slice(i, i + 1000)).list()) {
+                    if (row.direction === (map[row.invoiceId].kind === 'client' ? 'receivable' : 'payable')) invoices.push(row)
+                }
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             const invoiceDays = ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js')
                 .invoiceCalendarDays(invoices.map(inv => inv.invoiceId))
@@ -1636,7 +1646,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const invoiceIds = Array.from(new Set(Array.from(ec.entity.find('mantle.order.OrderItemBilling').condition('orderId', orderId).list())
                         .filter((row) => itemSeqs.has(row.orderItemSeqId)).map((row) => row.invoiceId).filter((id) => id)))
                 const invoiceDays = ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js').invoiceCalendarDays(invoiceIds)
-                const invoiceRows = invoiceIds.length ? Array.from(ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', 'in', invoiceIds).orderBy('-invoiceDate').list()).map((inv) => ({
+                const invoiceRows = invoiceIds.length ? Array.from(ec.entity.find('mantle.account.invoice.InvoiceAndOrganization').condition('direction', 'receivable').condition('invoiceId', 'in', invoiceIds).orderBy('-invoiceDate').list()).map((inv) => ({
                     invoiceId: inv.invoiceId, url: '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(inv.invoiceId), dateText: invoiceDays[inv.invoiceId]?.invoiceDay || day(inv.invoiceDate),
                     statusText: statusText(inv.statusId), totalText: cash(inv.invoiceTotal ?? 0)})) : []
                 const projectRows = access.projectIds.map((id) => ({workEffortId: id, name: projectNames[id], url: '/qapps/Projects/Projects/ProjectDetail/Money?workEffortId=' + encodeURIComponent(id)}))

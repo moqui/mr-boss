@@ -408,8 +408,8 @@ function readShipment(shipmentId) {
 }
 // P3: a sales invoice: from an internal organization (its owner) to a customer.
 function readInvoice(invoiceId) {
-    const invoice = one("mantle.account.invoice.Invoice", {invoiceId})
-    if (!invoice || !isInternal(invoice.fromPartyId) || isInternal(invoice.toPartyId)) return null
+    const invoice = one("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "receivable"})
+    if (!invoice || invoice.organizationPartyId !== invoice.fromPartyId || !isInternal(invoice.fromPartyId) || isInternal(invoice.toPartyId)) return null
     if (!hasRole(invoice.toPartyId, "Customer")) return null
     return {
         owners: [invoice.fromPartyId],
@@ -1200,7 +1200,8 @@ choiceSources.serviceAgreements = (userScope, term, selected, p) => {
 choiceSources.customerInvoices = (userScope, term, selected, p) => {
     if (!p.customerPartyId || !customerOf(userScope, p.customerPartyId)) return []
     return Array.from(
-        find("mantle.account.invoice.Invoice", {toPartyId: p.customerPartyId})
+        find("mantle.account.invoice.InvoiceAndOrganization", {toPartyId: p.customerPartyId, direction: "receivable"})
+            .condition("organizationPartyId", "in", vendorIds(userScope))
             .condition("fromPartyId", "in", vendorIds(userScope))
             .orderBy("-invoiceDate")
             .limit(choiceLimit)

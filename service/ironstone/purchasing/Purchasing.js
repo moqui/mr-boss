@@ -443,8 +443,8 @@ function readFacility(facilityId) {
 
 // A supplier bill (P6): from a supplier to the buying organization (the buyer), not a credit of another bill.
 function readBill(invoiceId) {
-    const bill = one("mantle.account.invoice.Invoice", {invoiceId})
-    if (!bill || bill.creditForInvoiceId || !isInternal(bill.toPartyId) || isInternal(bill.fromPartyId)) return null
+    const bill = one("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "payable"})
+    if (!bill || bill.organizationPartyId !== bill.toPartyId || bill.creditForInvoiceId || !isInternal(bill.toPartyId) || isInternal(bill.fromPartyId)) return null
     // People P27 review (AC-23): a payroll-origin bill (a person's net pay) is a reader of payroll's, missing to anyone else
     if (
         bill.payrollOrigin === "Y" &&

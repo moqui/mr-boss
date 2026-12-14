@@ -221,15 +221,15 @@ function invoiceRows(invoiceIds, organizationPartyId) {
     const ids = [...new Set(invoiceIds.filter(Boolean))]
     if (!ids.length) return []
     const records = array(
-        policy.find("mantle.account.invoice.Invoice").condition("invoiceId", "in", ids).orderBy("invoiceId").list()
+        policy.find("mantle.account.invoice.InvoiceAndOrganization", {organizationPartyId}).condition("invoiceId", "in", ids).orderBy("invoiceId").list()
     )
     const statuses = Object.fromEntries(
         records.map(row => [row.statusId, lib.statusText(row.statusId)]).filter(([statusId]) => statusId)
     )
     return records.map(row =>
         Object.assign(policy.display(row), {
-            payable: row.toPartyId === organizationPartyId,
-            detailPath: row.toPartyId === organizationPartyId ? "Payables/BillDetail" : "Receivables/InvoiceDetail",
+            payable: row.direction === "payable",
+            detailPath: row.direction === "payable" ? "Payables/BillDetail" : "Receivables/InvoiceDetail",
             statusDescription: statuses[row.statusId],
             statusColor: statusColor(row.statusId),
             routeParameters: {organizationPartyId, recordId: row.invoiceId}

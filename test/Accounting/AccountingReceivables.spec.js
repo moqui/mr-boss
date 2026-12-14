@@ -431,7 +431,7 @@ feature("AR credits an issued invoice from its detail with authorization on; a r
             })
         const made = description =>
             ec.entity
-                .find("mantle.account.invoice.Invoice")
+                .find("mantle.account.invoice.InvoiceAndOrganization").condition("organizationPartyId", ids.organizationPartyId)
                 .condition("creditForInvoiceId", ids.finalizedInvoiceId)
                 .condition("description", description)
                 .disableAuthz()

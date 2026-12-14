@@ -275,7 +275,7 @@ feature("under the live fixture the payroll operator finalizes the approved run 
             ).statusId,
             first,
             after: obligations().length,
-            invoiceStatus: system(() => ec.entity.find("mantle.account.invoice.Invoice").condition({invoiceId: state.net}).one())
+            invoiceStatus: system(() => ec.entity.find("mantle.account.invoice.InvoiceAndOrganization").condition("direction", "payable").condition({invoiceId: state.net}).one())
                 ?.statusId
         }
     },
@@ -292,14 +292,14 @@ feature("under the live fixture the payroll operator finalizes the approved run 
 feature("Accounting approves, posts and pays the net pay; Settlement shows it; a general ledger reader cannot open it", {
     when() {
         const stamp = () =>
-            system(() => ec.entity.find("mantle.account.invoice.Invoice").condition({invoiceId: state.net}).one())
+            system(() => ec.entity.find("mantle.account.invoice.InvoiceAndOrganization").condition("direction", "payable").condition({invoiceId: state.net}).one())
                 .lastUpdatedStamp
         const approved = as(financePayrollUsername, "mantle.account.InvoiceServices.approve#Payable", {
             invoiceId: state.net,
             lastUpdatedStamp: stamp()
         })
         const unpaid = system(() =>
-            ec.entity.find("mantle.account.invoice.Invoice").condition({invoiceId: state.net}).one()
+            ec.entity.find("mantle.account.invoice.InvoiceAndOrganization").condition("direction", "payable").condition({invoiceId: state.net}).one()
         ).unpaidTotal
         const payment = as(financePayrollUsername, "mantle.account.PaymentServices.create#Payment", {
             paymentTypeEnumId: "PtPayrollPayment",

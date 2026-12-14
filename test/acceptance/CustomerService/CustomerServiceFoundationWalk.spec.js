@@ -177,7 +177,7 @@ feature(
                     asset => asset.statusId === "AstDelivered"
                 )
                 const billings = list("mantle.order.OrderItemBilling", {orderId: ids.deliveredOrderId})
-                const invoice = billings.length ? one("mantle.account.invoice.Invoice", {invoiceId: billings[0].invoiceId}) : null
+                const invoice = billings.length ? one("mantle.account.invoice.InvoiceAndOrganization", {invoiceId: billings[0].invoiceId, direction: "receivable"}) : null
                 const applied = invoice ? list("mantle.account.payment.PaymentApplication", {invoiceId: invoice.invoiceId}) : []
                 const packedSources = list("mantle.shipment.ShipmentItemSource", {orderId: ids.packedOrderId})
                 const packedShipment = packedSources.length

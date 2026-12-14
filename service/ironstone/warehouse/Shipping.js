@@ -783,7 +783,13 @@ function invoiceEvidence(p) {
         }
     })
     if (!invoice || !visible.length) return {found: false}
-    const financialRead = !!userScope.capabilities.financialRead
+    // Facility access shows the shared shipment document. Posting and payment information require a single authorized book.
+    const books = userScope.capabilities.financialRead && userScope.partyOwnerIds.length
+        ? Array.from(find("mantle.account.invoice.InvoiceOrganization", {invoiceId: invoice.invoiceId})
+            .condition("organizationPartyId", "in", userScope.partyOwnerIds).list())
+        : []
+    const book = books.length === 1 ? books[0] : null
+    const financialRead = !!book
     const items = rows("mantle.account.invoice.InvoiceItem", {invoiceId: invoice.invoiceId}).sort(bySeq("invoiceItemSeqId"))
     const productNames = namesOf(
         "mantle.product.Product",
@@ -811,20 +817,24 @@ function invoiceEvidence(p) {
             financialRead ? {amountText: money(number(row.quantity ?? 1) * number(row.amount))} : {}
         )
     })
-    const posted = rows("mantle.ledger.transaction.AcctgTrans", {invoiceId: invoice.invoiceId})
+    const posted = book ? rows("mantle.ledger.transaction.AcctgTrans", {
+        invoiceId: invoice.invoiceId,
+        organizationPartyId: book.organizationPartyId
+    }) : []
+    const statusId = book?.statusId || invoice.statusId
     const answer = {
         found: true,
         financialRead,
         invoice: {
             invoiceId: invoice.invoiceId,
             typeText: typeTexts.get(invoice.invoiceTypeEnumId) || L("Invoice"),
-            statusText: statusTexts([invoice.statusId]).get(invoice.statusId) || invoice.statusId,
+            statusText: statusTexts([statusId]).get(statusId) || statusId,
             fromName: names[invoice.fromPartyId] || invoice.fromPartyId || "",
             toName: names[invoice.toPartyId] || invoice.toPartyId || "",
             // an invoice's days are its books' days: in its organization's zone (EntityLib.bookDay)
             invoiceDateText: invoice.invoiceDate ? lib.bookDay(null, invoice.invoiceDate, lib.internalOrganizationOf(invoice)) : "",
             dueDateText: invoice.dueDate ? lib.bookDay(null, invoice.dueDate, lib.internalOrganizationOf(invoice)) : "",
-            postedText: posted.some(row => row.isPosted === "Y") ? L("Posted") : posted.length ? L("Not posted yet") : "No posting"
+            postedText: !book ? L("Posting unavailable") : posted.some(row => row.isPosted === "Y") ? L("Posted") : posted.length ? L("Not posted yet") : L("No posting")
         },
         lineRows,
         shipmentRows: shipments.map(row => ({

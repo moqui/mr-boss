@@ -14,7 +14,21 @@ const policy = ec.resource.script("component://mr-mantle/service/mantle/ledger/A
 const organizationPartyId = "BOSS_ACCT_ORG"
 
 function createOnce(entity, key, values) {
-    if (!policy.one(entity, key)) policy.call("create#" + entity, Object.assign({}, key, values))
+    if (policy.one(entity, key)) return
+    const fields = Object.assign({}, key, values)
+    if (entity === "mantle.account.invoice.Invoice") createInvoice(fields)
+    else policy.call("create#" + entity, fields)
+}
+
+function createInvoice({draftedByUserId, ...invoice}) {
+    policy.call("create#mantle.account.invoice.Invoice", invoice)
+    if (draftedByUserId) ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceOrganizations.js")
+        .restore({invoiceId: invoice.invoiceId, organizationPartyId, draftedByUserId})
+}
+
+function demoBill(invoiceId) {
+    const books = ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceOrganizations.js")
+    return books.project(policy.one("mantle.account.invoice.Invoice", {invoiceId}), books.side(invoiceId, organizationPartyId, "payable"))
 }
 
 function documents(currency) {
@@ -379,13 +393,11 @@ function settlementDocuments(currency) {
         ["BOSS_ACCT_STL_CREDIT25", "25", "Available settlement credit", "BOSS_ACCT_STL_INV100"]
     ]) {
         if (policy.one("mantle.account.invoice.Invoice", {invoiceId})) continue
-        policy.call("create#mantle.account.invoice.Invoice", {
+        createInvoice({
             invoiceId,
             invoiceTypeEnumId: creditForInvoiceId ? "InvoiceCreditMemo" : "InvoiceSales",
             fromPartyId: creditForInvoiceId ? partyId : organizationPartyId,
             toPartyId: creditForInvoiceId ? organizationPartyId : partyId,
-            financeOrganizationPartyId: organizationPartyId,
-            financeDirection: "receivable",
             creditForInvoiceId,
             draftedByUserId: creditForInvoiceId ? clerkUserId : ec.user.userId,
             statusId: "InvoiceInProcess",
@@ -602,13 +614,11 @@ function paymentDocuments(currency) {
     const invoiceId = "BOSS_ACCT_PAY_INVOICE",
         paymentId = "BOSS_ACCT_PAY_APPLIED"
     if (!policy.one("mantle.account.invoice.Invoice", {invoiceId})) {
-        policy.call("create#mantle.account.invoice.Invoice", {
+        createInvoice({
             invoiceId,
             invoiceTypeEnumId: "InvoiceSales",
             fromPartyId: organizationPartyId,
             toPartyId: partyId,
-            financeOrganizationPartyId: organizationPartyId,
-            financeDirection: "receivable",
             draftedByUserId: ec.user.userId,
             statusId: "InvoiceInProcess",
             invoiceDate: at,
@@ -843,7 +853,7 @@ function supplierBill(currency, invoiceId, referenceNumber, amount) {
             amount: ec.l10n.roundCurrency(toDecimal(amount), currency),
             description: "Office supplies"
         })
-    return policy.one("mantle.account.invoice.Invoice", {invoiceId})
+    return demoBill(invoiceId)
 }
 function payables(currency) {
     // receipts bill themselves only for self-billing suppliers, set as finance administration sets it
@@ -1314,7 +1324,7 @@ function taxDocuments(currency) {
             {invoiceId: billId},
             {
                 invoiceTypeEnumId: "InvoiceSales",
-                statusId: "InvoiceReceived",
+                statusId: "InvoiceIncoming",
                 fromPartyId: partyId,
                 toPartyId: organizationPartyId,
                 invoiceDate: ec.user.nowTimestamp,
@@ -1331,6 +1341,9 @@ function taxDocuments(currency) {
                 amount: ec.l10n.roundCurrency(toDecimal(amount), currency),
                 description: "Contract services"
             })
+        if (demoBill(billId).statusId === "InvoiceIncoming")
+            ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceOrganizations.js")
+                .restore({invoiceId: billId, organizationPartyId, statusId: "InvoiceReceived"})
         if (!policy.rows("mantle.account.payment.Payment", {forInvoiceId: billId}).length)
             policy.call("mantle.account.PaymentServices.create#InvoicePayment", {
                 invoiceId: billId,
@@ -1481,7 +1494,7 @@ function valuation(currency) {
             amount: ec.l10n.roundCurrency(toDecimal("28"), currency),
             description: "Freight in"
         })
-    let bill = policy.one("mantle.account.invoice.Invoice", {invoiceId})
+    let bill = demoBill(invoiceId)
     if (bill.statusId === "InvoiceIncoming") {
         policy.call("mantle.account.InvoiceServices.change#InvoiceState", {
             invoiceId,
@@ -1490,7 +1503,7 @@ function valuation(currency) {
             lastUpdatedStamp: bill.lastUpdatedStamp,
             changeReason: "Carrier invoice received"
         })
-        bill = policy.one("mantle.account.invoice.Invoice", {invoiceId})
+        bill = demoBill(invoiceId)
     }
     if (bill.statusId === "InvoiceReceived")
         policy.call("mantle.account.InvoiceServices.approve#Payable", {
@@ -1855,7 +1868,7 @@ function paymentRuns(currency) {
         let bill = supplierBill(currency, invoiceId, referenceNumber, amount)
         if (settlementTermId && bill.settlementTermId !== settlementTermId)
             policy.call("update#mantle.account.invoice.Invoice", {invoiceId, settlementTermId, dueDate: null})
-        bill = policy.one("mantle.account.invoice.Invoice", {invoiceId})
+        bill = demoBill(invoiceId)
         if (bill.statusId === "InvoiceIncoming")
             policy.call("mantle.account.InvoiceServices.change#InvoiceState", {
                 invoiceId,
@@ -1864,7 +1877,7 @@ function paymentRuns(currency) {
                 lastUpdatedStamp: bill.lastUpdatedStamp,
                 changeReason: "Received"
             })
-        bill = policy.one("mantle.account.invoice.Invoice", {invoiceId})
+        bill = demoBill(invoiceId)
         if (bill.statusId === "InvoiceReceived")
             policy.call("mantle.account.InvoiceServices.approve#Payable", {
                 invoiceId,

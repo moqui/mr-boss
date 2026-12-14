@@ -244,6 +244,7 @@ feature("InvoiceDetail's Warehouse context shows the shipment's invoice, with am
     then({evidence, page, other}) {
         evidence.found == true
         evidence.financialRead == false
+        evidence.invoice.postedText == "Posting unavailable"
         evidence.invoice.totalText == null
         evidence.lineRows[0].amountText == null
         evidence.lineRows[0].shipmentsText == "BOSS_WH_SHIP_SHIP"

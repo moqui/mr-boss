@@ -625,16 +625,20 @@ function spend(p, only = null) {
     // billed and paid: the supplier bills of the period
     if (!scope.billRead) omitted.push("Billed amounts are withheld.")
     const internal = rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
-    let billQuery = find(INVOICE)
-        .condition("toPartyId", "in", scope.organizationPartyIds)
-        .condition("fromPartyId", "not-in", internal)
-        .condition("statusId", "not-in", ["InvoiceCancelled"])
-        .condition("invoiceDate", "greater-equals", new Date(period.from))
-        .condition("invoiceDate", "less-than", new Date(period.thru))
     // People P27 review (AC-23): a payroll-origin bill (a person's net pay, its payrollOrigin mark) is no supplier spend for a
     // user without PAYROLL_VIEW
     const payrollHidden = ec.resource.script("component://mr-mantle/service/mantle/account/PayrollOrigin.js").invoiceCondition()
-    if (payrollHidden) billQuery = billQuery.condition(payrollHidden)
+    const supplierBills = () => {
+        const query = find("mantle.account.invoice.InvoiceAndOrganization", {direction: "payable"})
+            .condition("organizationPartyId", "in", scope.organizationPartyIds)
+            .condition("toPartyId", "in", scope.organizationPartyIds)
+            .condition("fromPartyId", "not-in", internal)
+        return payrollHidden ? query.condition(payrollHidden) : query
+    }
+    let billQuery = supplierBills()
+        .condition("statusId", "not-in", ["InvoiceCancelled"])
+        .condition("invoiceDate", "greater-equals", new Date(period.from))
+        .condition("invoiceDate", "less-than", new Date(period.thru))
     if (!blank(p.supplierPartyId)) billQuery = billQuery.condition("fromPartyId", String(p.supplierPartyId))
     const bills = Array.from(billQuery.limit(readCap + 1).list())
     if (bills.length > readCap) omitted.push("Only " + readCap + " bills of the period are counted as billed.")
@@ -667,11 +671,7 @@ function spend(p, only = null) {
             const invoiceIds = unique(applications.map(row => row.invoiceId))
             const paidBills = {}
             for (const ids of chunks(invoiceIds))
-                for (const bill of (payrollHidden ? find(INVOICE).condition(payrollHidden) : find(INVOICE))
-                    .condition("invoiceId", "in", ids)
-                    .condition("toPartyId", "in", scope.organizationPartyIds)
-                    .condition("fromPartyId", "not-in", internal)
-                    .list())
+                for (const bill of supplierBills().condition("invoiceId", "in", ids).list())
                     paidBills[bill.invoiceId] = bill
             for (const application of applications.slice(0, readCap)) {
                 const bill = paidBills[application.invoiceId]
@@ -1146,7 +1146,8 @@ function orderLineTrace(scope, orderId, orderItemSeqId) {
     )
     const billings = rows("mantle.order.OrderItemBilling", {orderId, orderItemSeqId})
     const bills = unique(billings.map(row => row.invoiceId))
-        .map(invoiceId => one(INVOICE, {invoiceId}))
+        .map(invoiceId => find("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "payable"})
+            .condition("organizationPartyId", "in", scope.organizationPartyIds).one())
         .filter(Boolean)
     const matches = bills.length
         ? Array.from(
@@ -1451,7 +1452,8 @@ function statement(p) {
     const period = periodOf(p, 90)
     const supplierPartyId = String(p.supplierPartyId)
     const omitted = []
-    let billQuery = find(INVOICE)
+    let billQuery = find("mantle.account.invoice.InvoiceAndOrganization", {direction: "payable"})
+        .condition("organizationPartyId", "in", scope.organizationPartyIds)
         .condition("toPartyId", "in", scope.organizationPartyIds)
         .condition("fromPartyId", supplierPartyId)
         .condition("statusId", "not-in", ["InvoiceCancelled", "InvoiceIncoming"])

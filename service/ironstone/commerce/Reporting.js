@@ -111,9 +111,9 @@ function currenciesOf(scope, p, from, thru) {
         return [currencyUomId]
     }
     const found = scope.stores.map(store => store.defaultCurrencyUomId)
-    const distinct = (entity, dateField, statuses) =>
+    const distinct = (entity, dateField, statuses, conditions = {}) =>
         Array.from(
-            find(entity)
+            find(entity, conditions)
                 .condition("productStoreId", "in", scope.storeIds)
                 .condition("statusId", "in", statuses)
                 .condition(dateField, ">=", new Date(from))
@@ -124,7 +124,7 @@ function currenciesOf(scope, p, from, thru) {
                 .list()
         ).map(row => row.currencyUomId)
     found.push(...distinct("mantle.order.OrderHeader", "placedDate", placedStatuses))
-    found.push(...distinct("mantle.account.invoice.Invoice", "invoiceDate", issuedStatuses))
+    found.push(...distinct("mantle.account.invoice.InvoiceAndOrganization", "invoiceDate", issuedStatuses, {direction: "receivable"}))
     return unique(found).sort()
 }
 function frame(scope, periodInfo, filters, omitted) {
