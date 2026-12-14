@@ -106,7 +106,8 @@ feature("converting the make suggestion from the screen makes a draft work order
 feature("after a recalculation the last plan is stale and nothing of it converts; the new plan nets the draft", {
     when() {
         const old = planOf(users.plan).run.planningRunId
-        recalculate()
+        // every product: a run of some is netted in the plan there is
+        asUser(users.plan, () => invoke(S + "run#SupplyPlan", {facilityIds: [ids.plantId]}), false)
         const plan = planOf(users.plan)
         const stale = planOf(users.plan, {planningRunId: old})
         return {plan, stale}
