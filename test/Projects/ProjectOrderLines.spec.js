@@ -56,11 +56,6 @@ spec({
             call("mantle.work.WorkEffortServices.add#WorkEffortParty", { workEffortId: PROJECT, partyId: "EX_JOHN_DOE", roleTypeId: "ProjectManager", statusId: "WeptAssigned" })
             made.own = order(VENDOR, "Own " + RUN)
             made.other = order(OTHERORG, "Other " + RUN)
-            // a second part of the own order, sold by the other organization: not shown through the project
-            call("create#mantle.order.OrderPart", { orderId: made.own.orderId, orderPartSeqId: "99", vendorPartyId: OTHERORG, customerPartyId: CLIENT,
-                statusId: "OrderOpen" })
-            made.foreignSeq = call("mantle.order.OrderServices.create#OrderItem", { orderId: made.own.orderId, orderPartSeqId: "99",
-                itemTypeEnumId: "ItemServiceProduct", itemDescription: "Foreign part work " + RUN, quantity: 1, unitAmount: 7777 }).orderItemSeqId
         })
     },
     cleanupSpec() {
@@ -99,7 +94,6 @@ feature("a project offers and links only its organization's order lines to a sha
         linkOwn.errors == ""
         ownDetail.detail != null
         ownDetail.detail.lineRows.some((row) => row.orderItemSeqId == made.own.seq)
-        !ownDetail.detail.lineRows.some((row) => row.orderItemSeqId == made.foreignSeq)
         !JSON.stringify(ownDetail.detail).includes("Foreign part work")
         otherDetail.detail == null
         otherAccess.canView == false

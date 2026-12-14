@@ -60,10 +60,11 @@ feature("v5.0.0-5.4.2: a record file's uploaded name cannot add a header or a pa
         return { stamp, quoted, broken }
     },
     then({ stamp, quoted, broken }) {
-        // the control: the file itself, under the name the upload stored, its quote and semicolons kept
+        // the control: the file itself, under the name the upload stored: its semicolons and accent kept, its quotes made
+        // `_` as a stored file name never holds one (mr-mantle RecordContent.js pathFor)
         quoted.res.status == 200
         quoted.res.text == "A file a proof uploaded."
-        quoted.stored == `proof${stamp} "q"; x=y; caf\u00e9.txt`
+        quoted.stored == `proof${stamp} _q_; x=y; caf\u00e9.txt`
         broken.res.status == 200
         !/[\r\n]/.test(broken.stored)
         const both = [quoted, broken]

@@ -338,7 +338,8 @@ function customerRepair(key, link = true) {
                 assetName: "Repair spec unit " + key,
                 serialNumber: base + "-SN",
                 statusId: "AstDelivered",
-                ownerPartyId: made.customerPartyId
+                // the organization's stock when the sale issued it (the issuance takes its owner), the customer's after
+                ownerPartyId: made.organizationPartyId
             })
             call("create#mantle.product.issuance.AssetIssuance", {
                 assetId: made.assetId,
@@ -348,6 +349,7 @@ function customerRepair(key, link = true) {
                 issuedDate: new Date(Date.now() - 30 * 86400000),
                 quantity: 1
             })
+            call("update#mantle.product.asset.Asset", {assetId: made.assetId, ownerPartyId: made.customerPartyId})
             // the claim, a case of the organization assigned to the agent, decided as a chargeable repair the customer agreed to
             call("create#mantle.request.Request", {
                 requestId: made.requestId,

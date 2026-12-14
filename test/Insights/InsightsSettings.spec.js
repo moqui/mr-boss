@@ -309,7 +309,9 @@ feature("a reader without product costs reads the sales items without costs and 
                 row.setFields(fields, true, null, null)
                 row.create()
             }
-            make("mantle.product.asset.Asset", {assetId: "INS_SET_A1", acquireCost: 7, quantityOnHandTotal: 0})
+            // the Retail organization's unit, as the stock owner rule wants of the stock a sale issues
+            make("mantle.product.asset.Asset", {assetId: "INS_SET_A1", acquireCost: 7, quantityOnHandTotal: 0,
+                ownerPartyId: ids.organizationId})
             make("mantle.product.issuance.AssetIssuance", {
                 assetIssuanceId: "INS_SET_I1",
                 assetId: "INS_SET_A1",
