@@ -1869,7 +1869,7 @@ along with this software (see the LICENSE.md file). If not, see
                 mergeRequestList: [], tagList: [], branchName: '', failedParts: []}
             if (!projectId) return
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: projectId}).call()?.settings || {}
-            development.codeOn = String(settings.WstModules || '').split(',').map((key) => key.trim()).includes('code')
+            development.codeOn = String(settings.modules || '').split(',').map((key) => key.trim()).includes('code')
             const linkedIds = Array.from(new Set(Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRepository').condition('workEffortId', projectId)
                     .conditionDate('fromDate', 'thruDate', null).list()).map((row) => row.repositoryId)))
             development.shown = development.codeOn || linkedIds.length > 0

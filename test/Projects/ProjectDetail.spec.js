@@ -38,6 +38,7 @@ const current = (entityName, fields) => sys(() => Array.from(ec.entity.find(enti
 // a status set as it was, past the flow (the framework checks a status change against the flows)
 const setStatus = (workEffortId, statusId) => sys(() => { const row = ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", workEffortId).one(); row.statusId = statusId; row.update() })
 const settingOf = (workEffortId, settingTypeEnumId) => one("mantle.work.effort.WorkEffortSetting", { workEffortId, settingTypeEnumId })?.settingValue ?? null
+const profileOf = (workEffortId) => one("mantle.work.effort.ProjectProfile", { workEffortId }) || {}
 
 // takes out what the spec made (projects with their items and links, or single items), so the specs after it (Commons' task
 // lists, WorkItems) see the demo as it was
@@ -50,7 +51,7 @@ function removeWorkEfforts(projectIds, itemCondition) {
         const rows = Array.from(ec.entity.find("mantle.work.effort.WorkEffort").condition(cf.makeCondition(conds, "or")).list())
         const ids = rows.map((row) => row.workEffortId)
         if (!ids.length) return
-        for (const entityName of ["mantle.work.effort.WorkEffortParty", "mantle.work.effort.WorkEffortSetting", "mantle.work.effort.WorkEffortCategoryAppl",
+        for (const entityName of ["mantle.work.effort.WorkEffortParty", "mantle.work.effort.ProjectProfile", "mantle.work.effort.WorkEffortSetting", "mantle.work.effort.WorkEffortCategoryAppl",
                 "mantle.work.effort.WorkEffortUpdate", "mantle.work.effort.WorkEffortCommEvent", "mantle.work.effort.WorkEffortGitRepository",
                 "mantle.humanres.rate.RateAmount", "mantle.work.effort.WorkEffortRecurrence"])
             ec.entity.find(entityName).condition("workEffortId", "in", ids).deleteAll()
@@ -272,12 +273,13 @@ feature("the Settings tab saves the general fields, the modules, the work item s
         const client = post("Projects/ProjectDetail/Settings/saveValues", { workEffortId: "HIRE", box: "clientAccess", clientSignIn: "Y" })
         const types = sys(() => call("ironstone.projects.ProjectServices.get#WorkItemTypes", { rootWorkEffortId: "HIRE" })).offeredList.map((row) => row.enumId)
         const hire = one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE" })
-        const saved = { modules: settingOf("HIRE", "WstModules"), types: settingOf("HIRE", "WstWorkItemTypes"), unit: settingOf("HIRE", "WstEstimateUnit"),
+        const saved = { modules: profileOf("HIRE").modules, types: profileOf("HIRE").workItemTypesOffered, unit: settingOf("HIRE", "WstEstimateUnit"),
             share: settingOf("HIRE", "WstShareNewItems"), sprints: settingOf("HIRE", "WstSeveralSprints"), signIn: settingOf("HIRE", "WstClientSignIn"),
             repos: settingOf("HIRE", "WstShareRepositories") }
         // back: the demo has none of these
         sys(() => {
-            ec.entity.find("mantle.work.effort.WorkEffortSetting").condition("workEffortId", "HIRE").deleteAll()
+            for (const entityName of ["mantle.work.effort.ProjectProfile", "mantle.work.effort.WorkEffortSetting"])
+                ec.entity.find(entityName).condition("workEffortId", "HIRE").deleteAll()
             call("update#mantle.work.effort.WorkEffort", { workEffortId: "HIRE", statusFlowId: null, estimatedCompletionDate: null, priority: 5 })
         })
         const files = render("apps/Projects/Projects/ProjectDetail/Files", { workEffortId: "IRON" })

@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
             const linked = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRepository').condition('workEffortId', workEffortId)
                     .conditionDate('fromDate', 'thruDate', null).list()).map((row) => row.repositoryId)
             linkedText = linked.join(', ')
-            docsSpaceId = settings.WstDocsWikiSpace || ''
-            modulesValue = {workEffortId: workEffortId, modules: String(settings.WstModules || '').split(',').filter((key) => key),
+            docsSpaceId = settings.docsWikiSpaceId || ''
+            modulesValue = {workEffortId: workEffortId, modules: String(settings.modules || '').split(',').filter((key) => key),
                 estimateUnit: settings.WstEstimateUnit || 'hours', statusFlowId: draftProject.statusFlowId || 'Default', repositoryChoice: 'none',
                 repositoryId: String(workEffortId).toLowerCase(), docsChoice: 'none'}
             // the repositories the user may view, to link one (none without git hosting in the build)

@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- WorkItemTypes (design-projects.md §12 WorkItemTypes; style-guide §3.9 Settings): the organization's work item types (the setting
     ProjWorkItemTypes: the types offered in their order and the icons chosen), each type's icon, label, whether it is offered and
     its place (Offer or Stop offering, Up and Down, Icon), and NewType: a type of the organization's own (a WorkEffortPurpose under
-    WetTask). A project offers these unless it chooses its own in its settings (WstWorkItemTypes); QuickCreate and the WorkItems
+    WetTask). A project offers these unless it chooses its own in its settings; QuickCreate and the WorkItems
     quick add offer them. Service: ironstone.projects.ProjectServices get#WorkItemTypes, store#WorkItemTypes, create#WorkItemType. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work item types" default-menu-index="1" menu-image="sym_o_category" menu-image-type="icon">

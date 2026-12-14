@@ -69,7 +69,7 @@ spec({
                 if (!ec.entity.find("mantle.work.effort.WorkEffortParty").condition({ workEffortId: PROJECT, partyId, roleTypeId }).count())
                     call("create#mantle.work.effort.WorkEffortParty", { workEffortId: PROJECT, partyId, roleTypeId, fromDate: ec.user.nowTimestamp, statusId: "WeptAssigned" })
             }
-            call("mantle.work.ProjectServices.store#ProjectSetting", { workEffortId: PROJECT, settingTypeEnumId: "WstModules", settingValue: "code,docs" })
+            call("mantle.work.ProjectServices.store#ProjectProfile", { workEffortId: PROJECT, modules: "code,docs" })
             call("mantle.work.GitServices.create#ProjectRepository", { workEffortId: PROJECT, repositoryId: REPO, repositoryKind: "db",
                 description: "The release walk", applyDefaults: false })
             call("org.moqui.git.GitServices.commit#GitFiles", { repositoryId: REPO, message: "Start the walk", fileMap: {

@@ -59,7 +59,7 @@ spec({
                     call("create#mantle.work.effort.WorkEffortParty", { workEffortId: PROJECT, partyId, roleTypeId, fromDate: ec.user.nowTimestamp, statusId: "WeptAssigned" })
             }
             call("mantle.work.ProjectServices.store#ProjectSetting", { workEffortId: PROJECT, settingTypeEnumId: "WstEstimateUnit", settingValue: "points" })
-            call("mantle.work.ProjectServices.store#ProjectSetting", { workEffortId: PROJECT, settingTypeEnumId: "WstModules", settingValue: "code" })
+            call("mantle.work.ProjectServices.store#ProjectProfile", { workEffortId: PROJECT, modules: "code" })
             // SPW-1 an epic over SPW-2 and SPW-3; SPW-4, SPW-5 and SPW-6 at the top
             const task = (name, points, parent) => call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: PROJECT, workEffortName: name,
                 estimatedPoints: points, parentWorkEffortId: parent || null, purposeEnumId: "WepNewFeature" }).workEffortId

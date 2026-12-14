@@ -501,7 +501,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (projects) {
                 const devItem = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
                 if (devItem?.rootWorkEffortId) {
-                    const devModules = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: devItem.rootWorkEffortId}).call()?.settings?.WstModules
+                    const devModules = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: devItem.rootWorkEffortId}).call()?.settings?.modules
                     devShown = String(devModules || '').split(',').map((key) => key.trim()).includes('code') || ec.entity.find('mantle.work.effort.WorkEffortGitRepository')
                             .condition('workEffortId', devItem.rootWorkEffortId).conditionDate('fromDate', 'thruDate', null).count() > 0
                 }

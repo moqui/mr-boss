@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="searchLinkPages" read-only="true">
         <actions><script><![CDATA[
             const projectId = ec.context.get('projectTabId')
-            const own = projectId ? ec.entity.find('mantle.work.effort.WorkEffortSetting').condition({workEffortId: projectId, settingTypeEnumId: 'WstDocsWikiSpace'}).one()?.settingValue : null
+            const own = projectId ? ec.entity.find('mantle.work.effort.ProjectProfile').condition('workEffortId', projectId).one()?.docsWikiSpaceId : null
             const out = projectId && term ? ec.service.sync().name('ironstone.commons.KnowledgeServices.search#Pages').parameters({text: term, scope: 'knowledge', limit: 15}).call() || {} : {}
             ec.message.clearErrors()
             ec.web.sendJsonResponse(Array.from(out.pageList || []).filter((hit) => hit.wikiPageId && hit.wikiSpaceId !== own)

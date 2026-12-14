@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const tagged = as('john', 9, () => call(`${GIT}.create#GitRef`, {repositoryId: 'iron', refName: 'IRON/v0.1', refType: 'tag', message: 'The first preview'}))
                     // IRON's documentation beside the code, before IRON-3 (so the head of main stays that commit)
                     try {
-                        if (ec.entity.find('mantle.work.effort.WorkEffortSetting').condition({workEffortId: 'IRON', settingTypeEnumId: 'WstDocsWikiSpace'}).one() == null) {
+                        if (!ec.entity.find('mantle.work.effort.ProjectProfile').condition('workEffortId', 'IRON').one()?.docsWikiSpaceId) {
                             const spaceId = as('john', 8.5, () => call('mantle.work.ProjectServices.create#ProjectDocsSpace', {workEffortId: 'IRON', storage: 'repository', repositoryId: 'iron'}).wikiSpaceId)
                             const page = (who, daysAgo, pageName, pageText, versionNote) => as(who, daysAgo, () => call('org.moqui.resource.WikiServices.update#WikiPage',
                                 {wikiSpaceId: spaceId, pageName, pageText, versionNote}))

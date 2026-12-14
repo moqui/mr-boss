@@ -248,7 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
             projectOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').call()?.projectList || []
             addProjectOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').parameters({memberOnly: true}).call()?.projectList || []
             addProjectId = rootWorkEffortId ? (addProjectOptions.some((option) => option.key === rootWorkEffortId) ? rootWorkEffortId : '') : (addProjectOptions[0]?.key || '')
-            // the quick-add types: those the project offers (Settings, Work item types; the project's own WstWorkItemTypes)
+            // the quick-add types: those the project offers (Settings, Work item types)
             addTypeOptions = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: addProjectId || null}).call()?.offeredList || [])
             addTypeId = addTypeOptions.some((type) => type.enumId === 'WepTask') ? 'WepTask' : (addTypeOptions[0]?.enumId || 'WepTask')
             milestoneOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#PlanItemOptions').parameters({rootWorkEffortId: rootWorkEffortId || null,

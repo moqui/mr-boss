@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="Backlog">
         <description>The Backlog screen's data for a project the user sees: the project (key, name, estimate unit, whether it plans
-            in sprints (WstModules backlog), runs several sprints at once, and what the user may do), the backlog rows and each
+            in sprints (the module backlog), runs several sprints at once, and what the user may do), the backlog rows and each
             open sprint with its rows, item count, total size against its capacity; and the filter options. The filters
             (assignee, type, label, component, epic: under a top-level item at any depth, and text) narrow the rows of both panes,
             not a sprint's total. Each row is as WorkItems decorates it, with its epic (its top-level item) and its size in the
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
             const project = access.project
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings || {}
             const unit = settings.WstEstimateUnit === 'points' ? 'points' : 'hours'
-            const sprintsOn = String(settings.WstModules || '').split(',').map((part) => part.trim()).includes('backlog')
+            const sprintsOn = String(settings.modules || '').split(',').map((part) => part.trim()).includes('backlog')
             const num = (value) => value == null || value === '' ? null : Number(String(value))
             const fmt = (value) => value == null ? '' : ec.l10n.format(Math.round(value * 100) / 100, '#,##0.##')
             const sprints = Array.from(ec.service.sync().name('ironstone.projects.PlanningServices.get#ProjectSprints').parameters({rootWorkEffortId: rootWorkEffortId}).call()?.sprintList || [])
@@ -441,19 +441,17 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="turnOn" noun="Sprints">
-        <description>"Plan in sprints": turns the Backlog and sprints module on for the project (WstModules backlog), by one who
+        <description>"Plan in sprints": turns the Backlog and sprints module on for the project, by one who
             manages it.</description>
         <in-parameters><parameter name="rootWorkEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: rootWorkEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
-            const own = ec.entity.find('mantle.work.effort.WorkEffortSetting').condition('workEffortId', rootWorkEffortId).condition('settingTypeEnumId', 'WstModules').one()
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings || {}
-            const modules = String((own ? own.settingValue : settings.WstModules) || '').split(',').map((part) => part.trim()).filter((part) => part)
+            const modules = String(settings.modules || '').split(',').map((part) => part.trim()).filter((part) => part)
             if (!modules.includes('backlog')) modules.unshift('backlog')
-            ec.service.sync().name('mantle.work.ProjectServices.store#ProjectSetting').parameters({workEffortId: rootWorkEffortId, settingTypeEnumId: 'WstModules',
-                settingValue: modules.join(',')}).call()
+            ec.service.sync().name('mantle.work.ProjectServices.store#ProjectProfile').parameters({workEffortId: rootWorkEffortId, modules: modules}).call()
             if (ec.message.hasError()) return
             message = ec.l10n.localize('Sprints are on: make the first one with New sprint')
         ]]></script></actions>
@@ -894,7 +892,7 @@ along with this software (see the LICENSE.md file). If not, see
                 isRelease: isRelease, projectName: project.workEffortName || plan.rootWorkEffortId, canUpdate: !!access.canUpdate, canManage: !!access.canManage,
                 stageStatusIds: ['WeInPlanning', 'WeInProgress', 'WeComplete', 'WeClosed'], moveIds: moveIds,
                 rowList: rows, visibleCount: rows.length, estimateUnit: settings.WstEstimateUnit === 'points' ? 'points' : 'hours',
-                docsSpaceId: settings.WstDocsWikiSpace || null,
+                docsSpaceId: settings.docsWikiSpaceId || null,
                 otherOptions: others.map((other) => ({key: other.workEffortId, text: (other.workEffortName || other.workEffortId)
                     + (other.estimatedCompletionDate != null ? ' · ' + ec.l10n.format(other.estimatedCompletionDate, 'MMM d, yyyy') : '')}))})
         ]]></script></actions>
@@ -1158,14 +1156,14 @@ along with this software (see the LICENSE.md file). If not, see
             let pageUrl = ''
             if (kept.wikiPageId) {
                 const pageAccess = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiPageAccess').parameters({wikiPageId: kept.wikiPageId}).call() || {}
-                if (!ec.message.hasError() && pageAccess.canView) pageUrl = settings.WstDocsWikiSpace === kept.wikiSpaceId
+                if (!ec.message.hasError() && pageAccess.canView) pageUrl = settings.docsWikiSpaceId === kept.wikiSpaceId
                     ? '/qapps/Projects/Projects/ProjectDetail/Docs?workEffortId=' + encodeURIComponent(access.plan.rootWorkEffortId) + '&wikiSpaceId=' + encodeURIComponent(kept.wikiSpaceId)
                         + '&pagePath=' + encodeURIComponent(kept.pagePath || '')
                     : '/qapps/Commons/Knowledge?wikiPageId=' + encodeURIComponent(kept.wikiPageId)
                 ec.message.clearErrors()
             }
             notes = {notesText: draft ? (generated.notesText || '') : kept.notesText, draft: draft, savedText: kept.contentDate ? ec.l10n.format(kept.contentDate, 'MMM d, yyyy h:mm a') : '',
-                published: !!kept.wikiPageId, pagePath: kept.pagePath || '', pageUrl: pageUrl, docsSpaceId: settings.WstDocsWikiSpace || null,
+                published: !!kept.wikiPageId, pagePath: kept.pagePath || '', pageUrl: pageUrl, docsSpaceId: settings.docsWikiSpaceId || null,
                 openCount: generated.openCount || 0}
         ]]></script></actions>
     </service>
@@ -1654,7 +1652,7 @@ along with this software (see the LICENSE.md file). If not, see
                     approverOptions.push({key: row.partyId, text: nameOf(row.partyId) + ' · ' + L(roles[row.roleTypeId])})
                 }
                 // the estimate file approved by this gate, when it is the project's Estimate milestone
-                const estimateId = ec.entity.find('mantle.work.effort.WorkEffortSetting').condition('workEffortId', projectId).condition('settingTypeEnumId', 'WstEstimateMilestone').one()?.settingValue
+                const estimateId = ec.entity.find('mantle.work.effort.ProjectProfile').condition('workEffortId', projectId).one()?.estimateMilestoneId
                 const isEstimate = estimateId === workEffortId
                 // billing shares, for those who manage money
                 const managesMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney

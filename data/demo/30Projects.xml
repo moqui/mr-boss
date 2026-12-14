@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the project's own choices; the rest come from the organization -->
     <mantle.work.effort.WorkEffortSetting workEffortId="IRON" settingTypeEnumId="WstEstimateUnit" settingValue="points"/>
     <mantle.work.effort.WorkEffortSetting workEffortId="IRON" settingTypeEnumId="WstBranchPattern" settingValue="IRON-&lt;n&gt;-&lt;words&gt;"/>
-    <mantle.work.effort.WorkEffortSetting workEffortId="IRON" settingTypeEnumId="WstModules" settingValue="backlog,requests,code,docs,time"/>
+    <mantle.work.effort.ProjectProfile workEffortId="IRON" modules="backlog,requests,code,docs,time"/>
     <!-- the latest status update, on the project's Chatter -->
     <mantle.party.communication.CommunicationEvent communicationEventId="BOSS_DEMO_IRON_UPD1" audienceEnumId="RecInternal" communicationEventTypeId="StatusUpdate"
             statusId="CeSent" fromPartyId="EX_JOHN_DOE" entryDate="2026-10-19 10:00:00" subject="Sprint 2 started on time"
@@ -269,7 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
             healthEnumId="WehAtRisk" percentComplete="35" audienceEnumId="RecExternal"/>
     <mantle.work.effort.WorkEffortCommEvent workEffortId="ACME" communicationEventId="BOSS_DEMO_ACME_UPD1"/>
     <!-- the project's modules (its later tabs, design-projects.md §4) -->
-    <mantle.work.effort.WorkEffortSetting workEffortId="ACME" settingTypeEnumId="WstModules" settingValue="requests,time,money,client"/>
+    <mantle.work.effort.ProjectProfile workEffortId="ACME" modules="requests,time,money,client"/>
     <!-- client access (impl-projects.md P10): Acme's contacts sign in (Sheldon Acme, sheldon.acme, in BOSS_PROJECT_CLIENT); on
         ACME-1 a note the team keeps to itself and a message to Sheldon, of which he sees only the message -->
     <mantle.work.effort.WorkEffortSetting workEffortId="ACME" settingTypeEnumId="WstClientSignIn" settingValue="Y"/>
@@ -304,7 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_30_026" workEffortId="BLUTH" partyId="ORG_ZIZI_SERVICES" roleTypeId="Vendor" fromDate="2026-10-05 09:00:00"/>
     <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_30_027" workEffortId="BLUTH" partyId="ORG_BLUTH" roleTypeId="Customer" fromDate="2026-10-05 09:00:00"/>
     <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_30_028" workEffortId="BLUTH" partyId="ORG_BLUTH_GOB" roleTypeId="ClientManager" fromDate="2026-10-05 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortSetting workEffortId="BLUTH" settingTypeEnumId="WstModules" settingValue="requests,client"/>
+    <mantle.work.effort.ProjectProfile workEffortId="BLUTH" modules="requests,client"/>
     <mantle.work.effort.WorkEffortSetting workEffortId="BLUTH" settingTypeEnumId="WstClientSignIn" settingValue="Y"/>
     <moqui.entity.SequenceValueItem seqName="Project_BLUTH" seqNum="2"/>
     <mantle.work.effort.WorkEffort workEffortId="BLUTH-1" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeInProgress"
@@ -348,7 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
             ownerPartyId="EX_JOHN_DOE" workEffortName="Launch and hand over" estimatedWorkTime="6" remainingWorkTime="6" timeUomId="TF_hr"/>
     <mantle.work.effort.WorkEffort workEffortId="TPLWEB-MS-1" workEffortTypeEnumId="WetMilestone" statusId="WeInPlanning" rootWorkEffortId="TPLWEB"
             workEffortName="Launch"/>
-    <mantle.work.effort.WorkEffortSetting workEffortId="TPLWEB" settingTypeEnumId="WstModules" settingValue="requests,time,money,client"/>
+    <mantle.work.effort.ProjectProfile workEffortId="TPLWEB" modules="requests,time,money,client"/>
     <mantle.work.effort.WorkEffortSetting workEffortId="TPLWEB" settingTypeEnumId="WstShareNewItems" settingValue="Y"/>
 
     <!-- the organization's Projects settings (ProjectPolicy): billing defaults and the commit conventions; its intake is in

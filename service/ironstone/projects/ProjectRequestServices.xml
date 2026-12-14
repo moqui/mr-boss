@@ -888,19 +888,18 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
-            const store = (type, value) => ec.service.sync().name('mantle.work.ProjectServices.store#ProjectSetting').parameters({workEffortId: workEffortId,
-                settingTypeEnumId: type, settingValue: value}).call()
+            const storeProfile = (fields) => ec.service.sync().name('mantle.work.ProjectServices.store#ProjectProfile').parameters(Object.assign({workEffortId: workEffortId}, fields)).call()
             if (triagePartyId != null) {
                 if (triagePartyId) {
                     const party = ec.entity.find('mantle.party.PartyDetail').condition('partyId', triagePartyId).one()
                     if (party == null || party.disabled === 'Y') { ec.message.addError(ec.resource.expand('${id} is not someone requests can be assigned to', '', {id: triagePartyId})); return }
                 }
-                store('WstTriageParty', triagePartyId || null)
+                storeProfile({intakeTriagePartyId: triagePartyId || ''})
             }
             if (defaultType != null) {
                 if (defaultType && ec.entity.find('moqui.basic.Enumeration').condition('enumId', defaultType).useCache(true).one()?.enumTypeId !== 'RequestType') {
                     ec.message.addError(ec.resource.expand('${id} is not a request type', '', {id: defaultType})); return }
-                store('WstRequestType', defaultType || null)
+                storeProfile({intakeDefaultType: defaultType || ''})
             }
             // the address only when it changed: writing the rule needs the account's manage right
             const current = ec.service.sync().name('ironstone.projects.ProjectRequestServices.get#ProjectIntake').parameters({workEffortId: workEffortId}).call()?.intake || {}
@@ -942,8 +941,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="save" noun="IntakeAddress">
         <description>
-            An intake address (design-projects.md §12 EmailIntake): the project's mail account and plus tag (WstIntakeAccount,
-            WstIntakePlusTag), and the email rule on the account that makes them: To contains the address (local+tag@domain, or
+            An intake address (design-projects.md §12 EmailIntake): the project's mail account (its ProjectProfile) and plus tag
+            (WstIntakePlusTag), and the email rule on the account that makes them: To contains the address (local+tag@domain, or
             the account's address with no tag), the action createRequest (or createWorkItem: work items for internal senders)
             with the project as its value, written as the user (org.moqui.mail.EmailClientServices create#EmailRule or
             update#EmailRule, so the user must manage the account). An empty account takes the address off: the settings, and
@@ -962,6 +961,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const store = (type, value) => ec.service.sync().name('mantle.work.ProjectServices.store#ProjectSetting').parameters({workEffortId: workEffortId,
                 settingTypeEnumId: type, settingValue: value}).call()
+            const storeAccount = (accountId) => ec.service.sync().name('mantle.work.ProjectServices.store#ProjectProfile').parameters({workEffortId: workEffortId,
+                intakeEmailAccountId: accountId || ''}).call()
             const tag = plusTag ? String(plusTag).trim().toLowerCase() : ''
             if (tag && !/^[a-z0-9][a-z0-9._-]{0,39}$/.test(tag)) { ec.message.addError(L('A plus tag is letters, digits, dot or dash')); return }
             if (tag) {
@@ -974,7 +975,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             if (!emailAccountId) {
                 for (const rule of mine) ec.service.sync().name('org.moqui.mail.EmailClientServices.delete#EmailRule').parameter('emailRuleId', rule.emailRuleId).call()
-                store('WstIntakeAccount', null)
+                storeAccount(null)
                 store('WstIntakePlusTag', null)
                 if (!ec.message.hasError()) message = L('The project takes no mail')
                 return
@@ -997,7 +998,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             for (const rule of mine) if (rule.emailRuleId !== emailRuleId)
                 ec.service.sync().name('org.moqui.mail.EmailClientServices.delete#EmailRule').parameter('emailRuleId', rule.emailRuleId).call()
-            store('WstIntakeAccount', emailAccountId)
+            storeAccount(emailAccountId)
             store('WstIntakePlusTag', tag || null)
             if (!ec.message.hasError()) message = ec.resource.expand('Mail to ${address} makes ${what} in the project', '', {address,
                 what: makes === 'workItems' ? L('work items (requests for outside senders)') : L('requests')})
@@ -1025,7 +1026,7 @@ along with this software (see the LICENSE.md file). If not, see
             })
             // the intake addresses: the projects the user sees with an account
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            let find = ec.entity.find('mantle.work.effort.WorkEffortSetting').condition('settingTypeEnumId', 'WstIntakeAccount')
+            let find = ec.entity.find('mantle.work.effort.ProjectProfile').condition('intakeEmailAccountId', 'is-not-null', null)
             if (!vis.allProjects) find = find.condition('workEffortId', 'in', Array.from(vis.visibleProjectIds || []).length ? Array.from(vis.visibleProjectIds) : ['_NA_'])
             const accounts = {}
             ec.message.pushErrors()

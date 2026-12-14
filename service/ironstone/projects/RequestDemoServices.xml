@@ -46,15 +46,16 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 const setting = (type, value) => ec.service.sync().name('store#mantle.work.effort.WorkEffortSetting').parameters({workEffortId: 'IRON',
                     settingTypeEnumId: type, settingValue: value}).requireNewTransaction(true).call()
+                const profile = (fields) => ec.service.sync().name('store#mantle.work.effort.ProjectProfile').parameters(Object.assign({workEffortId: 'IRON'}, fields))
+                    .requireNewTransaction(true).call()
                 step('IRON intake settings', () => {
                     setting('WstIntakeToken', TOKEN)
-                    setting('WstTriageParty', 'EX_JOHN_DOE')
-                    setting('WstRequestType', 'RqtBugFix')
+                    profile({intakeTriagePartyId: 'EX_JOHN_DOE', intakeDefaultType: 'RqtBugFix'})
                 })
                 const hasSupport = ec.entity.find('moqui.basic.email.EmailAccount').condition('emailAccountId', SUPPORT).one() != null
                 if (!hasSupport) ec.logger.warn('The requests demo needs the Support mail account (load#MailSettingsDemo); IRON takes no mail')
                 if (hasSupport) step('IRON intake address', () => {
-                    setting('WstIntakeAccount', SUPPORT)
+                    profile({intakeEmailAccountId: SUPPORT})
                     setting('WstIntakePlusTag', 'iron')
                     ec.service.sync().name('store#moqui.basic.email.EmailRule').parameters({emailRuleId: 'BOSS_DEMO_MAIL_R_INTAKE_IRON', ownerUserId: 'EX_JOHN_DOE',
                         emailAccountId: SUPPORT, ruleName: 'Intake: IronStone Projects', sequenceNum: 10, enabled: 'Y', matchAllEnumId: 'ErmAll', stopProcessing: 'N',

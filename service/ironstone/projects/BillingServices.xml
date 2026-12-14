@@ -1651,7 +1651,7 @@ along with this software (see the LICENSE.md file). If not, see
                     statusText: statusText(inv.statusId), totalText: cash(inv.invoiceTotal ?? 0)})) : []
                 const projectRows = access.projectIds.map((id) => ({workEffortId: id, name: projectNames[id], url: '/qapps/Projects/Projects/ProjectDetail/Money?workEffortId=' + encodeURIComponent(id)}))
                 const single = access.projectIds.length === 1 ? access.projectIds[0] : null
-                const estimateId = single ? ec.entity.find('mantle.work.effort.WorkEffortSetting').condition('workEffortId', single).condition('settingTypeEnumId', 'WstEstimateMilestone').one()?.settingValue : null
+                const estimateId = single ? ec.entity.find('mantle.work.effort.ProjectProfile').condition('workEffortId', single).one()?.estimateMilestoneId : null
                 const estimate = estimateId ? ec.service.sync().name('mantle.work.ProjectServices.get#MilestoneApprovalAccess').parameters({workEffortId: estimateId, need: 'none'}).call()?.gate : null
                 detail = {orderId: orderId, orderName: header.orderName || '', statusId: header.statusId, statusText: statusText(header.statusId),
                     customerName: nameOf(part?.customerPartyId), vendorName: nameOf(part?.vendorPartyId), customerPartyId: part?.customerPartyId || null,

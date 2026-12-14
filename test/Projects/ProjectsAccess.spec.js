@@ -82,6 +82,11 @@ function asOff(username, run) {
     login(username)
     try { return sys(run) } finally { login("john.doe") }
 }
+// a read under the Projects app's root screen, whose authorization carries the user's entity filters
+function underProjects(run) {
+    ec.artifactExecution.push("component://mr-boss/screen/Projects.xml", "AT_XML_SCREEN", "AUTHZA_VIEW", true)
+    try { return run() } finally { ec.artifactExecution.pop() }
+}
 // a service call as the current user: its result, with its errors (a refusal) in _errors
 const service = (name, parameters) => {
     let out = {}
@@ -370,6 +375,7 @@ feature("the client's own project: its lists, timeline and services hold its pro
                 statusId: "ReqSubmitted", rootWorkEffortId: "ACME", filedByPartyId: "ORG_ACME_SA", senderVerified: "N", requestDate: ec.user.nowTimestamp })
             call("create#mantle.request.RequestParty", { requestId: "BOSS_TEST_PREQ_FORM", partyId: "ORG_ACME_SA", roleTypeId: "Reporter", fromDate: new Date(0) })
         })
+        sys(() => call("mantle.work.ProjectServices.store#ProjectProfile", { workEffortId: "ACME", intakeTriagePartyId: "EX_JOHN_DOE" }))
         const sheldon = as(SHELDON, () => {
             // a record as Chatter finds it (get#RecordLinkInfo under the client's authorization)
             const seen = (entityName, id) => hit("Projects/Chatter/chatterData", { recordEntity: entityName, recordId: id }).json?.visible === true
@@ -403,8 +409,13 @@ feature("the client's own project: its lists, timeline and services hold its pro
                     task: service("mantle.work.TaskServices.get#TaskAccess", { workEffortId: "ACME-1", app: "projects", need: "check" }),
                     clientInfo: service("mantle.work.ProjectServices.get#ClientProjectInfo"),
                 })),
+                settings: underProjects(() => ({
+                    profiles: ec.entity.find("mantle.work.effort.ProjectProfile").count(),
+                    own: service("mantle.work.ProjectServices.get#ProjectSettings", { workEffortId: "ACME" }),
+                })),
             }
         })
+        sys(() => call("mantle.work.ProjectServices.store#ProjectProfile", { workEffortId: "ACME", intakeTriagePartyId: "" }))
         const gob = as(GOB, () => ({ projects: render("Projects/List", { list: "all" }), workItems: render("WorkItems/List", { list: "all" }) }))
         return { sheldon, gob }
     },
@@ -450,6 +461,10 @@ feature("the client's own project: its lists, timeline and services hold its pro
         sheldon.direct.clientInfo.clientOrgIds == ["ORG_ACME"]
         sheldon.direct.clientInfo.clientContactPartyIds.includes("ORG_ACME_BA")
         !sheldon.direct.clientInfo.scopePartyIds.includes("ORG_BLUTH")
+        // the project's profile is not a client's to read: of its settings there, the modules, not who triages its requests
+        sheldon.settings.profiles == 0
+        sheldon.settings.own.settings.modules == "requests,time,money,client"
+        sheldon.settings.own.settingSources.intakeTriagePartyId != "project"
     },
 })
 

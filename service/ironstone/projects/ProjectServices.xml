@@ -372,7 +372,7 @@ along with this software (see the LICENSE.md file). If not, see
             overdue, the next milestone, the hours of the budget or estimate; for managers the client budget used), the
             primary action by status (Approve, Begin, Post update, Resume, Close, Re-open), the unbilled amount for a manager who
             manages money (impl-projects.md P8a), and the other moves of the flow for
-            the secondary menu, the modules on (WstModules), and whether it is a template or closed. visible false for a
+            the secondary menu, the modules on, and whether it is a template or closed. visible false for a
             project the user does not see.</description>
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
         <out-parameters>
@@ -415,7 +415,7 @@ along with this software (see the LICENSE.md file). If not, see
                     : primaryMove ? {kind: 'status', statusId: primaryMove.toStatusId, label: L(primaryMove.transitionName || primaryMove.toStatusId)} : null,
                 otherMoves: moves.filter((move) => move.toStatusId !== (project.statusId === 'WeInProgress' ? null : primaryTo))
                         .map((move) => ({statusId: move.toStatusId, label: L(move.transitionName || move.toStatusId)})),
-                modules: String(settings.WstModules || '').split(',').map((key) => key.trim()).filter((key) => key),
+                modules: String(settings.modules || '').split(',').map((key) => key.trim()).filter((key) => key),
                 unbilledText: unbilledText,
                 description: project.description || '', visibilityEnumId: project.visibilityEnumId || null,
                 startText: project.estimatedStartDate != null ? ec.l10n.format(project.estimatedStartDate, 'MMM d, yyyy') : ''})
@@ -705,7 +705,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="ProjectSettingsInfo">
         <description>The values of ProjectSettings' boxes (design-projects.md §4 ProjectSettings): the project's fields
-            (General), its modules (WstModules: backlog, requests, code, docs, time, money, client), its work item settings (the
+            (General), its modules (backlog, requests, code, docs, time, money, client), its work item settings (the
             types offered, the work item flow on the project's statusFlowId, the estimate unit, several sprints, new items
             shared with the client, Fixes keywords, a request completing with its work), its client access settings, whether
             it is a template, and whether it may be deleted (no work items, time, invoices or commits). The settings come from
@@ -738,11 +738,11 @@ along with this software (see the LICENSE.md file). If not, see
                     clientPartyId: client?.partyId || '', clientName: clientParty ? (clientParty.organizationName || [clientParty.firstName, clientParty.lastName].filter((part) => part).join(' ')) : '',
                     parentWorkEffortId: project.parentWorkEffortId || '', programName: program ? (program.workEffortName || program.workEffortId) + ' (' + program.workEffortId + ')' : '',
                     estimatedStartDate: day(project.estimatedStartDate), estimatedCompletionDate: day(project.estimatedCompletionDate), description: project.description || ''},
-                modules: String(settings.WstModules || '').split(',').map((key) => key.trim()).filter((key) => key),
+                modules: String(settings.modules || '').split(',').map((key) => key.trim()).filter((key) => key),
                 workItems: {workItemTypes: Array.from(types.offeredList || []).map((row) => row.enumId), statusFlowId: project.statusFlowId || 'Default',
                     estimateUnit: settings.WstEstimateUnit || 'hours', severalSprints: yn('WstSeveralSprints'), shareNewItems: yn('WstShareNewItems'),
                     keywordComplete: settings.WstKeywordComplete === 'N' ? 'N' : 'Y', requestFromWork: settings.WstRequestFromWork === 'Y' || (settings.WstRequestFromWork == null
-                        && String(settings.WstModules || '').split(',').map((key) => key.trim()).includes('requests')) ? 'Y' : 'N'},
+                        && String(settings.modules || '').split(',').map((key) => key.trim()).includes('requests')) ? 'Y' : 'N'},
                 clientAccess: {clientSignIn: yn('WstClientSignIn'), shareRepositories: yn('WstShareRepositories')},
                 code: {branchPattern: settings.WstBranchPattern || '', mergeRequestMoves: yn('WstMergeRequestMoves')},
                 typeOptions: Array.from(types.typeList || []).map((row) => ({key: row.enumId, text: row.label})),
@@ -800,8 +800,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="save" noun="ProjectSettingValues">
         <description>ProjectSettings' Modules, Work items and Client access boxes, by one who manages the project: modules (a
-            list or comma text of backlog, requests, code, docs, time, money, client) as WstModules; workItemTypes as
-            WstWorkItemTypes, in their order; the work item flow (Default or WorkEffortDevelopment) on the project's
+            list or comma text of backlog, requests, code, docs, time, money, client) and workItemTypes, in their order, in its
+            ProjectProfile; the work item flow (Default or WorkEffortDevelopment) on the project's
             statusFlowId; estimateUnit (hours or points), severalSprints, shareNewItems, keywordComplete, requestFromWork,
             clientSignIn, shareRepositories and mergeRequestMoves (Y or N) as their WorkEffortSettings; branchPattern as
             WstBranchPattern (empty: the organization's). Only the values given change.</description>
@@ -829,10 +829,11 @@ along with this software (see the LICENSE.md file). If not, see
                     .map((part) => String(part).trim()).filter((part) => part)
             const store = (type, value) => ec.service.sync().name('mantle.work.ProjectServices.store#ProjectSetting').parameters({workEffortId: workEffortId,
                 settingTypeEnumId: type, settingValue: value}).call()
+            const storeProfile = (fields) => ec.service.sync().name('mantle.work.ProjectServices.store#ProjectProfile').parameters(Object.assign({workEffortId: workEffortId}, fields)).call()
             if (box === 'modules' || modules != null) {
                 const known = ['backlog', 'requests', 'code', 'docs', 'time', 'money', 'client']
                 const chosen = listOf(modules).filter((key) => known.includes(key))
-                store('WstModules', known.filter((key) => chosen.includes(key)).join(','))
+                storeProfile({modules: known.filter((key) => chosen.includes(key))})
             }
             if (box === 'workItems' || workItemTypes != null) {
                 const types = listOf(workItemTypes)
@@ -840,7 +841,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const unknown = types.filter((id) => !known.includes(id))
                 if (unknown.length) { ec.message.addError(ec.resource.expand('Not a work item type: ${ids}', '', {ids: unknown.join(', ')})); return }
                 if (box === 'workItems' && !types.length) { ec.message.addError(ec.l10n.localize('Offer at least one work item type')); return }
-                if (types.length) store('WstWorkItemTypes', types.join(','))
+                if (types.length) storeProfile({workItemTypesOffered: types})
             }
             if (statusFlowId) {
                 if (!['Default', 'WorkEffortDevelopment'].includes(statusFlowId)) { ec.message.addError(ec.resource.expand('${statusFlowId} is not a work item flow', '', {statusFlowId})); return }
@@ -922,7 +923,7 @@ along with this software (see the LICENSE.md file). If not, see
             const name = access.project.workEffortName || workEffortId
             const ids = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').list())
                     .map((row) => row.workEffortId).concat([workEffortId])
-            for (const entityName of ['mantle.work.effort.WorkEffortSetting', 'mantle.work.effort.WorkEffortUpdate', 'mantle.work.effort.WorkEffortCommEvent',
+            for (const entityName of ['mantle.work.effort.ProjectProfile', 'mantle.work.effort.WorkEffortSetting', 'mantle.work.effort.WorkEffortUpdate', 'mantle.work.effort.WorkEffortCommEvent',
                     'mantle.work.effort.WorkEffortGitRepository', 'mantle.work.effort.WorkEffortCategoryAppl'])
                 ec.entity.find(entityName).condition('workEffortId', 'in', ids).deleteAll()
             ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', 'in', ids).deleteAll()
@@ -1031,7 +1032,7 @@ along with this software (see the LICENSE.md file). If not, see
             mantle.work.GitServices.create#ProjectRepository with repositoryId, by default the key in lower case; link: an
             existing one the user may view, add#ProjectRepository); documentation (docsChoice none, db: a space on database
             files, or repository: a space in the repository made or linked here, else the project's first, at docs/;
-            mantle.work.ProjectServices.create#ProjectDocsSpace, named in WstDocsWikiSpace). By one who manages the project; a
+            mantle.work.ProjectServices.create#ProjectDocsSpace, the docsWikiSpaceId of its profile). By one who manages the project; a
             repository already linked or a space already set is left as it is.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
@@ -1070,8 +1071,8 @@ along with this software (see the LICENSE.md file). If not, see
                 parts.push(ec.resource.expand('repository ${linkRepositoryId} linked', '', {linkRepositoryId}))
             }
             if (docsChoice === 'db' || docsChoice === 'repository') {
-                const own = ec.entity.find('mantle.work.effort.WorkEffortSetting').condition({workEffortId: workEffortId, settingTypeEnumId: 'WstDocsWikiSpace'}).one()
-                if (own?.settingValue) wikiSpaceId = own.settingValue
+                const own = ec.entity.find('mantle.work.effort.ProjectProfile').condition('workEffortId', workEffortId).one()
+                if (own?.docsWikiSpaceId) wikiSpaceId = own.docsWikiSpaceId
                 else {
                     // in the repository: the one made or linked here, else the project's first
                     let docsRepositoryId = null
@@ -1328,7 +1329,7 @@ along with this software (see the LICENSE.md file). If not, see
             The work item types (design-projects.md §12 WorkItemTypes): the purposes a work item may take (WorkEffortPurpose
             under WetTask, not To Do, Communication or Placeholder, and Support, Research, Development and Deployment), each
             with its label, its icon (the organization's choice, else the standard one) and whether it is offered, with its
-            place. The offered types are the project's WstWorkItemTypes when rootWorkEffortId is given (its own, else the
+            place. The offered types are the project's when rootWorkEffortId is given (its own, else the
             organization's), else the organization's ProjWorkItemTypes offered; with no setting Task, Bug Fix, New Feature,
             Feature Enhancement, Document and Support. offeredList is the offered types in order.
         </description>
@@ -1352,7 +1353,7 @@ along with this software (see the LICENSE.md file). If not, see
             const chosenIcons = appSetting.icons && typeof appSetting.icons === 'object' ? appSetting.icons : {}
             let offered = null
             if (rootWorkEffortId) {
-                const value = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings?.WstWorkItemTypes
+                const value = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings?.workItemTypesOffered
                 if (value) { offered = String(value).split(',').map((id) => id.trim()).filter((id) => id); fromProject = true }
             }
             if (offered == null && appSetting.offered) offered = String(appSetting.offered).split(',').map((id) => id.trim()).filter((id) => id)
@@ -1580,7 +1581,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== The project's documentation (design-projects.md §4 ProjectDocs; impl-projects.md P4b) ==========
         ProjectDetail's Docs tab is the Commons Knowledge screen with the space fixed to the project's documentation space
-        (WstDocsWikiSpace; mantle.work.ProjectServices.create#ProjectDocsSpace makes it, in a repository of the project at
+        (docsWikiSpaceId of its ProjectProfile; mantle.work.ProjectServices.create#ProjectDocsSpace makes it, in a repository of the project at
         git://repositoryId/docs or on database files), and its Linked pages: pages of other spaces linked to the project
         (WikiPageWorkEffort). Pages are read and written through the wiki's own rules (KnowledgeServices, WikiServices
         get#WikiPageAccess), so a page the user may not view never shows. -->
@@ -1598,9 +1599,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const L = (text) => ec.l10n.localize(text)
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: workEffortId}).call()?.settings || {}
-            const own = ec.entity.find('mantle.work.effort.WorkEffortSetting').condition({workEffortId: workEffortId, settingTypeEnumId: 'WstDocsWikiSpace'}).one()
-            const spaceId = own?.settingValue || null
-            docs = {workEffortId: workEffortId, projectName: access.project.workEffortName || workEffortId, docsOn: String(settings.WstModules || '').split(',').map((key) => key.trim()).includes('docs'),
+            const spaceId = ec.entity.find('mantle.work.effort.ProjectProfile').condition('workEffortId', workEffortId).one()?.docsWikiSpaceId || null
+            docs = {workEffortId: workEffortId, projectName: access.project.workEffortName || workEffortId, docsOn: String(settings.modules || '').split(',').map((key) => key.trim()).includes('docs'),
                 wikiSpaceId: null, spaceName: '', storageText: '', canView: false, canUpdate: false, missing: false, canSetup: !!access.canManage,
                 canLink: !!access.canUpdate, repositoryOptions: [], linkedList: []}
             if (spaceId) {

@@ -117,7 +117,7 @@ feature("the estimate printed and sent for approval: the Estimate milestone wait
     when() {
         const print = render("apps/Projects/Projects/EstimatePrint", { workEffortId: PROJECT }, "html-print")
         const sent = post("Projects/ProjectDetail/Money/sendEstimate", { workEffortId: PROJECT, depth: "2", comments: "Our estimate for the shop" })
-        made.estimateId = one("mantle.work.effort.WorkEffortSetting", { workEffortId: PROJECT, settingTypeEnumId: "WstEstimateMilestone" })?.settingValue
+        made.estimateId = one("mantle.work.effort.ProjectProfile", { workEffortId: PROJECT })?.estimateMilestoneId
         const milestone = render("apps/Projects/Projects/MilestoneDetail", { workEffortId: made.estimateId })
         const roadmap = render("apps/Projects/Projects/Roadmap", { list: "awaiting", rootWorkEffortId: PROJECT })
         const order = render("apps/Projects/Billing/OrderDetail", { orderId: made.orderId })

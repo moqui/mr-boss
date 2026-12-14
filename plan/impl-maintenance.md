@@ -1210,7 +1210,7 @@ CalDAV), MT-08 (time), MT-11 (Home, Today, the palette and notices).
     `update#AssetMaintenance` and Customer Service's `update#WarrantyWork`, whose records adoption refuses); the Maintenance groups
     have no grant on the raw path (§2). A guard on the entity would be a self-guarding EECA; left as is.
   - `WorkEffortPartyDocsUsers` is not conditioned: `sync#ProjectDocsSpaceUsers` does nothing for a work effort without a
-    `WstDocsWikiSpace` setting, which no maintenance root has.
+    `ProjectProfile.docsWikiSpaceId`, which no maintenance root has.
   - Manufacturing's demo downtime is Retail's, a planned changeover with no AssetMaintenance; the demo's adopted work order (the
     motor's) is data with the source "Production request".
   - The quick create's New work order shows for every Maintenance user (a quick-create item follows the screen's grant, and a DENY to

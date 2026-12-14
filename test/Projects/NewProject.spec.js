@@ -33,6 +33,7 @@ const one = (entityName, fields) => sys(() => ec.entity.find(entityName).conditi
 const current = (entityName, fields) => sys(() => Array.from(ec.entity.find(entityName).condition(fields)
         .condition(ec.entity.conditionFactory.makeConditionDate("fromDate", "thruDate", null)).list()))
 const settingOf = (workEffortId, settingTypeEnumId) => one("mantle.work.effort.WorkEffortSetting", { workEffortId, settingTypeEnumId })?.settingValue ?? null
+const profileOf = (workEffortId) => one("mantle.work.effort.ProjectProfile", { workEffortId }) || {}
 
 // takes out what the spec made (projects with their items and links, or single items), so the specs after it (Commons' task
 // lists, WorkItems) see the demo as it was
@@ -45,7 +46,7 @@ function removeWorkEfforts(projectIds, itemCondition) {
         const rows = Array.from(ec.entity.find("mantle.work.effort.WorkEffort").condition(cf.makeCondition(conds, "or")).list())
         const ids = rows.map((row) => row.workEffortId)
         if (!ids.length) return
-        for (const entityName of ["mantle.work.effort.WorkEffortParty", "mantle.work.effort.WorkEffortSetting", "mantle.work.effort.WorkEffortCategoryAppl",
+        for (const entityName of ["mantle.work.effort.WorkEffortParty", "mantle.work.effort.ProjectProfile", "mantle.work.effort.WorkEffortSetting", "mantle.work.effort.WorkEffortCategoryAppl",
                 "mantle.work.effort.WorkEffortUpdate", "mantle.work.effort.WorkEffortCommEvent", "mantle.work.effort.WorkEffortGitRepository",
                 "mantle.humanres.rate.RateAmount", "mantle.work.effort.WorkEffortRecurrence"])
             ec.entity.find(entityName).condition("workEffortId", "in", ids).deleteAll()
@@ -145,7 +146,7 @@ feature("Modules saves the modules, the flow, a repository in the database and a
             statusFlowId: "WorkEffortDevelopment", repositoryChoice: "db", repositoryId: "btbns-site", docsChoice: "db" })
         const repos = current("mantle.work.effort.WorkEffortGitRepository", { workEffortId: "BTBNS" }).map((row) => row.repositoryId)
         return { modulesStep, saved, repos,
-            modules: settingOf("BTBNS", "WstModules"), unit: settingOf("BTBNS", "WstEstimateUnit"), docs: settingOf("BTBNS", "WstDocsWikiSpace"),
+            modules: profileOf("BTBNS").modules, unit: settingOf("BTBNS", "WstEstimateUnit"), docs: profileOf("BTBNS").docsWikiSpaceId,
             flow: one("mantle.work.effort.WorkEffort", { workEffortId: "BTBNS" }).statusFlowId }
     },
     then({ modulesStep, saved, repos, modules, unit, docs, flow }) {

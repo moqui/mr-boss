@@ -41,7 +41,7 @@ function removeWorkEfforts(projectIds, itemCondition) {
         const rows = Array.from(ec.entity.find("mantle.work.effort.WorkEffort").condition(cf.makeCondition(conds, "or")).list())
         const ids = rows.map((row) => row.workEffortId)
         if (!ids.length) return
-        for (const entityName of ["mantle.work.effort.WorkEffortParty", "mantle.work.effort.WorkEffortSetting", "mantle.work.effort.WorkEffortCategoryAppl",
+        for (const entityName of ["mantle.work.effort.WorkEffortParty", "mantle.work.effort.ProjectProfile", "mantle.work.effort.WorkEffortSetting", "mantle.work.effort.WorkEffortCategoryAppl",
                 "mantle.work.effort.WorkEffortUpdate", "mantle.work.effort.WorkEffortCommEvent", "mantle.work.effort.WorkEffortGitRepository",
                 "mantle.humanres.rate.RateAmount", "mantle.work.effort.WorkEffortRecurrence"])
             ec.entity.find(entityName).condition("workEffortId", "in", ids).deleteAll()

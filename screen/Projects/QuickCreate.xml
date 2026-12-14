@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             defaultProjectId = projectId && projectOptions.some((option) => option.key === projectId) ? projectId : (projectOptions[0]?.key || '')
             linkRecord = hasRecord && recordEntity !== 'mantle.work.effort.WorkEffort'
-            // the types the project offers (its WstWorkItemTypes, else the organization's; Settings, Work item types)
+            // the types the project offers (its own, else the organization's; Settings, Work item types)
             typeOptions = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: defaultProjectId || null}).call()?.offeredList || [])
             defaultTypeId = typeOptions.some((type) => type.enumId === 'WepTask') ? 'WepTask' : (typeOptions[0]?.enumId || 'WepTask')
             isProjectsManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')

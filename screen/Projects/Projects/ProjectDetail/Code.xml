@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             pageWorkEffortId = workEffortId
             codeHosting = !!ec.service.sync().name('ironstone.projects.CodeServices.get#CodeHosting').call()?.available
             const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: workEffortId}).call()?.settings || {}
-            codeOn = String(settings.WstModules || '').split(',').includes('code')
+            codeOn = String(settings.modules || '').split(',').includes('code')
             repositoryList = []; mergeRequestList = []; commitList = []; tagList = []; linkOptions = []
             if (!codeHosting) return
             const code = ec.service.sync().name('ironstone.projects.CodeServices.get#ProjectCode').parameters({workEffortId: workEffortId}).call()?.code || {}

@@ -93,9 +93,11 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PROJECT_CLIENT_ALLOC" entityName="mantle.work.effort.WorkEffortAllocation" filterMap="({workEffortAllocationId: '_NA_'})"/>
         <!-- internal notes and a work effort's files (a request's files are the client's) -->
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WEC" entityName="mantle.work.effort.WorkEffortContent" filterMap="({workEffortContentId: '_NA_'})"/>
-        <!-- of a project's settings only what decides a client's view (modules, estimate unit, item types, sharing, a gate) -->
+        <!-- of a project's settings only what decides a client's view (estimate unit, sharing, a gate); its profile not at all:
+            get#ProjectSettings gives a client the modules and the item types -->
+        <filters entityFilterId="BOSS_PROJECT_CLIENT_PROFILE" entityName="mantle.work.effort.ProjectProfile" filterMap="({workEffortId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WES" entityName="mantle.work.effort.WorkEffortSetting"
-                filterMap="({settingTypeEnumId: ['WstModules', 'WstEstimateUnit', 'WstWorkItemTypes', 'WstClientSignIn', 'WstShareHours',
+                filterMap="({settingTypeEnumId: ['WstEstimateUnit', 'WstClientSignIn', 'WstShareHours',
                     'WstShareRepositories', 'WstApprovalRequired', 'WstApproverParty']})"/>
     </moqui.security.EntityFilterSet>
     <!-- Projects (design-projects.md §1.1): the project team, the project managers and the client contacts. Managers are
