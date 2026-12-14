@@ -528,6 +528,30 @@ feature("john.doe as a contact admin edits a directory party; the star of his de
     },
 })
 
+feature("the contact record cannot remove a later membership with an old book link", {
+    when() {
+        const key = { partyId: "ORG_ACME_SA", contactBookId: "BOSS_DEMO_BOOK_TEAM" }
+        const selected = () => current("mantle.party.contact.ContactBookParty", key)[0]?.contactBookPartyId
+        const add = () => post("Contacts/ContactDetail/contactBooks", key)
+        const remove = contactBookPartyId => post("Contacts/ContactDetail/contactBooks", { ...key, contactBookPartyId, remove: "Y" })
+        add()
+        const old = selected()
+        remove(old)
+        add()
+        const next = selected()
+        const stale = remove(old)
+        const after = selected()
+        remove(next)
+        return { old, next, stale, after, left: selected() }
+    },
+    then(r) {
+        !!r.old && !!r.next && r.old !== r.next
+        r.stale.errors == ""
+        r.after === r.next
+        r.left == null
+    },
+})
+
 feature("bulk actions: add to a group and a book (a personal contact stays out of a shared book), remove from the book", {
     when() {
         const toGroup = post("Contacts/List/bulkAddToGroup", { selectedPartyIds: `${TOM},${PIPES}`, contactBookGroupId: "BOSS_DEMO_GRP_FRIENDS" })

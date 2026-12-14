@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="contactBooks">
         <service-call name="ironstone.commons.ContactServices.set#ContactBooks" in-map="{partyId:partyId, contactBookId:contactBookId,
-                contactBookGroupIdList:contactBookGroupIdList, remove:(remove == 'Y')}"/>
+                contactBookPartyId:contactBookPartyId, contactBookGroupIdList:contactBookGroupIdList, remove:(remove == 'Y')}"/>
         <default-response url="."/>
     </transition>
     <transition name="contactLink">
@@ -781,13 +781,14 @@ along with this software (see the LICENSE.md file). If not, see
                                                                 <form-single name="ContactGroupsEdit" transition="contactBooks">
                                                                     <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
                                                                     <field name="contactBookId"><default-field><hidden/></default-field></field>
+                                                                    <field name="contactBookPartyId"><default-field><hidden/></default-field></field>
                                                                     <field name="contactBookGroupIdList" from="groupList.filter((group) => group.member).map((group) => group.contactBookGroupId)">
                                                                         <default-field title="Groups"><check><list-options list="groupList" key="${contactBookGroupId}" text="${groupName}"/></check></default-field></field>
                                                                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                                                 </form-single>
                                                             </container-dialog>
                                                             <link url="contactBooks" link-type="hidden-form-link" icon="sym_o_bookmark_remove" text="" tooltip="Remove from the book" style="m-btn-flat"
-                                                                    confirmation="Remove ${record.name} from ${contactBookName}?" parameter-map="{partyId:recordPartyId, contactBookId:contactBookId, remove:'Y'}"/>
+                                                                    confirmation="Remove ${record.name} from ${contactBookName}?" parameter-map="{partyId:recordPartyId, contactBookId:contactBookId, contactBookPartyId:contactBookPartyId, remove:'Y'}"/>
                                                         </container>
                                                     </conditional-field><default-field title=""><display text=""/></default-field></field>
                                                     <form-list-column><field-ref name="contactBookName"/><field-ref name="memberGroupText"/></form-list-column>

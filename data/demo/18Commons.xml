@@ -110,7 +110,8 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.contact.PostalAddress contactMechId="BOSS_DEMO_PC_MARY_PA" address1="12 Elm Street" city="Springfield" stateProvinceGeoId="USA_IL"
             postalCode="62701" countryGeoId="USA"/>
     <mantle.party.contact.PartyContactMech partyId="BOSS_DEMO_PC_MARY" contactMechId="BOSS_DEMO_PC_MARY_PA" contactMechPurposeId="PostalHome" fromDate="2026-10-01 09:00:00"/>
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_MARY" fromDate="2026-10-01 09:00:00" isFavorite="Y"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_JD_PC_MARY"
+            contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_MARY" fromDate="2026-10-01 09:00:00" isFavorite="Y"/>
     <mantle.party.contact.ContactBookGroupParty contactBookGroupId="BOSS_DEMO_GRP_FAMILY" partyId="BOSS_DEMO_PC_MARY" fromDate="2026-10-01 09:00:00"/>
     <mantle.party.PartyNote partyId="BOSS_DEMO_PC_MARY" noteDate="2026-10-05 18:00:00" noteText="Prefers a call to an email." userId="EX_JOHN_DOE"/>
 
@@ -121,7 +122,8 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.contact.ContactMech contactMechId="BOSS_DEMO_PC_ROBIN_TN" contactMechTypeEnumId="CmtTelecomNumber"/>
     <mantle.party.contact.TelecomNumber contactMechId="BOSS_DEMO_PC_ROBIN_TN" countryCode="1" areaCode="555" contactNumber="010-0177"/>
     <mantle.party.contact.PartyContactMech partyId="BOSS_DEMO_PC_ROBIN" contactMechId="BOSS_DEMO_PC_ROBIN_TN" contactMechPurposeId="PhoneMobile" fromDate="2026-10-01 09:00:00"/>
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_ROBIN" fromDate="2026-10-01 09:00:00"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_JD_PC_ROBIN"
+            contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_ROBIN" fromDate="2026-10-01 09:00:00"/>
     <mantle.party.contact.ContactBookGroupParty contactBookGroupId="BOSS_DEMO_GRP_FRIENDS" partyId="BOSS_DEMO_PC_ROBIN" fromDate="2026-10-01 09:00:00"/>
 
     <mantle.party.Party partyId="BOSS_DEMO_PC_PIPES" pseudoId="BOSS_DEMO_PC_PIPES" partyTypeEnumId="PtyOrganization" privateOwnerUserId="EX_JOHN_DOE" disabled="N"/>
@@ -133,10 +135,13 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.contact.ContactMech contactMechId="BOSS_DEMO_PC_TOM_TN" contactMechTypeEnumId="CmtTelecomNumber"/>
     <mantle.party.contact.TelecomNumber contactMechId="BOSS_DEMO_PC_TOM_TN" countryCode="1" areaCode="555" contactNumber="010-0188"/>
     <mantle.party.contact.PartyContactMech partyId="BOSS_DEMO_PC_TOM" contactMechId="BOSS_DEMO_PC_TOM_TN" contactMechPurposeId="PhoneWork" fromDate="2026-10-01 09:00:00"/>
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_TOM" fromDate="2026-10-01 09:00:00"/>
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_PIPES" fromDate="2026-10-01 09:00:00"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_JD_PC_TOM"
+            contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_TOM" fromDate="2026-10-01 09:00:00"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_JD_PC_PIPES"
+            contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_PIPES" fromDate="2026-10-01 09:00:00"/>
 
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_JD" partyId="ORG_ACME_BA" fromDate="2026-10-01 09:00:00" isFavorite="Y"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_JD_ORG_ACME_BA"
+            contactBookId="BOSS_DEMO_BOOK_JD" partyId="ORG_ACME_BA" fromDate="2026-10-01 09:00:00" isFavorite="Y"/>
     <mantle.party.contact.ContactBookGroupParty contactBookGroupId="BOSS_DEMO_GRP_CLIENTS" partyId="ORG_ACME_BA" fromDate="2026-10-01 09:00:00"/>
 
     <mantle.party.contact.ContactBook contactBookId="BOSS_DEMO_BOOK_TEAM" contactBookName="Team Contacts" ownerPartyId="ORG_ZIZI_SERVICES"
@@ -148,10 +153,13 @@ along with this software (see the LICENSE.md file). If not, see
             permissionEnumId="CbpEdit" fromDate="2026-10-01 09:00:00"/>
     <mantle.party.contact.ContactBookGroup contactBookGroupId="BOSS_DEMO_GRP_CUSTOMERS" contactBookId="BOSS_DEMO_BOOK_TEAM" groupName="Customers" sequenceNum="1"/>
     <mantle.party.contact.ContactBookGroup contactBookGroupId="BOSS_DEMO_GRP_VENDORS" contactBookId="BOSS_DEMO_BOOK_TEAM" groupName="Vendors" sequenceNum="2"/>
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_TEAM" partyId="ORG_ACME_BA" fromDate="2026-10-01 09:00:00"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_TEAM_ORG_ACME_BA"
+            contactBookId="BOSS_DEMO_BOOK_TEAM" partyId="ORG_ACME_BA" fromDate="2026-10-01 09:00:00"/>
     <mantle.party.contact.ContactBookGroupParty contactBookGroupId="BOSS_DEMO_GRP_CUSTOMERS" partyId="ORG_ACME_BA" fromDate="2026-10-01 09:00:00"/>
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_TEAM" partyId="ORG_ZIZI_JD" fromDate="2026-10-01 09:00:00"/>
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_TEAM" partyId="ORG_ZIZI_BD" fromDate="2026-10-01 09:00:00"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_TEAM_ORG_ZIZI_JD"
+            contactBookId="BOSS_DEMO_BOOK_TEAM" partyId="ORG_ZIZI_JD" fromDate="2026-10-01 09:00:00"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_TEAM_ORG_ZIZI_BD"
+            contactBookId="BOSS_DEMO_BOOK_TEAM" partyId="ORG_ZIZI_BD" fromDate="2026-10-01 09:00:00"/>
 
     <mantle.party.contact.ContactBook contactBookId="BOSS_DEMO_BOOK_JOE" contactBookName="My Contacts" ownerUserId="ORG_ZIZI_JD"
             visibilityEnumId="CbvPersonal" isDefault="Y" createdDate="2026-10-01 09:00:00"/>
@@ -162,7 +170,8 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.contact.ContactMech contactMechId="BOSS_DEMO_PC_SAM_TN" contactMechTypeEnumId="CmtTelecomNumber"/>
     <mantle.party.contact.TelecomNumber contactMechId="BOSS_DEMO_PC_SAM_TN" countryCode="1" areaCode="555" contactNumber="010-0142"/>
     <mantle.party.contact.PartyContactMech partyId="BOSS_DEMO_PC_SAM" contactMechId="BOSS_DEMO_PC_SAM_TN" contactMechPurposeId="PhoneMobile" fromDate="2026-10-01 09:00:00"/>
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_JOE" partyId="BOSS_DEMO_PC_SAM" fromDate="2026-10-01 09:00:00"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_JOE_PC_SAM"
+            contactBookId="BOSS_DEMO_BOOK_JOE" partyId="BOSS_DEMO_PC_SAM" fromDate="2026-10-01 09:00:00"/>
 
     <mantle.party.Party partyId="BOSS_DEMO_DUP_A" pseudoId="BOSS_DEMO_DUP_A" partyTypeEnumId="PtyPerson" disabled="N" hasDuplicates="Y"
             lastDupCheckDate="2026-10-18 02:00:00"/>
@@ -197,7 +206,8 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_DEMO_DUP_A_ORG" relationshipTypeEnumId="PrtContact" fromPartyId="BOSS_DEMO_DUP_A"
             toPartyId="BOSS_DEMO_DUP_ORG_A" relationshipName="Owner" fromDate="2026-10-01 09:00:00"/>
 
-    <mantle.party.contact.ContactBookParty contactBookId="BOSS_DEMO_BOOK_TEAM" partyId="BOSS_DEMO_DUP_A" fromDate="2026-10-01 09:00:00"/>
+    <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_TEAM_DUP_A"
+            contactBookId="BOSS_DEMO_BOOK_TEAM" partyId="BOSS_DEMO_DUP_A" fromDate="2026-10-01 09:00:00"/>
     <mantle.party.contact.ContactBookGroupParty contactBookGroupId="BOSS_DEMO_GRP_CUSTOMERS" partyId="BOSS_DEMO_DUP_A" fromDate="2026-10-01 09:00:00"/>
 
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_DEMO_MGR_JD" relationshipTypeEnumId="PrtManager" fromPartyId="ORG_ZIZI_BD"

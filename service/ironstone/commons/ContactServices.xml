@@ -605,8 +605,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const groupIds = (book.groupList || []).map((group) => group.contactBookGroupId)
                 const inGroups = new Set(groupIds.length ? Array.from(ec.entity.find('mantle.party.contact.ContactBookGroupParty')
                         .condition(cf.makeCondition('contactBookGroupId', 'in', groupIds)).condition('partyId', partyId).list()).map((row) => row.contactBookGroupId) : [])
-                bookList.push({contactBookId: book.contactBookId, contactBookName: book.contactBookName, isOwner: book.isOwner, isDefault: book.isDefault,
-                    canEdit: canEditBook, isFavorite: member[0].isFavorite === 'Y',
+                bookList.push({contactBookPartyId: member[0].contactBookPartyId, contactBookId: book.contactBookId,
+                    contactBookName: book.contactBookName, isOwner: book.isOwner, isDefault: book.isDefault, canEdit: canEditBook, isFavorite: member[0].isFavorite === 'Y',
                     groupList: (book.groupList || []).map((group) => ({contactBookGroupId: group.contactBookGroupId, groupName: group.groupName,
                         member: inGroups.has(group.contactBookGroupId)})),
                     memberGroupText: (book.groupList || []).filter((group) => inGroups.has(group.contactBookGroupId)).map((group) => group.groupName).join(', ')})
@@ -1084,6 +1084,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="contactBookId" required="true"/>
+            <parameter name="contactBookPartyId"/>
             <parameter name="contactBookGroupIdList" type="List"/>
             <parameter name="remove" type="Boolean" default="false"/>
         </in-parameters>
@@ -1091,13 +1092,14 @@ along with this software (see the LICENSE.md file). If not, see
             ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: partyId, need: 'view'}).call()
             if (ec.message.hasError()) return
             if (remove) {
-                ec.service.sync().name('mantle.party.ContactBookServices.remove#ContactBookParties').parameters({contactBookId: contactBookId, partyId: partyId}).call()
+                ec.service.sync().name('mantle.party.ContactBookServices.remove#ContactBookParties').parameters({contactBookId: contactBookId,
+                        partyId: partyId, contactBookPartyId: contactBookPartyId}).call()
                 return
             }
             const textList = (value) => value == null ? [] : (typeof value === 'string' ? value.split(',') : Array.from(value)).map((item) => String(item).trim()).filter((item) => item)
             const wanted = textList(contactBookGroupIdList)
             const out = ec.service.sync().name('mantle.party.ContactBookServices.add#ContactBookParties').parameters({contactBookId: contactBookId,
-                partyId: partyId, contactBookGroupIdList: wanted}).call()
+                partyId: partyId, contactBookPartyId: contactBookPartyId, contactBookGroupIdList: wanted}).call()
             if (ec.message.hasError()) return
             if (out?.failedPartyIdList?.length) { ec.message.addError(ec.l10n.localize('The contact could not be added to that book')); return }
             // out of the book's groups not chosen
