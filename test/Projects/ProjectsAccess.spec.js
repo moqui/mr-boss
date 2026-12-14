@@ -375,7 +375,11 @@ feature("the client's own project: its lists, timeline and services hold its pro
                 statusId: "ReqSubmitted", rootWorkEffortId: "ACME", filedByPartyId: "ORG_ACME_SA", senderVerified: "N", requestDate: ec.user.nowTimestamp })
             call("create#mantle.request.RequestParty", { requestId: "BOSS_TEST_PREQ_FORM", partyId: "ORG_ACME_SA", roleTypeId: "Reporter", fromDate: new Date(0) })
         })
+        const policyTriage = (intakeTriagePartyId) => sys(() => call("update#mantle.work.effort.ProjectPolicy", { projectPolicyId: "ZIZI_SERVICES_PROJECTS", intakeTriagePartyId }))
         sys(() => call("mantle.work.ProjectServices.store#ProjectProfile", { workEffortId: "ACME", intakeTriagePartyId: "EX_JOHN_DOE" }))
+        policyTriage("EX_JOHN_DOE")
+        // a work effort with no profile of its own: the organization's alone
+        const bare = { workEffortId: "ACME-1", organizationPartyId: "ORG_ZIZI_SERVICES" }
         const sheldon = as(SHELDON, () => {
             // a record as Chatter finds it (get#RecordLinkInfo under the client's authorization)
             const seen = (entityName, id) => hit("Projects/Chatter/chatterData", { recordEntity: entityName, recordId: id }).json?.visible === true
@@ -412,14 +416,17 @@ feature("the client's own project: its lists, timeline and services hold its pro
                 settings: underProjects(() => ({
                     profiles: ec.entity.find("mantle.work.effort.ProjectProfile").count(),
                     own: service("mantle.work.ProjectServices.get#ProjectSettings", { workEffortId: "ACME" }),
+                    bare: service("mantle.work.ProjectServices.get#ProjectSettings", bare),
                 })),
             }
         })
         sys(() => call("mantle.work.ProjectServices.store#ProjectProfile", { workEffortId: "ACME", intakeTriagePartyId: "" }))
+        const staff = sys(() => call("mantle.work.ProjectServices.get#ProjectSettings", bare))
+        policyTriage(null)
         const gob = as(GOB, () => ({ projects: render("Projects/List", { list: "all" }), workItems: render("WorkItems/List", { list: "all" }) }))
-        return { sheldon, gob }
+        return { sheldon, gob, staff }
     },
-    then({ sheldon, gob }) {
+    then({ sheldon, gob, staff }) {
         const pages = { projects: sheldon.projects, workItems: sheldon.workItems, requests: sheldon.requests, gobProjects: gob.projects, gobWorkItems: gob.workItems }
         Object.entries(pages).filter(([name, page]) => page.status != 200 || page.refused || page.broken).map(([name, page]) => `${name} ${page.status}`) == []
         sheldon.projects.output.includes("Acme customer portal")
@@ -464,7 +471,9 @@ feature("the client's own project: its lists, timeline and services hold its pro
         // the project's profile is not a client's to read: of its settings there, the modules, not who triages its requests
         sheldon.settings.profiles == 0
         sheldon.settings.own.settings.modules == "requests,time,money,client"
-        sheldon.settings.own.settingSources.intakeTriagePartyId != "project"
+        // nor the organization's, whether the project has a profile or not; staff have it
+        ;["intakeTriagePartyId", "intakeTypesOffered", "intakeDefaultType"].filter((name) => sheldon.settings.own.settings[name] || sheldon.settings.bare.settings[name]) == []
+        staff.settings.intakeTriagePartyId == "EX_JOHN_DOE"
     },
 })
 
