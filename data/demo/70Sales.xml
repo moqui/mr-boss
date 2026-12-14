@@ -465,7 +465,7 @@ along with this software (see the LICENSE.md file). If not, see
             pricePurposeEnumId="PppPurchase" priceUomId="USD" minQuantity="0" price="10800"/>
     <mantle.party.agreement.AgreementTerm agreementTermId="BOSS_SAL_AGR_CONTOSO_NET" agreementId="BOSS_SAL_AGR_CONTOSO"
             termTypeEnumId="TtFinPaymentDays" termNumber="30" termText="Net 30 days from invoice"/>
-    <mantle.party.agreement.AgreementContent agreementContentId="BOSS_SAL_AGR_CONTOSO_SIGNED" agreementId="BOSS_SAL_AGR_CONTOSO"
+    <mantle.record.RecordContent recordEntityName="mantle.party.agreement.Agreement" recordContentId="BOSS_SAL_AGR_CONTOSO_SIGNED" recordId="BOSS_SAL_AGR_CONTOSO"
             contentTypeEnumId="AcntDocument" description="Signed by Dana Morales, Oct 28" contentDate="2026-10-28 10:00:00"
             userId="BOSS_SAL_AGREEMENT"/>
     <mantle.party.agreement.Agreement agreementId="BOSS_SAL_AGR_STANDARD" agreementTypeEnumId="AgrSales" statusId="AgmStDraft"

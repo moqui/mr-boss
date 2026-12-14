@@ -11,8 +11,8 @@ function output(type) {
 function content(type) {
     const issued = output(type)
     return ec.entity
-        .find("mantle.account.payment.PaymentContent")
-        .condition("paymentContentId", issued.outputId)
+        .find("mantle.record.RecordContent")
+        .condition("recordContentId", issued.outputId)
         .disableAuthz()
         .one()
 }
@@ -115,7 +115,7 @@ feature("a known issued-check content key requires treasury authority with artif
     where: [{enabled: true}, {enabled: false}],
     when({enabled}) {
         const check = content("check"),
-            contentKey = JSON.stringify({paymentContentId: check.paymentContentId})
+            contentKey = JSON.stringify({recordContentId: check.recordContentId})
         return {
             allowed: helper.asUser(
                 "finance.treasury",
@@ -146,7 +146,7 @@ feature("a known issued-check content key requires treasury authority with artif
 feature("a receipt remains readable to an accounting reader while issued files cannot be removed by their creator", {
     when() {
         const receipt = content("receipt"),
-            contentKey = JSON.stringify({paymentContentId: receipt.paymentContentId})
+            contentKey = JSON.stringify({recordContentId: receipt.recordContentId})
         return {
             read: helper.asUser("finance.read", () =>
                 domainCall(files + "get#RecordFile", Object.assign({}, record, {contentKey}))

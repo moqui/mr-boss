@@ -83,9 +83,9 @@ feature("only the intake handler sees it: the list, the detail, its notes and fi
         const note = read(users.caseHandler, R + "add#RequestComment", {requestId: state.requestId, body: noteText})
         state.eventId = note.communicationEventId
         const file = system(() =>
-            invoke("create#mantle.request.RequestContent", {requestId: state.requestId, description: "Acceptance file"})
+            invoke("create#mantle.record.RecordContent", {recordEntityName: "mantle.request.Request", recordId: state.requestId, description: "Acceptance file"})
         )
-        state.requestContentId = file.requestContentId
+        state.recordContentId = file.recordContentId
         const outside = outsiders.map(user => ({
             user,
             list: (read(user, R + "find#PeopleCases", {}).cases || []).some(row => row.requestId === state.requestId),
@@ -94,7 +94,7 @@ feature("only the intake handler sees it: the list, the detail, its notes and fi
             ),
             record: sees(user, "mantle.request.Request", state.requestId),
             note: sees(user, "mantle.party.communication.CommunicationEvent", state.eventId),
-            file: sees(user, "mantle.request.RequestContent", state.requestContentId),
+            file: sees(user, "mantle.record.RecordContent", state.recordContentId),
             commons: (read(user, "ironstone.commons.RequestServices.find#RequestRows", {list: "all"}).rowList || []).some(
                 row => row.requestId === state.requestId
             ),
@@ -144,7 +144,7 @@ feature("the handler asks IT for work on the case: IT reads the task and nothing
             itCase: [
                 sees(it, "mantle.request.Request", state.requestId),
                 sees(it, "mantle.party.communication.CommunicationEvent", state.eventId),
-                sees(it, "mantle.request.RequestContent", state.requestContentId)
+                sees(it, "mantle.record.RecordContent", state.recordContentId)
             ],
             itDetail: asUser(it, () => page("Employees/RequestDetail", {requestId: state.requestId}, "html")).output.includes(
                 subject

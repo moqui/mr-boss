@@ -234,7 +234,7 @@ feature("authorizing it makes the return shipment and no credit or replacement; 
             returnHeader: header(state.returnId),
             item: itemOf(state.returnId),
             billings: rows("mantle.order.return.ReturnItemBilling", {returnId: state.returnId}).length,
-            rma: rows("mantle.order.return.ReturnContent", {returnId: state.returnId, contentTypeEnumId: "RtcntAuthorization"})
+            rma: rows("mantle.record.RecordContent", {recordEntityName:"mantle.order.return.ReturnHeader", recordId: state.returnId, contentTypeEnumId: "RtcntAuthorization"})
                 .length
         }
     },

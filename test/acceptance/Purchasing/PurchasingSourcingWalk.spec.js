@@ -130,8 +130,9 @@ feature(
                 emails,
                 items,
                 assoc,
-                published: rows("mantle.request.RequestContent", {
-                    requestId: state.rfqId,
+                published: rows("mantle.record.RecordContent", {
+                    recordEntityName: "mantle.request.Request",
+                    recordId: state.rfqId,
                     contentTypeEnumId: "RqCntRfqPublished"
                 }),
                 rfq: one("mantle.request.Request", {requestId: state.rfqId})

@@ -81,7 +81,7 @@ feature("mail to the RFQ address becomes a request with its attachment, in East'
         state.requestId = request?.requestId
         return {
             request,
-            files: rowsOf("mantle.request.RequestContent", {requestId: state.requestId || "-"}),
+            files: rowsOf("mantle.record.RecordContent", {recordEntityName: "mantle.request.Request", recordId: state.requestId || "-"}),
             shown: detail(state.requestId),
             list: asUser(users.rep, () => page("Quotes/QuoteRequests", {state: "awaiting"}, "html"))
         }

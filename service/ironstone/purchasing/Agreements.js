@@ -285,11 +285,12 @@ function agreementDetail(p) {
                 ? Object.assign({}, row, {fromText: withheld, toText: withheld})
                 : row
         )
-    const contentRows = rows("mantle.party.agreement.AgreementContent", {agreementId: pa.agreementId})
+    const contentRows = Array.from(ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
+        .find("mantle.party.agreement.Agreement", pa.agreementId).list())
         .sort((a, b) => lib.ms(b.contentDate) - lib.ms(a.contentDate))
         .map(row => ({
-            agreementContentId: row.agreementContentId,
-            description: row.description || (row.contentLocation || "").split("/").pop() || row.agreementContentId,
+            agreementContentId: row.recordContentId,
+            description: row.description || (row.contentLocation || "").split("/").pop() || row.recordContentId,
             typeText: enumText(row.contentTypeEnumId),
             dateText: lib.dateText(row.contentDate),
             // the approved PDF shows the prices: only to a user who sees the amounts (§2)

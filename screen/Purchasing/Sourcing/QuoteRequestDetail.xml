@@ -121,10 +121,13 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'rfq', recordId:requestId}"/>
-            <entity-find-one entity-name="mantle.request.RequestContent" value-field="content" disable-authz="true"/>
-            <if condition="content?.requestId != requestId || !content?.contentLocation">
-                <return error="true" message="The file is not on RFQ ${requestId}"/></if>
-            <script>ec.web.sendResourceResponse(content.contentLocation, true)</script>
+            <script><![CDATA[
+                if (ec.message.hasError()) return
+                const files = ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
+                const content = files.one('mantle.request.Request', requestId, requestContentId)
+                if (content?.contentTypeEnumId !== 'RqCntRfqPublished') throw new Error('The file is not on this RFQ')
+                ec.web.sendBytesResponse(files.bytes('mantle.request.Request', requestId, requestContentId), 'application/pdf', false, 'RFQ.pdf')
+            ]]></script>
         </actions>
         <default-response type="none"/>
     </transition>

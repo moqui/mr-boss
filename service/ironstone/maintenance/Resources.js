@@ -232,24 +232,24 @@ function maintenanceRecordRows(assetId) {
         }
     })
 }
-// the files of its old maintenance records (AssetMaintenanceContent), listed where they are kept, never copied
+// the files of its old maintenance records, listed where they are kept, never copied
 function maintenanceFileRows(assetId) {
     const records = Array.from(
         find("mantle.product.maintenance.AssetMaintenance", {assetId}).selectField(["assetMaintenanceId"]).limit(200).list()
     ).map(row => row.assetMaintenanceId)
     if (!records.length) return []
     return Array.from(
-        find("mantle.product.maintenance.AssetMaintenanceContent")
-            .condition("assetMaintenanceId", "in", records)
+        ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
+            .findMany("mantle.product.maintenance.AssetMaintenance", records)
             .orderBy("-contentDate")
             .limit(historyLimit)
             .list()
     ).map(row => ({
-        assetMaintenanceId: row.assetMaintenanceId,
+        assetMaintenanceId: row.recordId,
         fileName:
             String(row.contentLocation || "")
                 .split("/")
-                .pop() || row.assetMaintenanceContentId,
+                .pop() || row.recordContentId,
         contentDateText: dateText(row.contentDate),
         description: row.description || ""
     }))

@@ -41,22 +41,22 @@ spec({
                 entryDate: ec.user.nowTimestamp
             }).communicationEventId
             invoke("create#mantle.request.RequestCommEvent", {requestId, communicationEventId: state.noteId})
-            state.fileId = invoke("create#mantle.request.RequestContent", {
-                requestId,
+            state.fileId = invoke("create#mantle.record.RecordContent", {
+                recordEntityName: "mantle.request.Request",
+                recordId: requestId,
                 contentTypeEnumId: "RqCntInternal",
                 contentLocation: "dbresource://boss/p16/" + FILE,
                 contentDate: ec.user.nowTimestamp
-            }).requestContentId
+            }).recordContentId
         })
     },
     cleanupSpec() {
-        // the note, the internal file and the stored summaries go, so other specs read Joe's case as before
+        // the note and the internal file go; the sent summary remains as immutable evidence
         system(() => {
             const remove = (entity, conditions) => ec.entity.find(entity).condition(conditions).deleteAll()
             remove("mantle.request.RequestCommEvent", {requestId, communicationEventId: state.noteId})
             remove("mantle.party.communication.CommunicationEvent", {communicationEventId: state.noteId})
-            remove("mantle.request.RequestContent", {requestContentId: state.fileId})
-            remove("mantle.request.RequestContent", {requestId, contentTypeEnumId: "RqCntCaseSummary"})
+            remove("mantle.record.RecordContent", {recordContentId: state.fileId})
         })
         capture.reset()
         ec.message.clearErrors()
@@ -119,7 +119,7 @@ feature(
             const retry = send(users.agent, "joe@public.com")
             const stranger = send(users.agent, "someone@example.com", key + "-stranger")
             const reader = send(users.read, "joe@public.com", key + "-reader")
-            const stored = rows("mantle.request.RequestContent", {requestId, contentTypeEnumId: "RqCntCaseSummary"})
+            const stored = rows("mantle.record.RecordContent", {recordEntityName: "mantle.request.Request", recordId: requestId, contentTypeEnumId: "RqCntCaseSummary"})
             const mails = rows("moqui.basic.email.EmailMessage", {toAddresses: "joe@public.com"}).filter(row =>
                 String(row.subject || "").includes("Case summary " + requestId)
             )
@@ -129,6 +129,7 @@ feature(
             first.errors == ""
             retry.errors == ""
             stored.length == 1
+            stored[0].isImmutable == "Y" && !!stored[0].contentUseId
             stored[0].contentLocation.endsWith("Case-" + requestId + ".pdf")
             mails.length == 1
             stranger.errors.includes("RECIPIENT_UNCHECKED")

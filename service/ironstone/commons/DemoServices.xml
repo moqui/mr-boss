@@ -253,14 +253,15 @@ along with this software (see the LICENSE.md file). If not, see
                     const ref = ec.resource.getLocationReference(location)
                     if (content.copyFrom) ref.copyFrom(content.copyFrom)
                     else ref.putText(content.text)
+                    if (entityName === 'mantle.record.RecordContent') fields.contentHash = ec.resource.digest(location)
                     store(entityName, Object.assign({[idField]: id, contentLocation: location, userId: 'EX_JOHN_DOE'}, fields))
                 }
-                file('mantle.request.RequestContent', 'requestContentId', 'BOSS_DEMO_RC_OPTIONS', {requestId: 'BOSS_DEMO_REQUEST',
+                file('mantle.record.RecordContent', 'recordContentId', 'BOSS_DEMO_RC_OPTIONS', {recordEntityName:'mantle.request.Request', recordId: 'BOSS_DEMO_REQUEST',
                     contentTypeEnumId: 'RqCntInternal', contentDate: ts('2026-10-02 12:00'), description: 'The three calendar options compared'},
                     'request/BOSS_DEMO_REQUEST', 'calendar-options.txt', {text: 'Calendar options for the team\n\n' +
                         '1. Shared calendar in Commons: free, room booking, view-only sharing for contractors\n' +
                         '2. Hosted calendar service: USD 120.00 a year, room booking\n3. Paper wall planner: no sharing\n'})
-                file('mantle.request.RequestContent', 'requestContentId', 'BOSS_DEMO_RC_PICTURE', {requestId: 'BOSS_DEMO_REQUEST',
+                file('mantle.record.RecordContent', 'recordContentId', 'BOSS_DEMO_RC_PICTURE', {recordEntityName:'mantle.request.Request', recordId: 'BOSS_DEMO_REQUEST',
                     contentTypeEnumId: 'RqCntInternal', contentDate: ts('2026-10-03 09:40'), description: 'How the shared calendar will look'},
                     'request/BOSS_DEMO_REQUEST', 'team-calendar.png', {copyFrom: 'component://mr-boss/data/demo/team-calendar.png'})
 

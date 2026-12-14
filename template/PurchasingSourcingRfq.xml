@@ -28,16 +28,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <service-call name="ironstone.purchasing.AccessServices.check#Record"
                         in-map="{appRoot:appRoot, recordType:'request', recordId:sourceRequestId, capability:'buy'}"/>
             </iterate>
-            <entity-find entity-name="mantle.request.RequestParty" list="sourceParties" disable-authz="true">
-                <date-filter/>
-                <econdition field-name="requestId" from="rfqKeys.length ? rfqKeys[0].split(':')[0] : '_NA_'"/>
-                <econdition field-name="roleTypeId" value="OrgInternal"/>
-            </entity-find>
+            <if condition="ec.message.hasError()"><return/></if>
             <entity-find-one entity-name="mantle.request.Request" value-field="sourceRequest" disable-authz="true">
                 <field-map field-name="requestId" from="rfqKeys.length ? rfqKeys[0].split(':')[0] : '_NA_'"/>
             </entity-find-one>
             <service-call name="mantle.order.SourcingServices.create#QuoteRequest" out-map="created"
-                    in-map="{organizationPartyId:(sourceParties[0]?.partyId || null), requestName:rfqName,
+                    in-map="{organizationPartyId:(sourceRequest?.organizationPartyId || null), requestName:rfqName,
                         facilityId:(sourceRequest?.facilityId || null), currencyUomId:(sourceRequest?.currencyUomId || null),
                         responseRequiredDate:(responseRequiredDate || null), sourceRequestItemKeys:rfqKeys.join(',')}"/>
             <set field="requestId" from="created.requestId"/>

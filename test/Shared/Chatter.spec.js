@@ -570,7 +570,7 @@ feature("joe.developer, who sees the request, takes off no one else's message, f
         return { joe, johnFile, link: one("mantle.request.RequestCommEvent", { requestId: "BOSS_TEST_CHATTER_SHARED", communicationEventId: johnNote }),
             follower: one("mantle.record.RecordFollower", { recordEntityName: "mantle.request.Request", recordId: "BOSS_TEST_CHATTER_SHARED",
                 userId: "EX_JOHN_DOE" }),
-            fileRows: list("mantle.request.RequestContent", { requestId: "BOSS_TEST_CHATTER_SHARED" }).filter((row) =>
+            fileRows: list("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: "BOSS_TEST_CHATTER_SHARED" }).filter((row) =>
                 String(row.contentLocation || "").endsWith("/john-keeps.txt")).length }
     },
     then({ joe, johnFile, link, follower, fileRows }) {

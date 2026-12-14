@@ -61,10 +61,10 @@ feature("the demo request's files list with their type, size and who added them,
 
 feature("an upload to the request goes through create#RequestContent, two files at once", {
     when() {
-        const before = list("mantle.request.RequestContent", { requestId: "BOSS_DEMO_REQUEST" }).length
+        const before = list("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST" }).length
         const uploaded = call_("upload", Object.assign({ contentTypeEnumId: "RqCntInternal", description: "Room rules",
             contentFile: [uploadedFile("room-rules.txt", "Book a room for an hour at most."), uploadedFile("room-list.txt", "Room A\nRoom B")] }, request), "post")
-        const rows = list("mantle.request.RequestContent", { requestId: "BOSS_DEMO_REQUEST" })
+        const rows = list("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST" })
         const row = rows.find((item) => String(item.contentLocation || "").endsWith("/room-rules.txt"))
         const data = call_("filesData", request)
         uploadedKey = (fileNamed(data, "room-rules.txt") || {}).contentKey
@@ -104,6 +104,22 @@ feature("an upload to the task goes through create#WorkEffortContent", {
     },
 })
 
+feature("restoring a specialized task attachment keeps its typed key and classification", {
+    when() {
+        const file = fileNamed(call_("filesData", task), "answers.txt")
+        const removed = call_("remove", {...task, contentKey: file.contentKey}, "post")
+        const trash = list("moqui.resource.ResourceTrash", {driveId: "BOSS_RECORDS", path: file.drivePath})[0]
+        const snapshot = JSON.parse(trash.attachmentRowJson)
+        const restored = call_("Files/restore", {trashId: trash.trashId}, "post")
+        return {file, removed, snapshot, restored, after: fileNamed(call_("filesData", task), "answers.txt")}
+    },
+    then({file, removed, snapshot, restored, after}) {
+        removed.errors == "" && restored.errors == ""
+        snapshot.workEffortId == task.recordId && snapshot.contentTypeEnumId == "WectSupportingMedia"
+        after.contentKey == file.contentKey && after.typeLabel == "Supporting Media"
+    }
+})
+
 // SEC-BAP-82: the content roots are Mantle's settings (mantle@content-root, mantle@content-large-root); a user's own
 // preference of the old keys, which any user may set, moves no file
 feature("an upload is kept under the content root settings, whatever the user's own content-root preferences say", {
@@ -118,7 +134,7 @@ feature("an upload is kept under the content root settings, whatever the user's 
                 contentFile: uploadedFile("preference-root-dock.png", "PNG", "image/png", true) }, "post")
             const rows = list("mantle.work.effort.WorkEffortContent", { workEffortId: "BOSS_DEMO_TASK" })
                 .filter((item) => /\/preference-root\.(txt|png)$/.test(String(item.contentLocation || "")))
-            const dock = list("mantle.facility.FacilityContent", { facilityId: "ZIRET_WH" })
+            const dock = list("mantle.record.RecordContent", {recordEntityName: "mantle.facility.Facility", recordId: "ZIRET_WH"})
                 .find((item) => String(item.contentLocation || "").endsWith("/preference-root-dock.png"))
             return { uploaded, facility, rows, dock, moved: sys(() => ec.resource.getLocationReference(moved).getExists()) }
         } finally {
@@ -144,7 +160,7 @@ feature("download answers the file; inline only for a picture or a PDF", {
         const pictureKey = fileNamed(data, "team-calendar.png").contentKey
         const text = ec.screen.makeTest().rootScreen(commons).render("RecordFiles/download", Object.assign({ contentKey: textKey, inline: "true" }, request), null)
         const picture = ec.screen.makeTest().rootScreen(commons).render("RecordFiles/download", Object.assign({ contentKey: pictureKey, inline: "true" }, request), null)
-        const foreign = call_("download", Object.assign({ contentKey: JSON.stringify({ requestContentId: "BOSS_DEMO_WC_LIST" }) }, request))
+        const foreign = call_("download", Object.assign({ contentKey: JSON.stringify({ recordContentId: "BOSS_DEMO_WC_LIST" }) }, request))
         ec.message.clearErrors()
         return { text, picture, foreign }
     },
@@ -194,10 +210,10 @@ feature("Records trash restores the request content, its original key and its ve
             contentFile: uploadedFile(name, "first version")}, "post")
         const file = fileNamed(call_("filesData", target), name)
         const key = JSON.parse(file.contentKey)
-        const before = list("mantle.request.RequestContent", key)[0]
+        const before = list("mantle.record.RecordContent", key)[0]
         call_("uploadVersion", {...target, drivePath: file.drivePath, contentFile: uploadedFile(name, "second version"), versionNote: "edited"}, "post")
         const removed = call_("remove", {...target, contentKey: file.contentKey}, "post")
-        const removedRows = list("mantle.request.RequestContent", key).length
+        const removedRows = list("mantle.record.RecordContent", key).filter(row => !row.thruDate).length
         const trash = list("moqui.resource.ResourceTrash", {driveId: "BOSS_RECORDS", path: file.drivePath})[0]
         const show = () => (call_("Files/rows", {driveId: "BOSS_RECORDS", view: "trash"}).json.fileList || []).find(r => r.trashId === trash.trashId)
         const restore = () => call_("Files/restore", {trashId: trash.trashId}, "post")
@@ -209,11 +225,11 @@ feature("Records trash restores the request content, its original key and its ve
         const location = sys(() => ec.resource.getLocationReference(before.contentLocation))
         sys(() => location.putText("another file"))
         const collision = restore()
-        const afterCollision = {saved: sys(() => location.getText()), rows: list("mantle.request.RequestContent", key).length,
+        const afterCollision = {saved: sys(() => location.getText()), rows: list("mantle.record.RecordContent", key).filter(row => !row.thruDate).length,
             trashed: list("moqui.resource.ResourceTrash", {trashId: trash.trashId}).length}
         sys(() => location.delete())
         const restored = restore()
-        const after = list("mantle.request.RequestContent", key)[0]
+        const after = list("mantle.record.RecordContent", key)[0]
         const versions = call_("versions", {...target, drivePath: file.drivePath}).json.versionList
         const first = ec.screen.makeTest().rootScreen(commons).render("RecordFiles/driveDownload",
             {...target, drivePath: file.drivePath, versionName: versions[versions.length - 1].versionName}, null).output
@@ -225,7 +241,7 @@ feature("Records trash restores the request content, its original key and its ve
         removed.errors == "" && removedRows == 0 && available
         !readerSees && readerRestore.errors != ""
         collision.errors != "" && afterCollision.saved == "another file" && afterCollision.rows == 0 && afterCollision.trashed == 1
-        restored.errors == "" && listed.contentKey == JSON.stringify({requestContentId: before.requestContentId})
+        restored.errors == "" && listed.contentKey == JSON.stringify({recordContentId: before.recordContentId})
         after.contentTypeEnumId == before.contentTypeEnumId && after.userId == before.userId && after.description == before.description
         text == "second version" && String(first) == "first version" && remaining == 0
     },
@@ -241,6 +257,7 @@ feature("a pre-snapshot deletion allows file-only recovery for a drive manager o
             trash.recordEntityName = null
             trash.recordId = null
             trash.attachmentRowJson = null
+            trash.recordContentId = null
             trash.update()
         })
         const row = () => (call_("Files/rows", {view: "trash", driveId: "BOSS_RECORDS"}).json.fileList || []).find(r => r.trashId == trash.trashId)
@@ -277,7 +294,7 @@ feature("a storage move that fails keeps the original request attachment and byt
             try {
                 call_("upload", {...request, contentTypeEnumId:"RqCntInternal", contentFile:uploadedFile(name,"original bytes")}, "post")
                 const file = fileNamed(call_("filesData", request), name)
-                const row = list("mantle.request.RequestContent", JSON.parse(file.contentKey))[0]
+                const row = list("mantle.record.RecordContent", JSON.parse(file.contentKey))[0]
                 // This damaged drive has a file where the storage operation requires a trash *directory*.
                 sys(() => ec.resource.getLocationReference(brokenRoot + "/.trash").putText("unrelated existing file"))
                 const removed = call_("remove", {...request, contentKey:file.contentKey}, "post")
@@ -299,7 +316,7 @@ feature("unrecoverable managed storage refuses removal; unlinking a shared exter
         const managed = withConf("mantle@content-root", root, () => {
             call_("upload", {...request, contentTypeEnumId:"RqCntInternal", contentFile:uploadedFile(name,"same shared contents")}, "post")
             const file = fileNamed(call_("filesData", request), name)
-            const row = list("mantle.request.RequestContent", JSON.parse(file.contentKey))[0]
+            const row = list("mantle.record.RecordContent", JSON.parse(file.contentKey))[0]
             const remove = call_("remove", {...request, contentKey:file.contentKey}, "post")
             return {remove, file, location:row.contentLocation, stillLinked:!!fileNamed(call_("filesData", request), name),
                 bytes:sys(() => ec.resource.getLocationReference(row.contentLocation).getText())}
@@ -322,7 +339,7 @@ feature("purging an expired deleted attachment discards the saved association an
         const file = fileNamed(call_("filesData", request), "room-list.txt")
         const removed = call_("remove", {...request, contentKey:file.contentKey}, "post")
         const trash = list("moqui.resource.ResourceTrash", {driveId:"BOSS_RECORDS", path:file.drivePath})[0]
-        const snapshot = JSON.parse(trash.attachmentRowJson), trashId = trash.trashId, location = trash.trashLocation
+        const snapshot = trash.getMap(), trashId = trash.trashId, location = trash.trashLocation
         const purged = sys(() => {
             trash.trashedDate = new Date(Date.now() - 35 * 86400000)
             trash.update()
@@ -332,7 +349,7 @@ feature("purging an expired deleted attachment discards the saved association an
             saved:sys(() => ec.resource.getLocationReference(location).getExists())}
     },
     then({removed, snapshot, purged, rows, saved}) {
-        removed.errors == "" && snapshot.requestId == request.recordId && snapshot.requestContentId
+        removed.errors == "" && snapshot.recordId == request.recordId && snapshot.recordContentId && !snapshot.attachmentRowJson
         purged.deletedCount >= 1 && rows == 0 && !saved
     },
 })
@@ -433,13 +450,17 @@ feature("an approved agreement's PDF is kept as approved: its storer neither rep
         const agreementId = sys(() => call("create#mantle.party.agreement.Agreement", { agreementTypeEnumId: "AgrPurchase",
             fromPartyId: "ORG_ZIZI_RETAIL", toPartyId: "ORG_ACME", fromDate: ec.user.nowTimestamp })).agreementId
         const record = { recordEntity: "mantle.party.agreement.Agreement", recordId: agreementId }
-        const stored = (folder, contentTypeEnumId) => {
-            const drivePath = `agreement/${agreementId}/${folder}/Agreement.txt`
-            const contentLocation = "dbresource://mantle/content/" + drivePath
-            sys(() => ec.resource.getLocationReference(contentLocation).putText("first"))
-            const { agreementContentId } = sys(() => call("create#mantle.party.agreement.AgreementContent", { agreementId, contentLocation, contentTypeEnumId }))
-            return { drivePath, contentLocation, contentKey: JSON.stringify({ agreementContentId }), contentTypeEnumId }
-        }
+        const stored = contentTypeEnumId => sys(() => {
+            const files = ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
+            const contentFile = uploadedFile("Agreement.txt", "first")
+            const recordContentId = contentTypeEnumId === "AcntApprovedVersion"
+                ? files.retain(record.recordEntity, agreementId, {contentTypeEnumId, fileName: "Agreement.txt"},
+                    new Uint8Array([102,105,114,115,116]))
+                : files.create(record.recordEntity, agreementId, {contentTypeEnumId, contentFile})
+            const contentLocation = files.one(record.recordEntity, agreementId, recordContentId).contentLocation
+            const drivePath = contentLocation.substring("dbresource://mantle/content/".length)
+            return { drivePath, contentLocation, contentKey: JSON.stringify({recordContentId}), contentTypeEnumId }
+        })
         const tries = (file) => {
             const versionName = sys(() => ec.resource.getLastChange(file.contentLocation).versionName)
             return {
@@ -451,7 +472,7 @@ feature("an approved agreement's PDF is kept as approved: its storer neither rep
                 exists: sys(() => ec.resource.getLocationReference(file.contentLocation).getExists())
             }
         }
-        return { approved: tries(stored("approved", "AcntApprovedVersion")), other: tries(stored("content_spec", "AcntDocument")) }
+        return { approved: tries(stored("AcntApprovedVersion")), other: tries(stored("AcntDocument")) }
     },
     then({ approved, other }) {
         approved.listed.isImmutable
@@ -472,9 +493,9 @@ feature("an approved agreement's PDF is kept as approved: its storer neither rep
 feature("Add from Files: a copy of a drive file on the record, with its content row", {
     when() {
         const driveId = sys(() => call("org.moqui.resource.FileServices.ensure#PersonalDrive", {})).driveId
-        const before = list("mantle.request.RequestContent", { requestId: "BOSS_DEMO_REQUEST" }).length
+        const before = list("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST" }).length
         const added = call_("addFromFiles", Object.assign({ itemsJson: JSON.stringify([{ driveId, path: "Documents/Budget 2027.csv" }]), contentTypeEnumId: "RqCntInternal" }, request), "post")
-        const rows = list("mantle.request.RequestContent", { requestId: "BOSS_DEMO_REQUEST" })
+        const rows = list("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST" })
         const row = rows.find((item) => String(item.contentLocation || "").endsWith("/Budget 2027.csv"))
         const picker = call_("pickerFolder", Object.assign({ driveId, path: "Documents" }, request))
         return { before, added, after: rows.length, row, picker, text: row ? sys(() => ec.resource.getLocationReference(row.contentLocation).getText()) : null }

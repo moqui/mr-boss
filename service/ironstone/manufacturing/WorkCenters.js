@@ -277,8 +277,8 @@ function equipment(p) {
         comments: row.comments || ""
     }))
     const manuals = Array.from(
-        find("mantle.product.asset.AssetContent")
-            .condition("assetId", asset.assetId)
+        ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
+            .find("mantle.product.asset.Asset", asset.assetId)
             .condition("contentTypeEnumId", "in", ["AcntManual", "AcntCertificate"])
             .orderBy("-contentDate")
             .limit(20)
@@ -289,7 +289,7 @@ function equipment(p) {
             String(row.contentLocation || "")
                 .split("/")
                 .pop() ||
-            row.assetContentId,
+            row.recordContentId,
         kindText: enumText(row.contentTypeEnumId),
         dateText: dateText(row.contentDate)
     }))

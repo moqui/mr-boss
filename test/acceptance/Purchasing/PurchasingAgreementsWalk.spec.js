@@ -98,7 +98,7 @@ feature(
                 waiting,
                 approved,
                 agreement: agreementOf(),
-                pdf: rows("mantle.party.agreement.AgreementContent", {agreementId: state.agreementId})
+                pdf: rows("mantle.record.RecordContent", {recordEntityName:"mantle.party.agreement.Agreement",recordId: state.agreementId})
             }
         },
         then(r) {

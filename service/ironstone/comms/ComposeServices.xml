@@ -1319,9 +1319,12 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 for (const eventId of made) {
                     Array.from(uploads || []).forEach((upload, index) => {
-                        ec.service.sync().name('create#mantle.party.communication.CommunicationEventContent').parameters({communicationEventId: eventId,
-                            contentLocation: upload.location, description: upload.name || String(upload.location).split('/').pop(), sequenceNum: index + 1,
-                            contentDate: ec.user.nowTimestamp}).call()
+                        ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js').create('mantle.party.communication.CommunicationEvent', eventId, {
+                            description: upload.name || String(upload.location).split('/').pop(), sequenceNum: index + 1,
+                            contentDate: ec.user.nowTimestamp, contentFile: {
+                                getName: () => upload.name || String(upload.location).split('/').pop(),
+                                getInputStream: () => ec.resource.getLocationReference(upload.location).openStream()
+                            }})
                     })
                     if (ec.message.hasError()) return
                     if (record) {

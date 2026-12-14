@@ -148,8 +148,9 @@ feature("the recruiter opens a seat; an application arrives by mail with its res
         board.output.includes("Lena Mailer")
         system(() =>
             ec.entity
-                .find("mantle.humanres.employment.EmploymentApplicationContent")
-                .condition("employmentApplicationId", state.applicationId)
+                .find("mantle.record.RecordContent")
+                .condition("recordEntityName", "mantle.humanres.employment.EmploymentApplication")
+                    .condition("recordId", state.applicationId)
                 .count()
         ) == 1
     }

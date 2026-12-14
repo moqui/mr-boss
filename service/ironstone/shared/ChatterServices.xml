@@ -1190,26 +1190,28 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="recordId" required="true"/>
             <parameter name="communicationEventContentId" required="true"/>
         </in-parameters>
-        <out-parameters><parameter name="contentLocation"/><parameter name="fileName"/><parameter name="inlineAllowed" type="Boolean"/></out-parameters>
+        <out-parameters><parameter name="contentLocation"/><parameter name="contentBytes" type="Object"/><parameter name="fileName"/><parameter name="inlineAllowed" type="Boolean"/></out-parameters>
         <actions>
             <service-call name="ironstone.shared.ChatterServices.get#RecordInfo" out-map="recordOut"
                     in-map="{recordEntityName:recordEntityName, recordId:recordId, requireVisible:true}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <entity-find-one entity-name="mantle.party.communication.CommunicationEventContent" value-field="eventContent"/>
+            <set field="eventContent" from="ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js').lookup('mantle.party.communication.CommunicationEvent', communicationEventContentId)"/>
             <if condition="eventContent == null || !eventContent.contentLocation"><return error="true" message="Attachment ${communicationEventContentId} not found"/></if>
             <service-call name="ironstone.shared.ChatterServices.check#CommEventOnRecord"
-                    in-map="{info:recordOut.info, recordId:recordId, communicationEventId:eventContent.communicationEventId}"/>
+                    in-map="{info:recordOut.info, recordId:recordId, communicationEventId:eventContent.recordId}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <!-- a client contact: only an attachment of a message for it (impl-projects.md P10) -->
             <if condition="recordOut.isClient">
                 <service-call name="mantle.party.CommunicationServices.get#ClientRecordVisibility" out-map="clientOut"
-                        in-map="{communicationEventIds:[eventContent.communicationEventId]}"/>
-                <if condition="ec.message.hasError() || !Array.from(clientOut?.visibleCommunicationEventIds || []).includes(eventContent.communicationEventId)">
+                        in-map="{communicationEventIds:[eventContent.recordId]}"/>
+                <if condition="ec.message.hasError() || !Array.from(clientOut?.visibleCommunicationEventIds || []).includes(eventContent.recordId)">
                     <return error="true" message="Attachment ${communicationEventContentId} not found"/></if>
             </if>
             <script><![CDATA[
                 contentLocation = String(eventContent.contentLocation)
                 const last = contentLocation.substring(contentLocation.lastIndexOf('/') + 1)
+                contentBytes = ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js').bytes('mantle.party.communication.CommunicationEvent', eventContent.recordId, communicationEventContentId)
+                contentLocation = null
                 try { fileName = decodeURIComponent(last) } catch (err) { fileName = last }
                 inlineAllowed = /\.(png|jpe?g|gif|webp|pdf)$/i.test(fileName)
             ]]></script>

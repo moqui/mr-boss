@@ -648,6 +648,7 @@ function audienceParty(userScope, partyId) {
         row => ["FppSurvey", "FppLead", "FppRegistration"].includes(row.purposeEnumId)
     )
 }
+const recordFiles = ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
 const SEND = "mantle.marketing.campaign.CampaignSend"
 const AUTOMATION = "mantle.marketing.automation.MarketingAutomation"
 function recordOf(userScope, kind, recordId) {
@@ -1014,14 +1015,14 @@ const choiceSources = {
         const send = p.campaignSendId ? one(SEND, {campaignSendId: p.campaignSendId}) : null
         if (!send || !userScope.capabilities.sendEdit || !covers(userScope, send.organizationPartyId)) return []
         const files = Array.from(
-            find("mantle.marketing.campaign.CampaignSendContent", {campaignSendId: send.campaignSendId}).list()
+            recordFiles.find(SEND, send.campaignSendId).list()
         )
             .concat(
                 Array.from(
-                    find("mantle.marketing.campaign.CampaignAsset", {marketingCampaignId: send.marketingCampaignId}).list()
+                    recordFiles.find(CAMPAIGN, send.marketingCampaignId).list()
                 )
             )
-            .filter(row => row.contentLocation && row.thruDate == null)
+            .filter(row => row.contentLocation && row.isImmutable !== "Y" && row.contentHash)
         const seen = new Set()
         const options = []
         for (const row of files) {
@@ -1029,7 +1030,7 @@ const choiceSources = {
             seen.add(row.contentLocation)
             const name = String(row.contentLocation).split("/").pop()
             if (term && !name.toLowerCase().includes(term.toLowerCase())) continue
-            options.push({value: row.contentLocation, label: name + (row.campaignAssetId ? " · campaign" : "")})
+            options.push({value: row.contentLocation, label: name + (row.recordEntityName === CAMPAIGN ? " · campaign" : "")})
         }
         return options.slice(0, choiceLimit)
     },
@@ -1188,10 +1189,10 @@ const choiceSources = {
         }
         if (kind === "CckFile")
             return Array.from(
-                find("mantle.marketing.campaign.CampaignAsset", {marketingCampaignId: campaign.marketingCampaignId}).list()
+                recordFiles.find(CAMPAIGN, campaign.marketingCampaignId).list()
             )
                 .map(row => ({
-                    value: row.campaignAssetId,
+                    value: row.recordContentId,
                     label:
                         row.description ||
                         String(row.contentLocation || "")

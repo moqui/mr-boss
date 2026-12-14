@@ -555,7 +555,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="id" required="true"/>
         </in-parameters>
         <out-parameters>
-            <parameter name="location"/>
+            <parameter name="location"/><parameter name="contentBytes" type="Object"/>
             <parameter name="fileName"/>
             <parameter name="contentType"/>
             <parameter name="inlineAllowed" type="Boolean"/>
@@ -579,19 +579,19 @@ along with this software (see the LICENSE.md file). If not, see
                 fileName = file.fileName
                 contentType = file.contentType
             } else if (store === 'internal') {
-                const file = ec.entity.find('mantle.party.communication.CommunicationEventContent').condition('communicationEventContentId', id).disableAuthz().one()
+                const file = ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js').lookup('mantle.party.communication.CommunicationEvent', id)
                 if (file == null) { notFound(); return }
                 ec.message.pushErrors()
                 let readable = false
                 try {
-                    const out = ec.service.sync().name('mantle.party.CommunicationServices.get#InternalThread').parameter('communicationEventId', file.communicationEventId).requireNewTransaction(true).call()
-                    readable = !ec.message.hasError() && Array.from(out.messageList || []).some((message) => message.communicationEventId === file.communicationEventId)
+                    const out = ec.service.sync().name('mantle.party.CommunicationServices.get#InternalThread').parameter('communicationEventId', file.recordId).requireNewTransaction(true).call()
+                    readable = !ec.message.hasError() && Array.from(out.messageList || []).some((message) => message.communicationEventId === file.recordId)
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
                 if (!readable) { notFound(); return }
-                location = file.contentLocation
+                contentBytes = ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js').bytes('mantle.party.communication.CommunicationEvent', file.recordId, id)
                 fileName = file.description || String(file.contentLocation || '').split('/').pop()
             } else { notFound(); return }
-            if (!location) { notFound(); return }
+            if (!location && !contentBytes) { notFound(); return }
             inlineAllowed = /^image\/(png|jpe?g|gif|webp)$/i.test(contentType || '') || /\.(png|jpe?g|gif|webp|pdf)$/i.test(fileName || '') || /pdf/i.test(contentType || '')
         ]]></script></actions>
     </service>
@@ -1511,7 +1511,7 @@ along with this software (see the LICENSE.md file). If not, see
                         names[row.partyId] = party ? (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || row.partyId) : row.partyId
                     }
                     const links = ec.service.sync().name('ironstone.comms.InboxServices.get#CommEventLinks').parameter('communicationEventIdList', [communicationEventId]).call().linkMap || {}
-                    const files = Array.from(ec.entity.find('mantle.party.communication.CommunicationEventContent').condition('communicationEventId', communicationEventId)
+                    const files = Array.from(ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js').find('mantle.party.communication.CommunicationEvent', communicationEventId)
                             .orderBy('sequenceNum').disableAuthz().list())
                     detail = {kind: 'internal', communicationEventId: communicationEventId, subject: event.subject || '', fromText: names[event.fromPartyId] || '',
                         toText: [event.toPartyId].concat(recipients.filter((row) => row.roleTypeId === 'MessageTo').map((row) => row.partyId)).filter((id, index, list) => id && list.indexOf(id) === index)
@@ -1520,7 +1520,7 @@ along with this software (see the LICENSE.md file). If not, see
                         statusText: describe('moqui.basic.StatusItem', 'statusId', event.statusId), typeText: describe('mantle.party.communication.CommunicationEventType',
                             'communicationEventTypeId', event.communicationEventTypeId), templateText: null, serverText: null,
                         html: isHtml(event.contentType, event.body) ? event.body : null, text: isHtml(event.contentType, event.body) ? null : (event.body || ''),
-                        headersText: null, attachmentList: files.map((file) => ({id: file.communicationEventContentId, store: 'internal',
+                        headersText: null, attachmentList: files.map((file) => ({id: file.recordContentId, store: 'internal',
                             name: file.description || String(file.contentLocation || '').split('/').pop()})),
                         commEventList: [], linkList: links[communicationEventId] || [], threadKey: thread ? 'internal:' + (thread.rootCommEventId || communicationEventId) : null,
                         emailMessageId: null, canResend: false}
@@ -1607,7 +1607,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (id) {
                 const one = ec.service.sync().name('ironstone.comms.InboxServices.get#MessageAttachment').parameters({store: store, id: id}).call()
                 if (ec.message.hasError()) return
-                files.push({name: one.fileName || 'attachment', location: one.location})
+                files.push({name: one.fileName || 'attachment', location: one.location, contentBytes: one.contentBytes})
             } else {
                 ec.message.pushErrors()
                 let readable = false
@@ -1616,8 +1616,9 @@ along with this software (see the LICENSE.md file). If not, see
                     readable = !ec.message.hasError() && Array.from(out.messageList || []).some((message) => message.communicationEventId === communicationEventId)
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
                 if (!readable) { ec.message.addError(L('Attachment not found') + ': ' + communicationEventId); return }
-                for (const file of ec.entity.find('mantle.party.communication.CommunicationEventContent').condition('communicationEventId', communicationEventId).disableAuthz().list()) {
-                    if (file.contentLocation) files.push({name: file.description || String(file.contentLocation).split('/').pop() || 'attachment', location: file.contentLocation})
+                for (const file of ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js').find('mantle.party.communication.CommunicationEvent', communicationEventId).disableAuthz().list()) {
+                    if (file.contentLocation) files.push({name: file.description || String(file.contentLocation).split('/').pop() || 'attachment',
+                        contentBytes: ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js').bytes('mantle.party.communication.CommunicationEvent', communicationEventId, file.recordContentId)})
                 }
             }
             const out = ec.service.sync().name('org.moqui.comms.InboxServices.save#FilesToDrive').parameters({fileList: files, driveId: driveId, path: path || ''}).call()

@@ -82,7 +82,7 @@ spec({
                 ec.entity.find("mantle.party.communication.CommunicationEventGitAnchor").condition("communicationEventId", "in", commIds).deleteAll()
                 ec.entity.find("mantle.party.communication.CommunicationEventRecord").condition("communicationEventId", "in", commIds).deleteAll()
                 for (const id of replies.concat(commIds)) {
-                    ec.entity.find("mantle.party.communication.CommunicationEventContent").condition("communicationEventId", id).deleteAll()
+                    ec.entity.find("mantle.record.RecordContent").condition("recordEntityName", "mantle.party.communication.CommunicationEvent").condition("recordId", id).deleteAll()
                     ec.entity.find("mantle.party.communication.CommunicationEventParty").condition("communicationEventId", id).deleteAll()
                     ec.entity.find("mantle.party.communication.CommunicationEvent").condition("communicationEventId", id).deleteAll()
                 }

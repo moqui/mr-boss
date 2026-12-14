@@ -476,17 +476,17 @@ along with this software (see the LICENSE.md file). If not, see
                 const name = names[index] || 'file'
                 ec.message.pushErrors()
                 try {
-                    const content = ec.service.sync().name('create#mantle.request.RequestContent').parameters({requestId: requestId,
+                    const requestFiles = ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
+                    const recordContentId = requestFiles.create('mantle.request.Request', requestId, {
                         contentTypeEnumId: 'RqCntUserDefined', description: description ? String(description).substring(0, 255) : name,
-                        contentDate: ec.user.nowTimestamp, userId: ec.user.userId}).call()
-                    if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
-                    const location = `dbresource://mantle/content/request/${requestId}/content_${content.requestContentId}/${name}`
+                        contentDate: ec.user.nowTimestamp, userId: ec.user.userId})
+                    const location = `dbresource://mantle/content/request/${requestId}/content_${recordContentId}/${name}`
                     const stream = file.getInputStream()
                     try { ec.resource.getLocationReference(location).putStream(stream) } finally { if (stream && stream.close) stream.close() }
-                    ec.service.sync().name('update#mantle.request.RequestContent').parameters({requestContentId: content.requestContentId,
-                        contentLocation: location}).call()
+                    requestFiles.update('mantle.request.Request', requestId, recordContentId,
+                        {contentLocation: location, contentHash: ec.resource.digest(location)})
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
-                    createdList.push({fileName: name, contentId: content.requestContentId})
+                    createdList.push({fileName: name, contentId: recordContentId})
                 } catch (err) {
                     const why = err && err.message ? err.message : String(err)
                     ec.logger.error(`Client file ${name} of request ${requestId} not kept: ${why}`)

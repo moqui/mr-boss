@@ -76,8 +76,9 @@ feature(
                     detail: page("Pipeline/OpportunityDetail", {salesOpportunityId: leadId}, "html"),
                     files: system(() =>
                         ec.entity
-                            .find("mantle.sales.opportunity.SalesOpportunityContent")
-                            .condition("salesOpportunityId", leadId)
+                            .find("mantle.record.RecordContent")
+                            .condition("recordEntityName","mantle.sales.opportunity.SalesOpportunity")
+                            .condition("recordId", leadId)
                             .count()
                     )
                 }

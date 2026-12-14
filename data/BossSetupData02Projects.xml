@@ -60,11 +60,13 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_InvoiceItem" entityName="mantle.account.invoice.InvoiceItem"
                 filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
         <filters entityFilterId="BOSS_PC_RecordContent" entityName="mantle.record.RecordContent"
-                filterMap="({recordEntityName:'mantle.account.invoice.Invoice', scopeToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
+                filterMap="({_join:'or', _list:[
+                    {recordEntityName:'mantle.account.invoice.Invoice', scopeToPartyId:ec.user.context.clientPartyIds || ['_NA_']},
+                    {recordEntityName:'mantle.account.payment.Payment', scopeFromPartyId:ec.user.context.clientPartyIds || ['_NA_']},
+                    {recordEntityName:'mantle.request.Request', audienceEnumId:'RecExternal', recordId:ec.user.context.clientFileRequestIds || ['_NA_']},
+                    {recordEntityName:'mantle.party.communication.CommunicationEvent', recordId:ec.user.context.clientFileEventIds || ['_NA_']}]})"/>
         <filters entityFilterId="BOSS_PC_InvoiceParty" entityName="mantle.account.invoice.InvoiceParty"
                 filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
-        <filters entityFilterId="BOSS_PC_PaymentContent" entityName="mantle.account.payment.PaymentContent"
-                filterMap="({scopeFromPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
         <filters entityFilterId="BOSS_PC_PmtOrgView" entityName="mantle.account.payment.PaymentAndOrganization" filterMap="({organizationPartyId: null})"/>
         <filters entityFilterId="BOSS_PC_InvOrgView" entityName="mantle.account.invoice.InvoiceAndOrganization" filterMap="({organizationPartyId: null})"/>
         <filters entityFilterId="BOSS_PC_PmtFinance" entityName="mantle.account.payment.PaymentFinance" filterMap="({organizationPartyId: null})"/>

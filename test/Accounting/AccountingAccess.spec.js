@@ -56,9 +56,10 @@ spec({
             transactionDate: ec.user.nowTimestamp,
             description: "Secret finance isolation"
         })
-        invoke("create#mantle.ledger.transaction.AcctgTransContent", {
-            acctgTransContentId: "BOSS_ISO_FILE",
-            acctgTransId: "BOSS_ISO_ENTRY",
+        invoke("create#mantle.record.RecordContent", {
+            recordContentId: "BOSS_ISO_FILE",
+            recordEntityName: "mantle.ledger.transaction.AcctgTrans",
+            recordId: "BOSS_ISO_ENTRY",
             contentLocation: "dbresource://finance-isolation.txt",
             contentTypeEnumId: "AtctEvidence"
         })
@@ -273,13 +274,13 @@ feature("an administrator switches the active organization both ways and clears 
 feature("another organization's records are refused in lists, exports, search, links, files, reports and record reads", {
     when() {
         const content = ec.entity
-            .find("mantle.ledger.transaction.AcctgTransContent")
-            .condition("acctgTransContentId", "BOSS_ISO_FILE")
+            .find("mantle.record.RecordContent")
+            .condition("recordContentId", "BOSS_ISO_FILE")
             .disableAuthz()
             .one()
         const fileInfo = () =>
             refusal("mantle.party.CommunicationServices.get#RecordLinkInfo", {
-                recordEntityName: "mantle.ledger.transaction.AcctgTransContent",
+                recordEntityName: "mantle.record.RecordContent",
                 recordId: "BOSS_ISO_FILE"
             })
         // the administrator with the file's own organization selected sees it; the reader is scoped to Corp
@@ -336,7 +337,7 @@ feature("another organization's records are refused in lists, exports, search, l
         return {
             problems: mismatches(
                 rows.concat([
-                    ["the file exists", content?.acctgTransId === "BOSS_ISO_ENTRY", true],
+                    ["the file exists", content?.recordEntityName === "mantle.ledger.transaction.AcctgTrans" && content.recordId === "BOSS_ISO_ENTRY", true],
                     ["its owner sees it", owner, ""]
                 ])
             )

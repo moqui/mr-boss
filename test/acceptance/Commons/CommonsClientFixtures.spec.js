@@ -119,7 +119,7 @@ feature("least-privilege review actors and disposable shared work exist", {
 feature("local attachments and two independently addressed demo approvals are ready", {
     when() {
         as("joe.developer", () => sys(() => {
-            if (!find("mantle.request.RequestContent", {requestId, description: "Commons review local attachment"}).one())
+            if (!find("mantle.record.RecordContent", {recordEntityName: "mantle.request.Request", recordId: requestId, description: "Commons review local attachment"}).one())
                 call("mantle.request.RequestServices.create#RequestContent", {requestId, contentTypeEnumId: "RqCntInternal",
                     description: "Commons review local attachment", userId: joe,
                     contentFile: uploadedFile("commons-review-request.txt", "Disposable request attachment for the Commons review.")})
@@ -138,7 +138,7 @@ feature("local attachments and two independently addressed demo approvals are re
                     sentDate: ec.user.nowTimestamp, viewedDate: null})
             }
         }))
-        const attachment = one("mantle.request.RequestContent", {requestId, description: "Commons review local attachment"})
+        const attachment = one("mantle.record.RecordContent", {recordEntityName: "mantle.request.Request", recordId: requestId, description: "Commons review local attachment"})
         const text = attachment ? sys(() => ec.resource.getLocationReference(attachment.contentLocation).getText()) : ""
         return {text, approvals: ["APPROVE", "REFUSE"].map(suffix => one("moqui.security.user.NotificationMessageUser",
             {notificationMessageId: "BOSS_UI_NM_" + suffix, userId: joe}))}

@@ -63,8 +63,8 @@ feature("the requester reports the compressor's oil leak from Commons with a pho
         state.requestId = JSON.parse(reported.output || "{}").requestId
         const files = system(() =>
             ec.entity
-                .find("mantle.request.RequestContent")
-                .condition("requestId", state.requestId || "_NA_")
+                .find("mantle.record.RecordContent").condition("recordEntityName", "mantle.request.Request")
+                .condition("recordId", state.requestId || "_NA_")
                 .count()
         )
         const followed = asUser(users.requester, () =>

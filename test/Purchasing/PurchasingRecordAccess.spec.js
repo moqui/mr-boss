@@ -397,9 +397,10 @@ feature("an agreement is its organization's; changing or releasing it is the buy
         const content = system(() =>
             ec.service
                 .sync()
-                .name("create#mantle.party.agreement.AgreementContent")
+                .name("create#mantle.record.RecordContent")
                 .parameters({
-                    agreementId: ids.agreementId,
+                    recordEntityName:"mantle.party.agreement.Agreement",
+                    recordId: ids.agreementId,
                     contentLocation: "dbresource://mantle/content/agreement/spec/approved.pdf",
                     contentTypeEnumId: "AcntApprovedVersion"
                 })
@@ -416,7 +417,7 @@ feature("an agreement is its organization's; changing or releasing it is the buy
                 return errors
             })
         try {
-            const download = {agreementId: ids.agreementId, agreementContentId: content.agreementContentId}
+            const download = {agreementId: ids.agreementId, agreementContentId: content.recordContentId}
             const readerFile = transition(users.read, "agreementContent", download)
             if (!readerFile.includes("withheld from you")) problems.push(`the reader's approved PDF: ${readerFile || "sent"}`)
             const otherFile = transition(users.services, "agreementContent", download)
@@ -433,8 +434,8 @@ feature("an agreement is its organization's; changing or releasing it is the buy
             system(() =>
                 ec.service
                     .sync()
-                    .name("delete#mantle.party.agreement.AgreementContent")
-                    .parameters({agreementContentId: content.agreementContentId})
+                    .name("delete#mantle.record.RecordContent")
+                    .parameters({recordContentId: content.recordContentId})
                     .call()
             )
         }

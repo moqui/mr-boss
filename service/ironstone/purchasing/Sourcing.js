@@ -237,10 +237,11 @@ function rfqDetail(p) {
     const invitations = invitationRows(rfq.requestId, revision, can)
     const closed = ["ReqCompleted", "ReqCancelled"].includes(request.statusId)
     const facility = request.facilityId ? one("mantle.facility.Facility", {facilityId: request.facilityId}) : null
-    const published = rows("mantle.request.RequestContent", {requestId: rfq.requestId, contentTypeEnumId: "RqCntRfqPublished"})
+    const published = Array.from(ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
+        .find("mantle.request.Request", rfq.requestId).condition("contentTypeEnumId", "RqCntRfqPublished").list())
         .sort((a, b) => ms(b.contentDate) - ms(a.contentDate))
         .map(row => ({
-            requestContentId: row.requestContentId,
+            requestContentId: row.recordContentId,
             dateText: dateText(row.contentDate),
             description: row.description || ""
         }))

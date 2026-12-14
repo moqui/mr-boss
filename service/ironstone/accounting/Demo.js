@@ -599,13 +599,15 @@ function paymentDocuments(currency) {
     const evidenceId = "BOSS_ACCT_PAY_EVIDENCE",
         evidencePaymentId = "BOSS_ACCT_PAY_EVIDENCE_DRAFT",
         location = "dbresource://mantle/content/payment/" + evidencePaymentId + "/content_" + evidenceId + "/Receipt.txt"
-    if (!policy.one("mantle.account.payment.PaymentContent", {paymentContentId: evidenceId})) {
+    if (!policy.one("mantle.record.RecordContent", {recordContentId: evidenceId})) {
         ec.resource.getLocationReference(location).putText("Payment customer receipt: demonstration supporting evidence.\n")
         createOnce(
-            "mantle.account.payment.PaymentContent",
-            {paymentContentId: evidenceId},
+            "mantle.record.RecordContent",
+            {recordContentId: evidenceId},
             {
-                paymentId: evidencePaymentId,
+                recordEntityName: "mantle.account.payment.Payment",
+                recordId: evidencePaymentId,
+                contentHash: ec.resource.digest(location, "sha256"),
                 contentLocation: location,
                 contentDate: at,
                 userId: ec.user.userId,

@@ -300,7 +300,9 @@ along with this software (see the LICENSE.md file). If not, see
                         rows = opened
                     }
                     // The merged entity can have ended, unverified, or protected rows. Only active working files have drive paths.
-                    if (content?.recordEntityName) rows = rows.filter(row => contentByLocation[`${root}/${row.path}`])
+                    if (content?.recordEntityName) rows = rows.filter(row => contentByLocation[`${root}/${row.path}`] ||
+                        (inner.recordEntityName === 'mantle.request.Request' && path === inner.folderPath &&
+                            !row.isDirectory && !row.contentFolder && !/^(content_|summary_)/.test(row.name)))
                     for (const row of rows) {
                         const found = contentByLocation[`${root}/${row.path}`]
                         if (found) Object.assign(row, found)

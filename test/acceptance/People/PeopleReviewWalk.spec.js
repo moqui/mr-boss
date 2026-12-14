@@ -178,8 +178,8 @@ spec({
                 body: "Handler's note " + token + "C"
             }).out?.communicationEventId
             state.fileId = system(() =>
-                invoke("create#mantle.request.RequestContent", {requestId: state.requestId, description: "Walk file " + token})
-            ).requestContentId
+                invoke("create#mantle.record.RecordContent", {recordEntityName: "mantle.request.Request", recordId: state.requestId, description: "Walk file " + token})
+            ).recordContentId
         } else problems.push("the case was not filed")
         // leave HR asks for Ines with a reason: under Retail's annual leave (assigned already by another spec or now), five days of
         // 2027 granted under the walk's own key, and a Wednesday in May 2027
@@ -665,7 +665,7 @@ feature(
             const hosts = [
                 ["caseText", "mantle.request.Request", state.requestId],
                 ["caseText", "mantle.party.communication.CommunicationEvent", state.noteId],
-                ["caseText", "mantle.request.RequestContent", state.fileId],
+                ["caseText", "mantle.record.RecordContent", state.fileId],
                 ["applicant", "mantle.humanres.employment.EmploymentApplication", state.applicationId]
             ]
             for (const user of groupUsers) {

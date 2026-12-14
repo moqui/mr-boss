@@ -189,7 +189,9 @@ function budgetDetail(p) {
             )
     }
     const total = Object.values(accountRows).reduce((sum, row) => sum.add(toDecimal(row.amountMain ?? 0)), toDecimal(0))
-    const contents = policy.rows("mantle.other.budget.BudgetContent", {budgetId: p.budgetId})
+    const contents = Array.from(ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
+        .find("mantle.other.budget.Budget", p.budgetId).condition("contentTypeEnumId","BctApprovedDocument")
+        .condition("isImmutable","Y").list())
     const revisers = descriptions(
         "moqui.security.UserAccount",
         "userId",
@@ -198,14 +200,14 @@ function budgetDetail(p) {
     )
     const revisionRows = Array.from(amounts.revisionList || [])
         .map(row => {
-            const content = contents.find(file => file.revisionSeqId === row.revisionSeqId)
+            const content = contents.find(file => file.recordRevision === row.revisionSeqId)
             return {
                 revisionSeqId: row.revisionSeqId,
                 revisionText: Number(row.revisionSeqId) === 0 ? "Approved" : "Revision " + Number(row.revisionSeqId),
                 dateRevisedText: row.dateRevisedText || "",
                 description: row.description || "",
                 revisedByName: revisers[row.revisedByUserId] || row.revisedByUserId || "",
-                budgetContentId: content?.budgetContentId || null,
+                budgetContentId: content?.recordContentId || null,
                 isShown: amounts.revisionSeqId === row.revisionSeqId
             }
         })

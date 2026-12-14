@@ -119,16 +119,17 @@ spec({
                 ec.service.sync().name("create#" + joinEntity).parameters({ [keyField]: id, communicationEventId: out.communicationEventId }).call()
             }
             // a note's attachment, which must not download for the client
-            const attachment = ec.service.sync().name("create#mantle.party.communication.CommunicationEventContent").parameters({
-                communicationEventId: made.notes[0], contentLocation: "dbresource://test/ZQX-INTERNAL-NOTE.pdf", contentDate: ec.user.nowTimestamp }).call()
-            made.attachmentId = attachment.communicationEventContentId
+            const attachment = ec.service.sync().name("create#mantle.record.RecordContent").parameters({
+                recordEntityName: "mantle.party.communication.CommunicationEvent",
+                recordId: made.notes[0], contentLocation: "dbresource://test/ZQX-INTERNAL-NOTE.pdf", contentDate: ec.user.nowTimestamp }).call()
+            made.attachmentId = attachment.recordContentId
             // Public and internal files on the same visible request: record visibility is not file audience.
             for (const [suffix, contentTypeEnumId] of [["PUBLIC", "RqCntUserDefined"], ["INTERNAL", "RqCntInternal"], ["UNTYPED", null]]) {
                 const requestContentId = "BOSS_TEST_CLIENT_FILE_" + suffix
-                const contentLocation = "dbresource://test/projects-client-file-" + suffix + ".txt"
+                const contentLocation = "dbresource://mantle/content/request/BOSS_DEMO_PREQ_ACME1/content_BOSS_TEST_CLIENT_FILE_" + suffix + "/test.txt"
                 ec.resource.getLocationReference(contentLocation).putText("ZQX-REQUEST-FILE-" + suffix)
-                call("create#mantle.request.RequestContent", { requestContentId, requestId: "BOSS_DEMO_PREQ_ACME1", contentTypeEnumId,
-                    contentLocation, userId: JOHN_ID })
+                call("create#mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordContentId: requestContentId, recordId: "BOSS_DEMO_PREQ_ACME1", contentTypeEnumId,
+                    contentLocation, contentHash: ec.resource.digest(contentLocation), userId: JOHN_ID })
             }
             // a client rate and a client budget on ACME, with amounts found nowhere else
             ec.service.sync().name("create#mantle.humanres.rate.RateAmount").parameters({ rateAmountId: "BOSS_TEST_CLI_RATE", rateTypeEnumId: "RatpStandard",
@@ -188,15 +189,15 @@ spec({
         setTypes("AUTHZT_ALLOW")
         sys(() => {
             for (const id of made.notes) {
-                for (const entityName of ["mantle.work.effort.WorkEffortCommEvent", "mantle.request.RequestCommEvent", "mantle.work.effort.WorkEffortUpdate",
-                        "mantle.party.communication.CommunicationEventContent"])
+                ec.entity.find("mantle.record.RecordContent").condition({recordEntityName:"mantle.party.communication.CommunicationEvent",recordId:id}).deleteAll()
+                for (const entityName of ["mantle.work.effort.WorkEffortCommEvent", "mantle.request.RequestCommEvent", "mantle.work.effort.WorkEffortUpdate"])
                     ec.entity.find(entityName).condition("communicationEventId", id).deleteAll()
                 ec.entity.find("mantle.party.communication.CommunicationEvent").condition("communicationEventId", id).deleteAll()
             }
             ec.entity.find("mantle.humanres.rate.RateAmount").condition("rateAmountId", "BOSS_TEST_CLI_RATE").deleteAll()
             for (const suffix of ["PUBLIC", "INTERNAL", "UNTYPED"]) {
-                ec.entity.find("mantle.request.RequestContent").condition("requestContentId", "BOSS_TEST_CLIENT_FILE_" + suffix).deleteAll()
-                ec.resource.getLocationReference("dbresource://test/projects-client-file-" + suffix + ".txt").delete()
+                ec.entity.find("mantle.record.RecordContent").condition("recordContentId", "BOSS_TEST_CLIENT_FILE_" + suffix).deleteAll()
+                ec.resource.getLocationReference("dbresource://mantle/content/request/BOSS_DEMO_PREQ_ACME1/content_BOSS_TEST_CLIENT_FILE_" + suffix + "/test.txt").delete()
             }
             const acme = ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "ACME").one()
             acme.totalClientCostAllowed = made.acmeBudget ?? null
@@ -522,7 +523,7 @@ feature("a client writes only its own: its request, file, message, reply and gat
             messages: messages() - messagesBefore,
             requests: count("mantle.request.Request", { requestName: "ZQW-REFUSED" }),
             requestStatuses: ["BOSS_DEMO_PREQ_ACME1", "BOSS_DEMO_PREQ_ACME2"].map((requestId) => one("mantle.request.Request", { requestId }).statusId),
-            scriptFiles: count("mantle.request.RequestContent", { requestId: "BOSS_DEMO_PREQ_ACME1", description: "x.svg" }),
+            scriptFiles: count("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_PREQ_ACME1", description: "x.svg" }),
             mantleEvents: count("mantle.party.communication.CommunicationEvent", { subject: "ZQW-REFUSED" }),
             mantleItems: count("mantle.work.effort.WorkEffort", { workEffortName: "ZQW-REFUSED" }),
         }
@@ -559,7 +560,7 @@ feature("a client writes only its own: its request, file, message, reply and gat
         }
         const request = taken.request
         taken.parties = request ? rows("mantle.request.RequestParty", { requestId: request.requestId }).map((row) => row.partyId + ":" + row.roleTypeId) : []
-        taken.contents = request ? rows("mantle.request.RequestContent", { requestId: request.requestId }).map((row) => String(row.contentLocation).split("/").pop()) : []
+        taken.contents = request ? rows("mantle.record.RecordContent", { recordEntityName: "mantle.request.Request", recordId: request.requestId }).map((row) => String(row.contentLocation).split("/").pop()) : []
         const sentId = taken.sent.json?.communicationEventId
         taken.sentEvent = sentId ? one("mantle.party.communication.CommunicationEvent", { communicationEventId: sentId }) : null
         taken.sentTo = sentId ? rows("mantle.party.communication.CommunicationEventParty", { communicationEventId: sentId }).map((row) => row.partyId) : []
@@ -628,7 +629,8 @@ feature("a client writes only its own: its request, file, message, reply and gat
                 recordedFor: made.gate.recordedFor || null })
             if (made.milestoneStatus) ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "ACME-MS-1").updateAll({ statusId: made.milestoneStatus, actualCompletionDate: null })
             for (const requestId of made.requestIds || []) {
-                for (const entityName of ["mantle.request.RequestParty", "mantle.request.RequestContent", "mantle.request.RequestCommEvent", "mantle.request.RequestWorkEffort"])
+                ec.entity.find("mantle.record.RecordContent").condition({recordEntityName:"mantle.request.Request",recordId:requestId}).deleteAll()
+                for (const entityName of ["mantle.request.RequestParty", "mantle.request.RequestCommEvent", "mantle.request.RequestWorkEffort"])
                     ec.entity.find(entityName).condition("requestId", requestId).deleteAll()
                 ec.entity.find("mantle.party.communication.CommunicationEventRecord").condition({ recordEntityName: "mantle.request.Request", recordId: requestId }).deleteAll()
                 ec.entity.find("mantle.request.Request").condition("requestId", requestId).updateAll({ statusId: "ReqCancelled" })
@@ -734,7 +736,7 @@ feature("a client's request files exclude internal and unclassified content from
     when() {
         const parameters = { recordEntity: "mantle.request.Request", recordId: "BOSS_DEMO_PREQ_ACME1" }
         const download = suffix => hit("Projects/RecordFiles/download", Object.assign({}, parameters,
-            { contentKey: JSON.stringify({ requestContentId: "BOSS_TEST_CLIENT_FILE_" + suffix }) }))
+            { contentKey: JSON.stringify({ recordContentId: "BOSS_TEST_CLIENT_FILE_" + suffix }) }))
         const client = as(SHELDON, () => ({ list: hit("Projects/RecordFiles/filesData", parameters),
             publicFile: download("PUBLIC"), internalFile: download("INTERNAL"), untypedFile: download("UNTYPED") }))
         const staff = as("john.doe", () => ({ list: hit("Projects/RecordFiles/filesData", parameters),

@@ -127,17 +127,10 @@ feature(
             state.interviewId = scheduled.workEffortId
             // two files of the application, one shared with the panel
             const file = name => {
-                const location = "dbresource://spec/people-recruiting/" + state.applicationId + "/" + name
-                return system(() => {
-                    ec.resource.getLocationReference(location).putText(name)
-                    return invoke("create#mantle.humanres.employment.EmploymentApplicationContent", {
-                        employmentApplicationId: state.applicationId,
-                        contentTypeEnumId: "EactOther",
-                        description: name,
-                        contentLocation: location,
-                        contentDate: ec.user.nowTimestamp
-                    })
-                }).applicationContentId
+                return system(() => ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
+                    .create("mantle.humanres.employment.EmploymentApplication", state.applicationId, {
+                        contentTypeEnumId: "EactOther", description: name, fileName: name, contentText: name
+                    }))
             }
             const sharedId = file("spec-shared-notes.txt")
             file("spec-private-notes.txt")

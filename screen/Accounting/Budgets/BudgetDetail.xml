@@ -90,11 +90,12 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.accounting.BudgetServices.get#BudgetDetail"
                     in-map="{organizationPartyId:organizationPartyId, budgetId:budgetId}" out-map="detail"/>
-            <set field="content" from="detail.recordFound ? ec.entity.find('mantle.other.budget.BudgetContent')
-                .condition('budgetContentId', budgetContentId).condition('budgetId', budgetId).disableAuthz().one() : null"/>
-            <if condition="!content"><return error="true" message="The budget's PDF is not available"/></if>
-            <script>ec.web.sendResourceResponse(content.contentLocation, false, 'Budget-' + budgetId + '-' +
-                content.revisionSeqId + '.pdf')</script>
+            <set field="files" from="ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')"/>
+            <set field="content" from="detail.recordFound ? files.one('mantle.other.budget.Budget',budgetId,budgetContentId) : null"/>
+            <if condition="content?.contentTypeEnumId != 'BctApprovedDocument' || content.isImmutable != 'Y'">
+                <return error="true" message="The budget's PDF is not available"/></if>
+            <script>ec.web.sendBytesResponse(files.bytes('mantle.other.budget.Budget',budgetId,budgetContentId,'approved-budget'),
+                'application/pdf', false, 'Budget-' + budgetId + '-' + content.recordRevision + '.pdf')</script>
         </actions>
         <default-response type="none"/>
         <error-response url="."/>

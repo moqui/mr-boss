@@ -181,15 +181,17 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId}"/>
-            <entity-find-one entity-name="mantle.party.agreement.AgreementContent" value-field="content" disable-authz="true"/>
-            <if condition="content?.agreementId != agreementId || !content?.contentLocation">
+            <set field="files" from="ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')"/>
+            <set field="content" from="files.one('mantle.party.agreement.Agreement', agreementId, agreementContentId)"/>
+            <if condition="!content?.contentLocation">
                 <return error="true" message="The file is not on agreement ${agreementId}"/></if>
             <!-- the approved PDF shows the prices: only to a user who sees the amounts (§2) -->
             <set field="can" from="purchasing.capabilities"/>
             <if condition="content.contentTypeEnumId == 'AcntApprovedVersion' &amp;&amp; !(can.buy || can.approve || can.orderApprove
                     || can.supplierPriceRead || can.financialRead)">
                 <return error="true" message="PERMISSION_DENIED: The approved agreement shows its prices, which are withheld from you"/></if>
-            <script>ec.web.sendResourceResponse(content.contentLocation, true)</script>
+            <script>ec.web.sendBytesResponse(files.bytes('mantle.party.agreement.Agreement',agreementId,agreementContentId),
+                null, false, content.contentLocation.split('/').pop())</script>
         </actions>
         <default-response type="none"/>
     </transition>

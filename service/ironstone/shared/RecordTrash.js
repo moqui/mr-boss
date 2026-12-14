@@ -1,23 +1,26 @@
 // Record attachment trash is visible only to operators who could remove the same attachment today.
 
+const files = ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
+// A retained version is read through its own content use. Only a working file of this record may be opened by path.
+const working = row => !!row && !row.contentUseId && row.isImmutable !== "Y" && !row.importedEvidenceStatus && files.validLocation(row)
+// Only a direct, ordinary file in a request's folder can be an extra. Attachment subdirectories need a current row.
+const extra = (content, folderPath, path) => {
+    if (content?.recordEntityName !== "mantle.request.Request" || !folderPath || !path.startsWith(folderPath + "/")) return false
+    const name = path.slice(folderPath.length + 1)
+    return !!name && !/^(content_|summary_|\.)|[\\/%?#\x00-\x1f]/i.test(name)
+}
 // A merged content row belongs to one entity as well as one key. An ended or unverified row cannot be read.
 function query(content, recordId) {
-    const find = ec.entity.find(content.entityName).condition(content.keyField, recordId)
-    if (content.recordEntityName) {
-        const cf = ec.entity.conditionFactory
-        find.condition("recordEntityName", content.recordEntityName)
-            .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-            .condition(cf.makeCondition([cf.makeCondition("importedEvidenceStatus", "is-null", null),
-                cf.makeCondition("importedEvidenceStatus", "equals", "verified")], "or"))
-    }
-    return find
+    if (!content.recordEntityName) return ec.entity.find(content.entityName).condition(content.keyField, recordId)
+    const query = files.find(content.recordEntityName, recordId)
+    return content.clientRequest ? query.condition("audienceEnumId", "RecExternal") : query
 }
 function rehash(row) {
     if (!row?.recordContentId) return
     const current = query({entityName: "mantle.record.RecordContent", keyField: "recordId",
         recordEntityName: row.recordEntityName}, row.recordId)
         .condition("recordContentId", row.recordContentId).forUpdate(true).list()[0]
-    if (!current || current.recordEntityName !== row.recordEntityName || current.recordId !== row.recordId ||
+    if (!working(current) || current.recordEntityName !== row.recordEntityName || current.recordId !== row.recordId ||
         current.contentLocation !== row.contentLocation || current.isImmutable === "Y" || current.contentUseId ||
         current.importedEvidenceStatus)
         throw new Error("CONTENT_UNAVAILABLE: Reload the attachment")
@@ -112,7 +115,7 @@ function recoverable(trash, known = null) {
         const find = ec.entity.find(content.entityName).condition("recordContentId", trash.recordContentId)
         row = known ? find.one() : find.forUpdate(true).one()
         const {ms} = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
-        if (!row || row.recordEntityName !== recordEntityName || !row.thruDate || ms(row.thruDate) !== ms(trash.trashedDate) ||
+        if (!working(row) || row.recordEntityName !== recordEntityName || !row.thruDate || ms(row.thruDate) !== ms(trash.trashedDate) ||
             (trash.originalThruDate && ms(trash.originalThruDate) <= ms(ec.user.nowTimestamp)) ||
             (row.importedEvidenceStatus && row.importedEvidenceStatus !== "verified")) return null
     } else {
@@ -128,4 +131,4 @@ function recoverable(trash, known = null) {
     return {drive: access.drive, content, row}
 }
 
-;({forCall, kept, mayChange, recoverable, query, rehash})
+;({forCall, kept, mayChange, recoverable, query, rehash, working, extra})
