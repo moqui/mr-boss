@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="postUpdate">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.post#ProjectUpdate" out-map="updateOut" in-map="{workEffortId:workEffortId, healthEnumId:healthEnumId,
-                    percentComplete:percentComplete, body:body, clientVisible:clientVisible}"/>
+                    percentComplete:percentComplete, body:body, audienceEnumId:audienceEnumId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(updateOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
@@ -210,10 +210,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="percentComplete"><default-field title="Progress (%)"><text-line size="5" input-type="number"/></default-field></field>
                                 <field name="body"><default-field title="Summary (markdown): what was done, what comes next, what is in the way">
                                     <text-area rows="7" cols="70" editor-type="md"/></default-field></field>
-                                <field name="clientVisible"><default-field title=" "><check><option key="Y" text="Shown to the client"/></check></default-field></field>
+                                <field name="audienceEnumId"><default-field title=" "><check><option key="RecExternal" text="Shown to the client"/></check></default-field></field>
                                 <field name="submitButton"><default-field title="Post update"><submit/></default-field></field>
                                 <field-layout><field-row><field-ref name="healthEnumId"/><field-ref name="percentComplete"/></field-row>
-                                    <field-ref name="body"/><field-ref name="clientVisible"/><field-ref name="submitButton"/></field-layout>
+                                    <field-ref name="body"/><field-ref name="audienceEnumId"/><field-ref name="submitButton"/></field-layout>
                             </form-single>
                         </container-dialog>
                         <button-menu text="More" icon="more_horiz" style="q-ml-xs" condition="!clientView">

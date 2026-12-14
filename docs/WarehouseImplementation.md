@@ -497,7 +497,7 @@ UomConversion) in `isFulfilled#OrderItem`, `cancel#OrderItem`, `create#OrderPart
 Purchasing's contract: `mantle.order.OrderServices.close#PurchaseRemainders` (PURCHASE_ORDER_EDIT in the buying
 organization; `PurchaseRemainders.js`): per product line the quantity less what was received, accepted and rejected (F180),
 cancelled through `cancel#OrderItem` with that explicit cancelQuantity, the line's `RequirementOrderItem` quantity lowered
-by it, the reason as an internal OrderNote; a part with every line received (accepted and rejected) completed (F181); a
+by it, the reason as an internal comment on the order; a part with every line received (accepted and rejected) completed (F181); a
 completed or cancelled order's open budget commitments released by the internal
 `mantle.other.BudgetServices.release#ClosedSourceCommitments` (F179). Permission `PURCHASE_ORDER_EDIT` and the topic
 `WarehouseReceiptException` (to the facility owner's STOCK_POLICY_MANAGE holders) are in 15-seed-initial/Notifications.xml.

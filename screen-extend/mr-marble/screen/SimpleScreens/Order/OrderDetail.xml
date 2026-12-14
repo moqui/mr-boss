@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- BOSS's record panels on Marble's Order Detail (mr-marble plan/MR-Upgrade.md D4): the record's conversation (Chatter) and files
     (RecordFiles) in one closed box before NotesSection, for the record of the screen's context line (mantle.order.OrderHeader
     ${orderId}), offered as template/marble/RecordPanels.js says (a user whose own grants open Commons, in the browser, not in a
-    peek); served by the mounts of screen-extend/mr-marble/screen/marble.xml. Notes are logged in Marble's own Order Notes box, the same OrderNote rows, which the timeline lists too: hide="log" keeps one place to write them. -->
+    peek); served by the mounts of screen-extend/mr-marble/screen/marble.xml. Notes are logged in Marble's own Order Notes box, the same comments the timeline lists: hide="log" keeps one place to write them. -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets-extend name="NotesSection" where="before">
         <section name="BossRecordPanels" condition="ec.resource.script('component://mr-boss/template/marble/RecordPanels.js').offered(ec.context.get('compact'), sri.getRenderMode())"><widgets>

@@ -79,15 +79,8 @@ feature("Log as note files an internal note on a store order for its operator; t
             () => refusal("mantle.order.StoreOperationsServices.add#StoreOrderNote", {orderId: ids.storeOrderId, noteText: text}),
             false
         )
-        const notes = system(() =>
-            Array.from(
-                ec.entity
-                    .find("mantle.order.OrderNote")
-                    .condition({orderId: ids.storeOrderId, noteText: text})
-                    .disableAuthz()
-                    .list()
-            )
-        )
+        const notes = system(() => ec.resource.script("component://mr-mantle/service/mantle/order/OrderNotes.js")
+            .list(ids.storeOrderId).filter(row => row.noteText === text))
         return {logged, channel, notes}
     },
     then({logged, channel, notes}) {

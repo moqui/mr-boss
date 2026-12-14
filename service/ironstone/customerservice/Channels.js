@@ -5,6 +5,7 @@
 // SupportCaseServices (save#ServiceRoute, preview#ServiceRoute, log#CaseCall, review#HeldRequest) and
 // RequestServices (create#IntakeToken, remove#IntakeToken), which check their own permission and organization; a hook checks
 // the message is the user's to read and its sender a customer the user serves before it calls them.
+const recordNotes = ec.resource.script("component://mr-mantle/service/mantle/record/RecordNotes.js")
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
 const config = ec.resource.script("component://mr-boss/service/ironstone/customerservice/Configuration.js")
@@ -117,15 +118,17 @@ function findRoutes(p) {
         // the sender: a held forum request's poster (its Customer party), else the reporter, as review#HeldRequest takes it
         const parties = rows("mantle.request.RequestParty", {requestId: row.requestId}).filter(r => lib.active(r))
         const reporter = parties.find(r => r.roleTypeId === "Customer") || parties.find(r => r.roleTypeId === "Reporter") || null
-        const note = rows("mantle.request.RequestNote", {requestId: row.requestId}).sort(
-            (a, b) => Number(ms(b.noteDate)) - Number(ms(a.noteDate))
-        )[0]
+        // A forum transcript is a comment too. Prefer the explicit hold reason, then the original imported remark.
+        const notes = recordNotes.list("mantle.request.Request", row.requestId)
+        const note = notes.find(({communicationEventId}) =>
+            one("mantle.party.communication.CommunicationEventPurpose", {communicationEventId, purposeEnumId: "CpServiceHoldReason"})
+        ) || notes.find(item => String(item.body).startsWith(L("Held for review") + ": "))
         return {
             requestId: row.requestId,
             requestName: row.requestName || row.requestId,
             queueText: cs.queueName(row.requestCategoryId),
             fromText: reporter ? cs.partyName(reporter.partyId) : "",
-            reasonText: note ? String(note.noteText || "").replace(/^Held for review: /, "") : "",
+            reasonText: note ? String(note.body || "").replace(/^Held for review: /, "") : "",
             channelText: cs.enumText(row.salesChannelEnumId),
             dateText: stampText(row.requestDate)
         }
@@ -282,10 +285,7 @@ function findSessions(p) {
         if (fromMs != null && atMs < fromMs) continue
         if (thruMs != null && atMs >= thruMs) continue
         if (!blank(p.agentPartyId) && event.fromPartyId !== p.agentPartyId && event.toPartyId !== p.agentPartyId) continue
-        const internal = !!one("mantle.party.communication.CommunicationEventPurpose", {
-            communicationEventId: event.communicationEventId,
-            purposeEnumId: "CpServiceInternal"
-        })
+        const internal = !recordNotes.external(event)
         if (customerPartyId && internal) continue
         const links = rows("mantle.request.RequestCommEvent", {communicationEventId: event.communicationEventId})
         const visible = links
@@ -520,6 +520,12 @@ function caseFromMessage(p) {
         if (rows("mantle.request.RequestCommEvent", {communicationEventId: found.communicationEventId}).length)
             denied("ALREADY_FILED", "This message is already on a request")
         const sender = requireSender(userScope, chat.senderPartyId)
+        // Only the event newly made for this customer. Refiling a chat never broadens its audience.
+        if (found.created === true)
+            lib.call("update#mantle.party.communication.CommunicationEvent", {
+                communicationEventId: found.communicationEventId,
+                audienceEnumId: "RecExternal"
+            })
         const text = String(chat.bodyText || "").trim()
         const firstLine = text.split(/\r?\n/).find(line => line.trim()) || L("Chat message")
         const requestId = createCase(userScope, sender, p, {

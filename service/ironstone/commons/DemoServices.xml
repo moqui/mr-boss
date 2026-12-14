@@ -209,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const task = {entity: 'mantle.work.effort.WorkEffortCommEvent', keys: {workEffortId: 'BOSS_DEMO_TASK'}}
                 const event = {entity: 'mantle.work.effort.WorkEffortCommEvent', keys: {workEffortId: 'BOSS_DEMO_EVENT'}}
                 const note = (id, from, date, body, on) => {
-                    store('mantle.party.communication.CommunicationEvent', {communicationEventId: id, communicationEventTypeId: 'Comment',
+                    store('mantle.party.communication.CommunicationEvent', {communicationEventId: id, communicationEventTypeId: 'Comment', audienceEnumId: 'RecInternal',
                         contactMechTypeEnumId: 'CmtWebForm', statusId: 'CeSent', fromPartyId: from, entryDate: ts(date), contentType: 'text/html', body: body})
                     store(on.entity, Object.assign({communicationEventId: id}, on.keys))
                     communicationEventIdList.push(id)
@@ -218,7 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // the request: notes, an email with its quoted text, the message of the Comms demo, a call done, a status change
                 note('BOSS_DEMO_CE_NOTE1', 'ORG_ZIZI_JD', '2026-10-02 10:15', '<p>Contractors should get <strong>view</strong> access only. ' +
                     '<span data-mention-id="EX_JOHN_DOE">@John Doe</span>, can you confirm that with Bob?</p>', request)
-                store('mantle.party.communication.CommunicationEvent', {communicationEventId: 'BOSS_DEMO_CE_EMAIL1', communicationEventTypeId: 'Email',
+                store('mantle.party.communication.CommunicationEvent', {communicationEventId: 'BOSS_DEMO_CE_EMAIL1', communicationEventTypeId: 'Email', audienceEnumId: 'RecExternal',
                     contactMechTypeEnumId: 'CmtEmailAddress', statusId: 'CeReceived', fromPartyId: 'ORG_ACME_BA', toPartyId: 'EX_JOHN_DOE',
                     entryDate: ts('2026-10-02 16:40'), subject: 'Re: The shared team calendar', contentType: 'text/plain',
                     body: 'Hi John,\n\nYes, view access for the contractors is fine. Please add the two meeting rooms as well.\n\nThanks,\nBob\n\n' +
@@ -312,7 +312,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 const now = Number(String(ec.user.nowTimestamp))
                 const sent = (id, toPartyId, days, subject, body) => ec.service.sync().name('store#mantle.party.communication.CommunicationEvent')
-                        .parameters({communicationEventId: id, communicationEventTypeId: 'Email', statusId: 'CeSent', fromPartyId: 'EX_JOHN_DOE',
+                        .parameters({communicationEventId: id, communicationEventTypeId: 'Email', audienceEnumId: 'RecExternal', statusId: 'CeSent', fromPartyId: 'EX_JOHN_DOE',
                             toPartyId: toPartyId, entryDate: new Date(now - days * 86400000), subject: subject, contentType: 'text/plain', body: body}).call()
                 sent('BOSS_DEMO_CE_CONTACT_ROBIN', 'BOSS_DEMO_PC_ROBIN', 3, 'Dinner on Saturday', 'Are you free for dinner on Saturday?')
                 sent('BOSS_DEMO_CE_CONTACT_PAT', 'BOSS_DEMO_DUP_A', 6, 'Your calendar question', 'The shared calendar can be read by the whole team.')

@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- LogNote (design-commerce §1.4 "Log as note"; impl-commerce P13, F111): the root's response-action opens it in the shell's
     quick-create frame from an Assist answer on a store order's or cart's page (OrderDetail, CartDetail), with the page's
     record (entityName mantle.order.OrderHeader, recordId) and the answer's text in noteText. The user reads and edits the
-    text, then files it as an internal note on the order (mantle.order.StoreOperationsServices.add#StoreOrderNote: OrderNote,
+    text, then files it as an internal note on the order (mantle.order.StoreOperationsServices.add#StoreOrderNote,
     internal, never sent to the customer; COMMERCE_ORDER_VIEW and the order's store scope). Nothing is filed until the user
     submits. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"

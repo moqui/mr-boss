@@ -169,7 +169,7 @@ function removeOrderChange(requestId) {
         for (const entity of [
             "mantle.request.support.OrderChangeDecision",
             "mantle.request.RequestItemOrder",
-            "mantle.request.RequestNote",
+            "mantle.request.RequestCommEvent",
             "mantle.request.RequestItem",
             "mantle.request.RequestParty"
         ])

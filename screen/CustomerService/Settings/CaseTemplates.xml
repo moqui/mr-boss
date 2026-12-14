@@ -146,14 +146,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="tplConditions" from="editing ? tpl.conditions || [] : []"/>
         <set field="tplProblems" from="editing ? tpl.problems || [] : []"/>
         <set field="fieldOptions" from="tplFields.map((row) =&gt; ({value: row.fieldName, label: row.title + (row.draft ? ' (draft)' : '')}))"/>
-        <set field="customerFields" from="tplFields.filter((row) =&gt; row.audienceEnumId == 'CfaCustomer')"/>
+        <set field="customerFields" from="tplFields.filter((row) =&gt; row.audienceEnumId == 'RecExternal')"/>
         <set field="internalCount" from="tplFields.length - customerFields.length"/>
         <!-- the condition rows (F71): each condition, then a blank one to add -->
         <set field="conditionRows" from="tplConditions.map((row) =&gt; Object.assign({}, row, {formId: formId, saveLabel: 'Save'}))
                 .concat(editing &amp;&amp; can.policyEdit &amp;&amp; tplFields.length &gt; 1 ? [{formId: formId, dependencySeqId: '', effect: 'show',
                     operator: 'equals', sourceFieldName: '', targetFieldName: '', value: '', conditionText: 'New condition', stateText: '',
                     saveLabel: 'Add'}] : [])"/>
-        <set field="newField" from="{formId: formId, fieldTypeEnumId: 'DBFFT_text-line', audienceEnumId: 'CfaCustomer', isRequired: 'N'}"/>
+        <set field="newField" from="{formId: formId, fieldTypeEnumId: 'DBFFT_text-line', audienceEnumId: 'RecExternal', isRequired: 'N'}"/>
         <!-- TemplatePreview: the agent's form with its drafts (its db-form-include-drafts), the sample values and their check for
             both audiences -->
         <set field="previewValues" from="editing &amp;&amp; preview == 'Y' ? Object.fromEntries(tplFields.filter((row) =&gt;
@@ -366,7 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                         <field name="audienceEnumId">
                                             <default-field title="Who sees it" tooltip="An internal field is never shown or sent to the customer">
-                                                <radio><option key="CfaCustomer" text="Customer-visible"/><option key="CfaInternal" text="Internal"/></radio>
+                                                <radio><option key="RecExternal" text="Customer-visible"/><option key="RecInternal" text="Internal"/></radio>
                                             </default-field>
                                         </field>
                                         <field name="isRequired">

@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             latestUpdateHtml = latestUpdate ? '<div class="row items-center q-gutter-x-sm q-mb-xs"><q-chip dense square class="q-ma-none m-tonal text-' + enc(latestUpdate.healthColor) + '">'
                     + enc(latestUpdate.healthLabel) + '</q-chip><span class="text-weight-medium">' + enc(latestUpdate.subject) + '</span></div><div class="text-caption m-muted q-mb-xs">'
                     + enc([latestUpdate.dateText, latestUpdate.authorName, latestUpdate.percentText ? L('Progress') + ' ' + latestUpdate.percentText : '',
-                        latestUpdate.clientVisible && !overview.clientView ? L('Shown to the client') : ''].filter((part) => part).join(' · ')) + '</div>'
+                        ['RecExternal', 'RecPublic'].includes(latestUpdate.audienceEnumId) && !overview.clientView ? L('Shown to the client') : ''].filter((part) => part).join(' · ')) + '</div>'
                     + (latestUpdate.percentComplete != null ? '<q-linear-progress rounded size="6px" :value="' + (Number(latestUpdate.percentComplete) / 100) + '" color="primary" track-color="grey-3" class="q-mb-sm"></q-linear-progress>' : '') : ''
         ]]></script>
     </actions>

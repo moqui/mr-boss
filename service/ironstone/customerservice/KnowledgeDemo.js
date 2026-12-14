@@ -72,9 +72,9 @@ const articles = [
     ]
 ]
 const sources = [
-    {wikiSpaceId: retailSpace, pagePathPrefix: "help", audienceEnumId: "SkaCustomer", localeLanguage: "en", sequenceNum: 1},
-    {wikiSpaceId: retailSpace, pagePathPrefix: "help/es", audienceEnumId: "SkaCustomer", localeLanguage: "es", sequenceNum: 2},
-    {wikiSpaceId: serviceSpace, pagePathPrefix: null, audienceEnumId: "SkaInternal", localeLanguage: "en", sequenceNum: 5}
+    {wikiSpaceId: retailSpace, pagePathPrefix: "help", audienceEnumId: "RecExternal", localeLanguage: "en", sequenceNum: 1},
+    {wikiSpaceId: retailSpace, pagePathPrefix: "help/es", audienceEnumId: "RecExternal", localeLanguage: "es", sequenceNum: 2},
+    {wikiSpaceId: serviceSpace, pagePathPrefix: null, audienceEnumId: "RecInternal", localeLanguage: "en", sequenceNum: 5}
 ]
 
 function ensureServiceSpace() {

@@ -151,7 +151,7 @@ spec({
                 contentType: "text/plain", body: "ZQX-INTERNAL-NOTE: the team's own update" }).call()
             made.notes.push(update.communicationEventId)
             ec.service.sync().name("create#mantle.work.effort.WorkEffortUpdate").parameters({ workEffortId: "ACME", communicationEventId: update.communicationEventId,
-                updateDate: ec.user.nowTimestamp, healthEnumId: "WehAtRisk", clientVisible: "N" }).call()
+                updateDate: ec.user.nowTimestamp, healthEnumId: "WehAtRisk", audienceEnumId: "RecInternal" }).call()
             ec.service.sync().name("create#mantle.work.effort.WorkEffortCommEvent").parameters({ workEffortId: "ACME", communicationEventId: update.communicationEventId }).call()
             // a user in no group but ALL_USERS
             if (!ec.entity.find("moqui.security.UserAccount").condition("userId", "BOSS_TEST_ALLUSERS").one())
@@ -601,6 +601,8 @@ feature("a client writes only its own: its request, file, message, reply and gat
         taken.sentEvent.fromPartyId == SHELDON_ID
         taken.sentEvent.toPartyId == JOHN_ID
         taken.sentEvent.communicationEventTypeId == "Message"
+        taken.sentEvent.audienceEnumId == "RecExternal"
+        taken.replyEvent.audienceEnumId == "RecExternal"
         taken.sentTo.includes(JOHN_ID)
         taken.sentTo.filter((partyId) => [GOB_ID, "ORG_ACME_BA", SHELDON_ID, "ORG_ACME", "ORG_ZIZI_SERVICES"].includes(partyId)) == []
         taken.replyEvent.parentCommEventId == "BOSS_DEMO_ACME_MSG1"

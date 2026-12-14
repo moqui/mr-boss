@@ -38,7 +38,7 @@ function quoteAwards(p) {
     purchasing.recordOf(userScope, "order", p.orderId)
     const order = one(ORDER, {orderId: p.orderId})
     const showAmounts = amountsVisible(userScope.capabilities)
-    const notes = rows("mantle.order.OrderNote", {orderId: order.orderId}).sort((a, b) => lib.ms(b.noteDate) - lib.ms(a.noteDate))
+    const notes = ec.resource.script("component://mr-mantle/service/mantle/order/OrderNotes.js").list(order.orderId)
     if (deadStatuses.includes(order.statusId)) {
         const note = notes.find(row => /^(Not awarded|Declined)/.test(String(row.noteText || "")))
         const label = order.statusId === "OrderCancelled" ? ec.l10n.localize("Not awarded") : ec.l10n.localize("Declined by the supplier")

@@ -102,6 +102,7 @@ spec({
                     invoke("create#mantle.party.communication.CommunicationEvent", {
                         communicationEventId,
                         communicationEventTypeId: "Email",
+                        audienceEnumId: "RecExternal",
                         fromPartyId: ids.sharedCustomerId,
                         toPartyId,
                         entryDate: ec.user.nowTimestamp,

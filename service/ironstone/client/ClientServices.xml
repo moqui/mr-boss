@@ -215,9 +215,9 @@ along with this software (see the LICENSE.md file). If not, see
             part('projects', () => {
                 if (!projects.length) return
                 for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', projects).orderBy('workEffortName').list()) {
-                    // the latest update posted for the client (the WorkEffortUpdate filter: clientVisible Y)
+                    // the latest update posted for the client (the WorkEffortUpdate filter: external audience)
                     const update = Array.from(ec.entity.find('mantle.work.effort.WorkEffortUpdate').condition('workEffortId', row.workEffortId)
-                            .condition('clientVisible', 'Y').orderBy('-updateDate').limit(1).list())[0] || null
+                            .condition('audienceEnumId', 'in', ['RecExternal', 'RecPublic']).orderBy('-updateDate').limit(1).list())[0] || null
                     const event = update ? ec.entity.find('mantle.party.communication.CommunicationEvent').condition('communicationEventId', update.communicationEventId).one() : null
                     home.projectList.push({workEffortId: row.workEffortId, workEffortName: row.workEffortName || row.workEffortId, statusLabel: statusText(row.statusId),
                         healthLabel: update?.healthEnumId ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', update.healthEnumId).useCache(true).one()?.description || '') : '',
@@ -350,7 +350,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const wasDisabled = ec.artifactExecution.disableAuthz()
                 try {
                     const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message',
-                        contactMechTypeEnumId: 'CmtWebForm', fromPartyId: writeOut.client.userPartyId, subject: messageSubject, body: body, contentType: 'text/html',
+                        audienceEnumId: 'RecExternal', contactMechTypeEnumId: 'CmtWebForm', fromPartyId: writeOut.client.userPartyId, subject: messageSubject, body: body, contentType: 'text/html',
                         toPartyIdList: writeOut.recipientPartyIds}).call()
                     if (ec.message.hasError()) return
                     communicationEventId = out.communicationEventId
@@ -409,7 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (!toIds.length) toIds = Array.from(writeOut.recipientPartyIds || [])
                     const parentSubject = parent.subject || writeOut.recordLabel || ''
                     const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message',
-                        contactMechTypeEnumId: 'CmtWebForm', fromPartyId: writeOut.client.userPartyId, parentCommEventId: parentCommEventId,
+                        audienceEnumId: 'RecExternal', contactMechTypeEnumId: 'CmtWebForm', fromPartyId: writeOut.client.userPartyId, parentCommEventId: parentCommEventId,
                         subject: parentSubject ? (String(parentSubject).startsWith('Re: ') ? parentSubject : 'Re: ' + parentSubject).substring(0, 255) : null,
                         body: body, contentType: 'text/html', toPartyIdList: toIds}).call()
                     if (ec.message.hasError()) return

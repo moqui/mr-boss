@@ -802,7 +802,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </box-body-nopad>
                                         </container-box>
 
-                                        <!-- notes (PartyNote) -->
+                                        <!-- notes filed on the contact -->
                                         <container-box><box-header title="Notes"/><box-body>
                                             <section name="NoteAdd" condition="canEdit"><widgets>
                                                 <form-single name="ContactNoteAdd" transition="contactNote">
@@ -817,7 +817,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <container style="row items-center q-gutter-x-sm">
                                                         <label type="span" text="${note.userName} · ${note.noteDateText}" style="text-caption m-muted"/>
                                                         <link url="contactNote" link-type="hidden-form-link" text="Remove" condition="note.mine &amp;&amp; canEdit" btn-type="danger"
-                                                                confirmation="Remove this note?" parameter-map="{partyId:recordPartyId, noteDate:note.noteDate, noteText:''}"/>
+                                                                confirmation="Remove this note?" parameter-map="{partyId:recordPartyId, communicationEventId:note.communicationEventId, noteText:''}"/>
                                                     </container>
                                                 </container>
                                             </widgets></section-iterate>

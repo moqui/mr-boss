@@ -466,10 +466,11 @@ along with this software (see the LICENSE.md file). If not, see
             box('status', () => {
                 for (const update of ec.entity.find('mantle.work.effort.WorkEffortUpdate').condition('workEffortId', workEffortId).orderBy('-updateDate').limit(4).list()) {
                     const event = ec.entity.find('mantle.party.communication.CommunicationEvent').condition('communicationEventId', update.communicationEventId).one()
+                    if (overview.clientView && (!event || !['RecExternal', 'RecPublic'].includes(update.audienceEnumId) || event.audienceEnumId !== update.audienceEnumId)) continue
                     overview.updateList.push({communicationEventId: update.communicationEventId, dateText: ec.l10n.format(update.updateDate, 'MMM d, yyyy'),
                         healthEnumId: update.healthEnumId, healthLabel: enumText(update.healthEnumId), healthColor: healthColors[update.healthEnumId] || 'grey-7',
                         percentComplete: update.percentComplete, percentText: update.percentComplete != null ? update.percentComplete + '%' : '',
-                        clientVisible: update.clientVisible === 'Y', authorName: nameOf(event?.fromPartyId), subject: event?.subject || '', body: event?.body || ''})
+                        audienceEnumId: update.audienceEnumId, authorName: nameOf(event?.fromPartyId), subject: event?.subject || '', body: event?.body || ''})
                 }
             })
             box('milestones', () => {
@@ -597,7 +598,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="healthEnumId" required="true"/>
             <parameter name="percentComplete"/>
             <parameter name="body" allow-html="any"/>
-            <parameter name="clientVisible"/>
+            <parameter name="audienceEnumId"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -606,7 +607,7 @@ along with this software (see the LICENSE.md file). If not, see
             const percent = percentComplete == null || String(percentComplete).trim() === '' ? null : Number(String(percentComplete).trim())
             if (percent != null && (!Number.isInteger(percent) || percent < 0 || percent > 100)) { ec.message.addError(ec.l10n.localize('The percent complete is a whole number from 0 to 100')); return }
             ec.service.sync().name('mantle.work.ProjectServices.post#ProjectUpdate').parameters({workEffortId: workEffortId, healthEnumId: healthEnumId,
-                percentComplete: percent, body: body || '', clientVisible: clientVisible === 'Y' ? 'Y' : 'N'}).call()
+                percentComplete: percent, body: body || '', audienceEnumId: audienceEnumId === 'RecExternal' ? 'RecExternal' : 'RecInternal'}).call()
             if (ec.message.hasError()) return
             message = ec.l10n.localize('Status update posted')
         ]]></script></actions>

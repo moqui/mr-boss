@@ -167,12 +167,12 @@ feature("the administrator builds a template in CaseTemplates; a dependency cycl
             edit("saveField", {
                 title: "Where is it",
                 fieldTypeEnumId: "DBFFT_drop-down",
-                audienceEnumId: "CfaCustomer",
+                audienceEnumId: "RecExternal",
                 optionText: "never | It never arrived\nlate | It came late",
                 isRequired: "Y"
             }),
-            edit("saveField", {title: "Tracking number", fieldTypeEnumId: "DBFFT_text-line", audienceEnumId: "CfaCustomer"}),
-            edit("saveField", {title: "Carrier claim", fieldTypeEnumId: "DBFFT_text-line", audienceEnumId: "CfaInternal"})
+            edit("saveField", {title: "Tracking number", fieldTypeEnumId: "DBFFT_text-line", audienceEnumId: "RecExternal"}),
+            edit("saveField", {title: "Carrier claim", fieldTypeEnumId: "DBFFT_text-line", audienceEnumId: "RecInternal"})
         ]
         const require = edit("saveCondition", {
             effect: "require",
@@ -232,7 +232,7 @@ feature("a template changed from a date leaves an earlier case's values readable
             fieldName: "whereIsIt",
             title: "What happened to the parcel",
             fieldTypeEnumId: "DBFFT_drop-down",
-            audienceEnumId: "CfaCustomer",
+            audienceEnumId: "RecExternal",
             optionText: "never | Not delivered\nlate | Delivered late\ndamaged | Delivered damaged",
             isRequired: "Y",
             // now, in the administrator's time zone, as the dialog's date-time sends it

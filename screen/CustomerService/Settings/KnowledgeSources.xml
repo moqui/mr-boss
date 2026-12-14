@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="teamOptions" from="found?.teamOptions || []"/>
         <set field="queueOptions" from="found?.queueOptions || []"/>
         <set field="can" from="customerService.capabilities"/>
-        <set field="newSource" from="{organizationPartyId:orgId, audienceEnumId:'SkaCustomer', allowSuggestions:'Y', sequenceNum:'10'}"/>
+        <set field="newSource" from="{organizationPartyId:orgId, audienceEnumId:'RecExternal', allowSuggestions:'Y', sequenceNum:'10'}"/>
     </actions>
     <widgets>
         <label text="Customer Service settings are not available to you." type="p" condition="!sourcesFound"/>
@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <drop-down>
                                             <entity-options key="${enumId}" text="${description}">
                                                 <entity-find entity-name="moqui.basic.Enumeration" cache="true">
-                                                    <econdition field-name="enumTypeId" value="ServiceKnowledgeAudience"/>
+                                                    <econdition field-name="enumTypeId" value="RecordAudience"/>
                                                     <order-by field-name="sequenceNum"/>
                                                 </entity-find>
                                             </entity-options>

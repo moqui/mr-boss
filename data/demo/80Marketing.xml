@@ -570,7 +570,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.screen.form.DbForm formId="BOSS_MKT_FORM_VISIT" purposeEnumId="DbfpSurvey" isDated="Y" ownerPartyId="ORG_ZIZI_RETAIL"
             description="Garden centre visit" comments="How a visit to the garden centre went"/>
     <moqui.screen.form.DbFormField formId="BOSS_MKT_FORM_VISIT" fieldName="rating" title="How was your visit?" fieldTypeEnumId="DBFFT_radio"
-            isRequired="Y" audienceEnumId="CfaCustomer" layoutSequenceNum="10" fromDate="2026-10-10 09:00:00"/>
+            isRequired="Y" audienceEnumId="RecExternal" layoutSequenceNum="10" fromDate="2026-10-10 09:00:00"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_MKT_FORM_VISIT" fieldName="rating" sequenceNum="1" keyValue="good" text="Good"
             scoreValue="2" fromDate="2026-10-10 09:00:00" thruDate="2026-11-05 09:00:00"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_MKT_FORM_VISIT" fieldName="rating" sequenceNum="2" keyValue="fair" text="Fair"
@@ -580,7 +580,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.screen.form.DbFormFieldOption formId="BOSS_MKT_FORM_VISIT" fieldName="rating" sequenceNum="4" keyValue="good" text="Very good"
             scoreValue="2" fromDate="2026-11-05 09:00:00"/>
     <moqui.screen.form.DbFormField formId="BOSS_MKT_FORM_VISIT" fieldName="comment" title="Anything we could do better?"
-            fieldTypeEnumId="DBFFT_text-area" isRequired="N" audienceEnumId="CfaCustomer" layoutSequenceNum="20" fromDate="2026-10-10 09:00:00"/>
+            fieldTypeEnumId="DBFFT_text-area" isRequired="N" audienceEnumId="RecExternal" layoutSequenceNum="20" fromDate="2026-10-10 09:00:00"/>
     <mantle.party.FormPublication publicationId="BOSS_MKT_PUB_VISIT" formId="BOSS_MKT_FORM_VISIT" purposeEnumId="FppSurvey"
             organizationPartyId="ORG_ZIZI_RETAIL" contextRecordEntityName="mantle.marketing.campaign.MarketingCampaign" contextRecordId="BOSS_MKT_CMP_SPRING"
             siteId="ZIZI_SHOP" accessEnumId="FpaAnonymous" repeatEnumId="FprMany" description="Visit survey on the shop"
@@ -641,13 +641,13 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.screen.form.DbForm formId="BOSS_MKT_FORM_QUOTE" purposeEnumId="DbfpLead" isDated="Y" ownerPartyId="ORG_ZIZI_RETAIL"
             description="Garden plan request" comments="Ask the garden centre for a planting or design plan"/>
     <moqui.screen.form.DbFormField formId="BOSS_MKT_FORM_QUOTE" fieldName="fullName" title="Your name" fieldTypeEnumId="DBFFT_text-line"
-            isRequired="Y" audienceEnumId="CfaCustomer" layoutSequenceNum="10" fromDate="2026-11-01 09:00:00"/>
+            isRequired="Y" audienceEnumId="RecExternal" layoutSequenceNum="10" fromDate="2026-11-01 09:00:00"/>
     <moqui.screen.form.DbFormField formId="BOSS_MKT_FORM_QUOTE" fieldName="company" title="Company" fieldTypeEnumId="DBFFT_text-line"
-            isRequired="N" audienceEnumId="CfaCustomer" layoutSequenceNum="20" fromDate="2026-11-01 09:00:00"/>
+            isRequired="N" audienceEnumId="RecExternal" layoutSequenceNum="20" fromDate="2026-11-01 09:00:00"/>
     <moqui.screen.form.DbFormField formId="BOSS_MKT_FORM_QUOTE" fieldName="email" title="Email" fieldTypeEnumId="DBFFT_text-line"
-            isRequired="Y" audienceEnumId="CfaCustomer" layoutSequenceNum="30" fromDate="2026-11-01 09:00:00"/>
+            isRequired="Y" audienceEnumId="RecExternal" layoutSequenceNum="30" fromDate="2026-11-01 09:00:00"/>
     <moqui.screen.form.DbFormField formId="BOSS_MKT_FORM_QUOTE" fieldName="wish" title="What would you like?" fieldTypeEnumId="DBFFT_radio"
-            isRequired="Y" audienceEnumId="CfaCustomer" layoutSequenceNum="40" fromDate="2026-11-01 09:00:00"/>
+            isRequired="Y" audienceEnumId="RecExternal" layoutSequenceNum="40" fromDate="2026-11-01 09:00:00"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_MKT_FORM_QUOTE" fieldName="wish" sequenceNum="1" keyValue="planting" text="A planting plan"
             fromDate="2026-11-01 09:00:00"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_MKT_FORM_QUOTE" fieldName="wish" sequenceNum="2" keyValue="design" text="A garden design"

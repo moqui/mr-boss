@@ -622,10 +622,11 @@ along with this software (see the LICENSE.md file). If not, see
                     memberGroupText: (book.groupList || []).filter((group) => inGroups.has(group.contactBookGroupId)).map((group) => group.groupName).join(', ')})
             }
 
-            noteList = Array.from(ec.entity.find('mantle.party.PartyNote').condition('partyId', partyId).orderBy('-noteDate').limit(50).list()).map((note) => {
-                const user = note.userId ? ec.entity.find('moqui.security.UserAccount').condition('userId', note.userId).useCache(true).disableAuthz().one() : null
-                return {noteDate: millis(note.noteDate), noteDateText: ec.l10n.format(note.noteDate, 'yyyy-MM-dd HH:mm'), noteText: note.noteText ?? '',
-                    userName: user ? (user.userFullName || user.username) : '', mine: !!userId && note.userId === userId}
+            const notes = ec.resource.script('component://mr-mantle/service/mantle/record/RecordNotes.js')
+            noteList = notes.list('mantle.party.Party', partyId, {limit:50}).map((event) => {
+                const user = event.noteUserId ? ec.entity.find('moqui.security.UserAccount').condition('userId', event.noteUserId).useCache(true).disableAuthz().one() : null
+                return {communicationEventId:event.communicationEventId, noteDateText:ec.l10n.format(event.entryDate, 'yyyy-MM-dd HH:mm'),
+                    noteText:event.body ?? '', userName:user ? (user.userFullName || user.username) : '', mine:notes.author(event)}
             })
 
             // the employee directory card, read only (the Employee 360 is People's)
@@ -913,28 +914,26 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="store" noun="ContactNote">
-        <description>A note on a contact the user may change (mantle.party.PartyNote); with noteDate the user's own note of
-            that date is changed, or removed when noteText is empty.</description>
+        <description>Add a note or change the author's own note by event ID. Empty text removes an existing note.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
-            <parameter name="noteDate"/>
+            <parameter name="communicationEventId"/>
             <parameter name="noteText"/>
         </in-parameters>
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: partyId, need: 'edit'}).call()
             if (ec.message.hasError()) return
             const textValue = noteText ? String(noteText).trim() : ''
-            if (noteDate) {
-                const note = ec.entity.find('mantle.party.PartyNote').condition('partyId', partyId).condition('noteDate', new Date(Number(String(noteDate)))).one()
-                if (note == null || note.userId !== ec.user.userId) { ec.message.addError(ec.l10n.localize('Note not found')); return }
-                if (!textValue) { note.delete(); return }
-                note.set('noteText', textValue)
-                note.update()
+            const notes = ec.resource.script('component://mr-mantle/service/mantle/record/RecordNotes.js')
+            const party = 'mantle.party.Party'
+            if (communicationEventId) {
+                if (!notes.author(notes.one(party, partyId, communicationEventId, true))) { ec.message.addError(ec.l10n.localize('Note not found')); return }
+                if (textValue) notes.update(party, partyId, communicationEventId, {body:textValue})
+                else notes.remove(party, partyId, communicationEventId)
                 return
             }
             if (!textValue) { ec.message.addError(ec.l10n.localize('Write the note')); return }
-            ec.service.sync().name('create#mantle.party.PartyNote').parameters({partyId: partyId, noteDate: ec.user.nowTimestamp, noteText: textValue,
-                userId: ec.user.userId}).call()
+            notes.create(party, partyId, {body:textValue})
         ]]></script></actions>
     </service>
 

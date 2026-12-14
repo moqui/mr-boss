@@ -804,8 +804,10 @@ along with this software (see the LICENSE.md file). If not, see
             const project = access.project
             // an outside customer: one with no user here, so a reply goes by email
             const customerOutside = !!request.customerPartyId && !request.customerUserId
-            const notes = Array.from(ec.entity.find('mantle.request.RequestNote').condition('requestId', requestId).orderBy('noteDate').list())
-                    .map((note) => ({noteText: note.noteText || '', dateText: note.noteDate ? ec.l10n.format(note.noteDate, 'MMM d, yyyy') : ''}))
+            const notes = ec.user.hasPermission('PROJECT_CLIENT') || ec.user.hasPermission('EXTERNAL_USER') ? [] :
+                ec.resource.script('component://mr-mantle/service/mantle/record/RecordNotes.js')
+                    .list('mantle.request.Request', requestId).reverse()
+                    .map(note => ({noteText: note.body || '', dateText: note.entryDate ? ec.l10n.format(note.entryDate, 'MMM d, yyyy') : ''}))
             detail = {base: base, request: request, project: project, canTriage: canTriage, canManageProject: !!access.canManageProject, open: open,
                 stageStatusIds: ['ReqDraft', 'ReqSubmitted', 'ReqReviewed', 'ReqInProgress', 'ReqCompleted'], allowedStatusIds: allowed,
                 workList: workList, workDoneCount: doneCount, itemList: requestItems.map((row) => row.getMap()), itemsShown: itemsShown,

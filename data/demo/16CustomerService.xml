@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.screen.form.DbForm formId="BOSS_CS_TPL_DEFECTIVE" purposeEnumId="DbfpCaseTemplate" isDated="Y" ownerPartyId="ORG_ZIZI_RETAIL"
             description="Defective product" comments="A product that does not work: what it is, its serial and when it started."/>
     <moqui.screen.form.DbFormField formId="BOSS_CS_TPL_DEFECTIVE" fieldName="productKind" title="What kind of product is it?"
-            fieldTypeEnumId="DBFFT_radio" layoutSequenceNum="10" audienceEnumId="CfaCustomer" fromDate="0"/>
+            fieldTypeEnumId="DBFFT_radio" layoutSequenceNum="10" audienceEnumId="RecExternal" fromDate="0"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_CS_TPL_DEFECTIVE" fieldName="productKind" sequenceNum="1" keyValue="equipment"
             text="Equipment (a thermostat or controller)" fromDate="0"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_CS_TPL_DEFECTIVE" fieldName="productKind" sequenceNum="2" keyValue="supply"
@@ -146,13 +146,13 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.screen.form.DbFormFieldOption formId="BOSS_CS_TPL_DEFECTIVE" fieldName="productKind" sequenceNum="3" keyValue="other"
             text="Something else" fromDate="0"/>
     <moqui.screen.form.DbFormField formId="BOSS_CS_TPL_DEFECTIVE" fieldName="serialNumber" title="Serial number"
-            tooltip="On the label under the device" fieldTypeEnumId="DBFFT_text-line" layoutSequenceNum="20" audienceEnumId="CfaCustomer"
+            tooltip="On the label under the device" fieldTypeEnumId="DBFFT_text-line" layoutSequenceNum="20" audienceEnumId="RecExternal"
             fromDate="0"/>
     <moqui.screen.form.DbFormField formId="BOSS_CS_TPL_DEFECTIVE" fieldName="problemStarted" title="When did the problem start?"
-            fieldTypeEnumId="DBFFT_date-time" layoutSequenceNum="30" audienceEnumId="CfaCustomer" fromDate="0"/>
+            fieldTypeEnumId="DBFFT_date-time" layoutSequenceNum="30" audienceEnumId="RecExternal" fromDate="0"/>
     <moqui.screen.form.DbFormFieldAttribute formId="BOSS_CS_TPL_DEFECTIVE" fieldName="problemStarted" attributeName="type" value="date"/>
     <moqui.screen.form.DbFormField formId="BOSS_CS_TPL_DEFECTIVE" fieldName="agentAssessment" title="First assessment"
-            tooltip="For the service team only" fieldTypeEnumId="DBFFT_text-area" layoutSequenceNum="40" audienceEnumId="CfaInternal"
+            tooltip="For the service team only" fieldTypeEnumId="DBFFT_text-area" layoutSequenceNum="40" audienceEnumId="RecInternal"
             fromDate="0"/>
     <moqui.screen.form.DbFormFieldDependency formId="BOSS_CS_TPL_DEFECTIVE" dependencySeqId="00001" sourceFieldName="productKind"
             operator="equals" value="equipment" targetFieldName="serialNumber" effect="show" fromDate="0"/>
@@ -212,12 +212,12 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.screen.form.DbForm formId="BOSS_CS_TPL_WARRANTY" purposeEnumId="DbfpCaseTemplate" isDated="Y" ownerPartyId="ORG_ZIZI_RETAIL"
             description="Warranty claim" comments="A product under warranty that does not work: its serial, the fault and how it was used."/>
     <moqui.screen.form.DbFormField formId="BOSS_CS_TPL_WARRANTY" fieldName="serialNumber" title="Serial number"
-            tooltip="On the label under the device" fieldTypeEnumId="DBFFT_text-line" layoutSequenceNum="10" audienceEnumId="CfaCustomer"
+            tooltip="On the label under the device" fieldTypeEnumId="DBFFT_text-line" layoutSequenceNum="10" audienceEnumId="RecExternal"
             fromDate="0"/>
     <moqui.screen.form.DbFormField formId="BOSS_CS_TPL_WARRANTY" fieldName="faultDetail" title="What is wrong with it?"
-            fieldTypeEnumId="DBFFT_text-area" layoutSequenceNum="20" audienceEnumId="CfaCustomer" fromDate="0"/>
+            fieldTypeEnumId="DBFFT_text-area" layoutSequenceNum="20" audienceEnumId="RecExternal" fromDate="0"/>
     <moqui.screen.form.DbFormField formId="BOSS_CS_TPL_WARRANTY" fieldName="usageCondition" title="How was it used?"
-            fieldTypeEnumId="DBFFT_radio" layoutSequenceNum="30" audienceEnumId="CfaCustomer" fromDate="0"/>
+            fieldTypeEnumId="DBFFT_radio" layoutSequenceNum="30" audienceEnumId="RecExternal" fromDate="0"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_CS_TPL_WARRANTY" fieldName="usageCondition" sequenceNum="1" keyValue="normal"
             text="Installed and used as the instructions say" fromDate="0"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_CS_TPL_WARRANTY" fieldName="usageCondition" sequenceNum="2" keyValue="damaged"
@@ -225,7 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.screen.form.DbFormFieldOption formId="BOSS_CS_TPL_WARRANTY" fieldName="usageCondition" sequenceNum="3" keyValue="modified"
             text="Repaired or changed elsewhere" fromDate="0"/>
     <moqui.screen.form.DbFormField formId="BOSS_CS_TPL_WARRANTY" fieldName="inspectionNote" title="Condition on inspection"
-            tooltip="For the service team only" fieldTypeEnumId="DBFFT_text-area" layoutSequenceNum="40" audienceEnumId="CfaInternal"
+            tooltip="For the service team only" fieldTypeEnumId="DBFFT_text-area" layoutSequenceNum="40" audienceEnumId="RecInternal"
             fromDate="0"/>
     <mantle.request.support.ServiceRequestType serviceRequestTypeId="BOSS_CS_ST_WARRANTY" organizationPartyId="ORG_ZIZI_RETAIL"
             requestTypeEnumId="RqtWarranty" serviceEnabled="Y" customerLabel="A warranty claim for a product I bought"

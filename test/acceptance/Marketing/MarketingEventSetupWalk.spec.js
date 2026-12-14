@@ -46,7 +46,7 @@ spec({
             formId: form.formId,
             title: "Dietary needs",
             fieldTypeEnumId: "DBFFT_text-line",
-            audienceEnumId: "CfaCustomer"
+            audienceEnumId: "RecExternal"
         })
         as(users.author, "mantle.party.FormDefinitionServices.publish#Form", {formId: form.formId})
         state.formId = form.formId

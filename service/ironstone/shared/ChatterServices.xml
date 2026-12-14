@@ -837,7 +837,7 @@ along with this software (see the LICENSE.md file). If not, see
                         bodyHtml: null, quotedHtml: null, status: null, attachments: [], canReply: false, emailReply: false, canUnlink: false,
                         threadUrl: null, toName: null, edited: false, editedText: null, canEdit: false, canDelete: false, editBody: null}
                     let searchText = [authorName, entry.title].filter((part) => part).join(' ')
-                    if (entry.kind === 'message' || (entry.kind === 'note' && entry.communicationEventId)) {
+                    if (entry.kind === 'message' || entry.kind === 'note') {
                         const type = entry.communicationEventTypeId
                         const typeInfo = entry.kind === 'note' ? ['sym_o_sticky_note_2', 'grey-7', 'Note'] : (messageTypes[type] || ['sym_o_forum', 'info', type || 'Message'])
                         const parts = bodyParts(entry.body, entry.contentType)
@@ -853,7 +853,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (type === 'Email' && entry.statusId) decorated.status = {label: statusOf(entry.statusId), color: statusColors[entry.statusId] || 'grey-7'}
                         // a note's author changes it, and its author or the ADMIN group deletes it while it has no replies
                         const isNote = type === 'Comment'
-                        const mine = !!myPartyId && entry.fromPartyId === myPartyId
+                        const mine = entry.authorUserId ? entry.authorUserId === ec.user.userId : !!myPartyId && entry.fromPartyId === myPartyId
                         const editedMillis = toMillis(entry.editedDate)
                         decorated.edited = editedMillis != null
                         decorated.editedText = editedMillis != null ? ec.resource.expand('Edited ${when}', '', {when: fmt(editedMillis, 'yyyy-MM-dd HH:mm')}) : null
@@ -863,12 +863,6 @@ along with this software (see the LICENSE.md file). If not, see
                         decorated.editBody = decorated.canEdit && entry.body != null ? (bodyIsHtml ? clean(String(entry.body)) : '<p>' + textHtml(String(entry.body)) + '</p>') : null
                         decorated.attachments = Array.from(entry.attachments || []).filter((item) => item.contentLocation)
                                 .map((item) => ({id: item.communicationEventContentId, name: item.fileName || L('attachment')}))
-                        searchText += ' ' + parts.text
-                    } else if (entry.kind === 'note') {
-                        // a *Note row of the record (PartyNote, WorkEffortNote, RequestNote, OrderNote, FacilityNote)
-                        const parts = bodyParts(entry.body, 'text/plain')
-                        Object.assign(decorated, {key: 'note-' + entry.source + '-' + toMillis(entry.noteDate), icon: 'sym_o_sticky_note_2', color: 'grey-7',
-                            kindLabel: L('Note'), bodyHtml: parts.bodyHtml, quotedHtml: parts.quotedHtml})
                         searchText += ' ' + parts.text
                     } else if (entry.kind === 'activity') {
                         const purpose = purposes[entry.purposeEnumId] || ['sym_o_task_alt', 'Activity done']
@@ -992,7 +986,18 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.shared.ChatterServices.get#UserIdsParties" in-map="{html:body}" out-map="mentionsOut"/>
             <service-call name="ironstone.shared.ChatterServices.check#RecordUrl" in-map="{recordUrl:recordUrl, fallbackUrl:recordOut.url}" out-map="urlOut"/>
             <set field="messageSubject" from="subject || (recordOut.typeLabel + ' ' + recordOut.title)"/>
+            <script><![CDATA[
+                // Project clients participate in messages addressed to them. Notes and staff-only messages remain internal.
+                const ids = [...(toOut.userIdList || []), ...(mentionsOut.userIdList || [])]
+                const cf = ec.entity.conditionFactory
+                const client = ec.user.hasPermission('PROJECT_CLIENT') || (ids.length &&
+                        ec.entity.find('moqui.security.UserPermissionCheck').disableAuthz().condition('userId','in',ids)
+                            .condition('userPermissionId','PROJECT_CLIENT').condition(cf.makeConditionDate('groupFromDate','groupThruDate',null))
+                            .condition(cf.makeConditionDate('permissionFromDate','permissionThruDate',null)).count())
+                messageAudience = client ? 'RecExternal' : 'RecInternal'
+            ]]></script>
             <service-call name="mantle.party.CommunicationServices.create#Message" out-map="messageOut" in-map="{communicationEventTypeId:'Message',
+                    audienceEnumId:messageAudience,
                     contactMechTypeEnumId:'CmtWebForm', subject:messageSubject, body:body, contentType:'text/html', toPartyIdList:toOut.partyIdList,
                     mentionPartyIdList:mentionsOut.partyIdList}"/>
             <if condition="ec.message.hasError()"><return/></if>
@@ -1074,7 +1079,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.shared.ChatterServices.get#UserIdsParties" in-map="{html:body}" out-map="mentionsOut"/>
             <service-call name="ironstone.shared.ChatterServices.check#RecordUrl" in-map="{recordUrl:recordUrl, fallbackUrl:recordOut.url}" out-map="urlOut"/>
             <set field="parentSubject" from="parentOut.commEvent.subject"/>
+            <set field="replyAudience" from="parentOut.commEvent.communicationEventTypeId === 'Message' &amp;&amp;
+                    ec.resource.script('component://mr-mantle/service/mantle/record/RecordNotes.js').external(parentOut.commEvent) ? 'RecExternal' : 'RecInternal'"/>
             <service-call name="mantle.party.CommunicationServices.reply#CommunicationEvent" out-map="replyOut" in-map="{parentCommEventId:parentCommEventId,
+                    audienceEnumId:replyAudience,
                     subject:(parentSubject ? (parentSubject.startsWith('Re: ') ? parentSubject : 'Re: ' + parentSubject) : null), body:body,
                     contentType:'text/html', mentionPartyIdList:mentionsOut.partyIdList}"/>
             <if condition="ec.message.hasError()"><return/></if>

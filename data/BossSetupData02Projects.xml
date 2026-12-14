@@ -35,12 +35,12 @@ along with this software (see the LICENSE.md file). If not, see
                     {_join: 'or', _list: [{senderVerified: null}, {senderVerified: 'Y'}]}]})"/>
         <!-- a message from or to the user or its organization, or a status update posted for the client; never a note -->
         <filters entityFilterId="BOSS_PROJECT_CLIENT_CE" entityName="mantle.party.communication.CommunicationEvent"
-                filterMap="({_join: 'or', _list: [{fromPartyId: ec.user.context.clientPartyIds || ['_NA_']},
-                    {toPartyId: ec.user.context.clientPartyIds || ['_NA_']}, {communicationEventId: ec.user.context.clientStatusUpdateIds || ['_NA_']}]})"/>
+                filterMap="({communicationEventId: ec.user.context.clientFileEventIds || ['_NA_']})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_CE_NOTE" entityName="mantle.party.communication.CommunicationEvent"
-                filterMap="({communicationEventTypeId: 'Comment', _comp: 'not-equals'})"/>
+                filterMap="({_join:'and', _list:[{communicationEventTypeId: 'Comment', _comp: 'not-equals'}, {audienceEnumId: ['RecExternal', 'RecPublic']}]})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WEU" entityName="mantle.work.effort.WorkEffortUpdate"
-                filterMap="({workEffortId: ec.user.context.clientProjectIds || ['_NA_'], clientVisible: 'Y'})"/>
+                filterMap="({workEffortId: ec.user.context.clientProjectIds || ['_NA_'], audienceEnumId: ['RecExternal', 'RecPublic'],
+                    communicationEventId: ec.user.context.clientFileEventIds || ['_NA_']})"/>
         <!-- the people and organizations a client may know of (get#ClientProjectInfo scopePartyIds: its organization's contacts,
             the parties of its projects, their shared items and requests), so a search or drop-down lists no other client -->
         <filters entityFilterId="BOSS_PROJECT_CLIENT_PARTY" entityName="mantle.party.Party"
@@ -88,8 +88,6 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PROJECT_CLIENT_TS" entityName="mantle.work.time.Timesheet" filterMap="({timesheetId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_ALLOC" entityName="mantle.work.effort.WorkEffortAllocation" filterMap="({workEffortAllocationId: '_NA_'})"/>
         <!-- internal notes and a work effort's files (a request's files are the client's) -->
-        <filters entityFilterId="BOSS_PROJECT_CLIENT_WEN" entityName="mantle.work.effort.WorkEffortNote" filterMap="({workEffortId: '_NA_'})"/>
-        <filters entityFilterId="BOSS_PROJECT_CLIENT_REQN" entityName="mantle.request.RequestNote" filterMap="({requestId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WEC" entityName="mantle.work.effort.WorkEffortContent" filterMap="({workEffortContentId: '_NA_'})"/>
         <!-- of a project's settings only what decides a client's view (modules, estimate unit, item types, sharing, a gate) -->
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WES" entityName="mantle.work.effort.WorkEffortSetting"

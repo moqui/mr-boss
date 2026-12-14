@@ -228,6 +228,7 @@ feature("ChannelSessions: a customer's calls but the internal one and other orga
             system(() =>
                 invoke("create#mantle.party.communication.CommunicationEvent", {
                     communicationEventTypeId: "Phone",
+                    audienceEnumId: "RecExternal",
                     fromPartyId,
                     toPartyId: ids.customerId,
                     subject,

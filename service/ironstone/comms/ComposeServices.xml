@@ -1301,7 +1301,7 @@ along with this software (see the LICENSE.md file). If not, see
                 } else {
                     if (toIds.length === 0 && ccIds.length === 0 && mailboxes.length === 0) { ec.message.addError(L('Add a recipient in To')); return }
                     if (mailboxes.length === 0) {
-                        const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message',
+                        const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message', audienceEnumId: 'RecInternal',
                             fromPartyId: partyId, toPartyIdList: toIds, ccPartyIdList: ccIds, subject: subject || null, body: cleaned, contentType: 'text/html',
                             contactMechTypeEnumId: 'CmtWebForm', entryDate: ec.user.nowTimestamp}).call()
                         if (ec.message.hasError()) return
@@ -1310,7 +1310,7 @@ along with this software (see the LICENSE.md file). If not, see
                     // a post in each mailbox, the named recipients on the first
                     mailboxes.forEach((listId, index) => {
                         if (ec.message.hasError()) return
-                        const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message',
+                        const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message', audienceEnumId: 'RecInternal',
                             fromPartyId: partyId, contactListId: listId, toPartyIdList: index === 0 ? toIds : [], ccPartyIdList: index === 0 ? ccIds : [],
                             subject: subject || null, body: cleaned, contentType: 'text/html', contactMechTypeEnumId: 'CmtWebForm', entryDate: ec.user.nowTimestamp}).call()
                         if (!ec.message.hasError()) made.push(out.communicationEventId)

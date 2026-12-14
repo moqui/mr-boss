@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="2026-10-01 09:00:00" statusId="WeptAssigned"/>
 
     <!-- Comms Inbox and Inbox/MessageDetail -->
-    <mantle.party.communication.CommunicationEvent communicationEventId="BOSS_DEMO_MESSAGE" communicationEventTypeId="Message"
+    <mantle.party.communication.CommunicationEvent communicationEventId="BOSS_DEMO_MESSAGE" communicationEventTypeId="Message" audienceEnumId="RecInternal"
             statusId="CeReceived" fromPartyId="ORG_ACME_BA" toPartyId="EX_JOHN_DOE" entryDate="2026-10-15 14:30:00"
             subject="Question about the team calendar" contentType="text/plain"
             body="Can people outside the team see the events on the shared calendar?"/>
@@ -113,7 +113,12 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.contact.ContactBookParty contactBookPartyId="BOSS_DEMO_CBP_JD_PC_MARY"
             contactBookId="BOSS_DEMO_BOOK_JD" partyId="BOSS_DEMO_PC_MARY" fromDate="2026-10-01 09:00:00" isFavorite="Y"/>
     <mantle.party.contact.ContactBookGroupParty contactBookGroupId="BOSS_DEMO_GRP_FAMILY" partyId="BOSS_DEMO_PC_MARY" fromDate="2026-10-01 09:00:00"/>
-    <mantle.party.PartyNote partyId="BOSS_DEMO_PC_MARY" noteDate="2026-10-05 18:00:00" noteText="Prefers a call to an email." userId="EX_JOHN_DOE"/>
+    <mantle.party.communication.CommunicationEvent communicationEventId="BOSS_DEMO_PC_MARY_NOTE"
+            communicationEventTypeId="Comment" contactMechTypeEnumId="CmtWebForm" statusId="CeSent"
+            fromPartyId="EX_JOHN_DOE" noteUserId="EX_JOHN_DOE" entryDate="2026-10-05 18:00:00"
+            isRecordNote="Y" audienceEnumId="RecInternal" contentType="text/plain" body="Prefers a call to an email."/>
+    <mantle.party.communication.CommunicationEventParty communicationEventId="BOSS_DEMO_PC_MARY_NOTE"
+            partyId="BOSS_DEMO_PC_MARY" roleTypeId="_NA_"/>
 
     <mantle.party.Party partyId="BOSS_DEMO_PC_ROBIN" pseudoId="BOSS_DEMO_PC_ROBIN" partyTypeEnumId="PtyPerson" privateOwnerUserId="EX_JOHN_DOE" disabled="N"/>
     <mantle.party.Person partyId="BOSS_DEMO_PC_ROBIN" firstName="Robin" lastName="Fischer"/>

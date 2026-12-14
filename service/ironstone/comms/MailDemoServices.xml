@@ -186,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 // internal messages: rows of each recipient's state
                 const event = (id, fields) => {
-                    store('mantle.party.communication.CommunicationEvent', Object.assign({communicationEventId: id, communicationEventTypeId: 'Message',
+                    store('mantle.party.communication.CommunicationEvent', Object.assign({communicationEventId: id, communicationEventTypeId: 'Message', audienceEnumId: 'RecInternal',
                         contactMechTypeEnumId: 'CmtWebForm', statusId: 'CeReceived', contentType: 'text/html'}, fields))
                     communicationEventIdList.push(id)
                     return id
@@ -208,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                 recipient('BOSS_DEMO_MAIL_IM4', 'EX_JOHN_DOE', 'MessageTo', true)
                 recipient('BOSS_DEMO_MAIL_IM4', 'ORG_ZIZI_JD', 'MessageCc', true)
                 // a Chatter note on the demo request that mentions john.doe
-                event('BOSS_DEMO_MAIL_NOTE', {communicationEventTypeId: 'Comment', fromPartyId: 'ORG_ZIZI_JD', entryDate: ago(8), subject: 'Set up the shared team calendar',
+                event('BOSS_DEMO_MAIL_NOTE', {communicationEventTypeId: 'Comment', audienceEnumId: 'RecInternal', fromPartyId: 'ORG_ZIZI_JD', entryDate: ago(8), subject: 'Set up the shared team calendar',
                     body: '<p><span data-mention-id="EX_JOHN_DOE">@John Doe</span> the meeting rooms are in the calendar now.</p>'})
                 recipient('BOSS_DEMO_MAIL_NOTE', 'EX_JOHN_DOE', 'MessageCc', false)
                 if (ec.entity.find('mantle.request.Request').condition('requestId', 'BOSS_DEMO_REQUEST').one() != null)

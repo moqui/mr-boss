@@ -627,7 +627,7 @@ feature("a status update posted for the client is emailed to Acme's contact only
                     healthEnumId: "WehOnTrack",
                     percentComplete: "40",
                     body: "Sign-in is back on track: the test accounts came.",
-                    clientVisible: "Y"
+                    audienceEnumId: "RecExternal"
                 },
                 "post"
             )
@@ -641,7 +641,7 @@ feature("a status update posted for the client is emailed to Acme's contact only
                     workEffortId: "ACME",
                     healthEnumId: "WehAtRisk",
                     body: "ZQX-INTERNAL-NOTE: the margin is thin.",
-                    clientVisible: "N"
+                    audienceEnumId: "RecInternal"
                 },
                 "post"
             )

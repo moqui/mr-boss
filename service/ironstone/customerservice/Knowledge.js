@@ -147,7 +147,7 @@ function caseKnowledge(p) {
     }
 }
 function articleRow(page, source, extra = {}) {
-    const internal = !source || source.audienceEnumId === "SkaInternal"
+    const internal = !source || source.audienceEnumId === "RecInternal"
     return Object.assign(
         {
             wikiPageId: page.wikiPageId,
@@ -418,7 +418,7 @@ function findSources(p) {
             partText: row.pagePathPrefix ? row.pagePathPrefix : L("The whole space"),
             audienceEnumId: row.audienceEnumId,
             audienceText: enumText(row.audienceEnumId),
-            audienceColor: row.audienceEnumId === "SkaInternal" ? "warning" : "positive",
+            audienceColor: row.audienceEnumId === "RecInternal" ? "warning" : "positive",
             localeLanguage: row.localeLanguage || "",
             languageText: row.localeLanguage ? String(row.localeLanguage).toUpperCase() : "",
             requestCategoryId: row.requestCategoryId || "",
