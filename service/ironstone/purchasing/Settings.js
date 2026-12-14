@@ -10,7 +10,7 @@ const sharedContext = ec.resource.script("component://mr-boss/service/ironstone/
 const {find, one, rows, ms, call, denied} = lib
 
 const blank = value => value == null || String(value).trim() === ""
-const current = (row, at) => (ms(row.fromDate) ?? -Infinity) <= at && (ms(row.thruDate) ?? Infinity) > at
+const current = lib.active
 const yesNo = value => (value === "Y" ? "Yes" : value === "N" ? "No" : "")
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const number = value => (value == null ? "" : String(Number(String(value))))
@@ -37,11 +37,7 @@ function organizationOf(userScope, organizationPartyId) {
 }
 // The newest row of an entity in effect now among those matching.
 function inEffect(entity, conditions, at) {
-    return (
-        rows(entity, conditions)
-            .filter(row => current(row, at))
-            .sort((a, b) => ms(b.fromDate) - ms(a.fromDate))[0] || null
-    )
+    return lib.rowInEffect(rows(entity, conditions), at)
 }
 
 // The policies Purchasing reads but does not own, read only (design PolicyDependencies): the organization's default match

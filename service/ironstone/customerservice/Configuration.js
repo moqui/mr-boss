@@ -18,9 +18,7 @@ const listOf = value =>
 // The current row and the drafts (no from date) of a dated setting.
 function datedRows(entity, conditions) {
     const all = rows(entity, conditions)
-    const current =
-        all.filter(row => row.fromDate && lib.active(row)).sort((a, b) => Number(ms(b.fromDate)) - Number(ms(a.fromDate)))[0] ||
-        null
+    const current = lib.rowInEffect(all.filter(row => row.fromDate))
     return {current, drafts: all.filter(row => !row.fromDate && !row.thruDate)}
 }
 
