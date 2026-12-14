@@ -149,6 +149,7 @@ spec({
             const [year, month] = monthStart.split("-").map(Number)
             const nextMonth = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10)
             call("store#mantle.humanres.employment.EmploymentSalary", {
+                employmentSalaryId: "WALK_INES_" + monthStart,
                 partyRelationshipId: ines.employmentId,
                 fromDate: monthStart + " 00:00:00",
                 thruDate: nextMonth + " 00:00:00",

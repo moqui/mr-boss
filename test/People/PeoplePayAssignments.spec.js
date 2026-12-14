@@ -103,7 +103,7 @@ spec({
             electedComponentIds: state.pension,
             inputValues: "pensionRate = 0.04"
         })
-        asPayroll(P + "store#PayrollProfile", {
+        state.benefit = asPayroll(P + "store#PayrollProfile", {
             partyRelationshipId: employmentId,
             expectedRevision: asPayroll(P + "get#Compensation", {partyId: "BOSS_PPL_RAFAEL", partyRelationshipId: employmentId})
                 .benefitRevision,
@@ -153,6 +153,8 @@ feature(
             rendered.output.includes("Exempt from the demonstration levy")
             rendered.output.includes("pensionRate = 0.04")
             rendered.output.includes("Health Insurance")
+            !!state.benefit.employmentBenefitId
+            rendered.output.includes("employmentBenefitId")
             rendered.output.includes("80%")
             // the payroll bank account, masked, with its change and the add action (SEC-BOS-82)
             rendered.output.includes("Spec Payroll Bank •••• 4321")
@@ -192,6 +194,8 @@ feature("the Compensation of Employee360's context is People's alone: the payrol
     then({people, commons}) {
         Array.from(people.regions).includes("compensation")
         people.record.compensation.currentSalary.salaryText == "$3,600.00 a month"
+        !!state.salary.employmentSalaryId
+        people.record.compensation.currentSalary.employmentSalaryId == state.salary.employmentSalaryId
         people.record.compensation.primary.structureName == "Spec salaried staff"
         people.canChangePay
         !Array.from(commons.regions || []).includes("compensation")

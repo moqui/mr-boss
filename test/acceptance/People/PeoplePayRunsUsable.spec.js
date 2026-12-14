@@ -167,16 +167,18 @@ spec({
             for (const row of Array.from(
                 ec.entity.find("mantle.humanres.employment.EmploymentSalary").condition("partyRelationshipId", emp.leon).list()
             )) {
-                const key = {partyRelationshipId: row.partyRelationshipId, fromDate: row.fromDate}
-                if (ec.user.timestampMillis(row.fromDate) >= decemberMs)
-                    call("delete#mantle.humanres.employment.EmploymentSalary", key)
-                else if (row.thruDate == null || ec.user.timestampMillis(row.thruDate) > decemberMs)
-                    call("update#mantle.humanres.employment.EmploymentSalary", Object.assign(key, {thruDate: december}))
+                // Retain the approval's salary even when it never took effect.
+                if (row.thruDate == null || ec.user.timestampMillis(row.thruDate) > decemberMs)
+                    call("update#mantle.humanres.employment.EmploymentSalary", {
+                        employmentSalaryId: row.employmentSalaryId,
+                        thruDate: ec.user.timestampMillis(row.fromDate) >= decemberMs ? row.fromDate : december
+                    })
             }
             call("store#mantle.humanres.employment.EmploymentSalary", {
+                employmentSalaryId: "WALK_INES_2026-12-01",
                 partyRelationshipId: emp.ines,
                 fromDate: "2026-12-01 00:00:00",
-                thruDate: null,
+                thruDate: "2027-01-01 00:00:00",
                 amount: "48000",
                 currencyUomId: "USD",
                 timePeriodTypeId: "PayrollYear"

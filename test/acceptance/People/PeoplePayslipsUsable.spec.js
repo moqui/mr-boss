@@ -188,6 +188,7 @@ spec({
                 })
             // stored, not created: PeoplePayHandoffUsable gives Ines the same salary for the month it runs in
             call("store#mantle.humanres.employment.EmploymentSalary", {
+                employmentSalaryId: "WALK_INES_2026-11-01",
                 partyRelationshipId: emp.ines,
                 fromDate: "2026-11-01 00:00:00",
                 thruDate: "2026-12-01 00:00:00",

@@ -118,6 +118,15 @@ feature(
     {
         when() {
             const options = parameters => choice(users.hr, parameters)
+            // A manager for the vacant seat is not its employee.
+            system(() =>
+                invoke("create#mantle.humanres.position.EmplPositionParty", {
+                    emplPositionId: ids.vacantPositionId,
+                    roleTypeId: "Manager",
+                    partyId: ids.employeePartyId,
+                    fromDate: ec.user.nowTimestamp
+                })
+            )
             return {
                 positions: options({
                     choice: "positions",
@@ -145,6 +154,7 @@ feature(
             // Store Operations' seats in effect, the vacant ones first, none of Merchandising's
             positions.length >= 4
             positions[0].label.endsWith("(vacant)")
+            positions.find(row => row.value === ids.vacantPositionId).label.endsWith("(vacant)")
             !positions.some(option => option.value == ids.merchPositionId)
             selectedPosition.map(option => option.value) == [ids.merchPositionId]
             otherPositions == []

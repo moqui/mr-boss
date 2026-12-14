@@ -546,6 +546,7 @@ const choiceSources = {
             found.length
                 ? Array.from(
                       find("mantle.humanres.position.EmplPositionParty")
+                          .condition("roleTypeId", "Employee")
                           .condition(
                               "emplPositionId",
                               "in",

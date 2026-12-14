@@ -155,3 +155,41 @@ feature("Qualifications as HR shows a work permit's number; the choices of skill
         development.qualifications.every(row => row.verificationStatusId == "QlVerVerified" && row.referenceNumber === undefined)
     }
 })
+
+feature("JobClassDetail edits the selected requirement and refuses removal using another class's period", {
+    when() {
+        const resource = "apps/People/Staffing/JobClassDetail/storeRequirement"
+        const service = (name, params) =>
+            asUser(users.hr, () => system(() => invoke("mantle.humanres.PositionServices." + name, params)))
+        const read = emplPositionClassId => service("get#JobClass", {emplPositionClassId}).skills
+        const emplPositionClassId = service("store#JobClass", {title: "Period test associate"}).emplPositionClassId
+        const key = {emplPositionClassId, skillTypeEnumId: ids.serviceSkillId}
+        const added = call(users.hr, resource, {...key, minimumLevel: "1"})
+        const first = read(emplPositionClassId)[0]
+        const detail = asUser(users.hr, () => page("Staffing/JobClassDetail", {emplPositionClassId}))
+        const saved = call(users.hr, resource, {
+            ...key,
+            emplPositionClassSkillId: first.emplPositionClassSkillId,
+            expectedRevision: first.revision,
+            change: "true",
+            minimumLevel: "2"
+        })
+        const changed = read(emplPositionClassId)[0]
+        const other = read(ids.jobClassId).find(row => row.skillTypeEnumId === ids.serviceSkillId)
+        const removal = {...key, remove: "true", expectedRevision: changed.revision}
+        const wrong = call(users.hr, resource, {...removal, emplPositionClassSkillId: other.emplPositionClassSkillId})
+        const missing = call(users.hr, resource, removal)
+        const removed = call(users.hr, resource, {...removal, emplPositionClassSkillId: changed.emplPositionClassSkillId})
+        const kept = read(ids.jobClassId).some(row => row.emplPositionClassSkillId === other.emplPositionClassSkillId)
+        return {first, detail, added, saved, changed, wrong, missing, removed, kept, remaining: read(emplPositionClassId)}
+    },
+    then(r) {
+        r.added.errors === "" && !!r.first.emplPositionClassSkillId
+        r.detail.errors == []
+        r.detail.output.includes("emplPositionClassSkillId") && r.detail.output.includes(r.first.emplPositionClassSkillId)
+        r.saved.errors === "" && r.changed.minimumLevel === 2
+        r.wrong.errors.includes("RECORD_UNAVAILABLE") && r.missing.errors.includes("RECORD_UNAVAILABLE")
+        r.removed.errors === "" && r.kept
+        r.remaining == []
+    }
+})

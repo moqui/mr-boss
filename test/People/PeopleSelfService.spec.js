@@ -91,12 +91,12 @@ feature(
             // P26 review (the user's call of Nov 12, 2026): a legacy pay record of his employment, his own historical pay in My
             // payslips (removed after the render: no demo data makes one, F71)
             const legacy = {partyRelationshipId: ids.employmentId, payDate: "2025-12-31"}
-            system(() => {
+            const {employmentPayHistoryId} = system(() =>
                 call(
                     "create#mantle.humanres.employment.EmploymentPayHistory",
                     Object.assign({payAmount: "2900", netPayAmount: "2400", currencyUomId: "USD"}, legacy)
                 )
-            })
+            )
             try {
                 return {
                     rendered: asUser(users.employee, () =>
@@ -104,7 +104,7 @@ feature(
                     )
                 }
             } finally {
-                system(() => call("delete#mantle.humanres.employment.EmploymentPayHistory", legacy))
+                system(() => call("delete#mantle.humanres.employment.EmploymentPayHistory", {employmentPayHistoryId}))
             }
         },
         then({rendered}) {

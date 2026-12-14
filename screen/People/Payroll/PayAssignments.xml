@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.PayrollSetupServices.store#PayrollProfile"
                     in-map="{partyRelationshipId:partyRelationshipId, benefitTypeId:benefitTypeId, fromDate:(fromDate || null),
                         thruDate:(thruDate || null), cost:(cost || null), employerPaidPercent:(employerPaidPercent || null),
-                        endBenefit:(endBenefit == 'true'), benefitFromDate:(benefitFromDate || null), expectedRevision:(expectedRevision || null)}"/>
+                        endBenefit:(endBenefit == 'true'), employmentBenefitId:(employmentBenefitId || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${endBenefit == 'true' ? 'Benefit ended' : 'Benefit added'}</message></if>
         </actions>
         <default-response url="."><parameter name="partyRelationshipId"/></default-response>
@@ -504,14 +504,14 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="employerPaidText"><default-field title="Employer pays"><display/></default-field></field>
                                             <field name="actions">
                                                 <default-field title="">
-                                                    <container-dialog id="EndBenefit_${benefitTypeId}_${fromDate}" button-text="End" icon="sym_o_block" width="480"
+                                                    <container-dialog id="EndBenefit_${employmentBenefitId}" button-text="End" icon="sym_o_block" width="480"
                                                             title="End ${benefitText}" condition="canEdit &amp;&amp; state != 'ended'">
                                                         <form-single name="EndBenefit" transition="storeBenefit"
-                                                                map="{partyRelationshipId:partyRelationshipId, benefitTypeId:benefitTypeId, benefitFromDate:fromDate, endBenefit:'true', expectedRevision:benefitRevision}">
+                                                                map="{partyRelationshipId:partyRelationshipId, benefitTypeId:benefitTypeId, employmentBenefitId:employmentBenefitId, endBenefit:'true', expectedRevision:benefitRevision}">
                                                             <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
                                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                             <field name="benefitTypeId"><default-field><hidden/></default-field></field>
-                                                            <field name="benefitFromDate"><default-field><hidden/></default-field></field>
+                                                            <field name="employmentBenefitId"><default-field><hidden/></default-field></field>
                                                             <field name="endBenefit"><default-field><hidden/></default-field></field>
                                                             <field name="thruDate"><default-field title="From" tooltip="Today when empty"><date-time type="date"/></default-field></field>
                                                             <field name="submitButton">

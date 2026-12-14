@@ -47,7 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storeRequirement">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobRequirement"
-                    in-map="{emplPositionClassId:emplPositionClassId, skillTypeEnumId:(skillTypeEnumId || null), remove:(remove == 'true'),
+                    in-map="{emplPositionClassId:emplPositionClassId, emplPositionClassSkillId:(emplPositionClassSkillId || null),
+                        skillTypeEnumId:(skillTypeEnumId || null), remove:(remove == 'true'),
                         change:(change == 'true'), expectedRevision:(expectedRevision || null), minimumLevel:(minimumLevel ?? null),
                         qualificationTypeEnumId:(qualificationTypeEnumId ?? null), requiredFlag:(requiredFlag || null)}"/>
             <if condition="!ec.message.hasError()">
@@ -217,11 +218,13 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="ChangeRequirement_${skillTypeEnumId}" button-text="Change" icon="sym_o_edit" type="default"
                                                     width="520" title="Change ${skillName} for ${jobClass.title}" condition="canEdit">
                                                 <form-single name="ChangeRequirement" transition="storeRequirement"
-                                                        map="{emplPositionClassId:jobClass.emplPositionClassId, skillTypeEnumId:skillTypeEnumId, change:'true',
+                                                        map="{emplPositionClassId:jobClass.emplPositionClassId, emplPositionClassSkillId:emplPositionClassSkillId,
+                                                            skillTypeEnumId:skillTypeEnumId, change:'true',
                                                             expectedRevision:revision, minimumLevel:(minimumLevel == null ? '' : String(minimumLevel)),
                                                             qualificationTypeEnumId:(qualificationTypeEnumId || ''), requiredFlag:requiredFlag}">
                                                     <field name="emplPositionClassId"><default-field><hidden/></default-field></field>
                                                     <field name="skillTypeEnumId"><default-field><hidden/></default-field></field>
+                                                    <field name="emplPositionClassSkillId"><default-field><hidden/></default-field></field>
                                                     <field name="change"><default-field><hidden/></default-field></field>
                                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                     <field name="minimumLevel">
@@ -244,7 +247,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <link url="storeRequirement" link-type="hidden-form-link" text="Remove" icon="sym_o_remove" btn-type="danger"
                                                     condition="canEdit" confirmation="Remove ${skillName} from ${jobClass.title}? The requirement is ended and kept."
-                                                    parameter-map="{emplPositionClassId:jobClass.emplPositionClassId, skillTypeEnumId:skillTypeEnumId, remove:'true'}"/>
+                                                    parameter-map="{emplPositionClassId:jobClass.emplPositionClassId, emplPositionClassSkillId:emplPositionClassSkillId,
+                                                        skillTypeEnumId:skillTypeEnumId, expectedRevision:revision, remove:'true'}"/>
                                         </default-field>
                                     </field>
                                     <columns type="mobile">
