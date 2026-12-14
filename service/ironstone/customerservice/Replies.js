@@ -9,6 +9,7 @@
 // text through Comms' org.moqui.comms.MailSettingsServices.store#TextBlock (which checks the owner and the group) and then the
 // service facts and actions (the block's owner only), and the bulk preview runs Mantle's preview#SavedReply on each selected
 // case, a case that fails named and the rest shown. Preview and apply on a case are Mantle's (SupportCaseServices).
+const recordTags = ec.resource.script("component://mr-mantle/service/mantle/record/RecordTags.js")
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
 const {find, one, rows, call, denied} = lib
@@ -171,7 +172,7 @@ function checkAction(action, organizationPartyId) {
         actionEnumId,
         statusId: null,
         resolutionEnumId: null,
-        tagEnumId: null,
+        recordTagDefinitionId: null,
         assigneePartyId: null,
         priority: null,
         noteText: text(action.noteText)
@@ -182,9 +183,9 @@ function checkAction(action, organizationPartyId) {
         fields.statusId = action.statusId
         fields.resolutionEnumId = text(action.resolutionEnumId)
     } else if (actionEnumId === "SraAddTag") {
-        if (one("moqui.basic.Enumeration", {enumId: action.tagEnumId})?.enumTypeId !== "RequestTag")
-            denied("TAG_UNKNOWN", (action.tagEnumId || "") + " is not a case tag")
-        fields.tagEnumId = action.tagEnumId
+        if (!recordTags.forWrite(organizationPartyId, action.recordTagDefinitionId))
+            denied("TAG_UNKNOWN", (action.recordTagDefinitionId || "") + " is not a case tag")
+        fields.recordTagDefinitionId = action.recordTagDefinitionId
     } else if (actionEnumId === "SraAssign") {
         const person = action.assigneePartyId ? one("mantle.party.Party", {partyId: action.assigneePartyId}) : null
         const works = person

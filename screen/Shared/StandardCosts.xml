@@ -324,12 +324,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     <display/>
                                 </default-field>
                             </field>
-                            <field name="sourceEntityName">
+                            <field name="sourceRecordEntityName">
                                 <default-field title="Source type">
                                     <display/>
                                 </default-field>
                             </field>
-                            <field name="sourceId">
+                            <field name="sourceRecordId">
                                 <default-field title="Source">
                                     <display/>
                                 </default-field>

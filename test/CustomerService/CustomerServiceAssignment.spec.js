@@ -20,6 +20,48 @@ spec({
     }
 })
 
+feature("the same choices in cases and conditions have different IDs across service organizations", {
+    when() {
+        const choices = (user, organizationPartyId) =>
+            asUser(user, () =>
+                Array.from(
+                    invoke("ironstone.customerservice.AccessServices.get#Choices", {
+                        appRoot: "CustomerService",
+                        choice: "tags",
+                        term: "Shipping",
+                        organizationPartyId
+                    }).options || [],
+                    row => row.value
+                )
+            )
+        const conditions = asUser(users.manager, () =>
+            Array.from(
+                invoke(A + "get#RuleChoices", {
+                    appRoot: "CustomerService",
+                    choice: "values",
+                    fieldEnumId: "AcfTag",
+                    term: "Shipping",
+                    organizationPartyId: ids.organizationId
+                }).options || [],
+                row => row.value
+            )
+        )
+        return {
+            conditions,
+            own: choices(users.agent, ids.organizationId),
+            other: choices(users.services),
+            blocked: choices(users.services, ids.organizationId)
+        }
+    },
+    then(r) {
+        r.own == ["RtgShipping"]
+        r.conditions == r.own
+        r.other.length > 0
+        !r.other.includes("RtgShipping")
+        r.blocked == []
+    }
+})
+
 feature(
     "the rules and the participation are read for the organization; each user's saved replies are theirs, their team's and the service's",
     {
@@ -89,7 +131,7 @@ feature("a saved reply's text is a Comms text block, its actions checked; only i
                 bodyHtml: "<p>Hello {{contactName}}</p>",
                 userGroupId: "SVT_" + ids.supportTeamId,
                 organizationPartyId: ids.organizationId,
-                actions: [{actionEnumId: "SraAddTag", tagEnumId: "RtgVip"}]
+                actions: [{actionEnumId: "SraAddTag", recordTagDefinitionId: "RtgVip"}]
             })
         )
         const block = system(() =>
@@ -104,7 +146,7 @@ feature("a saved reply's text is a Comms text block, its actions checked; only i
                 emailTextBlockId: saved.emailTextBlockId,
                 actionAction: "add",
                 actionEnumId: "SraAddTag",
-                tagEnumId: "RtgNotATag"
+                recordTagDefinitionId: "RtgNotATag"
             })
         )
         const otherGroup = asUser(users.manager, () =>

@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.customerservice.ReplyServices.save#SavedReplyAction"
                     in-map="{appRoot:appRoot, emailTextBlockId:emailTextBlockId, actionAction:(actionAction || 'update'),
                         savedReplyActionId:(savedReplyActionId || null), sequenceNum:(sequenceNum || null), actionEnumId:(actionEnumId || null),
-                        statusId:(statusId || null), resolutionEnumId:(resolutionEnumId || null), tagEnumId:(tagEnumId || null),
+                        statusId:(statusId || null), resolutionEnumId:(resolutionEnumId || null), recordTagDefinitionId:(recordTagDefinitionId || null),
                         assigneePartyId:(assigneePartyId || null), priority:(priority || null), noteText:(noteText || null)}"/>
             <message type="success">Saved the reply's actions</message>
         </actions>
@@ -254,10 +254,10 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="tagEnumId">
+                                <field name="recordTagDefinitionId">
                                     <default-field title="Tag" tooltip="For Add a tag">
                                         <drop-down allow-empty="true">
-                                            <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'tags'}"/>
+                                            <dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'tags', organizationPartyId:reply.organizationPartyId}"/>
                                         </drop-down>
                                     </default-field>
                                 </field>

@@ -102,7 +102,8 @@ function movementsOf(shipmentIds) {
     if (sourceIds.length)
         for (const operation of Array.from(
             find("mantle.ledger.transaction.PostingOperation", {operationType: "SubcontractDispatch"})
-                .condition("resultId", "in", sourceIds)
+                .condition("resultRecordEntityName", "mantle.shipment.ShipmentItemSource")
+                .condition("resultRecordId", "in", sourceIds)
                 .list()
         )) {
             const answer = lib.json(operation.resultJson, {})
@@ -416,7 +417,8 @@ function transferDetail(p) {
     const moveRows = sources.length
         ? Array.from(
               find("mantle.ledger.transaction.PostingOperation", {operationType: "SubcontractDispatch"})
-                  .condition("resultId", "in", sources.map(row => row.shipmentItemSourceId))
+                  .condition("resultRecordEntityName", "mantle.shipment.ShipmentItemSource")
+                  .condition("resultRecordId", "in", sources.map(row => row.shipmentItemSourceId))
                   .orderBy("completedDate")
                   .list()
           ).map(operation => {

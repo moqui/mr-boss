@@ -197,7 +197,9 @@ feature("a rule with no eligible agent leaves the case unassigned and tells the 
         // the thermostat-like case of the Support queue moved into the walk queue: no one eligible, its clocks as they were
         const moved = newCase(ids.supportQueueId)
         const clocks = () =>
-            rows("mantle.request.support.CaseSlaEpisode", {requestId: moved}).map(row => row.caseSlaEpisodeId + "|" + row.dueDate)
+            rows("mantle.request.support.CaseSlaEpisode", {requestId: moved}).map(
+                row => row.caseSlaEpisodeId + "|" + row.dueDate
+            )
         const before = clocks()
         const move = post(users.manager, "Cases/CaseDetail/updateCase", {requestId: moved, requestCategoryId: state.queue})
         return {
@@ -255,7 +257,10 @@ feature(
                 preview,
                 applied,
                 request: one("mantle.request.Request", {requestId: state.replyCase}),
-                tags: rows("mantle.request.RequestTag", {requestId: state.replyCase}).map(row => row.tagEnumId),
+                tags: rows("mantle.record.RecordTag", {
+                    recordEntityName: "mantle.request.Request",
+                    recordId: state.replyCase
+                }).map(row => row.recordTagDefinitionId),
                 personal,
                 comms
             }

@@ -41,8 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="rateAmount" type="BigDecimal" />
             <parameter name="amount" type="BigDecimal" />
             <parameter name="sequenceNum" type="Integer" />
-            <parameter name="sourceEntityName" type="String" />
-            <parameter name="sourceId" type="String" />
+            <parameter name="sourceRecordEntityName" type="String" />
+            <parameter name="sourceRecordId" type="String" />
             <parameter name="need" type="String" />
             <parameter name="methodMode" type="String" />
             <parameter name="productFeatureIds" type="List" />

@@ -296,19 +296,19 @@ function commitmentShapes(found) {
     )
     return found.map(row => {
         const out = lib.plain(row)
-        const isBill = row.sourceEntityName === "mantle.account.invoice.Invoice"
+        const isBill = row.recordEntityName === "mantle.account.invoice.Invoice"
         return Object.assign(out, statusOf(row.statusId), {
             sourceText:
-                (sourceLabels[row.sourceEntityName] || "Document") +
+                (sourceLabels[row.recordEntityName] || "Document") +
                 " " +
-                row.sourceId +
-                (row.sourceItemId ? " · " + row.sourceItemId : ""),
+                row.recordId +
+                (row.recordItemId ? " · " + row.recordItemId : ""),
             sourceUrl: isBill
                 ? "//Accounting/Payables/BillDetail"
-                : row.sourceEntityName === "mantle.order.OrderHeader"
+                : row.recordEntityName === "mantle.order.OrderHeader"
                   ? "//Accounting/Records/OrderDetail"
                   : "",
-            sourceParameters: isBill ? {recordId: row.sourceId} : {orderId: row.sourceId},
+            sourceParameters: isBill ? {recordId: row.recordId} : {orderId: row.recordId},
             budgetText: budgetsById[row.budgetId]?.description || row.budgetId || "",
             accountText: texts[row.glAccountId] || row.glAccountId || "",
             stageText: enums[row.stageEnumId] || "",
@@ -324,7 +324,7 @@ function commitmentQuery(scope, p) {
     if (p.statusId) query = query.condition("statusId", p.statusId)
     if (p.budgetId) query = query.condition("budgetId", p.budgetId)
     if (p.budgetCommitmentId) query = query.condition("budgetCommitmentId", p.budgetCommitmentId)
-    return searched(query, ["sourceId", "budgetCommitmentId"], p.text)
+    return searched(query, ["recordId", "budgetCommitmentId"], p.text)
 }
 function commitments(p) {
     const scope = access(p)
@@ -356,10 +356,10 @@ function exceptions(p) {
         found.length
             ? Array.from(
                   find(COMMITMENT)
-                      .condition("sourceId", "in", [...new Set(found.map(row => row.sourceId))])
+                      .condition("recordId", "in", [...new Set(found.map(row => row.recordId))])
                       .condition("statusId", "not-in", ["BcBlocked", "BcReversed"])
                       .list()
-              ).map(row => row.sourceEntityName + ":" + row.sourceId)
+              ).map(row => row.recordEntityName + ":" + row.recordId)
             : []
     )
     const exceptionRows = commitmentShapes(found).map(row =>
@@ -367,7 +367,7 @@ function exceptions(p) {
             resolvedText:
                 row.statusId !== "BcBlocked"
                     ? "Overridden"
-                    : passed.has(row.sourceEntityName + ":" + row.sourceId)
+                    : passed.has(row.recordEntityName + ":" + row.recordId)
                       ? "Resolved"
                       : "Waiting"
         })

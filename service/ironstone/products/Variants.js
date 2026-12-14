@@ -248,6 +248,8 @@ function runItem(p) {
         itemSeqId: p.itemSeqId,
         result: r.result,
         resultProductId: r.productId || null,
+        resultRecordEntityName: r.productId ? "mantle.product.Product" : null,
+        resultRecordId: r.productId || null,
         errorMessage: r.error || null,
         completedDate: ec.user.nowTimestamp
     })

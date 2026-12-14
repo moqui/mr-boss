@@ -199,7 +199,7 @@ function expiring(p) {
 // names (recipients), but the importer, once per import, listing up to 20 products.
 function importChanged(p) {
     const items = rows(P + "ProductCatalogOperationItem", {operationKey: p.operationKey}).filter(
-        item => item.result === "applied" && item.resultEntityName === E && item.resultRecordId
+        item => item.result === "applied" && item.resultRecordEntityName === E && item.resultRecordId
     )
     const byRecipient = new Map()
     // the recipients of rows alike are the same: kept by direction, organization, product owner, vendor and customer

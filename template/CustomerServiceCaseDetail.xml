@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
             <service-call name="mantle.request.SupportCaseServices.set#CaseTags"
-                    in-map="{requestId:requestId, tagEnumIds:(tagEnumIds || []), mode:'replace'}"/>
+                    in-map="{requestId:requestId, recordTagDefinitionIds:(recordTagDefinitionIds || []), mode:'replace'}"/>
             <message type="success">Saved the tags of case ${requestId}</message>
         </actions>
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="csOtherMoves" from="csMoves.filter((move) =&gt; move !== csPrimary)"/>
                 <set field="csValues" from="{requestId:requestId, tab:csTab, caseRevision:sc.caseRevision, priority:String(sc.priority ?? 5),
                         requestCategoryId:sc.requestCategoryId, assigneePartyId:sc.assigneePartyId || ''}"/>
-                <set field="csTagIds" from="(cd?.tags || []).map((tag) =&gt; tag.tagEnumId)"/>
+                <set field="csTagIds" from="(cd?.tags || []).map((tag) =&gt; tag.recordTagDefinitionId)"/>
                 <!-- P4: the case's clocks (the latest of each beside the header) and the Service level tab -->
                 <if condition="cd">
                     <service-call name="mantle.request.SlaServices.get#CaseSlaHistory" out-map="slaOut" in-map="{requestId:requestId}"
@@ -328,14 +328,14 @@ along with this software (see the LICENSE.md file). If not, see
                                         </container-dialog>
                                         <container-dialog id="CaseTags" button-text="Tags" icon="sym_o_sell" width="480"
                                                 title="The tags of case ${requestId}" condition="cd.canEdit">
-                                            <form-single name="CaseTagsForm" transition="setCaseTags" map="{requestId:requestId, tab:csTab, tagEnumIds:csTagIds}">
+                                            <form-single name="CaseTagsForm" transition="setCaseTags" map="{requestId:requestId, tab:csTab, recordTagDefinitionIds:csTagIds}">
                                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                                 <field name="tab"><default-field><hidden/></default-field></field>
-                                                <field name="tagEnumIds">
+                                                <field name="recordTagDefinitionIds">
                                                     <default-field title="Tags">
                                                         <drop-down allow-multiple="true">
                                                             <dynamic-options transition="caseChoices" server-search="true" min-length="0"
-                                                                    parameter-map="{choice:'tags'}"/>
+                                                                    parameter-map="{choice:'tags', organizationPartyId:sc.organizationPartyId}"/>
                                                         </drop-down>
                                                     </default-field>
                                                 </field>

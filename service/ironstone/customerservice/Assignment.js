@@ -4,6 +4,7 @@
 // and the choices of the rule and participation forms (each condition field's operators and values). The saves and the
 // evaluator are Mantle's mantle.request.SupportCaseServices (save#AssignmentRule, preview#Assignment, save#ServiceTeamMember),
 // which the screens call after the shared context.
+const recordTags = ec.resource.script("component://mr-mantle/service/mantle/record/RecordTags.js")
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
 const facilityScope = ec.resource.script("component://mr-mantle/service/mantle/facility/FacilityScope.js")
@@ -67,7 +68,7 @@ function findRules(p) {
             })
             const conditions = mantle.conditionsOf(row.assignmentRuleId).map(condition =>
                 Object.assign(lib.map(condition), {
-                    text: mantle.conditionText(condition),
+                    text: mantle.conditionText(condition, organizationPartyId),
                     assignmentRuleId: row.assignmentRuleId,
                     organizationPartyId
                 })
@@ -172,6 +173,11 @@ function teamParticipation(p) {
 const choiceSources = {
     operators: p => (mantle.operatorsOf[p.fieldEnumId] || []).map(enumId => ({value: enumId, label: cs.enumText(enumId)})),
     values: (p, term, organizationPartyId, userScope) => {
+        if (p.fieldEnumId === "AcfTag")
+            return recordTags
+                .choices(organizationPartyId)
+                .map(tag => ({value: tag.recordTagDefinitionId, label: tag.description}))
+                .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
         const enumTypeId = mantle.enumTypeOf[p.fieldEnumId]
         if (enumTypeId)
             return rows("moqui.basic.Enumeration", {enumTypeId})

@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="actionEnumId"/>
             <parameter name="statusId"/>
             <parameter name="resolutionEnumId"/>
-            <parameter name="tagEnumId"/>
+            <parameter name="recordTagDefinitionId"/>
             <parameter name="assigneePartyId"/>
             <parameter name="priority"/>
             <parameter name="noteText"/>

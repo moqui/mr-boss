@@ -104,7 +104,7 @@ function awardResult(p) {
     const userScope = purchasing.required()
     purchasing.recordOf(userScope, "rfq", p.requestId)
     const op = p.operationKey ? one(lib.operationEntity, {operationKey: String(p.operationKey)}) : null
-    if (!op || !resultTypes.includes(op.operationType) || op.resultId !== String(p.requestId))
+    if (!op || !resultTypes.includes(op.operationType) || op.resultRecordId !== String(p.requestId))
         denied("RECORD_UNAVAILABLE", "No result of that award of RFQ " + p.requestId)
     const result = lib.json(op.resultJson, {})
     const showAmounts = amountsVisible(userScope.capabilities)

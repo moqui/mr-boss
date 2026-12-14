@@ -26,16 +26,16 @@ spec({
             // a request line's reservation of 100, its purchase order line converting all of it and the bill's actual
             // converting the order's, and another request line's open reservation of 40, all in January 2001; an open
             // reservation of 5 on its last day and one of 7 on the first day after it
-            const commitment = (id, stageEnumId, statusId, amount, convertedFromId, sourceEntityName, sourceId, commitmentDate) =>
+            const commitment = (id, stageEnumId, statusId, amount, convertedFromId, recordEntityName, recordId, commitmentDate) =>
                 invoke("create#mantle.other.budget.BudgetCommitment", {
                     budgetCommitmentId: prefix + "_" + id,
                     organizationPartyId: ids.organizationId,
                     glAccountId: "510000",
                     commitmentDate: commitmentDate || "2001-01-10",
-                    sourceEntityName,
-                    sourceId,
-                    sourceItemId: "01",
-                    sourceRevision: "1",
+                    recordEntityName,
+                    recordId,
+                    recordItemId: "01",
+                    recordRevision: "1",
                     stageEnumId,
                     statusId,
                     amount,

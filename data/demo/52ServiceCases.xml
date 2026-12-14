@@ -44,7 +44,18 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_03" requestId="BOSS_CS_CASE_THERMO" partyId="BOSS_CS_AGENT" roleTypeId="Reporter" fromDate="2026-11-02 09:30:00"/>
     <mantle.request.RequestRecord requestId="BOSS_CS_CASE_THERMO" recordEntityName="mantle.order.OrderHeader" recordId="BOSS_CS_SO_DELIVERED"
             linkedByUserId="BOSS_CS_AGENT" linkedDate="2026-11-02 09:31:00"/>
-    <mantle.request.RequestTag requestTagId="BOSS_CS_THERMO_PRODUCT" requestId="BOSS_CS_CASE_THERMO" tagEnumId="RtgProduct" fromDate="2026-11-02 09:31:00"/>
+    <mantle.record.RecordTagDefinition recordTagDefinitionId="RtgBilling" organizationPartyId="ORG_ZIZI_RETAIL" tagCode="RtgBilling"
+            description="Billing" sequenceNum="1"/>
+    <mantle.record.RecordTagDefinition recordTagDefinitionId="RtgShipping" organizationPartyId="ORG_ZIZI_RETAIL" tagCode="RtgShipping"
+            description="Shipping" sequenceNum="2"/>
+    <mantle.record.RecordTagDefinition recordTagDefinitionId="RtgProduct" organizationPartyId="ORG_ZIZI_RETAIL" tagCode="RtgProduct"
+            description="Product issue" sequenceNum="3"/>
+    <mantle.record.RecordTagDefinition recordTagDefinitionId="RtgVip" organizationPartyId="ORG_ZIZI_RETAIL" tagCode="RtgVip"
+            description="Key customer" sequenceNum="4"/>
+    <mantle.record.RecordTagDefinition recordTagDefinitionId="RtgFollowUp" organizationPartyId="ORG_ZIZI_RETAIL" tagCode="RtgFollowUp"
+            description="Follow up" sequenceNum="5"/>
+    <mantle.record.RecordTag recordTagId="BOSS_CS_THERMO_PRODUCT" recordEntityName="mantle.request.Request"
+            organizationPartyId="ORG_ZIZI_RETAIL" recordId="BOSS_CS_CASE_THERMO" recordTagDefinitionId="RtgProduct" fromDate="2026-11-02 09:31:00"/>
     <mantle.request.Request requestId="BOSS_CS_CASE_FILTERS" requestName="When do the replacement filters ship?"
             requestTypeEnumId="RqtSupport" requestCategoryId="BOSS_CS_Q_SUPPORT" statusId="ReqSubmitted" priority="5"
             salesChannelEnumId="ScEmail" requestDate="2026-11-04 14:10:00" requestResolutionEnumId="RrUnresolved"
@@ -97,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.support.SavedReply emailTextBlockId="BOSS_CS_REPLY_DETAILS" organizationPartyId="ORG_ZIZI_RETAIL" localeId="en"
             variableNames="contactName,organizationName,caseId,agentName" disabled="N"/>
     <mantle.request.support.SavedReplyAction savedReplyActionId="BOSS_CS_RA_DETAILS_1" emailTextBlockId="BOSS_CS_REPLY_DETAILS" sequenceNum="1"
-            actionEnumId="SraAddTag" tagEnumId="RtgFollowUp"/>
+            actionEnumId="SraAddTag" recordTagDefinitionId="RtgFollowUp"/>
     <mantle.request.support.SavedReplyAction savedReplyActionId="BOSS_CS_RA_DETAILS_2" emailTextBlockId="BOSS_CS_REPLY_DETAILS" sequenceNum="2"
             actionEnumId="SraSetStatus" statusId="ReqWaitingCustomer"/>
     <moqui.basic.email.EmailTextBlock emailTextBlockId="BOSS_CS_REPLY_FILTERS" ownerUserId="BOSS_CS_MANAGER" userGroupId="SVO_ORG_ZIZI_RETAIL"

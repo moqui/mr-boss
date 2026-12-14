@@ -81,10 +81,22 @@ feature("case tag filters include current bounded tags and exclude scheduled ret
         const requestId = ids.thermostatCaseId
         system(() => {
             const now = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js").ms(ec.user.nowTimestamp)
-            call("create#mantle.request.RequestTag", {requestId, tagEnumId: "RtgBilling", fromDate: now - 60000, thruDate: now + 60000})
-            call("create#mantle.request.RequestTag", {requestId, tagEnumId: "RtgVip", fromDate: now + 60000})
+            call("create#mantle.record.RecordTag", {
+                recordEntityName: "mantle.request.Request",
+                recordId: requestId,
+                recordTagDefinitionId: "RtgBilling",
+                fromDate: now - 60000,
+                thruDate: now + 60000
+            })
+            call("create#mantle.record.RecordTag", {
+                recordEntityName: "mantle.request.Request",
+                recordId: requestId,
+                recordTagDefinitionId: "RtgVip",
+                fromDate: now + 60000
+            })
         })
-        const tagged = tagEnumId => asUser(users.agent, () => caseIds(invoke(cases + "find#Cases", {view: "all", tagEnumId})))
+        const tagged = recordTagDefinitionId =>
+            asUser(users.agent, () => caseIds(invoke(cases + "find#Cases", {view: "all", recordTagDefinitionId})))
         return {requestId, current: tagged("RtgBilling"), future: tagged("RtgVip")}
     },
     then(r) {

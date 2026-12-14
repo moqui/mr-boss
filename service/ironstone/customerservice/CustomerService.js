@@ -8,6 +8,7 @@
 // Later phases extend the tables below rather than the functions: capabilityPermissions (a capability from a Moqui
 // permission), areas (the menu areas whose authorization is a capability), recordKinds (a kind of record: its check and,
 // once built, its screen), searchFinds (the palette), choiceSources (the drop-downs) and linkPaths (sharedLinks).
+const recordTags = ec.resource.script("component://mr-mantle/service/mantle/record/RecordTags.js")
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const {find, one, rows, denied, call} = lib
 const access = lib.access
@@ -867,11 +868,17 @@ const choiceSources = {
             .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
             .sort((a, b) => a.label.localeCompare(b.label))
     },
-    tags: (userScope, term) =>
-        rows("moqui.basic.Enumeration", {enumTypeId: "RequestTag"})
-            .sort((a, b) => (a.sequenceNum ?? 99) - (b.sequenceNum ?? 99))
-            .map(row => ({value: row.enumId, label: row.description || row.enumId}))
-            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase())),
+    tags: (userScope, term, selected, p) => {
+        const owners = vendorIds(userScope).filter(id => !p.organizationPartyId || p.organizationPartyId === id)
+        return owners
+            .flatMap(id =>
+                recordTags.choices(id).map(row => ({
+                    value: row.recordTagDefinitionId,
+                    label: owners.length > 1 ? row.description + " (" + partyName(id) + ")" : row.description
+                }))
+            )
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+    },
     contacts: (userScope, term, selected, p) => {
         if (!p.customerPartyId || !customerOf(userScope, p.customerPartyId)) return []
         const ids = new Set(

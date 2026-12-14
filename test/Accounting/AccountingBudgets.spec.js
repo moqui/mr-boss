@@ -81,7 +81,7 @@ feature("the controls show the Stop, the order commitment, and the variance repo
     then({policies, commitments, report, asApproved, page}) {
         policies.canEdit == false
         policies.policyRows.some(row => row.actionText == "Stop" && row.stageText == "Expense")
-        commitments.records.some(row => row.sourceId == "BOSS_ACCT_PO_BUDGET" && row.statusId == "BcReserved")
+        commitments.records.some(row => row.recordEntityName == "mantle.order.OrderHeader" && row.recordId == "BOSS_ACCT_PO_BUDGET" && row.statusId == "BcReserved")
         report.varianceRows.some(row => toDecimal(row.committedAmount).compare(600) >= 0)
         report.varianceRows.some(row => toDecimal(row.approvedAmount).compare(3200) == 0)
         asApproved.varianceRows.some(row => toDecimal(row.approvedAmount).compare(3000) == 0)

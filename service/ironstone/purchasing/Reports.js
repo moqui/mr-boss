@@ -826,26 +826,26 @@ function commitments(p) {
             consumed[child.convertedFromId] = (consumed[child.convertedFromId] || zero()).add(dec(child.amount))
     // each source's supplier: an order's vendor, a bill's sender, a request line's supplier
     const orderVendors = {}
-    for (const ids of chunks(unique(list.filter(row => row.sourceEntityName === ORDER).map(row => row.sourceId))))
+    for (const ids of chunks(unique(list.filter(row => row.recordEntityName === ORDER).map(row => row.recordId))))
         for (const part of find("mantle.order.OrderPart").condition("orderId", "in", ids).list())
             orderVendors[part.orderId] = part.vendorPartyId
     const billSenders = namesOf(
         INVOICE,
         "invoiceId",
         "fromPartyId",
-        list.filter(row => row.sourceEntityName === INVOICE).map(row => row.sourceId)
+        list.filter(row => row.recordEntityName === INVOICE).map(row => row.recordId)
     )
     // a request line's supplier, read per 500 requests
     const requestSuppliers = {}
-    for (const ids of chunks(unique(list.filter(row => row.sourceEntityName === REQUEST).map(row => row.sourceId))))
+    for (const ids of chunks(unique(list.filter(row => row.recordEntityName === REQUEST).map(row => row.recordId))))
         for (const item of find("mantle.request.RequestItem").condition("requestId", "in", ids).list())
             requestSuppliers[item.requestId + ":" + item.requestItemSeqId] = item.supplierPartyId || null
-    const requestSupplierOf = row => (row.sourceItemId ? requestSuppliers[row.sourceId + ":" + row.sourceItemId] || null : null)
+    const requestSupplierOf = row => (row.recordItemId ? requestSuppliers[row.recordId + ":" + row.recordItemId] || null : null)
     const supplierOfRow = row =>
-        row.sourceEntityName === ORDER
-            ? orderVendors[row.sourceId] || null
-            : row.sourceEntityName === INVOICE
-              ? billSenders[row.sourceId] || null
+        row.recordEntityName === ORDER
+            ? orderVendors[row.recordId] || null
+            : row.recordEntityName === INVOICE
+              ? billSenders[row.recordId] || null
               : requestSupplierOf(row)
     const open = row => {
         if (row.statusId !== "BcReserved") return zero()
@@ -870,11 +870,11 @@ function commitments(p) {
         if (row.stageEnumId === "BcsOrder") totals[currencyUomId].ordered = totals[currencyUomId].ordered.add(openAmount)
         totals[currencyUomId].actual = totals[currencyUomId].actual.add(actualAmount)
         const kind =
-            row.sourceEntityName === ORDER
+            row.recordEntityName === ORDER
                 ? "order"
-                : row.sourceEntityName === REQUEST
+                : row.recordEntityName === REQUEST
                   ? "request"
-                  : row.sourceEntityName === INVOICE
+                  : row.recordEntityName === INVOICE
                     ? "bill"
                     : null
         return {
@@ -889,9 +889,9 @@ function commitments(p) {
                       : kind === "bill"
                         ? "Bill "
                         : "") +
-                row.sourceId +
-                (row.sourceItemId ? ":" + row.sourceItemId : ""),
-            sourceUrl: kind ? purchasing.recordUrl(kind, row.sourceId) : null,
+                row.recordId +
+                (row.recordItemId ? ":" + row.recordItemId : ""),
+            sourceUrl: kind ? purchasing.recordUrl(kind, row.recordId) : null,
             supplierName: supplierPartyId ? supplierNames[supplierPartyId] || supplierPartyId : "",
             glAccountId: row.glAccountId || "",
             budgetId: row.budgetId || "",

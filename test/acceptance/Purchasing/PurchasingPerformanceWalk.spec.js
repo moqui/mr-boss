@@ -399,7 +399,7 @@ feature("Commitments counts the request's reservation, its order and its actual 
     when() {
         // the bill's actual, as Accounting's approval converts the order line's commitment
         const orderCommitment = rows("mantle.other.budget.BudgetCommitment", {
-            sourceId: state.orderId,
+            recordId: state.orderId,
             stageEnumId: "BcsOrder"
         })[0]
         system(() =>

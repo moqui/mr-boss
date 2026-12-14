@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="assigneePartyId"/>
             <parameter name="teamPartyId"/>
             <parameter name="salesChannelEnumId"/>
-            <parameter name="tagEnumId"/>
+            <parameter name="recordTagDefinitionId"/>
             <parameter name="fromDate" type="Timestamp"/>
             <parameter name="thruDate" type="Timestamp"/>
             <parameter name="recentFor"/>
@@ -156,7 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="reason"/>
             <parameter name="priority"/>
             <parameter name="requestCategoryId"/>
-            <parameter name="tagEnumIds"/>
+            <parameter name="recordTagDefinitionIds"/>
             <parameter name="tagMode"/>
             <!-- P5: the saved reply of operation reply -->
             <parameter name="emailTextBlockId"/>

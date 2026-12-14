@@ -156,7 +156,7 @@ feature("the approval makes three requirements with the organization's role and 
         const owners = links.map(link =>
             rows("mantle.request.requirement.Requirement", {requirementId: link.requirementId})[0]?.organizationPartyId == ids.organizationId
         )
-        const reserved = rows("mantle.other.budget.BudgetCommitment", {sourceId: state.requestId, stageEnumId: "BcsRequest"})
+        const reserved = rows("mantle.other.budget.BudgetCommitment", {recordId: state.requestId, stageEnumId: "BcsRequest"})
         return {requester, approved, links, owners, reserved, status: statusOf(state.requestId)}
     },
     then(r) {
@@ -251,11 +251,11 @@ feature("approving a sourced order converts the request's reservation, so the am
             false
         )
         const parent = rows("mantle.other.budget.BudgetCommitment", {
-            sourceId: state.requestId,
-            sourceItemId: "01",
+            recordId: state.requestId,
+            recordItemId: "01",
             stageEnumId: "BcsRequest"
         })[0]
-        const child = rows("mantle.other.budget.BudgetCommitment", {sourceId: orderId, stageEnumId: "BcsOrder"})
+        const child = rows("mantle.other.budget.BudgetCommitment", {recordId: orderId, stageEnumId: "BcsOrder"})
         return {decided, parent, child, status: one("mantle.order.OrderHeader", {orderId}).statusId}
     },
     then(r) {

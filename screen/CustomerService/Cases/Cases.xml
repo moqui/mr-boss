@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="customerPartyId"/>
     <parameter name="assigneePartyId"/>
     <parameter name="requestTypeEnumId"/>
-    <parameter name="tagEnumId"/>
+    <parameter name="recordTagDefinitionId"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, text:text, requestCategoryId:requestCategoryId,
                     statusCategoryEnumId:statusCategoryEnumId, bandEnumId:bandEnumId, customerPartyId:customerPartyId,
-                    assigneePartyId:assigneePartyId, requestTypeEnumId:requestTypeEnumId, tagEnumId:tagEnumId,
+                    assigneePartyId:assigneePartyId, requestTypeEnumId:requestTypeEnumId, recordTagDefinitionId:recordTagDefinitionId,
                     pageIndex:pageIndex, pageSize:pageSize}"/>
         <script>ec.message.clearErrors()</script>
         <set field="cases" from="found?.cases || []"/>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the board's column titles in the agents' words (New, Accepted, Resolved), localized as the chips are -->
         <set field="boardLabels" from="Object.fromEntries(statusOptions.map((option) =&gt; [option.key, ec.l10n.localize(option.text)]))"/>
         <set field="filtered" from="!!(text || requestCategoryId || statusCategoryEnumId || bandEnumId || customerPartyId
-                || assigneePartyId || requestTypeEnumId || tagEnumId)"/>
+                || assigneePartyId || requestTypeEnumId || recordTagDefinitionId)"/>
         <set field="emptyText" from="filtered ? 'No case matches these filters.' : found?.view == 'slaRisk'
                 ? 'SLA risk shows once service levels are set up.' : found?.view == 'mine'
                 ? 'No case is assigned to you. New/unassigned lists the cases waiting for someone.'
@@ -178,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <dialog button-text="Tag" button-icon="sym_o_sell" title="Tag the selected cases"/>
                             <form-single name="BulkTag" transition="bulkCases">
                                 <field name="operation" from="'tags'"><default-field><hidden/></default-field></field>
-                                <field name="tagEnumIds">
+                                <field name="recordTagDefinitionIds">
                                     <default-field title="Tags">
                                         <drop-down allow-multiple="true">
                                             <dynamic-options transition="choices" server-search="true" min-length="0"
@@ -301,7 +301,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </header-field>
                     </field>
-                    <field name="tagEnumId">
+                    <field name="recordTagDefinitionId">
                         <header-field title="Tag">
                             <drop-down allow-empty="true">
                                 <dynamic-options transition="choices" server-search="true" min-length="0"

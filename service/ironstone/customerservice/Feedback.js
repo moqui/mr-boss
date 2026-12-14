@@ -324,11 +324,11 @@ function findCaseResponses(p) {
     })
 }
 function episodeText(invitation) {
-    if (invitation.contextEntityName !== EPISODE) return L("The case")
-    const episode = one(EPISODE, {caseSlaEpisodeId: invitation.contextId})
+    if (invitation.contextRecordEntityName !== EPISODE) return L("The case")
+    const episode = one(EPISODE, {caseSlaEpisodeId: invitation.contextRecordId})
     return episode
         ? L("Resolution") + " " + (episode.sequenceNum || 1) + " · " + enumText(episode.stateEnumId)
-        : invitation.contextId
+        : invitation.contextRecordId
 }
 
 // ===== ResponseDetail =====

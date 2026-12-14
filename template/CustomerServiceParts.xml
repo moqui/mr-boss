@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.customerservice.CaseServices.apply#CaseBatch" out-map="applied"
                     in-map="{appRoot:appRoot, requestIds:requestIds, operation:operation, assigneePartyId:(assigneePartyId ?? null),
                         toStatusId:(toStatusId || null), resolutionEnumId:(resolutionEnumId || null), reason:(reason || null),
-                        tagEnumIds:(tagEnumIds || null), tagMode:(tagMode || null), operationKey:(operationKey || null)}"/>
+                        recordTagDefinitionIds:(recordTagDefinitionIds || null), tagMode:(tagMode || null), operationKey:(operationKey || null)}"/>
             <script>if (!ec.message.hasError()) ec.message.addMessage(applied.message, applied.failedCount ? 'warning' : 'success')</script>
         </actions>
         <default-response url="."/>

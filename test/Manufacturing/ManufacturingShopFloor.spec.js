@@ -185,8 +185,8 @@ feature("machine runtime is recorded apart from labor, valued at line A's machin
             )
         )
         const event = rows(EVENT, {
-            sourceEntityName: "mantle.work.production.MachineRuntimeEvent",
-            sourceId: open.machineRuntimeEventId
+            sourceRecordEntityName: "mantle.work.production.MachineRuntimeEvent",
+            sourceRecordId: open.machineRuntimeEventId
         })[0]
         return {f, started, stopped, event, entries: rows(TIME, {workEffortId: f.assemble})}
     },
@@ -194,7 +194,7 @@ feature("machine runtime is recorded apart from labor, valued at line A's machin
         x.started.errors == ""
         x.stopped.errors == ""
         x.event.costComponentEnumId == "PrcMachine"
-        x.event.rateId == ids.lineRateId
+        x.event.rateRecordId == ids.lineRateId
         Math.abs(Number(String(x.event.amount)) - 20) < 0.5
         x.entries.length == 1
     }
@@ -299,13 +299,13 @@ feature("the supervisor approves the handler's week on ProductionTime, writing t
         const timePage = asUser(users.supervise, () => page("ShopFloor/ProductionTime", {workEffortId: f.runId}, "html"))
         const submitted = post(users.material, "ShopFloor/ProductionTime/submitWeek", {workEffortId: f.runId, timesheetId})
         const approved = post(users.supervise, "ShopFloor/ProductionTime/approveWeek", {workEffortId: f.runId, timesheetId})
-        const afterApproval = rows(EVENT, {sourceEntityName: TIME, sourceId: entry.timeEntryId})
+        const afterApproval = rows(EVENT, {sourceRecordEntityName: TIME, sourceRecordId: entry.timeEntryId})
         const reopened = post(users.supervise, "ShopFloor/ProductionTime/reopenWeek", {
             workEffortId: f.runId,
             timesheetId,
             reason: "Wrong operation"
         })
-        const afterReopen = rows(EVENT, {sourceEntityName: TIME, sourceId: entry.timeEntryId})
+        const afterReopen = rows(EVENT, {sourceRecordEntityName: TIME, sourceRecordId: entry.timeEntryId})
         // the find has no order: the reversal is the event that is not the approval's
         const original = afterApproval[0]?.productionCostEventId
         const kept = afterReopen.filter(row => row.productionCostEventId === original)
@@ -319,7 +319,7 @@ feature("the supervisor approves the handler's week on ProductionTime, writing t
         x.approved.errors == ""
         x.afterApproval.length == 1
         x.afterApproval[0].costComponentEnumId == "PrcLabor"
-        x.afterApproval[0].rateId == "BOSS_MFG_RATE_RUN"
+        x.afterApproval[0].rateRecordId == "BOSS_MFG_RATE_RUN"
         Math.abs(Number(String(x.afterApproval[0].amount)) - Number(String(x.entry.hours)) * 25) < 0.01
         x.reopened.errors == ""
         x.afterReopen.length == 2
