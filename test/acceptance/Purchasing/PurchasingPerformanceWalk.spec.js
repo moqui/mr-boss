@@ -110,22 +110,18 @@ const check = supplierPartyId =>
 spec({
     stepwise: true,
     setupSpec() {
-        // an approved budget of Retail's on DEMO_1_1's account, and john.doe a financial reader, as the requests walk
+        // John enters Retail's budget on DEMO_1_1's account. The purchasing administrator approves it.
         login("john.doe")
         system(() => {
-            if (!one("moqui.security.UserGroup", {userGroupId: "BOSS_PUR_WALK_BUDGET"})) {
-                invoke("create#moqui.security.UserGroup", {userGroupId: "BOSS_PUR_WALK_BUDGET", description: "Walk budget"})
-                for (const userPermissionId of ["BUDGET_EDIT", "BUDGET_APPROVE", "ACCOUNTING_VIEW"])
-                    invoke("create#moqui.security.UserGroupPermission", {
-                        userGroupId: "BOSS_PUR_WALK_BUDGET",
-                        userPermissionId,
-                        fromDate: "2000-01-01 00:00:00"
-                    })
-                invoke("create#moqui.security.UserGroupMember", {
-                    userGroupId: "BOSS_PUR_WALK_BUDGET",
-                    userId: "EX_JOHN_DOE",
-                    fromDate: "2000-01-01 00:00:00"
-                })
+            for (const [userGroupId, userId, permissions] of [
+                ["BOSS_PUR_WALK_BUDGET", "EX_JOHN_DOE", ["BUDGET_EDIT", "ACCOUNTING_VIEW"]],
+                ["BOSS_PUR_WALK_APPROVE", "BOSS_PUR_ADMIN", ["BUDGET_APPROVE", "ACCOUNTING_VIEW"]]
+            ]) {
+                if (one("moqui.security.UserGroup", {userGroupId})) continue
+                invoke("create#moqui.security.UserGroup", {userGroupId, description: "Walk budget"})
+                for (const userPermissionId of permissions)
+                    invoke("create#moqui.security.UserGroupPermission", {userGroupId, userPermissionId, fromDate: 0})
+                invoke("create#moqui.security.UserGroupMember", {userGroupId, userId, fromDate: 0})
             }
         })
         login("john.doe")
@@ -155,10 +151,12 @@ spec({
             }).timePeriodList[0].timePeriodId
             state.budgetId = invoke(B + "create#Budget", {timePeriodId: yearId, description: "Performance walk budget"}).budgetId
             invoke(B + "store#BudgetItem", {budgetId: state.budgetId, glAccountId: state.account, amount: 1000000})
-            invoke("update#mantle.other.budget.Budget", {budgetId: state.budgetId, createdByUserId: "BOSS_PUR_ADMIN"})
-            invoke(B + "change#BudgetState", {budgetId: state.budgetId, action: "approve"})
             if (ec.message.hasError()) throw new Error("The walk's budget: " + ec.message.getErrorsString())
         })
+        asUser(users.admin, () => {
+            invoke(B + "change#BudgetState", {budgetId: state.budgetId, action: "approve"})
+            if (ec.message.hasError()) throw new Error("Budget approval: " + ec.message.getErrorsString())
+        }, false)
     },
     cleanupSpec() {
         ec.message.clearErrors()

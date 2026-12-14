@@ -215,10 +215,12 @@ along with this software (see the LICENSE.md file). If not, see
                         make('moqui.resource.ResourceShare', {shareId: shareId, driveId: driveId, path: path, isDirectory: isDirectory ? 'Y' : 'N', isLink: 'Y',
                             linkTokenHash: ec.user.singleUseCodeHash(token), linkLabel: label, permissionEnumId: permissionEnumId,
                             passwordHash: password ? ec.user.hashPassword(password) : null, expireDate: expireDays ? new Date(nowMs + expireDays * day) : null,
-                            createdByUserId: ids.john, createdDate: new Date(nowMs - 2 * day), openedCount: opened, lastOpenedDate: opened ? new Date(nowMs - day) : null})
-                    link('BOSS_DEMO_LINK_PHOTOS', 'Pictures', true, 'RspView', 'BossDemoPhotosLink2026', 'Photos for the family', 'family', 30, 3)
-                    link('BOSS_DEMO_LINK_DROP', 'Projects/Office move/Quotes', true, 'RspUpload', 'BossDemoQuoteDrop2026', 'Quotes from movers', null, null, 0)
-                    link('BOSS_DEMO_LINK_PLAN', 'Projects/Office move/Plan.md', false, 'RspView', 'BossDemoOfficePlan2026', 'The move plan', null, 14, 1)
+                            openedCount: opened, lastOpenedDate: opened ? new Date(nowMs - day) : null})
+                    as('john', 2, () => {
+                        link('BOSS_DEMO_LINK_PHOTOS', 'Pictures', true, 'RspView', 'BossDemoPhotosLink2026', 'Photos for the family', 'family', 30, 3)
+                        link('BOSS_DEMO_LINK_DROP', 'Projects/Office move/Quotes', true, 'RspUpload', 'BossDemoQuoteDrop2026', 'Quotes from movers', null, null, 0)
+                        link('BOSS_DEMO_LINK_PLAN', 'Projects/Office move/Plan.md', false, 'RspView', 'BossDemoOfficePlan2026', 'The move plan', null, 14, 1)
+                    })
                 } else if (part === 'records') {
                     // the records drive's tree (mantle@content-root), written as the user: the drive's own row may load after
                     // this demo (data files load by name), so the files go straight into the tree the drive shows

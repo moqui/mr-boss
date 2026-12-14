@@ -54,7 +54,11 @@ spec({
     },
     cleanupSpec() {
         ec.user.setTimeZone(made.zone)
-        call("update#mantle.account.invoice.Invoice", {invoiceId: made.id, statusId: "InvoiceCancelled"})
+        call("update#mantle.account.invoice.Invoice", {
+            invoiceId: made.id,
+            lastUpdatedStamp: ec.entity.fastFindOne("mantle.account.invoice.Invoice", false, false, made.id).lastUpdatedStamp,
+            statusId: "InvoiceCancelled"
+        })
         call("update#mantle.work.effort.WorkEffort", {workEffortId: project, statusId: "WeCancelled"})
         call("delete#mantle.party.PartySetting", {partyId: "ORG_ZIZI_SERVICES", partySettingTypeId: "OrganizationTimeZone"})
         ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js").forget()

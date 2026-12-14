@@ -157,8 +157,11 @@ spec({
         state.orderItemSeqId = fixture.orderItemSeqId
         state.assetReceiptId = fixture.assetReceiptId
         // the fixture's own bill is set aside: the walk uploads the supplier's bill from Bills
+        const invoice = one("mantle.account.invoice.Invoice", {invoiceId: fixture.invoiceId})
         system(() =>
-            invoke("update#mantle.account.invoice.Invoice", {invoiceId: fixture.invoiceId, statusId: "InvoiceCancelled"})
+            invoke("update#mantle.account.invoice.Invoice", {
+                invoiceId: fixture.invoiceId, lastUpdatedStamp: invoice.lastUpdatedStamp, statusId: "InvoiceCancelled"
+            })
         )
     },
     cleanupSpec() {

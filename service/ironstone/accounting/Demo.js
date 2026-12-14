@@ -1882,12 +1882,13 @@ function paymentRuns(currency) {
         })
     // a proposed run paying SUPP-1006 only: the other due bills are left out of it, free for the walks' runs
     if (!policy.rows("mantle.account.payment.PaymentRun", {organizationPartyId, description: demoRunDescription}).length) {
+        const payDate = policy.todayOf(organizationPartyId)
         const run = policy.call("mantle.account.PaymentRunServices.create#Run", {
             organizationPartyId,
             paymentMethodId: "BOSS_ACCT_RUN_BANK",
             paymentInstrumentEnumId: "PiCompanyCheck",
-            dueThroughDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
-            payDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
+            dueThroughDate: payDate,
+            payDate,
             description: demoRunDescription
         })
         for (const item of policy.rows("mantle.account.payment.PaymentRunItem", {paymentRunId: run.paymentRunId}))

@@ -47,7 +47,11 @@ function payrollInvoice(id, amount) {
         amount,
         description: "Salary"
     })
-    call("update#mantle.account.invoice.Invoice", {invoiceId: id, statusId: "InvoiceReceived"})
+    call("update#mantle.account.invoice.Invoice", {
+        invoiceId: id,
+        lastUpdatedStamp: ec.entity.fastFindOne("mantle.account.invoice.Invoice", false, false, id).lastUpdatedStamp,
+        statusId: "InvoiceReceived"
+    })
     call("create#mantle.humanres.payroll.PayrollObligation", {
         obligationKey: "NET:" + id,
         obligationKindEnumId: "PokNetPay",
@@ -78,7 +82,11 @@ spec({
             })
             payrollInvoice(invoiceId, "1000")
             // approved, so it is open in the payables aging
-            call("update#mantle.account.invoice.Invoice", {invoiceId, statusId: "InvoiceApproved"})
+            call("update#mantle.account.invoice.Invoice", {
+                invoiceId,
+                lastUpdatedStamp: ec.entity.fastFindOne("mantle.account.invoice.Invoice", false, false, invoiceId).lastUpdatedStamp,
+                statusId: "InvoiceApproved"
+            })
             payrollInvoice(secondInvoiceId, "800")
         })
     },

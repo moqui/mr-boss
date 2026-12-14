@@ -229,14 +229,15 @@ function makeRecords(s) {
                 .updateAll({preferredContactMechId: s.memberId + "_EM"})
             return
         }
-        make(CAMPAIGN, {
-            marketingCampaignId: s.campaignId,
-            campaignName: s.secrets.campaign,
-            organizationPartyId: s.org,
-            statusId: "MKTG_CAMP_PLANNED",
-            campaignRevision: 1,
-            createdByUserId: one("moqui.security.UserAccount", {username: s.author})?.userId
-        })
+        asUser(s.author, () =>
+            make(CAMPAIGN, {
+                marketingCampaignId: s.campaignId,
+                campaignName: s.secrets.campaign,
+                organizationPartyId: s.org,
+                statusId: "MKTG_CAMP_PLANNED",
+                campaignRevision: 1
+            })
+        )
         make("mantle.marketing.contact.ContactList", {
             contactListId: s.listId,
             contactListName: s.secrets.list,
