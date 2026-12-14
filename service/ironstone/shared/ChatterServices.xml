@@ -987,13 +987,27 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.shared.ChatterServices.check#RecordUrl" in-map="{recordUrl:recordUrl, fallbackUrl:recordOut.url}" out-map="urlOut"/>
             <set field="messageSubject" from="subject || (recordOut.typeLabel + ' ' + recordOut.title)"/>
             <script><![CDATA[
-                // Project clients participate in messages addressed to them. Notes and staff-only messages remain internal.
-                const ids = [...(toOut.userIdList || []), ...(mentionsOut.userIdList || [])]
+                // A client's message, and one addressed to a client of this record's project (a client party on it, or
+                // a contact of one: CaseAudience's sides), is external; a mention, or a client of another project, widens
+                // nothing. Notes and staff-only messages remain internal.
+                const CLIENT = ['Customer', 'CustomerBillTo', 'ClientManager', 'ClientBilling']
+                const CONTACT = ['PrtContact', 'PrtEmployee', 'PrtRepresentative']
                 const cf = ec.entity.conditionFactory
-                const client = ec.user.hasPermission('PROJECT_CLIENT') || (ids.length &&
-                        ec.entity.find('moqui.security.UserPermissionCheck').disableAuthz().condition('userId','in',ids)
-                            .condition('userPermissionId','PROJECT_CLIENT').condition(cf.makeConditionDate('groupFromDate','groupThruDate',null))
-                            .condition(cf.makeConditionDate('permissionFromDate','permissionThruDate',null)).count())
+                const current = query => query.disableAuthz().condition(cf.makeConditionDate('fromDate', 'thruDate', null))
+                const find = (entity, fields) => ec.entity.find(entity).condition(fields).disableAuthz().one()
+                let projectId = null
+                if (recordOut.info.recordEntityName === 'mantle.work.effort.WorkEffort') {
+                    const work = find('mantle.work.effort.WorkEffort', {workEffortId: recordOut.info.recordId})
+                    projectId = work?.rootWorkEffortId || work?.workEffortId
+                } else if (recordOut.info.recordEntityName === 'mantle.request.Request') {
+                    projectId = find('mantle.request.Request', {requestId: recordOut.info.recordId})?.rootWorkEffortId
+                }
+                const clients = projectId ? Array.from(current(ec.entity.find('mantle.work.effort.WorkEffortParty')
+                        .condition('workEffortId', projectId).condition('roleTypeId', 'in', CLIENT)).list(), row => row.partyId) : []
+                const clientOfRecord = partyId => clients.includes(partyId) || (clients.length > 0 &&
+                        current(ec.entity.find('mantle.party.PartyRelationship').condition('fromPartyId', partyId)
+                            .condition('relationshipTypeEnumId', 'in', CONTACT).condition('toPartyId', 'in', clients)).count() > 0)
+                const client = ec.user.hasPermission('PROJECT_CLIENT') || (toOut.partyIdList || []).some(clientOfRecord)
                 messageAudience = client ? 'RecExternal' : 'RecInternal'
             ]]></script>
             <service-call name="mantle.party.CommunicationServices.create#Message" out-map="messageOut" in-map="{communicationEventTypeId:'Message',
