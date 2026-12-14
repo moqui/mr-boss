@@ -300,7 +300,7 @@ function makeRegistration(s) {
                 .sync()
                 .name(E + "reserve#Registration")
                 .parameters({
-                    registrationPolicyId: ids.webinarOfferId,
+                    eventRegistrationOfferId: ids.webinarOfferId,
                     ticketTypeId: ids.webinarTicketId,
                     quantity: 1,
                     buyerName: s.secrets.member,

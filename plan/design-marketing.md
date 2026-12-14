@@ -247,7 +247,7 @@ Shared forms have one definition at the cited owner; each mounted route is count
 | TrackingLinkDetail | Marketing/Content/TrackingLinkDetail (a sibling, as built in P15) | detail | xml (built P15) | Maintain and inspect a tracking link | TrackingCode | own | A, R | new | tracking code ID |
 | Events | Marketing/Events | list | xml (built P16; at Marketing/Events/Events) | Find campaign events and registrations | WorkEffort WetEvent | own | app | new | campaign/event filters |
 | EventDetail | Marketing/Events/EventDetail | detail | xml (built P16) | Edit the common calendar event | WorkEffort | Commons §7 | E and event rights | parity | event and campaign |
-| RegistrationSetup | Marketing/Events/RegistrationSetup | settings | xml (built P16; order rules P17) | Set tickets, capacity, forms and notices | N EventRegistrationPolicy | own | E | new | event ID |
+| RegistrationSetup | Marketing/Events/RegistrationSetup | settings | xml (built P16; order rules P17) | Set tickets, capacity, forms and notices | N EventRegistrationOffer | own | E | new | event ID |
 | Registrations | Marketing/Events/Registrations | list | xml (built P17) | Operate attendees and waitlist | N EventRegistration | own | E | new | event and states |
 | RegistrationDetail | Marketing/Events/RegistrationDetail | detail | xml (built P17) | Inspect ticket, payment, answers and attendance | N EventRegistration | own | E | new | registration ID |
 | CheckIn | Marketing/Events/CheckIn | task | xml (built P18) | Check in an eligible attendee | N EventRegistration | own | E | new | event; no token in shell |
@@ -276,7 +276,7 @@ Shared forms have one definition at the cited owner; each mounted route is count
 | VerifySubscription | PASS:Marketing/VerifySubscription | task | xml (built P7) | Confirm address control and subscription intent | N SubscriptionRequest | own public §13 | bearer token | new | none |
 | EmailPreferences | PASS:Account/EmailPreferences | task | xml (built P7; SMS scope P22) | Change the recipient's list, topic, channel and forum mail preferences | ContactListToken; PartyConsent | Commons §16, the one PASS Account page (X15); Marketing context §13 | bearer token or signed-in | new | none |
 | SubmitForm | PASS:Marketing/SubmitForm | task | xml (built P12; lead purpose P13) | Submit a published survey or lead form; the one public lead page | DbForm; FormResponse | own public §13; Sales LeadIntake context | published access policy | new | none |
-| Event | PASS:Marketing/Event | detail | xml (built P16) | View a published event's registration offer | WorkEffort; N EventRegistrationPolicy | own public §13 | public publication | new | none |
+| Event | PASS:Marketing/Event | detail | xml (built P16) | View a published event's registration offer | WorkEffort; N EventRegistrationOffer | own public §13 | public publication | new | none |
 | Register | PASS:Marketing/Register | wizard | xml (built P17) | Reserve and complete registration | N EventRegistration | own public §13 | published access policy | new | none |
 | Registration | PASS:Marketing/Registration | detail | xml (built P17) | Read or cancel one's registration | N EventRegistration | own public §13 | verified owner/capability | new | none |
 
@@ -1336,7 +1336,7 @@ join address) is on RegistrationSetup's More menu, beside Open in the calendar.
 
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
-| RegistrationPolicy | single | Define admission | occurrence, opening/closing dates, total seats, hold duration, waitlist, cancellation terms and rule (deadline hours, refund %, late cancellation; follow-up 1), public site | date-time and capacity preview | E.store#RegistrationPolicy | Odoo event; Frappe LMS batch |
+| RegistrationOffer | single | Define admission | occurrence, opening/closing dates, total seats, hold duration, waitlist, cancellation terms and rule (deadline hours, refund %, late cancellation; follow-up 1), public site | date-time and capacity preview | E.store#RegistrationOffer | Odoo event; Frappe LMS batch |
 | TicketTypes | list, editable rows | Offer free/paid places | ticket product, price source/currency, capacity, sales dates, per-order limit | product/server-search, authorized price explanation | E.store#TicketType | WorkEffortProduct; Odoo tickets |
 | RegistrationQuestions | single | Choose shared questions | DbForm, effective time, attendee/buyer scope, required consent text | shared survey builder | E.store#RegistrationForm | ProductDbForm/OrderItemFormResponse; Odoo questions |
 | EventCommunications | list, editable rows | Schedule relevant notices | trigger/offset, template, channel, recipient scope, transactional/promotional kind | preview recipients | E.store#CommunicationSchedule | Odoo event mail schedulers |
@@ -1350,7 +1350,7 @@ registration; payer data and one order-line answer cannot stand in for every att
 
 **Ticket orders are storeless by default.** A paid registration places a native sales order whose
 seller is the event's organization, with no ProductStore: tax comes from the organization's tax
-gateway through the X1 fallback, and no store promotion applies. When RegistrationPolicy names a
+gateway through the X1 fallback, and no store promotion applies. When RegistrationOffer names a
 store, the order is a store order and takes that store's tax gateway and promotions. Payment goes
 through Accounting's typed PortalPaymentAttempt coordinator with purpose `eventRegistration` (X9);
 E.start#RegistrationPayment is a thin wrapper that creates the attempt for the held order and
@@ -1390,12 +1390,12 @@ a late success after expiry enters paid-unallocated review/refund, never oversel
 Changes to sold terms preserve the accepted effective policy; materially changed event dates notify
 registrants and offer the configured cancellation path. **Needs:** MKT-EVENT, MKT-FORMS, MKT-PUBLIC.
 
-As built (impl-marketing P16): an offer is an EventRegistrationPolicy per occurrence (a series names its occurrence by the start
+As built (impl-marketing P16): an offer is an EventRegistrationOffer per occurrence (a series names its occurrence by the start
 its rule gives it; unique per event and occurrence), draft until `publish#Registration` finds it ready (an occurrence still to come
 of an event not cancelled, seats, a ticket type, each paid ticket priced, a window that closes after it opens and by the
 occurrence's end, a published site with the organization's Marketing mount, a ready transactional sending profile, a payment
 gateway of the organization or of the offer's store when a ticket has a price, the questions' form published), then published
-until `close#Registration`; policyRevision counts every change, termsRevision the terms' after publication. A ticket type keeps
+until `close#Registration`; offerRevision counts every change, termsRevision the terms' after publication. A ticket type keeps
 no amount: free (EtpFree) or a ticket product of the organization (EtpProduct, not inventoried, WorkEffortProduct WeptSales)
 priced by `get#ProductPrice` in the organization's currency (of the store when named). Capacity is never set below the places
 held, pending or confirmed (EventRegistration, whose writes are P17's). The questions are a published DbfpRegistration form of
@@ -1433,7 +1433,7 @@ As built (impl-marketing follow-up 1; §4 Nov 15, the user's calls):
   captures the authorized payment, as Shop's digital lines are billed; a place cancelled before the approval is left off the invoice and
   its share refunded from the capture (a partial cancellation's refund waits for it). An invoiced order whose places are all cancelled
   is no longer cancelled: its refunds are Accounting's payments.
-- Cancellation rule: RegistrationPolicy gains a cancellation deadline (hours before the start, a day being 24; empty: until the start),
+- Cancellation rule: RegistrationOffer gains a cancellation deadline (hours before the start, a day being 24; empty: until the start),
   a refund percentage of a confirmed place's price and tax (empty: 100) and whether a buyer may still cancel after the deadline with no
   refund; part of the accepted terms (a change after publication raises termsRevision; EventRegistrationTerms keeps the rule of each
   revision). A buyer's cancellation follows the rule of the revision the registration accepted: a confirmed place until the deadline
@@ -1442,7 +1442,7 @@ As built (impl-marketing follow-up 1; §4 Nov 15, the user's calls):
   percentage by default and may name another with the reason, recorded as EraRefundOverride; the percentage is kept on the
   registration. Register, Event and Registration state the rule in words. An authorization never captured is released whole.
 - Entry code: one code per credential revision, derived again whenever it is shown (a ticket, Send again, Show my entry code) from a
-  keyed digest of the registration and its revision with the offer's secret (EventRegistrationPolicy.entryCodeKey, made at publication,
+  keyed digest of the registration and its revision with the offer's secret (EventRegistrationOffer.entryCodeKey, made at publication,
   encrypted by the server's key, never shown): HMAC-SHA256 through the script host's `ec.resource.hmac` since follow-up 2; only its
   digest and revision are kept. A correction, a substitution, a cancellation or a
   staff reissue (E.reissue#RegistrationCode, RegistrationDetail's New entry code, with a reason: EraCodeReissued) raises the revision,
@@ -1522,7 +1522,7 @@ in with a reason, or admits a held or pending place by an override with a reason
 a wrong event, a cancelled, expired, waitlisted or review place, a cancelled event and a closed door (before a day ahead of the start
 or after twelve hours past the end) are never overridden. One attendance fact per registration (EventAttendance), its action in the
 registration's history (EraCheckedIn), so RegistrationDetail's Attendance is that history with a Checked in fact (E.`get#Attendance`).
-The shared door tablet: the route group MARKETING_CHECKIN (home CheckIn, the request parameter `registrationPolicyId` fixed to the
+The shared door tablet: the route group MARKETING_CHECKIN (home CheckIn, the request parameter `eventRegistrationOfferId` fixed to the
 offer at registration) admits CheckIn, its checkIn and scanResolve transitions alone; its display account holds the bundle
 BOSS_MARKETING_CHECKIN_DEVICE alone (MARKETING_CHECKIN); its requests get no Marketing context and see the desk, the scan and the
 attendee as a first name and initial, never a search, a buyer, a payment or answers. The check-in services accept MARKETING_CHECKIN
@@ -2183,7 +2183,7 @@ handed to Sales on the server after the request commits (§10 LeadRules), the re
 No staff attendee list, private calendar resources or internal campaign budget is public. Availability
 is advisory until reservation. **Needs:** MKT-EVENT, MKT-PUBLIC.
 
-As built (impl-marketing P16): `getMarketingEvent` (GET `marketing/event`: siteId, registrationPolicyId; read only, in no
+As built (impl-marketing P16): `getMarketingEvent` (GET `marketing/event`: siteId, eventRegistrationOfferId; read only, in no
 TOKEN_WRITES list) over P.`get#Event`, rendered at `Marketing/Event?offer={id}`: a published offer of the site's organization on
 that site for an occurrence still to come, its public title and description (as text, never the event's own name or notes),
 dates in the offer's zone, where or "online" (the call link goes to registrants only), each ticket's price text and advisory
@@ -2293,7 +2293,7 @@ there is no parallel Marketing version/snapshot system for configuration history
 | TrackingCode, extended; MarketingTrackingEvent | Native redirect/campaign/type/lifetimes, typed UTM fields and organization; event ID, code, opaque visitor key, recipient when permitted, site, timestamp, observed kind and automation evidence | Captured on the authority through the PASS facade (X10); native visit/order/return joins retained; consent-aware observations are distinct from confirmed outcomes |
 | MarketingOutcomeLink | organization/outcome type/native key/model key, primary campaign, evidence source/time, decision/correction metadata | One primary credit per outcome; source allocations and native order/invoice links prevent duplicate revenue |
 | RegistrationEvent (impl-marketing P16, F107) | event, organization, who and when | The organization that offers an event's registration, kept once; the event stays the calendar's |
-| EventRegistrationPolicy / EventTicketType | event occurrence, effective offer/terms, site, registration window, capacity/hold/waitlist, ticket product and pricing source | One authoritative capacity domain per occurrence and per ticket; accepted terms referenced by registrations |
+| EventRegistrationOffer / EventTicketType | event occurrence, effective offer/terms, site, registration window, capacity/hold/waitlist, ticket product and pricing source | One authoritative capacity domain per occurrence and per ticket; accepted terms referenced by registrations |
 | EventRegistration | registration ID, occurrence/ticket, attendee/buyer party, hold expiry/state, native order/item/payment references, source campaign, response ID, entry credential digest/revision | Attendee identity separate from payer/order; unique source/request allocation; financial facts remain in native records |
 | EventAttendance (impl-marketing P18) | registration (one fact each), offer, event, organization, attendee, ticket, method (entry code, found by name, a manager's override), the state then, the code's revision, reason, device, who and when, operation key | Check-in once per registration, a repeat answering the first; the attendance reports and the "attended" triggers read it |
 | EventReservation / EventRegistrationTerms (impl-marketing P17) | a request's buyer, request key (unique per offer), terms revision, order and payment; an offer's terms, cancellation terms, cancellation rule (follow-up 1: deadline hours, refund percentage, late cancellation) and consent text per terms revision | A repeat answers the first; the words and rule a registrant accepted survive a later change of the offer |

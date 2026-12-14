@@ -4,7 +4,7 @@
 // checked in with a reason; nothing scrolls sideways. The data is MarketingCheckInFixtures' (which also checks that cancelling an event
 // stops its pending reminders); the rules are mr-mantle's EventCheckIn.
 // Run: ./moq accept mr-boss --spec MarketingCheckInWalk
-const door = "/qapps/Marketing/Events/CheckIn?registrationPolicyId=MKT_DOOR_SPEC_OFFER_OPEN"
+const door = "/qapps/Marketing/Events/CheckIn?eventRegistrationOfferId=MKT_DOOR_SPEC_OFFER_OPEN"
 let page = null
 const codes = {}
 spec({

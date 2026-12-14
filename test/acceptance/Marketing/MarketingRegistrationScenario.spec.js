@@ -39,10 +39,10 @@ function visitor(service, input) {
         login("john.doe")
     }
 }
-const reserve = (siteId, registrationPolicyId, ticketTypeId, email) =>
+const reserve = (siteId, eventRegistrationOfferId, ticketTypeId, email) =>
     visitor("reserve#Registration", {
         siteId,
-        registrationPolicyId,
+        eventRegistrationOfferId,
         lines: JSON.stringify([{ticketTypeId, quantity: 1}]),
         buyerName: "Scenario buyer",
         buyerEmail: email,
@@ -178,13 +178,13 @@ function seller(key, approvalOn) {
             organizationPartyId: org,
             createdDate: new Date()
         })
-        mantle.make("mantle.work.registration.EventRegistrationPolicy", {
-            registrationPolicyId: prefix + "_OFFER_" + key,
+        mantle.make("mantle.work.registration.EventRegistrationOffer", {
+            eventRegistrationOfferId: prefix + "_OFFER_" + key,
             workEffortId,
             occurrenceStart: new Date(start),
             occurrenceEnd: new Date(start + 3 * 3600000),
             organizationPartyId: org,
-            statusId: "ErpPublished",
+            statusId: "EroPublished",
             publicTitle: "Scenario workshop " + key,
             timeZone: "UTC",
             siteId: site,
@@ -193,13 +193,13 @@ function seller(key, approvalOn) {
             waitlistEnabled: "Y",
             termsText: "Scenario terms",
             questionScopeEnumId: "ErqAttendee",
-            policyRevision: 1,
+            offerRevision: 1,
             termsRevision: 0,
             publishedDate: new Date()
         })
         mantle.make("mantle.work.registration.EventTicketType", {
             ticketTypeId: prefix + "_TT_" + key,
-            registrationPolicyId: prefix + "_OFFER_" + key,
+            eventRegistrationOfferId: prefix + "_OFFER_" + key,
             ticketName: "Seat",
             priceSourceEnumId: "EtpProduct",
             productId: prefix + "_SEAT_" + key,

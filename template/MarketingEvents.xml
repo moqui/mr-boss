@@ -54,72 +54,72 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="storeOffer">
         <actions>
-            <service-call name="mantle.work.EventRegistrationServices.store#RegistrationPolicy" out-map="stored"
-                    in-map="{registrationPolicyId:(registrationPolicyId || null), expectedRevision:(expectedRevision || null),
-                        workEffortId:(registrationPolicyId ? null : workEffortId), occurrenceStart:(occurrenceStart ? new Date(Number(occurrenceStart)) : null),
+            <service-call name="mantle.work.EventRegistrationServices.store#RegistrationOffer" out-map="stored"
+                    in-map="{eventRegistrationOfferId:(eventRegistrationOfferId || null), expectedRevision:(expectedRevision || null),
+                        workEffortId:(eventRegistrationOfferId ? null : workEffortId), occurrenceStart:(occurrenceStart ? new Date(Number(occurrenceStart)) : null),
                         publicTitle:(publicTitle ?? null), publicDescription:(publicDescription ?? null), timeZone:(timeZone || null),
                         siteId:(siteId ?? null), productStoreId:(productStoreId ?? null), opensDate:(opensDate || null),
                         closesDate:(closesDate || null), totalSeats:(totalSeats ?? null), holdMinutes:(holdMinutes || null),
                         waitlistEnabled:(waitlistEnabled || 'N'), waitlistLimit:(waitlistLimit ?? null), termsText:(termsText ?? null),
                         cancellationTerms:(cancellationTerms ?? null), cancelDeadlineHours:(cancelDeadlineHours ?? null),
-                        refundPercent:(refundPercent ?? null), lateCancelAllowed:(registrationPolicyId || lateCancelAllowed ? (lateCancelAllowed || 'N') : null),
+                        refundPercent:(refundPercent ?? null), lateCancelAllowed:(eventRegistrationOfferId || lateCancelAllowed ? (lateCancelAllowed || 'N') : null),
                         sendingProfileId:(sendingProfileId ?? null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${registrationPolicyId ? 'Offer saved' : 'Offer added'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${eventRegistrationOfferId ? 'Offer saved' : 'Offer added'}</message></if>
         </actions>
         <default-response url=".">
-            <parameter name="workEffortId"/><parameter name="registrationPolicyId" from="stored?.registrationPolicyId || registrationPolicyId"/></default-response>
+            <parameter name="workEffortId"/><parameter name="eventRegistrationOfferId" from="stored?.eventRegistrationOfferId || eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="storeTicket">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.store#TicketType"
-                    in-map="{ticketTypeId:(ticketTypeId || null), registrationPolicyId:(ticketTypeId ? null : registrationPolicyId),
+                    in-map="{ticketTypeId:(ticketTypeId || null), eventRegistrationOfferId:(ticketTypeId ? null : eventRegistrationOfferId),
                         expectedRevision:(expectedRevision || null), action:(action || null), ticketName:(ticketName || null),
                         priceSourceEnumId:(priceSourceEnumId || null), productId:(productId || null), capacity:(capacity ?? null),
                         salesFromDate:(salesFromDate || null), salesThruDate:(salesThruDate || null), perOrderLimit:(perOrderLimit || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${action == 'end' ? 'Ticket type ended' : 'Ticket type saved'}</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="storeQuestions">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.store#RegistrationForm"
-                    in-map="{registrationPolicyId:registrationPolicyId, expectedRevision:(expectedRevision || null), formId:(formId ?? ''),
+                    in-map="{eventRegistrationOfferId:eventRegistrationOfferId, expectedRevision:(expectedRevision || null), formId:(formId ?? ''),
                         questionScopeEnumId:(questionScopeEnumId || null), consentText:(consentText ?? null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Registration questions saved</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="storeNotice">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.store#CommunicationSchedule"
-                    in-map="{scheduleId:(scheduleId || null), registrationPolicyId:(scheduleId ? null : registrationPolicyId),
+                    in-map="{scheduleId:(scheduleId || null), eventRegistrationOfferId:(scheduleId ? null : eventRegistrationOfferId),
                         expectedRevision:(expectedRevision || null), action:(action || null), triggerEnumId:(triggerEnumId || null),
                         offsetMinutes:(offsetMinutes ?? null), messageTemplateId:(messageTemplateId || null),
                         recipientScopeEnumId:(recipientScopeEnumId || null), purposeEnumId:(purposeEnumId || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${action == 'end' ? 'Notice ended' : 'Notice saved'}</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="publishOffer">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.publish#Registration" out-map="published"
-                    in-map="{registrationPolicyId:registrationPolicyId, expectedRevision:(expectedRevision || null)}"/>
+                    in-map="{eventRegistrationOfferId:eventRegistrationOfferId, expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Registration published${published?.publicUrl ? ': ' + published.publicUrl : ''}</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="closeOffer">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.close#Registration"
-                    in-map="{registrationPolicyId:registrationPolicyId, expectedRevision:(expectedRevision || null), reason:(reason || null)}"/>
+                    in-map="{eventRegistrationOfferId:eventRegistrationOfferId, expectedRevision:(expectedRevision || null), reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Registration closed</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="addVideoCall">
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.EventRegistrationServices.add#EventVideoCall" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Video call added; registrants get its link with their confirmation</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <widgets>

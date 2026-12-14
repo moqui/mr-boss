@@ -788,8 +788,8 @@ feature("a door tablet opens CheckIn for its offer alone; every other Marketing 
             registered,
             html: request(door, {}),
             island: request(door, {}, "qvt"),
-            // the framework puts the registered offer under registrationPolicyId whatever the browser sends
-            otherOffer: request(door, {registrationPolicyId: "BOSS_MKT_OFFER_WORKSHOP"}, "qvt"),
+            // the framework puts the registered offer under eventRegistrationOfferId whatever the browser sends
+            otherOffer: request(door, {eventRegistrationOfferId: "BOSS_MKT_OFFER_WORKSHOP"}, "qvt"),
             scan: request(door + "/scanResolve", {
                 scanForm: "EntryLookup",
                 scanField: "entryCode",

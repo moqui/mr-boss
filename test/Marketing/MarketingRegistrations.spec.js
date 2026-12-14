@@ -16,7 +16,7 @@ spec({
         entered = asUser(users.events, () =>
             system(() => {
                 const reserved = invoke(E + "reserve#Registration", {
-                    registrationPolicyId: ids.webinarOfferId,
+                    eventRegistrationOfferId: ids.webinarOfferId,
                     ticketTypeId: ids.webinarTicketId,
                     quantity: 1,
                     buyerName: "Spec Attendee",

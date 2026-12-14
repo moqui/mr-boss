@@ -351,7 +351,7 @@ function sweepMade() {
     const made = asUser(users.events, () =>
         system(() => {
             const reserved = invoke(E + "reserve#Registration", {
-                registrationPolicyId: ids.webinarOfferId,
+                eventRegistrationOfferId: ids.webinarOfferId,
                 ticketTypeId: ids.webinarTicketId,
                 quantity: 1,
                 buyerName: "Sweep Attendee",
@@ -406,10 +406,10 @@ const sweepRecords = (made = {}) => ({
     "Content/KnowledgeTui": made.blogPageId ? {wikiPageId: made.blogPageId} : {wikiSpaceId: ids.blogSpaceId},
     "Content/TrackingLinkDetail": {trackingCodeId: ids.trackingLinkId},
     "Events/EventDetail": {workEffortId: ids.webinarEventId},
-    "Events/RegistrationSetup": {workEffortId: ids.webinarEventId, registrationPolicyId: ids.webinarOfferId},
-    "Events/Registrations": {workEffortId: ids.webinarEventId, registrationPolicyId: ids.webinarOfferId},
+    "Events/RegistrationSetup": {workEffortId: ids.webinarEventId, eventRegistrationOfferId: ids.webinarOfferId},
+    "Events/Registrations": {workEffortId: ids.webinarEventId, eventRegistrationOfferId: ids.webinarOfferId},
     "Events/RegistrationDetail": {registrationId: made.registrationId || ""},
-    "Events/CheckIn": {registrationPolicyId: ids.webinarOfferId},
+    "Events/CheckIn": {eventRegistrationOfferId: ids.webinarOfferId},
     "Surveys/SurveyDetail": {formId: ids.surveyFormId},
     "Surveys/SurveyDistribution": {publicationId: ids.surveyPublicationId},
     "Surveys/Responses": {formId: ids.surveyFormId},
@@ -440,7 +440,7 @@ function sweepExtras() {
         ["Audiences/SegmentDetail", {marketSegmentId: ids.vipSegmentId}],
         ["Audiences/ListDetail", {contactListId: ids.vipListId}],
         ["Automations/EnrollmentDetail", {automationEnrollmentId: ids.stoppedEnrollmentId}],
-        ["Events/RegistrationSetup", {workEffortId: ids.workshopEventId, registrationPolicyId: ids.workshopOfferId}],
+        ["Events/RegistrationSetup", {workEffortId: ids.workshopEventId, eventRegistrationOfferId: ids.workshopOfferId}],
         ["Surveys/ResponseDetail", {formResponseId: ids.invitedResponseId}],
         ["Surveys/SurveyDistribution", {publicationId: ids.invitedPublicationId}],
         ["Surveys/SurveyDistribution", {publicationId: ids.leadPublicationId}],

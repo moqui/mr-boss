@@ -23,8 +23,8 @@ const one = (entity, fields) => ec.entity.find(entity).condition(fields).disable
 // an event of Retail with a published free offer starting startMs: the offer's id
 function offerOf(key, title, startMs) {
     const workEffortId = prefix + "_EV_" + key
-    const registrationPolicyId = prefix + "_OFFER_" + key
-    if (one("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId})) return registrationPolicyId
+    const eventRegistrationOfferId = prefix + "_OFFER_" + key
+    if (one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId})) return eventRegistrationOfferId
     make("mantle.work.effort.WorkEffort", {
         workEffortId,
         workEffortTypeEnumId: "WetEvent",
@@ -35,33 +35,33 @@ function offerOf(key, title, startMs) {
         location: "Ziziwork garden centre"
     })
     make("mantle.work.registration.RegistrationEvent", {workEffortId, organizationPartyId: org, createdDate: new Date()})
-    make("mantle.work.registration.EventRegistrationPolicy", {
-        registrationPolicyId,
+    make("mantle.work.registration.EventRegistrationOffer", {
+        eventRegistrationOfferId,
         workEffortId,
         organizationPartyId: org,
         occurrenceStart: new Date(startMs),
         occurrenceEnd: new Date(startMs + 3 * hourMs),
-        statusId: "ErpPublished",
+        statusId: "EroPublished",
         publicTitle: title,
         timeZone: "America/Denver",
         totalSeats: 30,
         holdMinutes: 15,
-        policyRevision: 1,
+        offerRevision: 1,
         termsRevision: 0,
         publishedDate: new Date()
     })
     make("mantle.work.registration.EventTicketType", {
-        ticketTypeId: registrationPolicyId + "_T",
-        registrationPolicyId,
+        ticketTypeId: eventRegistrationOfferId + "_T",
+        eventRegistrationOfferId,
         ticketName: "Free place",
         priceSourceEnumId: "EtpFree",
         sequenceNum: 1,
         fromDate: new Date(Date.now() - 86400000)
     })
-    return registrationPolicyId
+    return eventRegistrationOfferId
 }
 // a confirmed place of a new person: its id, and its entry code kept for the walk when asked
-function placeOf(registrationPolicyId, firstName, keepCode) {
+function placeOf(eventRegistrationOfferId, firstName, keepCode) {
     const registrationId = prefix + "_R_" + firstName.toUpperCase()
     if (one("mantle.work.registration.EventRegistration", {registrationId})) return registrationId
     const partyId = prefix + "_P_" + firstName.toUpperCase()
@@ -69,8 +69,8 @@ function placeOf(registrationPolicyId, firstName, keepCode) {
     make("mantle.party.Person", {partyId, firstName, lastName: "Gardener"})
     make("mantle.work.registration.EventRegistration", {
         registrationId,
-        registrationPolicyId,
-        ticketTypeId: registrationPolicyId + "_T",
+        eventRegistrationOfferId,
+        ticketTypeId: eventRegistrationOfferId + "_T",
         attendeePartyId: partyId,
         buyerPartyId: partyId,
         statusId: "EvrConfirmed",
@@ -110,13 +110,13 @@ feature("Retail's open evening is under way with Nora's, Pia's and Owen's places
             .condition("registrationId", owen)
             .updateAll({statusId: "EvrCancelled"})
         return {
-            offer: one("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: offer}),
+            offer: one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: offer}),
             nora: one("moqui.basic.Enumeration", {enumId: prefix + "_CODE_NORA"}),
             owen: one("mantle.work.registration.EventRegistration", {registrationId: owen})
         }
     },
     then(r) {
-        r.offer.statusId == "ErpPublished"
+        r.offer.statusId == "EroPublished"
         r.nora.description.startsWith("EV")
         r.owen.statusId == "EvrCancelled"
     }
@@ -130,7 +130,7 @@ feature("cancelling an event stops its pending reminders", {
         if (!one("mantle.work.registration.EventCommunicationSchedule", {scheduleId: prefix + "_REMINDER"}))
             make("mantle.work.registration.EventCommunicationSchedule", {
                 scheduleId: prefix + "_REMINDER",
-                registrationPolicyId: offer,
+                eventRegistrationOfferId: offer,
                 triggerEnumId: "EctBeforeStart",
                 offsetMinutes: 3 * 24 * 60,
                 channelEnumId: "MdcEmail",

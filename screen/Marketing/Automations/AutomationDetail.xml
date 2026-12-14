@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="ruleValues" from="{marketingAutomationId:marketingAutomationId, expectedRevision:automation.revision, automationName:automation.automationName,
                 description:automation.description, contactListId:automation.contactListId, sendingProfileId:automation.sendingProfileId,
                 triggerEnumId:automation.triggerEnumId, triggerSegmentId:automation.triggerSegmentId, formPublicationId:automation.formPublicationId, productStoreId:automation.productStoreId,
-                registrationPolicyId:automation.registrationPolicyId, goalSegmentId:automation.goalSegmentId, reentryEnumId:automation.reentryEnumId, reentryCooldownDays:automation.reentryCooldownDays,
+                eventRegistrationOfferId:automation.eventRegistrationOfferId, goalSegmentId:automation.goalSegmentId, reentryEnumId:automation.reentryEnumId, reentryCooldownDays:automation.reentryCooldownDays,
                 timeZone:automation.timeZone}"/>
         <!-- P22: an automation of a list of phone numbers sends text messages: its send steps are Send SMS -->
         <set field="isSms" from="automation.channelEnumId == 'MdcSms'"/>
@@ -222,11 +222,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </drop-down>
                                             </default-field>
                                         </field>
-                                        <field name="registrationPolicyId">
+                                        <field name="eventRegistrationOfferId">
                                             <default-field title="Event" tooltip="For a registration or attendance trigger">
                                                 <drop-down allow-empty="true">
                                                     <dynamic-options transition="choices" server-search="true" min-length="0"
-                                                            parameter-map="{choice:'registrationOffers', organizationPartyId:automation.organizationPartyId, selected:automation.registrationPolicyId}"/>
+                                                            parameter-map="{choice:'registrationOffers', organizationPartyId:automation.organizationPartyId, selected:automation.eventRegistrationOfferId}"/>
                                                 </drop-down>
                                             </default-field>
                                         </field>

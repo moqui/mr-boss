@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Marketing › Events › Check in (design-marketing §9 CheckIn; style-guide §3 task, §7 handheld; impl-marketing P18, F83; CX-DEVICE): one
-    offer's door (registrationPolicyId: one occurrence's EventRegistrationPolicy; with workEffortId alone, the event's offers to choose).
+    offer's door (eventRegistrationOfferId: one occurrence's EventRegistrationOffer; with workEffortId alone, the event's offers to choose).
     Online only. The desk says how many are in; EntryLookup reads an entry code by scan-input (a keyboard-wedge scanner or the code
     typed; the resolver, resolve#EntryCode, shows who it is and whether they may enter, which is EntryDecision) and Confirm checks them
     in (RecordEntry, checkIn#Registration, the scan's id as the operation key, so a double scan answers the first). An events manager
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Check in" default-menu-include="false" standalone="true" history="false" density="handheld"
         screen-theme-type-enum-id="STT_INTERNAL_QUASAR">
-    <parameter name="registrationPolicyId"/>
+    <parameter name="eventRegistrationOfferId"/>
     <parameter name="workEffortId"/>
     <parameter name="term"/>
 
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             ec.message.pushErrors()
             try {
                 checked = ec.service.sync().name('mantle.work.EventRegistrationServices.checkIn#Registration').parameters({
-                    registrationPolicyId: given('registrationPolicyId'), entryCode: given('entryCode') || given('entryCode_scanText'),
+                    eventRegistrationOfferId: given('eventRegistrationOfferId'), entryCode: given('entryCode') || given('entryCode_scanText'),
                     registrationId: given('registrationId'), reason: given('reason'), override: given('override') === 'Y',
                     expectedRevision: given('expectedRevision'), operationKey: given('operationKey')
                 }).requireNewTransaction(true).call()
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                     : ec.l10n.localize('checked in') + (decision.ticketText ? ' · ' + decision.ticketText : '')), checked.repeated ? 'warning' : 'success')
             }
         ]]></script></actions>
-        <default-response url="."><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="eventRegistrationOfferId"/></default-response>
     </transition>
 
     <actions>
@@ -76,29 +76,29 @@ along with this software (see the LICENSE.md file). If not, see
             onDevice = !!UserSecurityChecks.currentDevice()
             canStaff = !onDevice && !!marketing.capabilities?.checkInRead
             offerList = []
-            if (canStaff && !registrationPolicyId && workEffortId) {
+            if (canStaff && !eventRegistrationOfferId && workEffortId) {
                 // an event's offers to choose (published or closed); one alone is chosen
                 ec.message.pushErrors()
                 try {
                     const setup = ec.service.sync().name('mantle.work.EventRegistrationServices.get#EventSetup')
                         .parameters({workEffortId}).requireNewTransaction(true).call() || {}
-                    offerList = Array.from(setup.offers || []).filter(offer => offer.statusId === 'ErpPublished' || offer.statusId === 'ErpClosed')
+                    offerList = Array.from(setup.offers || []).filter(offer => offer.statusId === 'EroPublished' || offer.statusId === 'EroClosed')
                 } catch (error) {
                     offerList = []
                 } finally {
                     ec.message.clearErrors()
                     ec.message.popErrors()
                 }
-                if (offerList.length === 1) registrationPolicyId = offerList[0].registrationPolicyId
+                if (offerList.length === 1) eventRegistrationOfferId = offerList[0].eventRegistrationOfferId
             }
             desk = null
             candidates = []
             notAvailable = null
-            if (registrationPolicyId && (onDevice || canStaff)) {
+            if (eventRegistrationOfferId && (onDevice || canStaff)) {
                 ec.message.pushErrors()
                 try {
                     const previewed = ec.service.sync().name('mantle.work.EventRegistrationServices.preview#CheckIn')
-                        .parameters({registrationPolicyId, term: canStaff && term ? term : null}).requireNewTransaction(true).call() || {}
+                        .parameters({eventRegistrationOfferId, term: canStaff && term ? term : null}).requireNewTransaction(true).call() || {}
                     if (ec.message.hasError()) notAvailable = ec.message.getErrorsString()
                     desk = previewed.desk || null
                     candidates = Array.from(previewed.candidates || [])
@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             }
             eventsPath = marketing.sharedLinks?.['Events/Events'] || null
-            lookupValues = {registrationPolicyId, term}
+            lookupValues = {eventRegistrationOfferId, term}
             deskText = desk ? desk.checkedInCount + (desk.expectedCount != null ? ' ' + ec.l10n.localize('of') + ' ' + desk.expectedCount : '') + ' '
                 + ec.l10n.localize('checked in') : ''
             if (sri.getRenderMode() == 'html') {
@@ -186,7 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <section name="ChooseOffer" condition="canStaff &amp;&amp; !registrationPolicyId">
+                <section name="ChooseOffer" condition="canStaff &amp;&amp; !eventRegistrationOfferId">
                     <widgets>
                         <label text="Check in" type="h5"/>
                         <label text="Choose the occurrence whose door you keep." type="p" style="m-muted" condition="offerList.length"/>
@@ -194,14 +194,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="m-muted" condition="!offerList.length"/>
                         <section-iterate name="OfferChoices" list="offerList" entry="offer">
                             <widgets>
-                                <link url="." text="${offer.publicTitle || offer.registrationPolicyId} · ${offer.occurrenceText}" link-type="anchor-button"
-                                        icon="sym_o_door_open" parameter-map="{registrationPolicyId:offer.registrationPolicyId, workEffortId:null}"/>
+                                <link url="." text="${offer.publicTitle || offer.eventRegistrationOfferId} · ${offer.occurrenceText}" link-type="anchor-button"
+                                        icon="sym_o_door_open" parameter-map="{eventRegistrationOfferId:offer.eventRegistrationOfferId, workEffortId:null}"/>
                             </widgets>
                         </section-iterate>
                         <link url="${eventsPath}" text="Back to events" link-type="anchor" condition="eventsPath"/>
                     </widgets>
                 </section>
-                <section name="DoorNotAvailable" condition="registrationPolicyId &amp;&amp; (onDevice || canStaff) &amp;&amp; !desk">
+                <section name="DoorNotAvailable" condition="eventRegistrationOfferId &amp;&amp; (onDevice || canStaff) &amp;&amp; !desk">
                     <widgets>
                         <container-box type="warning">
                             <box-header title="Not available"/>
@@ -223,12 +223,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- EntryLookup, EntryDecision and RecordEntry: the scan shows who it is and whether they may enter; Confirm checks
                             them in -->
                         <form-single name="EntryLookup" transition="checkIn" focus-field="entryCode">
-                            <field name="registrationPolicyId"><default-field><hidden/></default-field></field>
+                            <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                             <field name="entryCode">
                                 <default-field title="Entry code" tooltip="Scan the attendee's ticket, or type the code on it">
                                     <scan-input resolver="mantle.work.EventRegistrationServices.resolve#EntryCode" allowed-types="ticket"
                                             confirm="true" scan-id-field="operationKey" placeholder="Scan a ticket">
-                                        <parameter name="registrationPolicyId"/>
+                                        <parameter name="eventRegistrationOfferId"/>
                                     </scan-input>
                                 </default-field>
                             </field>
@@ -239,7 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="AttendeeLookup" condition="canStaff">
                             <widgets>
                                 <form-single name="FindAttendee" transition="." map="lookupValues">
-                                    <field name="registrationPolicyId"><default-field><hidden/></default-field></field>
+                                    <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                                     <field name="term"><default-field title="Find an attendee" tooltip="A name, an address or a registration"><text-find size="24" hide-options="true"/></default-field></field>
                                     <field name="submitButton"><default-field title=""><submit text="Find"/></default-field></field>
                                 </form-single>
@@ -265,8 +265,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <label text="${eligible ? 'Their place is confirmed; say why they come in without their entry code.' : decisionText + ': an override records the attendance and changes neither the place nor its payment.'}"
                                                                 type="p" style="m-muted"/>
                                                         <form-single name="CheckInByName" transition="checkIn"
-                                                                map="{registrationPolicyId:registrationPolicyId, registrationId:registrationId, expectedRevision:expectedRevision, override:(eligible ? 'N' : 'Y'), operationKey:('name-' + registrationId + '-' + ec.l10n.format(ec.user.nowTimestamp, 'yyyyMMddHHmmss'))}">
-                                                            <field name="registrationPolicyId"><default-field><hidden/></default-field></field>
+                                                                map="{eventRegistrationOfferId:eventRegistrationOfferId, registrationId:registrationId, expectedRevision:expectedRevision, override:(eligible ? 'N' : 'Y'), operationKey:('name-' + registrationId + '-' + ec.l10n.format(ec.user.nowTimestamp, 'yyyyMMddHHmmss'))}">
+                                                            <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                                                             <field name="registrationId"><default-field><hidden/></default-field></field>
                                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                             <field name="override"><default-field><hidden/></default-field></field>

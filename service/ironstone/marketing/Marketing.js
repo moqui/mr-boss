@@ -502,13 +502,13 @@ const recordKinds = {
         read: (userScope, registrationId) => {
             if (!userScope.capabilities.eventManage) return null
             const row = one("mantle.work.registration.EventRegistration", {registrationId})
-            const policy = row
-                ? one("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: row.registrationPolicyId})
+            const offer = row
+                ? one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: row.eventRegistrationOfferId})
                 : null
-            if (!policy || !covers(userScope, policy.organizationPartyId)) return null
+            if (!offer || !covers(userScope, offer.organizationPartyId)) return null
             return {
-                organizationPartyId: policy.organizationPartyId,
-                label: "Registration " + registrationId + " · " + (policy.publicTitle || ""),
+                organizationPartyId: offer.organizationPartyId,
+                label: "Registration " + registrationId + " · " + (offer.publicTitle || ""),
                 detail: row.statusId || ""
             }
         }
@@ -633,12 +633,12 @@ function audienceParty(userScope, partyId) {
         )
     )
         return true
-    const policyIds = idsOf(
+    const offerIds = idsOf(
         "mantle.work.registration.EventRegistration",
         {attendeePartyId: partyId},
-        "registrationPolicyId"
-    ).concat(idsOf("mantle.work.registration.EventRegistration", {buyerPartyId: partyId}, "registrationPolicyId"))
-    if (ownedIn("mantle.work.registration.EventRegistrationPolicy", "registrationPolicyId", policyIds, "organizationPartyId"))
+        "eventRegistrationOfferId"
+    ).concat(idsOf("mantle.work.registration.EventRegistration", {buyerPartyId: partyId}, "eventRegistrationOfferId"))
+    if (ownedIn("mantle.work.registration.EventRegistrationOffer", "eventRegistrationOfferId", offerIds, "organizationPartyId"))
         return true
     return ownedIn(
         "mantle.party.FormPublication",
@@ -1289,25 +1289,25 @@ const choiceSources = {
         const ids = choiceOrganizations(userScope, p)
         if (!ids.length) return []
         const label = row =>
-            (row.publicTitle || row.registrationPolicyId) + (row.occurrenceStart ? " · " + lib.dateText(row.occurrenceStart) : "")
-        let query = find("mantle.work.registration.EventRegistrationPolicy")
+            (row.publicTitle || row.eventRegistrationOfferId) + (row.occurrenceStart ? " · " + lib.dateText(row.occurrenceStart) : "")
+        let query = find("mantle.work.registration.EventRegistrationOffer")
             .condition("organizationPartyId", "in", ids)
-            .condition("statusId", "in", ["ErpPublished", "ErpClosed"])
+            .condition("statusId", "in", ["EroPublished", "EroClosed"])
             .orderBy("-occurrenceStart")
             .limit(choiceLimit)
-        if (term) query = query.condition(textCondition(["registrationPolicyId", "publicTitle"], term))
-        const options = Array.from(query.list()).map(row => ({value: row.registrationPolicyId, label: label(row)}))
+        if (term) query = query.condition(textCondition(["eventRegistrationOfferId", "publicTitle"], term))
+        const options = Array.from(query.list()).map(row => ({value: row.eventRegistrationOfferId, label: label(row)}))
         return withSelected(
             options,
             selected,
             id =>
                 ids.includes(
-                    one("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: id})?.organizationPartyId
+                    one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: id})?.organizationPartyId
                 ),
             id =>
                 label(
-                    one("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: id}) || {
-                        registrationPolicyId: id
+                    one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: id}) || {
+                        eventRegistrationOfferId: id
                     }
                 )
         )
@@ -2008,29 +2008,29 @@ function callContext(p) {
             .limit(100)
             .list()
     )
-    const policyIds = Array.from(new Set(registrations.map(row => row.registrationPolicyId).filter(Boolean)))
-    const policies = {}
-    if (policyIds.length)
+    const offerIds = Array.from(new Set(registrations.map(row => row.eventRegistrationOfferId).filter(Boolean)))
+    const offers = {}
+    if (offerIds.length)
         for (const row of Array.from(
-            find("mantle.work.registration.EventRegistrationPolicy")
-                .condition("registrationPolicyId", "in", policyIds)
+            find("mantle.work.registration.EventRegistrationOffer")
+                .condition("eventRegistrationOfferId", "in", offerIds)
                 .condition("organizationPartyId", "in", ids)
                 .condition("occurrenceEnd", "greater-than", ec.user.nowTimestamp)
                 .list()
         ))
-            policies[row.registrationPolicyId] = row
+            offers[row.eventRegistrationOfferId] = row
     const recordList = []
     for (const row of registrations) {
-        const policy = policies[row.registrationPolicyId]
-        if (!policy || recordList.length >= 20) continue
+        const offer = offers[row.eventRegistrationOfferId]
+        if (!offer || recordList.length >= 20) continue
         recordList.push({
             title:
                 L("Registration") +
                 " " +
                 row.registrationId +
                 ": " +
-                (policy.publicTitle || policy.registrationPolicyId) +
-                (policy.occurrenceStart ? " · " + ec.l10n.format(policy.occurrenceStart, "yyyy-MM-dd HH:mm") : ""),
+                (offer.publicTitle || offer.eventRegistrationOfferId) +
+                (offer.occurrenceStart ? " · " + ec.l10n.format(offer.occurrenceStart, "yyyy-MM-dd HH:mm") : ""),
             status: statusName(row.statusId),
             url:
                 sharedPath("Marketing", "Events/RegistrationDetail") + "?registrationId=" + encodeURIComponent(row.registrationId)

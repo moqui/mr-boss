@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     Sales source, the questions mapped to the lead's name, organization, email and phone and to its notes, a condition, the notice the
     page shows; a change starts a new rule from now, at the revision read), Preview (what the latest answer, or a sample, would hand to
     Sales) and Handoffs (the counts and each capture's state, attempts and reason, with Try again for a failed one: a reason, each
-    handoff under its own operation key, so Sales' first lead answers). P18: an event offer's rule (registrationPolicyId and
+    handoff under its own operation key, so Sales' first lead answers). P18: an event offer's rule (eventRegistrationOfferId and
     triggerEnumId, registered or attended) takes the team and source alone: the attendee's own name and address go to Sales, no
     answer. Marketing's own context (`marketing`): the Leads area's
     `sharedLinks` are Sales'. -->
@@ -27,13 +27,13 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Lead rule" default-menu-include="false">
     <parameter name="leadRuleId"/>
     <parameter name="publicationId"/>
-    <parameter name="registrationPolicyId"/>
+    <parameter name="eventRegistrationOfferId"/>
     <parameter name="triggerEnumId"/>
     <transition name="storeLeadRule">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.store#LeadRule" out-map="stored"
                     in-map="{leadRuleId:(leadRuleId || null), publicationId:(leadRuleId ? null : (publicationId || null)),
-                        registrationPolicyId:(leadRuleId ? null : (registrationPolicyId || null)), triggerEnumId:(leadRuleId ? null : (triggerEnumId || null)),
+                        eventRegistrationOfferId:(leadRuleId ? null : (eventRegistrationOfferId || null)), triggerEnumId:(leadRuleId ? null : (triggerEnumId || null)),
                         expectedRevision:(expectedRevision || null),
                         ruleName:(ruleName ?? ''), teamPartyId:(teamPartyId ?? ''), dataSourceId:(dataSourceId ?? ''),
                         nameFieldName:(nameFieldName ?? ''), organizationFieldName:(organizationFieldName ?? ''), emailFieldName:(emailFieldName ?? ''),
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="success">${stored.created ? 'Made the lead rule: the form\'s answers go to the team\'s queue' : 'Saved: the changed rule applies from now'}</message>
         </actions>
         <default-response url="."><parameter name="leadRuleId" from="stored.leadRuleId"/></default-response>
-        <error-response url="."><parameter name="leadRuleId"/><parameter name="publicationId"/><parameter name="registrationPolicyId"/>
+        <error-response url="."><parameter name="leadRuleId"/><parameter name="publicationId"/><parameter name="eventRegistrationOfferId"/>
             <parameter name="triggerEnumId"/></error-response>
     </transition>
     <transition name="endLeadRule">
@@ -67,10 +67,10 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="leadRuleId"/></error-response>
     </transition>
     <actions>
-        <if condition="leadRuleId || publicationId || registrationPolicyId">
+        <if condition="leadRuleId || publicationId || eventRegistrationOfferId">
             <service-call name="mantle.marketing.MarketingFormServices.get#LeadRule" out-map="detail" transaction="force-new" ignore-error="true"
                     in-map="{leadRuleId:(leadRuleId || null), publicationId:(leadRuleId ? null : (publicationId || null)),
-                        registrationPolicyId:(leadRuleId || publicationId ? null : registrationPolicyId), triggerEnumId:(triggerEnumId || null)}"/>
+                        eventRegistrationOfferId:(leadRuleId || publicationId ? null : eventRegistrationOfferId), triggerEnumId:(triggerEnumId || null)}"/>
             <script>ec.message.clearErrors()</script>
         </if>
         <!-- P18: an event offer's rule has an offer in place of a publication; the screen shows the offer as the source -->
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="preview" from="previewed?.preview || null"/>
         <set field="previewValues" from="(preview?.values || []).filter(item =&gt; item.valueText)"/>
         <set field="ruleValues" from="rule ? Object.assign({}, rule, {expectedRevision: rule.revision, noteFieldNames: rule.noteFieldNames ? rule.noteFieldNames.split(',') : []})
-                : {publicationId: publication.publicationId, registrationPolicyId: offer?.registrationPolicyId || null, triggerEnumId: offer?.triggerEnumId || null,
+                : {publicationId: publication.publicationId, eventRegistrationOfferId: offer?.eventRegistrationOfferId || null, triggerEnumId: offer?.triggerEnumId || null,
                     teamPartyId: (choices.defaultTeamPartyId || null)}"/>
         <set field="titleText" from="rule ? (rule.ruleName || publication.publicationText) : publication.publicationText"/>
         <set field="captionText" from="[publication.organizationName, publication.campaignName ? 'campaign ' + publication.campaignName : 'no campaign',
@@ -171,7 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-single name="LeadRule" transition="storeLeadRule" map="ruleValues">
                                             <field name="leadRuleId"><default-field><hidden/></default-field></field>
                                             <field name="publicationId"><default-field><hidden/></default-field></field>
-                                            <field name="registrationPolicyId"><default-field><hidden/></default-field></field>
+                                            <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                                             <field name="triggerEnumId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                             <!-- the team is a sales manager's choice (SALES_TEAM_MANAGE; the user's call of Nov 14, 2026): shown, not chosen,

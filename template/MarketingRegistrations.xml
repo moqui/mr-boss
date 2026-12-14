@@ -26,10 +26,10 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <set field="requestKey" from="requestKey || ec.user.randomString(24).replace(/[^A-Za-z0-9]/g, 'x')"/>
             <!-- the ticket chosen names its offer: "offer:ticket" -->
-            <set field="registrationPolicyId" from="ticketKey ? String(ticketKey).split(':')[0] : registrationPolicyId"/>
+            <set field="eventRegistrationOfferId" from="ticketKey ? String(ticketKey).split(':')[0] : eventRegistrationOfferId"/>
             <set field="ticketTypeId" from="ticketKey ? String(ticketKey).split(':')[1] : ticketTypeId"/>
             <service-call name="mantle.work.EventRegistrationServices.reserve#Registration" out-map="reserved"
-                    in-map="{registrationPolicyId:registrationPolicyId, ticketTypeId:ticketTypeId, quantity:1, buyerName:buyerName,
+                    in-map="{eventRegistrationOfferId:eventRegistrationOfferId, ticketTypeId:ticketTypeId, quantity:1, buyerName:buyerName,
                         buyerEmail:buyerEmail, marketingCampaignId:(marketingCampaignId || null), requestKey:requestKey}"/>
             <if condition="!ec.message.hasError() &amp;&amp; reserved?.state == 'held'">
                 <service-call name="mantle.work.EventRegistrationServices.complete#Registration" out-map="completed"
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError()"><message type="success">${reserved?.state == 'waitlisted' ? 'Added to the waitlist' :
                     (completed?.state == 'confirmed' ? 'Registration confirmed' : 'Places held: the buyer pays to confirm them')}</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="applyRegistrations">
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{action:batch, registrationIds:selectedIds, reason:(reason || null), refundPercent:(refundPercent || null)}"/>
             <if condition="!ec.message.hasError()"><message type="${changed.failed ? 'warning' : 'success'}">${changed.changed} changed${changed.failed ? ', ' + changed.failed + ' failed: ' + Array.from(changed.results).filter(r =&gt; r.outcome == 'failed').map(r =&gt; r.registrationId + ' ' + r.message).join('; ') : ''}</message></if>
         </actions>
-        <default-response url="."><parameter name="workEffortId"/><parameter name="registrationPolicyId"/></default-response>
+        <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
     <transition name="confirmRegistration">

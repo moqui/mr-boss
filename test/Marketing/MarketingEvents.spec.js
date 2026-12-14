@@ -139,9 +139,9 @@ feature("the demo webinar and workshop are dated from the load, each event with 
     when() {
         const row = (entity, keys) => system(() => ec.entity.find(entity).condition(keys).disableAuthz().one())
         const ms = value => Number(String(value))
-        const of = (workEffortId, registrationPolicyId) => {
+        const of = (workEffortId, eventRegistrationOfferId) => {
             const event = row("mantle.work.effort.WorkEffort", {workEffortId})
-            const offer = row("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId})
+            const offer = row("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId})
             return {
                 start: ms(offer.occurrenceStart),
                 end: ms(offer.occurrenceEnd),

@@ -101,8 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
             // wall-clock times in each offer's time zone (America/Denver, as PASS shows them), whatever the server's zone: the load day
             // there, a calendar day counted in UTC (no DST in the count), the hour read back in the zone (DST kept)
             const nowText = String(ec.user.timestampMillis(ec.user.nowTimestamp))
-            const zoneOf = (registrationPolicyId) => {
-                const offer = ec.entity.find('mantle.work.registration.EventRegistrationPolicy').condition({registrationPolicyId}).disableAuthz().one()
+            const zoneOf = (eventRegistrationOfferId) => {
+                const offer = ec.entity.find('mantle.work.registration.EventRegistrationOffer').condition({eventRegistrationOfferId}).disableAuthz().one()
                 return (offer && offer.timeZone) || 'America/Denver'
             }
             const dayOn = (zone, afterDays, weekDay) => {
@@ -132,11 +132,11 @@ along with this software (see the LICENSE.md file). If not, see
             workshopStart = at(workshopZone, workshop, 9)
             move('mantle.work.effort.WorkEffort', {workEffortId: 'BOSS_MKT_EV_WEBINAR'},
                 {estimatedStartDate: webinarStart, estimatedCompletionDate: at(webinarZone, webinar, 19)})
-            move('mantle.work.registration.EventRegistrationPolicy', {registrationPolicyId: 'BOSS_MKT_OFFER_WEBINAR'},
+            move('mantle.work.registration.EventRegistrationOffer', {eventRegistrationOfferId: 'BOSS_MKT_OFFER_WEBINAR'},
                 {occurrenceStart: webinarStart, occurrenceEnd: at(webinarZone, webinar, 19)})
             move('mantle.work.effort.WorkEffort', {workEffortId: 'BOSS_MKT_EV_WORKSHOP'},
                 {estimatedStartDate: workshopStart, estimatedCompletionDate: at(workshopZone, workshop, 12)})
-            move('mantle.work.registration.EventRegistrationPolicy', {registrationPolicyId: 'BOSS_MKT_OFFER_WORKSHOP'},
+            move('mantle.work.registration.EventRegistrationOffer', {eventRegistrationOfferId: 'BOSS_MKT_OFFER_WORKSHOP'},
                 {occurrenceStart: workshopStart, occurrenceEnd: at(workshopZone, workshop, 12), closesDate: at(workshopZone, workshop, 17, -1)})
         ]]></script></actions>
     </service>

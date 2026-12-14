@@ -25,8 +25,8 @@ const as = (user, service, parameters) =>
     asUser(user, () => system(() => ec.service.sync().name(service).parameters(parameters).call() || {}))
 const one = (entity, fields) => system(() => ec.entity.find(entity).condition(fields).one())
 const all = (entity, fields) => system(() => Array.from(ec.entity.find(entity).condition(fields).list()))
-const revision = registrationPolicyId =>
-    entityLib.ms(one("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId}).lastUpdatedStamp)
+const revision = eventRegistrationOfferId =>
+    entityLib.ms(one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId}).lastUpdatedStamp)
 
 spec({
     stepwise: true,
@@ -99,13 +99,13 @@ feature("the events manager sets the offer, two ticket types and the questions, 
         const offer = asUser(users.events, () =>
             post(setup + "storeOffer", {workEffortId: state.workEffortId, totalSeats: "20", publicTitle: "Summer bulbs evening"})
         )
-        state.offerId = all("mantle.work.registration.EventRegistrationPolicy", {
+        state.offerId = all("mantle.work.registration.EventRegistrationOffer", {
             workEffortId: state.workEffortId
-        })[0]?.registrationPolicyId
+        })[0]?.eventRegistrationOfferId
         const details = asUser(users.events, () =>
             post(setup + "storeOffer", {
                 workEffortId: state.workEffortId,
-                registrationPolicyId: state.offerId,
+                eventRegistrationOfferId: state.offerId,
                 expectedRevision: revision(state.offerId),
                 siteId: site,
                 publicDescription: "Plant your summer bulbs with us.",
@@ -116,7 +116,7 @@ feature("the events manager sets the offer, two ticket types and the questions, 
         const free = asUser(users.events, () =>
             post(setup + "storeTicket", {
                 workEffortId: state.workEffortId,
-                registrationPolicyId: state.offerId,
+                eventRegistrationOfferId: state.offerId,
                 ticketName: "Members",
                 priceSourceEnumId: "EtpFree",
                 capacity: "5"
@@ -125,7 +125,7 @@ feature("the events manager sets the offer, two ticket types and the questions, 
         const paid = asUser(users.events, () =>
             post(setup + "storeTicket", {
                 workEffortId: state.workEffortId,
-                registrationPolicyId: state.offerId,
+                eventRegistrationOfferId: state.offerId,
                 ticketName: "Standard",
                 priceSourceEnumId: "EtpProduct",
                 productId: "BOSS_MKT_TICKET_STD"
@@ -134,7 +134,7 @@ feature("the events manager sets the offer, two ticket types and the questions, 
         const questions = asUser(users.events, () =>
             post(setup + "storeQuestions", {
                 workEffortId: state.workEffortId,
-                registrationPolicyId: state.offerId,
+                eventRegistrationOfferId: state.offerId,
                 expectedRevision: revision(state.offerId),
                 formId: state.formId,
                 questionScopeEnumId: "ErqAttendee",
@@ -144,7 +144,7 @@ feature("the events manager sets the offer, two ticket types and the questions, 
         const published = asUser(users.events, () =>
             post(setup + "publishOffer", {
                 workEffortId: state.workEffortId,
-                registrationPolicyId: state.offerId,
+                eventRegistrationOfferId: state.offerId,
                 expectedRevision: revision(state.offerId)
             })
         )
@@ -153,11 +153,12 @@ feature("the events manager sets the offer, two ticket types and the questions, 
     then({offer, details, free, paid, questions, published}) {
         offer.errors == "" && details.errors == "" && free.errors == "" && paid.errors == "" && questions.errors == ""
         published.errors == ""
-        one("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: state.offerId}).statusId == "ErpPublished"
-        all("mantle.work.registration.EventTicketType", {registrationPolicyId: state.offerId}).length == 2
+        one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: state.offerId}).statusId ==
+            "EroPublished"
+        all("mantle.work.registration.EventTicketType", {eventRegistrationOfferId: state.offerId}).length == 2
         // the questions' publication opened with the offer, on its site
         one("mantle.party.FormPublication", {
-            publicationId: one("mantle.work.registration.EventRegistrationPolicy", {registrationPolicyId: state.offerId})
+            publicationId: one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: state.offerId})
                 .formPublicationId
         }).siteId == site
     }

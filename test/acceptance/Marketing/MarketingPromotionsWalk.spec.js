@@ -37,7 +37,7 @@ spec({
                 .name("create#mantle.work.registration.EventRegistration")
                 .parameters({
                     registrationId: "MKPROMO_WALK_REG",
-                    registrationPolicyId: ids.webinarOfferId,
+                    eventRegistrationOfferId: ids.webinarOfferId,
                     ticketTypeId: ids.webinarTicketId,
                     attendeePartyId: ids.acceptedPartyId,
                     buyerPartyId: ids.acceptedPartyId,

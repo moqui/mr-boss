@@ -56,7 +56,7 @@ spec({
             })
             make(REGISTRATION, {
                 registrationId: prefix + "_REG",
-                registrationPolicyId: ids.webinarOfferId,
+                eventRegistrationOfferId: ids.webinarOfferId,
                 ticketTypeId: ids.webinarTicketId,
                 attendeePartyId: prefix + "_CALLER",
                 statusId: "EvrConfirmed",

@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P18: an event offer's rule opened (LeadRuleDetail with the offer and its trigger) -->
     <transition name="newEventLeadRule">
-        <default-response url="../LeadRuleDetail"><parameter name="registrationPolicyId"/><parameter name="triggerEnumId"/></default-response>
+        <default-response url="../LeadRuleDetail"><parameter name="eventRegistrationOfferId"/><parameter name="triggerEnumId"/></default-response>
     </transition>
     <actions>
         <set field="can" from="marketing.capabilities"/>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <section name="NewEventLeadRuleSection" condition="offerOptions.length">
                                 <widgets>
                                     <form-single name="NewEventLeadRule" transition="newEventLeadRule">
-                                        <field name="registrationPolicyId">
+                                        <field name="eventRegistrationOfferId">
                                             <default-field title="Event">
                                                 <drop-down allow-empty="false"><list-options list="offerOptions" key="${value}" text="${label}"/></drop-down>
                                             </default-field>

@@ -377,7 +377,7 @@ along with this software (see the LICENSE.md file). If not, see
         CX-DEVICE; owner contract with Admin, impl-admin P18) ===== -->
     <!-- CheckIn is in the Events area (every Marketing reader's by the root's grant); its screen shows the door to an events manager only
         (marketing.capabilities.checkInRead) and Mantle's check-in services ask MARKETING_EVENT_MANAGE in the offer's organization. The
-        door tablet: the route group MARKETING_CHECKIN (owner Marketing; its home CheckIn; the request parameter registrationPolicyId fixed
+        door tablet: the route group MARKETING_CHECKIN (owner Marketing; its home CheckIn; the request parameter eventRegistrationOfferId fixed
         by each registration to one offer, required; a day's idle timeout, a year's lifetime) names BOSS_DEV_MKT_CHECKIN, the device's
         allow-list, which grants nothing: CheckIn's render, its checkIn transition and the scanResolve transition its scan-input asks,
         each by name and not inheritable, as People's BOSS_DEV_PPL_CLOCKING names ClockingKiosk's. The /qapps shell, Marketing's other
@@ -390,7 +390,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.ArtifactGroupMember artifactGroupId="BOSS_DEV_MKT_CHECKIN" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"
             nameIsPattern="N" artifactName="component://mr-boss/screen/Marketing/Events/CheckIn.xml/scanResolve"/>
     <moqui.security.DeviceRouteGroup routeGroupId="MARKETING_CHECKIN" description="Marketing event check-in (door tablet)" ownerName="Marketing"
-            artifactGroupId="BOSS_DEV_MKT_CHECKIN" homePath="/apps/Marketing/Events/CheckIn" parameterName="registrationPolicyId"
+            artifactGroupId="BOSS_DEV_MKT_CHECKIN" homePath="/apps/Marketing/Events/CheckIn" parameterName="eventRegistrationOfferId"
             parameterTitle="Event offer (one occurrence)" parameterRequired="Y" defaultIdleMinutes="1440" defaultLifetimeDays="365"
             sequenceNum="30"/>
     <!-- What a door tablet's display account holds (§5 Q7, as People's BOSS_PEOPLE_KIOSK): this bundle alone, which opens CheckIn, its two

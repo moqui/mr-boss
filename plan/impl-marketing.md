@@ -4463,11 +4463,11 @@ nothing new. Fixes mr-mantle 1b8ccb88, mr-pass 76461ba, mr-boss (this note's com
 
 Design §9 Events, EventDetail and RegistrationSetup, §13 Event; MKT-EVENT (its offer part), MKT-FORMS; stage M6.
 
-- **Mantle `mantle.work.EventRegistrationServices`** (design §14.2 E): EventRegistrationPolicy (one occurrence's
+- **Mantle `mantle.work.EventRegistrationServices`** (design §14.2 E): EventRegistrationOffer (one occurrence's
   dated offer: window, seats, hold duration, waitlist, cancellation terms, site, an optional store),
   EventTicketType (a ticket product through WorkEffortProduct, its price source, capacity, sales dates and
   per-order limit), the registration form (a publication of purpose registration, P12) and
-  EventCommunicationSchedule; `find#Events`, `store#RegistrationPolicy`, `store#TicketType`,
+  EventCommunicationSchedule; `find#Events`, `store#RegistrationOffer`, `store#TicketType`,
   `store#RegistrationForm`, `store#CommunicationSchedule`, `publish#Registration` (readiness: an occurrence, seats,
   a ready profile for the notices, a payment gateway of the organization when a ticket has a price). A recurring
   series registers per chosen occurrence.
@@ -4476,7 +4476,7 @@ Design §9 Events, EventDetail and RegistrationSetup, §13 Event; MKT-EVENT (its
   public. The Event component a landing page embeds (P14).
 - **Screens:** Events (EventFind, EventList, NewEvent through `EventServices.create#Event` and a campaign
   association); EventDetail, Commons' EventDetail included with the campaign fixed and the tabs Registration setup,
-  Registrations and Check in linking P17's and P18's screens; RegistrationSetup (RegistrationPolicy, TicketTypes,
+  Registrations and Check in linking P17's and P18's screens; RegistrationSetup (RegistrationOffer, TicketTypes,
   RegistrationQuestions, EventCommunications, PublishRegistration); CampaignDetail's Events tab; QuickEvent; the
   video link of an online occurrence through EventDetail's "Add video call".
 - **Demo data:** a free published webinar with a video link and a paid workshop with two ticket types and twelve
@@ -4505,11 +4505,11 @@ mr-moqui unchanged, no Rust built. Built beside the framework follow-up reservin
     organization; CampaignServices' store#CampaignAssociation now admits CakEvent by that organization (CakPage stays KIND_UNAVAILABLE; P2's
     Campaigns spec now checks the page kind). The events manager group holds no MARKETING_CAMPAIGN_EDIT, so the link is made by E, not by
     C.store#CampaignAssociation as the design's NewEvent row reads;
-  - "EventRegistrationPolicy (one occurrence's dated offer)": one row per occurrence (unique event and occurrenceStart, the start a series'
+  - "EventRegistrationOffer (one occurrence's dated offer)": one row per occurrence (unique event and occurrenceStart, the start a series'
     rule gives the occurrence; an event that does not repeat has one, matched to its dates now), changed in place at the revision read with
-    its fields audit-logged and `policyRevision` counted, its terms' changes after publication counted in `termsRevision` (P17 keeps the one
+    its fields audit-logged and `offerRevision` counted, its terms' changes after publication counted in `termsRevision` (P17 keeps the one
     a registration accepted), not a new dated row a change: the capacity domain is the occurrence's, so a row a change would split it.
-    Statuses ErpDraft, ErpPublished, ErpClosed with their transitions; `close#Registration` is added (the plan names no unpublish);
+    Statuses EroDraft, EroPublished, EroClosed with their transitions; `close#Registration` is added (the plan names no unpublish);
   - "capacity below held and confirmed refused" needs the places: `EventRegistration` is defined now with only what the checks count (offer,
     ticket type, attendee, buyer, state, hold end; statuses EvrHeld, EvrPending, EvrConfirmed, EvrWaitlisted, EvrExpired, EvrCancelled, no
     transitions), every write P17's; a seat is taken by EvrHeld while its hold lasts, EvrPending and EvrConfirmed (`SEAT_STATES`);
@@ -4525,7 +4525,7 @@ mr-moqui unchanged, no Rust built. Built beside the framework follow-up reservin
   - "a ready profile for the notices": the offer's named transactional profile, else the organization's ready one (a promotional profile
     never sends them); a notice's template is a Comms template of the organization in use, a promotional template never a transactional
     notice;
-  - the PASS operation is camelCase, `getMarketingEvent` (GET `marketing/event`: siteId, registrationPolicyId), after P15's in both schema
+  - the PASS operation is camelCase, `getMarketingEvent` (GET `marketing/event`: siteId, eventRegistrationOfferId), after P15's in both schema
     copies and route lists (byte-identical), read only, in no TOKEN_WRITES list; the page is `Marketing/Event?offer={id}` (as SubmitForm's
     `?publication=`), a 404 for every miss as Page's; a landing page embeds `[[event ID]]` as a card linking it (P14's embed table);
   - "EventDetail, Commons' EventDetail included ... with the tabs Registration setup, Registrations and Check in": Commons' EventDetail is
@@ -4538,11 +4538,11 @@ mr-moqui unchanged, no Rust built. Built beside the framework follow-up reservin
     "Not available" otherwise); menu index 7 between Content and Surveys (Surveys 8, Leads 9), key `g e`, quick create `marketingEvent`;
   - the Marketing app's readiness check is "published list, form, page or event".
 - Mantle:
-  - `entity/EventRegistrationEntities.xml` (new, `mantle.work.registration`): RegistrationEvent, EventRegistrationPolicy (statuses and
+  - `entity/EventRegistrationEntities.xml` (new, `mantle.work.registration`): RegistrationEvent, EventRegistrationOffer (statuses and
     transitions, question scopes), EventTicketType (price sources), EventCommunicationSchedule (triggers, recipients), EventRegistration
     (its states).
   - `service/mantle/work/EventRegistrationServices.xml` over `EventRegistrations.js` (new, E): find#Events, get#EventSetup,
-    store#RegistrationEvent, store#RegistrationPolicy, store#TicketType, store#RegistrationForm, store#CommunicationSchedule,
+    store#RegistrationEvent, store#RegistrationOffer, store#TicketType, store#RegistrationForm, store#CommunicationSchedule,
     publish#Registration, close#Registration, add#EventVideoCall; exports SEAT_STATES, seatsTaken, occurrenceOf, priceOf, gatewayOf,
     readinessOf, publicView, liveOffersOf, organizationOfEvent for P17 and the portal.
   - `MarketingCampaigns.js` (CakEvent), `MarketingPortal.js` (get#Event, the `[[event]]` embed, the readiness), `MarketingPortalServices.xml`
@@ -4620,7 +4620,7 @@ mr-moqui unchanged, no Rust built. Built beside the framework follow-up reservin
     Marketing's Event page (`mantle.marketing.MarketingPortalServices.get#Event`, `allow-remote="false"`, `authenticate="anonymous-all"`,
     read only, reached only as the PASS operation `getMarketingEvent` of the authority's allowlist, in no TOKEN_WRITES list, rendered at
     `/marketing/Event?offer={id}`) finds the organization from the site's `marketing` mount (a published site, an internal organization)
-    and answers an event registration offer (EventRegistrationPolicy) only when it is published, of that organization, on that site, for an
+    and answers an event registration offer (EventRegistrationOffer) only when it is published, of that organization, on that site, for an
     occurrence of an event not cancelled that has not ended; a site without the mount, a draft, closed, past or another site's or
     organization's offer and an unknown or malformed id answer the same NotFound (a 404). The answer is allow-listed: the offer's public
     title and description (never the event's own name or notes), the occurrence's dates in the offer's zone, its place or that it is online
@@ -4679,7 +4679,7 @@ follow-ups) merged into all three first: mr-mantle and mr-boss clean, mr-pass on
   - R2 (medium; mr-mantle MarketingPortal.js publicationOfPage): a published offer's question publication (FppRegistration, anonymous,
     on the site) was also served by PASS SubmitForm and a landing page's `[[form ID]]`, so anyone could answer an offer's questions with
     no registration, answers P17 could not tie to an attendee (design §9: a response belongs to its attendee registration). A
-    publication whose context is an EventRegistrationPolicy is now NotFound there. Spec (get#Form on the offer's publication NotFound);
+    publication whose context is an EventRegistrationOffer is now NotFound there. Spec (get#Form on the offer's publication NotFound);
     fails on the unfixed code;
   - R3 (low; EventRegistrations.js storeRegistrationForm): the questions' consent text, which a registrant accepts with the terms,
     changed after publication without raising termsRevision. It now does; spec (terms then consent after publication: revision 2);
@@ -4694,7 +4694,7 @@ follow-ups) merged into all three first: mr-mantle and mr-boss clean, mr-pass on
     revision written when it rises), not rely on EntityAuditLog as evidence;
   - the capacity checks lock the offer's row (forUpdate); P17's reservation must take the same lock (offer, then ticket type) so a
     capacity change and a reservation serialize;
-  - after publication store#RegistrationPolicy accepts a closing date past the occurrence's end, and store#TicketType a ticket capacity
+  - after publication store#RegistrationOffer accepts a closing date past the occurrence's end, and store#TicketType a ticket capacity
     above the offer's seats (its description says "within the offer's seats"); the readiness checks the window at publish only;
   - the public availability says "Full: join the waitlist" when the waitlist is on even when its limit is reached;
   - a ticket type with places taken may be ended (its places stay counted in the offer); P17 decides what its holders see;
@@ -5037,7 +5037,7 @@ TOKEN_WRITES lists equal (before and after the fixes). Fixes in mr-mantle, mr-pa
     gateway, and a partial cancellation's refund (ErfRequested, waiting for a capture) waits forever. Design §15 says Marketing adds no
     invoice or capture processor, so this is Accounting's or Sales' to settle (invoice and capture on approval, as Shop's digital lines
     do); the user's call;
-  - the cancellation terms are words only (design §9 RegistrationPolicy, §13 CancelRegistration): a buyer may cancel until the
+  - the cancellation terms are words only (design §9 RegistrationOffer, §13 CancelRegistration): a buyer may cancel until the
     occurrence starts and every paid cancellation hands a full refund over, whatever the terms say. Enforcing them needs a structured
     rule on the offer (cancel until an offset before the start, refundable or not, a fee); the design defines none, so it is kept and
     put to the user (the worker's finding stands);
@@ -5131,7 +5131,7 @@ files (EventRegistrations.js, EventRegistrationPlaces.js, EventRegistrationPayme
   - "an entry credential or an attendee lookup": the entry code goes through the scan-input's resolver, `resolve#EntryCode`, whose match
     is the code itself with the decision as its label and detail (EntryDecision), so Confirm posts the code to `checkIn#Registration`
     (RecordEntry) with the scan's id as its operation key; no code is ever put in an address or the session;
-  - "the device's occurrence": the route group's fixed parameter is `registrationPolicyId` (an offer is one occurrence); Mantle accepts
+  - "the device's occurrence": the route group's fixed parameter is `eventRegistrationOfferId` (an offer is one occurrence); Mantle accepts
     MARKETING_CHECKIN only in the request of a registered device whose route group names that parameter, fixed to the offer, its display
     account the request's user and of the offer's organization (Mantle names no BOSS route group); MARKETING_CHECKIN anywhere else is
     DEVICE_REQUIRED, another offer RECORD_UNAVAILABLE;
@@ -5149,7 +5149,7 @@ files (EventRegistrations.js, EventRegistrationPlaces.js, EventRegistrationPayme
   - "RegistrationDetail's Attendance": the history P17 built ("Attendance and history") shows the check-ins; a Checked in fact (when,
     how, by whom, why) comes from the new `get#Attendance`;
   - "the offer named on each, their screens' choices, a source cursor ... each fired once per registration": MarketingAutomation gains
-    `registrationPolicyId` (an offer of the automation's organization) and the triggers AtrRegistered and AtrAttended, read from the
+    `eventRegistrationOfferId` (an offer of the automation's organization) and the triggers AtrRegistered and AtrAttended, read from the
     activation on by the admission cursor over confirmed places (`confirmedDate`) and attendances (`checkInDate`), the source key
     `registered:`/`attended:` and the registration, so each files once; the run-as-owner rule is unchanged. A lead rule's source may be an
     offer (MlsRegistrationOffer, triggers MltRegistered and MltAttended, one current rule per offer and trigger, team and source alone);
@@ -5161,7 +5161,7 @@ files (EventRegistrations.js, EventRegistrationPlaces.js, EventRegistrationPayme
     LeadRules' New lead rule also routes an event's attendees, and LeadRuleDetail shows an offer's rule with the team and source only.
 - Mantle:
   - `entity/EventRegistrationEntities.xml` (a P18 block: EventAttendance, EventAttendanceMethod, EraCheckedIn); `entity/MarketingEntities.xml`
-    (a P18 block: MarketingAutomation `registrationPolicyId`; the trigger, source kind and capture source enumerations);
+    (a P18 block: MarketingAutomation `eventRegistrationOfferId`; the trigger, source kind and capture source enumerations);
     `data/MarketingSeedData.xml` (a P18 block: MARKETING_CHECKIN); `data/SalesIntakeData.xml` (the two intake sources).
   - `service/mantle/work/EventCheckIn.js` (new) and `EventRegistrationServices.xml` (a P18 block: preview#CheckIn, checkIn#Registration,
     resolve#EntryCode, get#Attendance); `MarketingAutomations.js` (the offer triggers, `collectOffer`), `AutomationServices.xml`;
@@ -5211,7 +5211,7 @@ files (EventRegistrations.js, EventRegistrationPlaces.js, EventRegistrationPayme
 - Findings, numbered by the lead F338 to F344 in order:
   - the code over the plan above: EventAttendance as its own record with its method; the check-in window; the override limited to held
     and pending places; the tablet's first name and initial; staff-only lookup; the device bound by the route group's fixed
-    `registrationPolicyId`; the rate limit by attempt buckets; Attendance as the history with a fact; the offer triggers' cursors and the
+    `eventRegistrationOfferId`; the rate limit by attempt buckets; Attendance as the history with a fact; the offer triggers' cursors and the
     lead rules' event source and its Sales source kinds;
   - an override of a held free place leaves the place held: its hold may still expire after the check-in (the attendance stays); a
     cancellation after a check-in leaves the attendance of a cancelled place. Neither changes the other, by design of "never invents";
@@ -5245,7 +5245,7 @@ files (EventRegistrations.js, EventRegistrationPlaces.js, EventRegistrationPayme
     `scanResolve` transitions) is kept by an events manager (MARKETING_EVENT_MANAGE in the offer's organization, another organization's
     offer answering as a missing one) under their own sign-in, or by an event's shared door tablet: a registered device of the route group
     MARKETING_CHECKIN, whose allow-list admits CheckIn, its `checkIn` and `scanResolve` transitions alone and whose registration fixes
-    the request parameter `registrationPolicyId` to one offer (an occurrence), its requests running as a display account that holds the
+    the request parameter `eventRegistrationOfferId` to one offer (an occurrence), its requests running as a display account that holds the
     bundle BOSS_MARKETING_CHECKIN_DEVICE alone (MARKETING_CHECKIN, no Marketing root grant: the root builds no context for a device and
     serves it no record panel). The services accept MARKETING_CHECKIN only in such a device's request: the device row's display account
     is the request's user, its route group names that parameter, its value is the offer asked and the display account belongs to the
@@ -5268,10 +5268,10 @@ F83, §5 Q7 and design §6, §9, §10, §14.1; master had nothing newer for eith
 commit); mr-boss changed only by this note.
 - Checked and sound:
   - the door tablet: Mantle accepts MARKETING_CHECKIN only when `UserSecurityChecks.currentDevice()` names a credential whose display
-    account is the request's user, whose route group's `parameterName` is `registrationPolicyId`, whose `parameterValue` is the offer
+    account is the request's user, whose route group's `parameterName` is `eventRegistrationOfferId`, whose `parameterValue` is the offer
     asked and whose display account's party is of the offer's organization; anywhere else DEVICE_REQUIRED, another offer
     RECORD_UNAVAILABLE. The framework puts the registered value in place of a request's (Shared-Devices.md step 5) and Mantle compares
-    the device row's value again, so a sent `registrationPolicyId` cannot move the tablet; the spec's `askOffer` proves the second
+    the device row's value again, so a sent `eventRegistrationOfferId` cannot move the tablet; the spec's `askOffer` proves the second
     check alone. The allow-list BOSS_DEV_MKT_CHECKIN names CheckIn, `checkIn` and `scanResolve` by name, not inheritable; the display
     bundle holds MARKETING_CHECKIN, the three services (not `get#Attendance`) and no Marketing root grant; the root builds no context
     for a device and refuses it the record panels; Events lets it through to CheckIn alone; the screen's `onDevice` never offers the
@@ -6664,7 +6664,7 @@ no Rust built.
     member was added (this worktree has no mr-moqui): the code is a nested keyed digest over `ec.resource.digestText` (SHA-256 of the
     secret and the inner SHA-256 of the secret, the registration and the revision, as HMAC nests it, the inner digest in hex since the
     host gives hex), and the secret is an existing keyed facility: a per-offer random key in an `encrypt="true"` field
-    (EventRegistrationPolicy.entryCodeKey), so the database alone yields no code. A framework `hmac` member would replace one function
+    (EventRegistrationOffer.entryCodeKey), so the database alone yields no code. A framework `hmac` member would replace one function
     (EventRegistrationPlaces.js codeOf);
   - "capture on approval ... create#FulfillmentInvoice or the path Shop's digital goods use": create#FulfillmentInvoice, whose payment
     application captures; the SECA runs at tx-commit on a service worker, as Sales' does;
@@ -6683,8 +6683,8 @@ no Rust built.
   of P17's code fixed on the way: an invoiced order whose places are all cancelled is no longer cancelled (cancel#Order took every
   line's quantity to zero, so the last place's refund was computed as nothing, "A free place"); and a line taken to zero counts what
   was billed of it.
-- Cancellation rule (Mantle): EventRegistrationPolicy `cancelDeadlineHours`, `refundPercent`, `lateCancelAllowed` (audited, part of
-  the terms: a change after publication raises termsRevision; store#RegistrationPolicy, DEADLINE_INVALID, REFUND_INVALID);
+- Cancellation rule (Mantle): EventRegistrationOffer `cancelDeadlineHours`, `refundPercent`, `lateCancelAllowed` (audited, part of
+  the terms: a change after publication raises termsRevision; store#RegistrationOffer, DEADLINE_INVALID, REFUND_INVALID);
   EventRegistrationTerms keeps the rule of each revision; EventRegistration `refundPercent`, decided at the cancellation; actions
   EraRefundOverride and EraInvoiced. EventRegistrations.js cancelRuleOf, cancelRuleText (the rule in words: "You may cancel online up
   to 2 days before the event starts, for a refund of 50% of the price. After that, cancellation is not available online; contact the
@@ -6756,7 +6756,7 @@ no Rust built.
   0. Prettier (mr-moqui's config) on the changed JavaScript. Not run: test-apps, the acceptance suite.
 - Inventories: usl-inventory's P17 table gains reissue#RegistrationCode, invoice#RegistrationOrder and the test gateway's
   hostedAuthorize#PaymentAuthorization.
-- Design edits: design-marketing §9 RegistrationPolicy and RegistrationChange rows and the order rules' "As built (follow-up 1)", §13
+- Design edits: design-marketing §9 RegistrationOffer and RegistrationChange rows and the order rules' "As built (follow-up 1)", §13
   Registration as built, §14.1 EventRegistrationTerms.
 - Findings, numbered by the lead F349 to F356 in order:
   - the code over the plan above: the keyed derivation over digestText with an encrypted per-offer secret (no host member), the rule
@@ -6783,7 +6783,7 @@ no Rust built.
   - merge hot spots (P18 beside): mr-mantle `entity/EventRegistrationEntities.xml` (policy, registration and terms fields, three
     actions), `EventRegistrationPlaces.js` (issueCode, reissueCode, registrationOfCode, the rule, cancelPlaces, staff cancel, the view
     and exports), `EventRegistrationPayments.js`, `EventRegistrations.js` (the rule, publish's secret, the views), `EventRegistrationServices.xml`
-    (cancel#, reissue#, change#, get#, store#RegistrationPolicy, invoice#RegistrationOrder), `EventRegistration.secas.xml`,
+    (cancel#, reissue#, change#, get#, store#RegistrationOffer, invoice#RegistrationOrder), `EventRegistration.secas.xml`,
     `MarketingPortal.js` (the registration view and cancelRegistration), `MarketingPortalServices.xml`, `PaymentTestServices.xml`,
     `test/work/EventRegistrations.spec.js` (a block at the end), four Mantle flows' setups and `test/order/DemoTaxNexus.js`; mr-pass
     `screen/Marketing/Event.html.fancy`, `Register.html.fancy`, `Registration.xml` and `.html.fancy`, `test/Marketing/MarketingRegistration.spec.js`,
@@ -7109,7 +7109,7 @@ text, §2, §4 (the Nov 15 call) and follow-up 2's loader pattern.
     rule switch (moqui-entity `load_feed/eca.rs` gates the rules only), so the indexes see the new date; the previous switch state is
     restored in `finally`;
   - the event loader writes the events with rules on: WorkEffort's rules (project update, request sync, shell counts) are harmless
-    for an event; EventRegistrationPolicy has none, and its policyRevision is a service's, not a rule's;
+    for an event; EventRegistrationOffer has none, and its offerRevision is a service's, not a rule's;
   - day arithmetic: the windows of both new features allow a load just before midnight and a DST change between load and event
     (the quote window 75–78 days against 77 days less up to a day; the webinar 68–79, the workshop 116–126); the workshop closes
     Friday 17:00 to Saturday 09:00, which no US or EU DST change falls in, so the spec's 16 hours holds;
@@ -8233,7 +8233,7 @@ day, against the code and the other three plans; F64–F89 by the rest of P0 on 
 | F314 | P16 (Review Nov 15): the Built note's findings stand but the first: the campaign link is the campaign's change (R1), not E's | P16: as its Review note says |
 | F315 | P16 (Review Nov 15): an offer changed in place keeps only a counter of its terms (termsRevision); the accepted words survive only in the policy row and the audit log. P17 should keep on each registration the termsRevision it accepted and the accepted text (or a snapshot row per terms revision written when it rises), not rely on EntityAuditLog as evidence | P16: as its Review note says |
 | F316 | P16 (Review Nov 15): the capacity checks lock the offer's row (forUpdate); P17's reservation must take the same lock (offer, then ticket type) so a capacity change and a reservation serialize | P16: as its Review note says |
-| F317 | P16 (Review Nov 15): after publication store#RegistrationPolicy accepts a closing date past the occurrence's end, and store#TicketType a ticket capacity above the offer's seats (its description says "within the offer's seats"); the readiness checks the window at publish only | P16: as its Review note says |
+| F317 | P16 (Review Nov 15): after publication store#RegistrationOffer accepts a closing date past the occurrence's end, and store#TicketType a ticket capacity above the offer's seats (its description says "within the offer's seats"); the readiness checks the window at publish only | P16: as its Review note says |
 | F318 | P16 (Review Nov 15): the public availability says "Full: join the waitlist" when the waitlist is on even when its limit is reached | P16: as its Review note says |
 | F319 | P16 (Review Nov 15): a ticket type with places taken may be ended (its places stay counted in the offer); P17 decides what its holders see | P16: as its Review note says |
 | F320 | P16 (Review Nov 15): find#Events and get#EventSetup give a registration event's name, dates and place to every Marketing reader of the organization, whatever the calendar's visibility (its notes now follow it, R4) | P16: as its Review note says |
@@ -8249,12 +8249,12 @@ day, against the code and the other three plans; F64–F89 by the rest of P0 on 
 | F330 | P17 (Built Nov 15): the public cancellation is allowed until the occurrence starts whatever the cancellation terms say (they are words, not a rule) | P17: as its Built note says |
 | F331 | P17 (Built Nov 15): Register posts an attendee's questions only for a publication open with the offer; a registration's answers open in Surveys' ResponseDetail, whose own access decides who reads them | P17: as its Built note says |
 | F332 | P17 (Review Nov 15): nothing captures a ticket order's authorized payment: a storeless ticket order is never invoiced or shipped, and capture happens in apply#OrderPaymentsToInvoice (or Shop's digital fulfilment), so the organization's money stays an authorization that lapses at the gateway, and a partial cancellation's refund (ErfRequested, waiting for a capture) waits forever. Design §15 says Marketing adds no invoice or capture processor, so this is Accounting's or Sales' to settle (invoice and capture on approval, as Shop's digital lines do); the user's call | P17: as its Review note says |
-| F333 | P17 (Review Nov 15): the cancellation terms are words only (design §9 RegistrationPolicy, §13 CancelRegistration): a buyer may cancel until the occurrence starts and every paid cancellation hands a full refund over, whatever the terms say. Enforcing them needs a structured rule on the offer (cancel until an offset before the start, refundable or not, a fee); the design defines none, so it is kept and put to the user (the worker's finding stands) | P17: as its Review note says |
+| F333 | P17 (Review Nov 15): the cancellation terms are words only (design §9 RegistrationOffer, §13 CancelRegistration): a buyer may cancel until the occurrence starts and every paid cancellation hands a full refund over, whatever the terms say. Enforcing them needs a structured rule on the offer (cancel until an offset before the start, refundable or not, a fee); the design defines none, so it is kept and put to the user (the worker's finding stands) | P17: as its Review note says |
 | F334 | P17 (Review Nov 15): the entry code rotates at every issue (each ticket delivery attempt, Send again, Show my entry code, a substitution): kept, since the plan asks for the digest and revision only and no keyed derivation exists for a stable code; a stable code per revision needs the code kept encrypted or a server-keyed HMAC (framework). Note that the buyer's Show my entry code revokes the code mailed to that attendee | P17: as its Review note says |
 | F335 | P17 (Review Nov 15): a placement that fails five times leaves its places pending (holding their seats) with the payment authorized, seen only as the reservation's failureMessage and the log; no staff list or alert names it | P17: as its Review note says |
 | F336 | P17 (Review Nov 15): the ExternalAccess kind lets an events manager issue a reservation capability through the generic issue service (its permission list), though its comment says only the registration services issue it | P17: as its Review note says |
 | F337 | P17 (Review Nov 15): a closed offer's waiting places are never ended (the job ends a published offer's at the start only) | P17: as its Review note says |
-| F338 | P18 (Built Nov 15): the code over the plan above: EventAttendance as its own record with its method; the check-in window; the override limited to held and pending places; the tablet's first name and initial; staff-only lookup; the device bound by the route group's fixed `registrationPolicyId`; the rate limit by attempt buckets; Attendance as the history with a fact; the offer triggers' cursors and the lead rules' event source and its Sales source kinds | P18: as its Built note says |
+| F338 | P18 (Built Nov 15): the code over the plan above: EventAttendance as its own record with its method; the check-in window; the override limited to held and pending places; the tablet's first name and initial; staff-only lookup; the device bound by the route group's fixed `eventRegistrationOfferId`; the rate limit by attempt buckets; Attendance as the history with a fact; the offer triggers' cursors and the lead rules' event source and its Sales source kinds | P18: as its Built note says |
 | F339 | P18 (Built Nov 15): an override of a held free place leaves the place held: its hold may still expire after the check-in (the attendance stays); a cancellation after a check-in leaves the attendance of a cancelled place. Neither changes the other, by design of "never invents" | P18: as its Built note says |
 | F340 | P18 (Built Nov 15): P12's form-submission trigger (AtrFormSubmitted) has no choice in NewAutomation or AutomationDetail (P12 built the rule, not the screen); not added here | P18: as its Built note says |
 | F341 | P18 (Built Nov 15): an event's lead rule hands Sales no registration answers (the questions), only the attendee's name and address and the event in the notes; mapping the questions is later. Event captures come from the capture job alone (every five minutes), not after the commit | P18: as its Built note says |
