@@ -107,6 +107,8 @@ function access(parameters) {
         "Reports/FinancialRatios",
         "Reports/AccountBalance",
         "Reports/PostedSummary",
+        "Reports/OrganizationBalances",
+        "Payments/OrganizationSettlement",
         "Reports/SalesAnalysis",
         "GeneralLedger/JournalBatches"
     ]

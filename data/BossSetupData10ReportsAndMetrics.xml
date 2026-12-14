@@ -150,6 +150,13 @@ along with this software (see the LICENSE.md file). If not, see
             parameterContract="organizationPartyId,timePeriodId"
             sourceReference="mantle.ledger.FinanceReportServices.run#GeneralLedger"
             catalogueService="ironstone.accounting.ReportServices.get#Catalog" catalogueKey="GeneralLedger" sequenceNum="200"/>
+    <ironstone.insights.ReportCatalogEntry entryId="Accounting.OrganizationBalances" version="1" ownerApp="Accounting"
+            title="Between organizations" description="What the organization and each other one owe one another."
+            purpose="Finance" basis="Posted through a day" routePath="Accounting/Reports/OrganizationBalances"
+            parameterContract="organizationPartyId"
+            sourceReference="mantle.ledger.LedgerReportServices.run#OrganizationBalances"
+            catalogueService="ironstone.accounting.ReportServices.get#Catalog" catalogueKey="OrganizationBalances"
+            sequenceNum="205"/>
     <ironstone.insights.ReportCatalogEntry entryId="Accounting.PostedSummary" version="1" ownerApp="Accounting"
             title="Posted amounts" description="Each account's posted debits, credits and balance between two days."
             purpose="Finance" basis="Posted date" routePath="Accounting/Reports/PostedSummary"

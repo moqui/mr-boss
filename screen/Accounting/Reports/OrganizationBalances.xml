@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Between organizations: what the organization and each other internal organization owe one another through a day, by
+    currency (mantle.ledger.LedgerReportServices.run#OrganizationBalances). A row opens its settlement
+    (Payments/OrganizationSettlement) for a user who may pay in both. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        default-menu-title="Between organizations"
+        default-menu-index="12"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <parameter name="organizationPartyId"/>
+    <parameter name="amountUomId"/>
+    <parameter name="thruDate"/>
+    <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <actions>
+        <set field="reportOptions" from="{organizationPartyId, amountUomId, thruDate}"/>
+        <set field="report" from="null"/>
+        <set field="reportError" from="null"/>
+        <if condition="organizationPartyId">
+            <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
+            <script>{
+                const probed = ec.service.sync().name('mantle.ledger.LedgerReportServices.run#OrganizationBalances').requireNewTransaction(true)
+                        .parameters(reportOptions).call()
+                if (probed != null) report = Object.assign({}, report || {}, probed)
+            }</script>
+            <if condition="ec.message.hasError()">
+                <set field="reportError" from="ec.message.getErrorsString()"/>
+                <set field="report" from="null"/>
+                <script>ec.message.clearErrors()</script>
+            </if>
+        </if>
+        <set field="balanceRows" from="Array.from(report?.reportRows || []).map(row =&gt; Object.assign({}, row, {
+                stateText: row.booksDiffer ? ec.l10n.localize('The books differ')
+                    : toDecimal(row.net).compare(0) &gt; 0 ? ec.l10n.localize('Owes this organization')
+                    : toDecimal(row.net).compare(0) &lt; 0 ? ec.l10n.localize('Owed by this organization') : ec.l10n.localize('Even'),
+                stateColor: row.booksDiffer ? 'negative' : 'grey-7',
+                stopText: row.booksDiffer ? ec.l10n.localize('Correct the two books before settling this balance')
+                    : ec.l10n.localize('Settling needs payment authority in both organizations, with all organizations chosen'),
+                settleParameters: {organizationPartyId, otherOrganizationPartyId: row.otherPartyId, currencyUomId: row.currencyUomId,
+                    thruDate, previewId: ''}}))"/>
+        <set field="reportTitle" value="Between organizations"/>
+        <set field="reportScreen" value="OrganizationBalances"/>
+        <set field="reportAsOf" from="report?.asOf"/>
+        <set field="reportIncomplete" from="[]"/>
+    </actions>
+    <widgets>
+        <section-include name="ReportHeader" location="component://mr-boss/template/AccountingReportParts.xml"/>
+        <form-single name="OrganizationBalanceOptions" transition="." map="reportOptions">
+            <field name="organizationPartyId">
+                <default-field title="Organization">
+                    <drop-down allow-empty="true">
+                        <dynamic-options transition="choices"
+                                server-search="true"
+                                min-length="0"
+                                parameter-map="{choice:'organizations', organizationPartyId:organizationPartyId,
+                                    selected:organizationPartyId}"/>
+                    </drop-down>
+                </default-field>
+            </field>
+            <field name="thruDate">
+                <default-field title="Through" tooltip="The last accounting day to count; every posted entry without one">
+                    <date-time type="date"/>
+                </default-field>
+            </field>
+            <field name="amountUomId">
+                <default-field title="Currency">
+                    <drop-down allow-empty="true">
+                        <dynamic-options transition="choices"
+                                server-search="true"
+                                min-length="0"
+                                parameter-map="{choice:'currencies', organizationPartyId:organizationPartyId,
+                                    selected:amountUomId}"/>
+                    </drop-down>
+                </default-field>
+            </field>
+            <field name="submit">
+                <default-field title="">
+                    <submit text="Run report" type="primary"/>
+                </default-field>
+            </field>
+            <field-layout>
+                <field-row>
+                    <field-ref name="organizationPartyId"/>
+                    <field-ref name="thruDate"/>
+                    <field-ref name="amountUomId"/>
+                </field-row>
+                <field-ref name="submit"/>
+            </field-layout>
+        </form-single>
+        <label text="Choose an organization and run the report." type="p" condition="!organizationPartyId"/>
+        <section-include name="ReportState" location="component://mr-boss/template/AccountingReportParts.xml"/>
+        <section name="OrganizationBalanceResults" condition="report">
+            <widgets>
+                <label text="Nothing is due between this organization and another." type="p" condition="!balanceRows.length"/>
+                <form-list name="OrganizationBalanceRows"
+                        list="balanceRows"
+                        skip-form="true"
+                        paginate="false"
+                        select-columns="true"
+                        show-csv-button="true"
+                        show-xlsx-button="true">
+                    <field name="otherPartyName">
+                        <default-field title="Organization">
+                            <display/>
+                        </default-field>
+                    </field>
+                    <field name="dueFrom" align="right">
+                        <default-field title="Due from it">
+                            <display currency-unit-field="currencyUomId"/>
+                        </default-field>
+                    </field>
+                    <field name="dueTo" align="right">
+                        <default-field title="Due to it">
+                            <display currency-unit-field="currencyUomId"/>
+                        </default-field>
+                    </field>
+                    <field name="net" align="right">
+                        <default-field title="Net">
+                            <display currency-unit-field="currencyUomId"/>
+                        </default-field>
+                    </field>
+                    <field name="baseNet" align="right">
+                        <default-field title="Net in the base currency">
+                            <display currency-unit-field="baseCurrencyUomId"/>
+                        </default-field>
+                    </field>
+                    <field name="stateText">
+                        <default-field title="State">
+                            <render-mode>
+                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${stateText}</q-chip>]]></text>
+                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
+                                <text type="html,html-print,csv,xlsx">${stateText}</text>
+                            </render-mode>
+                        </default-field>
+                    </field>
+                    <field name="settle">
+                        <default-field title="">
+                            <link url="${sharedLinks['Payments/OrganizationSettlement']}"
+                                    text="Settle"
+                                    link-type="anchor"
+                                    parameter-map="settleParameters"
+                                    condition="otherPartyId &amp;&amp; toDecimal(net).compare(0) != 0"
+                                    disable-condition="!maySettle"
+                                    disable-message="${stopText}"/>
+                        </default-field>
+                    </field>
+                    <columns type="mobile">
+                        <column>
+                            <field-ref name="otherPartyName"/>
+                            <field-ref name="stateText"/>
+                        </column>
+                        <column>
+                            <field-ref name="net"/>
+                            <field-ref name="settle"/>
+                        </column>
+                    </columns>
+                </form-list>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

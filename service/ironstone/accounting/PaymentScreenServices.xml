@@ -214,6 +214,33 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="transferValue" from="screenContext.transferValue"/>
         </actions>
     </service>
+    <service verb="get" noun="OrganizationSettlementContext" allow-remote="false">
+        <description>What two organizations owe each other in a currency through a day
+            and the pair's earlier settlements (mantle.account.OrganizationSettlementServices.find#OrganizationSettlements),
+            and the user's review of its settlement, for Payments/OrganizationSettlement. For a user without payment
+            authority in both organizations settlement.refusal says so.</description>
+        <implements service="ironstone.accounting.AccessServices.define#Parameters"/>
+        <in-parameters>
+            <parameter name="otherOrganizationPartyId" type="String"/>
+            <parameter name="currencyUomId" type="String"/>
+            <parameter name="thruDate" type="String"/>
+            <parameter name="previewId" type="String"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="settlement" type="Map"/>
+            <parameter name="reviewFound" type="Boolean"/>
+            <parameter name="reviewMissing" type="Boolean"/>
+            <parameter name="review" type="Map"/>
+        </out-parameters>
+        <actions>
+            <set field="module" value="component://mr-boss/service/ironstone/accounting/Payments.js"/>
+            <set field="screenContext" from="ec.resource.script(module).execute('organizationSettlement', context)"/>
+            <set field="settlement" from="screenContext.settlement"/>
+            <set field="reviewFound" from="screenContext.reviewFound"/>
+            <set field="reviewMissing" from="screenContext.reviewMissing"/>
+            <set field="review" from="screenContext.review"/>
+        </actions>
+    </service>
     <service verb="get" noun="GatewayTransactionsContext" allow-remote="false">
         <description>Page the organization's gateway responses (find#PaymentGatewayTransactions) with gateway labels and links
             to their payments and refund payments. Every part is there: without treasury access gatewayTransactions

@@ -275,6 +275,8 @@ function routeFixtures() {
         ["Reports/AccountBalance", "Net income"],
         ["Reports/PartnerLedger", "Customer or supplier"],
         ["Reports/PostedSummary", "Posted amounts"],
+        ["Reports/OrganizationBalances", "Between organizations"],
+        ["Payments/OrganizationSettlement", "Settle between organizations"],
         ["Reports/SalesAnalysis", "Customer class"],
         ["Receivables/InvoiceDetail", "Accounting demo customer invoice", {recordId: ids.invoiceId}],
         ["Payables/BillDetail", "Accounting demo supplier bill", {recordId: "BOSS_ACCT_BILL"}],

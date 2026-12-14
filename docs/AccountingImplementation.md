@@ -16,12 +16,12 @@ setup and activation); P4–P5 were reviewed and rebuilt on Mantle's services (R
 | Records and approvals | Records/OrderDetail, Records/ShipmentDetail, Records/ReturnDetail and Records/Product360 (Shared/OrderDetail's Accounting context, with Supplier bill link, Shared/ShipmentDetail, Shared/ReturnDetail and Shared/Product360's Accounting context); Approvals |
 | Inventory | Inventory/InventoryValuation (Shared/InventoryValuation's Accounting context): the valuation beside the inventory and WIP accounts, exceptions, open WIP, Revalue and Repair product cost; Inventory/ProductionCostClose (Shared/ProductionCostClose's Accounting context): the queue of runs waiting for the cost close, the preview and the post |
 | Portals (PASS, mr-pass) | Billing: Invoices and InvoicePay; Supplier: BillUpload. Not BOSS screens: public pages over Mantle's PortalServices, opened by an invoice's pay link or a purchase order's bill link |
-| Settlement and payments | ReceivablesWorkbench; Payments with new payment and internal transfer; PaymentDetail Overview, Applications, Gateway, Refunds, GeneralLedger, Files and History; GatewayTransactions; PaymentPrint for the receipt, detail and check (a transfer's detail only) |
+| Settlement and payments | ReceivablesWorkbench; Payments with new payment and internal transfer; PaymentDetail Overview, Applications, Gateway, Refunds, GeneralLedger, Files and History; OrganizationSettlement (what two organizations owe each other, opened from Reports/OrganizationBalances); GatewayTransactions; PaymentPrint for the receipt, detail and check (a transfer's detail only) |
 | Banking | Banking/BankAccounts, BankAccountDetail (bank lines with Reconcile, Not reconciled and Unreconcile, deposit slip, add line, match automatically), StatementImport (BAI2, OFX, CSV), Reconciliations, ReconciliationDetail, UnmatchedTransactions, BankRules, FinancialAccounts and FinancialAccountDetail |
 | Ledger | GeneralLedger/ChartOfAccounts, AccountDetail, JournalEntries, JournalEntryDetail, TransactionEntries, JournalBatches and JournalTemplates |
 | Periods | PeriodClose/Periods, PeriodCloseDetail (checklist, close, reopen, history), PeriodLocks and PeriodRuns |
 | Fixed assets | FixedAssets/FixedAssets, AssetClasses, DepreciationRunDetail and EquipmentDetail (Shared/EquipmentDetail's Accounting context), for GL posting, approvers, readers and finance administrators |
-| Reports | Reports/Reports (the catalog with quick options), TrialBalance, GeneralLedger, PartnerLedger, BalanceSheet, IncomeStatement, CashFlow, RetainedEarnings, FinancialRatios, AccountBalance, PostedSummary, Aging, InvoiceReconciliation, BudgetVariance, SalesAnalysis and StockTransactions |
+| Reports | Reports/Reports (the catalog with quick options), TrialBalance, GeneralLedger, PartnerLedger, BalanceSheet, IncomeStatement, CashFlow, RetainedEarnings, FinancialRatios, AccountBalance, PostedSummary, OrganizationBalances, Aging, InvoiceReconciliation, BudgetVariance, SalesAnalysis and StockTransactions |
 | Settings | Settings/Settings, Setup (the activation wizard: Basis, OpeningBalances, OpenItems, Readiness, Activate), AccountingPreferences, PostingDefaults, PaymentTerms, Currencies, PaymentMethods, DocumentSettings, MatchPolicies, CollectionPolicies and CostingPolicies (production allocation policies and labor costing rates) |
 | Tax | Tax/TaxAuthorities, TaxRates (with the simulation), TaxStatements and TaxStatementDetail, for the tax group and finance administrators |
 | Budgets | Budgets/Budgets, BudgetDetail and BudgetControls, for the GL, reader, approver and finance admin groups; Reports/BudgetVariance |
@@ -442,7 +442,9 @@ call them after the Accounting access check.
   invoice, bill, payment or journal entry, an account the general ledger, a product its Product360 and a customer its
   Customer360. Every report screen has `template/AccountingReportParts.xml`'s ReportHeader (Print renders the screen's own
   rows in `html-print`; the lists' CSV and XLSX export the same rows) and ReportState (as-of time, incomplete-data
-  caveats, a report that could not run).
+  caveats, a report that could not run). **OrganizationBalances** (`run#OrganizationBalances`) opens
+  Payments/OrganizationSettlement for a balance: a review, its confirmation, the pair's earlier settlements and Reverse
+  (`mantle.account.OrganizationSettlementServices`). It needs all organizations chosen.
 - **Home** (`Home.js`, `HomeServices.get#Summary`): the ledger counts; receivables due and overdue and payables due today
   (`run#Aging`), the bank balance and open bank lines (`find#BankAccounts`), unposted documents of the fiscal year (the
   close check); and the user's work: bills awaiting approval and on hold, journal batches with entries that did not post,

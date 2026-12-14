@@ -160,6 +160,11 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction|lookup#PaymentGatewayDetails)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentRefundSummary|preview#PaymentRefund|get#PaymentRefundPreview|refund#ReviewedPayment)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(find#InternalTransferMethods|find#InternalTransferFeeAccounts|preview#InternalTransfer|get#InternalTransferPreview|create#InternalTransfer)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <!-- what two organizations owe each other, settled: each service checks payment authority in both -->
+        <artifacts artifactName="mantle\.account\.OrganizationSettlementServices\.(preview|create|reverse)#OrganizationSettlement"
+                artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle\.account\.OrganizationSettlementServices\.(get#OrganizationSettlementPreview|find#OrganizationSettlements)"
+                artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.ReconciliationServices\.(check#BankAccess|find#BankAccounts|get#BankAccount|find#BankLines|find#BankLineCandidates)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.ReconciliationServices\.(reconcile#BankLine|create#PaymentMethodTrans|noReconcile#PaymentMethodTrans|unreconcile#PaymentMethodTrans|match#PaymentMethodTransUnmatched)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.ReconciliationServices\.(review#StatementImport|get#StatementImport|commit#StatementImport|create#Reconciliation|get#Reconciliation|store#Reconciliation|finish#Reconciliation|store#Rule|test#Rule|apply#Rules)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
@@ -183,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.ledger.LedgerReportServices.run#Aging" artifactTypeEnumId="AT_SERVICE"
                 inheritAuthz="Y"/>
         <!-- P16: the reports the report screens call; each checks report read, the organization and its periods -->
-        <artifacts artifactName="mantle\.ledger\.LedgerReportServices\.(run#PartnerLedger|run#PostedAmountSummary)"
+        <artifacts artifactName="mantle\.ledger\.LedgerReportServices\.(run#PartnerLedger|run#PostedAmountSummary|run#OrganizationBalances)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.sales.SalesReportServices.run#SalesAnalysis" artifactTypeEnumId="AT_SERVICE"
                 inheritAuthz="Y"/>

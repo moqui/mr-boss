@@ -925,6 +925,126 @@ function transferReviewContext(parameters) {
     }
 }
 
+// What two organizations owe each other in a currency, its settlement under review or confirmed and the pair's earlier
+// ones, for Payments/OrganizationSettlement.
+function organizationSettlement(parameters) {
+    const scope = access(parameters)
+    const native = "mantle.account.OrganizationSettlementServices."
+    const read = (name, input) => {
+        try {
+            return {found: policy.probe(name, input)}
+        } catch (error) {
+            return {refusal: String(error.message).replace(/^(Error: )*[A-Z_]+: /, "")}
+        }
+    }
+    const {previewId} = parameters
+    const retained = previewId ? read(native + "get#OrganizationSettlementPreview", {previewId}).found : null
+    const pair = {
+        organizationPartyId: retained?.organizationPartyId || scope.organizationPartyId,
+        otherOrganizationPartyId: retained?.otherOrganizationPartyId || parameters.otherOrganizationPartyId,
+        currencyUomId: retained?.currencyUomId || parameters.currencyUomId
+    }
+    const thruDate = parameters.thruDate || retained?.thruDate || null
+    const ready = Object.values(pair).every(Boolean)
+    const offer = ready ? read(native + "find#OrganizationSettlements", {...pair, thruDate}) : {}
+    const due = offer.found?.due || {}
+    const names = policy.lib.partyNames([pair.organizationPartyId, pair.otherOrganizationPartyId].filter(Boolean))
+    const nameOf = id => names[id] || id || ""
+    const result = retained?.results || {}
+    const amountOf = row => money(row.amount, row.amountUomId)
+    return {
+        settlement: {
+            ...pair,
+            thruDate,
+            ready,
+            refusal: offer.refusal || "",
+            fromPartyId: due.fromOrganizationPartyId || "",
+            toPartyId: due.toOrganizationPartyId || "",
+            fromName: nameOf(due.fromOrganizationPartyId),
+            toName: nameOf(due.toOrganizationPartyId),
+            dueText: due.amount == null ? "" : money(due.amount, pair.currencyUomId),
+            maySettle: due.amount != null,
+            stopText:
+                due.reasonCode === "DUE_BOOKS_DIFFER"
+                    ? ec.l10n.localize("The two organizations' books disagree about this balance. Correct them before settling it.")
+                    : ec.l10n.localize("Nothing is due between the two organizations in this currency."),
+            value: {
+                ...pair,
+                thruDate,
+                effectiveDate: today(),
+                amount: retained?.amount || "",
+                referenceNumber: retained?.referenceNumber || "",
+                reason: retained?.reason || ""
+            },
+            rows: rows(offer.found?.settlementRows).map(row =>
+                Object.assign({}, row, {
+                    directionText: nameOf(row.fromPartyId) + " → " + nameOf(row.toPartyId),
+                    dateText: policy.bookDay(null, row.effectiveDate, pair.organizationPartyId),
+                    amountText: amountOf(row),
+                    statusText: statusText(row.statusId),
+                    statusColor: statusColor(row.statusId),
+                    recordParameters: paymentParameters(pair.organizationPartyId, row.paymentId)
+                })
+            )
+        },
+        reviewFound: !!retained?.previewId,
+        reviewMissing: !!previewId && !retained?.previewId,
+        review: !retained?.previewId
+            ? {}
+            : {
+                  previewId: retained.previewId,
+                  hasResults: !!result.paymentId,
+                  canConfirm: retained.canApply === true,
+                  amountText: money(retained.amount, pair.currencyUomId),
+                  expiresDateText: policy.dateText(retained.expiresDate),
+                  confirmation: ec.resource.expand(
+                      ec.l10n.localize("Pay ${amount} from ${from} to ${to}? Both books post."),
+                      "",
+                      {
+                          amount: money(retained.amount, pair.currencyUomId),
+                          from: nameOf(retained.fromOrganizationPartyId),
+                          to: nameOf(retained.toOrganizationPartyId)
+                      }
+                  ),
+                  factRows: factRows([
+                      ["Paid by", nameOf(retained.fromOrganizationPartyId)],
+                      ["Paid to", nameOf(retained.toOrganizationPartyId)],
+                      ["Amount", money(retained.amount, pair.currencyUomId)],
+                      [ec.l10n.localize("Due through the day"), money(retained.dueAmount, pair.currencyUomId)],
+                      [ec.l10n.localize("Left after it"), money(retained.remainingAmount, pair.currencyUomId)],
+                      ["Through", retained.thruDate],
+                      ["From", retained.maskedMethods?.from?.label],
+                      ["To", retained.maskedMethods?.to?.label],
+                      ["Reference", retained.referenceNumber],
+                      ["Reason", retained.reason]
+                  ]),
+                  ledgerPreviewRows: lib.ledgerPreviewRows(retained.ledgerPreview, pair.currencyUomId, "", plan => nameOf(plan.organizationPartyId)),
+                  confirmParameters: {
+                      ...pair,
+                      previewId: retained.previewId,
+                      inputFingerprint: retained.inputFingerprint,
+                      operationKey: lib.reviewKey(retained, "orgset")
+                  },
+                  paymentId: result.paymentId || "",
+                  recordParameters: paymentParameters(pair.organizationPartyId, result.paymentId || "")
+              }
+    }
+}
+function organizationSettlementInput(parameters) {
+    const input = Object.fromEntries(
+        ["organizationPartyId", "otherOrganizationPartyId", "currencyUomId", "thruDate", "effectiveDate", "referenceNumber", "reason"].map(
+            field => [field, parameters[field] || null]
+        )
+    )
+    if (parameters.amount) input.amount = parameters.amount
+    for (const prefix of ["from", "to"]) {
+        const method = lib.token(parameters[prefix + "MethodToken"], "cash method")
+        input[prefix + "PaymentMethodId"] = method.id
+        input[prefix + "MethodVersion"] = method.version
+    }
+    return input
+}
+
 function draftInput(parameters) {
     const input = Object.fromEntries(
         [
@@ -1035,6 +1155,8 @@ const operations = {
     detail: detailContext,
     review: reviewContext,
     transferReview: transferReviewContext,
+    organizationSettlement,
+    organizationSettlementInput,
     gatewayTransactions: gatewayTransactionsContext,
     draftInput,
     stateInput,

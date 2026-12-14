@@ -18,6 +18,7 @@ const catalogRows = [
     ["FinancialRatios", "Financial ratios", "Statements", ec.l10n.localize("Liquidity, activity, leverage and profitability ratios.")],
     ["AccountBalance", "Account balances", "Statements", ec.l10n.localize("Balances and income of each month of a fiscal year.")],
     ["PostedSummary", "Posted amounts", "Ledger", ec.l10n.localize("Each account's posted debits, credits and balance between two days.")],
+    ["OrganizationBalances", "Between organizations", "Ledger", ec.l10n.localize("What the organization and each other one owe one another.")],
     ["Aging", "Aging", ec.l10n.localize("Receivables and payables"), ec.l10n.localize("Receivables or payables open on a day, by days past due.")],
     ["InvoiceReconciliation", "Invoice reconciliation", "Close", ec.l10n.localize("Invoices, payments and postings that disagree with the ledger.")],
     ["BudgetVariance", "Budget variance", "Budgets", ec.l10n.localize("Each account's budget, commitments, actual and what remains.")],
