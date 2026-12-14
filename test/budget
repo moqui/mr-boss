@@ -29,7 +29,9 @@ server = 415
 # instances build (plans/archive/Vault-Instances.md V0 to V5, M1 to M6; plans/archive/Sealed-Secrets.md S3, S4, S11): client 97.7 s measured with Commons › Vault, set to 98.
 # Nov 26, 2026: raised with the user's agreement (the measured share, rounded up) for the Maps build (plans/archive/Maps.md P0 to P4,
 # O1, O2) with the merged upstream work of the same days: client 99.1 s measured, set to 100.
-client = 100
+# Dec 14, 2026: client raised with the user's agreement to the client suite measured after the data model review's
+# Steps 4 to 6 (plans/Data-Model-Review.md): 104.0 s, rounded up. A test review is to follow.
+client = 105
 # Nov 19, 2026: proofs, BOSS's security proofs (test/proofs, mr-moqui plans/Proofs-Initial.md P7), set with the user's
 # agreement: 8.1 s measured, set to 10.
 proofs = 10
