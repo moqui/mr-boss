@@ -165,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
     </dataDocuments>
     <dataDocuments dataDocumentId="BossMarketingMembership" indexName="boss_marketing" documentName="Marketing Membership"
             primaryEntityName="mantle.marketing.contact.ContactListParty" documentTitle="${contactListId}">
+        <fields fieldSeqId="00" fieldPath="contactListPartyId"/>
         <fields fieldSeqId="01" fieldPath="contactListId"/>
         <fields fieldSeqId="02" fieldPath="statusId"/>
         <fields fieldSeqId="03" fieldPath="fromDate"/>

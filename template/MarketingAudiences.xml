@@ -61,11 +61,13 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <!-- SubscriptionPolicy: a new dated policy, the one in effect named by its revision -->
+    <!-- SubscriptionPolicy: a new dated policy, the one in effect named by ID and revision -->
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.store#SubscriptionPolicy"
-                    in-map="{contactListId:contactListId, expectedRevision:(expectedRevision || null), publicOffer:(publicOffer || 'N'),
+                    in-map="{contactListId:contactListId, contactListPolicyId:(contactListPolicyId || null),
+                        unsubscribeConfirmationRequired:(unsubscribeConfirmationRequired || 'N'), wikiPageCategoryId:(wikiPageCategoryId || null),
+                        expectedScheduleRevision:(expectedScheduleRevision || null), expectedRevision:(expectedRevision || null), publicOffer:(publicOffer || 'N'),
                         confirmationRequired:(confirmationRequired || 'Y'), purposeEnumId:(purposeEnumId || null), evidenceText:(evidenceText || null),
                         confirmEmailTemplateId:(confirmEmailTemplateId || null), noticeEmailTemplateId:(noticeEmailTemplateId || null),
                         publicSiteId:(publicSiteId || null), offerFromDate:(offerFromDate || null), offerThruDate:(offerThruDate || null)}"/>
@@ -79,7 +81,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.marketing.AudienceServices.store#ContactListEmail"
                     in-map="{contactListId:contactListId, emailTypeEnumId:emailTypeEnumId, action:(action || 'add'),
-                        emailTemplateId:(emailTemplateId || null), fromDate:(fromDate || null)}"/>
+                        emailTemplateId:(emailTemplateId || null), contactListPolicyId:(contactListPolicyId || null),
+                        expectedScheduleRevision:(expectedScheduleRevision || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${action == 'end' ? 'Template binding ended' : 'Template bound'}</message></if>
         </actions>
         <default-response url="."/>

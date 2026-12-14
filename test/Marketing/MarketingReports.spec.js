@@ -196,7 +196,7 @@ feature(
                 })
                 ec.search.indexDocuments(retail.concat([services]))
             })
-            // the totals by list (an aggregate), and the records themselves, which name the member in their key (P20 review)
+            // the totals by list (an aggregate), and the restricted records themselves (P20 review)
             const attempt = action => {
                 ec.message.pushErrors()
                 try {
@@ -261,7 +261,7 @@ feature(
             problems == []
             // no person, address or token in a shipped document
             registered.fields.filter(
-                name => /party|address|email|token|name$/i.test(name) && !/organizationPartyId|contactListName/.test(name)
+                name => /party|address|email|token|name$/i.test(name) && !/^(organizationPartyId|contactListName|contactListPartyId)$/.test(name)
             ) == []
             loaded ==
                 [
@@ -276,8 +276,8 @@ feature(
             // the Retail analyst reads Retail's memberships, never Services' copy, whatever they ask
             !own.startsWith("ERROR") && own.includes(ids.gardenListId) && !own.includes(otherDocId)
             !forged.includes(otherDocId)
-            // a membership record's key carries its member: the records are no reader's, only the totals
-            String(memberKey).split("::").length == 3
+            // membership IDs omit person and date. The records remain restricted to totals.
+            !!memberKey && !String(memberKey).includes("::")
             String(records.error).includes("ROWS_RESTRICTED")
         }
     }

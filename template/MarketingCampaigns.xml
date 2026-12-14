@@ -61,9 +61,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- CampaignParties: add or end a manager, contributor or the organization's successor -->
     <transition name="storeParty">
         <actions>
+            <script>if (action === 'end' &amp;&amp; !marketingCampaignPartyId) throw new Error('Reload the campaign role')</script>
             <service-call name="mantle.marketing.CampaignServices.store#CampaignParty"
                     in-map="{marketingCampaignId:marketingCampaignId, expectedRevision:expectedRevision, roleTypeId:roleTypeId,
-                        partyId:partyId, action:(action || 'add')}"/>
+                        partyId:partyId, marketingCampaignPartyId:marketingCampaignPartyId, action:(action || 'add')}"/>
             <if condition="!ec.message.hasError()"><message type="success">People saved</message></if>
         </actions>
         <default-response url="."/>

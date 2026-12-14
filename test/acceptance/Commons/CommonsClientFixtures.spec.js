@@ -314,7 +314,7 @@ feature("Wave 7 moderation review fixtures", {
                     store("mantle.public.PublicSiteParty", {siteId, partyId: actor.id, state: "active", role: actor.role, joinedAt: at, revision: 1})
                     store("mantle.public.PublicSiteProfile", {siteId, partyId: actor.id, handle: "w7-" + actor.key.toLowerCase(), displayName: actor.name,
                         discoverability: "members", revision: 1})
-                    store("mantle.marketing.contact.ContactListParty", {contactListId: categoryId, partyId: actor.id,
+                    store("mantle.marketing.contact.ContactListParty", {contactListPartyId: actor.id + "_CLP", contactListId: categoryId, partyId: actor.id,
                         ...(actor.key === "moderator" ? {roleTypeId: "ListModerator"} : {}), statusId: "CLPT_ACCEPTED", fromDate: new Date(0)})
                 }
             } else {

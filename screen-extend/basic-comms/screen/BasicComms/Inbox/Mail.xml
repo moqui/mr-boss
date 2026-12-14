@@ -47,14 +47,14 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="mailboxLeave">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('mantle.marketing.ContactListServices.leave#ContactList').parameter('contactListId', contactListId || '').call()
+            const out = ec.service.sync().name('mantle.marketing.ContactListServices.leave#ContactList').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {left: out.left})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
     <transition name="mailboxDelivery">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('mantle.marketing.ContactListServices.set#ContactListPartyDelivery').parameters({contactListId: contactListId || '',
+            const out = ec.service.sync().name('mantle.marketing.ContactListServices.set#ContactListPartyDelivery').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null,
                 deliveryEnumId: deliveryEnumId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {effectiveDeliveryEnumId: out.effectiveDeliveryEnumId})
         ]]></script></actions>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="mailboxAddMember">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('mantle.marketing.ContactListServices.add#ContactListParty').parameters({contactListId: contactListId || '',
+            const out = ec.service.sync().name('mantle.marketing.ContactListServices.add#ContactListParty').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null,
                 partyId: partyId || '', roleTypeId: roleTypeId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId})
         ]]></script></actions>
@@ -70,14 +70,14 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="mailboxRemoveMember">
         <actions><script><![CDATA[
-            ec.service.sync().name('mantle.marketing.ContactListServices.remove#ContactListParty').parameters({contactListId: contactListId || '', partyId: partyId || ''}).call()
+            ec.service.sync().name('mantle.marketing.ContactListServices.remove#ContactListParty').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null, partyId: partyId || ''}).call()
             ec.web.sendJsonResponse({})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
     <transition name="mailboxDecline">
         <actions><script><![CDATA[
-            ec.service.sync().name('mantle.marketing.ContactListServices.decline#ContactListParty').parameters({contactListId: contactListId || '', partyId: partyId || ''}).call()
+            ec.service.sync().name('mantle.marketing.ContactListServices.decline#ContactListParty').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null, partyId: partyId || ''}).call()
             ec.web.sendJsonResponse({})
         ]]></script></actions>
         <default-response type="none"/>

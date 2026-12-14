@@ -79,18 +79,26 @@ feature("a pending requester sees a private mailbox's header only, until an owne
 
 feature("a member leaves and stops getting posts, joins a public mailbox again at once, and Mailbox only keeps posts out of the Inbox", {
     when() {
-        const left = as("bob.developer", () => post("mailboxLeave", { contactListId: "BOSS_DEMO_MBX_OFFICE" }))
+        const contactListId = "BOSS_DEMO_MBX_OFFICE"
+        const id = () => as("bob.developer", () => get("mailbox", { contactListId }).json.mailbox.contactListPartyId)
+        const first = id()
+        const left = as("bob.developer", () => post("mailboxLeave", { contactListId, contactListPartyId: first }))
         const notMember = get("mailbox", { contactListId: "BOSS_DEMO_MBX_OFFICE" }).json.mailbox.memberCount
         const joined = as("bob.developer", () => post("mailboxJoin", { contactListId: "BOSS_DEMO_MBX_OFFICE" }))
+        const second = id()
+        const stale = post("mailboxRemoveMember", { contactListId, contactListPartyId: first, partyId: "ORG_ZIZI_BD" })
+        const retained = id()
         const delivery = post("mailboxDelivery", { contactListId: "BOSS_DEMO_MBX_OFFICE", deliveryEnumId: "CldMailboxOnly" })
         const unified = get("threads", {})
         const inMailbox = get("threads", { mailbox: "BOSS_DEMO_MBX_OFFICE" })
         post("mailboxDelivery", { contactListId: "BOSS_DEMO_MBX_OFFICE", deliveryEnumId: "CldInbox" })
         const back = get("threads", {})
-        return { left, notMember, joined, delivery, unified, inMailbox, back }
+        return { left, notMember, joined, delivery, unified, inMailbox, back, stale, first, second, retained }
     },
     then(v) {
         v.left.json.left == true
+        !!v.first && !!v.second && v.first != v.second
+        v.stale.errors.includes("Reload the membership") && v.retained == v.second
         v.notMember == 2
         v.joined.json.statusId == "CLPT_ACCEPTED"
         v.delivery.json.effectiveDeliveryEnumId == "CldMailboxOnly"

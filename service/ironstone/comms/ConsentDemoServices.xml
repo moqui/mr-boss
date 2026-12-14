@@ -115,22 +115,23 @@ along with this software (see the LICENSE.md file). If not, see
                     list('BOSS_DEMO_LIST_NEWS', 'NEWSLETTER', 'Ziziwork News', 'The month in the shop: new arrivals, offers and tips, once a month')
                     list('BOSS_DEMO_LIST_EVENTS', 'MARKETING', 'Events and workshops', 'Invitations to workshops, tastings and the summer sale')
                     list('BOSS_DEMO_LIST_UPDATES', 'ANNOUNCEMENT', 'Product updates', 'Recalls, price changes and service notices for what you bought')
-                    create('mantle.marketing.contact.ContactListEmail', {contactListId: 'BOSS_DEMO_LIST_NEWS', emailTypeEnumId: 'CONT_EMAIL_TEMPLATE',
-                        fromDate: at(60), emailTemplateId: 'BOSS_DEMO_NEWS'})
+                    create('mantle.marketing.contact.ContactListPolicy', {contactListId: 'BOSS_DEMO_LIST_NEWS',
+                        fromDate: at(60), outgoingEmailTemplateId: 'BOSS_DEMO_NEWS'})
                     // the updates list asks to confirm an unsubscribe (Mantle's MANTLE_UNSUBSCRIBE_VERIFY, from its verifyEmailFrom)
-                    create('mantle.marketing.contact.ContactListEmail', {contactListId: 'BOSS_DEMO_LIST_UPDATES', emailTypeEnumId: 'CONT_UNSUB_VER', fromDate: at(60)})
-                    const member = (listId, partyId, statusId, daysAgo, preferred) => create('mantle.marketing.contact.ContactListParty', {contactListId: listId,
+                    create('mantle.marketing.contact.ContactListPolicy', {contactListId: 'BOSS_DEMO_LIST_UPDATES', unsubscribeConfirmationRequired: 'Y', fromDate: at(60)})
+                    const member = (contactListPartyId, listId, partyId, statusId, daysAgo, preferred) => create('mantle.marketing.contact.ContactListParty', {
+                        contactListPartyId, contactListId: listId,
                         partyId: partyId, fromDate: at(daysAgo, 9), statusId: statusId, preferredContactMechId: preferred === undefined ? partyId + '_EM' : preferred})
-                    member('BOSS_DEMO_LIST_NEWS', 'BOSS_DEMO_CON_ALEX', 'CLPT_ACCEPTED', 35)
-                    member('BOSS_DEMO_LIST_EVENTS', 'BOSS_DEMO_CON_ALEX', 'CLPT_ACCEPTED', 35)
-                    member('BOSS_DEMO_LIST_UPDATES', 'BOSS_DEMO_CON_ALEX', 'CLPT_ACCEPTED', 35)
-                    member('BOSS_DEMO_LIST_NEWS', 'BOSS_DEMO_CON_JORDAN', 'CLPT_ACCEPTED', 30)
-                    member('BOSS_DEMO_LIST_EVENTS', 'BOSS_DEMO_CON_JORDAN', 'CLPT_ACCEPTED', 30)
-                    member('BOSS_DEMO_LIST_NEWS', 'BOSS_DEMO_CON_CASEY', 'CLPT_PENDING', 3)
-                    member('BOSS_DEMO_LIST_NEWS', 'BOSS_DEMO_CON_TAYLOR', 'CLPT_ACCEPTED', 25)
-                    member('BOSS_DEMO_LIST_UPDATES', 'BOSS_DEMO_CON_TAYLOR', 'CLPT_ACCEPTED', 25)
-                    member('BOSS_DEMO_LIST_NEWS', 'ORG_ACME_BA', 'CLPT_ACCEPTED', 20, 'ORG_ACME_BA_EM')
-                    member('BOSS_DEMO_LIST_EVENTS', 'ORG_ACME_BA', 'CLPT_ACCEPTED', 20, 'ORG_ACME_BA_EM')
+                    member('BOSS_DEMO_CLP_01', 'BOSS_DEMO_LIST_NEWS', 'BOSS_DEMO_CON_ALEX', 'CLPT_ACCEPTED', 35)
+                    member('BOSS_DEMO_CLP_02', 'BOSS_DEMO_LIST_EVENTS', 'BOSS_DEMO_CON_ALEX', 'CLPT_ACCEPTED', 35)
+                    member('BOSS_DEMO_CLP_03', 'BOSS_DEMO_LIST_UPDATES', 'BOSS_DEMO_CON_ALEX', 'CLPT_ACCEPTED', 35)
+                    member('BOSS_DEMO_CLP_04', 'BOSS_DEMO_LIST_NEWS', 'BOSS_DEMO_CON_JORDAN', 'CLPT_ACCEPTED', 30)
+                    member('BOSS_DEMO_CLP_05', 'BOSS_DEMO_LIST_EVENTS', 'BOSS_DEMO_CON_JORDAN', 'CLPT_ACCEPTED', 30)
+                    member('BOSS_DEMO_CLP_06', 'BOSS_DEMO_LIST_NEWS', 'BOSS_DEMO_CON_CASEY', 'CLPT_PENDING', 3)
+                    member('BOSS_DEMO_CLP_07', 'BOSS_DEMO_LIST_NEWS', 'BOSS_DEMO_CON_TAYLOR', 'CLPT_ACCEPTED', 25)
+                    member('BOSS_DEMO_CLP_08', 'BOSS_DEMO_LIST_UPDATES', 'BOSS_DEMO_CON_TAYLOR', 'CLPT_ACCEPTED', 25)
+                    member('BOSS_DEMO_CLP_09', 'BOSS_DEMO_LIST_NEWS', 'ORG_ACME_BA', 'CLPT_ACCEPTED', 20, 'ORG_ACME_BA_EM')
+                    member('BOSS_DEMO_CLP_10', 'BOSS_DEMO_LIST_EVENTS', 'ORG_ACME_BA', 'CLPT_ACCEPTED', 20, 'ORG_ACME_BA_EM')
                 } else if (part === 'consent') {
                     const CONSENT = 'mantle.party.ConsentServices'
                     const store = (daysAgo, params) => { when(daysAgo); call(CONSENT + '.store#PartyConsent', params) }

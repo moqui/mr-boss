@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.public.ThemeServices.publish#SiteNavigation" out-map="published"
                     in-map="{siteId:siteId, navigationId:(redirectId ? null : navigationId), redirectId:(redirectId || null),
-                        publishAction:(publishAction || 'publish'), fromDate:(fromDate || null), thruDate:(thruDate || null),
+                        publicationRevision:(publicationRevision || null), publishAction:(publishAction || 'publish'), fromDate:(fromDate || null), thruDate:(thruDate || null),
                         expectedRevision:expectedRevision, changeReason:(changeReason || null), operationKey:operationKey}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${published.state == 'scheduled' ? 'It waits for its date; it is checked again then.'
@@ -134,9 +134,9 @@ along with this software (see the LICENSE.md file). If not, see
                 destinationText:(['SdtPath', 'SdtExternal'].includes(row.destinationTypeEnumId) ? row.destinationValue : '')}))"/>
         <set field="siteValues" from="{siteId:siteId}"/>
         <set field="publishMenuValues" from="{siteId:siteId, navigationId:navigationId, expectedRevision:menu?.draftRevision,
-                operationKey:'menu-' + ec.user.randomString(24), changeReason:''}"/>
+                publicationRevision:menu?.publicationRevision, operationKey:'menu-' + ec.user.randomString(24), changeReason:''}"/>
         <set field="withdrawMenuValues" from="{siteId:siteId, navigationId:navigationId, publishAction:'withdraw', expectedRevision:menu?.draftRevision,
-                operationKey:'menu-' + ec.user.randomString(24), changeReason:''}"/>
+                publicationRevision:menu?.publicationRevision, operationKey:'menu-' + ec.user.randomString(24), changeReason:''}"/>
         <set field="newItemValues" from="{siteId:siteId, navigationId:navigationId, expectedRevision:menu?.draftRevision, visible:'Y',
                 destinationTypeEnumId:'SdtProduct'}"/>
         <set field="newRedirectValues" from="{siteId:siteId, navigationId:navigationId, permanent:'Y', destinationTypeEnumId:'SdtPath'}"/>
@@ -221,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="PublishMenuForm" transition="publishNavigation" map="publishMenuValues">
                                         <field name="siteId"><default-field><hidden/></default-field></field>
                                         <field name="navigationId"><default-field><hidden/></default-field></field>
+                                        <field name="publicationRevision"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
                                         <field name="fromDate"><default-field title="From" tooltip="Empty: now"><date-time type="timestamp"/></default-field></field>

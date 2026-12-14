@@ -67,11 +67,11 @@ along with this software (see the LICENSE.md file). If not, see
                 list.singleUse == 'Y' ? 'single use' : null, list.reservationText || null].filter(Boolean).join(' · ')"/>
         <set field="factsText" from="(counts.subscribed || 0) + ' subscribed · ' + (counts.pending || 0) + ' pending · ' + (counts.unsubscribed || 0) + ' unsubscribed'"/>
         <set field="policyText" from="policy ? [policy.publicOffer == 'Y' ? (policy.offerText + (policy.publicSiteId ? ' on ' + policy.publicSiteId : '')) : 'Not offered publicly',
-                policy.confirmationRequired == 'N' ? 'accepted with evidence' : 'confirmation required', list.purposeText].join(' · ')
+                policy.confirmationRequired == 'N' ? 'accepted with evidence' : 'confirmation required', policy.unsubscribeConfirmationRequired == 'Y' ? 'confirm unsubscribes' : 'immediate unsubscribe', list.purposeText].join(' · ')
                 : 'No policy yet: requests wait for confirmation, for ' + list.purposeText"/>
         <set field="listValues" from="Object.assign({}, list, {expectedRevision: list.revision})"/>
-        <set field="policyValues" from="Object.assign({contactListId: contactListId, expectedRevision: policy?.revision || null, publicOffer: 'N',
-                confirmationRequired: 'Y', purposeEnumId: list.purposeEnumId}, policy || {}, {expectedRevision: policy?.revision || null})"/>
+        <set field="policyValues" from="Object.assign({contactListId: contactListId, expectedScheduleRevision: detail?.scheduleRevision, publicOffer: 'N',
+                confirmationRequired: 'Y', unsubscribeConfirmationRequired: 'N', purposeEnumId: list.purposeEnumId}, policy || {}, {expectedRevision: policy?.revision || null})"/>
         <set field="requestValues" from="{contactListId: contactListId, sourceEnumId: 'PcsStaff'}"/>
         <!-- P4: the import, merge and export actions -->
         <set field="importPath" from="sharedLinks['Audiences/AudienceImport']"/>
@@ -218,6 +218,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="760" condition="can.canEdit">
                             <form-single name="EditPolicy" transition="storePolicy" map="policyValues">
                                 <field name="contactListId"><default-field><hidden/></default-field></field>
+                                <field name="contactListPolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedScheduleRevision"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                 <field name="publicOffer"><default-field title="Public offer" tooltip="Offered for subscription on the site's PASS Subscribe page, only while the offer is open; the list's public flag alone offers nothing"><check><option key="Y" text="Offer it on a published page"/></check></default-field></field>
                                 <!-- P7: the offer's site and opening interval -->
@@ -233,6 +235,12 @@ along with this software (see the LICENSE.md file). If not, see
                                         <radio><option key="Y" text="The person confirms each request"/><option key="N" text="Staff may accept with evidence"/></radio>
                                     </default-field>
                                 </field>
+                                <field name="unsubscribeConfirmationRequired">
+                                    <default-field title="Unsubscribe">
+                                        <radio><option key="Y" text="Ask for confirmation"/><option key="N" text="Unsubscribe immediately"/></radio>
+                                    </default-field>
+                                </field>
+                                <field name="wikiPageCategoryId"><default-field title="Newsletter category ID"><text-line/></default-field></field>
                                 <field name="purposeEnumId">
                                     <default-field title="Purpose">
                                         <drop-down>
@@ -325,7 +333,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="BindTemplateDialog" button-text="Bind a template" icon="sym_o_mail" title="Bind a template to ${list.contactListName}"
                                 width="560" condition="can.canEdit">
-                            <form-single name="BindTemplate" transition="storeListEmail" map="{contactListId:contactListId}">
+                            <form-single name="BindTemplate" transition="storeListEmail" map="policyValues">
+                                <field name="contactListPolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedScheduleRevision"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                 <field name="contactListId"><default-field><hidden/></default-field></field>
                                 <field name="emailTypeEnumId">
                                     <default-field title="Message">
@@ -356,10 +367,12 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndTemplate_${emailTypeEnumId}" button-text="End" icon="sym_o_link_off"
                                             title="End ${emailTypeText}" width="480" condition="can.canEdit">
                                         <form-single name="EndTemplate" transition="storeListEmail"
-                                                map="{contactListId:contactListId, emailTypeEnumId:emailTypeEnumId, fromDate:fromDateMs, action:'end'}">
+                                                map="{contactListId:contactListId, emailTypeEnumId:emailTypeEnumId, contactListPolicyId:contactListPolicyId, expectedScheduleRevision:detail.scheduleRevision, expectedRevision:revision, action:'end'}">
                                             <field name="contactListId"><default-field><hidden/></default-field></field>
                                             <field name="emailTypeEnumId"><default-field><hidden/></default-field></field>
-                                            <field name="fromDate"><default-field><hidden/></default-field></field>
+                                            <field name="contactListPolicyId"><default-field><hidden/></default-field></field>
+                                            <field name="expectedScheduleRevision"><default-field><hidden/></default-field></field>
+                                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                             <field name="action"><default-field><hidden/></default-field></field>
                                             <field name="submitButton"><default-field title=""><submit text="End" type="danger" confirmation="End the ${emailTypeText} binding of ${list.contactListName}?"/></default-field></field>
                                         </form-single>

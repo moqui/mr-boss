@@ -85,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.marketing.SegmentServices.store#SegmentFilter"
                     in-map="{marketSegmentId:marketSegmentId, expectedRevision:expectedRevision, action:filterAction,
+                        marketSegmentFilterId:(marketSegmentFilterId || null), filterRevision:(filterRevision ?? null),
                         fieldKey:(fieldKey || null), operator:(operator || null), value:(value ?? null), index:(index ?? null),
                         match:(match || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Filter saved</message></if>
@@ -97,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.marketing.SegmentServices.store#SegmentMember"
                     in-map="{marketSegmentId:marketSegmentId, partyId:partyId, roleTypeId:(roleTypeId || null), action:(memberAction || 'add'),
-                        memberKindEnumId:(memberKindEnumId || null), fromDate:(fromDate || null), thruDate:(thruDate || null),
+                        marketSegmentPartyId:(marketSegmentPartyId || null), memberKindEnumId:(memberKindEnumId || null), fromDate:(fromDate || null), thruDate:(thruDate || null),
                         comments:(comments || null), expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${memberAction == 'end' ? 'Member ended' : 'Member saved'}</message></if>
         </actions>

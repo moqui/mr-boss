@@ -329,6 +329,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Add a condition to ${segment.segmentName}" width="640" condition="can.canEdit">
                                     <form-single name="AddCondition" transition="storeSegmentFilter" map="revisionValues">
                                         <field name="marketSegmentId"><default-field><hidden/></default-field></field>
+                                        <field name="marketSegmentFilterId" from="filter?.marketSegmentFilterId"><default-field><hidden/></default-field></field>
+                                        <field name="filterRevision" from="filter?.revision ?? 0"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="filterAction"><default-field><hidden default-value="addCondition"/></default-field></field>
                                         <field name="fieldKey">
@@ -373,6 +375,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <form-single name="FilterMatchForm" transition="storeSegmentFilter"
                                                             map="{marketSegmentId:marketSegmentId, expectedRevision:segment.revision, filterAction:'setMatch', match:(filter?.match == 'any' ? 'all' : 'any')}">
                                                         <field name="marketSegmentId"><default-field><hidden/></default-field></field>
+                                                        <field name="marketSegmentFilterId" from="filter?.marketSegmentFilterId"><default-field><hidden/></default-field></field>
+                                                        <field name="filterRevision" from="filter?.revision ?? 0"><default-field><hidden/></default-field></field>
                                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                         <field name="filterAction"><default-field><hidden/></default-field></field>
                                                         <field name="match"><default-field><hidden/></default-field></field>
@@ -394,6 +398,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <form-single name="RemoveCondition" transition="storeSegmentFilter"
                                                         map="{marketSegmentId:marketSegmentId, expectedRevision:segment.revision, filterAction:'removeCondition', index:index}">
                                                     <field name="marketSegmentId"><default-field><hidden/></default-field></field>
+                                                    <field name="marketSegmentFilterId" from="filter?.marketSegmentFilterId"><default-field><hidden/></default-field></field>
+                                                    <field name="filterRevision" from="filter?.revision ?? 0"><default-field><hidden/></default-field></field>
                                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                     <field name="filterAction"><default-field><hidden/></default-field></field>
                                                     <field name="index"><default-field><hidden/></default-field></field>
@@ -463,14 +469,15 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="comments"><default-field title="Why"><display/></default-field></field>
                             <field name="rowActions" align="right">
                                 <default-field title="">
-                                    <container-dialog id="EndSegmentMember_${partyId}_${roleTypeId}" button-text="End" icon="sym_o_link_off"
+                                    <container-dialog id="EndSegmentMember_${marketSegmentPartyId}" button-text="End" icon="sym_o_link_off"
                                             title="End ${partyName}" width="480" condition="can.canEdit">
                                         <form-single name="EndSegmentMember" transition="storeSegmentMember"
-                                                map="{marketSegmentId:marketSegmentId, partyId:partyId, roleTypeId:roleTypeId, memberAction:'end', expectedRevision:revision}">
+                                                map="{marketSegmentId:marketSegmentId, partyId:partyId, roleTypeId:roleTypeId, marketSegmentPartyId:marketSegmentPartyId, memberAction:'end', expectedRevision:revision}">
                                             <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                             <field name="partyId"><default-field><hidden/></default-field></field>
                                             <field name="roleTypeId"><default-field><hidden/></default-field></field>
                                             <field name="memberAction"><default-field><hidden/></default-field></field>
+                                            <field name="marketSegmentPartyId" from="marketSegmentPartyId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                             <field name="submitButton"><default-field title=""><submit text="End" type="danger" confirmation="End ${partyName}'s membership of ${segment.segmentName}? The row stays in its history."/></default-field></field>
                                         </form-single>
@@ -504,7 +511,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </default-field>
                             </field>
-                            <field name="asOf"><default-field title="As of" tooltip="Now when empty"><date-time type="date-time"/></default-field></field>
+                            <field name="asOf"><default-field title="As of" tooltip="Leave blank for now. Past previews use historical memberships and rules where available, with current party status and roles."><date-time type="date-time"/></default-field></field>
                             <field name="submitButton"><default-field title=""><submit text="Evaluate"/></default-field></field>
                             <field-layout><field-row-big><field-ref name="show"/><field-ref name="asOf"/><field-ref name="submitButton"/></field-row-big></field-layout>
                         </form-single>

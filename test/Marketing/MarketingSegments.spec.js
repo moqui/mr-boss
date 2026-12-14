@@ -24,6 +24,8 @@ feature("SegmentDetail renders a segment's header, rules, filter, explicit membe
         detail.output.includes("Add a condition") && detail.output.includes("Add a rule")
         // Noah included by hand; the evaluation finds Maya and Pete by the filter and Noah by his inclusion
         detail.output.includes("Explicit members · 1")
+        detail.output.includes("BOSS_MKT_SEG_NOAH")
+        detail.output.includes("BOSS_MKT_GARDEN_FILTER")
         detail.output.includes("Noah Brandt")
         detail.output.includes("3 matched, 0 left out")
         detail.output.includes("Maya Lindqvist") && detail.output.includes("Pete Okafor")

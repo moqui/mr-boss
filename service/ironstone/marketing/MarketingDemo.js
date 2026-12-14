@@ -138,8 +138,9 @@ function landingPage() {
     const sitePageId = "BOSS_MKT_PAGE_SPRING"
     if (one("mantle.public.PublicSitePage", {sitePageId})) return
     space(PAGE_SPACE, "Landing pages of Ziziwork Retail")
-    if (!one("mantle.marketing.content.MarketingPageSpace", {organizationPartyId: ORG, fromDate: new Date(0)}))
+    if (!lib.rows("mantle.marketing.content.MarketingPageSpace", {organizationPartyId: ORG}).length)
         call("create#mantle.marketing.content.MarketingPageSpace", {
+            marketingPageSpaceId: "BOSS_MKT_PAGE_SPACE",
             organizationPartyId: ORG,
             fromDate: new Date(0),
             wikiSpaceId: PAGE_SPACE

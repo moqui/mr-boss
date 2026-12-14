@@ -223,13 +223,15 @@ along with this software (see the LICENSE.md file). If not, see
                     description: 'Plans and budgets, for the leadership team.', isPublic: 'N', postingEnumId: 'ClpMembers', defaultDeliveryEnumId: 'CldMailboxOnly', archivedDate: null})
                 for (const listId of ['BOSS_DEMO_MBX_OFFICE', 'BOSS_DEMO_MBX_LEAD'])
                     ec.entity.find('mantle.marketing.contact.ContactListParty').condition('contactListId', listId).deleteAll()
-                const member = (listId, partyId, statusId, roleTypeId) => store('mantle.marketing.contact.ContactListParty', {contactListId: listId, partyId: partyId,
+                const member = (contactListPartyId, listId, partyId, statusId, roleTypeId) => store('mantle.marketing.contact.ContactListParty', {
+                    contactListPartyId, contactListId: listId, partyId: partyId,
                     fromDate: since, statusId: statusId, roleTypeId: roleTypeId || null, deliveryEnumId: null})
-                member('BOSS_DEMO_MBX_OFFICE', 'EX_JOHN_DOE', 'CLPT_ACCEPTED', 'ListOwner')
-                member('BOSS_DEMO_MBX_OFFICE', 'ORG_ZIZI_JD', 'CLPT_ACCEPTED', null)
-                member('BOSS_DEMO_MBX_OFFICE', 'ORG_ZIZI_BD', 'CLPT_ACCEPTED', null)
-                member('BOSS_DEMO_MBX_LEAD', 'EX_JOHN_DOE', 'CLPT_ACCEPTED', 'ListOwner')
-                store('mantle.marketing.contact.ContactListParty', {contactListId: 'BOSS_DEMO_MBX_LEAD', partyId: 'ORG_ZIZI_JD', fromDate: ago(20),
+                member('BOSS_DEMO_MBX_PARTY_01', 'BOSS_DEMO_MBX_OFFICE', 'EX_JOHN_DOE', 'CLPT_ACCEPTED', 'ListOwner')
+                member('BOSS_DEMO_MBX_PARTY_02', 'BOSS_DEMO_MBX_OFFICE', 'ORG_ZIZI_JD', 'CLPT_ACCEPTED', null)
+                member('BOSS_DEMO_MBX_PARTY_03', 'BOSS_DEMO_MBX_OFFICE', 'ORG_ZIZI_BD', 'CLPT_ACCEPTED', null)
+                member('BOSS_DEMO_MBX_PARTY_04', 'BOSS_DEMO_MBX_LEAD', 'EX_JOHN_DOE', 'CLPT_ACCEPTED', 'ListOwner')
+                store('mantle.marketing.contact.ContactListParty', {contactListPartyId: 'BOSS_DEMO_MBX_PARTY_05',
+                    contactListId: 'BOSS_DEMO_MBX_LEAD', partyId: 'ORG_ZIZI_JD', fromDate: ago(20),
                     statusId: 'CLPT_PENDING', roleTypeId: null, deliveryEnumId: null})
                 event('BOSS_DEMO_MAIL_POST1', {fromPartyId: 'ORG_ZIZI_BD', contactListId: 'BOSS_DEMO_MBX_OFFICE', entryDate: ago(46),
                     subject: 'The office is closed on Monday', body: '<p>The office is closed on Monday for the holiday. The building opens again on Tuesday at 8.</p>'})

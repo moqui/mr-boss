@@ -390,7 +390,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndParty_${roleTypeId}_${partyId}" button-text="End" icon="sym_o_person_remove"
                                             title="End ${partyName} as ${roleText}" width="440" condition="can.canEdit &amp;&amp; roleTypeId != 'MarketingOrganization'">
                                         <form-single name="EndParty" transition="storeParty"
-                                                map="{marketingCampaignId:marketingCampaignId, expectedRevision:campaign.revision, roleTypeId:roleTypeId, partyId:partyId}">
+                                                map="{marketingCampaignId:marketingCampaignId, expectedRevision:campaign.revision, roleTypeId:roleTypeId,
+                                                    marketingCampaignPartyId:marketingCampaignPartyId, partyId:partyId}">
+                                            <field name="marketingCampaignPartyId"><default-field><hidden/></default-field></field>
                                             <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                             <field name="roleTypeId"><default-field><hidden/></default-field></field>

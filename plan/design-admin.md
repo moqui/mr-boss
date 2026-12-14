@@ -1347,7 +1347,7 @@ Registrations are trusted component definitions, validated at load. They are not
   permission `SALES_OWNER_CHANGE`, held by `BOSS_ADMIN_IDENTITY` and `BOSS_ADMIN_ADMIN`; the new owner works for the record's
   organization; no pause service.
 - Marketing, `marketing.campaigns`: a departing user's campaign manager and contributor rows; approvals and scheduled sends are not a person's and are not moved (impl-marketing P2). As built (P2):
-  over Mantle's `CampaignServices.find#OwnedCampaignRoles` and `transfer#CampaignRole` (resource `campaignResourceId`, `role:campaign`,
+  over Mantle's `CampaignServices.find#OwnedCampaignRoles` and `transfer#CampaignRole` (resource `campaignResourceId`, `marketingCampaignPartyId`,
   a manager or contributor row of a campaign not completed or cancelled), its permission `MARKETING_OWNER_CHANGE`, held by
   `BOSS_ADMIN_IDENTITY` and `BOSS_ADMIN_ADMIN`; the successor works for the campaign's organization; a manager's move on a campaign not
   yet in progress returns an approved plan to review; no pause service.

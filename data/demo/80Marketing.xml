@@ -125,9 +125,9 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="MKTG_CAMP_INPROGRESS"
             costUomId="USD" budgetedCost="12000" estimatedCost="10000" actualCost="0" campaignRevision="1" createdByUserId="BOSS_MKT_AUTHOR"
             isActive="Y"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignId="BOSS_MKT_CMP_SPRING" partyId="ORG_ZIZI_RETAIL"
+    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_01" marketingCampaignId="BOSS_MKT_CMP_SPRING" partyId="ORG_ZIZI_RETAIL"
             roleTypeId="MarketingOrganization" fromDate="2026-10-15 09:00:00"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignId="BOSS_MKT_CMP_SPRING" partyId="BOSS_MKT_AUTHOR"
+    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_02" marketingCampaignId="BOSS_MKT_CMP_SPRING" partyId="BOSS_MKT_AUTHOR"
             roleTypeId="MarketingCampaignManager" fromDate="2026-10-15 09:00:00"/>
     <mantle.party.PartyRole partyId="BOSS_MKT_AUTHOR" roleTypeId="MarketingCampaignManager"/>
     <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_SPRING_REQ" targetKindEnumId="MdtCampaign"
@@ -143,25 +143,25 @@ along with this software (see the LICENSE.md file). If not, see
             parentCampaignId="BOSS_MKT_CMP_SPRING" organizationPartyId="ORG_ZIZI_RETAIL" statusId="MKTG_CAMP_PLANNED"
             costUomId="USD" budgetedCost="2000" campaignRevision="1"
             createdByUserId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignId="BOSS_MKT_CMP_SPRING_EVENT" partyId="ORG_ZIZI_RETAIL"
+    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_03" marketingCampaignId="BOSS_MKT_CMP_SPRING_EVENT" partyId="ORG_ZIZI_RETAIL"
             roleTypeId="MarketingOrganization" fromDate="2026-10-25 09:00:00"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignId="BOSS_MKT_CMP_SPRING_EVENT" partyId="BOSS_MKT_AUTHOR"
+    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_04" marketingCampaignId="BOSS_MKT_CMP_SPRING_EVENT" partyId="BOSS_MKT_AUTHOR"
             roleTypeId="MarketingCampaignManager" fromDate="2026-10-25 09:00:00"/>
     <mantle.marketing.campaign.MarketingCampaign marketingCampaignId="BOSS_MKT_CMP_HOLIDAY" campaignName="Holiday gift guide"
             campaignSummary="The holiday gift guide and its sends" organizationPartyId="ORG_ZIZI_RETAIL" statusId="MKTG_CAMP_PLANNED"
             costUomId="USD" budgetedCost="8000" campaignRevision="1"
             createdByUserId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignId="BOSS_MKT_CMP_HOLIDAY" partyId="ORG_ZIZI_RETAIL"
+    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_05" marketingCampaignId="BOSS_MKT_CMP_HOLIDAY" partyId="ORG_ZIZI_RETAIL"
             roleTypeId="MarketingOrganization" fromDate="2026-11-05 09:00:00"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignId="BOSS_MKT_CMP_HOLIDAY" partyId="BOSS_MKT_AUTHOR"
+    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_06" marketingCampaignId="BOSS_MKT_CMP_HOLIDAY" partyId="BOSS_MKT_AUTHOR"
             roleTypeId="MarketingCampaignManager" fromDate="2026-11-05 09:00:00"/>
     <!-- Services' campaign, its own author's, for the isolation scenarios -->
     <mantle.marketing.campaign.MarketingCampaign marketingCampaignId="BOSS_MKT_CMP_SERVICES" campaignName="Service plan renewals"
             organizationPartyId="ORG_ZIZI_SERVICES" statusId="MKTG_CAMP_PLANNED"
             costUomId="USD" budgetedCost="3000" campaignRevision="1" createdByUserId="BOSS_MKT_AUTHOR2"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignId="BOSS_MKT_CMP_SERVICES" partyId="ORG_ZIZI_SERVICES"
+    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_07" marketingCampaignId="BOSS_MKT_CMP_SERVICES" partyId="ORG_ZIZI_SERVICES"
             roleTypeId="MarketingOrganization" fromDate="2026-11-05 09:00:00"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignId="BOSS_MKT_CMP_SERVICES" partyId="BOSS_MKT_AUTHOR2"
+    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_08" marketingCampaignId="BOSS_MKT_CMP_SERVICES" partyId="BOSS_MKT_AUTHOR2"
             roleTypeId="MarketingCampaignManager" fromDate="2026-11-05 09:00:00"/>
     <mantle.party.PartyRole partyId="BOSS_MKT_AUTHOR2" roleTypeId="MarketingCampaignManager"/>
     <!-- ===== end of Marketing P2 ===== -->
@@ -203,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.contact.ContactList contactListId="BOSS_MKT_LIST_GARDEN" contactListName="Garden newsletter" contactListTypeEnumId="NEWSLETTER"
             contactMechTypeEnumId="CmtEmailAddress" ownerPartyId="ORG_ZIZI_RETAIL" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             description="Planting guides and the season's arrivals, twice a month"/>
-    <mantle.marketing.contact.ContactListPolicy contactListId="BOSS_MKT_LIST_GARDEN" fromDate="2026-10-01 09:00:00" publicOffer="Y"
+    <mantle.marketing.contact.ContactListPolicy contactListPolicyId="BOSS_MKT_GARDEN_POLICY" contactListId="BOSS_MKT_LIST_GARDEN" fromDate="2026-10-01 09:00:00" publicOffer="Y"
             confirmationRequired="Y" purposeEnumId="PcpMarketingEmail" evidenceText="Yes, send me the garden newsletter twice a month"
             changedByUserId="BOSS_MKT_AUDIENCE"/>
     <mantle.marketing.contact.ContactList contactListId="BOSS_MKT_LIST_STORE" contactListName="Store announcements" contactListTypeEnumId="ANNOUNCEMENT"
@@ -212,7 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
             contactMechTypeEnumId="CmtEmailAddress" ownerPartyId="ORG_ZIZI_RETAIL" marketingCampaignId="BOSS_MKT_CMP_SPRING" singleUse="Y"
             description="One invitation to the spring preview evening"/>
     <!-- Maya accepted with evidence; Noah pending his confirmation; Olive unsubscribed; Pete a legacy member with no evidence -->
-    <mantle.marketing.contact.ContactListParty contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_MAYA" fromDate="2026-10-05 10:00:00"
+    <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_01" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_MAYA" fromDate="2026-10-05 10:00:00"
             statusId="CLPT_ACCEPTED" preferredContactMechId="BOSS_MKT_CON_MAYA_EM" revision="2"/>
     <mantle.party.PartyConsent partyConsentId="BOSS_MKT_PC_MAYA" partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM"
             contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" statusId="PconGranted" consentDate="2026-10-06 11:00:00"
@@ -222,13 +222,13 @@ along with this software (see the LICENSE.md file). If not, see
             sourceEnumId="PcsForm" evidenceDate="2026-10-04 15:00:00" evidenceText="Garden newsletter sign-up card at the Spring fair, confirmed by phone"
             statusEnumId="SrsAccepted" requestedDate="2026-10-06 11:00:00" requestedByUserId="BOSS_MKT_AUDIENCE" decidedDate="2026-10-06 11:00:00"
             partyConsentId="BOSS_MKT_PC_MAYA"/>
-    <mantle.marketing.contact.ContactListParty contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_NOAH" fromDate="2026-11-10 09:30:00"
+    <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_02" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_NOAH" fromDate="2026-11-10 09:30:00"
             statusId="CLPT_PENDING" preferredContactMechId="BOSS_MKT_CON_NOAH_EM" revision="1"/>
     <mantle.marketing.contact.SubscriptionRequest subscriptionRequestId="BOSS_MKT_SR_NOAH" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_NOAH"
             contactMechId="BOSS_MKT_CON_NOAH_EM" organizationPartyId="ORG_ZIZI_RETAIL" purposeEnumId="PcpMarketingEmail" requestKindEnumId="SrkStaff"
             sourceEnumId="PcsStaff" evidenceDate="2026-11-09 16:00:00" evidenceText="Asked at the till to get the newsletter"
             statusEnumId="SrsPending" requestedDate="2026-11-10 09:30:00" requestedByUserId="BOSS_MKT_AUDIENCE" decidedDate="2026-11-10 09:30:00"/>
-    <mantle.marketing.contact.ContactListParty contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_OLIVE" fromDate="2026-10-05 10:00:00"
+    <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_03" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_OLIVE" fromDate="2026-10-05 10:00:00"
             statusId="CLPT_UNSUBSCRIBED" preferredContactMechId="BOSS_MKT_CON_OLIVE_EM" revision="2"/>
     <mantle.party.PartyConsent partyConsentId="BOSS_MKT_PC_OLIVE1" partyId="BOSS_MKT_CON_OLIVE" contactMechId="BOSS_MKT_CON_OLIVE_EM"
             contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" statusId="PconGranted" consentDate="2026-10-05 10:00:00"
@@ -236,9 +236,9 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.PartyConsent partyConsentId="BOSS_MKT_PC_OLIVE2" partyId="BOSS_MKT_CON_OLIVE" contactMechId="BOSS_MKT_CON_OLIVE_EM"
             contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" statusId="PconWithdrawn" consentDate="2026-11-02 08:00:00"
             sourceEnumId="PcsEmailLink" evidenceText="Unsubscribe link of the October newsletter"/>
-    <mantle.marketing.contact.ContactListParty contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_PETE" fromDate="2024-03-01 00:00:00"
+    <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_04" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_PETE" fromDate="2024-03-01 00:00:00"
             statusId="CLPT_ACCEPTED" preferredContactMechId="BOSS_MKT_CON_PETE_EM" revision="0"/>
-    <mantle.marketing.contact.ContactListParty contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_MAYA" fromDate="2025-06-01 00:00:00"
+    <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_05" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_MAYA" fromDate="2025-06-01 00:00:00"
             statusId="CLPT_ACCEPTED" preferredContactMechId="BOSS_MKT_CON_MAYA_EM" revision="0"/>
     <!-- two suppressions: a hard bounce for every organization (a delivery status report) and Olive's complaint, Retail's -->
     <mantle.party.MessageSuppression suppressionId="BOSS_MKT_SUP_BOUNCE" channelEnumId="MdcEmail" destinationKey="old.address@zizi-customers.example"
@@ -266,14 +266,14 @@ along with this software (see the LICENSE.md file). If not, see
             sourceEnumId="PcsForm" evidenceDate="2026-11-08 14:00:00" evidenceText="Fall fair sign-up sheet: store news by email"
             sourceRecordId="BOSS_MKT_IMP_FAIR:1" statusEnumId="SrsPending" requestedDate="2026-11-12 10:05:00" requestedByUserId="BOSS_MKT_AUDIENCE"
             decidedDate="2026-11-12 10:05:00"/>
-    <mantle.marketing.contact.ContactListParty contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_NOAH" fromDate="2026-11-12 10:05:00"
+    <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_06" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_NOAH" fromDate="2026-11-12 10:05:00"
             statusId="CLPT_PENDING" preferredContactMechId="BOSS_MKT_CON_NOAH_EM" revision="1"/>
     <mantle.marketing.contact.SubscriptionRequest subscriptionRequestId="BOSS_MKT_SR_FAIR2" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_OLIVE"
             contactMechId="BOSS_MKT_CON_OLIVE_EM" organizationPartyId="ORG_ZIZI_RETAIL" purposeEnumId="PcpMarketingEmail" requestKindEnumId="SrkImport"
             sourceEnumId="PcsForm" evidenceDate="2026-11-08 14:00:00" evidenceText="Fall fair sign-up sheet: store news by email"
             sourceRecordId="BOSS_MKT_IMP_FAIR:2" statusEnumId="SrsPending" requestedDate="2026-11-12 10:05:00" requestedByUserId="BOSS_MKT_AUDIENCE"
             decidedDate="2026-11-12 10:05:00"/>
-    <mantle.marketing.contact.ContactListParty contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_OLIVE" fromDate="2026-11-12 10:05:00"
+    <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_07" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_OLIVE" fromDate="2026-11-12 10:05:00"
             statusId="CLPT_PENDING" preferredContactMechId="BOSS_MKT_CON_OLIVE_EM" revision="1"/>
     <mantle.marketing.contact.AudienceImportItem audienceImportId="BOSS_MKT_IMP_FAIR" rowNumber="1" proposedAction="match" matchedPartyId="BOSS_MKT_CON_NOAH"
             matchReason="email" addressMasked="n***@zizi-customers.example" contactName="Noah Brandt" outcome="pending" partyId="BOSS_MKT_CON_NOAH"
@@ -294,17 +294,17 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.segment.MarketSegment marketSegmentId="BOSS_MKT_SEG_GARDEN" marketSegmentTypeEnumId="MARKET_SEGMENT"
             segmentName="Garden newsletter readers" description="Readers of the garden newsletter, for the spring launch" segmentKindEnumId="MskRule"
             ownerPartyId="ORG_ZIZI_RETAIL" createdByUserId="BOSS_MKT_AUDIENCE" definitionRevision="2"/>
-    <mantle.marketing.segment.MarketSegmentFilter marketSegmentId="BOSS_MKT_SEG_GARDEN" fromDate="2026-11-01 09:00:00"
+    <mantle.marketing.segment.MarketSegmentFilter marketSegmentFilterId="BOSS_MKT_GARDEN_FILTER" marketSegmentId="BOSS_MKT_SEG_GARDEN" fromDate="2026-11-01 09:00:00"
             filterJson="{&quot;match&quot;:&quot;all&quot;,&quot;conditions&quot;:[{&quot;source&quot;:&quot;engagement&quot;,&quot;field&quot;:&quot;subscribedList&quot;,&quot;operator&quot;:&quot;includes&quot;,&quot;value&quot;:[&quot;BOSS_MKT_LIST_GARDEN&quot;]}]}"
             changedByUserId="BOSS_MKT_AUDIENCE"/>
-    <mantle.marketing.segment.MarketSegmentParty marketSegmentId="BOSS_MKT_SEG_GARDEN" partyId="BOSS_MKT_CON_NOAH" roleTypeId="_NA_"
+    <mantle.marketing.segment.MarketSegmentParty marketSegmentPartyId="BOSS_MKT_SEG_NOAH" marketSegmentId="BOSS_MKT_SEG_GARDEN" partyId="BOSS_MKT_CON_NOAH" roleTypeId="_NA_"
             fromDate="2026-11-10 09:30:00" memberKindEnumId="MspInclude" comments="Asked at the till; his request is pending"/>
     <mantle.marketing.segment.MarketSegment marketSegmentId="BOSS_MKT_SEG_VIP" marketSegmentTypeEnumId="MARKET_SEGMENT"
             segmentName="Spring preview guests" description="Chosen by hand for the spring preview evening" segmentKindEnumId="MskExplicit"
             ownerPartyId="ORG_ZIZI_RETAIL" createdByUserId="BOSS_MKT_AUDIENCE" definitionRevision="1"/>
-    <mantle.marketing.segment.MarketSegmentParty marketSegmentId="BOSS_MKT_SEG_VIP" partyId="BOSS_MKT_CON_MAYA" roleTypeId="_NA_"
+    <mantle.marketing.segment.MarketSegmentParty marketSegmentPartyId="BOSS_MKT_SEG_MAYA" marketSegmentId="BOSS_MKT_SEG_VIP" partyId="BOSS_MKT_CON_MAYA" roleTypeId="_NA_"
             fromDate="2026-11-05 10:00:00" memberKindEnumId="MspInclude"/>
-    <mantle.marketing.segment.MarketSegmentParty marketSegmentId="BOSS_MKT_SEG_VIP" partyId="BOSS_MKT_CON_OLIVE" roleTypeId="_NA_"
+    <mantle.marketing.segment.MarketSegmentParty marketSegmentPartyId="BOSS_MKT_SEG_OLIVE" marketSegmentId="BOSS_MKT_SEG_VIP" partyId="BOSS_MKT_CON_OLIVE" roleTypeId="_NA_"
             fromDate="2026-11-05 10:00:00" memberKindEnumId="MspExclude" comments="Complained about the October newsletter"/>
     <!-- ===== end of Marketing P5 ===== -->
 
@@ -368,7 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
     <mantle.public.PublicSiteApp siteId="ZIZI_SHOP" appMountId="marketing" app="marketing" pathPrefix="/marketing" enabled="Y"
             targetId="ORG_ZIZI_RETAIL"/>
-    <mantle.marketing.contact.ContactListPolicy contactListId="BOSS_MKT_LIST_GARDEN" fromDate="2026-10-01 09:00:00" publicOffer="Y"
+    <mantle.marketing.contact.ContactListPolicy contactListPolicyId="BOSS_MKT_GARDEN_POLICY" contactListId="BOSS_MKT_LIST_GARDEN" fromDate="2026-10-01 09:00:00" publicOffer="Y"
             publicSiteId="ZIZI_SHOP" offerFromDate="2026-10-01 09:00:00" confirmEmailTemplateId="MT_BOSS_MKT_TPL_CONFIRM"/>
     <!-- ===== end of Marketing P7 ===== -->
 

@@ -1398,14 +1398,14 @@ along with this software (see the LICENSE.md file). If not, see
                 try {
                     const members = ec.service.sync().name('mantle.marketing.ContactListServices.find#ContactListParties').parameter('contactListId', contactListId).requireNewTransaction(true).call()
                     if (!ec.message.hasError()) {
-                        memberList = Array.from(members.memberList || []).map((member) => ({partyId: member.partyId, name: member.name, roleTypeId: member.roleTypeId ?? null,
+                        memberList = Array.from(members.memberList || []).map((member) => ({contactListPartyId: member.contactListPartyId, partyId: member.partyId, name: member.name, roleTypeId: member.roleTypeId ?? null,
                             deliveryEnumId: member.effectiveDeliveryEnumId ?? null, fromDate: member.fromDate ?? null}))
-                        pendingList = Array.from(members.pendingList || []).map((member) => ({partyId: member.partyId, name: member.name, fromDate: member.fromDate ?? null}))
+                        pendingList = Array.from(members.pendingList || []).map((member) => ({contactListPartyId: member.contactListPartyId, partyId: member.partyId, name: member.name, fromDate: member.fromDate ?? null}))
                         memberCount = memberList.length
                     }
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
-            mailbox = {contactListId: contactListId, contactListName: list.contactListName ?? contactListId, description: list.description ?? null,
+            mailbox = {contactListPartyId: access.contactListPartyId, contactListId: contactListId, contactListName: list.contactListName ?? contactListId, description: list.description ?? null,
                 isPublic: access.isPublic === true, postingEnumId: access.postingEnumId, defaultDeliveryEnumId: list.defaultDeliveryEnumId || 'CldInbox',
                 isArchived: access.isArchived === true, isMember: access.isMember === true, membershipStatusId: access.membershipStatusId ?? null,
                 memberRoleTypeId: access.memberRoleTypeId ?? null, deliveryEnumId: access.deliveryEnumId ?? null, isOwner: access.isOwner === true,
