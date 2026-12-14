@@ -72,7 +72,7 @@ function exceptions(parameters) {
     // a find runs once: one for the count, one for the page
     const holds = () => {
         let query = policy
-            .find("mantle.account.invoice.InvoiceHoldDetail", {toPartyId: organizationPartyId})
+            .find("mantle.account.invoice.InvoiceHoldDetail", {organizationPartyId})
             .condition("releasedDate", "is-null", null)
         // People P27 review (AC-23): a hold on a payroll-origin bill is a reader of payroll's (the bill's payrollOrigin mark)
         const payrollHidden = ec.resource
