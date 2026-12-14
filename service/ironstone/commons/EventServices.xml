@@ -470,6 +470,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!ids.length) { ec.message.addError(L('Pick a person or type an email address')); return }
                 const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
                 const expectation = optional === 'Y' || optional === 'true' ? 'WepeInvRequested' : 'WepeInvRequired'
+                // every party before the event, in one order: two users inviting overlapping lists would wait on each other
+                ec.resource.script('component://mr-mantle/service/mantle/PeriodGuard.js').lockParties(...ids)
                 for (const partyId of ids) {
                     const party = ec.entity.find('mantle.party.Party').condition('partyId', partyId).one()
                     if (party == null || (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId)) {
