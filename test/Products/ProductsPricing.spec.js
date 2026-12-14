@@ -260,6 +260,9 @@ feature("transaction statistics require their own direction authority and reject
 feature("price history starts with the reader's permitted direction and organization currency", {
     when() {
         const fromDate = new Date(time - 1).toISOString()
+        // another spec's setting of this organization would overlap this one
+        for (const row of ec.entity.find(P + "ProductPricingSetting").disableAuthz()
+                .condition("organizationPartyId", "ORG_ZIZI_SERVICES").list()) row.delete()
         as("john.doe", () =>
             makeRow(P + "ProductPricingSetting", {
                 organizationPartyId: "ORG_ZIZI_SERVICES",

@@ -64,7 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
                         cancellationTerms:(cancellationTerms ?? null), cancelDeadlineHours:(cancelDeadlineHours ?? null),
                         refundPercent:(refundPercent ?? null), lateCancelAllowed:(eventRegistrationOfferId || lateCancelAllowed ? (lateCancelAllowed || 'N') : null),
                         sendingProfileId:(sendingProfileId ?? null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${eventRegistrationOfferId ? 'Offer saved' : 'Offer added'}</message></if>
+            <if condition="!ec.message.hasError()"><if condition="eventRegistrationOfferId"><then><message type="success">Offer saved</message></then>
+                <else><message type="success">Offer added</message></else></if></if>
         </actions>
         <default-response url=".">
             <parameter name="workEffortId"/><parameter name="eventRegistrationOfferId" from="stored?.eventRegistrationOfferId || eventRegistrationOfferId"/></default-response>
