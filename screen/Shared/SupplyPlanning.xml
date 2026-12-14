@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <!-- PlanSchedule: the organization's one schedule -->
+    <!-- PlanSchedule: the schedule that covers the facility, else a new one for it -->
     <transition name="storeSchedule">
         <actions>
             <set field="planNodeId" from="appRoot == 'Purchasing' ? planFacilityId : plantId"/>
@@ -93,7 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
                         in-map="{appRoot:appRoot, recordType:'facility', recordId:planFacilityId, capability:'plan'}"/>
             </if>
             <service-call name="mantle.product.SupplyPlanningServices.store#PlanSchedule"
-                    in-map="{facilityIds:[planNodeId], intervalHours:intervalHours || null, nextRunDate:nextRunDate || null,
+                    in-map="{planScheduleId:planScheduleId || null, facilityIds:planScheduleId ? null : [planNodeId],
+                        intervalHours:intervalHours || null, nextRunDate:nextRunDate || null,
                         horizonDays:horizonDays || null, active:active, netHeldQuantity:netHeldQuantity,
                         changeReason:changeReason}"/>
             <message type="success">Plan schedule saved</message>
@@ -267,7 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="orderLinkPath" from="appLinks['Subcontracting/OrderDetail'] || appLinks['Orders/OrderDetail'] || null"/>
         <set field="orderLookupPath" from="!orderLinkPath &amp;&amp; appRoot == 'Purchasing' ? appLinks.Home : null"/>
         <set field="operationKey" from="'plan-' + ec.user.randomString(24)"/>
-        <set field="scheduleDefaults" from="{intervalHours:schedule.intervalHours || 24, horizonDays:schedule.horizonDays,
+        <set field="scheduleDefaults" from="{planScheduleId:schedule.planScheduleId, intervalHours:schedule.intervalHours || 24, horizonDays:schedule.horizonDays,
                 active:schedule.active || 'N', netHeldQuantity:schedule.netHeldQuantity || 'N',
                 nextRunDate:schedule.nextRunDate || null}"/>
     </actions>
@@ -408,7 +409,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="PlanScheduleDialog" button-text="Schedule" icon="sym_o_event_repeat"
                                     width="760" title="Plan schedule of ${plan.organizationName}" disable-condition="!maySchedule"
                                     disable-message="Needs supply planning access, which an administrator can grant.">
+                                <label text="The schedule plans ${schedule.facilityNames}." type="p"
+                                        condition="schedule.plansRest || schedule.facilityIds?.length &gt; 1"/>
                                 <form-single name="PlanSchedule" transition="storeSchedule" map="scheduleDefaults">
+                                    <field name="planScheduleId">
+                                        <default-field>
+                                            <hidden/>
+                                        </default-field>
+                                    </field>
                                     <field name="plantId" from="plantId">
                                         <default-field>
                                             <hidden/>

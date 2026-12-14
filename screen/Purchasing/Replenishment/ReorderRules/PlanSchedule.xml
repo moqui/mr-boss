@@ -12,10 +12,11 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- PlanSchedule of ReorderRules (design-purchasing §8 ReorderRules; impl-purchasing P14a): the organization's one plan
-    schedule, the shared supply plan's (mantle.product.SupplyPlanningServices.store#PlanSchedule, SUPPLY_PLAN_RUN; the same
-    one the SupplyPlanning mounts keep), for a facility of the buying organization; and a preview run before it is enabled
-    (previewRun: run#SupplyPlan for the facility now), whose result shows here with a link to the plan. -->
+<!-- PlanSchedule of ReorderRules (design-purchasing §8 ReorderRules; impl-purchasing P14a): the plan schedule that covers a
+    facility of the buying organization, the shared supply plan's (mantle.product.SupplyPlanningServices.store#PlanSchedule,
+    SUPPLY_PLAN_RUN; the same one the SupplyPlanning mounts keep), or a new one for the facility; the organization's other
+    schedules; and a preview run before it is enabled (previewRun: run#SupplyPlan for the facility now), whose result shows
+    here with a link to the plan. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Plan schedule" default-menu-index="3">
     <parameter name="planFacilityId"/>
@@ -25,10 +26,24 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:planFacilityId, capability:'plan'}"/>
             <service-call name="mantle.product.SupplyPlanningServices.store#PlanSchedule"
-                    in-map="{facilityIds:[planFacilityId], intervalHours:intervalHours || null, nextRunDate:nextRunDate || null,
+                    in-map="{planScheduleId:planScheduleId || null, facilityIds:planScheduleId ? null : [planFacilityId],
+                        intervalHours:intervalHours || null, nextRunDate:nextRunDate || null,
                         horizonDays:horizonDays || null, active:active, netHeldQuantity:netHeldQuantity,
                         changeReason:changeReason}"/>
             <message type="success">Plan schedule saved</message>
+        </actions>
+        <default-response url=".">
+            <parameter name="planFacilityId"/>
+        </default-response>
+        <error-response url="."/>
+    </transition>
+    <transition name="removeSchedule">
+        <actions>
+            <service-call name="ironstone.purchasing.AccessServices.check#Record"
+                    in-map="{appRoot:appRoot, recordType:'facility', recordId:planFacilityId, capability:'plan'}"/>
+            <service-call name="mantle.product.SupplyPlanningServices.delete#PlanSchedule"
+                    in-map="{planScheduleId:planScheduleId}"/>
+            <message type="success">Plan schedule removed</message>
         </actions>
         <default-response url=".">
             <parameter name="planFacilityId"/>
@@ -61,7 +76,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="schedule" from="plan?.schedule || {}"/>
         <set field="run" from="plan?.run || null"/>
         <set field="buyCount" from="(plan?.suggestions || []).filter(row =&gt; row.methodEnumId == 'PsmBuy').length"/>
-        <set field="scheduleForm" from="{planFacilityId:planFacilityId, active:schedule.active || 'N',
+        <set field="otherSchedules" from="(plan?.schedules || []).filter(row =&gt; row.planScheduleId != schedule.planScheduleId)"/>
+        <set field="scheduleForm" from="{planFacilityId:planFacilityId, planScheduleId:schedule.planScheduleId, active:schedule.active || 'N',
                 intervalHours:schedule.intervalHours || 24, nextRunDate:schedule.nextRunDate || null,
                 horizonDays:schedule.horizonDays, netHeldQuantity:schedule.netHeldQuantity || 'N'}"/>
         <set field="scheduleText" from="!schedule.exists ? 'No schedule yet: the plan runs only when someone recalculates it.'
@@ -98,17 +114,29 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Plan schedule of ${plan.organizationName}"/>
                     <box-toolbar>
+                        <link url="removeSchedule" text="Remove" link-type="hidden-form" btn-type="danger" icon="sym_o_delete"
+                                condition="can.plan &amp;&amp; schedule.exists"
+                                parameter-map="{planFacilityId:planFacilityId, planScheduleId:schedule.planScheduleId}"
+                                confirmation="Remove this plan schedule? The plans it made stay."/>
                         <link url="previewRun" text="Preview run" link-type="hidden-form" btn-type="default" icon="sym_o_calculate"
                                 condition="can.plan" parameter-map="{planFacilityId:planFacilityId}"
                                 confirmation="Calculate the plan of ${plan.facilityNames} now? It replaces the current plan's unconverted suggestions."/>
                     </box-toolbar>
                     <box-body>
                         <label text="${scheduleText}" type="p"/>
+                        <label text="Plans ${schedule.facilityNames}${schedule.plansRest ? ' (every facility no other schedule names)' : ''}"
+                                type="p" style="text-caption m-muted"
+                                condition="schedule.plansRest || schedule.facilityIds?.length &gt; 1"/>
                         <label text="${schedule.lastRunMessage}" type="p" style="text-negative"
                                 condition="schedule.lastRunMessage"/>
                         <section name="ScheduleEdit" condition="can.plan">
                             <widgets>
                                 <form-single name="PlanScheduleForm" transition="storeSchedule" map="scheduleForm">
+                                    <field name="planScheduleId">
+                                        <default-field>
+                                            <hidden/>
+                                        </default-field>
+                                    </field>
                                     <field name="planFacilityId">
                                         <default-field>
                                             <hidden/>
@@ -172,6 +200,18 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </widgets>
                         </section>
+                    </box-body>
+                </container-box>
+                <container-box condition="otherSchedules.length">
+                    <box-header title="Other schedules"/>
+                    <box-body>
+                        <section-iterate name="OtherSchedules" list="otherSchedules" entry="other">
+                            <widgets>
+                                <link url="." text="${other.facilityNames || 'No facility left'}" link-type="anchor"
+                                        parameter-map="{planFacilityId:other.facilityIds[0]}"
+                                        tooltip="${other.active == 'Y' ? 'Runs every ' + other.intervalHours + ' hours, next ' + other.nextRunText : 'Schedule paused'}"/>
+                            </widgets>
+                        </section-iterate>
                     </box-body>
                 </container-box>
                 <container-box>
