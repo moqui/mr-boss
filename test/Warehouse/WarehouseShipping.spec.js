@@ -62,6 +62,16 @@ feature("labels are bought, a failed print keeps them and offers a reprint, and 
     when() {
         const run = (service, parameters) => asUser("warehouse.ship", () => refusalOrResult(service, parameters), false)
         const labels = run(task + "request#PackageLabels", {operationKey: "p13-boss-labels", shipmentId})
+        // one package's label refunded and bought again: the first is listed with the file it was issued with
+        const {shipmentPackageSeqId, trackingCode} = labels.result.packages[0]
+        run(task + "refund#PackageLabels", {operationKey: "p13-boss-refund", shipmentId, shipmentPackageSeqId})
+        run(task + "request#PackageLabels", {operationKey: "p13-boss-again", shipmentId, shipmentPackageSeqId})
+        const earlier = asUser("warehouse.ship", () => {
+            const rows = invoke(shipping + "get#ShipContext", {shipmentId}).earlierLabelRows
+            const {shipmentPackageLabelId} = rows[0]
+            return {rows, trackingCode, file: invoke(shipping + "get#LabelDocument", {shipmentId, shipmentPackageLabelId}).fileBytes,
+                foreign: refusal(shipping + "get#LabelDocument", {shipmentId: "BOSS_WH_NONE", shipmentPackageLabelId})}
+        })
         const printed = asUser(
             "warehouse.ship",
             () =>
@@ -81,15 +91,18 @@ feature("labels are bought, a failed print keeps them and offers a reprint, and 
         const trackingRows = asUser("warehouse.ship", () =>
             invoke(shipping + "get#Tracking", {facilityId: ids.facilityId, show: "due", shipmentId})
         )
-        return {labels, printed, afterPrint, shipped, tracking, trackingRows}
+        return {labels, printed, afterPrint, shipped, tracking, trackingRows, earlier}
     },
-    then({labels, printed, afterPrint, shipped, tracking, trackingRows}) {
+    then({labels, printed, afterPrint, shipped, tracking, trackingRows, earlier}) {
         labels.result.resultCode == "LABELED"
         labels.result.doneCount == 2
         printed.printed == false
         printed.reprintable == true
         afterPrint.errors == []
         afterPrint.output.includes("Reprint")
+        earlier.rows.length == 1 && earlier.rows[0].trackingCode == earlier.trackingCode && earlier.rows[0].statusText == "Refunded"
+        earlier.file.length > 100 && earlier.foreign.includes("RECORD_UNAVAILABLE")
+        afterPrint.output.includes("Earlier labels") && afterPrint.output.includes(earlier.trackingCode)
         afterPrint.output.includes("1ZTEST")
         shipped.result.resultCode == "SHIPPED"
         tracking.errors == []

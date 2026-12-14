@@ -12,6 +12,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const L = text => ec.l10n.localize(text)
 const warehouse = ec.resource.script("component://mr-boss/service/ironstone/warehouse/Warehouse.js")
 const {find, one, rows, denied, call, probe} = lib
+const issuedLabels = () => ec.resource.script("component://mr-mantle/service/mantle/shipment/ShipmentLabels.js")
 
 const SHIPMENT = "mantle.shipment.Shipment",
     SEGMENT = "mantle.shipment.ShipmentRouteSegment",
@@ -193,6 +194,24 @@ function shipContext(p) {
             lastPrint: lastPrintOf("ShipmentLabel" + shipment.shipmentId + "-" + row.shipmentPackageSeqId)
         }
     })
+    // the labels that left their packages, refunded or replaced
+    const earlierLabels = issuedLabels()
+        .labels(shipment.shipmentId)
+        .filter(row => row.removedDate)
+    const labelStatuses = statusTexts(earlierLabels.map(row => row.statusId))
+    const labelCarriers = lib.partyNames(earlierLabels.map(row => row.carrierPartyId))
+    const earlierLabelRows = earlierLabels.map(row => ({
+        shipmentPackageLabelId: row.shipmentPackageLabelId,
+        shipmentPackageSeqId: row.shipmentPackageSeqId,
+        kindText: row.isReturnLabel === "Y" ? L("Return label") : L("Label"),
+        trackingCode: row.trackingCode || row.gatewayLabelId || "",
+        carrierText: row.carrierPartyId ? carrierName(labelCarriers, row.carrierPartyId) : "",
+        statusText: labelStatuses.get(row.statusId) || row.statusId,
+        issuedText: row.issuedDate ? warehouse.facilityDay(row.issuedDate, sh.facility.facilityId) : "",
+        labelAmount: row.labelAmount,
+        labelAmountUomId: row.labelAmountUomId,
+        hasFile: !blank(row.recordContentId)
+    }))
     const names = lib.partyNames([shipment.fromPartyId, shipment.toPartyId, segment?.carrierPartyId])
     const methods = Array.from(find(METHOD).orderBy("carrierPartyId,sequenceNum").list())
     const carrierNames = lib.partyNames(methods.map(row => row.carrierPartyId))
@@ -254,6 +273,7 @@ function shipContext(p) {
         shipped: ["ShipShipped", "ShipDelivered"].includes(shipment.statusId),
         shipsElsewhere: elsewhere.includes(shipment.shipmentTypeEnumId),
         packageRows,
+        earlierLabelRows,
         labelCount: packageRows.filter(row => row.hasLabel).length,
         returnLabelCount: packageRows.filter(row => row.hasReturnLabel).length,
         canShip: !!readiness?.canShip,
@@ -305,6 +325,12 @@ function labelDocument(p) {
     if (!userScope.capabilities.ship && !userScope.capabilities.pack)
         denied("PERMISSION_DENIED", L("Labels need the ship permission"))
     const sh = outgoing(userScope, p.shipmentId)
+    // one that left its package, from the file kept when it was issued
+    if (!blank(p.shipmentPackageLabelId))
+        return {
+            fileBytes: issuedLabels().bytes(sh.shipment.shipmentId, p.shipmentPackageLabelId),
+            fileName: "label-" + sh.shipment.shipmentId + "-" + p.shipmentPackageLabelId + ".pdf"
+        }
     const routeSeg = rows(ROUTE_SEG, {shipmentId: sh.shipment.shipmentId, shipmentPackageSeqId: p.shipmentPackageSeqId})[0]
     const bytes = p.returnLabel === "Y" ? routeSeg?.returnLabelImage : routeSeg?.labelImage
     const url = p.returnLabel === "Y" ? routeSeg?.returnLabelUrl : routeSeg?.labelUrl

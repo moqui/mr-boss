@@ -771,6 +771,12 @@ a call under way (REQUEST_IN_PROGRESS). The
 operation (CX-POSTING) is stored only when every package has an answer (`finish#ShippingGatewayRequests`), so a retry under the
 same key asks again.
 
+Every label issued for a package keeps a `mantle.shipment.ShipmentPackageLabel` of its own (`ShipmentLabels.js`): its request,
+carrier, tracking code, charge, the file as issued (protected `RecordContent`), and whether it was refunded, left the package or
+was replaced, and by which. An entity rule writes it as the package's route segment is written, so a label of any gateway is
+kept. The segment holds the current outgoing and return label only, and is what prints and ships, so a reprint makes no new
+one; a tracking code recorded by hand is no label. Ship lists the earlier ones (`earlierLabelRows`), each opening its kept file.
+
 | Entry point | Type, permission | What it does |
 | --- | --- | --- |
 | `get#ShipmentRates` | read; `SHIPMENT_SHIP`, `SHIPPING_CARRIER_EDIT` or `FACILITY_EDIT` | Each gateway that serves the shipment (the one given; else the store's per carrier, the segment's, the shipper's default; Mantle's `get#ShipmentGatewayDetails`) through its `get#ShippingRatesBulk` (packages' weights, both addresses), else `get#ShippingRate` per method; the methods with no gateway through the local-rules adapter over `get#OrderShippingRateLocal` and the shipment's order part. `rateRows` (rateSource gateway or local, carrier, method, total, currency, days, canLabel, chosen), `providerErrors` named, the others go on |

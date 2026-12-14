@@ -36,9 +36,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="labelPdf">
         <actions>
             <service-call name="ironstone.warehouse.ShippingServices.get#LabelDocument" out-map="document"
-                    in-map="{shipmentId:shipmentId, shipmentPackageSeqId:shipmentPackageSeqId, returnLabel:returnLabel || 'N'}"/>
+                    in-map="{shipmentId:shipmentId, shipmentPackageSeqId:shipmentPackageSeqId, returnLabel:returnLabel || 'N',
+                        shipmentPackageLabelId:shipmentPackageLabelId}"/>
             <!-- streamed straight to the response, nothing written (P13 review B9) -->
-            <script>if (document.text != null) ec.web.sendTextResponse(document.text, 'application/pdf', null)
+            <script>if (document.fileBytes != null) ec.web.sendBytesResponse(document.fileBytes, document.fileName, true)
+                else if (document.text != null) ec.web.sendTextResponse(document.text, 'application/pdf', null)
                 else ec.web.response.sendRedirect(document.url)</script>
         </actions>
         <default-response type="none"/>
@@ -54,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="found" from="!!ship?.found"/>
         <set field="shipmentRows" from="ship?.shipmentRows || []"/>
         <set field="packageRows" from="ship?.packageRows || []"/>
+        <set field="earlierLabelRows" from="ship?.earlierLabelRows || []"/>
         <set field="blockers" from="ship?.blockers || []"/>
         <set field="methodOptions" from="ship?.methodOptions || []"/>
         <set field="manualMethodOptions" from="ship?.manualMethodOptions || []"/>
@@ -581,6 +584,70 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </box-body-nopad>
                 </container-box>
+                <section name="EarlierLabels" condition="earlierLabelRows.length">
+                    <widgets>
+                        <container-box>
+                            <box-header title="Earlier labels"/>
+                            <box-body-nopad>
+                                <form-list name="EarlierLabels" list="earlierLabelRows" skip-form="true" paginate="false">
+                                    <field name="trackingCode">
+                                        <default-field title="Tracking code">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="shipmentPackageSeqId">
+                                        <default-field title="Package">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="kindText">
+                                        <default-field title="Kind">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="statusText">
+                                        <default-field title="State">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="carrierText">
+                                        <default-field title="Carrier">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="issuedText">
+                                        <default-field title="Issued">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="labelAmount" align="right">
+                                        <default-field title="Charge">
+                                            <display currency-unit-field="labelAmountUomId"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="view">
+                                        <default-field title="">
+                                            <link url="labelPdf" text="View" link-type="anchor-button" icon="sym_o_picture_as_pdf"
+                                                    target-window="_blank" condition="hasFile"
+                                                    parameter-map="{shipmentId:ship.shipment.shipmentId,
+                                                        shipmentPackageLabelId:shipmentPackageLabelId}"/>
+                                        </default-field>
+                                    </field>
+                                    <columns type="mobile">
+                                        <column>
+                                            <field-ref name="trackingCode"/>
+                                            <field-ref name="kindText"/>
+                                        </column>
+                                        <column>
+                                            <field-ref name="statusText"/>
+                                            <field-ref name="view"/>
+                                        </column>
+                                    </columns>
+                                </form-list>
+                            </box-body-nopad>
+                        </container-box>
+                    </widgets>
+                </section>
             </widgets>
         </section>
     </widgets>
