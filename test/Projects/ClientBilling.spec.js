@@ -327,6 +327,39 @@ feature("a project client can read the shared invoice and payment but has no acc
     }
 })
 
+feature("a project client reads no order header or line of its own organization, alone or through a view, and keeps its invoice", {
+    when() {
+        const orderId = "CBT_ORDER"
+        sys(() => {
+            call("create#mantle.order.OrderHeader", {orderId, orderName: "ZQX-ORDER-NAME", currencyUomId: "USD", statusId: "OrderOpen",
+                organizationPartyId: "ORG_ZIZI_SERVICES"})
+            call("create#mantle.order.OrderPart", {orderId, orderPartSeqId: "01", vendorPartyId: "ORG_ZIZI_SERVICES",
+                customerPartyId: "ORG_ACME", statusId: "OrderOpen"})
+            call("create#mantle.order.OrderItem", {orderId, orderItemSeqId: "01", orderPartSeqId: "01", itemTypeEnumId: "ItemTimeEntry",
+                quantity: 1, unitAmount: 12})
+        })
+        const read = () => {
+            const count = entity => ec.entity.find("mantle.order." + entity).condition("orderId", orderId).count()
+            return {
+                direct: [count("OrderHeader"), count("OrderItem")],
+                views: ["OrderHeaderAndPart", "OrderItemAndPart", "OrderItemDetail"].map(count),
+                parts: count("OrderPart"),
+                invoice: ec.entity.find("mantle.account.invoice.Invoice").condition("invoiceId", INV.sent).count()
+            }
+        }
+        const client = () => {
+            service("mantle.work.ProjectServices.setup#ClientProjectInfo")
+            return ec.artifactExecution.runAsUser("component://mr-boss/screen/Projects.xml", read)
+        }
+        return {staff: sys(read), client: as(SHELDON, client)}
+    },
+    then({staff, client}) {
+        staff.direct.join() == "1,1" && staff.views.every(count => count > 0)
+        client.direct.join() == "0,0" && client.views.join() == "0,0,0"
+        client.parts == 1 && client.invoice == 1
+    }
+})
+
 feature(
     "a client's Billing: the menu has Invoices only, Billing opens on Invoices, Unbilled, Rates and OrderDetail are refused",
     {

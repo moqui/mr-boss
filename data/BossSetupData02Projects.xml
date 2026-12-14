@@ -80,6 +80,10 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PROJECT_CLIENT_ORD" entityName="mantle.order.OrderPart"
                 filterMap="({customerPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_RATE" entityName="mantle.humanres.rate.RateAmount" filterMap="({rateAmountId: '_NA_'})"/>
+        <!-- no order header or line (R43): what a client sees of one, as a milestone billed on its invoice or an approval it gives,
+            comes from a service with rules of its own (get#InvoiceDetail, approve#MilestoneApproval) -->
+        <filters entityFilterId="BOSS_PROJECT_CLIENT_ORH" entityName="mantle.order.OrderHeader" filterMap="({orderId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PROJECT_CLIENT_ORI" entityName="mantle.order.OrderItem" filterMap="({orderId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_OIWE" entityName="mantle.order.OrderItemWorkEffort" filterMap="({orderId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WEB" entityName="mantle.work.effort.WorkEffortBilling" filterMap="({workEffortId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WEI" entityName="mantle.work.effort.WorkEffortInvoice" filterMap="({workEffortId: '_NA_'})"/>
