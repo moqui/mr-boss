@@ -109,7 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.get#ClaimReceipt" out-map="receiptFile"
                     in-map="{invoiceId:invoiceId, invoiceContentId:invoiceContentId}"/>
-            <script>if (!ec.message.hasError()) ec.web.sendResourceResponse(receiptFile.location, !!receiptFile.inline, receiptFile.fileName)</script>
+            <script>if (!ec.message.hasError()) ec.web.sendBytesResponse(receiptFile.contentBytes, null, !!receiptFile.inline, receiptFile.fileName)</script>
         </actions>
         <default-response type="none"/>
         <error-response url="."><parameter name="invoiceId"/></error-response>

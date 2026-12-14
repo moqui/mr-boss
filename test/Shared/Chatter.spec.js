@@ -404,7 +404,7 @@ feature("Unfollow, Follow and Add followers", {
         const afterUnfollow = get("chatterData").json
         const followed = post("follow")
         const kinds = post("follow", { kinds: "notes,changes" })
-        const mine = one("mantle.party.communication.RecordFollower", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST", userId: "EX_JOHN_DOE" })
+        const mine = one("mantle.record.RecordFollower", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST", userId: "EX_JOHN_DOE" })
         const added = post("addFollowers", { userIds: "ORG_ZIZI_BD" })
         const withBob = get("chatterData").json
         const removed = post("unfollow", { userId: "ORG_ZIZI_BD" })
@@ -568,7 +568,7 @@ feature("joe.developer, who sees the request, takes off no one else's message, f
             remove: files("remove", { contentKey: johnFile.contentKey }, "post")
         }))
         return { joe, johnFile, link: one("mantle.request.RequestCommEvent", { requestId: "BOSS_TEST_CHATTER_SHARED", communicationEventId: johnNote }),
-            follower: one("mantle.party.communication.RecordFollower", { recordEntityName: "mantle.request.Request", recordId: "BOSS_TEST_CHATTER_SHARED",
+            follower: one("mantle.record.RecordFollower", { recordEntityName: "mantle.request.Request", recordId: "BOSS_TEST_CHATTER_SHARED",
                 userId: "EX_JOHN_DOE" }),
             fileRows: list("mantle.request.RequestContent", { requestId: "BOSS_TEST_CHATTER_SHARED" }).filter((row) =>
                 String(row.contentLocation || "").endsWith("/john-keeps.txt")).length }

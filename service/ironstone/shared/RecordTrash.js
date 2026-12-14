@@ -1,5 +1,29 @@
 // Record attachment trash is visible only to operators who could remove the same attachment today.
 
+// A merged content row belongs to one entity as well as one key. An ended or unverified row cannot be read.
+function query(content, recordId) {
+    const find = ec.entity.find(content.entityName).condition(content.keyField, recordId)
+    if (content.recordEntityName) {
+        const cf = ec.entity.conditionFactory
+        find.condition("recordEntityName", content.recordEntityName)
+            .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
+            .condition(cf.makeCondition([cf.makeCondition("importedEvidenceStatus", "is-null", null),
+                cf.makeCondition("importedEvidenceStatus", "equals", "verified")], "or"))
+    }
+    return find
+}
+function rehash(row) {
+    if (!row?.recordContentId) return
+    const current = query({entityName: "mantle.record.RecordContent", keyField: "recordId",
+        recordEntityName: row.recordEntityName}, row.recordId)
+        .condition("recordContentId", row.recordContentId).forUpdate(true).list()[0]
+    if (!current || current.recordEntityName !== row.recordEntityName || current.recordId !== row.recordId ||
+        current.contentLocation !== row.contentLocation || current.isImmutable === "Y" || current.contentUseId ||
+        current.importedEvidenceStatus)
+        throw new Error("CONTENT_UNAVAILABLE: Reload the attachment")
+    current.set("contentHash", ec.resource.digest(current.contentLocation)).update()
+}
+
 // What a list of many trash rows reads once for the call, in place of once a row: the records drive's access, for paths
 // FileServices.list#Trash found in records the user may see (a share of a path gives no more there), and by record its
 // info, content type and whether the user may change it.
@@ -34,6 +58,9 @@ function recordOf(recordEntityName, recordId, known) {
 function kept(content, row, entityName) {
     return (
         row.isImmutable === "Y" ||
+        !!row.contentUseId ||
+        !!row.importedEvidenceStatus ||
+        (content.isExpenseClaim && row.contentTypeEnumId === "IctReceipt") ||
         !!content.paymentContentLocked ||
         (entityName === "mantle.work.effort.WorkEffort" && row.contentTypeEnumId === "WectInstruction") ||
         (entityName === "mantle.party.agreement.Agreement" && row.contentTypeEnumId === "AcntApprovedVersion") ||
@@ -62,9 +89,10 @@ function mayChange(content, row, entityName, recordId, record = null) {
 // The attachment a trash row restores, or null when the user may not restore it. known (forCall) holds what a list of
 // many rows reads once; without it each read is the row's own.
 function recoverable(trash, known = null) {
-    if (!trash || !trash.attachmentRowJson || !trash.attachmentRecordEntity || !trash.attachmentRecordId) return null
-    const recordEntityName = trash.attachmentRecordEntity,
-        recordId = trash.attachmentRecordId
+    if (!trash || !trash.recordEntityName || !trash.recordId ||
+        trash.restoreServiceName !== "ironstone.shared.RecordFilesServices.restore#RecordFile") return null
+    const recordEntityName = trash.recordEntityName,
+        recordId = trash.recordId
     const access =
         known?.access ||
         ec.service
@@ -77,9 +105,21 @@ function recoverable(trash, known = null) {
     const record = recordOf(recordEntityName, recordId, known)
     if (!record.visible) return null
     const content = record.content
-    const row = JSON.parse(trash.attachmentRowJson)
+    if (!content) return null
+    let row
+    if (content.recordEntityName) {
+        if (!trash.recordContentId || trash.attachmentRowJson || content.recordEntityName !== recordEntityName) return null
+        const find = ec.entity.find(content.entityName).condition("recordContentId", trash.recordContentId)
+        row = known ? find.one() : find.forUpdate(true).one()
+        const {ms} = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
+        if (!row || row.recordEntityName !== recordEntityName || !row.thruDate || ms(row.thruDate) !== ms(trash.trashedDate) ||
+            (trash.originalThruDate && ms(trash.originalThruDate) <= ms(ec.user.nowTimestamp)) ||
+            (row.importedEvidenceStatus && row.importedEvidenceStatus !== "verified")) return null
+    } else {
+        if (!trash.attachmentRowJson || trash.recordContentId) return null
+        row = JSON.parse(trash.attachmentRowJson)
+    }
     if (
-        !content ||
         String(row[content.keyField]) !== String(recordId) ||
         String(row.contentLocation) !== access.drive.rootLocation.replace(/\/+$/, "") + "/" + trash.path ||
         !mayChange(content, row, recordEntityName, recordId, record)
@@ -88,4 +128,4 @@ function recoverable(trash, known = null) {
     return {drive: access.drive, content, row}
 }
 
-;({forCall, kept, mayChange, recoverable})
+;({forCall, kept, mayChange, recoverable, query, rehash})

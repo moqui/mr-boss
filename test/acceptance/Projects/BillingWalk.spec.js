@@ -196,8 +196,9 @@ feature("InvoiceDetail shows the lines and the time behind them; john.doe approv
             renderMode: "html-print", parameters: { invoiceId: made.invoiceId, organizationPartyId: vendorPartyId } }).text)
         const plainPrint = sys(() => ec.service.sync().name("mantle.account.InvoiceServices.get#InvoiceOutput")
             .parameters({ invoiceId: made.invoiceId, organizationPartyId: vendorPartyId }).call().printHtml)
-        const issuedLocations = sys(() => Array.from(ec.entity.find("mantle.account.invoice.InvoiceContent")
-            .condition("invoiceId", made.invoiceId).condition("contentTypeEnumId", "IctInvoiceDocument").list())
+        const issuedLocations = sys(() => Array.from(ec.entity.find("mantle.record.RecordContent")
+            .condition("recordEntityName", "mantle.account.invoice.Invoice")
+            .condition("recordId", made.invoiceId).condition("contentTypeEnumId", "IctInvoiceDocument").list())
             .map((row) => String(row.contentLocation)))
         const issued = { projectsKey: issueKey(projectsPrint), plainKey: issueKey(plainPrint), locations: issuedLocations,
             timeDetail: projectsPrint.includes("Time detail") }

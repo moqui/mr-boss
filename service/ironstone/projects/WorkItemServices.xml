@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
             const mine = me ? partyIdsOf('Assignee', [me]) : []
             const reported = me ? Array.from(new Set(partyIdsOf('Reporter', [me]).concat(idsOf(ec.entity.find('mantle.work.effort.WorkEffort')
                     .condition('ownerPartyId', me).condition('workEffortTypeEnumId', 'WetTask').selectField('workEffortId').list())))) : []
-            const watching = me ? Array.from(new Set(partyIdsOf('Watcher', [me]).concat(idsOf(ec.entity.find('mantle.party.communication.RecordFollower')
+            const watching = me ? Array.from(new Set(partyIdsOf('Watcher', [me]).concat(idsOf(ec.entity.find('mantle.record.RecordFollower')
                     .condition('recordEntityName', 'mantle.work.effort.WorkEffort').condition('userId', ec.user.userId).selectField('recordId').list(), 'recordId')))) : []
             const listConds = {
                 open: [openCond], all: [], done: [doneCond],

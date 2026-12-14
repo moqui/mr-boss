@@ -223,9 +223,10 @@ function choicesFeature() {
                 "dbresource://mantle/content/invoice/" + target.invoiceId + "/content_" + reviewedContentId + "/Reviewed.txt"
             const reviewedFile = ec.resource.getLocationReference(reviewedLocation)
             reviewedFile.putText("The supporting scope reviewed by this test")
-            invoke("create#mantle.account.invoice.InvoiceContent", {
-                invoiceContentId: reviewedContentId,
-                invoiceId: target.invoiceId,
+            invoke("create#mantle.record.RecordContent", {
+                recordContentId: reviewedContentId,
+                recordEntityName: "mantle.account.invoice.Invoice",
+                recordId: target.invoiceId,
                 contentLocation: reviewedLocation,
                 contentTypeEnumId: "IctInvoiceDocument",
                 description: "Reviewed customer attachment"

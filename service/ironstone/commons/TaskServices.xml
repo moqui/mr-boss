@@ -144,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const entry = entryOf(owned.workEffortId)
                 entry.row = owned
             }
-            const followed = Array.from(ec.entity.find('mantle.party.communication.RecordFollower').condition('recordEntityName', 'mantle.work.effort.WorkEffort')
+            const followed = Array.from(ec.entity.find('mantle.record.RecordFollower').condition('recordEntityName', 'mantle.work.effort.WorkEffort')
                     .condition('userId', ec.user.userId).list()).map((follower) => follower.recordId)
             for (const id of followed) {
                 if (hiddenIds.has(id)) continue
@@ -306,7 +306,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const snoozedThru = toMillis(wep.snoozedThruDate)
                     if (snoozedThru != null && (entry.snoozedThru == null || snoozedThru > entry.snoozedThru)) entry.snoozedThru = snoozedThru
                 }
-                for (const follower of ec.entity.find('mantle.party.communication.RecordFollower').condition('recordEntityName', 'mantle.work.effort.WorkEffort')
+                for (const follower of ec.entity.find('mantle.record.RecordFollower').condition('recordEntityName', 'mantle.work.effort.WorkEffort')
                         .condition('recordId', 'in', missing).condition('userId', ec.user.userId).list()) mine[follower.recordId].follower = true
             }
 
@@ -1140,7 +1140,7 @@ along with this software (see the LICENSE.md file). If not, see
                 removeAll('mantle.work.effort.WorkEffortRecord', {workEffortId: workEffortId})
                 removeAll('mantle.request.RequestWorkEffort', {workEffortId: workEffortId})
                 removeAll('mantle.work.effort.WikiPageWorkEffort', {workEffortId: workEffortId})
-                removeAll('mantle.party.communication.RecordFollower', {recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId})
+                removeAll('mantle.record.RecordFollower', {recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId})
                 removeAll('mantle.work.effort.WorkEffortRecord', {recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId})
                 if (ec.message.hasError()) return
                 ec.service.sync().name('mantle.work.WorkEffortServices.delete#WorkEffort').parameters({workEffortId: workEffortId, deleteWorkEffortParties: true}).call()

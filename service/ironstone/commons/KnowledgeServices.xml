@@ -362,7 +362,7 @@ along with this software (see the LICENSE.md file). If not, see
                     page.records = records
                 })
                 part('follow', () => {
-                    page.following = !!ec.user.userId && ec.entity.find('mantle.party.communication.RecordFollower').condition({
+                    page.following = !!ec.user.userId && ec.entity.find('mantle.record.RecordFollower').condition({
                         recordEntityName: 'moqui.resource.wiki.WikiPage', recordId: ref.wikiPageId, userId: ec.user.userId}).one() != null
                 })
                 if (!page.viewingOld) part('recent', () => {

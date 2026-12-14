@@ -272,7 +272,9 @@ along with this software (see the LICENSE.md file). If not, see
                             const labels = {}
                             if (enumTypeId) for (const item of ec.entity.find('moqui.basic.Enumeration').condition('enumTypeId', enumTypeId).useCache(true).list())
                                 labels[item.enumId] = item.description || item.enumId
-                            for (const row of ec.entity.find(content.entityName).condition(content.keyField, inner.recordId).list()) {
+                            const keptFiles = ec.resource.script('component://mr-boss/service/ironstone/shared/RecordTrash.js')
+                            for (const row of keptFiles.query(content, inner.recordId).list()) {
+                                if (content.recordEntityName && (!typeOut.contentType || keptFiles.kept(typeOut.contentType, row, inner.recordEntityName))) continue
                                 if (!row.contentLocation) continue
                                 const typeId = row[content.typeField] ?? null
                                 contentByLocation[String(row.contentLocation)] = {description: row.description ?? null, contentTypeEnumId: typeId,
@@ -297,6 +299,8 @@ along with this software (see the LICENSE.md file). If not, see
                         }
                         rows = opened
                     }
+                    // The merged entity can have ended, unverified, or protected rows. Only active working files have drive paths.
+                    if (content?.recordEntityName) rows = rows.filter(row => contentByLocation[`${root}/${row.path}`])
                     for (const row of rows) {
                         const found = contentByLocation[`${root}/${row.path}`]
                         if (found) Object.assign(row, found)
@@ -432,7 +436,7 @@ along with this software (see the LICENSE.md file). If not, see
                         try {
                             const trash = trashRows.get(String(row.trashId))
                             if (!trash) continue
-                            if (!trash.restoreServiceName && !trash.attachmentRowJson) {
+                            if (!trash.restoreServiceName && !trash.attachmentRowJson && !trash.recordEntityName && !trash.recordId && !trash.recordContentId) {
                                 // The ordinary drive restore authorizes the exact original path, including scoped edit shares.
                                 const original = ec.service.sync().name(`${FILES}.get#DriveAccess`).parameters({driveId, path: row.path}).call()
                                 if (!original.canWrite || ec.message.hasError()) continue

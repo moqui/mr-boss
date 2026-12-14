@@ -15,7 +15,7 @@ const bytes = location => {
         stream.close()
     }
 }
-let record, issued, support, supportArchive, issuedBytes, supportBytes
+let record, issued, support, supportArchive, issuedBytes, supportBytes, sentCopyId
 spec({
     stepwise: true,
     setupSpec() {
@@ -39,13 +39,13 @@ spec({
             const contentLocation =
                 "dbresource://mantle/content/invoice/" + made.invoiceId + "/content_" + invoiceContentId + "/Scope.txt"
             ec.resource.getLocationReference(contentLocation).putText("Original supporting scope")
-            invoke("create#mantle.account.invoice.InvoiceContent", {
-                invoiceContentId,
-                invoiceId: made.invoiceId,
+            invoke("create#mantle.record.RecordContent", {
+                recordContentId: invoiceContentId,
+                ...record,
                 contentLocation,
                 contentTypeEnumId: "IctInvoiceDocument"
             })
-            support = lib().one("mantle.account.invoice.InvoiceContent", {invoiceContentId}).getMap()
+            support = lib().one("mantle.record.RecordContent", {recordContentId: invoiceContentId}).getMap()
             const reviewed = invoke("mantle.account.InvoiceServices.get#InvoiceDeliveryAttachments", {invoiceId: made.invoiceId})
             const detail = invoke("mantle.account.InvoiceServices.get#InvoiceFinanceDetail", {invoiceId: made.invoiceId})
             const sent = invoke("mantle.account.InvoiceServices.send#Invoice", {
@@ -56,9 +56,9 @@ spec({
                 attachmentContentIdList: [invoiceContentId],
                 attachmentVersions: {[invoiceContentId]: reviewed.attachmentRows[0].attachmentVersion}
             })
-            issued = lib().one("mantle.account.invoice.InvoiceContent", {invoiceContentId: sent.invoiceContentId}).getMap()
-            const sentCopyId = sent.attachmentRows[0].invoiceContentId
-            supportArchive = lib().one("mantle.account.invoice.InvoiceContent", {invoiceContentId: sentCopyId}).contentLocation
+            issued = lib().one("mantle.record.RecordContent", {recordContentId: sent.invoiceContentId}).getMap()
+            sentCopyId = sent.attachmentRows[0].invoiceContentId
+            supportArchive = lib().one("mantle.record.RecordContent", {recordContentId: sentCopyId}).contentLocation
             issuedBytes = bytes(issued.contentLocation)
             supportBytes = bytes(supportArchive)
         })
@@ -80,9 +80,9 @@ feature("issued files are read only and invoice view alone permits no Files muta
     },
     then({ar, reader, denied, allowed}) {
         ar.canUpload == true
-        ar.fileList.find(row => row.contentKey.includes(issued.invoiceContentId)).canRemove == false
-        !ar.fileList.find(row => row.contentKey.includes(issued.invoiceContentId)).drivePath
-        ar.fileList.find(row => row.contentKey.includes(support.invoiceContentId)).canRemove == true
+        ar.fileList.find(row => row.contentKey.includes(issued.recordContentId)).canRemove == false
+        !ar.fileList.find(row => row.contentKey.includes(issued.recordContentId)).drivePath
+        ar.fileList.find(row => row.contentKey.includes(support.recordContentId)).canRemove == true
         reader.canUpload == false
         reader.fileList.every(row => !row.canRemove)
         denied.includes("may not add files")
@@ -94,7 +94,7 @@ feature("issued files are read only and invoice view alone permits no Files muta
 feature("generic remove and version writes cannot delete or overwrite main or supporting issued evidence", {
     when() {
         return as("finance.ar", () => {
-            const remove = refuse("remove#RecordFile", {contentKey: JSON.stringify({invoiceContentId: issued.invoiceContentId})})
+            const remove = refuse("remove#RecordFile", {contentKey: JSON.stringify({recordContentId: issued.recordContentId})})
             const paths = [issued.contentLocation, supportArchive].map(location =>
                 location.slice("dbresource://mantle/content/".length)
             )
@@ -110,7 +110,7 @@ feature("generic remove and version writes cannot delete or overwrite main or su
                 refusals,
                 after: bytes(issued.contentLocation),
                 supportAfter: bytes(supportArchive),
-                row: lib().one("mantle.account.invoice.InvoiceContent", {invoiceContentId: issued.invoiceContentId})
+                row: lib().one("mantle.record.RecordContent", {recordContentId: issued.recordContentId})
             }
         })
     },
@@ -119,7 +119,7 @@ feature("generic remove and version writes cannot delete or overwrite main or su
         refusals.every(result => !!result.upload && !!result.restore)
         after == issuedBytes
         supportAfter == supportBytes
-        row.invoiceContentId == issued.invoiceContentId
+        row.recordContentId == issued.recordContentId
         row.contentLocation == issued.contentLocation
         row.isImmutable == "Y"
     }
@@ -135,7 +135,7 @@ feature("ordinary supporting evidence remains versionable and removable while it
             if (!old?.versionName) throw new Error("A real prior supporting-file version is required")
             const restored = files("restore#RecordFileVersion", {drivePath, versionName: old.versionName})
             const restoredText = ec.resource.getLocationReference(support.contentLocation).getText()
-            const removed = files("remove#RecordFile", {contentKey: JSON.stringify({invoiceContentId: support.invoiceContentId})})
+            const removed = files("remove#RecordFile", {contentKey: JSON.stringify({recordContentId: support.recordContentId})})
             return {
                 versions,
                 restored,
@@ -159,5 +159,46 @@ feature("ordinary supporting evidence remains versionable and removable while it
         trashed != null && ec.resource.getLocationReference(trashed.trashLocation).getText() == "Original supporting scope"
         archive == supportBytes
         main == issuedBytes
+    }
+})
+
+feature("the original working attachment can be restored by an editor, while issued files read the preserved bytes", {
+    when() {
+        const trashForSupport = () => ec.entity.find("moqui.resource.ResourceTrash")
+            .condition("recordContentId", support.recordContentId).disableAuthz().list()[0]
+        const trash = trashForSupport()
+        const hidden = as("finance.read", () => files("get#RecordFiles")).fileList
+        const expired = as("finance.ar", () => refuse("get#RecordFile", {contentKey: JSON.stringify({recordContentId: support.recordContentId})}))
+        const denied = as("finance.read", () => refuse("restore#RecordFile", {trashId: trash.trashId}))
+        const restored = as("finance.ar", () => {
+            files("restore#RecordFile", {trashId: trash.trashId})
+            const row = lib().one("mantle.record.RecordContent", {recordContentId: support.recordContentId})
+            const result = {active: !row.thruDate, digest: row.contentHash, text: ec.resource.getLocationReference(row.contentLocation).getText()}
+            files("remove#RecordFile", {contentKey: JSON.stringify({recordContentId: support.recordContentId})})
+            return result
+        })
+        const stale = trashForSupport()
+        stale.trashedDate = new Date(Date.now() - 35 * 86400000)
+        stale.update()
+        invoke("org.moqui.resource.TrashServices.purge#Trash", {daysToKeep: 30})
+        const ended = lib().one("mantle.record.RecordContent", {recordContentId: support.recordContentId})
+        const purged = !trashForSupport() && !ec.resource.getLocationReference(stale.trashLocation).getExists()
+        ec.resource.getLocationReference(issued.contentLocation).putText("Changed working copy")
+        ec.resource.getLocationReference(supportArchive).putText("Changed support copy")
+        const download = recordContentId => as("finance.read", () => {
+            const file = files("get#RecordFile", {contentKey: JSON.stringify({recordContentId})})
+            return StringUtilities.base64Encode(file.contentBytes)
+        })
+        return {trash, hidden, denied, expired, restored, ended, purged, main: download(issued.recordContentId), archive: download(sentCopyId)}
+    },
+    then({trash, hidden, denied, expired, restored, ended, purged, main, archive}) {
+        trash.recordEntityName == record.recordEntityName && trash.recordId == record.recordId
+        !trash.attachmentRowJson && !!denied && !!expired
+        !hidden.some(row => row.contentKey.includes(support.recordContentId))
+        restored.active && restored.text == "Original supporting scope"
+        restored.digest == ec.resource.digestText(restored.text)
+        purged && !!ended.thruDate
+        main == issuedBytes
+        archive == supportBytes
     }
 })

@@ -59,8 +59,8 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_PaymentApplication" entityName="mantle.account.payment.PaymentApplication" filterMap="({paymentApplicationId: null})"/>
         <filters entityFilterId="BOSS_PC_InvoiceItem" entityName="mantle.account.invoice.InvoiceItem"
                 filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
-        <filters entityFilterId="BOSS_PC_InvoiceContent" entityName="mantle.account.invoice.InvoiceContent"
-                filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
+        <filters entityFilterId="BOSS_PC_RecordContent" entityName="mantle.record.RecordContent"
+                filterMap="({recordEntityName:'mantle.account.invoice.Invoice', scopeToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
         <filters entityFilterId="BOSS_PC_InvoiceParty" entityName="mantle.account.invoice.InvoiceParty"
                 filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
         <filters entityFilterId="BOSS_PC_PaymentContent" entityName="mantle.account.payment.PaymentContent"

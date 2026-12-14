@@ -362,7 +362,7 @@ feature("the Edit dialog saves the fields that changed (estimate, milestone, par
             milestones: current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: id, workEffortAssocTypeEnumId: "WeatMilestone" }).map((row) => row.workEffortId),
             labelsAfter: all("mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: id }).length,
             assignees: current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).map((row) => row.partyId),
-            followers: all("mantle.party.communication.RecordFollower", { recordEntityName: "mantle.work.effort.WorkEffort", recordId: id }).length }
+            followers: all("mantle.record.RecordFollower", { recordEntityName: "mantle.work.effort.WorkEffort", recordId: id }).length }
     },
     then({ saved, badParent, label, labels, unlabel, mine, watched, shown, item, milestones, labelsAfter, assignees, followers }) {
         saved.errors == ""

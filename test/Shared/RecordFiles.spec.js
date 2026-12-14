@@ -238,8 +238,8 @@ feature("a pre-snapshot deletion allows file-only recovery for a drive manager o
         const trash = list("moqui.resource.ResourceTrash", {driveId: "BOSS_RECORDS", path: file.drivePath})[0]
         sys(() => {
             trash.restoreServiceName = null
-            trash.attachmentRecordEntity = null
-            trash.attachmentRecordId = null
+            trash.recordEntityName = null
+            trash.recordId = null
             trash.attachmentRowJson = null
             trash.update()
         })

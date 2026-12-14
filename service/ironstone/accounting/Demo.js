@@ -295,13 +295,15 @@ function receivableSupport() {
     const invoiceId = "BOSS_ACCT_AR_FINALIZED"
     const invoiceContentId = "BOSS_ACCT_AR_SUPPORT"
     const contentLocation = "dbresource://mantle/content/invoice/" + invoiceId + "/content_" + invoiceContentId + "/Scope.txt"
-    if (policy.one("mantle.account.invoice.InvoiceContent", {invoiceContentId})) return
+    if (policy.one("mantle.record.RecordContent", {recordContentId: invoiceContentId})) return
     ec.resource
         .getLocationReference(contentLocation)
         .putText("Approved customer service scope and terms. Accounting supporting document.")
-    policy.call("create#mantle.account.invoice.InvoiceContent", {
-        invoiceContentId,
-        invoiceId,
+    policy.call("create#mantle.record.RecordContent", {
+        recordContentId: invoiceContentId,
+        recordEntityName: "mantle.account.invoice.Invoice",
+        recordId: invoiceId,
+        contentHash: ec.resource.digest(contentLocation),
         contentLocation,
         contentTypeEnumId: "IctInvoiceDocument",
         contentDate: ec.user.nowTimestamp,

@@ -112,27 +112,43 @@ function evidence(invoiceId) {
         printHtml(found) +
         "</body></html>"
     const entries = []
+    const staged = []
+    try {
+        return writeBundle(folder, invoiceId, document, receipts, entries, staged)
+    } finally {
+        for (const location of staged)
+            try {
+                ec.resource.getLocationReference(location).delete()
+            } catch (error) {
+                ec.logger.warn("Expense claim " + invoiceId + ": temporary file cleanup failed: " + error.message)
+            }
+    }
+}
+function writeBundle(folder, invoiceId, document, receipts, entries, staged) {
+    const safeId = String(invoiceId).replace(/[^A-Za-z0-9_-]/g, "_")
     try {
         const pdf = ec.resource.xslFoTransform(document, null, null, "application/pdf")
+        staged.push(folder + "claim.pdf")
         ec.resource.getLocationReference(folder + "claim.pdf").putBytes(pdf)
-        entries.push({path: "claim-" + invoiceId + ".pdf", location: folder + "claim.pdf"})
+        entries.push({path: "claim-" + safeId + ".pdf", location: folder + "claim.pdf"})
     } catch (error) {
         ec.logger.warn("Expense claim " + invoiceId + ": no PDF in its evidence, the page as html: " + error.message)
+        staged.push(folder + "claim.html")
         ec.resource.getLocationReference(folder + "claim.html").putText(document)
-        entries.push({path: "claim-" + invoiceId + ".html", location: folder + "claim.html"})
+        entries.push({path: "claim-" + safeId + ".html", location: folder + "claim.html"})
     }
-    for (const entry of Array.from(receipts?.entries || [])) entries.push({path: entry.path, location: entry.location})
+    // Keep the verified bytes returned by the authorized read. The archive name never becomes a staging path.
+    for (const entry of Array.from(receipts?.entries || [])) {
+        const location = folder + "receipt-" + entries.length
+        staged.push(location)
+        ec.resource.getLocationReference(location).putBytes(entry.contentBytes)
+        entries.push({path: entry.path, location})
+    }
     const written = ec.resource.writeZip(folder + "evidence.zip", entries)
-    for (const failure of Array.from(written?.failures || []))
-        ec.logger.error("Expense claim " + invoiceId + " evidence: " + failure.path + " left out: " + failure.error)
-    // the printed page is in the zip now; the zip itself goes with the next bundle made after an hour
-    for (const entry of entries)
-        if (entry.location.startsWith(folder))
-            try {
-                ec.resource.getLocationReference(entry.location).delete()
-            } catch (error) {
-                ec.logger.warn("Expense claim " + invoiceId + " evidence: " + entry.location + " not deleted: " + error.message)
-            }
+    if (written?.failures?.length) {
+        staged.push(folder + "evidence.zip")
+        throw new Error("EVIDENCE_INCOMPLETE: Unable to include all receipts for the claim")
+    }
     return {location: folder + "evidence.zip", fileName: "Claim-" + invoiceId + "-evidence.zip"}
 }
 

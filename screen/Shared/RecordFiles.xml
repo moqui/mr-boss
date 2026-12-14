@@ -139,8 +139,9 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFile').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || '', contentKey: contentKey || ''}).call()
-            if (!ec.message.hasError() && !out.contentLocation) ec.message.addError(ec.l10n.localize('This file has no content'))
+            if (!ec.message.hasError() && !out.contentBytes && !out.contentLocation) ec.message.addError(ec.l10n.localize('This file has no content'))
             if (ec.message.hasError()) ec.web.sendJsonResponse({})
+            else if (out.contentBytes) ec.web.sendBytesResponse(out.contentBytes, null, String(inline) === 'true' && out.inlineAllowed, out.fileName)
             else ec.web.sendResourceResponse(out.contentLocation, String(inline) === 'true' && out.inlineAllowed, out.fileName || null)
         ]]></script></actions>
         <default-response type="none"/>

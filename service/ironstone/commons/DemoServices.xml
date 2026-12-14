@@ -242,7 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.service.sync().name('create#moqui.entity.EntityAuditLog').parameters({auditHistorySeqId: 'BOSS_DEMO_AUDIT_REQ1',
                         changedEntityName: 'mantle.request.Request', changedFieldName: 'statusId', pkPrimaryValue: 'BOSS_DEMO_REQUEST',
                         oldValueText: 'ReqDraft', newValueText: 'ReqSubmitted', changedDate: ts('2026-10-01 09:05'), changedByUserId: 'EX_JOHN_DOE'}).call()
-                for (const userId of ['EX_JOHN_DOE', 'ORG_ZIZI_JD']) store('mantle.party.communication.RecordFollower', {recordEntityName: 'mantle.request.Request',
+                for (const userId of ['EX_JOHN_DOE', 'ORG_ZIZI_JD']) store('mantle.record.RecordFollower', {recordEntityName: 'mantle.request.Request',
                     recordId: 'BOSS_DEMO_REQUEST', userId: userId, fromDate: ts('2026-10-01 09:00'), notifyMessages: 'Y', notifyNotes: 'Y',
                     notifyActivities: 'Y', notifyChanges: 'N'})
 

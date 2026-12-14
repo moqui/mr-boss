@@ -369,8 +369,9 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
             const issued = sys(() =>
                 Array.from(
                     ec.entity
-                        .find("mantle.account.invoice.InvoiceContent")
-                        .condition("invoiceId", invoiceId)
+                        .find("mantle.record.RecordContent")
+                        .condition("recordEntityName", "mantle.account.invoice.Invoice")
+                        .condition("recordId", invoiceId)
                         .condition("isImmutable", "Y")
                         .list()
                 )

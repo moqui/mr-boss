@@ -659,7 +659,7 @@ along with this software (see the LICENSE.md file). If not, see
                 subItemTotals = extra.subItemTotals || {}
                 recurrence = extra.recurrence || null
                 isWatcher = !!task.isWatcher
-                isFollower = ec.entity.find('mantle.party.communication.RecordFollower').condition('recordEntityName', 'mantle.work.effort.WorkEffort')
+                isFollower = ec.entity.find('mantle.record.RecordFollower').condition('recordEntityName', 'mantle.work.effort.WorkEffort')
                         .condition('recordId', workEffortId).condition('userId', ec.user.userId).count() > 0
                 isDoneItem = ['WeComplete', 'WeClosed', 'WeCancelled'].includes(item.statusId)
                 // the Details and the values of the Edit dialog

@@ -850,7 +850,7 @@ feature("a client's chat and drive: Chatter without notes, no record room, recor
         })
         // notices: a client following a work item is told of a message for it, never of a note or a mention in one
         const notices = sys(() => {
-            ec.service.sync().name("create#mantle.party.communication.RecordFollower").parameters({ recordEntityName: "mantle.work.effort.WorkEffort",
+            ec.service.sync().name("create#mantle.record.RecordFollower").parameters({ recordEntityName: "mantle.work.effort.WorkEffort",
                 recordId: "ACME-1", userId: SHELDON_ID, notifyMessages: "Y", notifyNotes: "Y", notifyActivities: "Y", notifyChanges: "Y" }).call()
             try {
                 const notify = (parameters) => Array.from(service("mantle.party.CommunicationServices.notify#RecordFollowers", Object.assign({
@@ -860,7 +860,7 @@ feature("a client's chat and drive: Chatter without notes, no record room, recor
                     mention: Array.from(service("mantle.party.CommunicationServices.notify#RecordMention", { recordEntityName: "mantle.work.effort.WorkEffort", recordId: "ACME-1",
                         communicationEventId: made.notes[0], mentionUserIds: [SHELDON_ID, "ORG_ZIZI_JD"], subject: "ZQX", body: "ZQX-INTERNAL-NOTE" }).notifiedUserIds || []) }
             } finally {
-                ec.entity.find("mantle.party.communication.RecordFollower").condition({ recordEntityName: "mantle.work.effort.WorkEffort", recordId: "ACME-1", userId: SHELDON_ID }).deleteAll()
+                ec.entity.find("mantle.record.RecordFollower").condition({ recordEntityName: "mantle.work.effort.WorkEffort", recordId: "ACME-1", userId: SHELDON_ID }).deleteAll()
             }
         })
         // presence: a client sees only its own, through the webroot chat store and the service; an internal user sees both

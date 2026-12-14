@@ -546,7 +546,11 @@ function billDetail(p) {
         appliedText: lib.dateText(row.appliedDate),
         amountText: money(row.amountApplied, currency)
     }))
-    const documentRows = rows("mantle.account.invoice.InvoiceContent", {invoiceId}).map(row => ({
+    const documentRows = Array.from(find("mantle.record.RecordContent", {
+        recordEntityName: "mantle.account.invoice.Invoice", recordId: invoiceId
+    }).conditionDate("fromDate", "thruDate", ec.user.nowTimestamp).list())
+        .filter(row => !row.importedEvidenceStatus || row.importedEvidenceStatus === "verified")
+        .map(row => ({
         description:
             row.description ||
             String(row.contentLocation || "")

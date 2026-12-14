@@ -47,7 +47,8 @@ spec({
                         description,
                         itemDate: "2026-10-06",
                         amount,
-                        merchantName: "Spec merchant"
+                        merchantName: "Spec merchant",
+                        receiptFile: type === "ItemExpTravMealsEnt" ? uploadedFile("Lunch.txt", "Customer lunch for two") : null
                     })
                 state.submitted = invoke(E + "submit#Claim", {invoiceId: state.claim})
                 state.advance = invoke(E + "request#Advance", {purpose: "Trade fair stand", amount: "150"}).employeeAdvanceId
@@ -103,7 +104,7 @@ feature(
             return {rendered, notice, tray, approved, after}
         },
         then({rendered, notice, tray, after}) {
-            state.submitted.statusEnumId == "EcsSubmitted" && state.submitted.receiptsMissing == 2
+            state.submitted.statusEnumId == "EcsSubmitted" && state.submitted.receiptsMissing == 1
             rendered.status == 200 && rendered.errors.length == 0
             rendered.output.includes("Claim " + state.claim + ": Store opening visit")
             // Print is a screen link to the claim's print view in a new window, not a literal /apps URL
@@ -183,15 +184,18 @@ feature(
                 ec.message.clearErrors()
                 return {status: out.status, output: String(out.output || "")}
             })
-            return {invoice, printed, bundle}
+            const evidence = asUser(users.manager, () => system(() => invoke(E + "get#ClaimEvidence", {invoiceId: state.claim})))
+            const receipt = evidence.entries.find(entry => entry.path.endsWith("Lunch.txt"))
+            return {invoice, printed, bundle, receipt}
         },
-        then({invoice, printed, bundle}) {
+        then({invoice, printed, bundle, receipt}) {
             invoice.status == 200 && invoice.errors.length == 0
             invoice.output.includes("Expense claim invoice " + state.claim) && invoice.output.includes("Taxi to the new store")
             invoice.output.includes("Received: finance codes and approves it")
             printed.status == 200 && printed.output.includes("Expense claim " + state.claim + " · Tomas Lindqvist")
             printed.output.includes("Lunch with the landlord") && printed.output.includes("Hannah")
-            bundle.status == 200 && bundle.output.startsWith("PK")
+            bundle.status == 200 && bundle.output.startsWith("PK") && bundle.output.includes("Lunch.txt")
+            ec.resource.digestBytes(receipt.contentBytes) == ec.resource.digestText("Customer lunch for two")
         }
     }
 )

@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
             primaryAction = canManage ? header.primaryAction : null
             // the other moves of the flow, in the More menu
             moveIds = canManage ? Array.from(header.otherMoves || []).map((move) => move.statusId) : []
-            isFollower = ec.entity.find('mantle.party.communication.RecordFollower').condition('recordEntityName', 'mantle.work.effort.WorkEffort')
+            isFollower = ec.entity.find('mantle.record.RecordFollower').condition('recordEntityName', 'mantle.work.effort.WorkEffort')
                     .condition('recordId', workEffortId).condition('userId', ec.user.userId).count() > 0
             // the chips of the title row: health with the date of its update, the client, the manager
             const chip = (text, cls, icon) => '<q-chip dense square class="q-my-none q-ml-none q-mr-sm ' + cls + '"' + (icon ? ' icon="' + icon + '"' : '') + '>' + enc(text) + '</q-chip>'
