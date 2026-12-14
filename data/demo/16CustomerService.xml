@@ -62,11 +62,11 @@ along with this software (see the LICENSE.md file). If not, see
             ownerPartyId="ORG_ZIZI_SERVICES"/>
     <mantle.party.Organization partyId="BOSS_CS_CUST_OTHER" organizationName="Services Office Customer"/>
     <mantle.party.PartyRole partyId="BOSS_CS_CUST_OTHER" roleTypeId="Customer"/>
-    <mantle.order.OrderHeader orderId="BOSS_CS_SO_OTHER" orderName="Services office supplies" statusId="OrderOpen"
+    <mantle.order.OrderHeader orderId="BOSS_CS_SO_OTHER" organizationPartyId="ORG_ZIZI_SERVICES" orderName="Services office supplies" statusId="OrderOpen"
             currencyUomId="USD" entryDate="2026-10-30 00:00:00"/>
-    <mantle.order.OrderPart orderId="BOSS_CS_SO_OTHER" orderPartSeqId="01" statusId="OrderOpen"
+    <mantle.order.OrderPart orderId="BOSS_CS_SO_OTHER" organizationPartyId="ORG_ZIZI_SERVICES" orderPartSeqId="01" statusId="OrderOpen"
             vendorPartyId="ORG_ZIZI_SERVICES" customerPartyId="BOSS_CS_CUST_OTHER"/>
-    <mantle.order.OrderItem orderId="BOSS_CS_SO_OTHER" orderItemSeqId="01" orderPartSeqId="01" itemTypeEnumId="ItemProduct"
+    <mantle.order.OrderItem orderId="BOSS_CS_SO_OTHER" organizationPartyId="ORG_ZIZI_SERVICES" orderItemSeqId="01" orderPartSeqId="01" itemTypeEnumId="ItemProduct"
             productId="BOSS_CS_FILTER" itemDescription="Service demo air filter" quantity="1" unitAmount="15"/>
     <!-- P2: cases and queues. Ziziwork Retail's service: the Support team (customerservice.agent and .agentwh, with
         customerservice.manager its manager; their membership is 52ServiceCases.xml's, after the users) works the Support queue, seen by its team and the managers; the Privacy team

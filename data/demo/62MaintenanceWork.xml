@@ -438,11 +438,11 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.requirement.Requirement requirementId="BOSS_MNT_RQMT_REWIND" organizationPartyId="ORG_ZIZI_SERVICES" requirementTypeEnumId="RqTpProduct" statusId="RqmtStOrdered"
             productId="BOSS_MNT_PRD_REWIND" description="Motor rewind (outside service)" quantity="1" requiredByDate="2026-11-20 00:00:00"/>
     <mantle.request.requirement.RequirementRequestItem requirementId="BOSS_MNT_RQMT_REWIND" requestId="BOSS_MNT_PREQ_MOTOR" requestItemSeqId="01"/>
-    <mantle.order.OrderHeader orderId="BOSS_MNT_PO_REWIND" orderName="Compressor motor rewind" statusId="OrderPlaced"
+    <mantle.order.OrderHeader orderId="BOSS_MNT_PO_REWIND" organizationPartyId="ORG_ZIZI_SERVICES" orderName="Compressor motor rewind" statusId="OrderPlaced"
             entryDate="2026-11-11 10:00:00" placedDate="2026-11-11 10:00:00" currencyUomId="USD" grandTotal="480"/>
-    <mantle.order.OrderPart orderId="BOSS_MNT_PO_REWIND" orderPartSeqId="01" statusId="OrderPlaced" vendorPartyId="BOSS_MNT_SUP_REWIND"
+    <mantle.order.OrderPart orderId="BOSS_MNT_PO_REWIND" organizationPartyId="ORG_ZIZI_SERVICES" orderPartSeqId="01" statusId="OrderPlaced" vendorPartyId="BOSS_MNT_SUP_REWIND"
             customerPartyId="ORG_ZIZI_SERVICES" partTotal="480"/>
-    <mantle.order.OrderItem orderId="BOSS_MNT_PO_REWIND" orderItemSeqId="01" orderPartSeqId="01" itemTypeEnumId="ItemProduct"
+    <mantle.order.OrderItem orderId="BOSS_MNT_PO_REWIND" organizationPartyId="ORG_ZIZI_SERVICES" orderItemSeqId="01" orderPartSeqId="01" itemTypeEnumId="ItemProduct"
             productId="BOSS_MNT_PRD_REWIND" itemDescription="Motor rewind (outside service)" quantity="1" quantityUomId="OTH_ea"
             unitAmount="480" requiredByDate="2026-11-20 00:00:00"/>
     <mantle.product.maintenance.AssetMaintenanceOrderItem assetMaintenanceId="BOSS_MNT_AM_MOTOR" orderId="BOSS_MNT_PO_REWIND" orderItemSeqId="01"/>

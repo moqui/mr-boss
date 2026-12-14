@@ -390,17 +390,29 @@ function readOrder(orderId) {
 }
 // P3: a shipment of a sales order or a customer return: one side is an internal organization (its owner), the other the
 // customer; a transfer between internal organizations or a purchase receipt from a supplier is not Customer Service's.
-function readShipment(shipmentId) {
+function shipmentSources(userScope, shipment) {
+    const lines = rows("mantle.shipment.ShipmentItemSource", {shipmentId: shipment.shipmentId})
+    const allowed = lines.filter(line => {
+        const owner = line.vendorPartyId || (!line.orderId && !line.returnId ? shipment.fromPartyId : null)
+        return owner && isInternal(owner) && owns(userScope, owner)
+    })
+    return {lines: allowed, restricted: allowed.length !== lines.length}
+}
+function readShipment(shipmentId, userScope) {
     const shipment = one("mantle.shipment.Shipment", {shipmentId})
     if (!shipment) return null
     const fromInternal = isInternal(shipment.fromPartyId),
         toInternal = isInternal(shipment.toPartyId)
     if (fromInternal === toInternal) return null
-    const owner = fromInternal ? shipment.fromPartyId : shipment.toPartyId
+    const sources = shipmentSources(userScope, shipment)
+    if (!sources.lines.length && sources.restricted) return null
+    const owners = sources.lines.length
+        ? sources.lines.map(row => row.vendorPartyId || shipment.fromPartyId)
+        : [fromInternal ? shipment.fromPartyId : shipment.toPartyId]
     const customerPartyId = fromInternal ? shipment.toPartyId : shipment.fromPartyId
     if (!hasRole(customerPartyId, "Customer")) return null
     return {
-        owners: [owner],
+        owners,
         customers: [customerPartyId],
         label: "Shipment " + shipmentId,
         detail: [partyName(customerPartyId), statusText(shipment.statusId)].filter(Boolean).join(" · ")
@@ -531,7 +543,7 @@ function recordOf(userScope, kind, recordId) {
     const definition = Object.hasOwn(recordKinds, kind) ? recordKinds[kind] : null
     const unavailable = () => denied("RECORD_UNAVAILABLE", (definition?.name || "Record") + " " + recordId + " is not available")
     if (!recordId || !definition) unavailable()
-    const found = definition.read(recordId)
+    const found = kind === "shipment" ? readShipment(recordId, userScope) : definition.read(recordId)
     if (!found) unavailable()
     const owners = found.owners.filter(owner => owner !== undefined)
     const allowed =
@@ -1260,6 +1272,7 @@ const operations = {sharedContext, checkRecord, search, choices}
     scope,
     required,
     owns,
+    shipmentSources,
     customerOf,
     customerFind,
     recordOf,

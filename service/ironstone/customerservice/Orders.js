@@ -528,8 +528,14 @@ function shipmentDetail(p) {
     cs.recordOf(userScope, "shipment", p.shipmentId)
     const shipmentId = String(p.shipmentId)
     const shipment = one("mantle.shipment.Shipment", {shipmentId})
-    const items = rows("mantle.shipment.ShipmentItem", {shipmentId})
-    const sources = rows("mantle.shipment.ShipmentItemSource", {shipmentId})
+    const {lines: sources, restricted} = cs.shipmentSources(userScope, shipment)
+    const quantities = new Map()
+    if (restricted)
+        for (const line of sources)
+            quantities.set(line.productId, (quantities.get(line.productId) || toDecimal(0)).add(line.quantity ?? 0))
+    const items = restricted
+        ? Array.from(quantities, ([productId, quantity]) => ({productId, quantity}))
+        : rows("mantle.shipment.ShipmentItem", {shipmentId})
     const orderIds = Array.from(new Set(sources.map(row => row.orderId).filter(Boolean)))
     const returnIds = Array.from(new Set(sources.map(row => row.returnId).filter(Boolean)))
     const tracking = trackingOf(shipmentId)
@@ -557,7 +563,7 @@ function shipmentDetail(p) {
             quantityText: quantityText(item.quantity)
         })),
         trackingRows: tracking,
-        packageRows: rows("mantle.shipment.ShipmentPackage", {shipmentId}).map(row => ({
+        packageRows: restricted ? [] : rows("mantle.shipment.ShipmentPackage", {shipmentId}).map(row => ({
             shipmentPackageSeqId: row.shipmentPackageSeqId,
             weightText: row.weight == null ? "" : quantityText(row.weight) + " " + (row.weightUomId || "")
         })),
@@ -566,7 +572,7 @@ function shipmentDetail(p) {
             returnId,
             statusText: cs.statusText(one("mantle.order.return.ReturnHeader", {returnId})?.statusId)
         })),
-        caseRows: casesOf(userScope, "mantle.shipment.Shipment", shipmentId),
+        caseRows: restricted ? [] : casesOf(userScope, "mantle.shipment.Shipment", shipmentId),
         updateText: updateText(shipment, tracking)
     }
 }

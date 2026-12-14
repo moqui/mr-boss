@@ -40,10 +40,11 @@ const lookupIds = result => orderIds(result).filter(orderId => orderId.startsWit
 function orderValues(orderId, fields) {
     const header = ec.entity
         .makeValue("mantle.order.OrderHeader")
-        .setAll(Object.assign({orderId, orderName: sortName, currencyUomId: "USD", statusId: "OrderPlaced"}, fields))
+        .setAll(Object.assign({orderId, organizationPartyId: ids.organizationId, orderName: sortName, currencyUomId: "USD", statusId: "OrderPlaced"}, fields))
     const part = ec.entity.makeValue("mantle.order.OrderPart").setAll({
         orderId,
         orderPartSeqId: "01",
+        organizationPartyId: ids.organizationId,
         vendorPartyId: ids.organizationId,
         customerPartyId: ids.sharedCustomerId,
         statusId: fields.statusId || "OrderPlaced"
@@ -51,15 +52,17 @@ function orderValues(orderId, fields) {
     return [header, part]
 }
 function removeOrders(orderIdList) {
-    for (const entityName of ["mantle.order.OrderPart", "mantle.order.OrderHeader"])
-        ec.entity.find(entityName).condition("orderId", "in", orderIdList).disableAuthz().deleteAll()
+    ec.transaction.runUseOrBegin(60, "Remove lookup orders", () => {
+        for (const entityName of ["mantle.order.OrderPart", "mantle.order.OrderHeader"])
+            ec.entity.find(entityName).condition("orderId", "in", orderIdList).disableAuthz().deleteAll()
+    })
 }
 const shipmentId = "BOSS_CS_SPEC_LOOKUP_SHP"
 const shipmentEntities = [
     "mantle.shipment.ShipmentPackageRouteSeg",
     "mantle.shipment.ShipmentPackage",
-    "mantle.shipment.ShipmentRouteSegment",
     "mantle.shipment.ShipmentItemSource",
+    "mantle.shipment.ShipmentRouteSegment",
     "mantle.shipment.ShipmentItem",
     "mantle.shipment.Shipment"
 ]
@@ -138,18 +141,33 @@ spec({
                 }),
                 ec.entity
                     .makeValue("mantle.shipment.ShipmentItem")
-                    .setAll(Object.assign({productId: ids.filterProductId, quantity: 1}, shipment)),
+                    .setAll(Object.assign({productId: ids.filterProductId, quantity: 3}, shipment)),
                 ec.entity.makeValue("mantle.shipment.ShipmentItemSource").setAll(
                     Object.assign(
                         {
                             shipmentItemSourceId: shipmentId,
                             productId: ids.filterProductId,
                             orderId: lookupOrders[0].orderId,
+                            orderPartSeqId: "01",
+                            dispatchOrganizationPartyId: ids.organizationId,
+                            vendorPartyId: ids.organizationId,
+                            stockOwnerPartyId: ids.organizationId,
                             quantity: 1
                         },
                         shipment
                     )
                 ),
+                ec.entity.makeValue("mantle.shipment.ShipmentItemSource").setAll({
+                    shipmentId,
+                    shipmentItemSourceId: shipmentId + "_SERVICES",
+                    productId: ids.filterProductId,
+                    orderId: "BOSS_CS_SPEC_ACME_SERVICES",
+                    orderPartSeqId: "01",
+                    dispatchOrganizationPartyId: ids.organizationId,
+                    vendorPartyId: ids.otherOrganizationId,
+                    stockOwnerPartyId: ids.organizationId,
+                    quantity: 2
+                }),
                 ec.entity
                     .makeValue("mantle.shipment.ShipmentRouteSegment")
                     .setAll(Object.assign({shipmentRouteSegmentSeqId: "01"}, shipment)),
@@ -168,7 +186,7 @@ spec({
                     )
                 )
             )
-            ec.entity.createBulk(values)
+            ec.transaction.runRequireNew(60, "Create lookup orders and shared shipment", () => ec.entity.createBulk(values))
         })
     },
     cleanupSpec() {
@@ -180,6 +198,29 @@ spec({
             ec.entity.find("mantle.product.store.ProductStore").condition("productStoreId", storeId).deleteAll()
         })
         ec.artifactExecution.enableAuthz()
+    }
+})
+
+feature("the two sellers see their own quantities and order links on a single tracked shipment", {
+    when() {
+        const detail = user => asUser(user, () => invoke(orders + "get#ShipmentDetail", {shipmentId}).detail)
+        const refused = noun => asUser(users.services, () => {
+            try { invoke("mantle.shipment.ShipmentInfoServices.get#" + noun, {shipmentId}) }
+            catch (error) { return String(error.message).includes("RECORD_UNAVAILABLE") }
+            return ec.message.hasError() && ec.message.getErrorsString().includes("RECORD_UNAVAILABLE")
+        }, false)
+        return {retail: detail(users.agent), services: detail(users.services),
+            physical: refused("ShipmentDisplayInfo"), pick: refused("ShipmentPickPackInfo")}
+    },
+    then({retail, services, physical, pick}) {
+        physical && pick
+        retail.orderRows.length == 1 && retail.orderRows[0].orderId == lookupOrders[0].orderId
+        services.orderRows.length == 1 && services.orderRows[0].orderId == "BOSS_CS_SPEC_ACME_SERVICES"
+        Number(retail.itemRows[0].quantityText) == 1
+        Number(services.itemRows[0].quantityText) == 2
+        retail.packageRows.length == 0 && services.packageRows.length == 0
+        retail.shipment.trackingText.includes(trackingCode)
+        services.shipment.trackingText.includes(trackingCode)
     }
 })
 
