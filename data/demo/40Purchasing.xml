@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.Party partyId="ZiddlemanInc" ownerPartyId="_NA_"/>
     <mantle.party.contact.ContactMech contactMechId="ZiddlemanIncOrderEmail" contactMechTypeEnumId="CmtEmailAddress"
             infoString="orders@ziddleman.example.com"/>
-    <mantle.party.contact.PartyContactMech partyId="ZiddlemanInc" contactMechId="ZiddlemanIncOrderEmail"
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_34e6bd4ea88cf1115288f053" partyId="ZiddlemanInc" contactMechId="ZiddlemanIncOrderEmail"
             contactMechPurposeId="EmailOrder" fromDate="1265184000000"/>
 
     <!-- P1: Retail's second supplier, a shared third, a service supplier, one awaiting approval and one blocked (P2 sets
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.PartyRole partyId="BOSS_PUR_SUP_B" roleTypeId="Supplier"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PUR_SUP_B_EMAIL" contactMechTypeEnumId="CmtEmailAddress"
             infoString="orders@brightline.example.com"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_PUR_SUP_B" contactMechId="BOSS_PUR_SUP_B_EMAIL"
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_134b8e9036ec0a0b2fb372c0" partyId="BOSS_PUR_SUP_B" contactMechId="BOSS_PUR_SUP_B_EMAIL"
             contactMechPurposeId="EmailOrder" fromDate="1265184000000"/>
     <mantle.party.Party partyId="BOSS_PUR_SUP_C" pseudoId="COMMONFAST" partyTypeEnumId="PtyOrganization" ownerPartyId="_NA_"/>
     <mantle.party.Organization partyId="BOSS_PUR_SUP_C" organizationName="Common Fasteners Co"/>

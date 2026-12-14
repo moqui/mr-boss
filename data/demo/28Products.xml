@@ -54,7 +54,7 @@
     <mantle.product.ProductAssoc productId="BOSS_PRD_PACK" toProductId="BOSS_PRD_OWN" productAssocTypeEnumId="PatPackagingFor" fromDate="2026-01-01 00:00:00" quantity="12" quantityUomId="OTH_ea"/>
     <mantle.product.ProductPrice productPriceId="BOSS_SUPPLIER_PACK" productId="BOSS_PRD_PACK" vendorPartyId="BOSS_PRD_SUPPLIER" customerPartyId="ORG_ZIZI_SERVICES" priceTypeEnumId="PptCurrent" pricePurposeEnumId="PppPurchase" price="84.00" priceUomId="USD" minQuantity="1" quantityIncrement="1" quantityIncluded="12" quantityUomId="OTH_ea" standardLeadTimeDays="4" preferredOrderEnumId="SpoMain" fromDate="2026-01-01 00:00:00" otherPartyItemId="SERV-CASE-12"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_SUPPLIER_EMAIL" contactMechTypeEnumId="CmtEmailAddress" infoString="supply@example.test"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_PRD_SUPPLIER" contactMechId="BOSS_SUPPLIER_EMAIL" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_c0f48fca498cb3dfb5f4aa84" partyId="BOSS_PRD_SUPPLIER" contactMechId="BOSS_SUPPLIER_EMAIL" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
     <mantle.facility.Facility facilityId="BOSS_PRD_WH" facilityName="Services stock warehouse" facilityTypeEnumId="FcTpWarehouse" ownerPartyId="ORG_ZIZI_SERVICES" assetAllowOtherOwner="Y"/>
     <mantle.facility.FacilityLocation facilityId="BOSS_PRD_WH" locationSeqId="PICK" areaId="Pick"/>
     <mantle.facility.ProductFacility facilityId="BOSS_PRD_WH" productId="BOSS_PRD_OWN" minimumStock="5" maximumStock="20" reorderQuantity="10" daysToShip="2" reorderMethodEnumId="RdmFixedQuantity" abcClassEnumId="AbcB" changeReason="Initial stock policy"/>

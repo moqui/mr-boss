@@ -185,19 +185,19 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.Party partyId="BOSS_MKT_CON_MAYA" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_MKT_CON_MAYA" firstName="Maya" lastName="Lindqvist"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_MKT_CON_MAYA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="maya.lindqvist@zizi-customers.example"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_28a9fb3ee78a334d0686388d" partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_MKT_CON_NOAH" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_MKT_CON_NOAH" firstName="Noah" lastName="Brandt"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_MKT_CON_NOAH_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="noah.brandt@zizi-customers.example"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_MKT_CON_NOAH" contactMechId="BOSS_MKT_CON_NOAH_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_451ee983697b1cf70d5af62e" partyId="BOSS_MKT_CON_NOAH" contactMechId="BOSS_MKT_CON_NOAH_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_MKT_CON_OLIVE" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_MKT_CON_OLIVE" firstName="Olive" lastName="Harper"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_MKT_CON_OLIVE_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="olive.harper@zizi-customers.example"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_MKT_CON_OLIVE" contactMechId="BOSS_MKT_CON_OLIVE_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_82971d66918dc387e95ffe8b" partyId="BOSS_MKT_CON_OLIVE" contactMechId="BOSS_MKT_CON_OLIVE_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_MKT_CON_PETE" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_MKT_CON_PETE" firstName="Pete" lastName="Okafor"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_MKT_CON_PETE_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="pete.okafor@zizi-customers.example"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_MKT_CON_PETE" contactMechId="BOSS_MKT_CON_PETE_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_36fb37bf8513b14326049e34" partyId="BOSS_MKT_CON_PETE" contactMechId="BOSS_MKT_CON_PETE_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-01-01 00:00:00"/>
     <!-- Retail's garden newsletter (confirmation required, offered publicly), its announcements and a single-use VIP list of the spring
         campaign; none subscribes its creator -->
     <mantle.marketing.contact.ContactList contactListId="BOSS_MKT_LIST_GARDEN" contactListName="Garden newsletter" contactListTypeEnumId="NEWSLETTER"

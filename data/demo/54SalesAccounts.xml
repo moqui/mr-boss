@@ -36,14 +36,14 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_SAL_ACC_WINGTIP" fromRoleTypeId="Account" toPartyId="BOSS_SAL_ACC_WTGROUP" toRoleTypeId="Account"
             fromDate="2026-09-01 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_SAL_WINGTIP_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="buying@wingtip.example"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_SAL_ACC_WINGTIP" contactMechId="BOSS_SAL_WINGTIP_EM" contactMechPurposeId="EmailPrimary"
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_98c81d6019e3bec4045e057a" partyId="BOSS_SAL_ACC_WINGTIP" contactMechId="BOSS_SAL_WINGTIP_EM" contactMechPurposeId="EmailPrimary"
             fromDate="2026-09-01 09:00:00"/>
     <!-- Wingtip's Utah shipping address, where Retail's storeless quotes and orders for it are taxed (Retail's Utah nexus, Marketing
         follow-up 1) -->
     <mantle.party.contact.ContactMech contactMechId="BOSS_SAL_WINGTIP_ADDR" contactMechTypeEnumId="CmtPostalAddress"/>
     <mantle.party.contact.PostalAddress contactMechId="BOSS_SAL_WINGTIP_ADDR" toName="Wingtip Traders" address1="250 Center Street"
             city="Provo" stateProvinceGeoId="USA_UT" postalCode="84601" countryGeoId="USA"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_SAL_ACC_WINGTIP" contactMechId="BOSS_SAL_WINGTIP_ADDR"
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_e1b9ff7c2d52f2cb734ed14f" partyId="BOSS_SAL_ACC_WINGTIP" contactMechId="BOSS_SAL_WINGTIP_ADDR"
             contactMechPurposeId="PostalShippingDest" fromDate="2026-09-01 09:00:00"/>
     <mantle.party.Party partyId="BOSS_SAL_ACC_CONTOSO" pseudoId="CONTOSO" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_RETAIL" disabled="N"/>
     <mantle.party.Organization partyId="BOSS_SAL_ACC_CONTOSO" organizationName="Contoso Labs"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.Person partyId="BOSS_SAL_CON_DANA" firstName="Dana" lastName="Morales"/>
     <mantle.party.PartyRole partyId="BOSS_SAL_CON_DANA" roleTypeId="Contact"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_SAL_DANA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="dana.morales@wingtip.example"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_SAL_CON_DANA" contactMechId="BOSS_SAL_DANA_EM" contactMechPurposeId="EmailPrimary"
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_a0fd2d6c2c2fdebe765364aa" partyId="BOSS_SAL_CON_DANA" contactMechId="BOSS_SAL_DANA_EM" contactMechPurposeId="EmailPrimary"
             fromDate="2026-09-01 09:00:00"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_SAL_DANA_WINGTIP" relationshipTypeEnumId="PrtContact"
             fromPartyId="BOSS_SAL_CON_DANA" fromRoleTypeId="Contact" toPartyId="BOSS_SAL_ACC_WINGTIP" toRoleTypeId="Account"
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.PartyRole partyId="BOSS_SAL_ACC_ADATUM" roleTypeId="Account"/>
     <mantle.party.PartyRole partyId="BOSS_SAL_ACC_ADATUM" roleTypeId="Customer"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_SAL_ADATUM_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="orders@adatum.example"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_SAL_ACC_ADATUM" contactMechId="BOSS_SAL_ADATUM_EM" contactMechPurposeId="EmailPrimary"
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_eab5885f82df29ebcc140d85" partyId="BOSS_SAL_ACC_ADATUM" contactMechId="BOSS_SAL_ADATUM_EM" contactMechPurposeId="EmailPrimary"
             fromDate="2026-09-15 09:00:00"/>
     <mantle.party.Party partyId="BOSS_SAL_ACC_ADATUM2" pseudoId="ADATUM2" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_RETAIL" disabled="N"
             hasDuplicates="Y" lastDupCheckDate="2026-11-01 02:00:00"/>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.PartyRole partyId="BOSS_SAL_ACC_ADATUM2" roleTypeId="Account"/>
     <mantle.party.PartyRole partyId="BOSS_SAL_ACC_ADATUM2" roleTypeId="Prospect"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_SAL_ADATUM2_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="orders@adatum.example"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_SAL_ACC_ADATUM2" contactMechId="BOSS_SAL_ADATUM2_EM" contactMechPurposeId="EmailPrimary"
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_a0f56ef9e33f723e883225c9" partyId="BOSS_SAL_ACC_ADATUM2" contactMechId="BOSS_SAL_ADATUM2_EM" contactMechPurposeId="EmailPrimary"
             fromDate="2026-10-20 09:00:00"/>
 
     <!-- Ziziwork Sales -->

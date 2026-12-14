@@ -61,7 +61,8 @@ spec({
             make("mantle.party.Person", {partyId: PARTY, firstName: "Text", lastName: "Filing"})
             make("mantle.party.contact.ContactMech", {contactMechId: PARTY + "_TN", contactMechTypeEnumId: "CmtTelecomNumber"})
             make("mantle.party.contact.TelecomNumber", {contactMechId: PARTY + "_TN", countryCode: "1", areaCode: "555", contactNumber: "010-4161"})
-            make("mantle.party.contact.PartyContactMech", {partyId: PARTY, contactMechId: PARTY + "_TN", contactMechPurposeId: "PhoneMobile",
+            call("store#mantle.party.contact.PartyContactMech", {partyContactMechId: PARTY + "_TN", partyId: PARTY,
+                contactMechId: PARTY + "_TN", contactMechPurposeId: "PhoneMobile",
                 fromDate: ec.l10n.parseTimestamp("2026-10-01 09:00:00", "yyyy-MM-dd HH:mm:ss")})
         })
     },

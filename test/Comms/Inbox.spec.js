@@ -428,7 +428,7 @@ feature("the contact card names no party the user may not see, by partyId or by 
             store("mantle.party.Party", { partyId: CARDOTHER, partyTypeEnumId: "PtyPerson", ownerPartyId: CARDORG })
             store("mantle.party.Person", { partyId: CARDOTHER, firstName: "Cora", lastName: "Cardtest" })
             store("mantle.party.contact.ContactMech", { contactMechId: CARDOTHER, contactMechTypeEnumId: "CmtEmailAddress", infoString: "cora.cardtest@other.example" })
-            store("mantle.party.contact.PartyContactMech", { partyId: CARDOTHER, contactMechId: CARDOTHER, contactMechPurposeId: "EmailPrimary",
+            store("mantle.party.contact.PartyContactMech", { partyContactMechId: CARDOTHER, partyId: CARDOTHER, contactMechId: CARDOTHER, contactMechPurposeId: "EmailPrimary",
                 fromDate: new Date(Date.now() - 60000) })
             store("mantle.party.PartyRole", { partyId: CARDORG, roleTypeId: "OrgInternal" })
             store("mantle.party.Party", { partyId: CARDSTAFF, partyTypeEnumId: "PtyPerson", ownerPartyId: "_NA_" })

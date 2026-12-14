@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                         create('mantle.party.Person', {partyId: id, firstName: firstName, lastName: lastName})
                         create('mantle.party.PartyRole', {partyId: id, roleTypeId: 'Customer'})
                         create('mantle.party.contact.ContactMech', {contactMechId: id + '_EM', contactMechTypeEnumId: 'CmtEmailAddress', infoString: email})
-                        create('mantle.party.contact.PartyContactMech', {partyId: id, contactMechId: id + '_EM', contactMechPurposeId: 'EmailPrimary', fromDate: fromDate})
+                        create('mantle.party.contact.PartyContactMech', {partyContactMechId: id + '_EM', partyId: id, contactMechId: id + '_EM', contactMechPurposeId: 'EmailPrimary', fromDate: fromDate})
                     }
                     person('BOSS_DEMO_CON_ALEX', 'Alex', 'Rivera', 'alex.rivera@example.com')
                     person('BOSS_DEMO_CON_JORDAN', 'Jordan', 'Lee', 'jordan.lee@example.net')
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                     person('BOSS_DEMO_CON_TAYLOR', 'Taylor', 'Brooks', 'taylor.brooks@example.com')
                     create('mantle.party.contact.ContactMech', {contactMechId: 'BOSS_DEMO_CON_TAYLOR_TN', contactMechTypeEnumId: 'CmtTelecomNumber'})
                     create('mantle.party.contact.TelecomNumber', {contactMechId: 'BOSS_DEMO_CON_TAYLOR_TN', countryCode: '1', areaCode: '801', contactNumber: '555-0147'})
-                    create('mantle.party.contact.PartyContactMech', {partyId: 'BOSS_DEMO_CON_TAYLOR', contactMechId: 'BOSS_DEMO_CON_TAYLOR_TN',
+                    create('mantle.party.contact.PartyContactMech', {partyContactMechId: 'BOSS_DEMO_CON_TAYLOR_TN', partyId: 'BOSS_DEMO_CON_TAYLOR', contactMechId: 'BOSS_DEMO_CON_TAYLOR_TN',
                         contactMechPurposeId: 'PhoneMobile', fromDate: fromDate})
 
                     // the demo mail server has no SMTP host: the campaign's messages wait as Ready

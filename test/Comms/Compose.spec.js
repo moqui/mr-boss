@@ -128,7 +128,7 @@ feature("the recipient search never offers another organization's party, by name
             store("mantle.party.Party", { partyId: RCPTOTHER, partyTypeEnumId: "PtyPerson", ownerPartyId: RCPTORG })
             store("mantle.party.Person", { partyId: RCPTOTHER, firstName: "Ann", lastName: "Rcpttest" })
             store("mantle.party.contact.ContactMech", { contactMechId: RCPTOTHER, contactMechTypeEnumId: "CmtEmailAddress", infoString: "ann.rcpttest@other.example" })
-            store("mantle.party.contact.PartyContactMech", { partyId: RCPTOTHER, contactMechId: RCPTOTHER, contactMechPurposeId: "EmailPrimary",
+            store("mantle.party.contact.PartyContactMech", { partyContactMechId: RCPTOTHER, partyId: RCPTOTHER, contactMechId: RCPTOTHER, contactMechPurposeId: "EmailPrimary",
                 fromDate: new Date(Date.now() - 60000) })
         })
         // as an ordinary user (BOSS_USERS' own-organization filter): john.doe is an ADMIN, whose ALWAYS row on the Comms root sees

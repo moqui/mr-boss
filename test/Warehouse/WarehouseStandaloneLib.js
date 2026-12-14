@@ -127,7 +127,7 @@ function address(contactMechId, postalCode, owner) {
         store("mantle.facility.FacilityContactMech", {facilityContactMechId: contactMechId, facilityId: owner.facilityId, contactMechId,
             contactMechPurposeId: "PostalShippingOrigin", fromDate: since})
     else
-        store("mantle.party.contact.PartyContactMech", {partyId: owner.partyId, contactMechId,
+        store("mantle.party.contact.PartyContactMech", {partyContactMechId: contactMechId, partyId: owner.partyId, contactMechId,
             contactMechPurposeId: "PostalShippingDest", fromDate: since})
 }
 function order(vendorPartyId, customerPartyId, unitAmount, quantity, shipping) {

@@ -386,11 +386,23 @@ feature("as Joe Developer: his own personal contact shows, john.doe's never do, 
 feature("john.doe edits his personal contact Mary: an email with a purpose, a changed phone, names, a note, an organization and a relationship", {
     when() {
         const addEmail = post("Contacts/ContactDetail/contactInfoStore", { partyId: MARY, kind: "email", emailAddress: "mary.home@example.com", emailPurposeId: "EmailOther" })
-        const changePhone = post("Contacts/ContactDetail/contactInfoStore", { partyId: MARY, kind: "phone", contactMechId: "BOSS_DEMO_PC_MARY_TN",
+        const link = "mantle.party.contact.PartyContactMech"
+        const phoneId = current(link, { partyId: MARY, contactMechId: "BOSS_DEMO_PC_MARY_TN" })[0].partyContactMechId
+        const changePhone = post("Contacts/ContactDetail/contactInfoStore", { partyId: MARY, kind: "phone", contactMechId: "BOSS_DEMO_PC_MARY_TN", partyContactMechId: phoneId,
             contactMechPurposeId: "PhoneMobile", phone: "+1 555 010 0162" })
-        const addPurpose = post("Contacts/ContactDetail/contactInfoPurpose", { partyId: MARY, contactMechId: "BOSS_DEMO_PC_MARY_EM", contactMechPurposeId: "EmailBilling" })
-        const removePurpose = post("Contacts/ContactDetail/contactInfoPurpose", { partyId: MARY, contactMechId: "BOSS_DEMO_PC_MARY_EM",
-            contactMechPurposeId: "EmailBilling", remove: "true" })
+        const purpose = "Contacts/ContactDetail/contactInfoPurpose"
+        const email = { partyId: MARY, contactMechId: "BOSS_DEMO_PC_MARY_EM" }
+        const billing = { ...email, contactMechPurposeId: "EmailBilling" }
+        const addPurpose = post(purpose, billing)
+        const oldIds = current(link, email).map(row => row.partyContactMechId)
+        const billingId = current(link, billing)[0].partyContactMechId
+        const removePurpose = post(purpose, { ...billing, partyContactMechId: billingId, remove: "true" })
+        post(purpose, billing)
+        const stale = post(purpose, { ...email, currentPeriodIds: JSON.stringify(oldIds), remove: "true" })
+        const stalePurpose = post(purpose, { ...billing, partyContactMechId: billingId, remove: "true" })
+        const successor = current(link, billing)[0].partyContactMechId
+        const mismatch = post(purpose, { ...email, contactMechPurposeId: "EmailPrimary", partyContactMechId: successor, remove: "true" })
+        post(purpose, { ...billing, partyContactMechId: successor, remove: "true" })
         const names = post("Contacts/List/contactUpdate", { partyId: MARY, nickname: "Mom", comments: "Call on Sundays after lunch." })
         const note = post("Contacts/ContactDetail/contactNote", { partyId: MARY, noteText: "Birthday dinner at the Elm Street place." })
         const org = post("Contacts/ContactDetail/contactOrganization", { partyId: MARY, organizationPartyId: PIPES, jobTitle: "Bookkeeper" })
@@ -401,16 +413,23 @@ feature("john.doe edits his personal contact Mary: an email with a purpose, a ch
         const expired = detail(MARY, { showExpired: "Y" })
         const infos = current("mantle.party.contact.PartyContactMechInfo", { partyId: MARY })
         const phones = current("mantle.party.contact.PartyContactMechTelecomNumber", { partyId: MARY })
-        return { addEmail, changePhone, addPurpose, removePurpose, names, note, org, rel, badRel, shown, expired, infos, phones,
+        return { addEmail, changePhone, addPurpose, removePurpose, billingId, successor, stale, stalePurpose, mismatch,
+            names, note, org, rel, badRel, shown, expired, infos, phones,
             person: one("mantle.party.Person", { partyId: MARY }), party: one("mantle.party.Party", { partyId: MARY }),
             relRows: current("mantle.party.PartyRelationship", { fromPartyId: MARY, toPartyId: ROBIN, relationshipTypeEnumId: "PrtFriend" }),
             orgRows: current("mantle.party.PartyRelationship", { fromPartyId: MARY, toPartyId: PIPES, relationshipTypeEnumId: "PrtContact" }) }
     },
-    then({ addEmail, changePhone, addPurpose, removePurpose, names, note, org, rel, badRel, shown, expired, infos, phones, person, party, relRows, orgRows }) {
+    then({ addEmail, changePhone, addPurpose, removePurpose, billingId, successor, stale, stalePurpose, mismatch,
+        names, note, org, rel, badRel, shown, expired, infos, phones, person, party, relRows, orgRows }) {
         addEmail.errors == ""
         changePhone.errors == ""
         addPurpose.errors == ""
         removePurpose.errors == ""
+        successor != billingId
+        stale.errors.includes("Contact information changed")
+        stalePurpose.errors.includes("Contact information changed")
+        mismatch.errors.includes("Contact information changed")
+        infos.some(info => info.contactMechId === "BOSS_DEMO_PC_MARY_EM" && info.contactMechPurposeId === "EmailPrimary")
         names.errors == ""
         note.errors == ""
         org.errors == ""

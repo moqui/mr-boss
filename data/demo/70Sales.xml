@@ -273,7 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.contact.ContactMech contactMechId="BOSS_SAL_FABRIKAM_ADDR" contactMechTypeEnumId="CmtPostalAddress"/>
     <mantle.party.contact.PostalAddress contactMechId="BOSS_SAL_FABRIKAM_ADDR" toName="Fabrikam Industrial" address1="410 Foundry Way"
             city="Ogden" stateProvinceGeoId="USA_UT" postalCode="84401" countryGeoId="USA"/>
-    <mantle.party.contact.PartyContactMech partyId="BOSS_SAL_ACC_FABRIKAM" contactMechId="BOSS_SAL_FABRIKAM_ADDR"
+    <mantle.party.contact.PartyContactMech partyContactMechId="PCM_33bd3c5ff9216797480cd390" partyId="BOSS_SAL_ACC_FABRIKAM" contactMechId="BOSS_SAL_FABRIKAM_ADDR"
             contactMechPurposeId="PostalShippingDest" fromDate="2026-01-01 00:00:00"/>
     <!-- Ziziwork Sales' products: a line upgrade kit and its installation, priced by the seller -->
     <mantle.product.Product productId="BOSS_SAL_PRD_UPGRADE" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
