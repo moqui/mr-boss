@@ -93,15 +93,15 @@ along with this software (see the LICENSE.md file). If not, see
             description="Raw metals"/>
     <mantle.party.PartyClassification partyClassificationId="BOSS_PUR_CAT_SERVICES" classificationTypeEnumId="PcltSupplierCategory"
             description="Services"/>
-    <mantle.party.PartyClassificationAppl partyId="ZiddlemanInc" partyClassificationId="BOSS_PUR_CAT_COMPONENTS"
+    <mantle.party.PartyClassificationAppl partyClassificationApplId="PCA_ZiddlemanInc" partyId="ZiddlemanInc" partyClassificationId="BOSS_PUR_CAT_COMPONENTS"
             fromDate="1265184000000"/>
-    <mantle.party.PartyClassificationAppl partyId="BOSS_PUR_SUP_B" partyClassificationId="BOSS_PUR_CAT_COMPONENTS"
+    <mantle.party.PartyClassificationAppl partyClassificationApplId="PCA_BOSS_PUR_SUP_B" partyId="BOSS_PUR_SUP_B" partyClassificationId="BOSS_PUR_CAT_COMPONENTS"
             fromDate="1265184000000"/>
-    <mantle.party.PartyClassificationAppl partyId="BOSS_PUR_SUP_PENDING" partyClassificationId="BOSS_PUR_CAT_PACKAGING"
+    <mantle.party.PartyClassificationAppl partyClassificationApplId="PCA_BOSS_PUR_SUP_PENDING" partyId="BOSS_PUR_SUP_PENDING" partyClassificationId="BOSS_PUR_CAT_PACKAGING"
             fromDate="1265184000000"/>
-    <mantle.party.PartyClassificationAppl partyId="BOSS_PUR_SUP_BLOCKED" partyClassificationId="BOSS_PUR_CAT_METALS"
+    <mantle.party.PartyClassificationAppl partyClassificationApplId="PCA_BOSS_PUR_SUP_BLOCKED" partyId="BOSS_PUR_SUP_BLOCKED" partyClassificationId="BOSS_PUR_CAT_METALS"
             fromDate="1265184000000"/>
-    <mantle.party.PartyClassificationAppl partyId="BOSS_PUR_SUP_SERVICE" partyClassificationId="BOSS_PUR_CAT_SERVICES"
+    <mantle.party.PartyClassificationAppl partyClassificationApplId="PCA_BOSS_PUR_SUP_SERVICE" partyId="BOSS_PUR_SUP_SERVICE" partyClassificationId="BOSS_PUR_CAT_SERVICES"
             fromDate="1265184000000"/>
     <mantle.party.supplier.SupplierProfile supplierProfileId="BOSS_PUR_PROF_ZIDDLEMAN" organizationPartyId="ORG_ZIZI_RETAIL"
             supplierPartyId="ZiddlemanInc" fromDate="1265184000000" currencyUomId="USD" incotermEnumId="TtFOB"
