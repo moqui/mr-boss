@@ -353,6 +353,7 @@ function facilityDetail(p) {
     const features = Array.from(
         find("mantle.facility.FacilityFeature", {facilityId: facility.facilityId}).orderBy("-fromDate").list()
     ).map(row => ({
+        facilityFeatureId: row.facilityFeatureId,
         featureEnumId: row.featureEnumId,
         featureText: enumText(row.featureEnumId),
         fromDateText: dateText(row.fromDate),

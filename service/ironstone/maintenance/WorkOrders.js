@@ -165,10 +165,10 @@ function openAssignments(partyId) {
     found.bookingApprovals = Array.from(
         find("mantle.facility.FacilityParty", {partyId, roleTypeId: "BookingApprover"})
             .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-            .selectField("facilityId")
+            .selectField("facilityId,facilityPartyId")
             .list()
     )
-        .map(row => "facility|" + row.facilityId)
+        .map(row => "facility|" + row.facilityId + "|" + row.facilityPartyId)
         .concat(
             Array.from(
                 find("mantle.product.asset.AssetPartyAssignment", {partyId, roleTypeId: "BookingApprover"})
@@ -234,10 +234,11 @@ function transferAssignments(p) {
                 })
             } else if (kind === "bookingApprovals") {
                 // the leaver ended now and the new person approving from then, the requests waiting kept for them
-                const [resourceType, resourceId] = id.split("|")
+                const [resourceType, resourceId, facilityPartyId] = id.split("|")
                 lib.probe("mantle.work.ResourceBookingServices.store#ResourceApprover", {
                     assetId: resourceType === "asset" ? resourceId : null,
                     facilityId: resourceType === "facility" ? resourceId : null,
+                    facilityPartyId: facilityPartyId || null,
                     partyId: fromPartyId,
                     end: "Y",
                     replacementPartyId: to.partyId

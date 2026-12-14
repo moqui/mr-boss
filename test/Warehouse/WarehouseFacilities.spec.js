@@ -64,6 +64,28 @@ spec({
     }
 })
 
+feature("reloading a warehouse shipping origin keeps one contact period", {
+    when() {
+        const {address} = ec.resource.script("component://mr-boss/test/Warehouse/WarehouseStandaloneLib.js")
+        const contactMechId = "BOSS_WH_P2_ORIGIN"
+        const owner = {facilityId: "BOSS_WH_P2_CHILD"}
+        const wasDisabled = ec.artifactExecution.disableAuthz()
+        try {
+            address(contactMechId, "84101", owner)
+            address(contactMechId, "84101", owner)
+            const rows = ec.entity.find("mantle.facility.FacilityContactMech").condition({...owner, contactMechId}).list()
+            return {links: Array.from(rows, row => [row.facilityContactMechId, row.contactMechPurposeId])}
+        } finally {
+            for (const entity of ["mantle.facility.FacilityContactMech", "mantle.party.contact.PostalAddress", "mantle.party.contact.ContactMech"])
+                ec.entity.find(entity).condition({contactMechId}).deleteAll()
+            if (!wasDisabled) ec.artifactExecution.enableAuthz()
+        }
+    },
+    then({links}) {
+        links == [["BOSS_WH_P2_ORIGIN", "PostalShippingOrigin"]]
+    }
+})
+
 feature("a reader lists their organization's facilities as a tree by parent, searched ignoring case", {
     when() {
         return asUser("warehouse.read", () => ({

@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:roomFacilityId, capability:'facilityEdit'}"/>
             <service-call name="mantle.facility.FacilityServices.store#FacilityFeature"
-                    in-map="{facilityId:roomFacilityId, featureEnumId:featureEnumId, end:(end == 'true' || end == 'Y'),
+                    in-map="{facilityId:roomFacilityId, featureEnumId:featureEnumId, facilityFeatureId:facilityFeatureId, end:(end == 'true' || end == 'Y'),
                         comments:comments}"/>
             <if condition="!ec.message.hasError()"><message type="success">${end == 'true' || end == 'Y' ? 'Feature ended' : 'Feature added'}</message></if>
         </actions>

@@ -323,7 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
             organizationPartyId="ORG_ZIZI_SERVICES" fromDate="2026-11-01 00:00:00" bookable="Y" approvalModeEnumId="RbamApprovers"
             bookingHorizonDays="90" maximumDurationMinutes="120" softConflictOverride="N" revision="1"
             changeReason="Huddle room shared by three teams" createdByUserId="BOSS_MNT_RESOURCES" createdDate="2026-11-01 08:00:00"/>
-    <mantle.facility.FacilityParty facilityId="BOSS_MNT_ROOM_101" partyId="BOSS_MNT_BOOKING" roleTypeId="BookingApprover"
+    <mantle.facility.FacilityParty facilityPartyId="BOSS_MNT_ROOM_101_APPROVER" facilityId="BOSS_MNT_ROOM_101" partyId="BOSS_MNT_BOOKING" roleTypeId="BookingApprover"
             fromDate="2026-11-01 00:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_EV_VENDOR" workEffortTypeEnumId="WetEvent" purposeEnumId="WepMeeting"
             ownerPartyId="BOSS_MNT_PLANNER" statusId="WeInPlanning" workEffortName="HVAC vendor walkthrough"

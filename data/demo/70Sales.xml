@@ -298,8 +298,8 @@ along with this software (see the LICENSE.md file). If not, see
             city="Salt Lake City" stateProvinceGeoId="USA_UT" postalCode="84104" countryGeoId="USA"/>
     <mantle.facility.Facility facilityId="BOSS_SAL_WH" pseudoId="SALWH" facilityTypeEnumId="FcTpWarehouse" ownerPartyId="ORG_ZIZI_SALES"
             facilityName="Ziziwork Sales Warehouse" assetAllowIssueOverQoh="Y">
-        <contactMechs contactMechId="BOSS_SAL_WH_ADDR" contactMechPurposeId="PostalPrimary"/>
-        <contactMechs contactMechId="BOSS_SAL_WH_ADDR" contactMechPurposeId="PostalShippingOrigin"/>
+        <contactMechs contactMechId="BOSS_SAL_WH_ADDR" contactMechPurposeId="PostalPrimary" facilityContactMechId="BOSS_SAL_WH_PostalPrimary"/>
+        <contactMechs contactMechId="BOSS_SAL_WH_ADDR" contactMechPurposeId="PostalShippingOrigin" facilityContactMechId="BOSS_SAL_WH_PostalShippingOrigin"/>
         <locations locationTypeEnumId="FltPick" locationSeqId="01010101" sequenceNum="1" areaId="01" aisleId="01" sectionId="01" levelId="01" positionId=""/>
     </mantle.facility.Facility>
     <mantle.product.asset.Asset assetId="BOSS_SAL_WH_UPGRADE" productId="BOSS_SAL_PRD_UPGRADE" assetTypeEnumId="AstTpInventory"

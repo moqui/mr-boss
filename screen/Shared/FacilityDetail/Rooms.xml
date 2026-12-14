@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <link url="storeFeature" text="End" btn-type="danger"
                                             condition="canEdit &amp;&amp; current"
-                                            parameter-map="{facilityId:facilityId, roomFacilityId:facilityId, featureEnumId:featureEnumId, end:'true'}"
+                                            parameter-map="{facilityId:facilityId, roomFacilityId:facilityId, featureEnumId:featureEnumId, facilityFeatureId:facilityFeatureId, end:'true'}"
                                             confirmation="End ${featureText} from now?"/>
                                 </default-field>
                             </field>

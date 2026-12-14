@@ -33,11 +33,11 @@ along with this software (see the LICENSE.md file). If not, see
             parentFacilityId="BOSS_MNT_FLOOR2" facilityName="Room 201 Workshop" capacity="9" bookable="Y"/>
     <mantle.facility.Facility facilityId="BOSS_MNT_ROOM_202" facilityTypeEnumId="FcTpRoom" ownerPartyId="ORG_ZIZI_SERVICES"
             parentFacilityId="BOSS_MNT_FLOOR2" facilityName="Room 202 Store"/>
-    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_101" featureEnumId="RfDisplay" fromDate="2026-01-01 00:00:00"/>
-    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_101" featureEnumId="RfVideoConference" fromDate="2026-01-01 00:00:00"/>
-    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_201" featureEnumId="RfProjector" fromDate="2026-01-01 00:00:00"/>
-    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_201" featureEnumId="RfWhiteboard" fromDate="2026-01-01 00:00:00"/>
-    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_201" featureEnumId="RfStepFree" fromDate="2026-01-01 00:00:00"/>
+    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_101" featureEnumId="RfDisplay" facilityFeatureId="MNT_101_RfDisplay" fromDate="2026-01-01 00:00:00"/>
+    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_101" featureEnumId="RfVideoConference" facilityFeatureId="MNT_101_RfVideoConference" fromDate="2026-01-01 00:00:00"/>
+    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_201" featureEnumId="RfProjector" facilityFeatureId="MNT_201_RfProjector" fromDate="2026-01-01 00:00:00"/>
+    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_201" featureEnumId="RfWhiteboard" facilityFeatureId="MNT_201_RfWhiteboard" fromDate="2026-01-01 00:00:00"/>
+    <mantle.facility.FacilityFeature facilityId="BOSS_MNT_ROOM_201" featureEnumId="RfStepFree" facilityFeatureId="MNT_201_RfStepFree" fromDate="2026-01-01 00:00:00"/>
 
     <!-- an equipment model with a counting hour meter, a maintenance default every 500 hours and two spare parts -->
     <mantle.product.Product productId="BOSS_MNT_COMP_MODEL" productName="Air compressor AC-200" productTypeEnumId="PtAsset"

@@ -1369,7 +1369,7 @@ Object.assign(choiceSources, {
     },
     // the vendor-custody facilities of the user's organizations (a Custodian facility party), of the supplier when given
     vendorFacilities: (userScope, term, selected, p) => {
-        let custodians = find("mantle.facility.FacilityParty", {roleTypeId: "Custodian"}).condition("thruDate", "is-null", null)
+        let custodians = find("mantle.facility.FacilityParty", {roleTypeId: "Custodian"}).conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
         if (p.supplierPartyId) custodians = custodians.condition("partyId", p.supplierPartyId)
         const facilityIds = Array.from(custodians.selectField("facilityId").limit(500).list()).map(row => row.facilityId)
         if (!facilityIds.length) return []

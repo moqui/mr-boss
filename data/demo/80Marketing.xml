@@ -804,7 +804,8 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.other.tax.TaxAuthorityRate taxAuthorityRateId="BOSS_MKT_TAX_UT_RETAIL" taxAuthorityId="BOSS_SAL_TAX_UT"
             rateTypeEnumId="TarSalesTax" organizationPartyId="ORG_ZIZI_RETAIL" taxPercentage="6.1" taxShipping="Y"
             fromDate="2026-01-01 00:00:00" description="Utah combined sales tax"/>
-    <mantle.facility.FacilityContactMech facilityId="ZIRET_WH" contactMechId="ORG_ZIZI_RTL_SA" contactMechPurposeId="PostalShippingOrigin"
+    <mantle.facility.FacilityContactMech facilityContactMechId="ZIRET_WH_ORIGIN" facilityId="ZIRET_WH"
+            contactMechId="ORG_ZIZI_RTL_SA" contactMechPurposeId="PostalShippingOrigin"
             fromDate="2026-01-01 00:00:00"/>
     <!-- ===== end of Marketing follow-up 1 ===== -->
 </entity-facade-xml>

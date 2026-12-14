@@ -124,7 +124,7 @@ function address(contactMechId, postalCode, owner) {
     store("mantle.party.contact.PostalAddress", {contactMechId, toName: "P18 " + postalCode, address1: "18 Test Way",
         city: "Testville", postalCode, countryGeoId: "USA", stateProvinceGeoId: "USA_UT"})
     if (owner.facilityId)
-        store("mantle.facility.FacilityContactMech", {facilityId: owner.facilityId, contactMechId,
+        store("mantle.facility.FacilityContactMech", {facilityContactMechId: contactMechId, facilityId: owner.facilityId, contactMechId,
             contactMechPurposeId: "PostalShippingOrigin", fromDate: since})
     else
         store("mantle.party.contact.PartyContactMech", {partyId: owner.partyId, contactMechId,
@@ -357,5 +357,5 @@ const requiredShown = ["Receiving/ReceiptDetail", "Receiving/Receive", "Receivin
 const routeName = route => `${route.path} ${JSON.stringify(route.parameters)} (${route.mode})`
 
 ;({ORG, FACILITY, SUPPLIER, CUSTOMER, PRODUCT, SECRET, RETAIL, RETAIL_RECORDS, COST, PRICE, p18Users, retailUsers, sweepUsers,
-    otherRoots, T, Q, key, find, one, rows, call, run, render, read, refusedFor, post, leaks, retailPattern, setup,
+    otherRoots, T, Q, key, find, one, rows, call, run, render, read, refusedFor, post, leaks, retailPattern, address, setup,
     receiveToShip, p18Routes, requiredShown, routeName})

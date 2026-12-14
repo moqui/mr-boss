@@ -404,7 +404,7 @@ along with this software (see the LICENSE.md file). If not, see
             facilityName="Ziddleman coating (custody)"/>
     <mantle.facility.FacilityLocation facilityId="BOSS_WH_VENDOR" locationSeqId="V0101" locationTypeEnumId="FltBulk"
             description="Supplier's stock cage"/>
-    <mantle.facility.FacilityParty facilityId="BOSS_WH_VENDOR" partyId="ZiddlemanInc" roleTypeId="Custodian"
+    <mantle.facility.FacilityParty facilityPartyId="BOSS_WH_VENDOR_CUSTODY" facilityId="BOSS_WH_VENDOR" partyId="ZiddlemanInc" roleTypeId="Custodian"
             fromDate="2026-01-01 00:00:00"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_VENDOR_STOCK" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstAvailable" productId="BOSS_WH_TRF" facilityId="BOSS_WH_VENDOR" locationSeqId="V0101"
