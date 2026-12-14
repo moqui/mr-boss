@@ -359,6 +359,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </default-field>
                                         </field>
                                         <field name="value"><default-field title="Value" tooltip="yes or no; a number; a date; days; or ids, comma separated"><text-line size="30"/></default-field></field>
+                                        <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
                                         <field name="submitButton"><default-field title=""><submit text="Add condition"/></default-field></field>
                                     </form-single>
                                     <label text="Only the sources you may read are offered. A person whose value is unknown never matches, whatever the condition."
@@ -403,6 +404,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                     <field name="filterAction"><default-field><hidden/></default-field></field>
                                                     <field name="index"><default-field><hidden/></default-field></field>
+                                                    <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
                                                     <field name="submitButton"><default-field title=""><submit text="Remove" type="danger" confirmation="Remove the condition ${text}?"/></default-field></field>
                                                 </form-single>
                                             </container-dialog>
@@ -552,6 +554,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="fromText"><default-field title="From"><display/></default-field></field>
                                     <field name="thruText"><default-field title="Through"><display/></default-field></field>
                                     <field name="text"><default-field title="Filter"><display/></default-field></field>
+                                    <field name="changeReason"><default-field title="Why"><display/></default-field></field>
                                     <field name="changedBy"><default-field title="By"><display/></default-field></field>
                                     <columns type="mobile">
                                         <column><field-ref name="fromText"/><field-ref name="text"/></column>

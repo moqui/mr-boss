@@ -268,8 +268,8 @@ function supplierContext(p) {
             Object.assign(lib.map(row), profileDisplay(row, ms(row.fromDate)), {
                 fromDateText: lib.dateText(row.fromDate),
                 thruDateText: lib.dateText(row.thruDate),
-                changedByText: row.changedByUserId
-                    ? one("moqui.security.UserAccount", {userId: row.changedByUserId})?.userFullName || row.changedByUserId
+                changedByText: row.createdByUserId
+                    ? one("moqui.security.UserAccount", {userId: row.createdByUserId})?.userFullName || row.createdByUserId
                     : "",
                 inEffect: current(row, at)
             })

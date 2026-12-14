@@ -70,7 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
                         expectedScheduleRevision:(expectedScheduleRevision || null), expectedRevision:(expectedRevision || null), publicOffer:(publicOffer || 'N'),
                         confirmationRequired:(confirmationRequired || 'Y'), purposeEnumId:(purposeEnumId || null), evidenceText:(evidenceText || null),
                         confirmEmailTemplateId:(confirmEmailTemplateId || null), noticeEmailTemplateId:(noticeEmailTemplateId || null),
-                        publicSiteId:(publicSiteId || null), offerFromDate:(offerFromDate || null), offerThruDate:(offerThruDate || null)}"/>
+                        publicSiteId:(publicSiteId || null), offerFromDate:(offerFromDate || null), offerThruDate:(offerThruDate || null),
+                        changeReason:(changeReason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Subscription policy saved</message></if>
         </actions>
         <default-response url="."/>
@@ -82,7 +83,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.AudienceServices.store#ContactListEmail"
                     in-map="{contactListId:contactListId, emailTypeEnumId:emailTypeEnumId, action:(action || 'add'),
                         emailTemplateId:(emailTemplateId || null), contactListPolicyId:(contactListPolicyId || null),
-                        expectedScheduleRevision:(expectedScheduleRevision || null), expectedRevision:(expectedRevision || null)}"/>
+                        expectedScheduleRevision:(expectedScheduleRevision || null), expectedRevision:(expectedRevision || null),
+                        changeReason:(changeReason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${action == 'end' ? 'Template binding ended' : 'Template bound'}</message></if>
         </actions>
         <default-response url="."/>

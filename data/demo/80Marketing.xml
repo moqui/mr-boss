@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Retail's policy with separation on (the one-person-team flag off, the default): another approver decides -->
     <mantle.marketing.campaign.MarketingPolicy marketingPolicyId="BOSS_MKT_POLICY_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL"
             fromDate="2026-01-01 00:00:00" currencyUomId="USD" selfApprovalAllowed="N" managerRequired="Y" audienceLimit="50000"
-            frequencyCapCount="3" frequencyCapDays="7" explanation="Separation on: an author never approves their own"/>
+            frequencyCapCount="3" frequencyCapDays="7" changeReason="Separation on: an author never approves their own"/>
     <!-- Retail's running campaign, approved at revision 1 by the approver, with a planned child; and a planned one. The campaigns' dates
         are written by ironstone.marketing.DemoServices.load#CampaignDatesDemo after the sends (Marketing follow-up 6), relative to the
         load. -->
@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
             description="Planting guides and the season's arrivals, twice a month"/>
     <mantle.marketing.contact.ContactListPolicy contactListPolicyId="BOSS_MKT_GARDEN_POLICY" contactListId="BOSS_MKT_LIST_GARDEN" fromDate="2026-10-01 09:00:00" publicOffer="Y"
             confirmationRequired="Y" purposeEnumId="PcpMarketingEmail" evidenceText="Yes, send me the garden newsletter twice a month"
-            changedByUserId="BOSS_MKT_AUDIENCE"/>
+            createdByUserId="BOSS_MKT_AUDIENCE"/>
     <mantle.marketing.contact.ContactList contactListId="BOSS_MKT_LIST_STORE" contactListName="Store announcements" contactListTypeEnumId="ANNOUNCEMENT"
             contactMechTypeEnumId="CmtEmailAddress" ownerPartyId="ORG_ZIZI_RETAIL" description="Opening hours, closures and recalls"/>
     <mantle.marketing.contact.ContactList contactListId="BOSS_MKT_LIST_VIP" contactListName="Spring VIP preview" contactListTypeEnumId="MARKETING"
@@ -296,7 +296,7 @@ along with this software (see the LICENSE.md file). If not, see
             ownerPartyId="ORG_ZIZI_RETAIL" createdByUserId="BOSS_MKT_AUDIENCE" definitionRevision="2"/>
     <mantle.marketing.segment.MarketSegmentFilter marketSegmentFilterId="BOSS_MKT_GARDEN_FILTER" marketSegmentId="BOSS_MKT_SEG_GARDEN" fromDate="2026-11-01 09:00:00"
             filterJson="{&quot;match&quot;:&quot;all&quot;,&quot;conditions&quot;:[{&quot;source&quot;:&quot;engagement&quot;,&quot;field&quot;:&quot;subscribedList&quot;,&quot;operator&quot;:&quot;includes&quot;,&quot;value&quot;:[&quot;BOSS_MKT_LIST_GARDEN&quot;]}]}"
-            changedByUserId="BOSS_MKT_AUDIENCE"/>
+            createdByUserId="BOSS_MKT_AUDIENCE"/>
     <mantle.marketing.segment.MarketSegmentParty marketSegmentPartyId="BOSS_MKT_SEG_NOAH" marketSegmentId="BOSS_MKT_SEG_GARDEN" partyId="BOSS_MKT_CON_NOAH" roleTypeId="_NA_"
             fromDate="2026-11-10 09:30:00" memberKindEnumId="MspInclude" comments="Asked at the till; his request is pending"/>
     <mantle.marketing.segment.MarketSegment marketSegmentId="BOSS_MKT_SEG_VIP" marketSegmentTypeEnumId="MARKET_SEGMENT"

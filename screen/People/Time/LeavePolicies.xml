@@ -32,7 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.LeaveServices.store#Policy" out-map="stored"
                     in-map="{organizationPartyId:(organizationPartyId || null), policyName:(policyName || null), leaveTypeEnumId:(leaveTypeEnumId || null),
                         unitEnumId:(unitEnumId || null), accrualFrequencyEnumId:(accrualFrequencyEnumId || null), isPaid:(isPaid || 'N'),
-                        allocationRequired:(allocationRequired || 'N'), fromDate:(fromDate || null), description:(description || null)}"/>
+                        allocationRequired:(allocationRequired || 'N'), fromDate:(fromDate || null), description:(description || null),
+                        changeReason:(changeReason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Leave policy created</message></if>
         </actions>
         <default-response url="../LeavePolicyDetail"><parameter name="leavePolicyId" from="stored?.leavePolicyId"/></default-response>
@@ -109,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                         <field name="fromDate"><default-field title="From" tooltip="Today when empty"><date-time type="date"/></default-field></field>
                         <field name="description"><default-field title="Description"><text-line size="50"/></default-field></field>
+                        <field name="changeReason"><default-field title="Reason"><text-line size="50"/></default-field></field>
                         <field name="submitButton"><default-field title="Create policy"><submit/></default-field></field>
                         <field-layout>
                             <field-row><field-ref name="policyName"/><field-ref name="organizationPartyId"/></field-row>
@@ -116,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-row><field-ref name="accrualFrequencyEnumId"/><field-ref name="fromDate"/></field-row>
                             <field-row><field-ref name="isPaid"/><field-ref name="allocationRequired"/></field-row>
                             <field-ref name="description"/>
+                            <field-ref name="changeReason"/>
                             <field-ref name="submitButton"/>
                         </field-layout>
                     </form-single>

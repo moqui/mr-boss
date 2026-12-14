@@ -27,7 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.request.SupportCaseServices.save#ServiceRequestType"
                     in-map="{organizationPartyId:organizationPartyId, requestTypeEnumId:requestTypeEnumId, serviceEnabled:serviceEnabled,
                         customerLabel:(customerLabel || null), defaultCategoryId:(defaultCategoryId || null),
-                        defaultPriority:(defaultPriority || null), publicAvailable:(publicAvailable || 'N')}"/>
+                        defaultPriority:(defaultPriority || null), publicAvailable:(publicAvailable || 'N'),
+                        changeReason:(changeReason || null)}"/>
             <message type="success">Saved the case type</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -112,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <radio><option key="Y" text="Offered"/><option key="N" text="Not offered"/></radio>
                                                 </default-field>
                                             </field>
+                                            <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
                                             <field name="submitButton"><default-field title="Save from now"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>

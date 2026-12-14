@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{marketSegmentId:marketSegmentId, expectedRevision:expectedRevision, action:filterAction,
                         marketSegmentFilterId:(marketSegmentFilterId || null), filterRevision:(filterRevision ?? null),
                         fieldKey:(fieldKey || null), operator:(operator || null), value:(value ?? null), index:(index ?? null),
-                        match:(match || null)}"/>
+                        match:(match || null), changeReason:(changeReason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Filter saved</message></if>
         </actions>
         <default-response url="."/>

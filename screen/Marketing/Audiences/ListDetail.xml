@@ -270,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
+                                <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
                                 <field name="submitButton"><default-field title=""><submit text="Save policy" confirmation="Save a new policy? The one in effect ends now and stays in the history."/></default-field></field>
                             </form-single>
                         </container-dialog>
@@ -353,6 +354,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <drop-down><dynamic-options transition="choices" server-search="true" min-length="0" parameter-map="{choice:'emailTemplates'}"/></drop-down>
                                     </default-field>
                                 </field>
+                                <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
                                 <field name="submitButton"><default-field title=""><submit text="Bind" confirmation="Bind this template? The one of this kind in effect ends now."/></default-field></field>
                             </form-single>
                         </container-dialog>
@@ -374,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="expectedScheduleRevision"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                             <field name="action"><default-field><hidden/></default-field></field>
+                                            <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
                                             <field name="submitButton"><default-field title=""><submit text="End" type="danger" confirmation="End the ${emailTypeText} binding of ${list.contactListName}?"/></default-field></field>
                                         </form-single>
                                     </container-dialog>
@@ -401,6 +404,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="publicOfferText"><default-field title="Offer"><display/></default-field></field>
                                     <field name="confirmationText"><default-field title="Confirmation"><display/></default-field></field>
                                     <field name="purposeText"><default-field title="Purpose"><display/></default-field></field>
+                                    <field name="changeReason"><default-field title="Why"><display/></default-field></field>
                                     <field name="changedBy"><default-field title="By"><display/></default-field></field>
                                     <columns type="mobile">
                                         <column><field-ref name="fromText"/><field-ref name="publicOfferText"/></column>

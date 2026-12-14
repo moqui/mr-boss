@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="policy" from="found?.policy || null"/>
         <set field="historyList" from="found?.history || []"/>
         <set field="policyValues" from="Object.assign({selfApprovalAllowed: 'N', managerRequired: 'Y', visitorKeys: 'N'}, policy || {},
-                {organizationPartyId: organizationPartyId, expectedPolicyId: policy?.marketingPolicyId || ''})"/>
+                {organizationPartyId: organizationPartyId, expectedPolicyId: policy?.marketingPolicyId || '', changeReason: null})"/>
         <if condition="previewing == 'Y' &amp;&amp; organizationPartyId">
             <service-call name="mantle.marketing.CampaignServices.preview#MarketingPolicy" out-map="preview" transaction="force-new" ignore-error="true"
                     in-map="{organizationPartyId:organizationPartyId, selfApprovalAllowed:(ec.context.selfApprovalAllowed || null),
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="frequencyCapDays"><default-field title="per days"><text-line size="4"/></default-field></field>
                             <field name="recipientRetentionDays"><default-field title="Keep recipients (days)"><text-line size="6"/></default-field></field>
                             <field name="statisticsRetentionDays"><default-field title="Keep statistics (days)"><text-line size="6"/></default-field></field>
-                            <field name="explanation"><default-field title="Explanation"><text-area rows="2" cols="60"/></default-field></field>
+                            <field name="changeReason"><default-field title="Why"><text-area rows="2" cols="60"/></default-field></field>
                             <field name="testAddresses">
                                 <default-field title="Test addresses" tooltip="A send's test message goes only to these, one a line, at most ten">
                                     <text-area rows="3" cols="60"/></default-field>
@@ -119,9 +119,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-row><field-ref name="selfApprovalAllowed"/><field-ref name="managerRequired"/></field-row>
                                 <field-row><field-ref name="frequencyCapCount"/><field-ref name="frequencyCapDays"/></field-row>
                                 <field-row><field-ref name="recipientRetentionDays"/><field-ref name="statisticsRetentionDays"/></field-row>
-                                <field-ref name="explanation"/>
                                 <field-ref name="testAddresses"/>
                                 <field-row><field-ref name="trackingDomains"/><field-ref name="visitorKeys"/></field-row>
+                                <field-ref name="changeReason"/>
                                 <field-ref name="submitButton"/>
                             </field-layout>
                         </form-single>
@@ -180,9 +180,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="thruDateText"><default-field title="Through"><display/></default-field></field>
                             <field name="currencyUomId"><default-field title="Currency"><display/></default-field></field>
                             <field name="selfApprovalAllowed"><default-field title="Self-approval"><display/></default-field></field>
-                            <field name="explanation"><default-field title="Explanation"><display/></default-field></field>
+                            <field name="changeReason"><default-field title="Why"><display/></default-field></field>
                             <columns type="mobile">
-                                <column><field-ref name="fromDateText"/><field-ref name="explanation"/></column>
+                                <column><field-ref name="fromDateText"/><field-ref name="changeReason"/></column>
                                 <column><field-ref name="thruDateText"/><field-ref name="selfApprovalAllowed"/></column>
                             </columns>
                         </form-list>

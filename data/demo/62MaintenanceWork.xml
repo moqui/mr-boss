@@ -355,20 +355,20 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleTermId="BOSS_MNT_PLAN_ROOM201_TERM" maintenanceScheduleId="BOSS_MNT_PLAN_ROOM201" fromDate="2026-11-02 09:00:00"
             triggerEnumId="MstCalendar" cadenceEnumId="MscFixed" intervalQuantity="1" intervalUomId="TF_mon" firstDueLocal="2026-11-30 09:00"
             businessDaysOnly="Y" leadDays="7" templateWorkEffortId="BOSS_MNT_PROC_ROOM" maintenanceTypeEnumId="MntTpInspection"
-            teamPartyId="BOSS_MNT_TEAM" changedByUserId="BOSS_MNT_PLANNER"/>
+            teamPartyId="BOSS_MNT_TEAM" createdByUserId="BOSS_MNT_PLANNER"/>
     <mantle.work.maintenance.MaintenanceSchedule maintenanceScheduleId="BOSS_MNT_PLAN_COMP" scheduleName="Compressor C-1 oil service every 250 hours"
             organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_COMPRESSOR" productMaintenanceId="BOSS_MNT_COMP_SERVICE"
             statusId="MschDraft" revision="1" createdByUserId="BOSS_MNT_PLANNER" createdDate="2026-11-02 09:00:00"/>
     <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleTermId="BOSS_MNT_PLAN_COMP_TERM" maintenanceScheduleId="BOSS_MNT_PLAN_COMP" fromDate="2026-11-02 09:00:00"
             triggerEnumId="MstMeter" intervalQuantity="250" baselineValue="1200" baselineDate="2026-09-01 08:00:00" leadDays="3"
-            teamPartyId="BOSS_MNT_TEAM" changedByUserId="BOSS_MNT_PLANNER"/>
+            teamPartyId="BOSS_MNT_TEAM" createdByUserId="BOSS_MNT_PLANNER"/>
     <mantle.work.maintenance.MaintenanceSchedule maintenanceScheduleId="BOSS_MNT_PLAN_STARTS" scheduleName="Compressor C-1 contactor check every 500 starts"
             organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_COMPRESSOR" statusId="MschDraft" revision="1"
             createdByUserId="BOSS_MNT_PLANNER" createdDate="2026-11-02 09:00:00"/>
     <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleTermId="BOSS_MNT_PLAN_STARTS_TERM" maintenanceScheduleId="BOSS_MNT_PLAN_STARTS" fromDate="2026-11-02 09:00:00"
             triggerEnumId="MstMeter" productMeterId="BOSS_MNT_COMP_STARTS" intervalQuantity="500" baselineValue="4200"
             baselineDate="2026-08-01 08:00:00" maxReadingAgeDays="30" templateWorkEffortId="BOSS_MNT_PROC_COMP"
-            maintenanceTypeEnumId="MntTpPreventive" teamPartyId="BOSS_MNT_TEAM" changedByUserId="BOSS_MNT_PLANNER"/>
+            maintenanceTypeEnumId="MntTpPreventive" teamPartyId="BOSS_MNT_TEAM" createdByUserId="BOSS_MNT_PLANNER"/>
 
     <!-- P14 (design-maintenance §5.1 occurrences, DueMaintenance, §8): the air handler's monthly filter change, active since August,
         ad hoc (no procedure; an hour), made a week ahead: August's done a day early (on time), September's done four days late,
@@ -380,7 +380,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleTermId="BOSS_MNT_PLAN_FILTER_TERM" maintenanceScheduleId="BOSS_MNT_PLAN_FILTER" fromDate="2026-07-28 09:00:00"
             triggerEnumId="MstCalendar" cadenceEnumId="MscFixed" intervalQuantity="1" intervalUomId="TF_mon" firstDueLocal="2026-08-14 09:00"
             leadDays="7" maintenanceTypeEnumId="MntTpPreventive" teamPartyId="BOSS_MNT_TEAM" estimatedWorkTime="1"
-            changedByUserId="BOSS_MNT_PLANNER"/>
+            createdByUserId="BOSS_MNT_PLANNER"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_WO_FLT_AUG" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" statusFlowId="WorkEffortMaintenance"
             ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" statusId="WeClosed" workEffortName="Air handler AHU-2 filter change"
             facilityId="BOSS_MNT_FLOOR2" priority="5" estimatedWorkTime="1" estimatedStartDate="2026-08-13 09:00:00"

@@ -33,7 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:organizationPartyId, defaultCategoryId:(defaultCategoryId || null),
                         caseWorkflowId:(caseWorkflowId || null), unknownSenderEnumId:(unknownSenderEnumId || null),
                         reopenWindowDays:(reopenWindowDays || null), autoCloseDays:(autoCloseDays || null),
-                        resolutionRequired:(resolutionRequired || 'Y'), customerImmediateCancel:(customerImmediateCancel || 'N')}"/>
+                        resolutionRequired:(resolutionRequired || 'Y'), customerImmediateCancel:(customerImmediateCancel || 'N'),
+                        changeReason:(changeReason || null)}"/>
             <message type="success">Saved the service defaults</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -84,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="customerService.capabilities"/>
         <set field="policy" from="cfg?.policy || null"/>
         <set field="policyValues" from="Object.assign({organizationPartyId:cfgOrganizationPartyId, caseWorkflowId:'CwfDefault',
-                unknownSenderEnumId:'SusReview', reopenWindowDays:'14', resolutionRequired:'Y', customerImmediateCancel:'N'}, policy || {})"/>
+                unknownSenderEnumId:'SusReview', reopenWindowDays:'14', resolutionRequired:'Y', customerImmediateCancel:'N'}, policy || {}, {changeReason:null})"/>
         <set field="queueOptions" from="cfg?.queueOptions || []"/>
         <set field="workflows" from="cfg?.workflows || []"/>
         <!-- P13: the feedback delivery policy -->
@@ -182,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <radio><option key="N" text="No"/><option key="Y" text="Yes"/></radio>
                                 </default-field>
                             </field>
+                            <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
                             <field name="submitButton">
                                 <conditional-field title="Save from now" condition="can.policyEdit"><submit/></conditional-field>
                                 <default-field><ignored/></default-field>
@@ -191,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-ref name="unknownSenderEnumId"/>
                                 <field-row><field-ref name="reopenWindowDays"/><field-ref name="autoCloseDays"/></field-row>
                                 <field-row><field-ref name="resolutionRequired"/><field-ref name="customerImmediateCancel"/></field-row>
+                                <field-ref name="changeReason"/>
                                 <field-ref name="submitButton"/>
                             </field-layout>
                         </form-single>
