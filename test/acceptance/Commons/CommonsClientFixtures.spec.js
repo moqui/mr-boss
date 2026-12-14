@@ -41,8 +41,10 @@ function account(userId, username, firstName, lastName, orgId, groups, zone) {
         currentPassword: demo.currentPassword, passwordSalt: demo.passwordSalt, passwordHashType: demo.passwordHashType,
         passwordBase64: demo.passwordBase64, passwordSetDate: ec.user.nowTimestamp, requirePasswordChange: "N",
         disabled: "N", disabledDateTime: null, terminateDate: null, successiveFailedLogins: 0})
+    // A rerun on an existing database keeps the open period an earlier run made: a second would overlap it.
     for (const userGroupId of groups)
-        store("moqui.security.UserGroupMember", {userGroupId, userId, fromDate: new Date(0), thruDate: null})
+        if (!find("moqui.security.UserGroupMember", {userGroupId, userId, thruDate: null}).count())
+            store("moqui.security.UserGroupMember", {userGroupId, userId, fromDate: new Date(0), thruDate: null})
 }
 function reviewTask(id, title, owner, parties, due) {
     store("mantle.work.effort.WorkEffort", {workEffortId: id, workEffortTypeEnumId: "WetTask", purposeEnumId: "WepTask",

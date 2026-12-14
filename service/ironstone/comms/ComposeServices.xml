@@ -1258,14 +1258,7 @@ along with this software (see the LICENSE.md file). If not, see
                         // Every prior message was undone or removed. Reopen only this caller's locked
                         // client receipt, in the send transaction. A failed resend restores the old answer.
                         if (!row?.completedDate) throw new Error("The internal send is still pending")
-                        row.set('completedDate', null)
-                        row.set('resultJson', null)
-                        const disabled = ec.artifactExecution.disableAuthz()
-                        try {
-                            row.update()
-                        } finally {
-                            if (!disabled) ec.artifactExecution.enableAuthz()
-                        }
+                        receipts.reopen(row)
                     }
                 }
                 // a reply keeps its thread's people when the user is one of them, as create#Message does (SEC-BOS-98)

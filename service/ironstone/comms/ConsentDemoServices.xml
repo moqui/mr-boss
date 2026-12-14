@@ -68,6 +68,15 @@ along with this software (see the LICENSE.md file). If not, see
             const at = (daysAgo, hour) => { const date = new Date(base - daysAgo * day); date.setHours(hour || 10, 0, 0, 0); return date.getTime() }
             const when = (daysAgo, hour) => ec.user.setEffectiveTime(at(daysAgo, hour))
             const create = (name, params) => {
+                // a back-dated creation field is set directly: entity-auto leaves the creation fields out (docs/logic/Services.md)
+                if (params.createdDate !== undefined || params.createdByUserId !== undefined) {
+                    const value = ec.entity.makeValue(name)
+                    for (const [field, fieldValue] of Object.entries(params)) value.set(field, fieldValue)
+                    // the id entity-auto would give it
+                    if (!value.containsPrimaryKey()) value.setSequencedIdPrimary()
+                    value.create()
+                    return
+                }
                 ec.service.sync().name('create#' + name).parameters(params).call()
                 if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
             }

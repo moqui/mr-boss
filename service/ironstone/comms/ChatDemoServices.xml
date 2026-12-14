@@ -78,7 +78,16 @@ along with this software (see the LICENSE.md file). If not, see
                             .parameter('userIdList', [userId]).call()?.actorMap || {})[userId] || null
                     return actors[userId]
                 }
-                const make = (entityName, fields) => { const row = ec.entity.makeValue(entityName); row.setFields(fields, true, null, null); row.create(); return row }
+                // setFields leaves the creation fields out (docs/logic/Services.md): the demo's back-dated ones are set directly
+                const make = (entityName, fields) => {
+                    const row = ec.entity.makeValue(entityName)
+                    const {createdDate, createdByUserId, ...rest} = fields
+                    row.setFields(rest, true, null, null)
+                    if (createdDate !== undefined) row.set('createdDate', createdDate)
+                    if (createdByUserId !== undefined) row.set('createdByUserId', createdByUserId)
+                    row.create()
+                    return row
+                }
                 const room = (chatRoomId, fields, members, createdHours) => {
                     make('moqui.chat.ChatRoom', Object.assign({chatRoomId: chatRoomId, createdDate: ago(createdHours), lastEventSeq: 0,
                         lastEventDate: ago(createdHours)}, fields))

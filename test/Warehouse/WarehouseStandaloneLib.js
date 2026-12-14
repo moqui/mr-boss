@@ -112,8 +112,10 @@ function user(username, groups) {
     store("moqui.security.UserAccount", {userId: partyId, username, partyId, userFullName: username,
         currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394", passwordHashType: "SHA"})
     // every internal user is in BOSS_USERS (Commons and Comms)
+    // A rerun on an existing database keeps the open period an earlier run made: a second would overlap it.
     for (const userGroupId of ["BOSS_USERS", "BOSS_WAREHOUSE"].concat(groups))
-        store("moqui.security.UserGroupMember", {userId: partyId, userGroupId, fromDate: since})
+        if (!find("moqui.security.UserGroupMember", {userId: partyId, userGroupId, thruDate: null}).count())
+            store("moqui.security.UserGroupMember", {userId: partyId, userGroupId, fromDate: since})
     store("mantle.party.PartyRelationship", {partyRelationshipId: partyId + "_ORG", fromPartyId: partyId, toPartyId: ORG,
         relationshipTypeEnumId: "PrtAgent", toRoleTypeId: "OrgInternal", fromDate: since})
 }

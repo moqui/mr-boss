@@ -105,7 +105,11 @@ along with this software (see the LICENSE.md file). If not, see
             const personalDrive = () => as('john', 45, () => call(`${FILES}.ensure#PersonalDrive`).driveId)
             const make = (entityName, fields) => {
                 const row = ec.entity.makeValue(entityName)
-                row.setFields(fields, true, null, null)
+                const {createdDate, createdByUserId, ...rest} = fields
+                row.setFields(rest, true, null, null)
+                // setFields leaves the creation fields out (docs/logic/Services.md): the demo's back-dated ones are set directly
+                if (createdDate !== undefined) row.set('createdDate', createdDate)
+                if (createdByUserId !== undefined) row.set('createdByUserId', createdByUserId)
                 row.create()
                 return row
             }

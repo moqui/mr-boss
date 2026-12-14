@@ -14,6 +14,21 @@ const PAGE_SPACE = "MKTPAGES"
 const CATEGORY = "BOSS_MKT_BLOGCAT_GARDEN"
 const dayMs = 86400000
 const ago = days => new Date(Date.now() - days * dayMs)
+// A row whose author or creation date the demo gives: set directly, as entity-auto leaves the creation fields out
+// (docs/logic/Services.md, Entity-auto provenance).
+function created(entityName, fields) {
+    const value = ec.entity.makeValue(entityName)
+    for (const [field, fieldValue] of Object.entries(fields)) value.set(field, fieldValue)
+    // the id entity-auto would give it
+    if (!value.containsPrimaryKey()) value.setSequencedIdPrimary()
+    // as lib.call writes the demo's other rows
+    const disabled = ec.artifactExecution.disableAuthz()
+    try {
+        value.create()
+    } finally {
+        if (!disabled) ec.artifactExecution.enableAuthz()
+    }
+}
 // the three posts: the first two published (their page's version published, their publish date past), the third a draft
 const posts = [
     {
@@ -106,7 +121,7 @@ function blog() {
         call("create#moqui.resource.wiki.WikiBlogCategory", {wikiPageCategoryId: CATEGORY, wikiBlogId: post.wikiBlogId})
     }
     if (!one("mantle.marketing.campaign.CampaignContent", {campaignContentId: "BOSS_MKT_CC_ROSES"}))
-        call("create#mantle.marketing.campaign.CampaignContent", {
+        created("mantle.marketing.campaign.CampaignContent", {
             campaignContentId: "BOSS_MKT_CC_ROSES",
             marketingCampaignId: CAMPAIGN,
             organizationPartyId: ORG,
@@ -130,7 +145,7 @@ function landingPage() {
             wikiSpaceId: PAGE_SPACE
         })
     const written = page(PAGE_SPACE, "page-" + sitePageId, pageText, "md", true)
-    call("create#mantle.public.PublicSitePage", {
+    created("mantle.public.PublicSitePage", {
         sitePageId,
         siteId: "ZIZI_SHOP",
         appMountId: "marketing",
@@ -147,7 +162,7 @@ function landingPage() {
         createdByUserId: AUTHOR,
         createdDate: ago(6)
     })
-    call("create#mantle.marketing.campaign.CampaignContent", {
+    created("mantle.marketing.campaign.CampaignContent", {
         campaignContentId: "BOSS_MKT_CC_SPRING_PAGE",
         marketingCampaignId: CAMPAIGN,
         organizationPartyId: ORG,

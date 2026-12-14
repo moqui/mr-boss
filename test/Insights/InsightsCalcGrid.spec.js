@@ -70,7 +70,10 @@ spec({
         system(() => {
             for (const [userGroupId, username] of SALES_MEMBERS) {
                 const user = ec.entity.find("moqui.security.UserAccount").condition("username", username).one()
-                ec.entity.makeValue("moqui.security.UserGroupMember").setAll({userGroupId, userId: user.userId, fromDate: ec.user.nowTimestamp}).createOrUpdate()
+                // a rerun on an existing database keeps the open period an earlier run made: a second would overlap it
+                const member = {userGroupId, userId: user.userId}
+                if (!ec.entity.find("moqui.security.UserGroupMember").condition({...member, thruDate: null}).count())
+                    ec.entity.makeValue("moqui.security.UserGroupMember").setAll({...member, fromDate: ec.user.nowTimestamp}).create()
             }
             for (const [orderId, vendorPartyId] of [["INSCG-O1", ids.organizationId], ["INSCG-O2", ids.otherOrganizationId]]) {
                 ec.entity.makeValue("mantle.order.OrderHeader").setAll({orderId, orderName: "CalcGrid " + vendorPartyId, statusId: "OrderPlaced", currencyUomId: "USD"}).createOrUpdate()
