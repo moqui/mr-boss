@@ -144,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         : offeredTypeEnumIds ? String(offeredTypeEnumIds).split(',') : [],
                                                     fallbackAssigneePartyId:fallbackAssigneePartyId}">
                                             <field name="requestCategoryId"><default-field><hidden/></default-field></field>
+                                            <field name="parentCategoryId"><default-field><hidden/></default-field></field>
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
                                             <field name="visibilityEnumId">

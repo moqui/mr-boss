@@ -426,9 +426,23 @@ feature("the mounted case correction persists the manager's due time and reason"
 
 feature("the service administrator can see queue creation and editing with populated offered types", {
     when() {
-        return asUser(users.admin, () => lib.page("Settings/Queues", {organizationPartyId: ids.organizationId}))
+        // the edit form of a queue under another sends its parent back, so a save of another field leaves it there
+        const post = parameters =>
+            asUser(users.admin, () =>
+                lib.page("Settings/Queues/saveQueue", Object.assign({organizationPartyId: ids.organizationId}, parameters))
+            )
+        post({description: "Spec child queue", parentCategoryId: ids.privacyQueueId, visibilityEnumId: "SqvOrganization"})
+        const requestCategoryId = system(
+            () =>
+                ec.entity.find("mantle.request.RequestCategory").condition({description: "Spec child queue"}).one().requestCategoryId
+        )
+        const result = asUser(users.admin, () => lib.page("Settings/Queues", {organizationPartyId: ids.organizationId}))
+        const dialog = result.output.split("EditQueue_" + requestCategoryId)[1]?.split("EditQueue_")[0] || ""
+        post({requestCategoryId, description: "Spec child queue", end: "Y"})
+        return Object.assign({dialog}, result)
     },
     then(result) {
+        result.dialog.includes("parentCategoryId") && result.dialog.includes(ids.privacyQueueId)
         result.status == 200
         result.errors.length == 0
         result.output.includes("New queue")
