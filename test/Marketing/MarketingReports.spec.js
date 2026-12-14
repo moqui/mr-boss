@@ -86,7 +86,11 @@ feature("DeliveryAnalysis links the administrator's send to its SendDetail insid
                 .makeTest()
                 .rootScreen("component://webroot/screen/webroot.xml")
                 .renderMode("html")
-                .render("apps/Marketing/Reports/DeliveryAnalysis", {campaignSendId: ids.approvedSendId, lastStandalone: "-2"}, null)
+                .render("apps/Marketing/Reports/DeliveryAnalysis", {
+                    organizationPartyId: ids.organizationId,
+                    campaignSendId: ids.approvedSendId,
+                    lastStandalone: "-2"
+                }, null)
             const output = String(result.output || "")
             const errors = Array.from(result.errorMessages || [])
             ec.message.clearErrors()

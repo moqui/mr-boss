@@ -171,9 +171,19 @@ feature(
                 detail: asUser(users.integrations, () =>
                     page("Integrations/ConnectionDetail", {adapterKey: "paymentGateway", connectionKey: gatewayId})
                 ),
-                listed: asUser(users.integrations, () =>
-                    invoke(C + "find#Connections", {adapterGroup: "mail"}).connectionList.map(row => row.connectionKey)
-                ),
+                listed: asUser(users.integrations, () => {
+                    // Other specs leave relays on this worker. Check SYSTEM and the account-owned exclusion across every page.
+                    const keys = []
+                    const pageSize = 50
+                    let pageIndex = 0, count
+                    do {
+                        const result = invoke(C + "find#Connections", {adapterGroup: "mail", pageIndex, pageSize})
+                        keys.push(...result.connectionList.map(row => row.connectionKey))
+                        count = result.connectionListCount
+                        pageIndex++
+                    } while (pageIndex * pageSize < count)
+                    return keys
+                }),
                 reader: asUser(users.reader, () => refusal(C + "find#Connections", {}))
             }
         },
