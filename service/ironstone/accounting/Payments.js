@@ -360,9 +360,7 @@ function detailContext(parameters) {
         .map(action => gatewayAction(action, action === gatewayPrimary ? "primary" : "more", payment, payment.amount))
         .concat(cap.canGatewayRefund === true ? [gatewayAction("refund", "refunds", payment, refundable ?? "")] : [])
     const methodToken = id => tokenOf(id, array(result.maskedMethodRows).find(row => row.paymentMethodId === id)?.version)
-    const organizationMethodId =
-        payment.organizationPaymentMethodId ||
-        (payment.cashDirection === "incoming" ? payment.toPaymentMethodId : payment.paymentMethodId)
+    const organizationMethodId = payment.legPaymentMethodId || payment.organizationPaymentMethodId
     const counterpartyMethodId =
         payment.counterpartyPaymentMethodId ||
         (payment.cashDirection === "incoming" ? payment.paymentMethodId : payment.toPaymentMethodId)

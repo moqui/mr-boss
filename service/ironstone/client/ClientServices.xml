@@ -306,7 +306,7 @@ along with this software (see the LICENSE.md file). If not, see
                 let due = 0
                 const ids = Object.keys(ec.service.sync().name('ironstone.projects.BillingServices.get#ClientInvoices').call()?.invoiceMap || {})
                 if (ec.message.hasError()) return
-                if (ids.length) for (const row of ec.entity.find('mantle.account.invoice.InvoiceAndOrganization').condition('direction', 'receivable').condition('invoiceId', 'in', ids)
+                if (ids.length) for (const row of ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', 'in', ids)
                         .condition('statusId', 'in', ['InvoiceSent', 'InvoiceAcked']).orderBy('dueDate').limit(50).list()) {
                     const unpaid = Number(String(row.unpaidTotal ?? row.invoiceTotal ?? 0))
                     if (!(unpaid > 0)) continue

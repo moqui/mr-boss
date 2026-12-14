@@ -60,13 +60,16 @@ function salesOrder(orderId, customerPartyId, orderName, lines, payment) {
     // the check received, not yet deposited: the payment is applied to the invoice made at ship and posts to Undeposited
     // Receipts, not Retail's cash account, whose balances in the current fiscal month Mantle's ledger specs check
     // (AccountingActivities' 111100000) when both components' data are in one database
-    if (paid)
+    if (paid) {
+        ec.resource.script("component://mr-mantle/service/mantle/account/PaymentOrganizations.js").set({
+            paymentId: paid.paymentId, organizationPartyId, direction: "receivable", overrideGlAccountId: "112000000"
+        })
         call("update#mantle.account.payment.Payment", {
             paymentId: paid.paymentId,
-            overrideGlAccountId: "112000000",
             statusId: "PmntDelivered",
             effectiveDate: ec.user.nowTimestamp
         })
+    }
     return {made: true}
 }
 

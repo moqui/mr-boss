@@ -233,11 +233,23 @@ along with this software (see the LICENSE.md file). If not, see
         store of their organizations through them. COMMERCE_STORE applies only when the Commerce root's
         ironstone.commerce.ContextServices.setup#StoreScope put the member's stores in the user context (commerceStoreIds;
         _NA_ when they could not be read), so a user with no assignment still sees every store of their organizations. It
-        is on every Commerce authorization; the filters miss a store's child records, its orders, reads with authorization
+        is on every Commerce authorization; the filters miss records without a direct store key, orders, reads with authorization
         disabled, REST and the search indexes, so the Commerce services condition on the store scope themselves
         (Commerce.js storeIn, storeFind; get#StoreScope). -->
     <moqui.security.EntityFilterSet entityFilterSetId="COMMERCE_STORE" description="Commerce store-limited staff"
             allowMissingAlias="Y" applyCond="ec.user.context.commerceStoreIds != null">
+        <filters entityFilterId="COMMERCE_StoreCartAccess" entityName="mantle.order.StoreCartAccess"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_StoreCheckout" entityName="mantle.order.StoreCheckout"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_StoreRecurringContract" entityName="mantle.product.subscription.StoreRecurringContract"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_StoreItemFulfillment" entityName="mantle.product.store.StoreItemFulfillment"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_StoreDownloadGrant" entityName="mantle.product.store.StoreDownloadGrant"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductReview" entityName="mantle.product.ProductReview"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
         <filters entityFilterId="COMMERCE_STORE_PS" entityName="mantle.product.store.ProductStore"
                 filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
     </moqui.security.EntityFilterSet>

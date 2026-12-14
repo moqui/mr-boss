@@ -624,7 +624,9 @@ function orderBills(p) {
         ? Array.from(billFind(buyersFor(userScope, part.customerPartyId)).condition("invoiceId", "in", invoiceIds).orderBy("-invoiceDate").list())
         : []
     const showPayments = paymentsVisible(can)
-    const payments = showPayments ? rows("mantle.account.payment.Payment", {orderId}) : []
+    const payments = showPayments ? rows("mantle.account.payment.PaymentAndOrganization", {
+        orderId, organizationPartyId: part.customerPartyId, direction: "payable"
+    }) : []
     const paymentStatuses = statusNames(payments.map(row => row.statusId))
     const prepayable = ["OrderPlaced", "OrderApproved", "OrderSent", "OrderProcessing", "OrderHold"].includes(order.statusId)
     return {
