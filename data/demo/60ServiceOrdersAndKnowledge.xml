@@ -19,9 +19,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.email.EmailAccount emailAccountId="BOSS_CS_SERVICE_MAIL" ownerPartyId="ORG_ZIZI_RETAIL" accountKindEnumId="EakShared"
             emailServerId="BOSS_CS_DEMO_MAIL" emailAddress="service@retail.example" accountName="Retail customer service"
             statusId="EasActive" recordFilingEnumId="ErfLinkedOnly"/>
-    <moqui.basic.email.EmailAccountUser emailAccountId="BOSS_CS_SERVICE_MAIL" userId="BOSS_CS_AGENT" fromDate="0" permissionEnumId="EapSend"/>
-    <moqui.basic.email.EmailAccountUser emailAccountId="BOSS_CS_SERVICE_MAIL" userId="BOSS_CS_MANAGER" fromDate="0" permissionEnumId="EapSend"/>
-    <moqui.basic.email.EmailAccountUser emailAccountId="BOSS_CS_SERVICE_MAIL" userId="BOSS_CS_ADMIN" fromDate="0" permissionEnumId="EapSend"/>
+    <moqui.basic.email.EmailAccountUser emailAccountUserId="DEMO_CS_BOSS_CS_AGENT" emailAccountId="BOSS_CS_SERVICE_MAIL" userId="BOSS_CS_AGENT" fromDate="0" permissionEnumId="EapSend"/>
+    <moqui.basic.email.EmailAccountUser emailAccountUserId="DEMO_CS_BOSS_CS_MANAGER" emailAccountId="BOSS_CS_SERVICE_MAIL" userId="BOSS_CS_MANAGER" fromDate="0" permissionEnumId="EapSend"/>
+    <moqui.basic.email.EmailAccountUser emailAccountUserId="DEMO_CS_BOSS_CS_ADMIN" emailAccountId="BOSS_CS_SERVICE_MAIL" userId="BOSS_CS_ADMIN" fromDate="0" permissionEnumId="EapSend"/>
     <!-- Customer Service's demo orders (impl-customer-service P1; P3 adds the held order), made through Mantle's order, shipment and payment services
         once the products and stock of 16CustomerService.xml are committed: each order runs in a transaction of its
         own, which sees only committed rows, so the products and stock load first. -->

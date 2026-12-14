@@ -289,8 +289,8 @@ along with this software (see the LICENSE.md file). If not, see
                     displayName: 'Ziziwork Support', signatureHtml: '<p>Ziziwork Support · (555) 010-0199<br>Monday to Friday, 8 to 6</p>',
                     signaturePlacementEnumId: 'EspAboveQuote', useForReplies: 'Y', isDefault: 'Y'})
                 ec.entity.find('moqui.basic.email.EmailAccountUser').condition('emailAccountId', SHARED).deleteAll()
-                store('moqui.basic.email.EmailAccountUser', {emailAccountId: SHARED, userId: 'ORG_ZIZI_JD', fromDate: since, permissionEnumId: 'EapSend'})
-                store('moqui.basic.email.EmailAccountUser', {emailAccountId: SHARED, userId: 'ORG_ZIZI_BD', fromDate: since, permissionEnumId: 'EapRead'})
+                store('moqui.basic.email.EmailAccountUser', {emailAccountUserId: 'DEMO_SHARED_JD', emailAccountId: SHARED, userId: 'ORG_ZIZI_JD', fromDate: since, permissionEnumId: 'EapSend'})
+                store('moqui.basic.email.EmailAccountUser', {emailAccountUserId: 'DEMO_SHARED_BD', emailAccountId: SHARED, userId: 'ORG_ZIZI_BD', fromDate: since, permissionEnumId: 'EapRead'})
 
                 // the rules of john.doe's own account
                 const rule = (id, sequenceNum, fields) => store('moqui.basic.email.EmailRule', Object.assign({emailRuleId: id, ownerUserId: 'EX_JOHN_DOE',

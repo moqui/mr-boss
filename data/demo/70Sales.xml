@@ -233,9 +233,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.email.EmailAccount emailAccountId="BOSS_SAL_INTAKE_MAIL" ownerPartyId="ORG_ZIZI_RETAIL" accountKindEnumId="EakShared"
             emailServerId="BOSS_CS_DEMO_MAIL" emailAddress="sales@retail.example" accountName="Retail sales intake"
             statusId="EasActive" recordFilingEnumId="ErfLinkedOnly"/>
-    <moqui.basic.email.EmailAccountUser emailAccountId="BOSS_SAL_INTAKE_MAIL" userId="BOSS_SAL_MANAGER" fromDate="0" permissionEnumId="EapManage"/>
-    <moqui.basic.email.EmailAccountUser emailAccountId="BOSS_SAL_INTAKE_MAIL" userId="BOSS_SAL_REP" fromDate="0" permissionEnumId="EapSend"/>
-    <moqui.basic.email.EmailAccountUser emailAccountId="BOSS_SAL_INTAKE_MAIL" userId="BOSS_SAL_REP2" fromDate="0" permissionEnumId="EapSend"/>
+    <moqui.basic.email.EmailAccountUser emailAccountUserId="DEMO_SAL_BOSS_SAL_MANAGER" emailAccountId="BOSS_SAL_INTAKE_MAIL" userId="BOSS_SAL_MANAGER" fromDate="0" permissionEnumId="EapManage"/>
+    <moqui.basic.email.EmailAccountUser emailAccountUserId="DEMO_SAL_BOSS_SAL_REP" emailAccountId="BOSS_SAL_INTAKE_MAIL" userId="BOSS_SAL_REP" fromDate="0" permissionEnumId="EapSend"/>
+    <moqui.basic.email.EmailAccountUser emailAccountUserId="DEMO_SAL_BOSS_SAL_REP2" emailAccountId="BOSS_SAL_INTAKE_MAIL" userId="BOSS_SAL_REP2" fromDate="0" permissionEnumId="EapSend"/>
     <moqui.basic.email.EmailRule emailRuleId="BOSS_SAL_INTAKE_RULE" ownerUserId="BOSS_SAL_MANAGER" emailAccountId="BOSS_SAL_INTAKE_MAIL"
             ruleName="Sales leads by plus tag" sequenceNum="10" enabled="Y" matchAllEnumId="ErmAll"
             conditionsJson='[{"field":"to","operator":"contains","value":"sales+"}]'
