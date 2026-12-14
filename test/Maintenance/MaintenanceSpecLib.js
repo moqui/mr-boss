@@ -352,6 +352,7 @@ function customerRepair(key, link = true) {
             call("create#mantle.request.Request", {
                 requestId: made.requestId,
                 requestName: "Repair spec " + key + ": the unit trips on start",
+                organizationPartyId: made.organizationPartyId,
                 requestTypeEnumId: "RqtWarranty",
                 statusId: "ReqSubmitted",
                 requestDate: ec.user.nowTimestamp,
@@ -359,7 +360,6 @@ function customerRepair(key, link = true) {
             })
             call("create#mantle.request.support.CaseProfile", {requestId: made.requestId, intakeDate: ec.user.nowTimestamp})
             for (const [partyId, roleTypeId] of [
-                [made.organizationPartyId, "OrgInternal"],
                 [made.customerPartyId, "Customer"],
                 [made.agentPartyId, "Assignee"]
             ])

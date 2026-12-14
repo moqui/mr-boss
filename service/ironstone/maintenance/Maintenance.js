@@ -282,17 +282,11 @@ const recordKinds = {
             if (!capabilities.plan && !capabilities.supervise) return null
             const request = one("mantle.request.Request", {requestId})
             if (request?.requestTypeEnumId !== "RqtMaintenance") return null
-            const organization = Array.from(
-                find("mantle.request.RequestParty", {requestId, roleTypeId: "OrgInternal"})
-                    .conditionDate("fromDate", "thruDate", null)
-                    .limit(1)
-                    .list()
-            )[0]
-            if (!organization || !covers(userScope, organization.partyId)) return null
-            return {
-                organizationPartyId: organization.partyId,
+                if (!request.organizationPartyId || !covers(userScope, request.organizationPartyId)) return null
+                return {
+                    organizationPartyId: request.organizationPartyId,
                 label: request.requestName || requestId,
-                detail: organizationName(organization.partyId)
+                detail: organizationName(request.organizationPartyId)
             }
         }
     },

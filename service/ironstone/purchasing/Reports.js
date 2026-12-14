@@ -972,9 +972,8 @@ function tracker(p) {
     if (!requestIds.length && !orderIds.length) {
         period = periodOf(p, 90)
         requestIds = Array.from(
-            find("mantle.request.RequestAndParty", {requestTypeEnumId: "RqtPurchase", roleTypeId: "OrgInternal"})
-                .conditionDate("fromDate", "thruDate", null)
-                .condition("partyId", "in", scope.organizationPartyIds)
+            find("mantle.request.Request", {requestTypeEnumId: "RqtPurchase"})
+                .condition("organizationPartyId", "in", scope.organizationPartyIds)
                 .condition("requestDate", "greater-equals", new Date(period.from))
                 .condition("requestDate", "less-than", new Date(period.thru))
                 .selectField("requestId")
@@ -1230,9 +1229,8 @@ function orderLineTrace(scope, orderId, orderItemSeqId) {
 // The purchase requests a tracker may follow, by id or name, for its drop-down.
 function requestChoices(userScope, term, selected) {
     const factory = ec.entity.conditionFactory
-    let query = find("mantle.request.RequestAndParty", {requestTypeEnumId: "RqtPurchase", roleTypeId: "OrgInternal"})
-        .conditionDate("fromDate", "thruDate", null)
-        .condition("partyId", "in", purchasing.buyerIds(userScope).length ? purchasing.buyerIds(userScope) : ["_NA_"])
+    let query = find("mantle.request.Request", {requestTypeEnumId: "RqtPurchase"})
+        .condition("organizationPartyId", "in", purchasing.buyerIds(userScope).length ? purchasing.buyerIds(userScope) : ["_NA_"])
         .orderBy("-requestDate")
         .limit(30)
     if (term)

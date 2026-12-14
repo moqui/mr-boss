@@ -1311,7 +1311,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="ProjectVendors" allow-remote="false">
         <description>Internal (SEC-BOS-95): the organizations a project sells from, whose sales orders it may fulfil and whose orders
-            Projects shows through it: its owner (WorkEffort ownerPartyId) and its current Vendor and VendorBillFrom parties. Read
+            Projects shows through it: its organization and its current Vendor and VendorBillFrom parties. Read
             with authorization off; the caller has checked the project.</description>
         <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
         <out-parameters><parameter name="vendorPartyIdList" type="List"/></out-parameters>
@@ -1320,7 +1320,7 @@ along with this software (see the LICENSE.md file). If not, see
             try {
                 const ids = new Set()
                 const project = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
-                if (project?.ownerPartyId) ids.add(project.ownerPartyId)
+                if (project?.organizationPartyId) ids.add(project.organizationPartyId)
                 for (const row of ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId).condition('roleTypeId', 'in', ['Vendor', 'VendorBillFrom'])
                         .conditionDate('fromDate', 'thruDate', null).selectField('partyId').list()) ids.add(row.partyId)
                 vendorPartyIdList = Array.from(ids)

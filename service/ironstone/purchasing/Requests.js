@@ -57,16 +57,15 @@ function ownRequestIds(partyId) {
         )
     ]
 }
-// The purchase requests of the user's organizations (their OrgInternal RequestParty), newest first, at most readLimit; a
+// The purchase requests of the user's organizations (their organizationPartyId), newest first, at most readLimit; a
 // requester's own and assigned ones only.
 function requestsInScope(userScope, p = {}) {
     const factory = ec.entity.conditionFactory
-    let query = find("mantle.request.RequestAndParty", {requestTypeEnumId: purchaseType, roleTypeId: "OrgInternal"})
-        .conditionDate("fromDate", "thruDate", null)
+    let query = find("mantle.request.Request", {requestTypeEnumId: purchaseType})
         .orderBy("-requestDate")
         .limit(readLimit + 1)
-    if (userScope.ownerIds) query = query.condition("partyId", "in", userScope.ownerIds.length ? userScope.ownerIds : ["_NA_"])
-    if (!blank(p.organizationPartyId)) query = query.condition("partyId", String(p.organizationPartyId))
+    if (userScope.ownerIds) query = query.condition("organizationPartyId", "in", userScope.ownerIds.length ? userScope.ownerIds : ["_NA_"])
+    if (!blank(p.organizationPartyId)) query = query.condition("organizationPartyId", String(p.organizationPartyId))
     if (!blank(p.statusId)) query = query.condition("statusId", String(p.statusId))
     else if (p.statuses) query = query.condition("statusId", "in", p.statuses)
     if (!blank(p.facilityId)) query = query.condition("facilityId", String(p.facilityId))
@@ -154,7 +153,7 @@ function findRequests(p) {
     const horizon = ms(ec.user.nowTimestamp) + dueDays * dayMs
     if (definition.sourcing) list = list.filter(row => totals[row.requestId].remaining.compare(0) > 0)
     if (definition.due) list = list.filter(row => row.responseRequiredDate && ms(row.responseRequiredDate) <= horizon)
-    const names = lib.partyNames(list.flatMap(row => [row.filedByPartyId, row.partyId]))
+    const names = lib.partyNames(list.flatMap(row => [row.filedByPartyId, row.organizationPartyId]))
     // the submitted requests refused at their revision, read once for the list
     const refused = mantleRequests().refusedAtRevision(
         list.filter(row => row.statusId === "ReqSubmitted").map(row => row.requestId)
@@ -166,7 +165,7 @@ function findRequests(p) {
             requestId: row.requestId,
             requestName: row.requestName || row.requestId,
             requesterName: names[row.filedByPartyId] || row.filedByPartyId || "",
-            organizationName: names[row.partyId] || row.partyId,
+            organizationName: names[row.organizationPartyId] || row.organizationPartyId,
             facilityName: facility ? facility.facilityName || facility.facilityId : "",
             statusId: row.statusId,
             statusText: statusText(row.statusId, refused.has(row.requestId)),

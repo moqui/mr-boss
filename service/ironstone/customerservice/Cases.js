@@ -100,6 +100,7 @@ const CASE_CLOCK = "mantle.request.support.CaseRequestClock"
 const CLOCK_CASE = "mantle.request.support.CaseClockRequest"
 // the case fields a list reads (decorate), selected distinct from the case-and-clock view
 const caseFields = [
+    "organizationPartyId",
     "requestId",
     "requestName",
     "requestCategoryId",
@@ -282,7 +283,7 @@ function decorate(list) {
                 requestName: row.requestName || row.requestId,
                 customerPartyId,
                 customerName: names[customerPartyId] || "",
-                organizationPartyId: roleOf(row.requestId, "OrgInternal"),
+                organizationPartyId: row.organizationPartyId,
                 assigneePartyId,
                 assigneeName: assigneePartyId ? names[assigneePartyId] || assigneePartyId : "",
                 requestCategoryId: row.requestCategoryId,

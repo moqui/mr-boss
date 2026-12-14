@@ -153,19 +153,17 @@ feature("the approval makes three requirements with the organization's role and 
             decision: "approve"
         })
         const links = rows("mantle.request.requirement.RequirementRequestItem", {requestId: state.requestId})
-        const roles = links.map(link =>
-            rows("mantle.request.requirement.RequirementParty", {requirementId: link.requirementId}).some(
-                row => row.partyId == ids.organizationId && row.roleTypeId == "OrgInternal"
-            )
+        const owners = links.map(link =>
+            rows("mantle.request.requirement.Requirement", {requirementId: link.requirementId})[0]?.organizationPartyId == ids.organizationId
         )
         const reserved = rows("mantle.other.budget.BudgetCommitment", {sourceId: state.requestId, stageEnumId: "BcsRequest"})
-        return {requester, approved, links, roles, reserved, status: statusOf(state.requestId)}
+        return {requester, approved, links, owners, reserved, status: statusOf(state.requestId)}
     },
     then(r) {
         r.requester.errors.includes("not authorized") || r.requester.errors.includes("PERMISSION_DENIED")
         r.approved.errors == ""
         r.links.length == 3
-        r.roles.every(Boolean)
+        r.owners.every(Boolean)
         r.reserved.length == 3
         r.reserved.every(row => row.statusId == "BcReserved")
         r.status == "ReqInProgress"
@@ -270,7 +268,10 @@ feature("approving a sourced order converts the request's reservation, so the am
 feature("a Projects work item linked to the request completes and the request stays In Progress", {
     when() {
         const task = system(() => {
-            invoke("update#mantle.request.Request", {requestId: state.requestId, rootWorkEffortId: "IRON"})
+            const project = invoke("mantle.work.ProjectServices.create#Project", {
+                workEffortId: "BUYFIT", workEffortName: "Workshop supplies", ownerPartyId: ids.organizationId
+            })
+            invoke("update#mantle.request.Request", {requestId: state.requestId, rootWorkEffortId: project.workEffortId})
             const workEffortId = invoke(R + "make#RequestWorkItem", {
                 requestId: state.requestId,
                 workEffortName: "Fit the walk's supplies"

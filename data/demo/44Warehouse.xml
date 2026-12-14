@@ -86,44 +86,44 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="AstOnHold" productId="BOSS_WH_LOTTED" lotId="BOSS_WH_LOT_A" facilityId="ZIRET_WH"
             locationSeqId="0801" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="12.50" acquireCostUomId="USD" receivedDate="2026-07-15 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_HOLD" assetId="BOSS_WH_LOT_HOLD" productId="BOSS_WH_LOTTED"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_HOLD" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_LOT_HOLD" productId="BOSS_WH_LOTTED"
             effectiveDate="2026-07-15 00:00:00" quantityOnHandDiff="10" availableToPromiseDiff="10"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_LOT_QUARANTINE" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" statusId="AstQuarantine" productId="BOSS_WH_LOTTED" lotId="BOSS_WH_LOT_B"
             facilityId="ZIRET_WH" locationSeqId="0901" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y"
             quantityOnHandTotal="0" availableToPromiseTotal="0" acquireCost="11.75" acquireCostUomId="USD"
             receivedDate="2025-02-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_QUARANTINE" assetId="BOSS_WH_LOT_QUARANTINE"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_QUARANTINE" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_LOT_QUARANTINE"
             productId="BOSS_WH_LOTTED" effectiveDate="2025-02-01 00:00:00" quantityOnHandDiff="5" availableToPromiseDiff="5"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_LOT_MORGUE" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstMorgue" productId="BOSS_WH_LOTTED" lotId="BOSS_WH_LOT_B" facilityId="ZIRET_WH"
             locationSeqId="0991" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="11.75" acquireCostUomId="USD" receivedDate="2025-02-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_MORGUE" assetId="BOSS_WH_LOT_MORGUE" productId="BOSS_WH_LOTTED"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_MORGUE" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_LOT_MORGUE" productId="BOSS_WH_LOTTED"
             effectiveDate="2025-02-01 00:00:00" quantityOnHandDiff="2" availableToPromiseDiff="0"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_LOT_EAST" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstAvailable" productId="BOSS_WH_LOTTED" lotId="BOSS_WH_LOT_A" facilityId="BOSS_WH_EAST"
             locationSeqId="E0101" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="12.50" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_EAST" assetId="BOSS_WH_LOT_EAST" productId="BOSS_WH_LOTTED"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_EAST" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_LOT_EAST" productId="BOSS_WH_LOTTED"
             effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="25" availableToPromiseDiff="25"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_SER_1" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstAvailable" productId="BOSS_WH_SERIAL" serialNumber="SCN-1001" facilityId="ZIRET_WH"
             locationSeqId="01020401" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="300" acquireCostUomId="USD" receivedDate="2026-08-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SER_1" assetId="BOSS_WH_SER_1" productId="BOSS_WH_SERIAL"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SER_1" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SER_1" productId="BOSS_WH_SERIAL"
             effectiveDate="2026-08-01 00:00:00" quantityOnHandDiff="1" availableToPromiseDiff="1"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_SER_2" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstOnHold" productId="BOSS_WH_SERIAL" serialNumber="SCN-1002" facilityId="ZIRET_WH"
             locationSeqId="0801" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="300" acquireCostUomId="USD" receivedDate="2026-08-15 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SER_2" assetId="BOSS_WH_SER_2" productId="BOSS_WH_SERIAL"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SER_2" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SER_2" productId="BOSS_WH_SERIAL"
             effectiveDate="2026-08-15 00:00:00" quantityOnHandDiff="1" availableToPromiseDiff="0"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_SER_3" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstAvailable" productId="BOSS_WH_SERIAL" serialNumber="SCN-1003" facilityId="BOSS_WH_EAST"
             locationSeqId="E0101" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="300" acquireCostUomId="USD" receivedDate="2026-08-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SER_3" assetId="BOSS_WH_SER_3" productId="BOSS_WH_SERIAL"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SER_3" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SER_3" productId="BOSS_WH_SERIAL"
             effectiveDate="2026-08-01 00:00:00" quantityOnHandDiff="1" availableToPromiseDiff="1"/>
 
     <!-- documents of each facility (a shipment's facilities are on its route segment): an outgoing sale, an incoming
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.order.return.ReturnHeader returnId="BOSS_WH_RETURN" statusId="ReturnRequested" customerPartyId="CustJqp"
             vendorPartyId="ORG_ZIZI_RETAIL" facilityId="ZIRET_WH" entryDate="2026-10-01 00:00:00" currencyUomId="USD"/>
     <!-- a planned blind cycle count of the sealant's pick bin, assigned to warehouse.count (P10's count fields) -->
-    <mantle.product.asset.PhysicalInventory physicalInventoryId="BOSS_WH_COUNT" statusId="PIInPlanning"
+    <mantle.product.asset.PhysicalInventory physicalInventoryId="BOSS_WH_COUNT" organizationPartyId="ORG_ZIZI_RETAIL" statusId="PIInPlanning"
             facilityId="ZIRET_WH" physicalInventoryDate="2026-10-15 00:00:00" comments="Cycle count of aisle 02"
             countModeEnumId="CntModeCycle" blindIndicator="Y" assigneePartyId="BOSS_WH_COUNT"
             plannedDate="2026-10-15 00:00:00" countSourceEnumId="CntSrcPlanned" scopeLocationSeqId="01020301"
@@ -157,14 +157,14 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P4: the available sealant's receipt on the purchase shipment and part of it issued to the outgoing sale, so its ledger
         reaches its receipt and a trace of lot BOSS_WH_LOT_A both shipments; BOSS_WH_LOT_HOLD and BOSS_WH_LOT_EAST have no
         receipt, so their provenance is Unknown -->
-    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_WH_RCPT_A" assetId="BOSS_WH_LOT_AVAIL" productId="BOSS_WH_LOTTED"
+    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_WH_RCPT_A" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_LOT_AVAIL" productId="BOSS_WH_LOTTED"
             shipmentId="BOSS_WH_SHIP_IN" quantityAccepted="40" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_AVAIL" assetId="BOSS_WH_LOT_AVAIL" productId="BOSS_WH_LOTTED"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_LOT_AVAIL" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_LOT_AVAIL" productId="BOSS_WH_LOTTED"
             effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="40" availableToPromiseDiff="40"
             assetReceiptId="BOSS_WH_RCPT_A" shipmentId="BOSS_WH_SHIP_IN"/>
-    <mantle.product.issuance.AssetIssuance assetIssuanceId="BOSS_WH_ISS_A" assetId="BOSS_WH_LOT_AVAIL" productId="BOSS_WH_LOTTED"
+    <mantle.product.issuance.AssetIssuance assetIssuanceId="BOSS_WH_ISS_A" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_LOT_AVAIL" productId="BOSS_WH_LOTTED"
             shipmentId="BOSS_WH_SHIP_OUT" facilityId="ZIRET_WH" quantity="4" issuedDate="2026-08-10 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_ISS_A" assetId="BOSS_WH_LOT_AVAIL" productId="BOSS_WH_LOTTED"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_ISS_A" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_LOT_AVAIL" productId="BOSS_WH_LOTTED"
             effectiveDate="2026-08-10 00:00:00" quantityOnHandDiff="-4" availableToPromiseDiff="-4"
             assetIssuanceId="BOSS_WH_ISS_A" shipmentId="BOSS_WH_SHIP_OUT"/>
     <!-- Warehouse P3 policies: Retail's organization operation policy (pick, pack and ship), and a pool of key-account
@@ -206,7 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
             locationSeqId="01020201" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="150" acquireCostUomId="USD" expectedEndOfLife="2027-12-31"
             receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_CASES" assetId="BOSS_WH_CASES" productId="BOSS_WH_SEAL_CASE"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_CASES" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_CASES" productId="BOSS_WH_SEAL_CASE"
             effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="5" availableToPromiseDiff="5"/>
     <mantle.party.time.TimePeriod timePeriodId="BOSS_WH_CLOSED_2024_06" partyId="ORG_ZIZI_RETAIL"
             timePeriodTypeId="FiscalMonth" periodNum="6" periodName="June 2024" fromDate="2024-06-01" thruDate="2024-06-30"
@@ -233,7 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="AstAvailable" productId="BOSS_WH_PICKED" facilityId="ZIRET_WH" locationSeqId="01020201"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
             acquireCost="4" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PICK_STOCK" assetId="BOSS_WH_PICK_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PICK_STOCK" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PICK_STOCK"
             productId="BOSS_WH_PICKED" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="12"
             availableToPromiseDiff="12"/>
     <mantle.order.OrderHeader orderId="BOSS_WH_SO" statusId="OrderApproved" entryDate="2026-10-18 00:00:00"
@@ -245,7 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.issuance.AssetReservation assetReservationId="BOSS_WH_RES_SO" assetId="BOSS_WH_PICK_STOCK"
             productId="BOSS_WH_PICKED" orderId="BOSS_WH_SO" orderItemSeqId="01" quantity="3" quantityNotIssued="3"
             quantityNotAvailable="0" reservedDate="2026-10-18 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RES_SO" assetId="BOSS_WH_PICK_STOCK" productId="BOSS_WH_PICKED"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RES_SO" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PICK_STOCK" productId="BOSS_WH_PICKED"
             effectiveDate="2026-10-18 00:00:00" availableToPromiseDiff="-3" assetReservationId="BOSS_WH_RES_SO"
             orderId="BOSS_WH_SO" orderItemSeqId="01"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_WH_LOAD" workEffortTypeEnumId="WetEvent" purposeEnumId="WepShipmentShip"
@@ -288,7 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="AstAvailable" productId="BOSS_WH_PACKED" facilityId="ZIRET_WH" locationSeqId="01020201"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
             acquireCost="3" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PACK_STOCK" assetId="BOSS_WH_PACK_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_PACK_STOCK" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PACK_STOCK"
             productId="BOSS_WH_PACKED" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="10"
             availableToPromiseDiff="10"/>
     <mantle.order.OrderHeader orderId="BOSS_WH_SO_PACK" statusId="OrderApproved" entryDate="2026-10-25 00:00:00"
@@ -300,7 +300,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.issuance.AssetReservation assetReservationId="BOSS_WH_RES_PACK" assetId="BOSS_WH_PACK_STOCK"
             productId="BOSS_WH_PACKED" orderId="BOSS_WH_SO_PACK" orderItemSeqId="01" quantity="4" quantityNotIssued="4"
             quantityNotAvailable="0" reservedDate="2026-10-25 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RES_PACK" assetId="BOSS_WH_PACK_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RES_PACK" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_PACK_STOCK"
             productId="BOSS_WH_PACKED" effectiveDate="2026-10-25 00:00:00" availableToPromiseDiff="-4"
             assetReservationId="BOSS_WH_RES_PACK" orderId="BOSS_WH_SO_PACK" orderItemSeqId="01"/>
     <mantle.shipment.Shipment shipmentId="BOSS_WH_SHIP_PACK" shipmentTypeEnumId="ShpTpSales" statusId="ShipPicked"
@@ -329,13 +329,13 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="AstAvailable" productId="BOSS_WH_KIT_PLATE" facilityId="BOSS_WH_EAST" locationSeqId="E0101"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
             acquireCost="2" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_KIT_ONE" assetId="BOSS_WH_KIT_ONE" productId="BOSS_WH_KIT_PLATE"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_KIT_ONE" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_KIT_ONE" productId="BOSS_WH_KIT_PLATE"
             effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="5" availableToPromiseDiff="5"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_KIT_TWO" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstAvailable" productId="BOSS_WH_KIT_SCREW" facilityId="BOSS_WH_EAST" locationSeqId="E0101"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
             acquireCost="1.25" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_KIT_TWO" assetId="BOSS_WH_KIT_TWO" productId="BOSS_WH_KIT_SCREW"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_KIT_TWO" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_KIT_TWO" productId="BOSS_WH_KIT_SCREW"
             effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="10" availableToPromiseDiff="10"/>
     <mantle.order.OrderHeader orderId="BOSS_WH_SO_KIT" statusId="OrderApproved" entryDate="2026-10-25 00:00:00"
             placedDate="2026-10-25 00:00:00" currencyUomId="USD" grandTotal="30"/>
@@ -395,7 +395,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="AstAvailable" productId="BOSS_WH_TRF" facilityId="ZIRET_WH" locationSeqId="01020401"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
             acquireCost="6" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_TRF_STOCK" assetId="BOSS_WH_TRF_STOCK" productId="BOSS_WH_TRF"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_TRF_STOCK" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_TRF_STOCK" productId="BOSS_WH_TRF"
             effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="30" availableToPromiseDiff="30"/>
     <mantle.shipment.ShipmentItem shipmentId="BOSS_WH_SHIP_TRANSFER" productId="BOSS_WH_TRF" quantity="6"/>
     <mantle.shipment.ShipmentItemSource shipmentItemSourceId="BOSS_WH_SIS_TRF" shipmentId="BOSS_WH_SHIP_TRANSFER"
@@ -410,7 +410,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="AstAvailable" productId="BOSS_WH_TRF" facilityId="BOSS_WH_VENDOR" locationSeqId="V0101"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
             acquireCost="6" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_VENDOR_STOCK" assetId="BOSS_WH_VENDOR_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_VENDOR_STOCK" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_VENDOR_STOCK"
             productId="BOSS_WH_TRF" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="3" availableToPromiseDiff="3"/>
     <mantle.product.Product productId="BOSS_WH_COATING" productTypeEnumId="PtService" productName="Filter coating service"
             ownerPartyId="ORG_ZIZI_RETAIL"/>
@@ -460,12 +460,10 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.shipment.ShipmentItem shipmentId="BOSS_WH_SHIP_SUB" productId="BOSS_WH_TRF" quantity="2"/>
     <mantle.shipment.ShipmentItemSource shipmentItemSourceId="BOSS_WH_SIS_SUB" shipmentId="BOSS_WH_SHIP_SUB"
             productId="BOSS_WH_TRF" statusId="SisPending" quantity="2" quantityNotHandled="2"/>
-    <mantle.request.Request requestId="BOSS_WH_REQ" requestTypeEnumId="RqtInventory" statusId="ReqSubmitted"
+    <mantle.request.Request requestId="BOSS_WH_REQ" organizationPartyId="ORG_ZIZI_RETAIL" requestTypeEnumId="RqtInventory" statusId="ReqSubmitted"
             requestName="Filters for the east line" facilityId="BOSS_WH_EAST" filedByPartyId="BOSS_WH_MOVE"
             requestDate="2026-10-28 00:00:00" responseRequiredDate="2026-11-06 00:00:00" priority="5"
             description="The east pick face runs out of filters this week"/>
-    <mantle.request.RequestParty requestPartyId="BOSS_RQP_44_01" requestId="BOSS_WH_REQ" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
-            fromDate="2026-10-28 00:00:00"/>
     <mantle.request.RequestParty requestPartyId="BOSS_RQP_44_02" requestId="BOSS_WH_REQ" partyId="BOSS_WH_MOVE" roleTypeId="Reporter"
             fromDate="2026-10-28 00:00:00"/>
     <mantle.request.RequestItem requestId="BOSS_WH_REQ" requestItemSeqId="01" statusId="ReqSubmitted" productId="BOSS_WH_TRF"
@@ -513,9 +511,9 @@ along with this software (see the LICENSE.md file). If not, see
             facilityId="ZIRET_WH" locationSeqId="0901" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y"
             quantityOnHandTotal="0" availableToPromiseTotal="0" acquireCost="11.75" acquireCostUomId="USD"
             receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RTS_STOCK" assetId="BOSS_WH_RTS_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_RTS_STOCK" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RTS_STOCK"
             productId="BOSS_WH_GASKET" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="3" availableToPromiseDiff="3"/>
-    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_WH_RCPT_R" assetId="BOSS_WH_RTS_STOCK"
+    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_WH_RCPT_R" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_RTS_STOCK"
             productId="BOSS_WH_GASKET" quantityAccepted="3" receivedDate="2026-07-01 00:00:00"/>
     <mantle.product.quality.QualityInspection qualityInspectionId="BOSS_WH_INSP_R" organizationPartyId="ORG_ZIZI_RETAIL"
             facilityId="ZIRET_WH" statusId="QiDisposed" inspectionContextEnumId="QicReceipt" sourceTypeEnumId="QisReceipt"
@@ -561,7 +559,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="AstAvailable" productId="BOSS_WH_SHIPPED" facilityId="ZIRET_WH" locationSeqId="01020201"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
             acquireCost="4" acquireCostUomId="USD" receivedDate="2026-07-01 00:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHIP_STOCK" assetId="BOSS_WH_SHIP_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHIP_STOCK" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHIP_STOCK"
             productId="BOSS_WH_SHIPPED" effectiveDate="2026-07-01 00:00:00" quantityOnHandDiff="10"
             availableToPromiseDiff="10"/>
     <mantle.order.OrderHeader orderId="BOSS_WH_SO_SHIP" statusId="OrderCompleted" entryDate="2026-10-26 00:00:00"
@@ -596,10 +594,10 @@ along with this software (see the LICENSE.md file). If not, see
             shipmentRouteSegmentSeqId="01"/>
     <mantle.shipment.ShipmentPackageRouteSeg shipmentId="BOSS_WH_SHIP_SHIP" shipmentPackageSeqId="02"
             shipmentRouteSegmentSeqId="01"/>
-    <mantle.product.issuance.AssetIssuance assetIssuanceId="BOSS_WH_ISS_SHIP" assetId="BOSS_WH_SHIP_STOCK"
+    <mantle.product.issuance.AssetIssuance assetIssuanceId="BOSS_WH_ISS_SHIP" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHIP_STOCK"
             productId="BOSS_WH_SHIPPED" orderId="BOSS_WH_SO_SHIP" orderItemSeqId="01" shipmentId="BOSS_WH_SHIP_SHIP"
             issuedDate="2026-10-29 00:00:00" quantity="2"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_ISS_SHIP" assetId="BOSS_WH_SHIP_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_ISS_SHIP" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHIP_STOCK"
             productId="BOSS_WH_SHIPPED" effectiveDate="2026-10-29 00:00:00" quantityOnHandDiff="-2"
             availableToPromiseDiff="-2" assetIssuanceId="BOSS_WH_ISS_SHIP" shipmentId="BOSS_WH_SHIP_SHIP"/>
     <!-- its sales invoice (in process), which InvoiceDetail's Warehouse context shows with the shipment it bills -->
@@ -637,28 +635,28 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="AstAvailable" productId="BOSS_WH_SHEET" lotId="BOSS_WH_LOT_SHEET" facilityId="ZIRET_WH"
             locationSeqId="01010201" ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0"
             availableToPromiseTotal="0" acquireCost="8" acquireCostUomId="USD" receivedDate="2026-09-01 12:00:00"/>
-    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_WH_SHEET_RCPT1" assetId="BOSS_WH_SHEET_STOCK"
+    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_WH_SHEET_RCPT1" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHEET_STOCK"
             productId="BOSS_WH_SHEET" shipmentId="BOSS_WH_SHIP_SHEET_IN" quantityAccepted="50"
             receivedDate="2026-09-01 12:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_RCPT1" assetId="BOSS_WH_SHEET_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_RCPT1" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHEET_STOCK"
             productId="BOSS_WH_SHEET" effectiveDate="2026-09-01 12:00:00" quantityOnHandDiff="50" availableToPromiseDiff="50"
             assetReceiptId="BOSS_WH_SHEET_RCPT1" shipmentId="BOSS_WH_SHIP_SHEET_IN"/>
-    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_WH_SHEET_RCPT2" assetId="BOSS_WH_SHEET_STOCK"
+    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_WH_SHEET_RCPT2" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHEET_STOCK"
             productId="BOSS_WH_SHEET" shipmentId="BOSS_WH_SHIP_SHEET_IN" quantityAccepted="20" quantityRejected="1"
             receivedDate="2026-09-12 12:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_RCPT2" assetId="BOSS_WH_SHEET_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_RCPT2" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHEET_STOCK"
             productId="BOSS_WH_SHEET" effectiveDate="2026-09-12 12:00:00" quantityOnHandDiff="20" availableToPromiseDiff="20"
             assetReceiptId="BOSS_WH_SHEET_RCPT2" shipmentId="BOSS_WH_SHIP_SHEET_IN"/>
-    <mantle.product.issuance.AssetIssuance assetIssuanceId="BOSS_WH_SHEET_ISS" assetId="BOSS_WH_SHEET_STOCK"
+    <mantle.product.issuance.AssetIssuance assetIssuanceId="BOSS_WH_SHEET_ISS" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHEET_STOCK"
             productId="BOSS_WH_SHEET" shipmentId="BOSS_WH_SHIP_SHEET_OUT" facilityId="ZIRET_WH" quantity="12"
             issuedDate="2026-09-15 12:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_ISS" assetId="BOSS_WH_SHEET_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_ISS" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHEET_STOCK"
             productId="BOSS_WH_SHEET" effectiveDate="2026-09-15 12:00:00" quantityOnHandDiff="-12"
             availableToPromiseDiff="-12" assetIssuanceId="BOSS_WH_SHEET_ISS" shipmentId="BOSS_WH_SHIP_SHEET_OUT"/>
-    <mantle.product.asset.PhysicalInventory physicalInventoryId="BOSS_WH_SHEET_SCRAP" statusId="PIComplete"
+    <mantle.product.asset.PhysicalInventory physicalInventoryId="BOSS_WH_SHEET_SCRAP" organizationPartyId="ORG_ZIZI_RETAIL" statusId="PIComplete"
             facilityId="ZIRET_WH" physicalInventoryDate="2026-09-20 12:00:00" scrapIndicator="Y"
             comments="Torn sheet scrapped"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_SCRAP" assetId="BOSS_WH_SHEET_STOCK"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_SCRAP" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHEET_STOCK"
             productId="BOSS_WH_SHEET" effectiveDate="2026-09-20 12:00:00" quantityOnHandDiff="-0.5"
             availableToPromiseDiff="-0.5" physicalInventoryId="BOSS_WH_SHEET_SCRAP" varianceReasonEnumId="InVrDamaged"/>
 

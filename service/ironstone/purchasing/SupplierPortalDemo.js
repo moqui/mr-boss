@@ -50,6 +50,7 @@ function load() {
             "mantle.request.Request",
             {requestId},
             {
+                organizationPartyId: org,
                 requestTypeEnumId: "RqtPurchaseRfq",
                 requestName: "Spring reset widgets",
                 description: "Demo product one-one, boxed in tens.",
@@ -58,11 +59,6 @@ function load() {
                 responseRequiredDate: new Date(Date.now() + 10 * 86400000),
                 currencyUomId: "USD"
             }
-        )
-        createOnce(
-            "mantle.request.RequestParty",
-            {requestId, partyId: org, roleTypeId: "OrgInternal", fromDate: "2026-11-01 00:00:00"},
-            {}
         )
         createOnce(
             "mantle.request.RequestItem",

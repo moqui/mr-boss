@@ -26,15 +26,15 @@ feature("the demo requests are cases: their profiles, the Privacy request in the
             ),
             privacy: ec.entity.find("mantle.request.Request").condition("requestId", ids.privacyCaseId).one().requestCategoryId,
             org: ec.entity
-                .find("mantle.request.RequestParty")
-                .condition({requestId: ids.thermostatCaseId, roleTypeId: "OrgInternal"})
+                .find("mantle.request.Request")
+                .condition({requestId: ids.thermostatCaseId})
                 .one()
         }))
     },
     then({profiles, privacy, org}) {
         profiles.length == 5
         privacy == ids.privacyQueueId
-        org.partyId == ids.organizationId
+        org.organizationPartyId == ids.organizationId
     }
 })
 

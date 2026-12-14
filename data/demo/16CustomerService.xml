@@ -36,13 +36,13 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.asset.Asset assetId="BOSS_CS_THERMO_1" productId="BOSS_CS_THERMOSTAT" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" serialNumber="CS-THERMO-1001" statusId="AstAvailable" facilityId="ZIRET_WH"
             ownerPartyId="ORG_ZIZI_RETAIL" acquireCost="70.00" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00">
-        <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_THERMO_1" effectiveDate="2026-09-01 00:00:00"
+        <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_THERMO_1" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="2026-09-01 00:00:00"
                 quantityOnHandDiff="1" availableToPromiseDiff="1"/>
     </mantle.product.asset.Asset>
     <mantle.product.asset.Asset assetId="BOSS_CS_THERMO_2" productId="BOSS_CS_THERMOSTAT" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" serialNumber="CS-THERMO-1002" statusId="AstAvailable" facilityId="ZIRET_WH"
             ownerPartyId="ORG_ZIZI_RETAIL" acquireCost="70.00" acquireCostUomId="USD" receivedDate="2026-09-02 00:00:00">
-        <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_THERMO_2" effectiveDate="2026-09-02 00:00:00"
+        <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_THERMO_2" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="2026-09-02 00:00:00"
                 quantityOnHandDiff="1" availableToPromiseDiff="1"/>
     </mantle.product.asset.Asset>
     <mantle.product.Product productId="BOSS_CS_FILTER" pseudoId="CS-FILTER" productTypeEnumId="PtAsset"
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.asset.Asset assetId="BOSS_CS_FILTER_A" productId="BOSS_CS_FILTER" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
             acquireCost="6.00" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00">
-        <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_FILTER_A" effectiveDate="2026-09-01 00:00:00"
+        <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_FILTER_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="2026-09-01 00:00:00"
                 quantityOnHandDiff="40" availableToPromiseDiff="40"/>
     </mantle.product.asset.Asset>
     <!-- another organization's: Ziziwork Services' customer and its open order -->
@@ -179,7 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.asset.Asset assetId="BOSS_CS_FILTER_PLUS_A" productId="BOSS_CS_FILTER_PLUS" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
             acquireCost="6.50" acquireCostUomId="USD" receivedDate="2026-09-01 00:00:00">
-        <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_FILTER_PLUS_A" effectiveDate="2026-09-01 00:00:00"
+        <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_FILTER_PLUS_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="2026-09-01 00:00:00"
                 quantityOnHandDiff="20" availableToPromiseDiff="20"/>
     </mantle.product.asset.Asset>
     <!-- Customer Service P10 (F55): Ziziwork's sales orders (Retail's among them, which inherit the company's preference) count

@@ -140,27 +140,24 @@ along with this software (see the LICENSE.md file). If not, see
         work order (with maint.reader's report of the same fault linked to it) and the compressor's oil leak not yet triaged; and the
         Facilities maintenance team's intake plus tag (maintenance+facilities@...), for the createMaintenanceRequest mail rule -->
     <mantle.party.PartySetting partyId="BOSS_MNT_TEAM" partySettingTypeId="MntIntakePlusTag" settingValue="facilities"/>
-    <mantle.request.Request requestId="BOSS_MNT_REQ_AHU" requestTypeEnumId="RqtMaintenance" statusId="ReqReviewed" priority="2"
+    <mantle.request.Request requestId="BOSS_MNT_REQ_AHU" organizationPartyId="ORG_ZIZI_SERVICES" requestTypeEnumId="RqtMaintenance" statusId="ReqReviewed" priority="2"
             requestName="Air handler dripping water" description="Water on the floor under the air handler in the mechanical room"
             requestDate="2026-11-10 07:30:00" filedByPartyId="BOSS_MNT_REQUESTER" requestResolutionEnumId="RrUnresolved"/>
     <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_01" requestId="BOSS_MNT_REQ_AHU" partyId="BOSS_MNT_REQUESTER" roleTypeId="Reporter" fromDate="2026-11-10 07:30:00"/>
-    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_02" requestId="BOSS_MNT_REQ_AHU" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 07:30:00"/>
     <mantle.request.RequestRecord requestId="BOSS_MNT_REQ_AHU" recordEntityName="mantle.product.asset.Asset" recordId="BOSS_MNT_AIR_HANDLER"
             linkedDate="2026-11-10 07:30:00"/>
     <mantle.request.RequestWorkEffort requestId="BOSS_MNT_REQ_AHU" workEffortId="BOSS_MNT_WO_AHU"/>
-    <mantle.request.Request requestId="BOSS_MNT_REQ_AHU2" requestTypeEnumId="RqtMaintenance" statusId="ReqReviewed" priority="5"
+    <mantle.request.Request requestId="BOSS_MNT_REQ_AHU2" organizationPartyId="ORG_ZIZI_SERVICES" requestTypeEnumId="RqtMaintenance" statusId="ReqReviewed" priority="5"
             requestName="Air handler rattles" requestDate="2026-11-10 07:45:00" filedByPartyId="BOSS_MNT_READER"
             requestResolutionEnumId="RrUnresolved"/>
     <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_03" requestId="BOSS_MNT_REQ_AHU2" partyId="BOSS_MNT_READER" roleTypeId="Reporter" fromDate="2026-11-10 07:45:00"/>
-    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_04" requestId="BOSS_MNT_REQ_AHU2" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 07:45:00"/>
     <mantle.request.RequestRecord requestId="BOSS_MNT_REQ_AHU2" recordEntityName="mantle.product.asset.Asset" recordId="BOSS_MNT_AIR_HANDLER"
             linkedDate="2026-11-10 07:45:00"/>
     <mantle.request.RequestWorkEffort requestId="BOSS_MNT_REQ_AHU2" workEffortId="BOSS_MNT_WO_AHU"/>
-    <mantle.request.Request requestId="BOSS_MNT_REQ_COMP" requestTypeEnumId="RqtMaintenance" statusId="ReqSubmitted" priority="2"
+    <mantle.request.Request requestId="BOSS_MNT_REQ_COMP" organizationPartyId="ORG_ZIZI_SERVICES" requestTypeEnumId="RqtMaintenance" statusId="ReqSubmitted" priority="2"
             requestName="Compressor leaking oil" description="A puddle of oil under the compressor"
             requestDate="2026-11-11 06:50:00" filedByPartyId="BOSS_MNT_REQUESTER" requestResolutionEnumId="RrUnresolved"/>
     <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_05" requestId="BOSS_MNT_REQ_COMP" partyId="BOSS_MNT_REQUESTER" roleTypeId="Reporter" fromDate="2026-11-11 06:50:00"/>
-    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_06" requestId="BOSS_MNT_REQ_COMP" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-11 06:50:00"/>
     <mantle.request.RequestRecord requestId="BOSS_MNT_REQ_COMP" recordEntityName="mantle.product.asset.Asset" recordId="BOSS_MNT_COMPRESSOR"
             linkedDate="2026-11-11 06:50:00"/>
 
@@ -288,24 +285,24 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.asset.Asset assetId="BOSS_MNT_STOCK_GASKET" assetTypeEnumId="AstTpInventory" statusId="AstAvailable" ownerPartyId="ORG_ZIZI_SERVICES"
             productId="BOSS_MNT_PART_GASKET" facilityId="BOSS_PRD_WH" locationSeqId="PICK" hasQuantity="Y" quantityOnHandTotal="4"
             availableToPromiseTotal="4" acquireCost="9.75" acquireCostUomId="USD" receivedDate="2026-10-01 09:00:00"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_FILTER" assetId="BOSS_MNT_STOCK_FILTER" productId="BOSS_MNT_PART_FILTER"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_FILTER" organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_STOCK_FILTER" productId="BOSS_MNT_PART_FILTER"
             effectiveDate="2026-10-01 09:00:00" quantityOnHandDiff="6" availableToPromiseDiff="6"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_BELT" assetId="BOSS_MNT_STOCK_BELT" productId="BOSS_MNT_PART_BELT"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_BELT" organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_STOCK_BELT" productId="BOSS_MNT_PART_BELT"
             effectiveDate="2026-10-01 09:00:00" quantityOnHandDiff="4" availableToPromiseDiff="4"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_GASKET" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_GASKET" organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
             effectiveDate="2026-10-01 09:00:00" quantityOnHandDiff="5" availableToPromiseDiff="5"/>
     <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MNT_WO_AHU" productId="BOSS_MNT_PART_GASKET" workEffortProductId="BOSS_62_WEP_2" fromDate="2026-11-11 08:30:00"
             typeEnumId="WeptConsume" estimatedQuantity="3" quantityUomId="OTH_ea" requiredDate="2026-11-11 12:00:00" sourceFacilityId="BOSS_PRD_WH"/>
-    <mantle.product.issuance.AssetIssuance assetIssuanceId="BOSS_MNT_ISS_AHU" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
+    <mantle.product.issuance.AssetIssuance assetIssuanceId="BOSS_MNT_ISS_AHU" organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
             workEffortId="BOSS_MNT_WO_AHU" assetMaintenanceId="BOSS_MNT_AM_AHU" issuedByUserId="BOSS_MNT_TECH" issuedDate="2026-11-11 10:00:00"
             quantity="2" enteredQuantity="2" appliedConversionFactor="1"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_GASKET_ISS" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_GASKET_ISS" organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
             effectiveDate="2026-11-11 10:00:00" quantityOnHandDiff="-2" availableToPromiseDiff="-2" workEffortId="BOSS_MNT_WO_AHU"
             assetIssuanceId="BOSS_MNT_ISS_AHU"/>
-    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_MNT_RCT_AHU" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
+    <mantle.product.receipt.AssetReceipt assetReceiptId="BOSS_MNT_RCT_AHU" organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
             workEffortId="BOSS_MNT_WO_AHU" sourceAssetIssuanceId="BOSS_MNT_ISS_AHU" receivedByUserId="BOSS_MNT_TECH" receivedDate="2026-11-11 15:00:00"
             quantityAccepted="1" enteredQuantity="1" appliedConversionFactor="1" itemDescription="One gasket left over"/>
-    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_GASKET_RET" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
+    <mantle.product.asset.AssetDetail assetDetailId="BOSS_MNT_AD_GASKET_RET" organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_STOCK_GASKET" productId="BOSS_MNT_PART_GASKET"
             effectiveDate="2026-11-11 15:00:00" quantityOnHandDiff="1" availableToPromiseDiff="1" workEffortId="BOSS_MNT_WO_AHU"
             assetReceiptId="BOSS_MNT_RCT_AHU"/>
     <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MNT_WO_COMP_OIL" productId="BOSS_MNT_PART_FILTER" workEffortProductId="BOSS_62_WEP_3" fromDate="2026-11-10 09:00:00"
@@ -431,19 +428,16 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.ProductPrice productPriceId="BOSS_MNT_PRC_REWIND" productId="BOSS_MNT_PRD_REWIND" vendorPartyId="BOSS_MNT_SUP_REWIND"
             pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent" fromDate="2026-01-01 00:00:00" minQuantity="1" price="480"
             priceUomId="USD"/>
-    <mantle.request.Request requestId="BOSS_MNT_PREQ_MOTOR" requestTypeEnumId="RqtPurchase" statusId="ReqInProgress"
+    <mantle.request.Request requestId="BOSS_MNT_PREQ_MOTOR" organizationPartyId="ORG_ZIZI_SERVICES" requestTypeEnumId="RqtPurchase" statusId="ReqInProgress"
             requestName="Rewind the compressor motor" description="For maintenance work order BOSS_MNT_WO_MOTOR"
             requestDate="2026-11-10 09:00:00" responseRequiredDate="2026-11-20 00:00:00" currencyUomId="USD" filedByPartyId="BOSS_MNT_PLANNER"/>
-    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_07" requestId="BOSS_MNT_PREQ_MOTOR" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 09:00:00"/>
     <mantle.request.RequestItem requestId="BOSS_MNT_PREQ_MOTOR" requestItemSeqId="01" statusId="ReqInProgress" productId="BOSS_MNT_PRD_REWIND"
             description="Motor rewind (outside service)" quantity="1" quantityUomId="OTH_ea" requiredByDate="2026-11-20 00:00:00"
             supplierPartyId="BOSS_MNT_SUP_REWIND"/>
     <mantle.request.RequestWorkEffort requestId="BOSS_MNT_PREQ_MOTOR" workEffortId="BOSS_MNT_WO_MOTOR"/>
-    <mantle.request.requirement.Requirement requirementId="BOSS_MNT_RQMT_REWIND" requirementTypeEnumId="RqTpProduct" statusId="RqmtStOrdered"
+    <mantle.request.requirement.Requirement requirementId="BOSS_MNT_RQMT_REWIND" organizationPartyId="ORG_ZIZI_SERVICES" requirementTypeEnumId="RqTpProduct" statusId="RqmtStOrdered"
             productId="BOSS_MNT_PRD_REWIND" description="Motor rewind (outside service)" quantity="1" requiredByDate="2026-11-20 00:00:00"/>
     <mantle.request.requirement.RequirementRequestItem requirementId="BOSS_MNT_RQMT_REWIND" requestId="BOSS_MNT_PREQ_MOTOR" requestItemSeqId="01"/>
-    <mantle.request.requirement.RequirementParty requirementPartyId="BOSS_RQMP_62_01" requirementId="BOSS_MNT_RQMT_REWIND" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal"
-            fromDate="2026-11-10 09:00:00"/>
     <mantle.order.OrderHeader orderId="BOSS_MNT_PO_REWIND" orderName="Compressor motor rewind" statusId="OrderPlaced"
             entryDate="2026-11-11 10:00:00" placedDate="2026-11-11 10:00:00" currencyUomId="USD" grandTotal="480"/>
     <mantle.order.OrderPart orderId="BOSS_MNT_PO_REWIND" orderPartSeqId="01" statusId="OrderPlaced" vendorPartyId="BOSS_MNT_SUP_REWIND"

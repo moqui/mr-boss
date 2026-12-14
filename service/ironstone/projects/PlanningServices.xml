@@ -1316,11 +1316,11 @@ along with this software (see the LICENSE.md file). If not, see
             // the holidays of the organizations of the projects drawn (WepHoliday days), a year back and two ahead
             const holidays = (projectIds) => {
                 const owners = Array.from(new Set(Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', projectIds.concat(['_NA_']))
-                        .selectField('workEffortId,ownerPartyId').list()).map((row) => row.ownerPartyId).filter((id) => id)))
+                        .selectField('workEffortId,organizationPartyId').list()).map((row) => row.organizationPartyId).filter((id) => id)))
                 if (!owners.length) return []
                 const from = ec.l10n.parseDate(String(Number(todayText.substring(0, 4)) - 1) + todayText.substring(4), 'yyyy-MM-dd')
                 const thru = ec.l10n.parseDate(String(Number(todayText.substring(0, 4)) + 2) + todayText.substring(4), 'yyyy-MM-dd')
-                return Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('purposeEnumId', 'WepHoliday').condition('ownerPartyId', 'in', owners)
+                return Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('purposeEnumId', 'WepHoliday').condition('organizationPartyId', 'in', owners)
                         .condition('allDayStart', 'greater-equals', from).condition('allDayStart', 'less-equals', thru).selectField('allDayStart,workEffortName').list())
                         // a date field reaches a script as the epoch millis of its UTC midnight (impl-projects.md F79)
                         .map((row) => ({day: new Date(toMillis(row.allDayStart)).toISOString().slice(0, 10), name: row.workEffortName || L('Holiday')}))

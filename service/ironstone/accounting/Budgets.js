@@ -94,12 +94,10 @@ function totals(budgets) {
 
 function budgets(p) {
     const scope = access(p)
-    const periods = Array.from(
-        find("mantle.party.time.TimePeriod").condition("partyId", "in", organizations(scope)).selectField("timePeriodId").list()
-    ).map(row => row.timePeriodId)
+    const owners = organizations(scope)
     const query = () => {
         let query = searched(
-            find("mantle.other.budget.Budget").condition("timePeriodId", "in", periods.length ? periods : ["_DENIED_"]),
+            find("mantle.other.budget.Budget").condition("organizationPartyId", "in", owners.length ? owners : ["_DENIED_"]),
             ["budgetId", "description"],
             p.text
         )
@@ -129,15 +127,15 @@ function budgets(p) {
             )
             .list())
             revisionCounts[row.budgetId] = Math.max(revisionCounts[row.budgetId] ?? -1, Number(row.revisionSeqId))
-    const names = policy.lib.partyNames(Object.values(periodRows).map(row => row.partyId))
+    const names = policy.lib.partyNames(page.rows.map(row => row.organizationPartyId))
     const records = page.rows.map(row => {
         const period = periodRows[row.timePeriodId]
         const revision = revisionCounts[row.budgetId]
         return Object.assign(lib.plain(row), statusOf(row.statusId), {
             title: row.description || row.budgetId,
             periodName: period?.periodName || row.timePeriodId,
-            organizationPartyId: period?.partyId,
-            organizationName: names[period?.partyId] || period?.partyId || "",
+            organizationPartyId: row.organizationPartyId,
+            organizationName: names[row.organizationPartyId] || row.organizationPartyId || "",
             typeText: types[row.budgetTypeEnumId] || "",
             totalAmount: sums[row.budgetId] ?? toDecimal(0),
             revisionText: revision == null ? "" : revision === 0 ? "Approved" : "Revision " + revision
@@ -154,7 +152,7 @@ function budgetDetail(p) {
     const empty = {recordFound: false, budget: {}, accountRows: [], revisionRows: [], partyRows: [], commitmentRows: []}
     const budget = p.budgetId ? one("mantle.other.budget.Budget", {budgetId: p.budgetId}) : null
     const period = budget?.timePeriodId ? one("mantle.party.time.TimePeriod", {timePeriodId: budget.timePeriodId}) : null
-    if (!budget || !period || !scope.allowedOrganizationPartyIds.includes(period.partyId)) return empty
+    if (!budget?.organizationPartyId || budget.organizationPartyId !== period?.partyId || !scope.allowedOrganizationPartyIds.includes(budget.organizationPartyId)) return empty
     const amounts = policy.call("mantle.other.BudgetServices.get#BudgetAmounts", {
         budgetId: p.budgetId,
         revisionSeqId: p.revisionSeqId || null

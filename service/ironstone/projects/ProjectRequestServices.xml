@@ -126,24 +126,28 @@ along with this software (see the LICENSE.md file). If not, see
             const reach = []
             if (vis.allProjects) reach.push(cf.makeCondition('rootWorkEffortId', 'is-not-null', null))
             else if (Array.from(vis.visibleProjectIds || []).length) reach.push(cf.makeCondition('rootWorkEffortId', 'in', Array.from(vis.visibleProjectIds)))
-            const triaged = new Set()
+            const triaged = []
             const orgIds = Array.from(vis.orgIds || [])
             for (const orgId of ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('organizationsWith', {settingTypeId: 'ProjIntake',
-                    organizationPartyIdList: vis.allProjects ? null : orgIds}).organizationPartyIdList)
-                for (const id of Array.from(ec.service.sync().name('mantle.request.RequestServices.get#IntakeSettings').parameters({organizationPartyId: orgId})
-                        .call()?.settings?.triagedTypes || [])) triaged.add(id)
+                    organizationPartyIdList: vis.allProjects ? null : orgIds}).organizationPartyIdList) {
+                const types = Array.from(ec.service.sync().name('mantle.request.RequestServices.get#IntakeSettings').parameters({organizationPartyId: orgId})
+                        .call()?.settings?.triagedTypes || [])
+                // Unassigned intake can be triaged by type. A named organization must itself triage that type.
+                if (types.length) triaged.push(cf.makeCondition([cf.makeCondition('requestTypeEnumId', 'in', types),
+                    cf.makeCondition([cf.makeCondition('organizationPartyId', 'equals', null), cf.makeCondition('organizationPartyId', 'equals', orgId)], 'or')], 'and'))
+            }
             // a request in a service queue (a case, or one held for review there) is Customer Service's, not Projects' triage (impl-customer-service P6)
-            const serviceQueueIds = triaged.size ? Array.from(new Set(Array.from(ec.entity.find('mantle.request.support.ServiceQueue')
+            const serviceQueueIds = triaged.length ? Array.from(new Set(Array.from(ec.entity.find('mantle.request.support.ServiceQueue')
                     .condition(cf.makeCondition('fromDate', 'is-not-null', null)).conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp)
                     .selectField('requestCategoryId').disableAuthz().list()).map((row) => row.requestCategoryId))) : []
-            if (triaged.size) reach.push(cf.makeCondition([cf.makeCondition('rootWorkEffortId', 'equals', null), cf.makeCondition('requestTypeEnumId', 'in', Array.from(triaged)),
+            if (triaged.length) reach.push(cf.makeCondition([cf.makeCondition('rootWorkEffortId', 'equals', null), cf.makeCondition(triaged, 'or'),
                 cf.makeCondition([cf.makeCondition('requestCategoryId', 'equals', null), cf.makeCondition('requestCategoryId', 'not-in', serviceQueueIds.length ? serviceQueueIds : ['_NONE_'])], 'or')], 'and'))
             if (!reach.length) return
             let find = ec.entity.find('mantle.request.Request').condition(cf.makeCondition(reach, 'or'))
             // a purchase RFQ is in no Projects list (impl-purchasing P11, R-PUR-13), nor a customer's request for quote (Sales',
             // impl-sales P8 review)
             find = find.condition(cf.makeCondition([cf.makeCondition('requestTypeEnumId', 'is-null', null),
-                    cf.makeCondition('requestTypeEnumId', 'not-in', ['RqtPurchaseRfq', 'RqtQuote'])], 'or'))
+                    cf.makeCondition('requestTypeEnumId', 'not-in', ['RqtPurchaseRfq', 'RqtQuote', 'RqtHrCase'])], 'or'))
             if (rootWorkEffortId) find = find.condition('rootWorkEffortId', rootWorkEffortId)
             else if (noProject) find = find.condition('rootWorkEffortId', null)
             const all = Array.from(find.orderBy('-lastUpdatedStamp').limit(5000).list())

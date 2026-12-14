@@ -425,7 +425,7 @@ function readCustomer(partyId) {
     return {owners: [], customers: [partyId], shared: true, label: partyName(partyId), detail: party.pseudoId || ""}
 }
 
-// A case (P2): a request with a CaseProfile; its owner is its organization (the OrgInternal party, F74), its customer the
+// A case (P2): a request with a CaseProfile; its owner is its organization (organizationPartyId, F74), its customer the
 // Customer party, and its queue and assignee decide whether the user sees it (recordOf).
 function readCase(requestId) {
     const profile = one("mantle.request.support.CaseProfile", {requestId})
@@ -435,7 +435,7 @@ function readCase(requestId) {
     const roleOf = roleTypeId => parties.find(row => row.roleTypeId === roleTypeId)?.partyId || null
     const customerPartyId = roleOf("Customer")
     return {
-        owners: [roleOf("OrgInternal")],
+        owners: [request.organizationPartyId],
         customers: customerPartyId ? [customerPartyId] : [],
         shared: false,
         queueId: request.requestCategoryId || null,
@@ -453,19 +453,15 @@ function readCase(requestId) {
     }
 }
 
-// P10: an order change, the RqtOrderChange Request of a sales order: its organization the OrgInternal party, its customers
+// P10: an order change, the RqtOrderChange Request of a sales order: its organization the seller, its customers
 // the Customer parties (mantle.order.OrderChangeServices checks the order and the permission of the change's kind again).
 function readOrderChange(requestId) {
     const request = one("mantle.request.Request", {requestId})
     if (!request || request.requestTypeEnumId !== "RqtOrderChange" || !request.orderId) return null
-    const parties = rows("mantle.request.RequestParty", {requestId}).filter(row => lib.active(row))
     const order = readOrder(request.orderId)
     if (!order) return null
     return {
-        owners: parties
-            .filter(row => row.roleTypeId === "OrgInternal")
-            .map(row => row.partyId)
-            .concat(order.owners),
+        owners: [request.organizationPartyId],
         customers: order.customers,
         label: request.requestName || requestId,
         detail: [order.customers.map(partyName).join(", "), statusText(request.statusId)].filter(Boolean).join(" · ")

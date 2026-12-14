@@ -109,6 +109,7 @@ feature("Create RFQ on a mail message makes the rep's request with the message o
             again,
             requestId,
             parties,
+            organizationPartyId: system(() => ec.entity.find("mantle.request.Request").condition("requestId", requestId).one().organizationPartyId),
             after: requestsOf(MESSAGE)
         }
     },
@@ -127,7 +128,7 @@ feature("Create RFQ on a mail message makes the rep's request with the message o
         r.again.json.messageInfos[0].message.includes("Already request for quote")
         r.after.length == 1
         r.after[0].requestName == "Price for 6 gondola ends"
-        r.parties.includes("OrgInternal:" + ids.organizationId)
+        r.organizationPartyId == ids.organizationId
         r.parties.includes("SalesRepresentative:BOSS_SAL_REP")
         // the sender is Wingtip's own address: Wingtip is the customer, no party made
         r.parties.includes("Customer:" + ids.accounts.wingtip)

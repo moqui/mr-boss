@@ -305,7 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.asset.Asset assetId="BOSS_SAL_WH_UPGRADE" productId="BOSS_SAL_PRD_UPGRADE" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" statusId="AstAvailable" facilityId="BOSS_SAL_WH" locationSeqId="01010101"
             ownerPartyId="ORG_ZIZI_SALES" acquireCost="700.00" acquireCostUomId="USD" receivedDate="2026-10-01 00:00:00">
-        <mantle.product.asset.AssetDetail assetDetailId="BOSS_SAL_WH_UPGRADE" effectiveDate="2026-10-01 00:00:00"
+        <mantle.product.asset.AssetDetail assetDetailId="BOSS_SAL_WH_UPGRADE" organizationPartyId="ORG_ZIZI_SALES" effectiveDate="2026-10-01 00:00:00"
                 quantityOnHandDiff="12" availableToPromiseDiff="12"/>
     </mantle.product.asset.Asset>
     <!-- Wingtip Traders' own price of Demo Product One-One from Retail (a customer price a rep reads through the quote) -->
@@ -379,11 +379,10 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.order.SalesQuoteServices.create-QuoteRequestFromEmail emailMessageId="BOSS_SAL_MSG_RFQ" emailAccountId="BOSS_SAL_INTAKE_MAIL"
             emailRuleId="BOSS_SAL_RFQ_RULE" ruleOwnerUserId="BOSS_SAL_MANAGER" value="BOSS_SAL_TEAM_EAST"/>
     <!-- sales.rep's request from Wingtip's Dana Morales by phone: three lines, the last one described only (no product yet) -->
-    <mantle.request.Request requestId="BOSS_SAL_RFQ_WINGTIP" requestTypeEnumId="RqtQuote" statusId="ReqSubmitted"
+    <mantle.request.Request requestId="BOSS_SAL_RFQ_WINGTIP" organizationPartyId="ORG_ZIZI_RETAIL" requestTypeEnumId="RqtQuote" statusId="ReqSubmitted"
             requestName="Wingtip stockroom shelving" requestDate="2026-11-12 15:30:00" responseRequiredDate="2026-11-30 00:00:00"
             salesChannelEnumId="ScPhone" requestResolutionEnumId="RrUnresolved" priority="5"
             description="Dana asked by phone for shelving for the new stockroom and one display unit, with delivery and installation."/>
-    <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_01" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal" fromDate="2026-11-12 15:30:00"/>
     <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_02" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_ACC_WINGTIP" roleTypeId="Customer" fromDate="2026-11-12 15:30:00"/>
     <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_03" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_CON_DANA" roleTypeId="Contact" fromDate="2026-11-12 15:30:00"/>
     <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_04" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative" fromDate="2026-11-12 15:30:00"/>

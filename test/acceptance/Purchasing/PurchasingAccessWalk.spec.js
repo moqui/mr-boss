@@ -179,22 +179,17 @@ function records(side) {
         orderPartSeqId: order.orderPartSeqId,
         destinationFacilityId: s.facility
     }).shipmentId
-    // a purchase request of the organization (its OrgInternal party)
+    // a purchase request of the organization
     out.requestId = "BOSS_PUR_P17_REQ_" + side.toUpperCase() + "_" + stamp
     call("create#mantle.request.Request", {
         requestId: out.requestId,
+        organizationPartyId: s.org,
         requestTypeEnumId: "RqtPurchase",
         statusId: "ReqSubmitted",
         requestName: `${s.text} request`,
         facilityId: s.facility,
         currencyUomId: "USD",
         filedByPartyId: "BOSS_PUR_REQUESTER"
-    })
-    call("create#mantle.request.RequestParty", {
-        requestId: out.requestId,
-        partyId: s.org,
-        roleTypeId: "OrgInternal",
-        fromDate: since
     })
     call("create#mantle.request.RequestItem", {
         requestId: out.requestId,
@@ -210,6 +205,7 @@ function records(side) {
     out.rfqId = "BOSS_PUR_P17_RFQ_" + side.toUpperCase() + "_" + stamp
     call("create#mantle.request.Request", {
         requestId: out.rfqId,
+        organizationPartyId: s.org,
         requestTypeEnumId: "RqtPurchaseRfq",
         statusId: "ReqSubmitted",
         requestName: `${s.text} RFQ`,
@@ -217,7 +213,6 @@ function records(side) {
         currencyUomId: "USD",
         filedByPartyId: "BOSS_PUR_BUYER"
     })
-    call("create#mantle.request.RequestParty", {requestId: out.rfqId, partyId: s.org, roleTypeId: "OrgInternal", fromDate: since})
     const quote = call("mantle.order.OrderServices.create#Order", {
         customerPartyId: s.org,
         vendorPartyId: s.supplier,

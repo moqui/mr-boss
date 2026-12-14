@@ -269,6 +269,8 @@ feature("who sees a project's request: the project's team triages it; one not on
         const hidden = sys(() => call("mantle.request.RequestServices.create#Request", { requestName: "BOSS_TEST Hiring plan question", rootWorkEffortId: "HIRE",
             statusId: "ReqSubmitted", filedByPartyId: "EX_JOHN_DOE" })).requestId
         made.hidden = hidden
+        made.other = sys(() => call("create#mantle.request.Request", { requestName: "BOSS_TEST Another organization's proposal",
+            requestTypeEnumId: "RqtProposal", organizationPartyId: "ORG_ZIZI_RETAIL", statusId: "ReqSubmitted" })).requestId
         return as("joe.developer", () => ({
             seen: render("apps/Projects/Requests/RequestDetail", { requestId: made.request }),
             triage: post("Requests/RequestDetail/triage", { requestId: made.request, triageAction: "priority", value: "3" }),
@@ -283,6 +285,7 @@ feature("who sees a project's request: the project's team triages it; one not on
         !notSeen.output.includes("Hiring plan question")
         list.includes(made.request)
         !list.includes(made.hidden)
+        !list.includes(made.other)
         one("mantle.request.Request", { requestId: made.hidden }).priority == 5
     },
 })

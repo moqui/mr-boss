@@ -20,7 +20,7 @@
                 statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
                 hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
                 acquireCost="58.00" acquireCostUomId="USD" receivedDate="1265184000000">
-            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_MX76_A" effectiveDate="1265184000000"
+            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_MX76_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="1265184000000"
                     quantityOnHandDiff="50" availableToPromiseDiff="50"/>
         </mantle.product.asset.Asset>
     </mantle.product.Product>
@@ -40,7 +40,7 @@
                 statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
                 hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
                 acquireCost="13.00" acquireCostUomId="USD" receivedDate="1265184000000">
-            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_RT12_A" effectiveDate="1265184000000"
+            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_RT12_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="1265184000000"
                     quantityOnHandDiff="50" availableToPromiseDiff="50"/>
         </mantle.product.asset.Asset>
     </mantle.product.Product>
@@ -60,7 +60,7 @@
                 statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
                 hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
                 acquireCost="4.00" acquireCostUomId="USD" receivedDate="1265184000000">
-            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_MC03_A" effectiveDate="1265184000000"
+            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_MC03_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="1265184000000"
                     quantityOnHandDiff="50" availableToPromiseDiff="50"/>
         </mantle.product.asset.Asset>
     </mantle.product.Product>
@@ -80,7 +80,7 @@
                 statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"
                 hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
                 acquireCost="2.00" acquireCostUomId="USD" receivedDate="1265184000000">
-            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_AF11_A" effectiveDate="1265184000000"
+            <mantle.product.asset.AssetDetail assetDetailId="ZIZI_AF11_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="1265184000000"
                     quantityOnHandDiff="50" availableToPromiseDiff="50"/>
         </mantle.product.asset.Asset>
     </mantle.product.Product>
