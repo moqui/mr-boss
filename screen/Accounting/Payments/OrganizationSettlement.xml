@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="reverseSettlement">
         <actions>
             <service-call name="mantle.account.OrganizationSettlementServices.reverse#OrganizationSettlement"
-                    in-map="{paymentId:paymentId, reason:reason}"/>
+                    in-map="{paymentId:paymentId, reason:reason, reversalDate:reversalDate || null}"/>
             <set field="previewId" from="null"/>
         </actions>
         <default-response url="."/>
@@ -261,6 +261,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="organizationPartyId" from="settlement.organizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="otherOrganizationPartyId" from="settlement.otherOrganizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="currencyUomId" from="settlement.currencyUomId"><default-field><hidden/></default-field></field>
+                                            <field name="reversalDate">
+                                                <default-field title="Reversal date" tooltip="Empty reverses it on the day it posted">
+                                                    <date-time type="date"/>
+                                                </default-field>
+                                            </field>
                                             <field name="reason">
                                                 <default-field title="Reason">
                                                     <text-line/>

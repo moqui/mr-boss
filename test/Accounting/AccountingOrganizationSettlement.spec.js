@@ -67,11 +67,14 @@ feature("treasury settles what two organizations owe each other from its screen 
             const reviewed = helper.page(path, {previewId}, "html")
             helper.page(path + "/confirmSettlement", review.confirmParameters)
             const done = context()
-            helper.page(path + "/reverseSettlement", {...pair, paymentId: done.review.paymentId, reason: "Wrong bank"})
-            return {balances, narrowed, entry, reviewed, review, done, after: context()}
+            helper.page(path + "/reverseSettlement", {...pair, paymentId: done.review.paymentId, reason: "Wrong bank",
+                reversalDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")})
+            const reversals = Array.from(ec.entity.find("mantle.ledger.transaction.AcctgTrans").condition("paymentId", done.review.paymentId)
+                .condition("reverseOfAcctgTransId", "is-not-null", null).disableAuthz().list()).length
+            return {balances, narrowed, entry, reviewed, review, done, reversals, after: context()}
         }, true, null)
     },
-    then({balances, narrowed, entry, reviewed, review, done, after}) {
+    then({balances, narrowed, entry, reviewed, review, done, reversals, after}) {
         balances.errors == []
         balances.output.includes("BOSS_DUE finance organization") && balances.output.includes(path + "?")
         narrowed.output.includes("not available") && !narrowed.output.includes("Review settlement")
@@ -80,7 +83,7 @@ feature("treasury settles what two organizations owe each other from its screen 
         reviewed.errors == []
         reviewed.output.includes("Confirm settlement") && review.canConfirm
         done.review.hasResults && done.review.paymentId && done.settlement.maySettle === false
-        done.settlement.rows.length === 1 && done.settlement.rows[0].mayReverse
+        done.settlement.rows.length === 1 && done.settlement.rows[0].mayReverse && done.settlement.rows[0].reversalDate === "" && reversals === 2
         after.settlement.maySettle && after.settlement.rows[0].statusText === "Void"
     }
 })

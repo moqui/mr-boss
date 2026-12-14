@@ -980,6 +980,7 @@ function organizationSettlement(parameters) {
                 Object.assign({}, row, {
                     directionText: nameOf(row.fromPartyId) + " → " + nameOf(row.toPartyId),
                     dateText: policy.bookDay(null, row.effectiveDate, pair.organizationPartyId),
+                    reversalDate: row.dayClosed ? today() : "",
                     amountText: amountOf(row),
                     statusText: statusText(row.statusId),
                     statusColor: statusColor(row.statusId),
