@@ -78,8 +78,8 @@ spec({
         ec.entity.find(SERVER).condition("emailServerId", relayId).deleteAll()
         ec.entity.find("moqui.server.ConnectionCheck").condition("adapterKey", "protocol").deleteAll()
         ec.entity
-            .find("moqui.server.OperationResult")
-            .condition("operationKind", "in", ["mailRetry", "mailReconcile"])
+            .find("moqui.service.OperationReceipt")
+            .condition("operationType", "in", ["mailRetry", "mailReconcile"])
             .deleteAll()
         ec.artifactExecution.enableAuthz()
         capture.reset()

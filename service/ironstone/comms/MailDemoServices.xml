@@ -280,8 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
                 store('moqui.basic.email.EmailAccount', {emailAccountId: SHARED, ownerUserId: 'EX_JOHN_DOE', accountKindEnumId: 'EakShared',
                     emailServerId: 'BOSS_DEMO_MAIL_SRV', ownsEmailServer: 'Y', emailAddress: 'support@ziziwork.example', accountName: 'Support',
                     recordFilingEnumId: 'ErfAllMatches', syncWindowDays: 365, statusId: 'EasAuthFailed', sequenceNum: 2, lastSyncDate: ago(26),
-                    lastSyncError: 'IMAP imap.ziziwork.example:993: Authentication failed: [AUTHENTICATIONFAILED] Invalid credentials (Failure)',
-                    syncLockedUntil: null, syncLockedBy: null})
+                    lastSyncError: 'IMAP imap.ziziwork.example:993: Authentication failed: [AUTHENTICATIONFAILED] Invalid credentials (Failure)'})
                 const FOLDERS = [['INBOX', 'Inbox', 'EfkInbox', 'INBOX'], ['DRAFTS', 'Drafts', 'EfkDrafts', 'Drafts'], ['SENT', 'Sent', 'EfkSent', 'Sent'],
                     ['ARCHIVE', 'Archive', 'EfkArchive', 'Archive'], ['JUNK', 'Junk', 'EfkJunk', 'Junk'], ['TRASH', 'Trash', 'EfkTrash', 'Trash']]
                 FOLDERS.forEach(([key, name, kind, path], index) => store('moqui.basic.email.EmailFolder', {emailFolderId: 'BOSS_DEMO_MAIL_S_' + key,

@@ -1234,8 +1234,8 @@ along with this software (see the LICENSE.md file). If not, see
                     if (ec.message.hasError()) return
                     if (claim.duplicate) {
                         // the ref's row locked, and its answer read again under the lock, so an overlapping resend sees this one's
-                        const row = ec.entity.find('moqui.basic.client.ClientRequestRef').condition({userId: ec.user.userId, serviceName: SEND_REF, clientRef: ref})
-                                .forUpdate(true).disableAuthz().one()
+                        const receipts = ec.resource.script('component://framework/service/org/moqui/OperationReceipt.js')
+                        const row = receipts.previous(receipts.client(SEND_REF, ref), true)
                         let kept = claim.result || {}
                         try { kept = row?.resultJson ? JSON.parse(row.resultJson) : kept } catch (err) { kept = claim.result || {} }
                         const keptIds = Array.from(kept.communicationEventIdList || []).map(String)

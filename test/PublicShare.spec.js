@@ -155,23 +155,26 @@ feature("a folder link's zip is kept and sent again, replaced when the folder ch
             // a third requester: the build claim. A build leaves no claim; a live claim answers "being prepared"; a stale one
             // (a build that died) does not hold the zip back
             ec.user.context.passRequester = "spec-zip-c-" + run
-            const claims = (prefix) => sys(() => ec.entity.find("moqui.security.public.AccountAttempt")
-                .condition("bucketId", "like", prefix + "%").count())
             const built = download()
-            const claimId = built.location ? "share-zip-claim:" + built.location.replace(/^.*\//, "").replace(/\.zip$/, "") : "none"
-            const claimsAfterBuild = claims(claimId)
-            const setClaim = (expiresAt) => sys(() => {
-                ec.entity.find("moqui.security.public.AccountAttempt").condition("bucketId", claimId).deleteAll()
-                const row = ec.entity.makeValue("moqui.security.public.AccountAttempt")
-                row.setFields({ bucketId: claimId, attemptCount: 1, expiresAt: new Date(expiresAt) }, true, null, null)
-                row.create()
-                if (built.location) ec.resource.getLocationReference(built.location).delete()
-            })
-            setClaim(Date.now() + 60000)
-            const whileClaimed = download()
-            setClaim(Date.now() - 1000)
-            const afterStale = download()
-            const claimsAfterStale = claims(claimId)
+            const claimId = built.location.replace(/^.*\//, "").replace(/\.zip$/, "")
+            const lease = () => ec.entity.find("moqui.server.NamedLock").condition({ lockScope: "ShareZip", lockKey: claimId })
+            const claimsAfterBuild = sys(() => lease().count())
+            const held = ec.service.claimShareZip(claimId)
+            let whileClaimed, afterStale, claimsAfterStale
+            try {
+                sys(() => ec.resource.getLocationReference(built.location).delete())
+                whileClaimed = download()
+                // Claims commit independently, so commit the simulated timeout before the next request.
+                sys(() => ec.transaction.runRequireNew(10, "Expiring the zip claim", () => {
+                    const row = lease().forUpdate(true).one()
+                    row.set("leaseExpireDate", new Date(Date.now() - 1000))
+                    row.update()
+                }))
+                afterStale = download()
+                claimsAfterStale = sys(() => lease().count())
+            } finally {
+                if (held) ec.service.releaseShareZip(claimId, held)
+            }
             return { first, firstModified, head, second, secondModified, allowed, refused, changed, firstGone, pastBuilds, tooLarge, built,
                 claimsAfterBuild, whileClaimed, afterStale, claimsAfterStale }
         } finally {

@@ -482,7 +482,7 @@ feature("an internal send queued offline goes once by its clientRef: a retry ans
         const failedRef = ref + "-failed"
         const failedSubject = "Offline nobody " + ref
         const failed = post("send", { fromValue: "internal", toJson: "[]", subject: failedSubject, body: "<p>x</p>", clientRef: failedRef })
-        const keptAfterFailure = list("moqui.basic.client.ClientRequestRef", { clientRef: failedRef })
+        const keptAfterFailure = list("moqui.service.OperationReceipt", { callerKey: failedRef })
         const fixed = post("send", { fromValue: "internal", toJson: chips(["party:ORG_ZIZI_JD"]), subject: failedSubject, body: "<p>x</p>", clientRef: failedRef })
         // Undo, then the same message sent again by its clientRef: it goes again, and a retry of that answers the new messages
         const undoRef = ref + "-undo"

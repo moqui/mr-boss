@@ -85,7 +85,7 @@ spec({
         ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", ids.account).deleteAll()
         ec.entity.find(SERVER).condition("emailServerId", serverId).deleteAll()
         ec.entity.find(CHECK).condition("adapterKey", "protocol").deleteAll()
-        ec.entity.find("moqui.server.OperationResult").condition("targetKey", "in", Object.values(ids)).deleteAll()
+        ec.entity.find("moqui.service.OperationReceipt").condition("scopeKey", "in", Object.values(ids)).deleteAll()
         ec.artifactExecution.enableAuthz()
         capture.reset()
     }

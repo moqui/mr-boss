@@ -133,7 +133,7 @@ spec({
         ec.entity.find(RUN).condition("jobName", "in", jobNames).deleteAll()
         ec.entity.find("moqui.server.RecoveryDescriptor").condition("descriptorKey", "specAdmJobRun").deleteAll()
         ec.entity.find("moqui.server.JobRegistration").condition("jobName", "in", jobNames).deleteAll()
-        ec.entity.find("moqui.server.OperationResult").condition("operationKey", "like", "recovery:spec-adm-job%").deleteAll()
+        ec.entity.find("moqui.service.OperationReceipt").condition("operationKey", "like", "recovery:spec-adm-job%").deleteAll()
         ec.entity.find(JOB).condition("jobName", "in", jobNames).deleteAll()
         ec.entity.find(TOPIC_USER).condition("topic", topicId).deleteAll()
         ec.entity.find("moqui.server.TopicRegistration").condition("topic", topicId).deleteAll()

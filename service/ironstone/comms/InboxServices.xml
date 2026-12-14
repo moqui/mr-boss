@@ -69,11 +69,11 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             failedParts = Array.from(counts.failedParts || [])
             internalEmailAccountId = counts.internalEmailAccountId ?? null
-            // the sync state is on the account rows, which the access service does not answer
+            // read only the expiry of leases for accounts returned by the access service
             const mailIds = Array.from(counts.accountList || []).filter((account) => !account.isInternal).map((account) => account.emailAccountId)
             const rowsById = {}
-            if (mailIds.length) for (const row of ec.entity.find('moqui.basic.email.EmailAccount').condition('emailAccountId', 'in', mailIds)
-                    .selectField('emailAccountId').selectField('syncLockedUntil').list()) rowsById[row.emailAccountId] = row
+            if (mailIds.length) for (const row of ec.entity.find('moqui.server.NamedLock').condition('lockScope', 'MailSync')
+                    .condition('lockKey', 'in', mailIds).selectField('lockKey').selectField('leaseExpireDate').disableAuthz().list()) rowsById[row.lockKey] = row
             const myAddresses = new Set()
             if (ec.user.userAccount?.emailAddress) myAddresses.add(String(ec.user.userAccount.emailAddress).toLowerCase())
             const fmtSize = (bytes) => {
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const byId = {}
                 for (const folder of folders) byId[folder.emailFolderId] = folder
                 const depthOf = (folder) => { let depth = 0, at = folder; while (at && at.parentFolderId && byId[at.parentFolderId] && depth < 6) { depth++; at = byId[at.parentFolderId] } return depth }
-                const lockedUntil = toMillis(rowsById[account.emailAccountId]?.syncLockedUntil)
+                const lockedUntil = toMillis(rowsById[account.emailAccountId]?.leaseExpireDate)
                 const status = account.statusId || 'EasActive'
                 let usedBytes = null
                 let storageText = null

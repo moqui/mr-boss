@@ -46,7 +46,7 @@ spec({
         login("john.doe")
         system(() => {
             find("moqui.service.job.ServiceJobRun", {jobName: JOB}).deleteAll()
-            find("moqui.server.OperationResult", {operationKey: "backup-requests:" + JOB}).deleteAll()
+            find("moqui.server.BackupRequestLedger", {jobName: JOB}).deleteAll()
             const make = (entityName, fields) => {
                 const value = ec.entity.makeValue(entityName)
                 value.setFields(fields, true, null, null)
@@ -110,7 +110,7 @@ spec({
             find("moqui.report.ReportRecipientDelivery", {deliveryId}).deleteAll()
             find("moqui.report.ReportOccurrence", {occurrenceId}).deleteAll()
             find("moqui.service.job.ServiceJobRun", {jobName: JOB}).deleteAll()
-            find("moqui.server.OperationResult", {operationKey: "backup-requests:" + JOB}).deleteAll()
+            find("moqui.server.BackupRequestLedger", {jobName: JOB}).deleteAll()
         })
     }
 })

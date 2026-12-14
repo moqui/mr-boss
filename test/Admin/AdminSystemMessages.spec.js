@@ -131,7 +131,7 @@ spec({
         const messageIds = Object.values(ids)
         ec.entity.find("moqui.service.message.SystemMessageError").condition("systemMessageId", "in", messageIds).deleteAll()
         ec.entity.find(MESSAGE).condition("systemMessageId", "in", messageIds).deleteAll()
-        ec.entity.find("moqui.server.OperationResult").condition("operationKey", "like", "recovery:spec-adm-sm%").deleteAll()
+        ec.entity.find("moqui.service.OperationReceipt").condition("operationKey", "like", "recovery:spec-adm-sm%").deleteAll()
         ec.entity.find("moqui.server.RecoveryDescriptor").condition("descriptorKey", "specAdmSmOut").deleteAll()
         ec.entity.find("moqui.server.MessageHandler").condition("handlerKey", "specAdmSmConsume").deleteAll()
         ec.entity.find(REMOTE).condition("systemMessageRemoteId", remoteId).deleteAll()
