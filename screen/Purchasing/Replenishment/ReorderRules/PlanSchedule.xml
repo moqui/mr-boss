@@ -147,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body>
                         <label text="${scheduleText}" type="p"/>
-                        <label text="Plans ${schedule.facilityNames}${schedule.plansRest ? ' (every facility no other schedule names)' : ''}"
+                        <label text="Plans ${schedule.facilityNames}${schedule.plansRest ? ' ' + ec.l10n.localize('(every facility no other schedule names)') : ''}"
                                 type="p" style="text-caption m-muted"
                                 condition="planned &amp;&amp; (schedule.plansRest || schedule.facilityIds?.length &gt; 1)"/>
                         <label text="Without ${schedule.withoutFacilityNames}, which another schedule plans." type="p"
@@ -246,9 +246,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <section-iterate name="OtherSchedules" list="otherSchedules" entry="other">
                             <widgets>
-                                <link url="." text="${other.facilityNames || 'No facility left'}" link-type="anchor"
+                                <link url="." text="${other.facilityNames || ec.l10n.localize('No facility left')}" link-type="anchor"
                                         parameter-map="{planFacilityId:other.facilityIds[0] || planFacilityId, planScheduleId:other.planScheduleId}"
-                                        tooltip="${other.active == 'Y' ? 'Runs every ' + other.intervalHours + ' hours, next ' + other.nextRunText : 'Schedule paused'}"/>
+                                        tooltip="${other.active == 'Y' ? ec.resource.expand('Runs every ${hours} hours, next ${nextRun}', '', {hours:other.intervalHours, nextRun:other.nextRunText}) : ec.l10n.localize('Schedule paused')}"/>
                             </widgets>
                         </section-iterate>
                     </box-body>

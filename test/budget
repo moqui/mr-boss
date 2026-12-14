@@ -14,7 +14,9 @@
 # Marketing apps merged, with the user's agreement: 404.2 s measured, rounded up. A review of regression vs acceptance follows.
 # Nov 28, 2026: raised with the user's agreement for CalcGrid's Insights features (mr-moqui IronCalc-DB2 CG1 to CG5: the
 # calcgrid dataset, scheduling, the profiles, dataset sheets, AppOrganizationFilters): 409.2 s measured, set to 415.
-server = 415
+# Dec 14, 2026: server raised with the user's agreement to the final ./moq test-apps of the data model review's Steps 4 to 6
+# (mr-moqui plans/Data-Model-Review.md): 445.8 s measured, rounded up. A review of regression vs acceptance is due.
+server = 446
 # Nov 6, 2026: client raised by Commerce's golden-path walk, CommerceThemesWalk, 7.6 s in the gate C1/S1 ./moq test-apps
 # (the user's agreement, impl-commerce §4: raised at each wave end by the measured share), rounded up.
 # Nov 12, 2026: client raised by Maintenance's golden-path walk, MaintenanceWorkOrdersWalk, 8.1 s in the final ./moq test-apps
