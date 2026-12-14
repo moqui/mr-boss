@@ -37,6 +37,11 @@ function read(user, service, parameters) {
         return invoke(service, parameters)
     })
 }
+function stepSelection(workEffortId) {
+    const process = read(users.author, "mantle.work.ProcessServices.get#WorkProcess", {workEffortId: state.procedure})
+    const {workEffortStepPolicyId, expectedRevision, scheduleRevision} = process.stepList.find(row => row.workEffortId === workEffortId)
+    return {workEffortStepPolicyId, expectedRevision, scheduleRevision}
+}
 const rows = (entity, conditions) => Array.from(ec.entity.find(entity).condition(conditions).disableAuthz().list())
 const one = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz().one()
 const basedOn = workEffortId =>
@@ -99,6 +104,7 @@ feature("the author builds the compressor service on ProcedureDetail and asks fo
         })
         state.pressure = named("Read the discharge pressure")
         const waits = post(users.author, steps, {
+            ...stepSelection(state.oil),
             rootWorkEffortId: state.procedure,
             stepWorkEffortId: state.oil,
             dependencyForm: "Y",
@@ -196,6 +202,7 @@ feature(
         when() {
             const steps = "Procedures/ProcedureDetail/Steps/storeStep"
             post(users.author, steps, {
+                ...stepSelection(state.pressure),
                 rootWorkEffortId: state.procedure,
                 stepWorkEffortId: state.pressure,
                 workEffortName: "Read the pressure at full load",

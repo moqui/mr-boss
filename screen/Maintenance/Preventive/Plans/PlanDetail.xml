@@ -113,6 +113,9 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="520" condition="planDetail.canEnd">
                                     <label text="No due date is projected after the end; the plan and its history stay." type="p" style="text-caption m-muted"/>
                                     <form-single name="EndPlan" transition="planAction">
+                                        <field name="maintenanceScheduleTermId" from="planDetail.storedTerm.maintenanceScheduleTermId"><default-field><hidden/></default-field></field>
+                                        <field name="termRevision" from="planDetail.storedTerm.termRevision"><default-field><hidden/></default-field></field>
+                                        <field name="scheduleRevision" from="planDetail.storedTerm.scheduleRevision"><default-field><hidden/></default-field></field>
                                         <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision" from="plan.revision"><default-field><hidden/></default-field></field>
                                         <field name="planAction" from="'end'"><default-field><hidden/></default-field></field>

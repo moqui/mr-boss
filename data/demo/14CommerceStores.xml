@@ -29,23 +29,23 @@ along with this software (see the LICENSE.md file). If not, see
             sequenceNum="1"/>
     <mantle.product.store.ProductStoreShipOption productStoreId="POPC_DEFAULT" carrierPartyId="_NA_" shipmentMethodEnumId="ShMthNextDay"
             sequenceNum="2"/>
-    <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstShipLabelCompany"
+    <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstShipLabelCompany" productStoreSettingId="BOSS_STORE_SETTING_01"
             fromDate="1265184000000" settingValue="Ziziwork Retail"/>
-    <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstShipLabelName"
+    <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstShipLabelName" productStoreSettingId="BOSS_STORE_SETTING_02"
             fromDate="1265184000000" settingValue="Ziziwork Retail Store"/>
     <moqui.basic.email.EmailServer emailServerId="BOSS_COM_DEMO_MAIL" smtpHost="127.0.0.1" smtpPort="9" smtpStartTls="N" smtpSsl="N"/>
     <moqui.basic.email.EmailTemplate emailTemplateId="BOSS_COM_STORE_NOTICE" description="Ziziwork Retail Store notice"
             emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="store@retail.example" subject="Your Ziziwork Retail Store order"
             bodyScreenLocation="component://framework/screen/ScreenRenderEmail.xml"/>
-    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetOrderPlaced" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetOrderPlaced" productStoreEmailId="BOSS_STORE_EMAIL_03" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
-    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetOrderApproved" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetOrderApproved" productStoreEmailId="BOSS_STORE_EMAIL_04" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
-    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetShipmentShipped" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetShipmentShipped" productStoreEmailId="BOSS_STORE_EMAIL_05" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
-    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetShipmentDelivered" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetShipmentDelivered" productStoreEmailId="BOSS_STORE_EMAIL_06" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
-    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetInvoiceFinalized" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetInvoiceFinalized" productStoreEmailId="BOSS_STORE_EMAIL_07" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
 
     <!-- BOSS_COM_DIGITAL: Ziziwork Services' digital store, no warehouse (it requires no inventory) and no ship options; its
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="1265184000000" isEnabled="Y"/>
     <mantle.account.method.PaymentGatewayOrganization organizationPartyId="ORG_ZIZI_RETAIL" paymentGatewayConfigId="TEST_DECLINE"
             fromDate="1265184000000" isEnabled="N"/>
-    <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstCheckoutSupportQueue"
+    <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstCheckoutSupportQueue" productStoreSettingId="BOSS_STORE_SETTING_08"
             fromDate="1265184000000" settingValue="BOSS_CS_Q_SUPPORT" changeReason="Demo checkout"/>
     <!-- Shop P5 review (F-SP5-4): POPC_DEFAULT's card payments through a test gateway with a hosted page, so the demo's Shop
         checks out (the payer returns from its page; its lookup approves), enabled for Ziziwork Retail. A payment with a
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- P10: POPC_DEFAULT's cart recovery email (PsetCartRecovery) on the demo mailbox; its recovery stays off (nothing is sent
         until a store enables it, CheckoutSettings' Cart recovery). Joe Q Public's cart reminders are the demo service's. -->
-    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetCartRecovery" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetCartRecovery" productStoreEmailId="BOSS_STORE_EMAIL_09" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
 
     <!-- Shop P7: BOSS_COM_DIGITAL's paid access: a month of ZIZI_DIGITAL members' access (Monthly membership, BOSS_COM_PAID_MONTH,
@@ -123,17 +123,17 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="1265184000000" isEnabled="Y"/>
     <mantle.product.store.ProductStorePaymentGateway productStoreId="BOSS_COM_DIGITAL" paymentInstrumentEnumId="PiCreditCard"
             paymentGatewayConfigId="BOSS_COM_HOSTED"/>
-    <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstOrdApproveNewCust"
+    <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstOrdApproveNewCust" productStoreSettingId="BOSS_STORE_SETTING_10"
             fromDate="1265184000000" settingValue="false" changeReason="Demo digital checkout"/>
-    <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstOrdApproveAddrMissing"
+    <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstOrdApproveAddrMissing" productStoreSettingId="BOSS_STORE_SETTING_11"
             fromDate="1265184000000" settingValue="false" changeReason="Demo digital checkout"/>
-    <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstOrdApprovePayMethNameDiff"
+    <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstOrdApprovePayMethNameDiff" productStoreSettingId="BOSS_STORE_SETTING_12"
             fromDate="1265184000000" settingValue="false" changeReason="Demo digital checkout"/>
-    <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstCheckoutTerms"
+    <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstCheckoutTerms" productStoreSettingId="BOSS_STORE_SETTING_13"
             fromDate="1265184000000" settingValue="false" changeReason="Demo digital checkout"/>
-    <mantle.product.store.ProductStoreEmail productStoreId="BOSS_COM_DIGITAL" emailTypeEnumId="PsetPaymentRetry" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreEmail productStoreId="BOSS_COM_DIGITAL" emailTypeEnumId="PsetPaymentRetry" productStoreEmailId="BOSS_STORE_EMAIL_14" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
-    <mantle.product.store.ProductStoreEmail productStoreId="BOSS_COM_DIGITAL" emailTypeEnumId="PsetSubscriptionRenewal" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreEmail productStoreId="BOSS_COM_DIGITAL" emailTypeEnumId="PsetSubscriptionRenewal" productStoreEmailId="BOSS_STORE_EMAIL_15" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
 
     <!-- P13: a marketplace channel of the demo store (impl-commerce P13, design §9): the marketplace as the customer its orders

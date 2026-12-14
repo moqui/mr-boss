@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.products.PriceListServices.get#PriceListOptions" out-map="context"/>
         <service-call name="mantle.product.PriceServices.get#PricingSettings" in-map="context" out-map="policy"/>
         <set field="organizationPartyId" from="policy.organizationPartyId"/>
-        <set field="settings" from="Object.assign({},policy.settings,{organizationPartyId:policy.organizationPartyId,expectedFromDate:policy.fromDate,fromDate:null})"/>
+        <set field="settings" from="Object.assign({},policy.settings,{organizationPartyId:policy.organizationPartyId,productPricingSettingId:policy.productPricingSettingId,expectedRevision:policy.expectedRevision,scheduleRevision:policy.scheduleRevision,fromDate:null})"/>
         <set field="settings.roundingIncrement" from="settings.roundingIncrement == null ? null : String(settings.roundingIncrement)"/>
     </actions>
     <widgets>
@@ -45,11 +45,9 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="expectedFromDate">
-                        <default-field>
-                            <hidden/>
-                        </default-field>
-                    </field>
+                    <field name="productPricingSettingId"><default-field><hidden/></default-field></field>
+                    <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                    <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                     <field name="defaultPriceListId">
                         <default-field title="Default sales list">
                             <drop-down allow-empty="true">

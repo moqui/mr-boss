@@ -125,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section-iterate name="StepRows" list="stepList" entry="step">
                             <actions>
                                 <set field="stepValues" from="{rootWorkEffortId: workEffortId, stepWorkEffortId: step.workEffortId,
+                                        workEffortStepPolicyId: step.workEffortStepPolicyId, expectedRevision: step.expectedRevision, scheduleRevision: step.scheduleRevision,
                                         workEffortName: step.workEffortName, description: step.description, estimatedWorkTime: step.estimatedWorkTime,
                                         isRequired: step.isRequired ? 'Y' : 'N', responseKindEnumId: step.responseKindEnumId,
                                         measurementTypeId: step.measurementTypeId, measurementUomId: step.measurementUomId,
@@ -132,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         evidenceRequired: step.evidenceRequired ? 'Y' : 'N', commentRequired: step.commentRequired ? 'Y' : 'N',
                                         waiverAllowed: step.waiverAllowed ? 'Y' : 'N'}"/>
                                 <set field="dependencyValues" from="{rootWorkEffortId: workEffortId, stepWorkEffortId: step.workEffortId,
+                                        workEffortStepPolicyId: step.workEffortStepPolicyId, expectedRevision: step.expectedRevision, scheduleRevision: step.scheduleRevision,
                                         dependencyForm: 'Y', dependsOnIds: step.dependsOnIds}"/>
                                 <set field="stepCaption" from="[step.isGroup ? 'Group' : step.requiredText, step.responseText,
                                         step.dependsOnText ? 'waits for ' + step.dependsOnText : null, step.requirementText,
@@ -154,6 +156,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             <form-single name="EditStepForm_${step.workEffortId}" transition="storeStep" map="stepValues">
                                 <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
                                 <field name="stepWorkEffortId"><default-field><hidden/></default-field></field>
+                                <field name="workEffortStepPolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName"><default-field title="Step"><text-line size="50"/></default-field></field>
                                 <field name="description"><default-field title="Description"><text-area rows="2"/></default-field></field>
                                 <field name="estimatedWorkTime"><default-field title="Estimated hours"><text-line size="6" input-type="number"/></default-field></field>
@@ -222,6 +227,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             <form-single name="DependencyForm_${step.workEffortId}" transition="storeStep" map="dependencyValues">
                                                 <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
                                                 <field name="stepWorkEffortId"><default-field><hidden/></default-field></field>
+                                                <field name="workEffortStepPolicyId"><default-field><hidden/></default-field></field>
+                                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                                 <field name="dependencyForm"><default-field><hidden/></default-field></field>
                                                 <field name="dependsOnIds">
                                                     <default-field title="Waits for" tooltip="Steps of this procedure; a loop is refused">
@@ -235,7 +243,9 @@ along with this software (see the LICENSE.md file). If not, see
                                             </form-single>
                                         </container-dialog>
                                         <link url="storeStep" text="Remove" icon="sym_o_delete" link-type="hidden-form-link" btn-type="danger"
-                                                parameter-map="{rootWorkEffortId:workEffortId, stepWorkEffortId:step.workEffortId, endStep:'Y'}"
+                                                parameter-map="{rootWorkEffortId:workEffortId, stepWorkEffortId:step.workEffortId,
+                                                    workEffortStepPolicyId:step.workEffortStepPolicyId, expectedRevision:step.expectedRevision,
+                                                    scheduleRevision:step.scheduleRevision, endStep:'Y'}"
                                                 confirmation="Remove this step and the steps under it from new work? Work made earlier keeps it."/>
                                     </container>
                                     </widgets></section>

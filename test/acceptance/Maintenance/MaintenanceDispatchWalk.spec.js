@@ -119,7 +119,13 @@ feature("assigning Sofia warns of her expired certificate; under the Block polic
             assigneePartyIds: ids.expiredTechId
         })
         const afterWarning = assignees(state.work)
+        const before = as(users.admin, "mantle.work.MaintenanceSettingsServices.get#MaintenancePolicy", {
+            organizationPartyId: ids.organizationId
+        }).policy
         const blockPolicy = post(users.admin, "Settings/WorkPolicy/storePolicy", {
+            maintenancePolicyId: before.maintenancePolicyId,
+            expectedRevision: before.expectedRevision,
+            scheduleRevision: before.scheduleRevision,
             organizationPartyId: ids.organizationId,
             qualificationBlocks: "Y",
             withdrawPlanned: "Y"

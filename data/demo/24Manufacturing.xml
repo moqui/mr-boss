@@ -84,22 +84,22 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P4: Retail's production reason codes (ReasonCodes); no ProductionPolicy row of the organization or plant, so every
         policy value but line A's shop floor ones (P10, below) is the built-in default and the demo runs keep Mantle's issue
         guard -->
-    <mantle.work.production.ProductionReason organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="SCRAP_DAMAGE"
+    <mantle.work.production.ProductionReason productionReasonId="BOSS_PR_SCRAP_DAMAGE" organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="SCRAP_DAMAGE"
             fromDate="2026-01-01 00:00:00" reasonName="Damaged in handling" reasonCategoryEnumId="PrcScrap"
             equipmentFault="N" plannedStop="N" approvalThreshold="5" sequenceNum="10" changeReason="Demo reasons"/>
-    <mantle.work.production.ProductionReason organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="PROCESS_LOSS"
+    <mantle.work.production.ProductionReason productionReasonId="BOSS_PR_PROCESS_LOSS" organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="PROCESS_LOSS"
             fromDate="2026-01-01 00:00:00" reasonName="Normal process loss" reasonCategoryEnumId="PrcProcessLoss"
             equipmentFault="N" plannedStop="N" sequenceNum="20" changeReason="Demo reasons"/>
-    <mantle.work.production.ProductionReason organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="ROBOT_FAULT"
+    <mantle.work.production.ProductionReason productionReasonId="BOSS_PR_ROBOT_FAULT" organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="ROBOT_FAULT"
             fromDate="2026-01-01 00:00:00" reasonName="Assembly robot fault" reasonCategoryEnumId="PrcDowntime"
             equipmentFault="Y" plannedStop="N" approvalThreshold="60" sequenceNum="30" changeReason="Demo reasons"/>
-    <mantle.work.production.ProductionReason organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="CHANGEOVER"
+    <mantle.work.production.ProductionReason productionReasonId="BOSS_PR_CHANGEOVER" organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="CHANGEOVER"
             fromDate="2026-01-01 00:00:00" reasonName="Changeover" reasonCategoryEnumId="PrcDowntime"
             equipmentFault="N" plannedStop="Y" sequenceNum="40" changeReason="Demo reasons"/>
-    <mantle.work.production.ProductionReason organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="MATERIAL_HOLD"
+    <mantle.work.production.ProductionReason productionReasonId="BOSS_PR_MATERIAL_HOLD" organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="MATERIAL_HOLD"
             fromDate="2026-01-01 00:00:00" reasonName="Waiting for material" reasonCategoryEnumId="PrcHold"
             equipmentFault="N" plannedStop="N" sequenceNum="50" changeReason="Demo reasons"/>
-    <mantle.work.production.ProductionReason organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="METHOD_CHANGE"
+    <mantle.work.production.ProductionReason productionReasonId="BOSS_PR_METHOD_CHANGE" organizationPartyId="ORG_ZIZI_RETAIL" reasonCode="METHOD_CHANGE"
             fromDate="2026-01-01 00:00:00" reasonName="Method change" reasonCategoryEnumId="PrcAmendment"
             equipmentFault="N" plannedStop="N" sequenceNum="60" changeReason="Demo reasons"/>
     <!-- P2: a released demo method of DEMO_1_1 (F42; Products P8's are spec fixtures): the operation templates Assemble and
@@ -271,7 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P10: line A's shop floor policy (machine runtime recorded when entered, piece rate, and the labor cost of approved
         production time, F34), dated before the demo runs; and the labor costing rate of production run time (design Y2: a
         RateAmount by work type, never a person's own rate), of the one labor costing purpose RaprCost since People P10 -->
-    <mantle.work.production.ProductionPolicy organizationPartyId="ORG_ZIZI_RETAIL" facilityId="BOSS_MFG_LINE_A"
+    <mantle.work.production.ProductionPolicy productionPolicyId="BOSS_MFG_LINE_A" organizationPartyId="ORG_ZIZI_RETAIL" facilityId="BOSS_MFG_LINE_A"
             fromDate="2026-01-01 00:00:00" machineRuntimeEnumId="PmrOptional" pieceRate="Y" laborCostSync="Y"
             changeReason="Demo shop floor"/>
     <mantle.humanres.rate.RateAmount rateAmountId="BOSS_MFG_RATE_RUN" rateTypeEnumId="RatpStandard"

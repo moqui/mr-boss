@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="asOfDate"/>
     <transition name="save">
         <actions>
-            <service-call name="mantle.product.ProductServices.store#VariantSettings" in-map="{organizationPartyId:organizationPartyId,expectedFromDate:expectedFromDate,fromDate:effectiveFromDate,changeReason:changeReason,settings:{batchLimit:batchLimit,copyFields:copyFields,copyCategoryMembers:copyCategoryMembers,identifierPattern:identifierPattern}}"/>
+            <service-call name="mantle.product.ProductServices.store#VariantSettings" in-map="{organizationPartyId:organizationPartyId,productVariantSettingId:productVariantSettingId,expectedRevision:expectedRevision,scheduleRevision:scheduleRevision,fromDate:effectiveFromDate,changeReason:changeReason,settings:{batchLimit:batchLimit,copyFields:copyFields,copyCategoryMembers:copyCategoryMembers,identifierPattern:identifierPattern}}"/>
         </actions>
         <default-response url=".">
             <parameter name="organizationPartyId"/>
@@ -28,7 +28,6 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="ironstone.products.CatalogServices.get#CatalogAccess" out-map="access"/>
         <service-call name="mantle.product.ProductServices.get#VariantSettings" in-map="context" out-map="context"/>
-        <set field="expectedFromDate" from="fromDate"/>
         <set field="copyFields" from="settings.copyFields"/>
         <set field="batchLimit" from="String(settings.batchLimit)"/>
         <set field="copyCategoryMembers" from="settings.copyCategoryMembers ? 'Y' : 'N'"/>
@@ -52,11 +51,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <hidden/>
                                 </default-field>
                             </field>
-                            <field name="expectedFromDate">
-                                <default-field>
-                                    <hidden/>
-                                </default-field>
-                            </field>
+                            <field name="productVariantSettingId"><default-field><hidden/></default-field></field>
+                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="effectiveFromDate">
                                 <default-field title="Effective from" tooltip="Leave empty to start now">
                                     <date-time/>

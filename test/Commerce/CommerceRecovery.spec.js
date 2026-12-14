@@ -21,7 +21,11 @@ const make = (entity, values) =>
 const policy = (user, enabled) =>
     asUser(
         user,
-        () => refusal(P + "store#CartRecoveryPolicy", {productStoreId: ids.storeId, enabled, changeReason: "Spec"}),
+        () => {
+            const productStoreId = ids.storeId
+            const scheduleRevision = user === users.manager ? invoke(P + "get#CartRecoveryPolicy", {productStoreId}).values.scheduleRevision : null
+            return refusal(P + "store#CartRecoveryPolicy", {productStoreId, enabled, scheduleRevision, changeReason: "Spec"})
+        },
         false
     )
 

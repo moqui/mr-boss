@@ -402,4 +402,5 @@ function returnFixture(name) {
     })
 }
 
-;({ids, users, asUser, system, refusal, invoke, page, shell, routeFixtures, replenishmentFixture, billFixture, returnFixture})
+const policyEdit = ({purchasePolicyId, expectedRevision, scheduleRevision}) => ({purchasePolicyId, expectedRevision, scheduleRevision})
+;({ids, users, asUser, system, refusal, invoke, page, shell, routeFixtures, replenishmentFixture, billFixture, returnFixture, policyEdit})

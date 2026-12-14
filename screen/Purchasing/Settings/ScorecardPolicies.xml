@@ -27,7 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.party.SupplierServices.store#ScorecardPolicy"
                     in-map="{organizationPartyId:organizationPartyId || null, periodDays:periodDays, minimumSample:minimumSample,
-                        dueDateBasisEnumId:dueDateBasisEnumId, expectedFromDate:expectedFromDate || null, changeReason:changeReason}"/>
+                        dueDateBasisEnumId:dueDateBasisEnumId, supplierScorecardPolicyId, expectedRevision, scheduleRevision,
+                        correct:correct || false, fromDate:effectiveFromDate || null, changeReason:changeReason}"/>
             <message type="success">Scorecard policy saved</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -37,7 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.party.SupplierServices.store#ScorecardCriterion"
                     in-map="{organizationPartyId:organizationPartyId || null, metricEnumId:metricEnumId, weight:weight,
-                        targetValue:targetValue, floorValue:floorValue, changeReason:changeReason}"/>
+                        targetValue:targetValue, floorValue:floorValue, supplierScorecardCriterionId, expectedRevision, scheduleRevision,
+                        correct:correct || false, fromDate:effectiveFromDate || null, changeReason:changeReason}"/>
             <message type="success">Measure saved</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -63,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="actionRows" from="policy?.actionRows || []"/>
         <set field="historyRows" from="policy?.history || []"/>
         <set field="policyValue" from="Object.assign({}, policy?.policy || {}, {organizationPartyId:policy?.organizationPartyId,
-                expectedFromDate:policy?.expectedFromDate})"/>
+                supplierScorecardPolicyId:policy?.supplierScorecardPolicyId, expectedRevision:policy?.expectedRevision, scheduleRevision:policy?.scheduleRevision})"/>
         <set field="newActionValue" from="{organizationPartyId:policy?.organizationPartyId, effectEnumId:'SseWarn'}"/>
     </actions>
     <widgets>
@@ -97,7 +99,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="640" title="Change the scorecard basis of ${policy.organizationName}">
                             <form-single name="ScorePolicy" transition="storePolicy" map="policyValue">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
-                                <field name="expectedFromDate"><default-field><hidden/></default-field></field>
+                                <field name="supplierScorecardPolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                 <field name="periodDays">
                                     <default-field title="Period (days)"><text-line size="5"/></default-field>
                                 </field>
@@ -114,6 +118,19 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </entity-find>
                                             </entity-options>
                                         </drop-down>
+                                    </default-field>
+                                </field>
+                                <field name="correct">
+                                    <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                        <drop-down allow-empty="false">
+                                            <option key="false" text="New period"/>
+                                            <option key="true" text="Correction to this period"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
+                                <field name="effectiveFromDate">
+                                    <default-field title="Effective from" tooltip="Leave empty to start a new period now or retain the date on a correction">
+                                        <date-time/>
                                     </default-field>
                                 </field>
                                 <field name="changeReason"><default-field title="Reason"><text-line size="50"/></default-field></field>
@@ -143,13 +160,29 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="ChangeCriterion_${metricEnumId}" button-text="Change" icon="sym_o_edit"
                                             title="Change ${metricText}" condition="policy.canEdit">
                                         <form-single name="ScoreCriterion" transition="storeCriterion"
-                                                map="{organizationPartyId:policy.organizationPartyId, metricEnumId:metricEnumId, weight:weight,
+                                                map="{organizationPartyId:policy.organizationPartyId, metricEnumId:metricEnumId, weight:weight, supplierScorecardCriterionId, expectedRevision, scheduleRevision,
                                                     targetValue:targetValue, floorValue:floorValue}">
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="metricEnumId"><default-field><hidden/></default-field></field>
+                                            <field name="supplierScorecardCriterionId"><default-field><hidden/></default-field></field>
+                                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                             <field name="weight"><default-field title="Weight (0 leaves it out)"><text-line size="5"/></default-field></field>
                                             <field name="targetValue"><default-field title="Target"><text-line size="6"/></default-field></field>
                                             <field name="floorValue"><default-field title="Floor"><text-line size="6"/></default-field></field>
+                                            <field name="correct">
+                                                <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                                    <drop-down allow-empty="false">
+                                                        <option key="false" text="New period"/>
+                                                        <option key="true" text="Correction to this period"/>
+                                                    </drop-down>
+                                                </default-field>
+                                            </field>
+                                            <field name="effectiveFromDate">
+                                                <default-field title="Effective from" tooltip="Leave empty to start a new period now or retain the date on a correction">
+                                                    <date-time/>
+                                                </default-field>
+                                            </field>
                                             <field name="changeReason"><default-field title="Reason"><text-line size="40"/></default-field></field>
                                             <field name="submit"><default-field title=""><submit text="Save measure"/></default-field></field>
                                         </form-single>

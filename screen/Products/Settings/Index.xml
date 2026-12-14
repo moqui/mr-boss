@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
     <transition name="save">
         <actions>
-            <service-call name="mantle.product.ProductServices.store#CatalogSettings" in-map="{organizationPartyId:organizationPartyId,expectedVersion:expectedVersion,fromDate:effectiveFromDate,changeReason:changeReason,settings:Object.fromEntries(Object.entries({defaultProductTypeEnumId:defaultProductTypeEnumId,defaultAmountUomId:defaultAmountUomId,defaultCurrencyUomId:defaultCurrencyUomId,requiredFields:requiredFields,idPolicy:idPolicy,variantsEnabled:variantsEnabled,packagingEnabled:packagingEnabled,priceListsEnabled:priceListsEnabled,allowCostSelfApproval:allowCostSelfApproval}).filter((entry) =&gt; entry[0] != 'allowCostSelfApproval' || entry[1] != null))}"/>
+            <service-call name="mantle.product.ProductServices.store#CatalogSettings" in-map="{organizationPartyId:organizationPartyId,productCatalogSettingId:productCatalogSettingId,expectedRevision:expectedRevision,scheduleRevision:scheduleRevision,fromDate:effectiveFromDate,changeReason:changeReason,settings:Object.fromEntries(Object.entries({defaultProductTypeEnumId:defaultProductTypeEnumId,defaultAmountUomId:defaultAmountUomId,defaultCurrencyUomId:defaultCurrencyUomId,requiredFields:requiredFields,idPolicy:idPolicy,variantsEnabled:variantsEnabled,packagingEnabled:packagingEnabled,priceListsEnabled:priceListsEnabled,allowCostSelfApproval:allowCostSelfApproval}).filter((entry) =&gt; entry[0] != 'allowCostSelfApproval' || entry[1] != null))}"/>
         </actions>
         <default-response url=".">
             <parameter name="organizationPartyId"/>
@@ -75,11 +75,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <hidden/>
                                 </default-field>
                             </field>
-                            <field name="expectedVersion" from="versionSeqId">
-                                <default-field>
-                                    <hidden/>
-                                </default-field>
-                            </field>
+                            <field name="productCatalogSettingId"><default-field><hidden/></default-field></field>
+                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="effectiveFromDate">
                                 <default-field title="Effective from" tooltip="Leave empty to start now">
                                     <date-time/>

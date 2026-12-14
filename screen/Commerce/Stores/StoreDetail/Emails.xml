@@ -21,7 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveEmail">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreEmail"
-                    in-map="{productStoreId:productStoreId, emailTypeEnumId:emailTypeEnumId, emailTemplateId:(emailTemplateId || null), headerImagePath:(headerImagePath || null), detailLinkPath:(detailLinkPath || null), webOrderBcc:(webOrderBcc || null), fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
+                    in-map="{productStoreId:productStoreId, productStoreEmailId:(productStoreEmailId || null),
+                        expectedRevision:(expectedRevision || null), scheduleRevision:scheduleRevision, emailTypeEnumId:emailTypeEnumId, emailTemplateId:(emailTemplateId || null), headerImagePath:(headerImagePath || null), detailLinkPath:(detailLinkPath || null), webOrderBcc:(webOrderBcc || null), fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the email</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                             condition="canEdit">
                         <form-single name="AddStoreEmailForm" transition="saveEmail">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
+                            <field name="scheduleRevision" from="tabOut.store.emailsRevision"><default-field><hidden/></default-field></field>
                             <field name="emailTypeEnumId">
                                 <default-field title="Sent for">
                                     <drop-down>
@@ -101,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="">
                                 <link url="saveEmail" text="End" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
                                         condition="canEdit &amp;&amp; !ended"
-                                        parameter-map="{productStoreId:productStoreId, emailTypeEnumId:emailTypeEnumId, fromDate:fromDate, end:'Y'}"
+                                        parameter-map="{productStoreId:productStoreId, emailTypeEnumId:emailTypeEnumId, productStoreEmailId:productStoreEmailId, expectedRevision:expectedRevision, scheduleRevision:tabOut.store.emailsRevision, end:'Y'}"
                                         confirmation="Stop sending ${emailTypeText} with ${templateText}?"/>
                             </default-field>
                         </field>

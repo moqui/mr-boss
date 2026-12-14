@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         categories, the buying profiles (Ziddleman approved, Brightline approved in USD, Northwind awaiting approval,
         Halvorsen blocked from Nov 1, 2026 with its reason) and each supplier's category. Demo.js of Accounting keeps its own
         supplier's profile. -->
-    <mantle.order.purchase.PurchasePolicy organizationPartyId="ORG_ZIZI_RETAIL" fromDate="1265184000000" currencyUomId="USD"
+    <mantle.order.purchase.PurchasePolicy purchasePolicyId="BOSS_PUR_POLICY_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL" fromDate="1265184000000" currencyUomId="USD"
             facilityId="ZIRET_WH" incotermEnumId="TtFOB" rfqResponseDays="5" quoteExpiryWarnDays="7" reminderDays="3"
             supplierApprovalRequired="Y" unapprovedSupplierEnumId="PusWarn" approvalGateEnabled="N" selfApprovalAllowed="N"
             commercialRevisionOnly="Y" changeReason="Purchasing demo: Retail's buying policy"/>

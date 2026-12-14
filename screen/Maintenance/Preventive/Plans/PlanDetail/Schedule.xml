@@ -84,6 +84,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="The terms in effect end at the effective time and stay in the history, with the work done under them."
                                     type="p" style="text-caption m-muted" condition="!isDraft"/>
                             <form-single name="EditTerms" transition="storePlan" map="editTerm">
+                                <field name="maintenanceScheduleTermId"><default-field><hidden/></default-field></field>
+                                <field name="termRevision"><default-field><hidden/></default-field></field>
+                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                 <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                 <field name="scheduleName"><default-field title="Name"><text-line size="50"/></default-field></field>

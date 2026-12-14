@@ -83,6 +83,9 @@ feature("maint.admin raises the planned-work threshold from next month and sees 
         startDay.setMonth(startDay.getMonth() + 1, 1)
         const fromDate = ec.l10n.format(startDay, "yyyy-MM-dd") + " 00:00"
         const stored = post(users.admin, "Settings/WorkPolicy/storePolicy", {
+            maintenancePolicyId: before.maintenancePolicyId,
+            expectedRevision: before.expectedRevision,
+            scheduleRevision: before.scheduleRevision,
             organizationPartyId: ids.organizationId,
             approvalThresholdHours: "8",
             closurePolicyEnumId: before.closurePolicyEnumId,

@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveSetting">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreSetting"
-                    in-map="{productStoreId:productStoreId, settingTypeEnumId:settingTypeEnumId, settingValue:settingValue, fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
+                    in-map="{productStoreId:productStoreId, productStoreSettingId:(productStoreSettingId || null),
+                        expectedRevision:(expectedRevision || null), scheduleRevision:scheduleRevision, settingTypeEnumId:settingTypeEnumId, settingValue:settingValue, fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the setting</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
@@ -45,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                             condition="canEdit">
                         <form-single name="AddStoreSettingForm" transition="saveSetting">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
+                            <field name="scheduleRevision" from="tabOut.store.settingsRevision"><default-field><hidden/></default-field></field>
                             <field name="settingTypeEnumId">
                                 <default-field title="Setting">
                                     <drop-down>
@@ -80,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="">
                                 <link url="saveSetting" text="End" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
                                         condition="canEdit &amp;&amp; editable &amp;&amp; !ended"
-                                        parameter-map="{productStoreId:productStoreId, settingTypeEnumId:settingTypeEnumId, fromDate:fromDate, end:'Y'}"
+                                        parameter-map="{productStoreId:productStoreId, settingTypeEnumId:settingTypeEnumId, productStoreSettingId:productStoreSettingId, expectedRevision:expectedRevision, scheduleRevision:tabOut.store.settingsRevision, end:'Y'}"
                                         confirmation="End the setting ${settingTypeText}?"/>
                                 <label text="Set by the system" type="span" style="text-caption m-muted" condition="!editable"/>
                             </default-field>

@@ -53,6 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
                     : (dependsOnIds &amp;&amp; typeof dependsOnIds === 'object' ? Array.from(dependsOnIds) : String(dependsOnIds || '').split(',').filter(Boolean)))"/>
             <service-call name="mantle.work.ProcessServices.store#ProcessStep" out-map="saved"
                     in-map="{rootWorkEffortId:rootWorkEffortId, workEffortId:(stepWorkEffortId || null),
+                        workEffortStepPolicyId:(workEffortStepPolicyId || null), expectedRevision:(expectedRevision ?? null),
+                        scheduleRevision:(scheduleRevision || null),
                         parentWorkEffortId:(parentWorkEffortId || null), workEffortName:workEffortName, description:description,
                         estimatedWorkTime:estimatedWorkTime, isRequired:isRequired, responseKindEnumId:responseKindEnumId,
                         measurementTypeId:measurementTypeId, measurementUomId:measurementUomId, minimumValue:minimumValue,

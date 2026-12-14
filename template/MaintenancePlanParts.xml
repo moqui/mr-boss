@@ -36,6 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="forFacility" from="!maintenanceScheduleId &amp;&amp; targetKind == 'facility'"/>
             <service-call name="mantle.work.MaintenancePlanServices.store#MaintenanceSchedule" out-map="saved"
                     in-map="{maintenanceScheduleId:(maintenanceScheduleId || null), expectedRevision:expectedRevision, operationKey:operationKey,
+                        maintenanceScheduleTermId:(maintenanceScheduleTermId || null), termRevision:(termRevision ?? null),
+                        scheduleRevision:(maintenanceScheduleId ? scheduleRevision || 'missing' : null),
                         scheduleName:scheduleName, assetId:(forFacility ? null : assetId), facilityId:(forFacility ? facilityId : null),
                         productMaintenanceId:(forFacility ? null : productMaintenanceId), triggerEnumId:triggerEnumId,
                         cadenceEnumId:cadenceEnumId, intervalQuantity:intervalQuantity, intervalUomId:intervalUomId,
@@ -60,6 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'plan', recordId:maintenanceScheduleId}"/>
             <service-call name="mantle.work.MaintenancePlanServices.store#MaintenanceSchedule" out-map="saved"
                     in-map="{maintenanceScheduleId:maintenanceScheduleId, expectedRevision:expectedRevision, action:planAction,
+                        maintenanceScheduleTermId:(maintenanceScheduleTermId || null), termRevision:(termRevision ?? null),
+                        scheduleRevision:(planAction == 'end' ? scheduleRevision || 'missing' : null),
                         changeReason:changeReason}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${planAction == 'activate' ? 'Plan activated' : 'Plan ended'}</message>

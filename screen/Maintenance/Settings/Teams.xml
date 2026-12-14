@@ -31,7 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storeTeamDefaults">
         <actions>
             <service-call name="mantle.work.MaintenanceSettingsServices.store#MaintenanceTeamDefaults"
-                    in-map="{teamPartyId:teamPartyId, facilityId:(facilityId || ''), defaultAssigneePartyId:(defaultAssigneePartyId || ''),
+                    in-map="{teamPartyId:teamPartyId, maintenanceTeamDefaultsId:(maintenanceTeamDefaultsId || null), expectedRevision:(expectedRevision ?? null),
+                        scheduleRevision:(scheduleRevision || 'missing'), facilityId:(facilityId || ''), defaultAssigneePartyId:(defaultAssigneePartyId || ''),
                         intakeTag:(intakeTag || ''), projectWorkEffortId:(projectWorkEffortId || ''), comments:(comments || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Team defaults saved</message></if>
         </actions>
@@ -67,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="memberList" from="team ? team.members : []"/>
         <set field="currentMembers" from="memberList.filter(row =&gt; row.current)"/>
         <set field="defaultsValues" from="team ? {teamPartyId: team.teamPartyId, organizationPartyId: organizationPartyId,
+                maintenanceTeamDefaultsId: team.maintenanceTeamDefaultsId, expectedRevision: team.expectedRevision, scheduleRevision: team.scheduleRevision,
                 facilityId: team.defaults?.facilityId || '', defaultAssigneePartyId: team.defaults?.defaultAssigneePartyId || '',
                 intakeTag: team.defaults?.intakeTag || '', projectWorkEffortId: team.defaults?.projectWorkEffortId || ''} : {}"/>
         <set field="findValues" from="{organizationPartyId: organizationPartyId || null}"/>
@@ -151,6 +153,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="TeamDefaultsEdit" condition="can.settingsEdit">
                                     <widgets>
                                         <form-single name="TeamDefaults" transition="storeTeamDefaults" map="defaultsValues">
+                                            <field name="maintenanceTeamDefaultsId"><default-field><hidden/></default-field></field>
+                                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                             <field name="teamPartyId"><default-field><hidden/></default-field></field>
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="facilityId">

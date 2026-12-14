@@ -26,7 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.order.PurchaseServices.store#PurchasePolicy"
                     in-map="{organizationPartyId:organizationPartyId || null, fromDate:effectiveFromDate || null,
-                        expectedFromDate:expectedFromDate || null, policyGroup:policyGroup, changeReason:changeReason,
+                        purchasePolicyId:purchasePolicyId || null, correct:correct || false,
+                        expectedRevision:expectedRevision, scheduleRevision:scheduleRevision, policyGroup:policyGroup, changeReason:changeReason,
                         currencyUomId:currencyUomId, priceListId:priceListId, facilityId:facilityId, buyerPartyId:buyerPartyId,
                         settlementTermId:settlementTermId, incotermEnumId:incotermEnumId, rfqResponseDays:rfqResponseDays,
                         quoteExpiryWarnDays:quoteExpiryWarnDays, reminderDays:reminderDays, lockSentOrders:lockSentOrders,
@@ -48,7 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="historyRows" from="policy?.history || []"/>
         <set field="groupRows" from="Object.fromEntries(['defaults', 'controls'].map((group) =&gt;
                 [group, traceRows.filter((row) =&gt; row.group === group)]))"/>
-        <set field="formScope" from="{organizationPartyId:policy?.organizationPartyId, expectedFromDate:policy?.expectedFromDate}"/>
+        <set field="formScope" from="{organizationPartyId:policy?.organizationPartyId, purchasePolicyId:policy?.purchasePolicyId,
+                expectedRevision:policy?.expectedRevision, scheduleRevision:policy?.scheduleRevision}"/>
         <if condition="policyAvailable">
             <service-call name="ironstone.purchasing.SettingsServices.get#PurchasingSettings" out-map="settings"
                     transaction="force-new" ignore-error="true" in-map="{organizationPartyId:policy.organizationPartyId}"/>
@@ -80,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="This buying policy is not available to you." type="p" condition="!policyAvailable"/>
         <section name="Policy" condition="policyAvailable">
             <widgets>
-                <label text="Buying policy of ${policy.organizationName}: each change starts a dated policy and ends the one before it; a document keeps the policy it was checked against."
+                <label text="Buying policy of ${policy.organizationName}: a new period ends the one before it and a correction keeps the selected period; a document keeps the policy it was checked against."
                         type="p" style="text-caption m-muted"/>
                 <container-box>
                     <box-header title="Buying defaults"/>
@@ -91,7 +93,17 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-single name="BuyingDefaults" transition="storePolicy"
                                     map="Object.assign({}, policy.configuredPolicy, formScope, {policyGroup:'defaults'})">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
-                                <field name="expectedFromDate"><default-field><hidden/></default-field></field>
+                                <field name="purchasePolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
+                                <field name="correct">
+                                    <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                        <drop-down allow-empty="false">
+                                            <option key="false" text="New period"/>
+                                            <option key="true" text="Correction to this period"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
                                 <field name="policyGroup"><default-field><hidden/></default-field></field>
                                 <field name="currencyUomId">
                                     <default-field title="Currency" tooltip="Empty: none set">
@@ -161,7 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="effectiveFromDate">
-                                    <default-field title="Effective from" tooltip="Leave empty to start now">
+                                    <default-field title="Effective from" tooltip="Leave empty to start a new period now or retain the date on a correction">
                                         <date-time/>
                                     </default-field>
                                 </field>
@@ -189,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field-ref name="incotermEnumId"/>
                                     </field-row>
                                     <field-row>
+                                        <field-ref name="correct"/>
                                         <field-ref name="effectiveFromDate"/>
                                         <field-ref name="changeReason"/>
                                     </field-row>
@@ -219,7 +232,17 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-single name="PurchaseControls" transition="storePolicy"
                                     map="Object.assign({}, policy.configuredPolicy, formScope, {policyGroup:'controls'})">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
-                                <field name="expectedFromDate"><default-field><hidden/></default-field></field>
+                                <field name="purchasePolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
+                                <field name="correct">
+                                    <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                        <drop-down allow-empty="false">
+                                            <option key="false" text="New period"/>
+                                            <option key="true" text="Correction to this period"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
                                 <field name="policyGroup"><default-field><hidden/></default-field></field>
                                 <field name="rfqResponseDays">
                                     <default-field title="RFQ response days" tooltip="Days a supplier has to answer an RFQ; empty takes 7">
@@ -304,7 +327,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </default-field>
                                 </field>
                                 <field name="effectiveFromDate">
-                                    <default-field title="Effective from" tooltip="Leave empty to start now">
+                                    <default-field title="Effective from" tooltip="Leave empty to start a new period now or retain the date on a correction">
                                         <date-time/>
                                     </default-field>
                                 </field>
@@ -338,6 +361,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field-ref name="planBuyToRequest"/>
                                     </field-row>
                                     <field-row>
+                                        <field-ref name="correct"/>
                                         <field-ref name="effectiveFromDate"/>
                                         <field-ref name="changeReason"/>
                                     </field-row>

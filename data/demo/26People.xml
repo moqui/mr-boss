@@ -447,19 +447,19 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="BOSS_PPL_CHK_START_1" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask" isTemplate="Y"
             statusId="WeInPlanning" ownerPartyId="ORG_ZIZI_RETAIL" parentWorkEffortId="BOSS_PPL_CHK_START" rootWorkEffortId="BOSS_PPL_CHK_START"
             sequenceNum="1" workEffortName="Sign the staff handbook"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_PPL_CHK_START_1" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="Employee"
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_PPL_CHK_START_1_STEP" workEffortId="BOSS_PPL_CHK_START_1" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="Employee"
             dueOffsetDays="1"/>
     <mantle.humanres.checklist.ChecklistStep workEffortId="BOSS_PPL_CHK_START_1" visibilityEnumId="ChvEmployee" isProtected="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_PPL_CHK_START_2" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask" isTemplate="Y"
             statusId="WeInPlanning" ownerPartyId="ORG_ZIZI_RETAIL" parentWorkEffortId="BOSS_PPL_CHK_START" rootWorkEffortId="BOSS_PPL_CHK_START"
             sequenceNum="2" workEffortName="Request the account and laptop"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_PPL_CHK_START_2" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="HumanResourcesManager"
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_PPL_CHK_START_2_STEP" workEffortId="BOSS_PPL_CHK_START_2" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="HumanResourcesManager"
             dueOffsetDays="0"/>
     <mantle.humanres.checklist.ChecklistStep workEffortId="BOSS_PPL_CHK_START_2" sourceLinkEnumId="ClsItAccess" visibilityEnumId="ChvStaff" isProtected="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_PPL_CHK_START_3" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask" isTemplate="Y"
             statusId="WeInPlanning" ownerPartyId="ORG_ZIZI_RETAIL" parentWorkEffortId="BOSS_PPL_CHK_START" rootWorkEffortId="BOSS_PPL_CHK_START"
             sequenceNum="3" workEffortName="Introduce the team"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_PPL_CHK_START_3" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="Manager"
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_PPL_CHK_START_3_STEP" workEffortId="BOSS_PPL_CHK_START_3" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="Manager"
             dueOffsetDays="3"/>
     <mantle.humanres.checklist.ChecklistStep workEffortId="BOSS_PPL_CHK_START_3" visibilityEnumId="ChvStaff" isProtected="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_PPL_CHK_LEAVE" workEffortTypeEnumId="WetTask" purposeEnumId="WepPrOrgMgmt" isTemplate="Y"
@@ -471,19 +471,19 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="BOSS_PPL_CHK_LEAVE_1" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask" isTemplate="Y"
             statusId="WeInPlanning" ownerPartyId="ORG_ZIZI_RETAIL" parentWorkEffortId="BOSS_PPL_CHK_LEAVE" rootWorkEffortId="BOSS_PPL_CHK_LEAVE"
             sequenceNum="1" workEffortName="Hand back keys and badge"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_PPL_CHK_LEAVE_1" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="Employee"
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_PPL_CHK_LEAVE_1_STEP" workEffortId="BOSS_PPL_CHK_LEAVE_1" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="Employee"
             dueOffsetDays="0"/>
     <mantle.humanres.checklist.ChecklistStep workEffortId="BOSS_PPL_CHK_LEAVE_1" visibilityEnumId="ChvEmployee" isProtected="Y"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_PPL_CHK_LEAVE_2" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask" isTemplate="Y"
             statusId="WeInPlanning" ownerPartyId="ORG_ZIZI_RETAIL" parentWorkEffortId="BOSS_PPL_CHK_LEAVE" rootWorkEffortId="BOSS_PPL_CHK_LEAVE"
             sequenceNum="2" workEffortName="Hold the exit interview"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_PPL_CHK_LEAVE_2" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="HumanResourcesManager"
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_PPL_CHK_LEAVE_2_STEP" workEffortId="BOSS_PPL_CHK_LEAVE_2" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="HumanResourcesManager"
             dueOffsetDays="-2"/>
     <mantle.humanres.checklist.ChecklistStep workEffortId="BOSS_PPL_CHK_LEAVE_2" sourceLinkEnumId="ClsExitInterview" visibilityEnumId="ChvStaff" isProtected="Y"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_PPL_CHK_LEAVE_3" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask" isTemplate="Y"
             statusId="WeInPlanning" ownerPartyId="ORG_ZIZI_RETAIL" parentWorkEffortId="BOSS_PPL_CHK_LEAVE" rootWorkEffortId="BOSS_PPL_CHK_LEAVE"
             sequenceNum="3" workEffortName="Close the account"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_PPL_CHK_LEAVE_3" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="HumanResourcesManager"
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_PPL_CHK_LEAVE_3_STEP" workEffortId="BOSS_PPL_CHK_LEAVE_3" fromDate="2026-01-01 00:00:00" isRequired="Y" roleTypeId="HumanResourcesManager"
             dueOffsetDays="0"/>
     <mantle.humanres.checklist.ChecklistStep workEffortId="BOSS_PPL_CHK_LEAVE_3" sourceLinkEnumId="ClsItAccess" visibilityEnumId="ChvStaff" isProtected="Y"/>
     <mantle.product.asset.Asset assetId="BOSS_PPL_LAPTOP_INES" assetTypeEnumId="AstTpEquipment" assetName="Laptop LT-204" serialNumber="LT-204"

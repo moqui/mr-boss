@@ -319,7 +319,9 @@ function run(op, parameters) {
         trackingSettings.productId = focus.productId
         trackingSettings.trackingScope = trackingScope
         for (const field of Object.keys(fieldLabels)) if (trackingSettings[field] == null) trackingSettings[field] = ""
-        trackingSettings.expectedFromDate = edited.configuredPolicy.fromDate || null
+        trackingSettings.warehousePolicyId = edited.warehousePolicyId
+        trackingSettings.expectedRevision = edited.expectedRevision
+        trackingSettings.scheduleRevision = edited.scheduleRevision
         trackingSettings.changeReason = ""
         facility.facilityPolicy = Object.assign(
             {productId: focus.productId, facilityId: focus.facilityId},

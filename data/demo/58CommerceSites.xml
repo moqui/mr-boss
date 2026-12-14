@@ -18,7 +18,9 @@ along with this software (see the LICENSE.md file). If not, see
         demo service makes, disabled until published, each with Account, Billing and Support mounts: ZIZI_SHOP
         (shop.zizi.localhost) for POPC_DEFAULT's Ziziwork Retail and ZIZI_DIGITAL (digital.zizi.localhost) for BOSS_COM_DIGITAL's
         Ziziwork Services. Shop P1 adds their Shop mounts. -->
+    <!-- The demo steps run in separate transactions and set the store's reminder list.
+        Run them before the staff assignment takes a lock on that same store. -->
+    <ironstone.commerce.DemoServices.load-CommerceDemo/>
     <mantle.product.store.ProductStoreParty productStorePartyId="BOSS_DEMO_PSPRTY" productStoreId="POPC_DEFAULT" partyId="BOSS_COM_STAFF" roleTypeId="StoreStaff"
             fromDate="1265184000000"/>
-    <ironstone.commerce.DemoServices.load-CommerceDemo/>
 </entity-facade-xml>

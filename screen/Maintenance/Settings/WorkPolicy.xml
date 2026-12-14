@@ -37,7 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'organization', recordId:organizationPartyId, capability:'settingsEdit'}"/>
             <service-call name="mantle.work.MaintenanceSettingsServices.store#MaintenancePolicy"
-                    in-map="{organizationPartyId:organizationPartyId, approvalThresholdHours:approvalThresholdHours,
+                    in-map="{organizationPartyId:organizationPartyId, maintenancePolicyId:(maintenancePolicyId || null), expectedRevision:(expectedRevision ?? null),
+                        scheduleRevision:(scheduleRevision || 'missing'), approvalThresholdHours:approvalThresholdHours,
                         fromDate:(fromDate || null), withdrawPlanned:(withdrawPlanned == 'Y'), closurePolicyEnumId:closurePolicyEnumId, defaultMaintenanceTypeEnumId:defaultMaintenanceTypeEnumId,
                         defaultTeamPartyId:defaultTeamPartyId, productionRequestsManaged:productionRequestsManaged,
                         warrantyRepairsManaged:warrantyRepairsManaged, procedureSelfApproval:procedureSelfApproval,
@@ -79,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                     thresholdText: String(row.approvalThresholdHours ?? 0) + ' h' + (row.approvalThresholdCost == null ? '' : ', ' + row.approvalThresholdCost
                         + ' ' + (row.approvalThresholdCurrencyUomId || '')), periodText: row.fromDateText + (row.thruDateText ? ' to ' + row.thruDateText : '')}))"/>
         <set field="policyValues" from="policy ? {organizationPartyId: organizationPartyId,
+                maintenancePolicyId: policy.maintenancePolicyId, expectedRevision: policy.expectedRevision, scheduleRevision: policy.scheduleRevision,
                 approvalThresholdHours: String(policy.approvalThresholdHours ?? 0), closurePolicyEnumId: policy.closurePolicyEnumId,
                 defaultMaintenanceTypeEnumId: policy.defaultMaintenanceTypeEnumId, defaultTeamPartyId: policy.defaultTeamPartyId,
                 productionRequestsManaged: policy.productionRequestsManaged ? 'Y' : 'N',
@@ -115,6 +117,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-body>
                         <form-single name="MaintenanceSettings" transition="storePolicy" map="policyValues">
+                            <field name="maintenancePolicyId"><default-field><hidden/></default-field></field>
+                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                             <field name="approvalThresholdHours">
                                 <default-field title="Approve planned work up to (hours)"

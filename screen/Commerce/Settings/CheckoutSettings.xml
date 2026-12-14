@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="savePolicy">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#CheckoutPolicy" out-map="saved"
-                    in-map="{productStoreId:productStoreId, accountMode:accountMode, destinations:(destinations ?? ''),
+                    in-map="{productStoreId:productStoreId, scheduleRevision:scheduleRevision, accountMode:accountMode, destinations:(destinations ?? ''),
                         stockDisclosure:stockDisclosure, termsRequired:termsRequired, contactPhone:contactPhone,
                         supportQueueId:(supportQueueId ?? ''), fromDate:(fromDate || null), changeReason:changeReason}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the checkout policy (${saved.changed.length} changed)</message></if>
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveTax">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreTax" out-map="saved"
-                    in-map="{productStoreId:productStoreId, taxGatewayConfigId:(taxGatewayConfigId ?? ''), taxDisplay:taxDisplay,
+                    in-map="{productStoreId:productStoreId, scheduleRevision:scheduleRevision, taxGatewayConfigId:(taxGatewayConfigId ?? ''), taxDisplay:taxDisplay,
                         taxOriginFacilityId:(taxOriginFacilityId ?? ''), fromDate:(fromDate || null), changeReason:changeReason,
                         expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the store's tax (${saved.changed.length} changed)</message></if>
@@ -123,7 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveRecovery">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#CartRecoveryPolicy" out-map="saved"
-                    in-map="{productStoreId:productStoreId, enabled:enabled, delayMinutes:delayMinutes, sender:sender, maxSends:maxSends,
+                    in-map="{productStoreId:productStoreId, scheduleRevision:scheduleRevision, enabled:enabled, delayMinutes:delayMinutes, sender:sender, maxSends:maxSends,
                         retentionDays:retentionDays, newsListId:(newsListId ?? ''),
                         checkoutOptIns:(checkoutOptIns == null ? '' : typeof checkoutOptIns == 'string' ? checkoutOptIns : Array.from(checkoutOptIns).join(',')),
                         fromDate:(fromDate || null), changeReason:changeReason}"/>
@@ -184,7 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="readinessText" from="!readyOut ? 'Readiness not checked' : blockers ? blockers + (blockers == 1 ? ' thing' : ' things') + ' to fix' : 'Ready for checkout'"/>
             <set field="readinessColor" from="!readyOut ? 'grey-7' : blockers ? 'warning' : 'positive'"/>
             <set field="policy" from="settings.policy"/>
-            <set field="policyValues" from="{productStoreId:productStoreId, accountMode:policy.accountMode, destinations:policy.destinations,
+            <set field="policyValues" from="{productStoreId:productStoreId, scheduleRevision:policy.scheduleRevision, accountMode:policy.accountMode, destinations:policy.destinations,
                     stockDisclosure:policy.stockDisclosure, termsRequired:policy.termsRequired, contactPhone:policy.contactPhone,
                     supportQueueId:policy.supportQueueId, changeReason:''}"/>
             <!-- a scheduled change of the policy in words: the field's title, the value's words and its day -->
@@ -203,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="rates" from="settings.rates.map((row) =&gt; Object.assign({}, row, {productStoreId:productStoreId}))"/>
             <set field="paymentGateways" from="settings.paymentGateways.map((row) =&gt; Object.assign({}, row, {productStoreId:productStoreId}))"/>
             <set field="tax" from="settings.tax"/>
-            <set field="taxValues" from="{productStoreId:productStoreId, taxGatewayConfigId:tax.taxGatewayConfigId, taxDisplay:tax.taxDisplay,
+            <set field="taxValues" from="{productStoreId:productStoreId, scheduleRevision:tax.scheduleRevision, taxGatewayConfigId:tax.taxGatewayConfigId, taxDisplay:tax.taxDisplay,
                     taxOriginFacilityId:tax.taxOriginFacilityId, expectedLastUpdatedStamp:tax.lastUpdatedStamp, changeReason:''}"/>
             <set field="newRateValues" from="{productStoreId:productStoreId, currencyUomId:currency, weightUomId:'WT_lb', priority:'10'}"/>
             <set field="newShipGatewayValues" from="{productStoreId:productStoreId}"/>
@@ -322,6 +322,7 @@ along with this software (see the LICENSE.md file). If not, see
                             disable-condition="!canEdit"
                             disable-message="Needs store settings access, which an administrator can grant.">
                         <form-single name="CheckoutPolicyForm" transition="savePolicy" map="policyValues">
+                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="accountMode"><default-field title="Checkout as">
                                 <drop-down allow-empty="false"><option key="either" text="Guest or account"/><option key="account" text="Account only"/>
@@ -678,6 +679,7 @@ along with this software (see the LICENSE.md file). If not, see
                             link-type="anchor" condition="ownerLinks.taxAuthorities"/>
                     <container-dialog id="ChangeTax" button-text="Change tax" icon="sym_o_edit" width="560" title="Change the store's tax" disable-condition="!canEdit" disable-message="Needs store settings access, which an administrator can grant.">
                         <form-single name="StoreTaxForm" transition="saveTax" map="taxValues">
+                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
                             <field name="taxGatewayConfigId"><default-field title="Tax gateway">
@@ -741,6 +743,7 @@ along with this software (see the LICENSE.md file). If not, see
                             title="Change the cart recovery policy" disable-condition="!canEdit"
                             disable-message="Needs store settings access, which an administrator can grant.">
                         <form-single name="RecoveryPolicyForm" transition="saveRecovery" map="recoveryValues">
+                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="enabled"><default-field title="Recovery">
                                 <drop-down allow-empty="false"><option key="false" text="Off: nothing is sent"/><option key="true" text="On"/></drop-down>

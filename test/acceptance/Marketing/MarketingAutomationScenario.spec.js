@@ -374,11 +374,13 @@ feature("a store whose recovery sender is the cart automation sends one recovery
                 createdDate: ec.user.nowTimestamp
             })
             state.cart = orderId
+            const policy = call("mantle.product.StoreAdminServices.get#CartRecoveryPolicy", {productStoreId: store})
             return ec.service
                 .sync()
                 .name("mantle.product.StoreAdminServices.store#CartRecoveryPolicy")
                 .parameters({
                     productStoreId: store,
+                    scheduleRevision: policy.values.scheduleRevision,
                     enabled: "true",
                     delayMinutes: "60",
                     sender: "automation",

@@ -48,6 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#ChecklistStep"
                     in-map="{templateWorkEffortId:templateWorkEffortId, workEffortId:(stepWorkEffortId || null),
+                        workEffortStepPolicyId:(workEffortStepPolicyId || null), expectedRevision:(expectedRevision ?? null),
+                        scheduleRevision:(scheduleRevision || null),
                         workEffortName:(workEffortName ?? null), description:(description ?? null), sequenceNum:(sequenceNum ?? null),
                         isRequired:(isRequired ?? null), roleTypeId:(roleTypeId ?? null), assigneePartyId:(assigneePartyId ?? null),
                         dueOffsetDays:(dueOffsetDays ?? null), sourceLinkEnumId:(sourceLinkEnumId ?? null),
@@ -291,12 +293,16 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <container-dialog id="EditStep_${workEffortId}" button-text="Edit" icon="sym_o_edit" width="720"
                                                             title="Edit ${workEffortName}" condition="canEditChecklists &amp;&amp; !ended">
                                                         <form-single name="EditStep" transition="storeChecklistStep"
-                                                                map="{templateWorkEffortId:templateWorkEffortId, stepWorkEffortId:workEffortId, workEffortName:workEffortName,
+                                                                map="{templateWorkEffortId:templateWorkEffortId, stepWorkEffortId:workEffortId,
+                                                                    workEffortStepPolicyId, expectedRevision, scheduleRevision, workEffortName:workEffortName,
                                                                     description:description, roleTypeId:roleTypeId, assigneePartyId:assigneePartyId,
                                                                     dueOffsetDays:dueOffsetDays, isRequired:isRequired, sourceLinkEnumId:sourceLinkEnumId,
                                                                     visibilityEnumId:visibilityEnumId, isProtected:isProtected, sequenceNum:sequenceNum}">
                                                             <field name="templateWorkEffortId"><default-field><hidden/></default-field></field>
                                                             <field name="stepWorkEffortId"><default-field><hidden/></default-field></field>
+                                                            <field name="workEffortStepPolicyId"><default-field><hidden/></default-field></field>
+                                                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                                             <field name="workEffortName"><default-field title="Task"><text-line size="40"/></default-field></field>
                                                             <field name="description"><default-field title="What to do"><text-area rows="3" cols="50"/></default-field></field>
                                                             <field name="roleTypeId">
@@ -356,9 +362,13 @@ along with this software (see the LICENSE.md file). If not, see
                                                             title="End ${workEffortName}" condition="canEditChecklists &amp;&amp; !ended">
                                                         <label type="p" text="${workEffortName} is left out of new checklists from now; the tasks already made stay."/>
                                                         <form-single name="EndStep" transition="storeChecklistStep"
-                                                                map="{templateWorkEffortId:templateWorkEffortId, stepWorkEffortId:workEffortId, endStep:'Y'}">
+                                                                map="{templateWorkEffortId:templateWorkEffortId, stepWorkEffortId:workEffortId,
+                                                                    workEffortStepPolicyId, expectedRevision, scheduleRevision, endStep:'Y'}">
                                                             <field name="templateWorkEffortId"><default-field><hidden/></default-field></field>
                                                             <field name="stepWorkEffortId"><default-field><hidden/></default-field></field>
+                                                            <field name="workEffortStepPolicyId"><default-field><hidden/></default-field></field>
+                                                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                                             <field name="endStep"><default-field><hidden/></default-field></field>
                                                             <field name="submitButton">
                                                                 <default-field title="End step"><submit type="danger" confirmation="End the step ${workEffortName}?"/></default-field>

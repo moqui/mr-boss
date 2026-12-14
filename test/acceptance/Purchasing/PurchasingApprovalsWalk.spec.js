@@ -71,7 +71,7 @@ function unapprovedRule(enumId) {
         () =>
             invoke(P + "store#PurchasePolicy", {
                 organizationPartyId: ids.organizationId,
-                expectedFromDate: read.policyFromDate,
+                ...lib.policyEdit(read),
                 policyGroup: "controls",
                 unapprovedSupplierEnumId: enumId,
                 changeReason: "Purchasing approvals walk: an unapproved supplier " + (enumId === "PusStop" ? "stops" : "warns")

@@ -198,23 +198,23 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_COMP_LOCK" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_COMP_PREP" rootWorkEffortId="BOSS_MNT_PROC_COMP" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="10"
             workEffortName="Isolate and lock out the compressor" estimatedWorkTime="0.25"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_COMP_LOCK" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_COMP_LOCK_STEP" workEffortId="BOSS_MNT_PROC_COMP_LOCK" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_COMP_DRAIN" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_COMP_PREP" rootWorkEffortId="BOSS_MNT_PROC_COMP" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="20"
             workEffortName="Drain the receiver" estimatedWorkTime="0.25"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_COMP_DRAIN" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_COMP_DRAIN_STEP" workEffortId="BOSS_MNT_PROC_COMP_DRAIN" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_COMP_OIL" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_COMP" rootWorkEffortId="BOSS_MNT_PROC_COMP" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="20"
             workEffortName="Change the oil" estimatedWorkTime="1"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_COMP_OIL" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="Y" commentRequired="N" waiverAllowed="N"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_COMP_OIL_STEP" workEffortId="BOSS_MNT_PROC_COMP_OIL" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="Y" commentRequired="N" waiverAllowed="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_COMP_FILTER" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_COMP" rootWorkEffortId="BOSS_MNT_PROC_COMP" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="30"
             workEffortName="Replace the intake filter" estimatedWorkTime="0.5"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_COMP_FILTER" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_COMP_FILTER_STEP" workEffortId="BOSS_MNT_PROC_COMP_FILTER" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_COMP_PRESS" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_COMP" rootWorkEffortId="BOSS_MNT_PROC_COMP" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="40"
             workEffortName="Read the discharge pressure" estimatedWorkTime="0.25"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_COMP_PRESS" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrReading" measurementTypeId="AtmosphericPressure" measurementUomId="PRES_bar" minimumValue="7" maximumValue="9" evidenceRequired="N" commentRequired="Y" waiverAllowed="Y"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_COMP_PRESS_STEP" workEffortId="BOSS_MNT_PROC_COMP_PRESS" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrReading" measurementTypeId="AtmosphericPressure" measurementUomId="PRES_bar" minimumValue="7" maximumValue="9" evidenceRequired="N" commentRequired="Y" waiverAllowed="Y"/>
     <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_62_ASSOC_1" workEffortId="BOSS_MNT_PROC_COMP_OIL" toWorkEffortId="BOSS_MNT_PROC_COMP_PREP" workEffortAssocTypeEnumId="WeatDependsOn" fromDate="2026-01-02 08:00:00"/>
     <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MNT_PROC_COMP_FILTER" productId="BOSS_MNT_PART_FILTER" workEffortProductId="BOSS_62_WEP_1" fromDate="2026-01-02 08:00:00"
             typeEnumId="WeptConsume" estimatedQuantity="1"/>
@@ -228,15 +228,15 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_ROOM_CEIL" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_ROOM" rootWorkEffortId="BOSS_MNT_PROC_ROOM" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="10"
             workEffortName="Ceiling, lights and projector" estimatedWorkTime="0.25"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_ROOM_CEIL" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrPassFail" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_ROOM_CEIL_STEP" workEffortId="BOSS_MNT_PROC_ROOM_CEIL" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrPassFail" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_ROOM_EXIT" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_ROOM" rootWorkEffortId="BOSS_MNT_PROC_ROOM" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="20"
             workEffortName="Fire exit clear and signed" estimatedWorkTime="0.1"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_ROOM_EXIT" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrPassFail" evidenceRequired="Y" commentRequired="N" waiverAllowed="N"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_ROOM_EXIT_STEP" workEffortId="BOSS_MNT_PROC_ROOM_EXIT" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrPassFail" evidenceRequired="Y" commentRequired="N" waiverAllowed="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_ROOM_TEMP" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_ROOM" rootWorkEffortId="BOSS_MNT_PROC_ROOM" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="30"
             workEffortName="Room temperature" estimatedWorkTime="0.1"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_ROOM_TEMP" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrReading" measurementTypeId="Temperature" measurementUomId="TEMP_C" minimumValue="18" maximumValue="24" evidenceRequired="N" commentRequired="N" waiverAllowed="Y"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_ROOM_TEMP_STEP" workEffortId="BOSS_MNT_PROC_ROOM_TEMP" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrReading" measurementTypeId="Temperature" measurementUomId="TEMP_C" minimumValue="18" maximumValue="24" evidenceRequired="N" commentRequired="N" waiverAllowed="Y"/>
     <mantle.work.effort.WorkEffortApproval workEffortApprovalId="BOSS_MNT_PROC_ROOM_A1" workEffortId="BOSS_MNT_PROC_ROOM" statusId="WeaApproved"
             requestedByUserId="BOSS_MNT_AUTHOR" requestedDate="2026-01-04 08:00:00" decidedByUserId="BOSS_MNT_APPROVER" decidedDate="2026-01-05 08:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_VAN" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
@@ -247,7 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_VAN_TYRES" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_VAN" rootWorkEffortId="BOSS_MNT_PROC_VAN" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="10"
             workEffortName="Tyres and lights" estimatedWorkTime="0.25"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_VAN_TYRES" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_VAN_TYRES_STEP" workEffortId="BOSS_MNT_PROC_VAN_TYRES" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_OLD" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeClosed"
             statusFlowId="WorkEffortProcedure" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" workEffortName="Compressor checklist (old)"
             description="Replaced by the AC-200 service"/>
@@ -256,7 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_OLD_CHECK" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_OLD" rootWorkEffortId="BOSS_MNT_PROC_OLD" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="10"
             workEffortName="Look the compressor over" estimatedWorkTime="0.5"/>
-    <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_OLD_CHECK" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
+    <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_OLD_CHECK_STEP" workEffortId="BOSS_MNT_PROC_OLD_CHECK" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
     <mantle.work.effort.WorkEffortApproval workEffortApprovalId="BOSS_MNT_PROC_OLD_A1" workEffortId="BOSS_MNT_PROC_OLD" statusId="WeaApproved"
             requestedByUserId="BOSS_MNT_AUTHOR" requestedDate="2026-01-04 08:00:00" decidedByUserId="BOSS_MNT_APPROVER" decidedDate="2026-01-05 08:00:00"/>
     <mantle.product.maintenance.ProductMaintenance productMaintenanceId="BOSS_MNT_COMP_SERVICE" templateWorkEffortId="BOSS_MNT_PROC_COMP"/>
@@ -355,20 +355,20 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.maintenance.MaintenanceSchedule maintenanceScheduleId="BOSS_MNT_PLAN_ROOM201" scheduleName="Room 201 monthly inspection"
             organizationPartyId="ORG_ZIZI_SERVICES" facilityId="BOSS_MNT_ROOM_201" statusId="MschDraft" revision="1"
             createdByUserId="BOSS_MNT_PLANNER" createdDate="2026-11-02 09:00:00"/>
-    <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleId="BOSS_MNT_PLAN_ROOM201" fromDate="2026-11-02 09:00:00"
+    <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleTermId="BOSS_MNT_PLAN_ROOM201_TERM" maintenanceScheduleId="BOSS_MNT_PLAN_ROOM201" fromDate="2026-11-02 09:00:00"
             triggerEnumId="MstCalendar" cadenceEnumId="MscFixed" intervalQuantity="1" intervalUomId="TF_mon" firstDueLocal="2026-11-30 09:00"
             businessDaysOnly="Y" leadDays="7" templateWorkEffortId="BOSS_MNT_PROC_ROOM" maintenanceTypeEnumId="MntTpInspection"
             teamPartyId="BOSS_MNT_TEAM" changedByUserId="BOSS_MNT_PLANNER"/>
     <mantle.work.maintenance.MaintenanceSchedule maintenanceScheduleId="BOSS_MNT_PLAN_COMP" scheduleName="Compressor C-1 oil service every 250 hours"
             organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_COMPRESSOR" productMaintenanceId="BOSS_MNT_COMP_SERVICE"
             statusId="MschDraft" revision="1" createdByUserId="BOSS_MNT_PLANNER" createdDate="2026-11-02 09:00:00"/>
-    <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleId="BOSS_MNT_PLAN_COMP" fromDate="2026-11-02 09:00:00"
+    <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleTermId="BOSS_MNT_PLAN_COMP_TERM" maintenanceScheduleId="BOSS_MNT_PLAN_COMP" fromDate="2026-11-02 09:00:00"
             triggerEnumId="MstMeter" intervalQuantity="250" baselineValue="1200" baselineDate="2026-09-01 08:00:00" leadDays="3"
             teamPartyId="BOSS_MNT_TEAM" changedByUserId="BOSS_MNT_PLANNER"/>
     <mantle.work.maintenance.MaintenanceSchedule maintenanceScheduleId="BOSS_MNT_PLAN_STARTS" scheduleName="Compressor C-1 contactor check every 500 starts"
             organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_COMPRESSOR" statusId="MschDraft" revision="1"
             createdByUserId="BOSS_MNT_PLANNER" createdDate="2026-11-02 09:00:00"/>
-    <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleId="BOSS_MNT_PLAN_STARTS" fromDate="2026-11-02 09:00:00"
+    <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleTermId="BOSS_MNT_PLAN_STARTS_TERM" maintenanceScheduleId="BOSS_MNT_PLAN_STARTS" fromDate="2026-11-02 09:00:00"
             triggerEnumId="MstMeter" productMeterId="BOSS_MNT_COMP_STARTS" intervalQuantity="500" baselineValue="4200"
             baselineDate="2026-08-01 08:00:00" maxReadingAgeDays="30" templateWorkEffortId="BOSS_MNT_PROC_COMP"
             maintenanceTypeEnumId="MntTpPreventive" teamPartyId="BOSS_MNT_TEAM" changedByUserId="BOSS_MNT_PLANNER"/>
@@ -380,7 +380,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.maintenance.MaintenanceSchedule maintenanceScheduleId="BOSS_MNT_PLAN_FILTER" scheduleName="Air handler AHU-2 filter change"
             organizationPartyId="ORG_ZIZI_SERVICES" assetId="BOSS_MNT_AIR_HANDLER" statusId="MschActive" fromDate="2026-08-01 08:00:00"
             revision="2" createdByUserId="BOSS_MNT_PLANNER" createdDate="2026-07-28 09:00:00"/>
-    <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleId="BOSS_MNT_PLAN_FILTER" fromDate="2026-07-28 09:00:00"
+    <mantle.work.maintenance.MaintenanceScheduleTerm maintenanceScheduleTermId="BOSS_MNT_PLAN_FILTER_TERM" maintenanceScheduleId="BOSS_MNT_PLAN_FILTER" fromDate="2026-07-28 09:00:00"
             triggerEnumId="MstCalendar" cadenceEnumId="MscFixed" intervalQuantity="1" intervalUomId="TF_mon" firstDueLocal="2026-08-14 09:00"
             leadDays="7" maintenanceTypeEnumId="MntTpPreventive" teamPartyId="BOSS_MNT_TEAM" estimatedWorkTime="1"
             changedByUserId="BOSS_MNT_PLANNER"/>
@@ -405,14 +405,14 @@ along with this software (see the LICENSE.md file). If not, see
             maintenanceKindEnumId="MkPreventive" maintenanceTypeEnumId="MntTpPreventive" sourceEnumId="MsrcSchedule" outcomeEnumId="MoutDone"
             dispositionEnumId="MdispAvailable" maintenanceScheduleId="BOSS_MNT_PLAN_FILTER" revision="4"/>
     <mantle.work.maintenance.MaintenanceOccurrence maintenanceOccurrenceId="BOSS_MNT_OCC_FLT_AUG" maintenanceScheduleId="BOSS_MNT_PLAN_FILTER"
-            obligationKey="2026-08-14 09:00" dueLocal="2026-08-14 09:00" dueDate="2026-08-14 09:00:00" termFromDate="2026-07-28 09:00:00"
+            obligationKey="2026-08-14 09:00" dueLocal="2026-08-14 09:00" dueDate="2026-08-14 09:00:00" maintenanceScheduleTermId="BOSS_MNT_PLAN_FILTER_TERM"
             statusId="MocCompleted" workEffortId="BOSS_MNT_WO_FLT_AUG" generatedDate="2026-08-07 05:30:00" completedDate="2026-08-13 15:00:00" revision="2"/>
     <mantle.work.maintenance.MaintenanceOccurrence maintenanceOccurrenceId="BOSS_MNT_OCC_FLT_SEP" maintenanceScheduleId="BOSS_MNT_PLAN_FILTER"
-            obligationKey="2026-09-14 09:00" dueLocal="2026-09-14 09:00" dueDate="2026-09-14 09:00:00" termFromDate="2026-07-28 09:00:00"
+            obligationKey="2026-09-14 09:00" dueLocal="2026-09-14 09:00" dueDate="2026-09-14 09:00:00" maintenanceScheduleTermId="BOSS_MNT_PLAN_FILTER_TERM"
             statusId="MocCompleted" workEffortId="BOSS_MNT_WO_FLT_SEP" generatedDate="2026-09-07 10:00:00" generatedByUserId="BOSS_MNT_PLANNER"
             completedDate="2026-09-18 11:00:00" revision="2"/>
     <mantle.work.maintenance.MaintenanceOccurrence maintenanceOccurrenceId="BOSS_MNT_OCC_FLT_OCT" maintenanceScheduleId="BOSS_MNT_PLAN_FILTER"
-            obligationKey="2026-10-14 09:00" dueLocal="2026-10-14 09:00" dueDate="2026-10-14 09:00:00" termFromDate="2026-07-28 09:00:00"
+            obligationKey="2026-10-14 09:00" dueLocal="2026-10-14 09:00" dueDate="2026-10-14 09:00:00" maintenanceScheduleTermId="BOSS_MNT_PLAN_FILTER_TERM"
             statusId="MocSkipped" decisionReason="Unit shut down for the coil cleaning" decidedByUserId="BOSS_MNT_PLANNER"
             decidedDate="2026-10-08 10:00:00" revision="1"/>
     <!-- P10 (impl-maintenance; design §3 PurchaseLinks): the motor held for parts needs a rewind, an outside service. maint.planner
@@ -492,8 +492,8 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_SOFIA" fromRoleTypeId="Assignee" toPartyId="BOSS_MNT_TEAM_FIELD" toRoleTypeId="OrgTeam" fromDate="2026-02-01 00:00:00"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_MNT_FIELD_OWEN" relationshipTypeEnumId="PrtMember"
             fromPartyId="BOSS_PPL_OWEN" fromRoleTypeId="Assignee" toPartyId="BOSS_MNT_TEAM_FIELD" toRoleTypeId="OrgTeam" fromDate="2026-02-01 00:00:00"/>
-    <mantle.work.maintenance.MaintenanceTeamDefaults teamPartyId="BOSS_MNT_TEAM_FIELD" fromDate="2026-02-01 00:00:00" organizationPartyId="ORG_ZIZI_SERVICES"
-            facilityId="BOSS_MNT_ROOM_102" defaultAssigneePartyId="BOSS_PPL_KENJI" comments="The mechanical room's equipment"/>
+    <mantle.work.maintenance.MaintenanceTeamDefaults maintenanceTeamDefaultsId="BOSS_MNT_TEAM_FIELD_TEAM" teamPartyId="BOSS_MNT_TEAM_FIELD" fromDate="2026-02-01 00:00:00" organizationPartyId="ORG_ZIZI_SERVICES"
+            facilityId="BOSS_MNT_ROOM_102" defaultAssigneePartyId="BOSS_PPL_KENJI" changeReason="The mechanical room's equipment"/>
     <mantle.party.PartySetting partyId="BOSS_MNT_TEAM_FIELD" partySettingTypeId="MntIntakePlusTag" settingValue="compressors"/>
     <mantle.humanres.ability.PartySkillEvaluation partySkillEvaluationId="BOSS_MNT_SE_SOFIA_FIELD" partyId="BOSS_PPL_SOFIA"
             skillTypeEnumId="BOSS_PPL_SK_FIELD" sourceEnumId="SksManagerEvaluated" skillLevel="3" evaluationDate="2026-01-21 09:00:00"

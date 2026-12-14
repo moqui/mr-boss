@@ -98,7 +98,9 @@ feature(
                         I + "store#TrackingPolicy",
                         Object.assign({}, scope, {
                             trackingScope: "facility",
-                            expectedFromDate: before.trackingSettings.expectedFromDate,
+                            warehousePolicyId: before.trackingSettings.warehousePolicyId,
+                            expectedRevision: before.trackingSettings.expectedRevision,
+                            scheduleRevision: before.trackingSettings.scheduleRevision,
                             lotRequired: "Y",
                             shelfLifeDays: 30,
                             changeReason: "Lots required at this warehouse"

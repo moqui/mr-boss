@@ -110,7 +110,12 @@ feature("a policy change is dated: from next month it ends the one in effect the
             refusedAs(users.admin, S + "store#MaintenancePolicy", Object.assign({organizationPartyId: specOrg}, parameters))
         const nextMonth = new Date(Date.now() + 31 * 24 * 60 * 60 * 1000)
         const now = store({approvalThresholdHours: 4, procedureSelfApproval: "Y", comments: "Spec now"})
-        const later = store({approvalThresholdHours: 8, fromDate: nextMonth, comments: "Spec from next month"})
+        const edit = policy => ({
+            maintenancePolicyId: policy.maintenancePolicyId, expectedRevision: policy.expectedRevision,
+            scheduleRevision: policy.scheduleRevision
+        })
+        const initial = edit(as(users.admin, S + "get#MaintenancePolicy", {organizationPartyId: specOrg}).policy)
+        const later = store({...initial, approvalThresholdHours: 8, fromDate: nextMonth, comments: "Spec from next month"})
         const read = as(users.admin, S + "get#MaintenancePolicy", {organizationPartyId: specOrg})
         const rows = system(() =>
             Array.from(
@@ -130,9 +135,14 @@ feature("a policy change is dated: from next month it ends the one in effect the
         // user's call of Nov 12)
         const pending = store({approvalThresholdHours: 6})
         const pendingRead = as(users.admin, S + "get#MaintenancePolicy", {organizationPartyId: specOrg})
-        const again = store({approvalThresholdHours: 6, withdrawPlanned: true})
+        const blind = store({fromDate: nextMonth, approvalThresholdHours: 3})
+        const incomplete = store({fromDate: nextMonth, maintenancePolicyId: read.planned[0].maintenancePolicyId})
+        const correction = store({...edit(read.planned[0]), fromDate: nextMonth, approvalThresholdHours: 7})
+        const corrected = as(users.admin, S + "get#MaintenancePolicy", {organizationPartyId: specOrg})
+        const stale = store({...edit(read.policy), approvalThresholdHours: 2, withdrawPlanned: true})
+        const again = store({...edit(corrected.policy), approvalThresholdHours: 6, withdrawPlanned: true})
         const after = as(users.admin, S + "get#MaintenancePolicy", {organizationPartyId: specOrg})
-        return {now, later, read, rows, past, reader, pending, pendingRead, again, after, nextMonth}
+        return {now, later, read, rows, past, reader, pending, pendingRead, blind, incomplete, correction, corrected, stale, again, after, nextMonth}
     },
     then(r) {
         r.now == "" && r.later == ""
@@ -149,6 +159,11 @@ feature("a policy change is dated: from next month it ends the one in effect the
         r.reader.includes("PERMISSION_DENIED")
         r.pending.includes("PLAN_PENDING") && r.pending.includes(r.read.planned[0].fromDateText)
         String(r.pendingRead.policy.approvalThresholdHours) == "4" && r.pendingRead.planned.length == 1
+        r.blind.includes("RECORD_CHANGED") && r.incomplete.includes("RECORD_CHANGED")
+        r.correction == ""
+        r.corrected.planned[0].maintenancePolicyId == r.read.planned[0].maintenancePolicyId
+        String(r.corrected.planned[0].approvalThresholdHours) == "7"
+        r.stale.includes("RECORD_CHANGED")
         r.again == ""
         String(r.after.policy.approvalThresholdHours) == "6"
         r.after.policy.procedureSelfApproval === true

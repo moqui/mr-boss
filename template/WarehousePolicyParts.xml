@@ -37,7 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <service-call name="mantle.facility.WarehousePolicyServices.store#OperationPolicy"
                     in-map="{organizationPartyId:facilityId ? null : organizationPartyId, facilityId:facilityId || null,
-                        fromDate:effectiveFromDate, expectedFromDate:expectedFromDate, receiptSteps:receiptSteps,
+                        fromDate:effectiveFromDate, warehousePolicyId:warehousePolicyId || null, correct:correct || false,
+                        expectedRevision:expectedRevision, scheduleRevision:scheduleRevision, receiptSteps:receiptSteps,
                         deliverySteps:deliverySteps, receivingLocationSeqId:receivingLocationSeqId,
                         quarantineLocationSeqId:quarantineLocationSeqId, stagingLocationSeqId:stagingLocationSeqId,
                         overReceiptPercent:overReceiptPercent, overShipmentPercent:overShipmentPercent,
@@ -58,7 +59,8 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <service-call name="mantle.facility.WarehousePolicyServices.store#ReservationPolicy"
                     in-map="{organizationPartyId:facilityId ? null : organizationPartyId, facilityId:facilityId || null,
-                        fromDate:effectiveFromDate, expectedFromDate:expectedFromDate,
+                        fromDate:effectiveFromDate, warehousePolicyId:warehousePolicyId || null, correct:correct || false,
+                        expectedRevision:expectedRevision, scheduleRevision:scheduleRevision,
                         reservationOrderEnumId:reservationOrderEnumId, reservationAutoEnumId:reservationAutoEnumId,
                         changeReason:changeReason}"/>
         </actions>
@@ -86,7 +88,8 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <service-call name="mantle.facility.WarehousePolicyServices.store#TrackingPolicy"
                     in-map="{organizationPartyId:organizationPartyId || null, facilityId:facilityId || '_NA_',
-                        productId:productId || '_NA_', fromDate:effectiveFromDate, expectedFromDate:expectedFromDate,
+                        productId:productId || '_NA_', fromDate:effectiveFromDate, warehousePolicyId:warehousePolicyId || null, correct:correct || false,
+                        expectedRevision:expectedRevision, scheduleRevision:scheduleRevision,
                         lotRequired:lotRequired, serialRequired:serialRequired, expiryBlock:expiryBlock,
                         inspectionRequired:inspectionRequired,
                         serialPattern:serialPattern, lotPattern:lotPattern, shelfLifeDays:shelfLifeDays,
@@ -157,9 +160,15 @@ along with this software (see the LICENSE.md file). If not, see
                                 <hidden/>
                             </default-field>
                         </field>
-                        <field name="expectedFromDate">
-                            <default-field>
-                                <hidden/>
+                        <field name="warehousePolicyId"><default-field><hidden/></default-field></field>
+                        <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                        <field name="scheduleRevision"><default-field><hidden/></default-field></field>
+                        <field name="correct">
+                            <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                <drop-down allow-empty="false">
+                                    <option key="false" text="New period"/>
+                                    <option key="true" text="Correction to this period"/>
+                                </drop-down>
                             </default-field>
                         </field>
                         <field name="receiptSteps">
@@ -231,7 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field>
                         </field>
                         <field name="effectiveFromDate">
-                            <default-field title="Effective from" tooltip="Leave empty to start now">
+                            <default-field title="Effective from" tooltip="Leave empty to start a new period now or retain the date on a correction">
                                 <date-time/>
                             </default-field>
                         </field>
@@ -265,6 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-ref name="autoPrint"/>
                             </field-row>
                             <field-row>
+                                <field-ref name="correct"/>
                                 <field-ref name="effectiveFromDate"/>
                                 <field-ref name="changeReason"/>
                             </field-row>
@@ -294,9 +304,15 @@ along with this software (see the LICENSE.md file). If not, see
                                 <hidden/>
                             </default-field>
                         </field>
-                        <field name="expectedFromDate">
-                            <default-field>
-                                <hidden/>
+                        <field name="warehousePolicyId"><default-field><hidden/></default-field></field>
+                        <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                        <field name="scheduleRevision"><default-field><hidden/></default-field></field>
+                        <field name="correct">
+                            <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                <drop-down allow-empty="false">
+                                    <option key="false" text="New period"/>
+                                    <option key="true" text="Correction to this period"/>
+                                </drop-down>
                             </default-field>
                         </field>
                         <field name="reservationOrderEnumId">
@@ -314,7 +330,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field>
                         </field>
                         <field name="effectiveFromDate">
-                            <default-field title="Effective from" tooltip="Leave empty to start now">
+                            <default-field title="Effective from" tooltip="Leave empty to start a new period now or retain the date on a correction">
                                 <date-time/>
                             </default-field>
                         </field>

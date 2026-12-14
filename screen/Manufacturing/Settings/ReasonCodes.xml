@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
                         reasons:[{reasonCode:reasonCode, reasonName:reasonName, reasonCategoryEnumId:reasonCategoryEnumId,
                             equipmentFault:equipmentFault, plannedStop:plannedStop, approvalThreshold:approvalThreshold,
                             sequenceNum:sequenceNum, fromDate:effectiveFromDate || null,
-                            expectedFromDate:expectedFromDate || null}]}"/>
+                            productionReasonId:productionReasonId || null, expectedRevision:expectedRevision || null, scheduleRevision:scheduleRevision || null}]}"/>
             <message type="success">Reason ${reasonCode} saved</message>
         </actions>
         <default-response url=".">
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.ProductionServices.store#ProductionReasons" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId || null, changeReason:changeReason,
                         reasons:[active == 'N' ? {reasonCode:reasonCode, active:'N',
-                            expectedFromDate:expectedFromDate || null} : {reasonCode:reasonCode}]}"/>
+                            productionReasonId:productionReasonId || null, expectedRevision:expectedRevision || null, scheduleRevision:scheduleRevision || null} : {reasonCode:reasonCode, productionReasonId, expectedRevision, scheduleRevision}]}"/>
             <message type="success">Reason ${reasonCode} ${active == 'N' ? 'deactivated' : 'reactivated'}</message>
         </actions>
         <default-response url=".">
@@ -249,7 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             button-text="Edit" title="Change reason ${reasonCode}" width="760">
                                         <form-single name="EditReason" transition="storeReason"
                                                 map="{organizationPartyId:organizationPartyId, reasonCode:reasonCode,
-                                                    expectedFromDate:expectedFromDate, reasonName:reasonName,
+                                                    productionReasonId, expectedRevision, scheduleRevision, reasonName:reasonName,
                                                     reasonCategoryEnumId:reasonCategoryEnumId,
                                                     equipmentFault:equipmentFault || 'N', plannedStop:plannedStop || 'N',
                                                     approvalThreshold:approvalThreshold, sequenceNum:sequenceNum}">
@@ -258,11 +258,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <hidden/>
                                                 </default-field>
                                             </field>
-                                            <field name="expectedFromDate">
-                                                <default-field>
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
+                                            <field name="productionReasonId"><default-field><hidden/></default-field></field>
+                                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                             <field name="reasonCode">
                                                 <default-field>
                                                     <hidden/>
@@ -349,7 +347,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             button-text="Deactivate" title="Deactivate reason ${reasonCode}" width="480">
                                         <form-single name="DeactivateReason" transition="setReasonActive"
                                                 map="{organizationPartyId:organizationPartyId, reasonCode:reasonCode,
-                                                    expectedFromDate:expectedFromDate, active:'N'}">
+                                                    productionReasonId, expectedRevision, scheduleRevision, active:'N'}">
                                             <field name="organizationPartyId">
                                                 <default-field>
                                                     <hidden/>
@@ -360,11 +358,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <hidden/>
                                                 </default-field>
                                             </field>
-                                            <field name="expectedFromDate">
-                                                <default-field>
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
+                                            <field name="productionReasonId"><default-field><hidden/></default-field></field>
+                                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                             <field name="active">
                                                 <default-field>
                                                     <hidden/>
@@ -387,12 +383,15 @@ along with this software (see the LICENSE.md file). If not, see
                                             button-text="Reactivate" title="Reactivate reason ${reasonCode}" width="480">
                                         <form-single name="ReactivateReason" transition="setReasonActive"
                                                 map="{organizationPartyId:organizationPartyId, reasonCode:reasonCode,
-                                                    active:'Y'}">
+                                                    productionReasonId, expectedRevision, scheduleRevision, active:'Y'}">
                                             <field name="organizationPartyId">
                                                 <default-field>
                                                     <hidden/>
                                                 </default-field>
                                             </field>
+                                            <field name="productionReasonId"><default-field><hidden/></default-field></field>
+                                            <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                            <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                             <field name="reasonCode">
                                                 <default-field>
                                                     <hidden/>

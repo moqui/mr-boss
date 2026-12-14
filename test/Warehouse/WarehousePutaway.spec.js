@@ -13,11 +13,11 @@ const productId = "BOSS_WH_P9_ITEM"
 const one = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz().one()
 // a two-step receipt at the east warehouse (receiving at E0801), for the end-to-end feature
 const eastPolicy = {
+    warehousePolicyId: "BOSS_WH_P9_POLICY",
     organizationPartyId: "ORG_ZIZI_RETAIL",
     policyType: "operation",
     facilityId: "BOSS_WH_EAST",
-    productId: "_NA_",
-    fromDate: "2026-01-01 00:00:00"
+    productId: "_NA_"
 }
 let keySeq = 0
 const key = () => "p9-spec-" + ec.l10n.format(ec.user.nowTimestamp, "HHmmssSSS") + "-" + ++keySeq
@@ -125,7 +125,7 @@ spec({
             ec.service
                 .sync()
                 .name("update#mantle.facility.WarehousePolicy")
-                .parameters(Object.assign({thruDate: ec.user.nowTimestamp}, eastPolicy))
+                .parameters({warehousePolicyId: eastPolicy.warehousePolicyId, thruDate: ec.user.nowTimestamp})
                 .call()
         )
     }
@@ -264,7 +264,7 @@ feature("a two-step receipt queues its stock in receiving, and Putaway lists it 
                 .name("create#mantle.facility.WarehousePolicy")
                 .parameters(
                     Object.assign(
-                        {receiptSteps: 2, receivingLocationSeqId: "E0801", changeReason: "P9 spec two-step"},
+                        {fromDate: ec.user.nowTimestamp, receiptSteps: 2, receivingLocationSeqId: "E0801", changeReason: "P9 spec two-step"},
                         eastPolicy
                     )
                 )

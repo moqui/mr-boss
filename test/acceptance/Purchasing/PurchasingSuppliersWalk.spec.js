@@ -176,7 +176,7 @@ feature("an administrator starts a buying policy row from a date, and the earlie
         const before = policy()
         const stored = post(users.admin, "Settings/PurchasePolicy/storePolicy", {
             organizationPartyId: ids.organizationId,
-            expectedFromDate: before.expectedFromDate,
+            ...lib.policyEdit(before),
             policyGroup: "controls",
             effectiveFromDate: minutesFromNow(30),
             unapprovedSupplierEnumId: "PusStop",

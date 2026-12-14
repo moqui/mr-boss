@@ -770,7 +770,16 @@ feature(
                     workEffortName: "Services access spec"
                 })
             )
-            const step = {templateWorkEffortId: ids.onboardingId, workEffortId: ids.onboardingId + "_3", dueOffsetDays: 3}
+            const templates = asUser(users.hr, () => system(() =>
+                invoke("mantle.humanres.PeopleServices.find#Checklists", {organizationPartyId: ids.organizationId})
+            )).checklists
+            const selected = templates.find(row => row.workEffortId === ids.onboardingId)
+                .steps.find(row => row.workEffortId === ids.onboardingId + "_3")
+            const step = {
+                templateWorkEffortId: ids.onboardingId, workEffortId: selected.workEffortId, dueOffsetDays: 3,
+                workEffortStepPolicyId: selected.workEffortStepPolicyId,
+                expectedRevision: selected.expectedRevision, scheduleRevision: selected.scheduleRevision
+            }
             return {
                 screens: {
                     hr: screenRefusal(users.hr, "Employees/ChecklistTemplates"),

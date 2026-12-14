@@ -43,7 +43,7 @@ function gate(value) {
         () =>
             invoke("mantle.order.PurchaseServices.store#PurchasePolicy", {
                 organizationPartyId: ids.organizationId,
-                expectedFromDate: read.policyFromDate,
+                ...lib.policyEdit(read),
                 policyGroup: "controls",
                 approvalGateEnabled: value,
                 changeReason: "Purchasing drop-ship walk: the approval gate " + (value === "Y" ? "on" : "off")

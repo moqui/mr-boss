@@ -217,7 +217,9 @@ function context(p) {
         const settings = {
             organizationPartyId: scope.facilityId ? "" : scope.organizationPartyId,
             facilityId: scope.facilityId || "",
-            expectedFromDate: configured.fromDate == null ? "" : String(ms(configured.fromDate)),
+            warehousePolicyId: exact.warehousePolicyId,
+            expectedRevision: exact.expectedRevision,
+            scheduleRevision: exact.scheduleRevision,
             effectiveFromDate: "",
             changeReason: ""
         }
@@ -281,17 +283,31 @@ function exceptions(p) {
     const found = Array.from(query.orderBy("productId,facilityId,-fromDate").limit(500).list())
         .map(map)
         .filter(row => row.thruDate == null || ms(row.thruDate) > now)
+    // Include ended and scheduled periods in each form's revision, not just the displayed rows.
+    const schedules = new Map()
+    const periods = ec.resource.script("component://mr-mantle/service/mantle/PolicyPeriods.js")
+    if (found.length) {
+        const all = find("mantle.facility.WarehousePolicy")
+            .condition({organizationPartyId: scope.organizationPartyId, policyType: "tracking"})
+            .condition("productId", "in", Array.from(new Set(found.map(row => row.productId))))
+            .condition("facilityId", "in", Array.from(new Set(found.map(row => row.facilityId))))
+        for (const row of all.list()) {
+            const key = JSON.stringify([row.productId, row.facilityId])
+            if (!schedules.has(key)) schedules.set(key, [])
+            schedules.get(key).push(row)
+        }
+    }
     const seen = new Set()
     const exceptionRows = []
     for (const row of found) {
-        const key = row.productId + "|" + row.facilityId
+        const key = JSON.stringify([row.productId, row.facilityId])
         if (seen.has(key)) continue
         seen.add(key)
         const settings = {
             organizationPartyId: scope.organizationPartyId,
             productId: row.productId,
             facilityId: row.facilityId === "_NA_" ? "" : row.facilityId,
-            expectedFromDate: String(ms(row.fromDate)),
+            ...periods.tokens(schedules.get(key), "warehousePolicyId", row),
             changeReason: ""
         }
         for (const field of trackingFields) settings[field] = blank(row[field])

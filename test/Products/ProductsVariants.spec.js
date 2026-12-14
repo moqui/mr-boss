@@ -160,13 +160,13 @@ feature("variant policies change by effective date, keep old values and reject s
             const initial = call(S + "get#VariantSettings", {organizationPartyId: "ORG_ZIZI_SERVICES"})
             const first = invoke(S + "store#VariantSettings", {
                 organizationPartyId: initial.organizationPartyId,
-                expectedFromDate: initial.fromDate,
+                productVariantSettingId: initial.productVariantSettingId, expectedRevision: initial.expectedRevision, scheduleRevision: initial.scheduleRevision,
                 settings: {batchLimit: 2, copyFields: ["description", "amountUomId"]},
                 changeReason: "Small interactive batches"
             })
             const future = invoke(S + "store#VariantSettings", {
                 organizationPartyId: initial.organizationPartyId,
-                expectedFromDate: first.fromDate,
+                productVariantSettingId: first.productVariantSettingId, expectedRevision: first.expectedRevision, scheduleRevision: first.scheduleRevision,
                 fromDate: new Date(time + 60000).toISOString(),
                 settings: {batchLimit: 1, copyFields: ["amountUomId"]},
                 changeReason: "Scheduled change"
@@ -178,7 +178,7 @@ feature("variant policies change by effective date, keep old values and reject s
                 })
             const stale = invoke(S + "store#VariantSettings", {
                 organizationPartyId: initial.organizationPartyId,
-                expectedFromDate: null,
+                productVariantSettingId: first.productVariantSettingId, expectedRevision: first.expectedRevision, scheduleRevision: first.scheduleRevision,
                 fromDate: new Date(time + 120000).toISOString(),
                 settings: {batchLimit: 3}
             })

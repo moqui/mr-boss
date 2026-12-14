@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <service-call name="mantle.work.ProductionServices.store#ProductionPolicy"
                     in-map="{organizationPartyId:facilityId ? null : organizationPartyId || null, facilityId:facilityId || null,
-                        fromDate:effectiveFromDate || null, expectedFromDate:expectedFromDate || null,
+                        correct:correct || false, fromDate:effectiveFromDate || null, productionPolicyId:productionPolicyId || null, expectedRevision:expectedRevision || null, scheduleRevision:scheduleRevision || null,
                         policyGroup:policyGroup, changeReason:changeReason,
                         consumptionMethodEnumId:consumptionMethodEnumId, issuePointEnumId:issuePointEnumId,
                         overConsumePercent:overConsumePercent, overProducePercent:overProducePercent,
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="groupRows" from="Object.fromEntries(['consumption', 'timeAndCost', 'planning'].map(group =&gt;
                 [group, traceRows.filter(row =&gt; row.group === group)]))"/>
         <set field="formScope" from="{organizationPartyId:policy?.organizationPartyId, facilityId:policy?.facilityId,
-                expectedFromDate:policy?.expectedFromDate}"/>
+                productionPolicyId:policy?.productionPolicyId, expectedRevision:policy?.expectedRevision, scheduleRevision:policy?.scheduleRevision}"/>
         <!-- impl-manufacturing P15: Accounting's costing policy in effect, read only (no rates without financial read) -->
         <set field="costing" from="null"/>
         <if condition="policyAvailable">
@@ -142,11 +142,9 @@ along with this software (see the LICENSE.md file). If not, see
                                         <hidden/>
                                     </default-field>
                                 </field>
-                                <field name="expectedFromDate">
-                                    <default-field>
-                                        <hidden/>
-                                    </default-field>
-                                </field>
+                                <field name="productionPolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                 <field name="policyGroup">
                                     <default-field>
                                         <hidden/>
@@ -234,6 +232,14 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
+                                <field name="correct">
+                                    <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                        <drop-down allow-empty="false">
+                                            <option key="false" text="New period"/>
+                                            <option key="true" text="Correction to this period"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
                                 <field name="effectiveFromDate">
                                     <default-field title="Effective from" tooltip="Leave empty to start now">
                                         <date-time/>
@@ -269,6 +275,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field-ref name="allowSelfApproval"/>
                                     </field-row>
                                     <field-row>
+                                        <field-ref name="correct"/>
                                         <field-ref name="effectiveFromDate"/>
                                         <field-ref name="changeReason"/>
                                     </field-row>
@@ -330,11 +337,9 @@ along with this software (see the LICENSE.md file). If not, see
                                         <hidden/>
                                     </default-field>
                                 </field>
-                                <field name="expectedFromDate">
-                                    <default-field>
-                                        <hidden/>
-                                    </default-field>
-                                </field>
+                                <field name="productionPolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                 <field name="policyGroup">
                                     <default-field>
                                         <hidden/>
@@ -408,6 +413,14 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
+                                <field name="correct">
+                                    <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                        <drop-down allow-empty="false">
+                                            <option key="false" text="New period"/>
+                                            <option key="true" text="Correction to this period"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
                                 <field name="effectiveFromDate">
                                     <default-field title="Effective from" tooltip="Leave empty to start now">
                                         <date-time/>
@@ -438,6 +451,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field-ref name="closeApproval"/>
                                     </field-row>
                                     <field-row>
+                                        <field-ref name="correct"/>
                                         <field-ref name="effectiveFromDate"/>
                                         <field-ref name="changeReason"/>
                                     </field-row>
@@ -507,11 +521,9 @@ along with this software (see the LICENSE.md file). If not, see
                                         <hidden/>
                                     </default-field>
                                 </field>
-                                <field name="expectedFromDate">
-                                    <default-field>
-                                        <hidden/>
-                                    </default-field>
-                                </field>
+                                <field name="productionPolicyId"><default-field><hidden/></default-field></field>
+                                <field name="expectedRevision"><default-field><hidden/></default-field></field>
+                                <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                                 <field name="policyGroup">
                                     <default-field>
                                         <hidden/>
@@ -568,6 +580,14 @@ along with this software (see the LICENSE.md file). If not, see
                                         <text-line input-type="number"/>
                                     </default-field>
                                 </field>
+                                <field name="correct">
+                                    <default-field title="Save as" tooltip="A correction keeps the period ID. Leave the start empty to keep its date.">
+                                        <drop-down allow-empty="false">
+                                            <option key="false" text="New period"/>
+                                            <option key="true" text="Correction to this period"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
                                 <field name="effectiveFromDate">
                                     <default-field title="Effective from" tooltip="Leave empty to start now">
                                         <date-time/>
@@ -597,6 +617,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field-ref name="freshnessLimitHours"/>
                                     </field-row>
                                     <field-row>
+                                        <field-ref name="correct"/>
                                         <field-ref name="effectiveFromDate"/>
                                         <field-ref name="changeReason"/>
                                     </field-row>

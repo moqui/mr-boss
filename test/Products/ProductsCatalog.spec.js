@@ -240,13 +240,13 @@ feature("catalog settings use dated optimistic tokens and require the administra
             const current = invoke(S + "get#CatalogSettings", {organizationPartyId: "ORG_ZIZI_SERVICES"})
             const next = invoke(S + "store#CatalogSettings", {
                 organizationPartyId: "ORG_ZIZI_SERVICES",
-                expectedVersion: current.versionSeqId,
+                productCatalogSettingId: current.productCatalogSettingId, expectedRevision: current.expectedRevision, scheduleRevision: current.scheduleRevision,
                 settings: {requiredFields: ["productName", "productTypeEnumId", "amountUomId"], allowCostSelfApproval: false}
             })
             return {current, next}
         })
         const editor = as("catalog.edit", () =>
-            invoke(S + "store#CatalogSettings", {organizationPartyId: "ORG_ZIZI_SERVICES", expectedVersion: 0, settings: {}})
+            invoke(S + "store#CatalogSettings", {organizationPartyId: "ORG_ZIZI_SERVICES", settings: {}})
         )
         const reader = as("catalog.reader", () =>
             invoke(C + "store#Product", {productId: "BOSS_PRD_OWN", productName: "refused"})
@@ -255,8 +255,8 @@ feature("catalog settings use dated optimistic tokens and require the administra
     },
     then({admin, editor, reader}) {
         admin.next.error == ""
-        admin.next.versionSeqId > admin.current.versionSeqId
-        admin.next.versionSeqId == Number(String(admin.next.fromDate))
+        !!admin.next.productCatalogSettingId && admin.next.productCatalogSettingId !== admin.current.productCatalogSettingId
+        !!admin.next.expectedRevision && admin.next.scheduleRevision !== admin.current.scheduleRevision
         editor.error.includes("authority")
         reader.error.includes("Catalog editor")
     }
@@ -273,9 +273,9 @@ feature("successful dated policy saves return to current settings so the next sa
         })
         const screens = ec.screen.makeTest().rootScreen("component://webroot/screen/webroot.xml").renderMode("tui"),
             cases = [
-                {path: "Index", service: S, noun: "CatalogSettings", token: "expectedVersion", value: "versionSeqId", field: "packagingEnabled", changed: false},
-                {path: "VariantSettings", service: S, noun: "VariantSettings", token: "expectedFromDate", value: "fromDate", field: "batchLimit", changed: 999},
-                {path: "PricingSettings", service: "mantle.product.PriceServices.", noun: "PricingSettings", token: "expectedFromDate", value: "fromDate", field: "roundingIncrement", changed: 0.02}
+                {path: "Index", service: S, noun: "CatalogSettings", value: "productCatalogSettingId", field: "packagingEnabled", changed: false},
+                {path: "VariantSettings", service: S, noun: "VariantSettings", value: "productVariantSettingId", field: "batchLimit", changed: 999},
+                {path: "PricingSettings", service: "mantle.product.PriceServices.", noun: "PricingSettings", value: "productPricingSettingId", field: "roundingIncrement", changed: 0.02}
             ]
         const results = cases.map(item => {
             const get = parameters => invoke(item.service + "get#" + item.noun, Object.assign({organizationPartyId}, parameters)),
@@ -283,7 +283,7 @@ feature("successful dated policy saves return to current settings so the next sa
                 asOfDate = new Date(Number(String(ec.user.nowTimestamp))).toISOString(),
                 post = (current, settings, parameters) => screens.render("apps/Products/Settings/" + item.path + "/save", Object.assign({}, settings, parameters, {
                     organizationPartyId,
-                    [item.token]: current[item.value],
+                    [item.value]: current[item.value], expectedRevision: current.expectedRevision, scheduleRevision: current.scheduleRevision,
                     changeReason: "Dated redirect regression"
                 }), "post")
             try {
@@ -303,7 +303,7 @@ feature("successful dated policy saves return to current settings so the next sa
                 // Keep unrelated spec features on their original policy even when a broken redirect returns a stale token.
                 const current = get({})
                 invoke(item.service + "store#" + item.noun, Object.assign({}, base.settings, {
-                    organizationPartyId, [item.token]: current[item.value], settings: base.settings,
+                    organizationPartyId, [item.value]: current[item.value], expectedRevision: current.expectedRevision, scheduleRevision: current.scheduleRevision, settings: base.settings,
                     changeReason: "Restore dated redirect regression"
                 }))
                 ec.message.clearErrors()
@@ -340,7 +340,7 @@ feature("a catalog settings save that posts no cost self approval keeps the stor
         const posted = Object.assign({}, base.settings)
         delete posted.allowCostSelfApproval
         const saved = ec.screen.makeTest().rootScreen("component://webroot/screen/webroot.xml").renderMode("tui")
-            .render("apps/Products/Settings/Index/save", Object.assign({}, posted, {organizationPartyId, expectedVersion: base.versionSeqId,
+            .render("apps/Products/Settings/Index/save", Object.assign({}, posted, {organizationPartyId, productCatalogSettingId: base.productCatalogSettingId, expectedRevision: base.expectedRevision, scheduleRevision: base.scheduleRevision,
                 packagingEnabled: String(!base.settings.packagingEnabled), changeReason: "A save with no self approval field"}), "post")
         // PRD-UI-041: Catalog settings' one render (html, the history's rows): its two dated policies' dates as text, not epoch
         // milliseconds
@@ -581,14 +581,20 @@ feature("catalog policy scheduling preserves as-of reads and audits while reject
                 middle = new Date(Number(String(ec.user.nowTimestamp)) + 300000).toISOString()
             const scheduled = invoke(S + "store#CatalogSettings", {
                 organizationPartyId,
-                expectedVersion: base.versionSeqId,
+                productCatalogSettingId: base.productCatalogSettingId, expectedRevision: base.expectedRevision, scheduleRevision: base.scheduleRevision,
                 fromDate: future,
                 settingsJson: JSON.stringify({idPolicy: "manual", variantsEnabled: false}),
                 changeReason: "Scheduled manual IDs"
             })
+            const staleSchedule = invoke(S + "store#CatalogSettings", {
+                organizationPartyId,
+                productCatalogSettingId: base.productCatalogSettingId, expectedRevision: base.expectedRevision, scheduleRevision: base.scheduleRevision,
+                fromDate: middle, settings: {packagingEnabled: false}
+            })
+            const refreshed = invoke(S + "get#CatalogSettings", {organizationPartyId})
             const inserted = invoke(S + "store#CatalogSettings", {
                 organizationPartyId,
-                expectedVersion: base.versionSeqId,
+                productCatalogSettingId: refreshed.productCatalogSettingId, expectedRevision: refreshed.expectedRevision, scheduleRevision: refreshed.scheduleRevision,
                 fromDate: middle,
                 settings: {packagingEnabled: false},
                 changeReason: "Earlier packaging policy"
@@ -598,7 +604,7 @@ feature("catalog policy scheduling preserves as-of reads and audits while reject
                 later = invoke(S + "get#CatalogSettings", {organizationPartyId, asOfDate: future})
             const duplicate = invoke(S + "store#CatalogSettings", {
                 organizationPartyId,
-                expectedVersion: base.versionSeqId,
+                productCatalogSettingId: current.productCatalogSettingId, expectedRevision: current.expectedRevision, scheduleRevision: current.scheduleRevision,
                 fromDate: future,
                 settings: {idPolicy: "internal"}
             })
@@ -609,11 +615,12 @@ feature("catalog policy scheduling preserves as-of reads and audits while reject
                     .disableAuthz()
                     .list()
             )
-            return {base, scheduled, inserted, current, atMiddle, later, duplicate, audits, future}
+            return {base, scheduled, staleSchedule, inserted, current, atMiddle, later, duplicate, audits, future}
         })
     },
-    then({base, scheduled, inserted, current, atMiddle, later, duplicate, audits, future}) {
+    then({base, scheduled, staleSchedule, inserted, current, atMiddle, later, duplicate, audits, future}) {
         scheduled.error == ""
+        staleSchedule.error.includes("STALE_REVISION")
         inserted.error == ""
         current.settings.idPolicy == base.settings.idPolicy
         current.settings.packagingEnabled == base.settings.packagingEnabled

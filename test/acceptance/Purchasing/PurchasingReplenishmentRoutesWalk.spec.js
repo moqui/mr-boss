@@ -50,7 +50,7 @@ function planBuys(value) {
             const policy = invoke(P + "get#PurchasePolicy", {organizationPartyId: ids.organizationId})
             return invoke(P + "store#PurchasePolicy", {
                 organizationPartyId: ids.organizationId,
-                expectedFromDate: policy.expectedFromDate || null,
+                ...lib.policyEdit(policy),
                 policyGroup: "controls",
                 planBuyToRequest: value,
                 changeReason: "Replenishment routes walk"

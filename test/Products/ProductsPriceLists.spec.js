@@ -184,7 +184,7 @@ feature("a Products administrator configures pricing and reads its rules while r
                 }),
                 saved = invoke("mantle.product.PriceServices.store#PricingSettings", {
                     organizationPartyId: "ORG_ZIZI_SERVICES",
-                    expectedFromDate: before.fromDate,
+                    productPricingSettingId: before.productPricingSettingId, expectedRevision: before.expectedRevision, scheduleRevision: before.scheduleRevision,
                     defaultPriceListId: "BOSS_PRICE_LIST",
                     defaultCurrencyUomId: "USD",
                     defaultPurposeEnumId: "PppPurchase",
