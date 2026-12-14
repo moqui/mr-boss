@@ -710,3 +710,43 @@ feature("party assignments keep their ID through corrections and enforce the pro
         r.ambiguous.error.includes("DATED_AMBIGUOUS")
     }
 })
+
+feature("Product360 corrects substitutes and kit components by period and refuses a different link", {
+    when() {
+        return as("catalog.edit", () => {
+            const productId = "BOSS_ASSOC_PRODUCT"
+            const toProductId = "BOSS_ASSOC_PART"
+            product(productId, "PtPickAssembly")
+            product(toProductId)
+            const p = {productId, toProductId, quantity: 2, fromDate: "2000-01-01T00:00:00Z"}
+            const productAssocTypeEnumId = "PatEquivalent"
+            const sub = call(C + "store#CatalogRow", {...p, kind: "association", productAssocTypeEnumId})
+            const kit = call(C + "store#CatalogRow", {...p, kind: "kit"})
+            const screen = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Products.xml")
+            const update = (tab, params) => {
+                const out = screen.render("Products/Product360/" + tab + "/updateAssociation", params, "post")
+                ec.message.clearErrors()
+                return out.errorMessages.join(" ")
+            }
+            const fromDate = "2001-01-01T00:00:00Z"
+            const substitute = {...p, productAssocTypeEnumId, fromDate}
+            const missing = update("Associations", substitute)
+            const wrong = update("KitComponents", {...p, productAssocId: sub.productAssocId})
+            const edited = update("Associations", {...substitute, productAssocId: sub.productAssocId})
+            const component = update("KitComponents", {...p, fromDate, productAssocId: kit.productAssocId})
+            const {detail} = call(C + "get#ProductDetail", {productId})
+            return {sub, kit, missing, wrong, edited, component, detail, fromDate}
+        })
+    },
+    then(r) {
+        r.sub.productAssocId != null && r.kit.productAssocId != null
+        r.missing.includes("RECORD_UNAVAILABLE")
+        r.wrong.includes("RECORD_UNAVAILABLE")
+        r.edited === "" && r.component === ""
+        r.detail.associationRows.length === 1 && r.detail.kitRows.length === 1
+        r.detail.associationRows[0].productAssocId === r.sub.productAssocId
+        r.detail.kitRows[0].productAssocId === r.kit.productAssocId
+        Number(r.detail.associationRows[0].fromDate) === Date.parse(r.fromDate)
+        Number(r.detail.kitRows[0].fromDate) === Date.parse(r.fromDate)
+    }
+})

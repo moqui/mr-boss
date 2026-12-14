@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.StoreMerchandisingServices.publish#StoreProducts" out-map="done"
                     in-map="{productStoreId:productStoreId, productIds:String(productIds || '').split(',').filter(Boolean),
                         action:publishAction, fromDate:(fromDate || null), changeReason:changeReason,
+                        productStoreProductIds:JSON.parse(publicationIdsJson || '{}'),
                         expectedLastUpdatedStamps:JSON.parse(expectedStampsJson || '{}'), operationKey:operationKey}"/>
             <if condition="!ec.message.hasError()">
                 <set field="refusedText" from="(done.results || []).filter((row) =&gt; !row.ok).map((row) =&gt; row.productName + ' (' + row.message + ')').join('; ')"/>
@@ -54,10 +55,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="variants" from="items.flatMap((item) =&gt; (item.variants || []).map((variant) =&gt; Object.assign({virtualName: item.productName}, variant)))"/>
         <set field="sitesText" from="(preview?.sites || []).map((site) =&gt; site.siteName + ' (generation ' + site.generation + ' to ' + site.nextGeneration + ')').join(', ')"/>
         <set field="allowedCount" from="items.filter((item) =&gt; item.allowed).length"/>
+        <set field="publicationIdsJson" from="JSON.stringify(Object.fromEntries(items.filter((item) =&gt; item.productStoreProductId).map((item) =&gt; [item.productId, item.productStoreProductId])))"/>
         <set field="expectedStampsJson" from="JSON.stringify(Object.fromEntries(items.filter((item) =&gt; item.lastUpdatedStamp != null).map((item) =&gt; [item.productId, item.lastUpdatedStamp])))"/>
         <set field="actionText" from="({publish:'Publish', withdraw:'Withdraw', exclude:'Exclude', restore:'Restore'})[publishAction] || 'Publish'"/>
         <set field="publishForm" from="{productStoreId:productStoreId, productIds:idList.join(','), publishAction:publishAction,
-                expectedStampsJson:expectedStampsJson, operationKey:'publish-' + ec.user.randomString(24)}"/>
+                publicationIdsJson:publicationIdsJson, expectedStampsJson:expectedStampsJson, operationKey:'publish-' + ec.user.randomString(24)}"/>
     </actions>
     <widgets>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
@@ -136,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="productStoreId"><default-field><hidden/></default-field></field>
                                     <field name="productIds"><default-field><hidden/></default-field></field>
                                     <field name="publishAction"><default-field><hidden/></default-field></field>
+                                    <field name="publicationIdsJson"><default-field><hidden/></default-field></field>
                                     <field name="expectedStampsJson"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                     <field name="fromDate">

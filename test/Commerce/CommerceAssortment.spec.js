@@ -155,6 +155,7 @@ feature("Assortment's storefront details of a published product open with no pas
         status == 200
         errors == []
         form.includes("Save details")
+        form.includes("productStoreProductId") && form.includes("BOSS_PUB_DEMO_1_1")
         form.includes("'effectiveFromDate':''")
         !/'(effectiveFromDate|fromDate)':'2/.test(form)
     }

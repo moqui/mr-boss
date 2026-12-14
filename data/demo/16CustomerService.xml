@@ -174,7 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
         <prices productPriceId="BOSS_CS_FILTER_PLUS_LIST" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptList"
                 fromDate="2026-01-01 00:00:00" minQuantity="1" price="16.00" priceUomId="USD" vendorPartyId="ORG_ZIZI_RETAIL"/>
     </mantle.product.Product>
-    <mantle.product.ProductAssoc productId="BOSS_CS_FILTER" toProductId="BOSS_CS_FILTER_PLUS"
+    <mantle.product.ProductAssoc productAssocId="BOSS_CS_ASSOC_1" productId="BOSS_CS_FILTER" toProductId="BOSS_CS_FILTER_PLUS"
             productAssocTypeEnumId="PatEquivalent" fromDate="2026-01-01 00:00:00"/>
     <mantle.product.asset.Asset assetId="BOSS_CS_FILTER_PLUS_A" productId="BOSS_CS_FILTER_PLUS" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" statusId="AstAvailable" facilityId="ZIRET_WH" ownerPartyId="ORG_ZIZI_RETAIL"

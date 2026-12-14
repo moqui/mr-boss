@@ -41,7 +41,7 @@
             </m-container-box>
             <m-container-box title="Roles">
                 <q-list dense separator>
-                    <q-item v-for="role in roles" :key="role.storeCategoryTypeEnumId + role.productCategoryId + role.fromDate"><q-item-section>
+                    <q-item v-for="role in roles" :key="role.productStoreCategoryId"><q-item-section>
                         <q-item-label>{{role.typeText}}</q-item-label><q-item-label caption>{{role.categoryName}} · {{role.stateText}}</q-item-label>
                     </q-item-section></q-item>
                 </q-list>

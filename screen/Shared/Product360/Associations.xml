@@ -22,6 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <transition name="updateAssociation">
+        <actions>
+            <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{operation:'update',kind:'association'})"/>
+        </actions>
+        <default-response url=".">
+            <parameter name="productId"/>
+        </default-response>
+        <error-response url="."/>
+    </transition>
     <condition><expression>!Array.isArray(product360Tabs) || product360Tabs.includes('Associations')</expression></condition>
     <widgets>
         <section name="RowsAvailable" condition="productFound">
@@ -69,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditAssociations" button-text="Edit" icon="sym_o_edit" title="Edit substitute" width="640">
-                                        <form-single name="EditAssociations" transition="storeRow">
+                                        <form-single name="EditAssociations" transition="updateAssociation">
                                             <field name="productId">
                                                 <default-field>
                                                     <hidden/>
@@ -87,11 +96,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <display-entity entity-name="moqui.basic.Enumeration"/>
                                                 </default-field>
                                             </field>
+                                            <field name="productAssocId"><default-field><hidden/></default-field></field>
                                             <field name="fromDate">
-                                                <default-field>
-                                                    <hidden/>
-                                                    <display text="${fromDateText || ''}"/>
-                                                </default-field>
+                                                <default-field title="From"><date-time type="timestamp"/></default-field>
                                             </field>
                                             <field name="thruDate">
                                                 <default-field title="Through">

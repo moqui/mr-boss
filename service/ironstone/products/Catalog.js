@@ -90,7 +90,8 @@ function run(op, parameters) {
         },
         association: {
             entity: P + "ProductAssoc",
-            names: "toProductId,productAssocTypeEnumId,fromDate,thruDate,quantity,reason,sequenceNum"
+            names: "productAssocId,toProductId,productAssocTypeEnumId,fromDate,thruDate,quantity,reason,sequenceNum",
+            id: "productAssocId"
         },
         meter: {
             entity: P + "maintenance.ProductMeter",

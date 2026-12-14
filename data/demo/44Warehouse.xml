@@ -199,7 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
             amountUomId="OTH_ea"/>
     <mantle.product.asset.Lot lotId="BOSS_WH_LOT_C" lotNumber="SEAL-2026-C" mfgPartyId="ZiddlemanInc"
             manufacturedDate="2026-06-15 00:00:00" expirationDate="2027-12-31"/>
-    <mantle.product.ProductAssoc productId="BOSS_WH_SEAL_CASE" toProductId="BOSS_WH_LOTTED"
+    <mantle.product.ProductAssoc productAssocId="BOSS_WH_ASSOC_1" productId="BOSS_WH_SEAL_CASE" toProductId="BOSS_WH_LOTTED"
             productAssocTypeEnumId="PatPackagingFor" fromDate="2026-01-01 00:00:00" quantity="12"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_CASES" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstAvailable" productId="BOSS_WH_SEAL_CASE" lotId="BOSS_WH_LOT_C" facilityId="ZIRET_WH"
@@ -320,9 +320,9 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.Product productId="BOSS_WH_KIT" productTypeEnumId="PtPickAssembly" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Zinc hinge kit" ownerPartyId="ORG_ZIZI_RETAIL"
             amountUomId="OTH_ea">
-        <assocs toProductId="BOSS_WH_KIT_PLATE" productAssocTypeEnumId="PatMfgBom" fromDate="2026-01-01 00:00:00"
+        <assocs productAssocId="BOSS_WH_ASSOC_2" toProductId="BOSS_WH_KIT_PLATE" productAssocTypeEnumId="PatMfgBom" fromDate="2026-01-01 00:00:00"
                 sequenceNum="1" quantity="1"/>
-        <assocs toProductId="BOSS_WH_KIT_SCREW" productAssocTypeEnumId="PatMfgBom" fromDate="2026-01-01 00:00:00"
+        <assocs productAssocId="BOSS_WH_ASSOC_3" toProductId="BOSS_WH_KIT_SCREW" productAssocTypeEnumId="PatMfgBom" fromDate="2026-01-01 00:00:00"
                 sequenceNum="2" quantity="2"/>
     </mantle.product.Product>
     <mantle.product.asset.Asset assetId="BOSS_WH_KIT_ONE" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"

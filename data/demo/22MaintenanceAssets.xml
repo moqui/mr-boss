@@ -51,9 +51,9 @@ along with this software (see the LICENSE.md file). If not, see
             assetTypeEnumId="AstTpInventory" ownerPartyId="ORG_ZIZI_SERVICES"/>
     <mantle.product.Product productId="BOSS_MNT_PART_BELT" productName="AC-200 drive belt" productTypeEnumId="PtAsset"
             assetTypeEnumId="AstTpInventory" ownerPartyId="ORG_ZIZI_SERVICES"/>
-    <mantle.product.ProductAssoc productId="BOSS_MNT_COMP_MODEL" toProductId="BOSS_MNT_PART_FILTER" productAssocTypeEnumId="PatSparePart"
+    <mantle.product.ProductAssoc productAssocId="BOSS_MNT_ASSOC_1" productId="BOSS_MNT_COMP_MODEL" toProductId="BOSS_MNT_PART_FILTER" productAssocTypeEnumId="PatSparePart"
             fromDate="2026-01-01 00:00:00" quantity="1"/>
-    <mantle.product.ProductAssoc productId="BOSS_MNT_COMP_MODEL" toProductId="BOSS_MNT_PART_BELT" productAssocTypeEnumId="PatSparePart"
+    <mantle.product.ProductAssoc productAssocId="BOSS_MNT_ASSOC_2" productId="BOSS_MNT_COMP_MODEL" toProductId="BOSS_MNT_PART_BELT" productAssocTypeEnumId="PatSparePart"
             fromDate="2026-01-01 00:00:00" quantity="2"/>
 
     <!-- Services' equipment: a compressor (of the model) with a motor under it in the mechanical room, a van with a registration and

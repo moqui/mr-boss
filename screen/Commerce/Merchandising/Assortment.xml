@@ -32,7 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storeProduct">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.store#StoreProduct"
-                    in-map="{productStoreId:productStoreId, productId:productId, fromDate:(effectiveFromDate || null),
+                    in-map="{productStoreId:productStoreId, productId:productId, productStoreProductId:productStoreProductId,
+                        fromDate:(effectiveFromDate || null),
                         templateKey:templateKey, badgeText:badgeText, featuredRank:(featuredRank || null),
                         signatureRequiredEnumId:(signatureRequiredEnumId || null), changeReason:changeReason,
                         expectedLastUpdatedStamp:(expectedLastUpdatedStamp || null)}"/>
@@ -237,12 +238,14 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="Storefront details of ${productName}"
                                             condition="can.merchandise &amp;&amp; ['published', 'scheduled'].includes(publicationState)">
                                         <form-single name="StoreProductForm_${productId}" transition="storeProduct"
-                                                map="{productStoreId:productStoreId, productId:productId, templateKey:templateKey,
+                                                map="{productStoreId:productStoreId, productId:productId, productStoreProductId:productStoreProductId,
+                                                    templateKey:templateKey,
                                                     badgeText:badgeText, featuredRank:featuredRank,
                                                     signatureRequiredEnumId:signatureRequiredEnumId,
                                                     expectedLastUpdatedStamp:lastUpdatedStamp}">
                                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                                             <field name="productId"><default-field><hidden/></default-field></field>
+                                            <field name="productStoreProductId"><default-field><hidden/></default-field></field>
                                             <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
                                             <field name="badgeText"><default-field title="Badge text"><text-line size="30"/></default-field></field>
                                             <field name="templateKey">

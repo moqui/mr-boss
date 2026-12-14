@@ -56,15 +56,15 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- P3: POPC_DEFAULT's published assortment, dated rows of ProductStoreProduct (impl-commerce §4): the demo's stocked
         products; Demo with Variants (DEMO_VAR) is left for a publisher to publish with its variants -->
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_1_1" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_1_1" productStoreProductId="BOSS_PUB_DEMO_1_1" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo assortment" featuredRank="1"/>
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_1_2" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_1_2" productStoreProductId="BOSS_PUB_DEMO_1_2" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo assortment"/>
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_2_1" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_2_1" productStoreProductId="BOSS_PUB_DEMO_2_1" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo assortment"/>
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_3_1" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_3_1" productStoreProductId="BOSS_PUB_DEMO_3_1" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo assortment"/>
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_UNIT" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_UNIT" productStoreProductId="BOSS_PUB_DEMO_UNIT" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo assortment" badgeText="Best seller" featuredRank="2"/>
 
     <!-- P6: POPC_DEFAULT's checkout. Its card gateway TEST_APPROVE enabled for Ziziwork Retail (PaymentGatewayOrganization, Z4),
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
             destroyServiceName="mantle.forum.EntitlementServices.destroy#ForumAccess"/>
     <mantle.product.subscription.ProductSubscriptionResource productId="BOSS_COM_PAID_MONTH" productSubscriptionResourceId="BOSS_COM_PAID_MONTH_ACCESS" subscriptionResourceId="BOSS_COM_PAID_ACCESS"
             fromDate="1265184000000" availableTime="1" availableTimeUomId="TF_mon"/>
-    <mantle.product.store.ProductStoreProduct productStoreId="BOSS_COM_DIGITAL" productId="BOSS_COM_PAID_MONTH" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="BOSS_COM_DIGITAL" productId="BOSS_COM_PAID_MONTH" productStoreProductId="BOSS_PUB_BOSS_COM_PAID_MONTH" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo paid access"/>
     <mantle.account.method.PaymentGatewayOrganization organizationPartyId="ORG_ZIZI_SERVICES" paymentGatewayConfigId="BOSS_COM_HOSTED"
             fromDate="1265184000000" isEnabled="Y"/>

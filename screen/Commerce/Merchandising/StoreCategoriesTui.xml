@@ -27,8 +27,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="catalogChoices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition name="storeRole">
         <actions>
+            <script>if (end == 'true' &amp;&amp; !productStoreCategoryId) throw new Error("Choose a role to end")</script>
             <service-call name="mantle.product.StoreMerchandisingServices.store#StoreCategory"
-                    in-map="{productStoreId:productStoreId, productCategoryId:roleCategoryId, storeCategoryTypeEnumId:storeCategoryTypeEnumId,
+                    in-map="{productStoreId:productStoreId, productStoreCategoryId:productStoreCategoryId || null, productCategoryId:roleCategoryId, storeCategoryTypeEnumId:storeCategoryTypeEnumId,
                         fromDate:(fromDate || null), sequenceNum:(sequenceNum || null), end:(end == 'true')}"/>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
@@ -152,7 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             condition="can.merchandise &amp;&amp; stateText === 'Current'"
                                             confirmation="End the ${typeText} role of ${categoryName}?"
                                             parameter-map="{productStoreId:productStoreId, roleCategoryId:productCategoryId,
-                                                storeCategoryTypeEnumId:storeCategoryTypeEnumId, end:'true'}"/>
+                                                storeCategoryTypeEnumId:storeCategoryTypeEnumId, productStoreCategoryId:productStoreCategoryId, end:'true'}"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">

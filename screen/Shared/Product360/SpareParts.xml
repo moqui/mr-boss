@@ -30,6 +30,16 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <transition name="endSparePart">
+        <actions>
+            <script>if (!productAssocId) throw new Error("RECORD_UNAVAILABLE: Select a spare part")</script>
+            <service-call name="ironstone.products.CatalogServices.store#CatalogRow"
+                    in-map="{appRoot, kind:'association', operation:'expire', productId, toProductId,
+                        productAssocTypeEnumId:'PatSparePart', productAssocId}"/>
+        </actions>
+        <default-response url="."><parameter name="productId"/></default-response>
+        <error-response url="."/>
+    </transition>
     <condition><expression>Array.isArray(product360Tabs) ? product360Tabs.includes('SpareParts') : Array.from(product360Tabs || []).includes('SpareParts')</expression></condition>
     <actions>
         <set field="sparePartRows" from="Array.from(detail?.sparePartRows || [])"/>
@@ -66,9 +76,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="thruDateText"><default-field title="Through"><display/></default-field></field>
                             <field name="end">
                                 <default-field title="">
-                                    <link url="storeSparePart" text="End" btn-type="danger" condition="canEdit &amp;&amp; current"
-                                            parameter-map="{productId:productId, toProductId:toProductId, fromDate:fromDate,
-                                                thruDate:ec.user.nowTimestamp, quantity:quantity}"
+                                    <link url="endSparePart" text="End" btn-type="danger" condition="canEdit &amp;&amp; current"
+                                            parameter-map="{productId, toProductId, productAssocId}"
                                             confirmation="Stop listing ${toProductName} as a spare part?"/>
                                 </default-field>
                             </field>

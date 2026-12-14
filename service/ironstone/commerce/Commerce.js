@@ -629,7 +629,8 @@ const choiceSources = {
             if (
                 selected &&
                 !options.some(option => option.value === selected) &&
-                rows("mantle.product.store.ProductStoreProduct", {productStoreId: mount.targetId, productId: selected}).length
+                rows("mantle.product.store.ProductStoreProduct", {productStoreId: mount.targetId, productId: selected})
+                    .some(row => lib.active(row) && row.publicationKindEnumId !== "PspkExcluded")
             ) {
                 const product = one("mantle.product.Product", {productId: selected})
                 if (product) options.push({value: selected, label: (product.productName || selected) + " (" + selected + ")"})

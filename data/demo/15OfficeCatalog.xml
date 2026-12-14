@@ -24,7 +24,7 @@
                     quantityOnHandDiff="50" availableToPromiseDiff="50"/>
         </mantle.product.asset.Asset>
     </mantle.product.Product>
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_MX76" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_MX76" productStoreProductId="BOSS_PUB_ZIZI_MX76" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="3"/>
 
     <mantle.product.Product productId="ZIZI_RT12" pseudoId="RT12" productTypeEnumId="PtAsset"
@@ -44,7 +44,7 @@
                     quantityOnHandDiff="50" availableToPromiseDiff="50"/>
         </mantle.product.asset.Asset>
     </mantle.product.Product>
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_RT12" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_RT12" productStoreProductId="BOSS_PUB_ZIZI_RT12" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="4"/>
 
     <mantle.product.Product productId="ZIZI_MC03" pseudoId="MC03" productTypeEnumId="PtAsset"
@@ -64,7 +64,7 @@
                     quantityOnHandDiff="50" availableToPromiseDiff="50"/>
         </mantle.product.asset.Asset>
     </mantle.product.Product>
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_MC03" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_MC03" productStoreProductId="BOSS_PUB_ZIZI_MC03" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="5"/>
 
     <mantle.product.Product productId="ZIZI_AF11" pseudoId="AF11" productTypeEnumId="PtAsset"
@@ -84,7 +84,7 @@
                     quantityOnHandDiff="50" availableToPromiseDiff="50"/>
         </mantle.product.asset.Asset>
     </mantle.product.Product>
-    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_AF11" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="ZIZI_AF11" productStoreProductId="BOSS_PUB_ZIZI_AF11" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Office catalog" featuredRank="6"/>
 
     <!-- Store-specific art takes precedence over the shared demo thumbnails. -->

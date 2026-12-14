@@ -237,6 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="comments"/>
             <parameter name="otherPartyItemName"/>
             <parameter name="otherPartyItemId"/>
+            <parameter name="productAssocId"/>
             <parameter name="productPartyId"/>
             <parameter name="productCategoryMemberId"/>
             <parameter name="productFeatureApplId"/>
@@ -260,6 +261,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="repeatCount" type="Long"/>
         </in-parameters>
         <out-parameters>
+            <parameter name="productAssocId"/>
             <parameter name="productPartyId"/>
             <parameter name="productCategoryMemberId"/>
             <parameter name="productFeatureApplId"/>
