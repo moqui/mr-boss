@@ -31,6 +31,15 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <transition name="updateApplication">
+        <actions>
+            <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{operation:'update',kind:'feature'})"/>
+        </actions>
+        <default-response url=".">
+            <parameter name="productId"/>
+        </default-response>
+        <error-response url="."/>
+    </transition>
     <condition>
         <expression>!Array.isArray(product360Tabs) || product360Tabs.includes('Features')</expression>
     </condition>
@@ -151,7 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditFeatures" button-text="Edit" icon="sym_o_edit" title="Edit feature application" width="640">
-                                        <form-single name="EditFeatures" transition="storeRow">
+                                        <form-single name="EditFeatures" transition="updateApplication">
                                             <field name="productId">
                                                 <default-field>
                                                     <hidden/>
@@ -172,11 +181,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     </drop-down>
                                                 </default-field>
                                             </field>
+                                            <field name="productFeatureApplId"><default-field><hidden/></default-field></field>
                                             <field name="fromDate">
-                                                <default-field>
-                                                    <hidden/>
-                                                    <display text="${fromDateText || ''}"/>
-                                                </default-field>
+                                                <default-field title="From"><date-time type="timestamp"/></default-field>
                                             </field>
                                             <field name="thruDate">
                                                 <default-field title="Through">

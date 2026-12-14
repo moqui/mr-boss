@@ -75,7 +75,8 @@ function run(op, parameters) {
         },
         feature: {
             entity: P + "feature.ProductFeatureAppl",
-            names: "productFeatureId,fromDate,thruDate,applTypeEnumId,amount,recurringAmount,sequenceNum"
+            names: "productFeatureApplId,productFeatureId,fromDate,thruDate,applTypeEnumId,amount,recurringAmount,sequenceNum",
+            id: "productFeatureApplId"
         },
         dimension: {
             entity: P + "ProductUomDimension",
@@ -84,7 +85,8 @@ function run(op, parameters) {
         },
         party: {
             entity: P + "ProductParty",
-            names: "partyId,roleTypeId,fromDate,thruDate,otherPartyItemId,otherPartyItemName,comments,sequenceNum"
+            names: "productPartyId,partyId,roleTypeId,fromDate,thruDate,otherPartyItemId,otherPartyItemName,comments,sequenceNum",
+            id: "productPartyId"
         },
         association: {
             entity: P + "ProductAssoc",

@@ -38,8 +38,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="saveMember">
         <actions>
+            <if condition="end == 'Y' &amp;&amp; !productStoreGroupMemberId"><return error="true" message="Select the assignment to end"/></if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreGroup"
-                    in-map="{productStoreGroupId:productStoreGroupId, memberStoreId:memberStoreId, sequenceNum:(sequenceNum || null),
+                    in-map="{productStoreGroupMemberId:(productStoreGroupMemberId || null), productStoreGroupId:productStoreGroupId, memberStoreId:memberStoreId, sequenceNum:(sequenceNum || null),
                         fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the group's store</message></if>
         </actions>
@@ -48,8 +49,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="saveParty">
         <actions>
+            <if condition="end == 'Y' &amp;&amp; !productStoreGroupPartyId"><return error="true" message="Select the assignment to end"/></if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreGroup"
-                    in-map="{productStoreGroupId:productStoreGroupId, partyId:partyId, roleTypeId:'StoreStaff',
+                    in-map="{productStoreGroupPartyId:(productStoreGroupPartyId || null), productStoreGroupId:productStoreGroupId, partyId:partyId, roleTypeId:'StoreStaff',
                         fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the group's staff member</message></if>
         </actions>
@@ -200,7 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="">
                                 <link url="saveMember" text="End" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
                                         condition="canEdit &amp;&amp; !ended"
-                                        parameter-map="{productStoreGroupId:group.productStoreGroupId, memberStoreId:productStoreId, fromDate:fromDate, end:'Y'}"
+                                        parameter-map="{productStoreGroupId:group.productStoreGroupId, memberStoreId:productStoreId, productStoreGroupMemberId:productStoreGroupMemberId, end:'Y'}"
                                         confirmation="Take ${storeName} out of ${group.description}?"/>
                             </default-field>
                         </field>
@@ -242,7 +244,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="">
                                 <link url="saveParty" text="End" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
                                         condition="canEdit &amp;&amp; !ended"
-                                        parameter-map="{productStoreGroupId:group.productStoreGroupId, partyId:partyId, fromDate:fromDate, end:'Y'}"
+                                        parameter-map="{productStoreGroupId:group.productStoreGroupId, partyId:partyId, productStoreGroupPartyId:productStoreGroupPartyId, end:'Y'}"
                                         confirmation="End ${partyName} in ${group.description}?"/>
                             </default-field>
                         </field>

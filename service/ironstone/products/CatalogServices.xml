@@ -237,7 +237,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="comments"/>
             <parameter name="otherPartyItemName"/>
             <parameter name="otherPartyItemId"/>
+            <parameter name="productPartyId"/>
             <parameter name="productCategoryMemberId"/>
+            <parameter name="productFeatureApplId"/>
             <parameter name="productCategoryId"/>
             <parameter name="productFeatureId"/>
             <parameter name="applTypeEnumId"/>
@@ -258,7 +260,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="repeatCount" type="Long"/>
         </in-parameters>
         <out-parameters>
+            <parameter name="productPartyId"/>
             <parameter name="productCategoryMemberId"/>
+            <parameter name="productFeatureApplId"/>
             <parameter name="productOtherIdentId"/>
             <parameter name="productUomDimensionId"/>
             <parameter name="productMeterId"/>

@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- POPC_DEFAULT: its warehouse as a dated store facility (the store's inventoryFacilityId already names ZIRET_WH), the
         ship options of its local gateway's carrier (every method _NA_ offers, so the store's options are as before), the
         shipping-label settings, and email bindings for the automatic types, sent from a demo mailbox on a local sink -->
-    <mantle.product.store.ProductStoreFacility productStoreId="POPC_DEFAULT" facilityId="ZIRET_WH" fromDate="1265184000000"
+    <mantle.product.store.ProductStoreFacility productStoreFacilityId="BOSS_DEMO_PSFAC" productStoreId="POPC_DEFAULT" facilityId="ZIRET_WH" fromDate="1265184000000"
             sequenceNum="1"/>
     <mantle.product.store.ProductStoreShipOption productStoreId="POPC_DEFAULT" carrierPartyId="_NA_" shipmentMethodEnumId="ShMthPickUp"
             sequenceNum="0"/>
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
             revokeAccessServiceName="mantle.forum.EntitlementServices.revoke#ForumAccess"
             restoreAccessServiceName="mantle.forum.EntitlementServices.restore#ForumAccess"
             destroyServiceName="mantle.forum.EntitlementServices.destroy#ForumAccess"/>
-    <mantle.product.subscription.ProductSubscriptionResource productId="BOSS_COM_PAID_MONTH" subscriptionResourceId="BOSS_COM_PAID_ACCESS"
+    <mantle.product.subscription.ProductSubscriptionResource productId="BOSS_COM_PAID_MONTH" productSubscriptionResourceId="BOSS_COM_PAID_MONTH_ACCESS" subscriptionResourceId="BOSS_COM_PAID_ACCESS"
             fromDate="1265184000000" availableTime="1" availableTimeUomId="TF_mon"/>
     <mantle.product.store.ProductStoreProduct productStoreId="BOSS_COM_DIGITAL" productId="BOSS_COM_PAID_MONTH" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo paid access"/>

@@ -9,7 +9,7 @@
     <mantle.product.category.ProductCategory productCategoryId="BOSS_PRD_CAT" categoryName="Services catalog" productCategoryTypeEnumId="PctCatalog" ownerPartyId="ORG_ZIZI_SERVICES"/>
 <mantle.product.Product productId="BOSS_PRD_DRAFT" productName="New catalog draft" productTypeEnumId="PtAsset" ownerPartyId="ORG_ZIZI_SERVICES" statusId="PrdDraft" amountUomId="OTH_ea"/>
 <mantle.product.Product productId="BOSS_PRD_OBSOLETE" productName="Retired catalog product" productTypeEnumId="PtAsset" ownerPartyId="ORG_ZIZI_SERVICES" statusId="PrdObsolete" amountUomId="OTH_ea"/>
-<mantle.product.ProductParty productId="BOSS_PRD_OWN" partyId="ORG_ZIZI_SERVICES" roleTypeId="Customer" fromDate="2026-01-01 00:00:00" otherPartyItemId="SERVICES-PART-01"/>
+<mantle.product.ProductParty productId="BOSS_PRD_OWN" productPartyId="BOSS_PRD_OWN_CUSTOMER" partyId="ORG_ZIZI_SERVICES" roleTypeId="Customer" fromDate="2026-01-01 00:00:00" otherPartyItemId="SERVICES-PART-01"/>
 <mantle.product.ProductUomDimension productUomDimensionId="BOSS_PRD_HEIGHT" productId="BOSS_PRD_OWN" uomDimensionTypeId="Height" value="0.2" uomId="LEN_m"/>
 <mantle.product.category.ProductCategory productCategoryId="BOSS_PRD_PARENT_A" categoryName="Applications" productCategoryTypeEnumId="PctCatalog" ownerPartyId="ORG_ZIZI_SERVICES"/>
 <mantle.product.category.ProductCategory productCategoryId="BOSS_PRD_PARENT_B" categoryName="Industries" productCategoryTypeEnumId="PctCatalog" ownerPartyId="ORG_ZIZI_SERVICES"/>
@@ -27,10 +27,10 @@
 <mantle.product.feature.ProductFeature productFeatureId="BOSS_VAR_RED" description="Brick red" productFeatureTypeEnumId="PftColor" abbrev="RD" ownerPartyId="ORG_ZIZI_SERVICES"/>
 <mantle.product.feature.ProductFeature productFeatureId="BOSS_VAR_SMALL" description="Small" productFeatureTypeEnumId="PftSize" abbrev="S" ownerPartyId="ORG_ZIZI_SERVICES"/>
 <mantle.product.feature.ProductFeature productFeatureId="BOSS_VAR_LARGE" description="Large" productFeatureTypeEnumId="PftSize" abbrev="L" ownerPartyId="ORG_ZIZI_SERVICES"/>
-<mantle.product.feature.ProductFeatureAppl productId="BOSS_PRD_VIRT" productFeatureId="BOSS_VAR_BLUE" applTypeEnumId="PfatSelectable" fromDate="2026-01-01 00:00:00" amount="2.00"/>
-<mantle.product.feature.ProductFeatureAppl productId="BOSS_PRD_VIRT" productFeatureId="BOSS_VAR_RED" applTypeEnumId="PfatSelectable" fromDate="2026-01-01 00:00:00" amount="1.00"/>
-<mantle.product.feature.ProductFeatureAppl productId="BOSS_PRD_VIRT" productFeatureId="BOSS_VAR_SMALL" applTypeEnumId="PfatSelectable" fromDate="2026-01-01 00:00:00" amount="0.00"/>
-<mantle.product.feature.ProductFeatureAppl productId="BOSS_PRD_VIRT" productFeatureId="BOSS_VAR_LARGE" applTypeEnumId="PfatSelectable" fromDate="2026-01-01 00:00:00" amount="3.00"/>
+<mantle.product.feature.ProductFeatureAppl productFeatureApplId="PFA_BOSS_VAR_BLUE" productId="BOSS_PRD_VIRT" productFeatureId="BOSS_VAR_BLUE" applTypeEnumId="PfatSelectable" fromDate="2026-01-01 00:00:00" amount="2.00"/>
+<mantle.product.feature.ProductFeatureAppl productFeatureApplId="PFA_BOSS_VAR_RED" productId="BOSS_PRD_VIRT" productFeatureId="BOSS_VAR_RED" applTypeEnumId="PfatSelectable" fromDate="2026-01-01 00:00:00" amount="1.00"/>
+<mantle.product.feature.ProductFeatureAppl productFeatureApplId="PFA_BOSS_VAR_SMALL" productId="BOSS_PRD_VIRT" productFeatureId="BOSS_VAR_SMALL" applTypeEnumId="PfatSelectable" fromDate="2026-01-01 00:00:00" amount="0.00"/>
+<mantle.product.feature.ProductFeatureAppl productFeatureApplId="PFA_BOSS_VAR_LARGE" productId="BOSS_PRD_VIRT" productFeatureId="BOSS_VAR_LARGE" applTypeEnumId="PfatSelectable" fromDate="2026-01-01 00:00:00" amount="3.00"/>
 <mantle.party.Party partyId="BOSS_PRD_SUPPLIER" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_SERVICES"/>
 <mantle.party.Organization partyId="BOSS_PRD_SUPPLIER" organizationName="Services Supply"/>
 <mantle.party.PartyRole partyId="BOSS_PRD_SUPPLIER" roleTypeId="Supplier"/>

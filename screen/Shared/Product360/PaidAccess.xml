@@ -31,7 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <script>if (appRoot !== 'Commerce') throw new Error(ec.l10n.localize('Paid access changes require the Commerce context'))</script>
             <service-call name="mantle.product.ShopSubscriptionServices.store#ProductSubscriptionResource"
-                    in-map="{productId:productId, subscriptionResourceId:subscriptionResourceId, fromDate:(fromDate || null),
+                    in-map="{productId:productId, subscriptionResourceId:subscriptionResourceId,
+                        productSubscriptionResourceId:(productSubscriptionResourceId || null), fromDate:(fromDate || null),
                         newFromDate:(newFromDate || null), change:(change || null), ended:(ended || null), thruDate:(thruDate || null),
                         purchaseFromDate:(purchaseFromDate || null), purchaseThruDate:(purchaseThruDate || null),
                         availableTime:(availableTime || null), availableTimeUomId:(availableTimeUomId || null),
@@ -117,17 +118,17 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="handlersText"><default-field title="Handlers (read only)"><display style="text-caption text-mono"/></default-field></field>
                     <field name="actions">
                         <default-field title="">
-                            <container-dialog id="ChangePaidAccess_${subscriptionResourceId}_${fromDate}" button-text="Change" icon="sym_o_edit" width="560"
+                            <container-dialog id="ChangePaidAccess_${productSubscriptionResourceId}" button-text="Change" icon="sym_o_edit" width="560"
                                     title="Change ${resourceText} for later purchases" condition="paidEdit &amp;&amp; current">
-                                <form-single name="ChangePaidAccessForm_${subscriptionResourceId}_${fromDate}" transition="savePaidAccess"
-                                        map="{productId:productId, subscriptionResourceId:subscriptionResourceId, fromDate:fromDate, change:'Y',
+                                <form-single name="ChangePaidAccessForm_${productSubscriptionResourceId}" transition="savePaidAccess"
+                                        map="{productId:productId, subscriptionResourceId:subscriptionResourceId, productSubscriptionResourceId:productSubscriptionResourceId, change:'Y',
                                             availableTime:values.availableTime, availableTimeUomId:values.availableTimeUomId,
                                             useCountLimit:values.useCountLimit, useTime:values.useTime, useTimeUomId:values.useTimeUomId,
                                             thruDate:values.thruDate, purchaseFromDate:values.purchaseFromDate, purchaseThruDate:values.purchaseThruDate,
                                             useRoleTypeId:values.useRoleTypeId}">
                                     <field name="productId"><default-field><hidden/></default-field></field>
                                     <field name="subscriptionResourceId"><default-field><hidden/></default-field></field>
-                                    <field name="fromDate"><default-field><hidden/></default-field></field>
+                                    <field name="productSubscriptionResourceId"><default-field><hidden/></default-field></field>
                                     <field name="change"><default-field><hidden/></default-field></field>
                                     <field name="availableTime"><default-field title="Access time"><text-line size="4"/></default-field></field>
                                     <field name="availableTimeUomId">
@@ -156,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <link url="savePaidAccess" text="End" link-type="hidden-form" btn-type="danger" icon="sym_o_block" condition="paidEdit &amp;&amp; current"
                                     confirmation="Stop granting ${resourceText} with later purchases? Refused while live subscriptions use it."
-                                    parameter-map="{productId:productId, subscriptionResourceId:subscriptionResourceId, fromDate:fromDate, ended:'Y'}"/>
+                                    parameter-map="{productId:productId, subscriptionResourceId:subscriptionResourceId, productSubscriptionResourceId:productSubscriptionResourceId, ended:'Y'}"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

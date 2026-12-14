@@ -670,3 +670,43 @@ feature("catalog exports include the filtered find across pages and refuse more 
         large.error.includes("Narrow product export to at most 200 matching products")
     }
 })
+
+feature("party assignments keep their ID through corrections and enforce the product, role and period", {
+    when() {
+        return as("catalog.edit", () => {
+            const productId = product("PRD_P2_PARTIES").productId
+            const key = {productId, kind: "party", partyId: "ORG_ZIZI_SERVICES", roleTypeId: "Customer"}
+            const save = values => invoke(C + "store#CatalogRow", {...key, ...values})
+            const at = Number(ec.user.nowTimestamp)
+            const first = save({fromDate: at - 3000, thruDate: at - 1000, otherPartyItemId: "OLD"})
+            const productPartyId = first.productPartyId
+            const current = save({fromDate: at - 1000, otherPartyItemId: "NEW"})
+            const corrected = save({productPartyId, fromDate: at - 2000, comments: "Earlier item code"})
+            const legacy = save({fromDate: at - 2000, sequenceNum: 11})
+            const role = save({roleTypeId: "Manufacturer", fromDate: at - 1000})
+            const mismatch = save({productPartyId, roleTypeId: "Manufacturer"})
+            const foreign = save({productPartyId, productId: "BOSS_PRD_OWN"})
+            const overlap = save({productPartyId, thruDate: at})
+            const rows = invoke(C + "get#ProductDetail", {productId}).detail.partyRows
+            const ended = save({productPartyId: current.productPartyId, operation: "expire"})
+            const planned = save({fromDate: at + 60000})
+            const cancelled = save({productPartyId: planned.productPartyId, operation: "expire"})
+            const replacement = save({fromDate: at + 60000})
+            const ambiguous = save({fromDate: at + 60000, comments: "Not a unique start"})
+            return {first, current, corrected, legacy, role, mismatch, foreign, overlap, rows, ended, planned, cancelled, replacement, ambiguous}
+        })
+    },
+    then(r) {
+        r.first.productPartyId && r.first.productPartyId != r.current.productPartyId
+        r.corrected.productPartyId == r.first.productPartyId && r.legacy.productPartyId == r.first.productPartyId
+        r.role.productPartyId && r.role.productPartyId != r.current.productPartyId
+        r.mismatch.error.includes("RECORD_UNAVAILABLE") && r.foreign.error.includes("RECORD_UNAVAILABLE")
+        r.overlap.error.includes("DATED_OVERLAP")
+        r.rows.length == 3
+        r.rows.some(row => row.productPartyId == r.first.productPartyId && row.otherPartyItemId == "OLD" && row.sequenceNum == 11)
+        r.ended.productPartyId == r.current.productPartyId
+        r.planned.productPartyId && r.planned.productPartyId == r.cancelled.productPartyId
+        r.replacement.productPartyId && r.replacement.productPartyId != r.planned.productPartyId
+        r.ambiguous.error.includes("DATED_AMBIGUOUS")
+    }
+})

@@ -20,6 +20,13 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <transition name="updateApplication">
+        <actions>
+            <service-call name="ironstone.products.FeatureServices.store#FeatureRow" in-map="Object.assign({},context,{operation:'update',rowKind:'featureProduct'})"/>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
     <widgets>
         <section name="Available" condition="recordFound">
             <widgets>
@@ -60,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditProductsRows" button-text="Edit" icon="sym_o_edit" title="Edit product application" width="640">
-                                        <form-single name="EditProductsRows" transition="storeProductsRows">
+                                        <form-single name="EditProductsRows" transition="updateApplication">
                                             <field name="productFeatureId">
                                                 <default-field title="Feature">
                                                     <hidden/>
@@ -73,11 +80,9 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <display/>
                                                 </default-field>
                                             </field>
+                                            <field name="productFeatureApplId"><default-field><hidden/></default-field></field>
                                             <field name="fromDate">
-                                                <default-field title="From">
-                                                    <hidden/>
-                                                    <display/>
-                                                </default-field>
+                                                <default-field title="From"><date-time type="timestamp"/></default-field>
                                             </field>
                                             <field name="thruDate">
                                                 <default-field title="Through">

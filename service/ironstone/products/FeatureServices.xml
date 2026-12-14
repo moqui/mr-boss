@@ -155,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productFeatureGroupId"/>
             <parameter name="productCategoryFeatGrpApplId"/>
             <parameter name="productFeatureGroupApplId"/>
+            <parameter name="productFeatureApplId"/>
             <parameter name="applTypeEnumId"/>
             <parameter name="productCategoryIdentId"/>
             <parameter name="identTypeEnumId"/>
@@ -172,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productFeatureGroupId"/>
             <parameter name="productCategoryFeatGrpApplId"/>
             <parameter name="productFeatureGroupApplId"/>
+            <parameter name="productFeatureApplId"/>
             <parameter name="fromDate" type="Timestamp"/>
         </out-parameters>
         <actions>

@@ -206,17 +206,17 @@ feature("paid-access writes stay in Commerce even when a holder calls the read-o
         const productId = "PRD_RO_PAID",
             subscriptionResourceId = "BOSS_COM_PAID_ACCESS",
             fromDate = new Date(Number(ec.user.nowTimestamp) + 86400000).toISOString()
-        as("john.doe", false, () => {
+        const {productSubscriptionResourceId} = as("john.doe", false, () => {
             call("create#mantle.product.Product", {productId, productTypeEnumId: "PtDigital", ownerPartyId: "ORG_ZIZI_SERVICES"})
             call("create#mantle.product.store.ProductStoreProduct", {productStoreId: "BOSS_COM_DIGITAL", productId,
                 fromDate: "2000-01-01T00:00:00Z", publicationKindEnumId: "PspkPublished"})
-            call("create#mantle.product.subscription.ProductSubscriptionResource", {productId, subscriptionResourceId,
+            return call("create#mantle.product.subscription.ProductSubscriptionResource", {productId, subscriptionResourceId,
                 fromDate, availableTime: 1, availableTimeUomId: "TF_mon"})
         })
         const write = (user, app, forged = null) => as(user, true, () =>
             ec.screen.makeTest().rootScreen("component://mr-boss/screen/" + app + ".xml").render(
                 (app === "Commerce" ? "Merchandising" : "Products") + "/Product360/PaidAccess/savePaidAccess",
-                {productId, subscriptionResourceId, fromDate, change: "Y", availableTime: 2, appRoot: forged}, "post"))
+                {productId, subscriptionResourceId, productSubscriptionResourceId, change: "Y", availableTime: 2, appRoot: forged}, "post"))
         const value = () => Number(ec.entity.find("mantle.product.subscription.ProductSubscriptionResource")
             .condition({productId, subscriptionResourceId}).disableAuthz().one().availableTime)
         const holder = write("john.doe", "Products"), holderValue = value(),

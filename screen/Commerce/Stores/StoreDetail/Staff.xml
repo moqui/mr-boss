@@ -21,8 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition name="saveStaff">
         <actions>
+            <if condition="end == 'Y' &amp;&amp; !productStorePartyId"><return error="true" message="Select the assignment to end"/></if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreParty"
-                    in-map="{productStoreId:productStoreId, partyId:partyId, roleTypeId:'StoreStaff', fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
+                    in-map="{productStorePartyId:(productStorePartyId || null), productStoreId:productStoreId, partyId:partyId, roleTypeId:'StoreStaff', fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the staff member</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
@@ -81,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="">
                                 <link url="saveStaff" text="End" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
                                         condition="canEdit &amp;&amp; !ended"
-                                        parameter-map="{productStoreId:productStoreId, partyId:partyId, fromDate:fromDate, end:'Y'}"
+                                        parameter-map="{productStoreId:productStoreId, partyId:partyId, productStorePartyId:productStorePartyId, end:'Y'}"
                                         confirmation="End ${partyName} as staff of this store?"/>
                             </default-field>
                         </field>

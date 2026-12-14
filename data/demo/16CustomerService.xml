@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <prices productPriceId="BOSS_CS_THERMOSTAT_LIST" pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptList"
                 fromDate="2026-01-01 00:00:00" minQuantity="1" price="120.00" priceUomId="USD" vendorPartyId="ORG_ZIZI_RETAIL"/>
     </mantle.product.Product>
-    <mantle.product.feature.ProductFeatureAppl productId="BOSS_CS_THERMOSTAT" productFeatureId="BOSS_CS_WARRANTY_12"
+    <mantle.product.feature.ProductFeatureAppl productFeatureApplId="PFA_BOSS_CS_WARRANTY_12" productId="BOSS_CS_THERMOSTAT" productFeatureId="BOSS_CS_WARRANTY_12"
             applTypeEnumId="PfatStandard" fromDate="2026-01-01 00:00:00"/>
     <mantle.product.asset.Asset assetId="BOSS_CS_THERMO_1" productId="BOSS_CS_THERMOSTAT" assetTypeEnumId="AstTpInventory"
             classEnumId="AsClsInventoryFin" serialNumber="CS-THERMO-1001" statusId="AstAvailable" facilityId="ZIRET_WH"

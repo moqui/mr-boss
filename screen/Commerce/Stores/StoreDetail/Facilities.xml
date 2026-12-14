@@ -20,8 +20,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition name="saveFacility">
         <actions>
+            <if condition="end == 'Y' &amp;&amp; !productStoreFacilityId"><return error="true" message="Select the assignment to end"/></if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreFacility"
-                    in-map="{productStoreId:productStoreId, facilityId:facilityId, sequenceNum:(sequenceNum || null), fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
+                    in-map="{productStoreFacilityId:(productStoreFacilityId || null), productStoreId:productStoreId, facilityId:facilityId, sequenceNum:(sequenceNum || null), fromDate:(fromDate || null), thruDate:(thruDate || null), end:(end == 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved the facility ${facilityId}</message></if>
         </actions>
         <default-response url="."><parameter name="productStoreId"/></default-response>
@@ -79,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="">
                                 <link url="saveFacility" text="End" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
                                         condition="canEdit &amp;&amp; !ended"
-                                        parameter-map="{productStoreId:productStoreId, facilityId:facilityId, fromDate:fromDate, end:'Y'}"
+                                        parameter-map="{productStoreId:productStoreId, facilityId:facilityId, productStoreFacilityId:productStoreFacilityId, end:'Y'}"
                                         confirmation="End ${facilityName} for this store?"/>
                             </default-field>
                         </field>

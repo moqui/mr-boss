@@ -412,3 +412,34 @@ feature("a feature group editor changes the selected period without creating a s
         Number(rows[0].fromDate) == time - 1000
     }
 })
+
+feature("the product and feature editors share an application ID across a date correction", {
+    when() {
+        return as("catalog.edit", () => {
+            const productId = "BOSS_PRD_OWN"
+            const productFeatureId = "P3_APPLICATION"
+            newFeature(productFeatureId)
+            const p = {productId, productFeatureId, rowKind: "featureProduct"}
+            const screens = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Products.xml")
+            const missing = screens.render("Products/Product360/Features/updateApplication", p, "post")
+            ec.message.clearErrors()
+            const blank = screens.render("Features/FeatureDetail/Products/updateApplication", {...p, productFeatureApplId: ""}, "post")
+            ec.message.clearErrors()
+            const {productFeatureApplId} = call(F + "store#FeatureRow", {...p, fromDate: time - 500})
+            const edited = call(C + "store#CatalogRow", {kind: "feature", ...p, operation: "update", productFeatureApplId, fromDate: time - 100})
+            const detail = call(C + "get#ProductDetail", {productId}).detail
+            const ended = call(F + "store#FeatureRow", {...p, productFeatureApplId, operation: "expire"})
+            return {missing, blank, productFeatureApplId, edited, ended, rows: detail.featureRows.filter(r => r.productFeatureId === productFeatureId)}
+        })
+    },
+    then(r) {
+        r.missing.errorMessages.join(" ").includes("RECORD_UNAVAILABLE")
+        r.blank.errorMessages.join(" ").includes("RECORD_UNAVAILABLE")
+        r.productFeatureApplId != null
+        r.edited.productFeatureApplId === r.productFeatureApplId
+        r.ended.productFeatureApplId === r.productFeatureApplId
+        r.rows.length === 1
+        r.rows[0].productFeatureApplId === r.productFeatureApplId
+        Number(r.rows[0].fromDate) === time - 100
+    }
+})
