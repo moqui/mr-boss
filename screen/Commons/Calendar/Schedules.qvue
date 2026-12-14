@@ -464,7 +464,7 @@ module.exports = {
             const resource = this.detail.resource;
             if (!booking || !resource) return;
             moqui.request(this.url('cancelBooking'), { method: 'POST', params: { workEffortId: booking.workEffortId, resourceType: resource.resourceType,
-                resourceId: resource.resourceId } }).then((result) => {
+                resourceId: resource.resourceId, workEffortAssetAssignId: booking.workEffortAssetAssignId } }).then((result) => {
                 const json = result.json || {};
                 moqui.notifyMessages(json.messageInfos, json.errors);
                 this.detail.open = false;

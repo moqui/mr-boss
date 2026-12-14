@@ -56,7 +56,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:(assetId ? 'asset' : 'facility'), recordId:(assetId || facilityId), capability:'policyEdit'}"/>
             <service-call name="mantle.work.ResourceBookingServices.store#ResourceApprover" out-map="stored"
-                    in-map="{assetId:(assetId || null), facilityId:(assetId ? null : (facilityId || null)), partyId:approverPartyId, facilityPartyId:facilityPartyId,
+                    in-map="{assetId:(assetId || null), facilityId:(assetId ? null : (facilityId || null)), partyId:approverPartyId,
+                        facilityPartyId:facilityPartyId, assetPartyAssignmentId:assetPartyAssignmentId,
                         fromDate:fromDate, thruDate:thruDate, end:end, replacementPartyId:(replacementPartyId || null),
                         unresolvedReason:unresolvedReason}"/>
             <if condition="!ec.message.hasError()">

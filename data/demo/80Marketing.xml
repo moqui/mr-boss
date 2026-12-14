@@ -752,8 +752,8 @@ along with this software (see the LICENSE.md file). If not, see
             priceTypeEnumId="PptCurrent" fromDate="2026-11-01 00:00:00" minQuantity="1" price="45.00" priceUomId="USD"/>
     <mantle.product.ProductPrice productPriceId="BOSS_MKT_TICKET_MEMBER_P" productId="BOSS_MKT_TICKET_MEMBER" pricePurposeEnumId="PppPurchase"
             priceTypeEnumId="PptCurrent" fromDate="2026-11-01 00:00:00" minQuantity="1" price="30.00" priceUomId="USD"/>
-    <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MKT_EV_WORKSHOP" productId="BOSS_MKT_TICKET_STD" fromDate="2026-11-01 10:00:00" typeEnumId="WeptSales"/>
-    <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MKT_EV_WORKSHOP" productId="BOSS_MKT_TICKET_MEMBER" fromDate="2026-11-01 10:00:00" typeEnumId="WeptSales"/>
+    <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MKT_EV_WORKSHOP" productId="BOSS_MKT_TICKET_STD" workEffortProductId="BOSS_80_WEP_1" fromDate="2026-11-01 10:00:00" typeEnumId="WeptSales"/>
+    <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MKT_EV_WORKSHOP" productId="BOSS_MKT_TICKET_MEMBER" workEffortProductId="BOSS_80_WEP_2" fromDate="2026-11-01 10:00:00" typeEnumId="WeptSales"/>
     <mantle.work.registration.EventRegistrationPolicy registrationPolicyId="BOSS_MKT_OFFER_WEBINAR" workEffortId="BOSS_MKT_EV_WEBINAR"
             occurrenceStart="2099-01-28 18:00:00" occurrenceEnd="2099-01-28 19:00:00" organizationPartyId="ORG_ZIZI_RETAIL" statusId="ErpPublished"
             publicTitle="Spring planting webinar" publicDescription="An hour on what to plant this spring, with time for your questions."

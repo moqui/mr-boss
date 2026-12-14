@@ -76,8 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 const fromDate = new Date(todayStart - 7 * 86400000)
 
-                // the work efforts and john.doe's rows on them: one Assignee row per party whatever the day of the load (its
-                // fromDate is a key: a load on a later day keeps the first row's, and the rows earlier loads added on other days go)
+                // The demo assignment keeps its identity and first date across loads.
                 const workEffort = (id, fields, assignees) => {
                     // written as a value, not through store#: a load on a later day puts the item back as it was, done or not, which
                     // the status flow would not allow (Complete to Approved)
@@ -88,8 +87,8 @@ along with this software (see the LICENSE.md file). If not, see
                     for (const assignee of assignees) {
                         const rows = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', id).condition('partyId', assignee)
                                 .condition('roleTypeId', 'Assignee').orderBy('fromDate').list())
-                        for (const extra of rows.slice(1)) extra.delete()
-                        store('mantle.work.effort.WorkEffortParty', {workEffortId: id, partyId: assignee, roleTypeId: 'Assignee',
+                        store('mantle.work.effort.WorkEffortParty', {workEffortPartyId: rows[0]?.workEffortPartyId || 'WEP_' + id.slice(10) + '_' + assignee,
+                            workEffortId: id, partyId: assignee, roleTypeId: 'Assignee',
                             fromDate: rows.length ? rows[0].fromDate : fromDate, thruDate: null, statusId: 'WeptAssigned', snoozedThruDate: null})
                     }
                     workEffortIdList.push(id)
@@ -234,7 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                     statusId: 'WeComplete', resolutionEnumId: 'WerCompleted', priority: 5, ownerPartyId: 'EX_JOHN_DOE', timeUomId: 'TF_hr',
                     workEffortName: 'Call Bob Acme about the calendar options', description: 'Bob prefers the option with room booking.',
                     estimatedCompletionDate: ts('2026-10-02 11:00'), actualCompletionDate: ts('2026-10-02 11:20')})
-                store('mantle.work.effort.WorkEffortParty', {workEffortId: 'BOSS_DEMO_DONE_CALL', partyId: 'EX_JOHN_DOE', roleTypeId: 'Assignee',
+                store('mantle.work.effort.WorkEffortParty', {workEffortPartyId: 'WEP_DONE_CALL', workEffortId: 'BOSS_DEMO_DONE_CALL', partyId: 'EX_JOHN_DOE', roleTypeId: 'Assignee',
                     fromDate: ts('2026-10-01 09:00'), statusId: 'WeptAssigned'})
                 store('mantle.request.RequestWorkEffort', {requestId: 'BOSS_DEMO_REQUEST', workEffortId: 'BOSS_DEMO_DONE_CALL'})
                 workEffortIdList.push('BOSS_DEMO_DONE_CALL')
@@ -270,7 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const activity = (id, fields, on) => {
                     store('mantle.work.effort.WorkEffort', Object.assign({workEffortId: id, workEffortTypeEnumId: 'WetTask', resolutionEnumId: 'WerUnresolved',
                         priority: 5, ownerPartyId: 'EX_JOHN_DOE', timeUomId: 'TF_hr'}, fields))
-                    store('mantle.work.effort.WorkEffortParty', {workEffortId: id, partyId: 'EX_JOHN_DOE', roleTypeId: 'Assignee',
+                    store('mantle.work.effort.WorkEffortParty', {workEffortPartyId: 'WEP_' + id.slice(10), workEffortId: id, partyId: 'EX_JOHN_DOE', roleTypeId: 'Assignee',
                         fromDate: ts('2026-10-01 09:00'), statusId: 'WeptAssigned'})
                     store('mantle.work.effort.WorkEffortRecord', {workEffortId: id, recordEntityName: 'mantle.work.effort.WorkEffort', recordId: on,
                         linkedByUserId: 'EX_JOHN_DOE', linkedDate: ts('2026-10-06 14:05')})
@@ -386,7 +385,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const task = (id, fields, parties) => {
                     storeWithStatus('mantle.work.effort.WorkEffort', 'workEffortId', Object.assign({workEffortId: id, workEffortTypeEnumId: 'WetTask', purposeEnumId: 'WepTask',
                         statusId: 'WeInPlanning', resolutionEnumId: 'WerUnresolved', priority: 5, ownerPartyId: john, timeUomId: 'TF_hr'}, fields))
-                    for (const [partyId, roleTypeId] of parties) store('mantle.work.effort.WorkEffortParty', {workEffortId: id, partyId: partyId,
+                    for (const [partyId, roleTypeId] of parties) store('mantle.work.effort.WorkEffortParty', {
+                        workEffortPartyId: 'WEP_' + id.slice(10) + '_' + partyId, workEffortId: id, partyId: partyId,
                         roleTypeId: roleTypeId, fromDate: fromDate, statusId: 'WeptAssigned', snoozedThruDate: null})
                     workEffortIdList.push(id)
                 }
@@ -395,9 +395,9 @@ along with this software (see the LICENSE.md file). If not, see
                 storeWithStatus('mantle.work.effort.WorkEffort', 'workEffortId', {workEffortId: 'BOSS_DEMO_PROJECT', workEffortTypeEnumId: 'WetProject', statusId: 'WeInProgress',
                     resolutionEnumId: 'WerUnresolved', ownerPartyId: john, workEffortName: 'Office move', timeUomId: 'TF_hr',
                     description: 'The move to the new office on the third floor.', estimatedStartDate: inDays(-14, '09:00'), estimatedCompletionDate: inDays(30, '17:00')})
-                store('mantle.work.effort.WorkEffortParty', {workEffortId: 'BOSS_DEMO_PROJECT', partyId: john, roleTypeId: 'Manager', fromDate: fromDate,
+                store('mantle.work.effort.WorkEffortParty', {workEffortPartyId: 'WEP_PROJECT_JOHN', workEffortId: 'BOSS_DEMO_PROJECT', partyId: john, roleTypeId: 'Manager', fromDate: fromDate,
                     statusId: 'WeptAssigned'})
-                store('mantle.work.effort.WorkEffortParty', {workEffortId: 'BOSS_DEMO_PROJECT', partyId: joe, roleTypeId: 'Assignee', fromDate: fromDate,
+                store('mantle.work.effort.WorkEffortParty', {workEffortPartyId: 'WEP_PROJECT_JOE', workEffortId: 'BOSS_DEMO_PROJECT', partyId: joe, roleTypeId: 'Assignee', fromDate: fromDate,
                     statusId: 'WeptAssigned'})
                 workEffortIdList.push('BOSS_DEMO_PROJECT')
                 task('BOSS_DEMO_TASK_PLAN', {workEffortName: 'Plan the office move', statusId: 'WeInProgress', priority: 2, rootWorkEffortId: 'BOSS_DEMO_PROJECT',

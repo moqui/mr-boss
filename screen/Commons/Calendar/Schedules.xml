@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="cancelBooking">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.ScheduleServices.cancel#MyBooking').parameters({workEffortId: workEffortId || '',
-                resourceType: resourceType || '', resourceId: resourceId || ''}).call()
+                resourceType: resourceType || '', resourceId: resourceId || '', workEffortAssetAssignId: workEffortAssetAssignId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {eventCancelled: out.eventCancelled, messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>
         <default-response type="none"/>

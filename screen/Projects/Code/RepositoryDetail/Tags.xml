@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="unlinkTag">
         <actions>
-            <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="linkOut" in-map="{repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
+            <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="linkOut" in-map="{workEffortGitRefId:workEffortGitRefId, repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="repositoryId"/></default-response>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${linked.typeLabel}" type="span" style="text-caption m-muted q-mr-xs"/>
                                 <link url="${linked.url}" url-type="plain" text="${linked.workEffortId}" link-type="anchor" tooltip="${linked.workEffortName}" style="text-mono q-mr-xs"/>
                                 <link url="unlinkTag" link-type="hidden-form-link" text="" icon="sym_o_link_off" tooltip="Remove the link" condition="canPush"
-                                        confirmation="Remove the link of ${name} to ${linked.workEffortId}?" parameter-map="{repositoryId:repositoryId, refName:refName, workEffortId:linked.workEffortId}"/>
+                                        confirmation="Remove the link of ${name} to ${linked.workEffortId}?" parameter-map="{workEffortGitRefId:linked.workEffortGitRefId, repositoryId:repositoryId, refName:refName, workEffortId:linked.workEffortId}"/>
                             </container>
                         </widgets></section-iterate></default-field></field>
                     <field name="actions"><default-field title="">

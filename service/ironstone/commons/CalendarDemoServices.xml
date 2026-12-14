@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                 store('mantle.product.asset.Asset', {assetId: 'BOSS_DEMO_VC_KIT', assetTypeEnumId: 'AstTpEquipment', classEnumId: 'AsClsComputerHard',
                     assetName: 'Video conference kit', ownerPartyId: org, facilityId: 'BOSS_DEMO_SITE', serialNumber: 'VC-0007',
                     comments: 'Camera, speaker and microphone; Bob approves its bookings.', bookable: 'Y', capacity: 1})
-                store('mantle.product.asset.AssetPartyAssignment', {assetId: 'BOSS_DEMO_VC_KIT', partyId: bob, roleTypeId: 'BookingApprover', fromDate: since})
+                store('mantle.product.asset.AssetPartyAssignment', {assetPartyAssignmentId: 'BOSS_DEMO_KIT_APPROVER', assetId: 'BOSS_DEMO_VC_KIT', partyId: bob, roleTypeId: 'BookingApprover', fromDate: since})
 
                 // ===== calendars =====
                 for (const other of ec.entity.find('mantle.work.calendar.Calendar').condition('ownerPartyId', john).condition('calendarKindEnumId', 'CalkPersonal')
@@ -124,7 +124,8 @@ along with this software (see the LICENSE.md file). If not, see
                     for (const calendarId of calendarIds || []) store('mantle.work.calendar.CalendarWorkEffort', {calendarId: calendarId, workEffortId: id, addedDate: since})
                     workEffortIdList.push(id)
                 }
-                const party = (id, partyId, statusId, extra) => store('mantle.work.effort.WorkEffortParty', Object.assign({workEffortId: id, partyId: partyId,
+                const party = (id, partyId, statusId, extra) => store('mantle.work.effort.WorkEffortParty', Object.assign({
+                    workEffortPartyId: 'WEP_' + id.slice(10) + '_' + partyId, workEffortId: id, partyId: partyId,
                     roleTypeId: 'Assignee', fromDate: since, thruDate: null, statusId: statusId, mustRsvp: 'Y', expectationEnumId: 'WepeInvRequired'}, extra || {}))
                 const timed = (offset, from, thru) => ({estimatedStartDate: at(offset, from), estimatedCompletionDate: at(offset, thru)})
 
@@ -195,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                 party('BOSS_DEMO_EV_WORKSHOP', john, 'WeptAssigned', {mustRsvp: 'N'})
                 store('mantle.work.effort.WorkEffortFacility', {workEffortId: 'BOSS_DEMO_EV_WORKSHOP', facilityId: 'BOSS_DEMO_ROOM_BOARD', statusId: 'WefRequested',
                     comments: 'For the Acme visit'})
-                store('mantle.work.effort.WorkEffortAssetAssign', {workEffortId: 'BOSS_DEMO_EV_WORKSHOP', assetId: 'BOSS_DEMO_PROJECTOR', fromDate: since,
+                store('mantle.work.effort.WorkEffortAssetAssign', {workEffortAssetAssignId: 'BOSS_DEMO_EV_PROJECTOR', workEffortId: 'BOSS_DEMO_EV_WORKSHOP', assetId: 'BOSS_DEMO_PROJECTOR', fromDate: since,
                     thruDate: null, statusId: 'WeaaAssigned'})
 
                 // the invitations sent are the latest: their digest is the event's now (mantle.work.EventServices.get#InvitationDigest)

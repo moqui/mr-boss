@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="storeRows" from="detail?.storeRows || []"/>
         <set field="reservationRows" from="detail?.reservationRows || []"/>
         <set field="canManage" from="!!detail?.canManage"/>
-        <set field="newMember" from="{assetPoolId:assetPoolId}"/>
+        <set field="newMember" from="{assetPoolId:assetPoolId, addOnly:true}"/>
     </actions>
     <widgets>
         <section name="PoolNotAvailable" condition="!recordFound">
@@ -135,6 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddParty" button-text="Add party" type="primary"
                                 title="Add a party to pool ${pool.pseudoId}" icon="sym_o_add" condition="canManage">
                             <form-single name="AddPartyForm" transition="storePoolParty" map="newMember">
+                                <field name="addOnly"><default-field><hidden/></default-field></field>
                                 <field name="assetPoolId">
                                     <default-field>
                                         <hidden/>
@@ -211,8 +212,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="actions">
                         <default-field title="">
                             <container-dialog id="EditParty_${rowKey}" button-text="Change"
-                                    title="Change ${partyName} in pool ${pool.pseudoId}" condition="canManage">
+                                    title="Change ${partyName} in pool ${pool.pseudoId}" condition="canManage &amp;&amp; !ended">
                                 <form-single name="EditParty_${rowKey}" transition="storePoolParty">
+                                    <field name="assetPoolPartyId"><default-field><hidden/></default-field></field>
                                     <field name="assetPoolId">
                                         <default-field>
                                             <hidden/>
@@ -252,7 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="storePoolParty" text="End" link-type="hidden-form" btn-type="danger"
                                     condition="canManage &amp;&amp; !ended"
                                     confirmation="End ${partyName} in pool ${pool.pseudoId} now? Reservations already made stay."
-                                    parameter-map="{assetPoolId:assetPoolId, partyId:partyId, roleTypeId:roleTypeId, endNow:true,
+                                    parameter-map="{assetPoolId:assetPoolId, assetPoolPartyId:assetPoolPartyId, partyId:partyId, roleTypeId:roleTypeId, endNow:true,
                                         changeReason:'Ended from the pool'}"/>
                         </default-field>
                     </field>
@@ -275,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddStore" button-text="Add store"
                                 title="Add a store to pool ${pool.pseudoId}" icon="sym_o_add" condition="canManage">
                             <form-single name="AddStoreForm" transition="storePoolStore" map="newMember">
+                                <field name="addOnly"><default-field><hidden/></default-field></field>
                                 <field name="assetPoolId">
                                     <default-field>
                                         <hidden/>
@@ -337,8 +340,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="actions">
                         <default-field title="">
                             <container-dialog id="EditStore_${rowKey}" button-text="Change"
-                                    title="Change ${storeName} in pool ${pool.pseudoId}" condition="canManage">
+                                    title="Change ${storeName} in pool ${pool.pseudoId}" condition="canManage &amp;&amp; !ended">
                                 <form-single name="EditStore_${rowKey}" transition="storePoolStore">
+                                    <field name="assetPoolStoreId"><default-field><hidden/></default-field></field>
                                     <field name="assetPoolId">
                                         <default-field>
                                             <hidden/>
@@ -369,7 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="storePoolStore" text="End" link-type="hidden-form" btn-type="danger"
                                     condition="canManage &amp;&amp; !ended"
                                     confirmation="End ${storeName} in pool ${pool.pseudoId} now? Reservations already made stay."
-                                    parameter-map="{assetPoolId:assetPoolId, productStoreId:productStoreId, endNow:true,
+                                    parameter-map="{assetPoolId:assetPoolId, assetPoolStoreId:assetPoolStoreId, productStoreId:productStoreId, endNow:true,
                                         changeReason:'Ended from the pool'}"/>
                         </default-field>
                     </field>

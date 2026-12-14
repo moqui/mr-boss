@@ -155,7 +155,8 @@ feature("booking: Maple at once, the Board room and the video kit waiting for Bo
         const after = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST clash booking" }).length
         const event = one("mantle.work.effort.WorkEffort", { workEffortId: made.maple }) || {}
         const cancel = post("cancelBooking", { workEffortId: made.maple, resourceType: "room", resourceId: "BOSS_DEMO_ROOM_MAPLE" })
-        const workshop = post("cancelBooking", { workEffortId: "BOSS_DEMO_EV_WORKSHOP", resourceType: "equipment", resourceId: "BOSS_DEMO_PROJECTOR" })
+        const workshop = post("cancelBooking", { workEffortId: "BOSS_DEMO_EV_WORKSHOP", resourceType: "equipment",
+            resourceId: "BOSS_DEMO_PROJECTOR", workEffortAssetAssignId: "BOSS_DEMO_EV_PROJECTOR" })
         return { maple, board, kit, clash, before, after, event, cancel, workshop,
             mapleRow: one("mantle.work.effort.WorkEffortFacility", { workEffortId: made.maple, facilityId: "BOSS_DEMO_ROOM_MAPLE" }),
             boardRow: one("mantle.work.effort.WorkEffortFacility", { workEffortId: board.json.workEffortId, facilityId: "BOSS_DEMO_ROOM_BOARD" }) || {},

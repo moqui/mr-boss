@@ -493,7 +493,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.humanres.checklist.ChecklistStep workEffortId="BOSS_PPL_CHK_LEAVE_3" sourceLinkEnumId="ClsItAccess" visibilityEnumId="ChvStaff" isProtected="Y"/>
     <mantle.product.asset.Asset assetId="BOSS_PPL_LAPTOP_INES" assetTypeEnumId="AstTpEquipment" assetName="Laptop LT-204" serialNumber="LT-204"
             ownerPartyId="ORG_ZIZI_RETAIL"/>
-    <mantle.product.asset.AssetPartyAssignment assetId="BOSS_PPL_LAPTOP_INES" partyId="BOSS_PPL_INES" roleTypeId="Custodian"
+    <mantle.product.asset.AssetPartyAssignment assetPartyAssignmentId="BOSS_APA_LAPTOP" assetId="BOSS_PPL_LAPTOP_INES" partyId="BOSS_PPL_INES" roleTypeId="Custodian"
             fromDate="2022-09-05 09:00:00"/>
 
     <!-- impl-people P9 (design-people §6, §7): Retail's store week in Chicago, Monday to Saturday with a short Saturday, and Retail's

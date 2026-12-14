@@ -644,7 +644,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const party = ec.entity.find('mantle.party.PartyDetail').condition('partyId', row.partyId).one()
                 const name = party ? (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || row.partyId) : row.partyId
                 const user = ec.entity.find('moqui.security.UserAccount').condition('partyId', row.partyId).selectField('userId').selectField('username').disableAuthz().list()[0]
-                const entry = {partyId: row.partyId, name: name, roleTypeId: row.roleTypeId, roleText: roleText(row.roleTypeId), fromText: day(row.fromDate),
+                const entry = {workEffortPartyId: row.workEffortPartyId, partyId: row.partyId, name: name, roleTypeId: row.roleTypeId, roleText: roleText(row.roleTypeId), fromText: day(row.fromDate),
                     fromDate: row.fromDate, userId: user?.userId || null, hasUser: !!user, statusText: row.statusId ? (ec.entity.find('moqui.basic.StatusItem')
                         .condition('statusId', row.statusId).useCache(true).one()?.description || row.statusId) : ''}
                 if (row.roleTypeId === 'Vendor' || row.roleTypeId === 'VendorBillFrom') continue
@@ -686,6 +686,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="end" noun="ProjectMember">
         <description>Ends a party's role on a project now (thruDate; the history stays), by one who manages it.</description>
         <in-parameters>
+            <parameter name="workEffortPartyId" required="true"/>
             <parameter name="workEffortId" required="true"/>
             <parameter name="partyId" required="true"/>
             <parameter name="roleTypeId" required="true"/>
@@ -694,7 +695,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
             if (ec.message.hasError()) return
-            ec.service.sync().name('mantle.work.WorkEffortServices.remove#WorkEffortParty').parameters({workEffortId: workEffortId, partyId: partyId, roleTypeId: roleTypeId}).call()
+            ec.service.sync().name('mantle.work.WorkEffortServices.remove#WorkEffortParty').parameters({workEffortPartyId, workEffortId, partyId, roleTypeId}).call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Taken off the project')
         ]]></script></actions>
     </service>

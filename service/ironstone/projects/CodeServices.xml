@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const link of Array.from(linked.linkList || [])) {
                     if (!vis.allProjects && !visible.includes(link.workEffortId)) continue
                     const project = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', link.workEffortId).one()
-                    projectList.push({workEffortId: link.workEffortId, workEffortName: project?.workEffortName || link.workEffortId, fromDate: link.fromDate})
+                    projectList.push({workEffortGitRepositoryId: link.workEffortGitRepositoryId, workEffortId: link.workEffortId, workEffortName: project?.workEffortName || link.workEffortId, fromDate: link.fromDate})
                 }
                 const urls = ec.service.sync().name('org.moqui.git.GitServices.get#GitCloneUrls').parameters({repositoryId}).call() || {}
                 httpsUrl = urls.httpsUrl || null
@@ -309,12 +309,13 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="repositoryId" required="true"/>
             <parameter name="workEffortId" required="true"/>
+            <parameter name="workEffortGitRepositoryId" required="true"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId, need: 'manage'}).call()
             if (ec.message.hasError()) return
-            ec.service.sync().name('mantle.work.GitServices.remove#ProjectRepository').parameters({workEffortId, repositoryId}).disableAuthz().call()
+            ec.service.sync().name('mantle.work.GitServices.remove#ProjectRepository').parameters({workEffortGitRepositoryId, workEffortId, repositoryId}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.resource.expand('${repositoryId} unlinked from ${workEffortId}', '', {repositoryId, workEffortId})
         ]]></script></actions>
     </service>
@@ -516,7 +517,7 @@ along with this software (see the LICENSE.md file). If not, see
             defaultBranch = refs.defaultBranch || 'main'
             const branches = Array.from(refs.refList || []).sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0) || Number(b.commitDate || 0) - Number(a.commitDate || 0))
             const links = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRef').condition('repositoryId', repositoryId).condition('refType', 'branch')
-                    .condition('thruDate', 'is-null', null).disableAuthz().list())
+                    .conditionDate('linkedDate', 'thruDate', null).disableAuthz().list())
             // a branch's work item only when the user sees it (a client: one shared with it)
             const seen = links.length ? ec.service.sync().name('ironstone.projects.CodeServices.get#VisibleWorkEfforts').parameters({workEffortIdList: links.map((link) => link.workEffortId)})
                     .call()?.effortMap || {} : {}
@@ -569,14 +570,15 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const tags = Array.from(refs.refList || []).sort((a, b) => Number(b.tag?.taggerDate || b.commitDate || 0) - Number(a.tag?.taggerDate || a.commitDate || 0))
             const links = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRef').condition('repositoryId', repositoryId).condition('refType', 'tag')
-                    .condition('thruDate', 'is-null', null).disableAuthz().list())
+                    .conditionDate('linkedDate', 'thruDate', null).disableAuthz().list())
             // the linked work efforts the user sees (a client: its projects, their milestones and releases, the items shared with it)
             const efforts = links.length ? ec.service.sync().name('ironstone.projects.CodeServices.get#VisibleWorkEfforts').parameters({workEffortIdList: links.map((link) => link.workEffortId)})
                     .call()?.effortMap || {} : {}
             const typeLabel = {WetProject: 'Project', WetMilestone: 'Milestone', WetRelease: 'Release', WetTask: 'Work item', WetSprint: 'Sprint'}
             for (const ref of tags) {
-                const linked = links.filter((link) => link.refName === ref.refName).map((link) => efforts[link.workEffortId]).filter((effort) => effort)
-                    .map((effort) => ({workEffortId: effort.workEffortId, workEffortName: effort.workEffortName || '', typeLabel: ec.l10n.localize(typeLabel[effort.workEffortTypeEnumId] || 'Work effort'),
+                const linked = links.filter(link => link.refName === ref.refName && efforts[link.workEffortId])
+                    .map(link => ({...efforts[link.workEffortId], workEffortGitRefId: link.workEffortGitRefId}))
+                    .map((effort) => ({workEffortGitRefId: effort.workEffortGitRefId, workEffortId: effort.workEffortId, workEffortName: effort.workEffortName || '', typeLabel: ec.l10n.localize(typeLabel[effort.workEffortTypeEnumId] || 'Work effort'),
                         isTask: effort.workEffortTypeEnumId === 'WetTask', isProject: effort.workEffortTypeEnumId === 'WetProject',
                         url: effort.workEffortTypeEnumId === 'WetTask' ? '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(effort.workEffortId)
                             : '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(effort.workEffortTypeEnumId === 'WetProject' ? effort.workEffortId : effort.rootWorkEffortId)}))
@@ -617,6 +619,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="repositoryId" required="true"/>
             <parameter name="refName" required="true"/>
             <parameter name="workEffortId" required="true"/>
+            <parameter name="workEffortGitRefId" required="true"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -628,7 +631,7 @@ along with this software (see the LICENSE.md file). If not, see
             const projectId = effort ? (effort.workEffortTypeEnumId === 'WetProject' ? effort.workEffortId : effort.rootWorkEffortId) : null
             if (projectId) ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
             if (ec.message.hasError()) return
-            ec.service.sync().name('mantle.work.GitServices.remove#WorkEffortRef').parameters({workEffortId, repositoryId, refName}).disableAuthz().call()
+            ec.service.sync().name('mantle.work.GitServices.remove#WorkEffortRef').parameters({workEffortGitRefId, workEffortId, repositoryId, refName}).disableAuthz().call()
             if (!ec.message.hasError()) message = ec.l10n.localize('Link removed')
         ]]></script></actions>
     </service>
@@ -962,8 +965,9 @@ along with this software (see the LICENSE.md file). If not, see
                 finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
             const L = (text) => ec.l10n.localize(text)
-            const ids = Array.from(new Set(Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRepository').condition('workEffortId', workEffortId)
-                    .conditionDate('fromDate', 'thruDate', null).list()).map((row) => row.repositoryId)))
+            const linkIds = new Map(Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRepository').condition('workEffortId', workEffortId)
+                    .conditionDate('fromDate', 'thruDate', null).list()).map(row => [row.repositoryId, row.workEffortGitRepositoryId]))
+            const ids = Array.from(linkIds.keys())
             if (!ids.length) return
             let repos = []
             part('the repositories', () => {
@@ -972,7 +976,7 @@ along with this software (see the LICENSE.md file). If not, see
                     let urls = {}
                     try { urls = ec.service.sync().name('org.moqui.git.GitServices.get#GitCloneUrls').parameters({repositoryId: repo.repositoryId}).call() || {} }
                     catch (err) { ec.logger.warn(`Code of project ${workEffortId}: no clone URLs of ${repo.repositoryId}: ${err}`) }
-                    code.repositoryList.push({repositoryId: repo.repositoryId, description: repo.description || '', branch: repo.branch || 'main',
+                    code.repositoryList.push({workEffortGitRepositoryId: linkIds.get(repo.repositoryId), repositoryId: repo.repositoryId, description: repo.description || '', branch: repo.branch || 'main',
                         kindLabel: repo.repositoryKind === 'db' ? L('Database') : repo.repositoryKind === 'remote' ? L('Mirror') : L('Disk'),
                         headShortId: repo.headCommitId ? String(repo.headCommitId).substring(0, 10) : '', headCommitId: repo.headCommitId || null,
                         lastText: repo.lastUpdateDate ? ec.l10n.format(repo.lastUpdateDate, 'MMM d, yyyy') : '', archived: !!repo.archivedDate,
@@ -1009,9 +1013,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const effortIds = [workEffortId].concat(Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId)
                         .condition('workEffortTypeEnumId', 'in', ['WetMilestone', 'WetRelease']).selectField('workEffortId').list()).map((row) => row.workEffortId))
                 const links = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRef').condition('workEffortId', 'in', effortIds).condition('refType', 'tag')
-                        .condition('repositoryId', 'in', viewable).condition('thruDate', 'is-null', null).orderBy('-linkedDate').limit(30).list())
+                        .condition('repositoryId', 'in', viewable).conditionDate('linkedDate', 'thruDate', null).orderBy('-linkedDate').limit(30).list())
                 const labels = {WglsExplicit: 'By hand', WglsTagName: 'Tag name', WglsTagMessage: 'Tag message', WglsReleaseVersion: 'Release version'}
-                code.tagList = links.map((link) => ({repositoryId: link.repositoryId, refName: link.refName, name: String(link.refName).replace(/^refs\/tags\//, ''),
+                code.tagList = links.map((link) => ({workEffortGitRefId: link.workEffortGitRefId, repositoryId: link.repositoryId, refName: link.refName, name: String(link.refName).replace(/^refs\/tags\//, ''),
                     workEffortId: link.workEffortId, shortId: link.objectId ? String(link.objectId).substring(0, 10) : '', commitId: link.objectId || null,
                     linkedBy: L(labels[link.linkSourceEnumId] || 'Linked'), whenText: link.linkedDate ? ec.l10n.format(link.linkedDate, 'MMM d, yyyy') : ''}))
             })
@@ -1938,7 +1942,7 @@ along with this software (see the LICENSE.md file). If not, see
             })
             part('the branches', () => {
                 const links = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRef').condition('workEffortId', workEffortId).condition('refType', 'branch')
-                        .condition('thruDate', 'is-null', null).orderBy('-linkedDate').disableAuthz().list())
+                        .conditionDate('linkedDate', 'thruDate', null).orderBy('-linkedDate').disableAuthz().list())
                 const labelsBy = {WglsExplicit: L('By hand'), WglsBranchName: L('Branch name')}
                 const heads = {}
                 for (const link of links) {
@@ -1990,7 +1994,7 @@ along with this software (see the LICENSE.md file). If not, see
             })
             part('the tags', () => {
                 const links = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRef').condition('workEffortId', workEffortId).condition('refType', 'tag')
-                        .condition('thruDate', 'is-null', null).orderBy('-linkedDate').disableAuthz().list())
+                        .conditionDate('linkedDate', 'thruDate', null).orderBy('-linkedDate').disableAuthz().list())
                 for (const link of links) {
                     if (!accessOf(link.repositoryId)) continue
                     development.tagList.push({repositoryId: link.repositoryId, name: String(link.refName).replace(/^refs\/tags\//, ''), commitId: link.objectId || null,

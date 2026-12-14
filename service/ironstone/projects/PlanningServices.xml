@@ -1070,12 +1070,14 @@ along with this software (see the LICENSE.md file). If not, see
                 code.mergeRequestList.sort((left, right) => left.sortKey - right.sortKey || String(left.repositoryId).localeCompare(String(right.repositoryId)))
             })
             part('the tags', () => {
+                const {ms} = ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js')
+                const now = ms(ec.user.nowTimestamp)
                 for (const link of Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRef').condition('workEffortId', workEffortId).condition('refType', 'tag')
-                        .orderBy('-linkedDate').list())) {
+                        .condition('linkedDate', 'less-equals', ec.user.nowTimestamp).orderBy('-linkedDate').list())) {
                     if (!accessOf(link.repositoryId)) continue
                     const source = link.linkSourceEnumId ? ec.entity.find('moqui.basic.Enumeration').condition('enumId', link.linkSourceEnumId).useCache(true).one()?.description || '' : ''
                     code.tagList.push({repositoryId: link.repositoryId, refName: link.refName, tagName: String(link.refName).replace(/^refs\/tags\//, ''),
-                        commitShort: link.objectId ? String(link.objectId).substring(0, 8) : '', commitId: link.objectId || '', ended: link.thruDate != null,
+                        commitShort: link.objectId ? String(link.objectId).substring(0, 8) : '', commitId: link.objectId || '', ended: link.thruDate != null && ms(link.thruDate) <= now,
                         sourceText: source, linkedText: fmt(link.linkedDate),
                         commitUrl: link.objectId ? '/qapps/Projects/Code/CommitDetail?repositoryId=' + encodeURIComponent(link.repositoryId) + '&commitId=' + encodeURIComponent(link.objectId) : '',
                         repositoryUrl: '/qapps/Projects/Code/RepositoryDetail/Tags?repositoryId=' + encodeURIComponent(link.repositoryId)})

@@ -125,11 +125,15 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="storeAssignment">
         <actions>
+            <if condition="assignmentKind == 'equipment' &amp;&amp; endAssignment == 'Y' &amp;&amp; !workEffortAssetAssignId">
+                <return error="true" message="Choose the current equipment assignment"/></if>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'load', recordId:workEffortId, capability:'loadEdit'}"/>
+            <if condition="assignmentKind == 'party' &amp;&amp; endAssignment == 'Y' &amp;&amp; !workEffortPartyId">
+                <return error="true" message="Choose an assignment to end"/></if>
             <service-call name="mantle.work.ShipmentWorkServices.store#ShipmentLoadAssignment" out-map="assigned"
                     in-map="{workEffortId:workEffortId, assignmentKind:assignmentKind, partyId:partyId || null,
-                        roleTypeId:roleTypeId || null, assetId:assetId || null, fromDate:fromDate || null,
+                        workEffortPartyId:workEffortPartyId || null, roleTypeId:roleTypeId || null, assetId:assetId || null, workEffortAssetAssignId:workEffortAssetAssignId || null, fromDate:fromDate || null,
                         thruDate:thruDate || null, endAssignment:endAssignment == 'Y' ? 'Y' : 'N'}"/>
             <message type="success">${assigned.ended ? 'Assignment ended' : 'Assigned'}</message>
         </actions>

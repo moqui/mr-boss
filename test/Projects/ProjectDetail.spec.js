@@ -229,8 +229,10 @@ feature("the Team tab: the members with their roles, the client contacts and the
         const tab = render("apps/Projects/Projects/ProjectDetail/Team", { workEffortId: "ACME" })
         const team = sys(() => call("ironstone.projects.ProjectServices.get#ProjectTeam", { workEffortId: "ACME" }))
         const added = post("Projects/ProjectDetail/Team/addMember", { workEffortId: "ACME", partyId: "ORG_ZIZI_BD", roleTypeId: "QualityAnalyst" })
-        const after = current("mantle.work.effort.WorkEffortParty", { workEffortId: "ACME", partyId: "ORG_ZIZI_BD", roleTypeId: "QualityAnalyst" }).length
-        const ended = post("Projects/ProjectDetail/Team/endMember", { workEffortId: "ACME", partyId: "ORG_ZIZI_BD", roleTypeId: "QualityAnalyst" })
+        const key = { workEffortId: "ACME", partyId: "ORG_ZIZI_BD", roleTypeId: "QualityAnalyst" }
+        const currentAssignments = current("mantle.work.effort.WorkEffortParty", key)
+        const after = currentAssignments.length
+        const ended = post("Projects/ProjectDetail/Team/endMember", { ...key, workEffortPartyId: currentAssignments[0].workEffortPartyId })
         const left = current("mantle.work.effort.WorkEffortParty", { workEffortId: "ACME", partyId: "ORG_ZIZI_BD", roleTypeId: "QualityAnalyst" }).length
         return { tab, team, added, after, ended, left }
     },

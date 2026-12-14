@@ -383,7 +383,9 @@ function poolDetail(p) {
             thruDate: dateText(row.thruDate),
             thruDateText: dateText(row.thruDate) || "Open",
             stateText: state(row),
-            rowKey: row.partyId.replace(/[^A-Za-z0-9_]/g, "_"),
+            assetPoolPartyId: row.assetPoolPartyId,
+            ended: row.ended,
+            rowKey: row.assetPoolPartyId.replace(/[^A-Za-z0-9_]/g, "_"),
             changeReason: ""
         })),
         storeRows: stores.map(row => ({
@@ -394,7 +396,9 @@ function poolDetail(p) {
             thruDate: dateText(row.thruDate),
             thruDateText: dateText(row.thruDate) || "Open",
             stateText: state(row),
-            rowKey: row.productStoreId.replace(/[^A-Za-z0-9_]/g, "_"),
+            assetPoolStoreId: row.assetPoolStoreId,
+            ended: row.ended,
+            rowKey: row.assetPoolStoreId.replace(/[^A-Za-z0-9_]/g, "_"),
             changeReason: ""
         })),
         reservationRows: Array.from(preview.reservations).map(row => ({

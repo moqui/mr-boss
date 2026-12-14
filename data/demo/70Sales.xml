@@ -221,7 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="BOSS_SAL_ACT_WINGTIP" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask"
             workEffortName="Send Wingtip the revised layout" statusId="WeInPlanning" resolutionEnumId="WerUnresolved" priority="5"
             estimatedCompletionDate="2026-11-20 00:00:00"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="BOSS_SAL_ACT_WINGTIP" partyId="BOSS_SAL_REP" roleTypeId="Assignee"
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_70_001" workEffortId="BOSS_SAL_ACT_WINGTIP" partyId="BOSS_SAL_REP" roleTypeId="Assignee"
             statusId="WeptAssigned" fromDate="2026-11-01 09:00:00"/>
     <mantle.sales.opportunity.SalesOpportunityWorkEffort salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" workEffortId="BOSS_SAL_ACT_WINGTIP"/>
     <!-- ===== end of Sales P4 ===== -->

@@ -47,7 +47,8 @@ function runOf(userScope, workEffortId) {
     if (!run || !warehouse.inScope(userScope, facility))
         denied("RECORD_UNAVAILABLE", "Production run " + workEffortId + " is not available")
     const productIds = Array.from(
-        find("mantle.work.effort.WorkEffortProduct", {workEffortId, typeEnumId: "WeptConsume"}).selectField("productId").list()
+        find("mantle.work.effort.WorkEffortProduct", {workEffortId, typeEnumId: "WeptConsume"})
+            .conditionDate("fromDate", "thruDate", null).selectField("productId").list()
     ).map(row => row.productId)
     return {workEffortId, label: run.workEffortName || workEffortId, facilityId: run.facilityId, productIds}
 }

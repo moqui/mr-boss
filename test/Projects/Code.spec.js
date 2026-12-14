@@ -162,7 +162,7 @@ feature("a branch and a tag made, the tag linked to the release, then both delet
         const link = post("Code/RepositoryDetail/Tags/linkTag", { repositoryId: "iron", refName: "refs/tags/bt-tag", workEffortId: "IRON-REL-1" })
         settle()
         const linked = sys(() => ec.entity.find("mantle.work.effort.WorkEffortGitRef").condition({ workEffortId: "IRON-REL-1", repositoryId: "iron", refName: "refs/tags/bt-tag" }).one())
-        const unlink = post("Code/RepositoryDetail/Tags/unlinkTag", { repositoryId: "iron", refName: "refs/tags/bt-tag", workEffortId: "IRON-REL-1" })
+        const unlink = post("Code/RepositoryDetail/Tags/unlinkTag", { workEffortGitRefId: linked.workEffortGitRefId, repositoryId: "iron", refName: "refs/tags/bt-tag", workEffortId: "IRON-REL-1" })
         const tagGone = post("Code/RepositoryDetail/Tags/deleteTag", { repositoryId: "iron", refName: "bt-tag" })
         const branchGone = post("Code/RepositoryDetail/Branches/deleteBranch", { repositoryId: "iron", refName: "bt-branch" })
         const defaultGone = post("Code/RepositoryDetail/Branches/deleteBranch", { repositoryId: "iron", refName: "main" })

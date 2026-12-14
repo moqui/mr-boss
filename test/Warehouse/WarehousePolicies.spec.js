@@ -217,6 +217,8 @@ feature("pools and tracking exceptions stay in the user's organizations", {
     then({pools, own, other, exceptions, create}) {
         pools.includes("BOSS_WH_POOL")
         !pools.includes(otherPoolId)
+        own.partyRows[0].assetPoolPartyId == "BOSS_POOL_CUST"
+        own.storeRows[0].assetPoolStoreId == "BOSS_POOL_STORE"
         own.partyRows[0].partyName == "Joe Q Public"
         own.storeRows[0].storeName == "Ziziwork Retail Store"
         other.includes("POOL_UNAVAILABLE")

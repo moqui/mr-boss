@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <service-call name="mantle.work.ResourceBookingServices.decide#ResourceBooking" out-map="decided"
                     in-map="{workEffortId:workEffortId, facilityId:(bookingAssetId ? null : (bookingFacilityId || null)),
-                        assetId:(bookingAssetId || null), decision:decision, reason:reason, expectedStatusId:expectedStatusId,
+                        assetId:(bookingAssetId || null), workEffortAssetAssignId:workEffortAssetAssignId, decision:decision, reason:reason, expectedStatusId:expectedStatusId,
                         expectedFromDate:expectedFromDate, expectedThruDate:expectedThruDate}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${decided.resourceName}: ${decision == 'approve' ? 'booking approved' : 'booking denied'}</message>
@@ -161,16 +161,17 @@ along with this software (see the LICENSE.md file). If not, see
                                 <widgets>
                                     <container style="row no-wrap justify-end items-center q-gutter-xs">
                                         <link url="decideBooking" link-type="hidden-form-link" btn-type="primary" icon="sym_o_check" text="Approve"
-                                                parameter-map="{workEffortId:workEffortId, bookingFacilityId:facilityId, bookingAssetId:assetId, decision:'approve',
+                                                parameter-map="{workEffortId:workEffortId, bookingFacilityId:facilityId, bookingAssetId:assetId, workEffortAssetAssignId:workEffortAssetAssignId, decision:'approve',
                                                     expectedStatusId:expectedStatusId, expectedFromDate:expectedFromDate, expectedThruDate:expectedThruDate}"/>
                                         <container-dialog id="DenyBooking_${workEffortId}_${facilityId || assetId}" button-text="Deny" icon="sym_o_block"
                                                 type="danger" width="440" title="Deny the booking of ${resourceName}">
                                             <label text="${whenText} · ${requesterName}" type="p" style="text-body2"/>
                                             <form-single name="BookingDecision" transition="decideBooking"
-                                                    map="{workEffortId:workEffortId, bookingFacilityId:facilityId, bookingAssetId:assetId, decision:'deny',
+                                                    map="{workEffortId:workEffortId, bookingFacilityId:facilityId, bookingAssetId:assetId, workEffortAssetAssignId:workEffortAssetAssignId, decision:'deny',
                                                         expectedStatusId:expectedStatusId, expectedFromDate:expectedFromDate, expectedThruDate:expectedThruDate}">
                                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                 <field name="bookingFacilityId"><default-field><hidden/></default-field></field>
+                                                <field name="workEffortAssetAssignId"><default-field><hidden/></default-field></field>
                                                 <field name="bookingAssetId"><default-field><hidden/></default-field></field>
                                                 <field name="decision"><default-field><hidden/></default-field></field>
                                                 <field name="expectedStatusId"><default-field><hidden/></default-field></field>

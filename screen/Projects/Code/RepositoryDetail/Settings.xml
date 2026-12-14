@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="unlinkProject">
         <actions>
-            <service-call name="ironstone.projects.CodeServices.unlink#Repository" out-map="linkOut" in-map="{repositoryId:repositoryId, workEffortId:workEffortId}"/>
+            <service-call name="ironstone.projects.CodeServices.unlink#Repository" out-map="linkOut" in-map="{workEffortGitRepositoryId:workEffortGitRepositoryId, repositoryId:repositoryId, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="repositoryId"/></default-response>
@@ -274,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="sinceText"><default-field><label text="since ${sinceText}" type="span" style="text-caption m-muted"/></default-field></field>
                             <field name="remove"><default-field>
                                 <link url="unlinkProject" link-type="hidden-form-link" text="Remove" icon="sym_o_link_off" confirmation="Unlink ${repositoryId} from ${workEffortId}? The links of its commits stay."
-                                        parameter-map="{repositoryId:repositoryId, workEffortId:workEffortId}"/></default-field></field>
+                                        parameter-map="{workEffortGitRepositoryId:workEffortGitRepositoryId, repositoryId:repositoryId, workEffortId:workEffortId}"/></default-field></field>
                         </form-list>
                         <section name="NoProjects" condition="!projectList.length"><widgets>
                             <label type="p" text="Linked to no project: only administrators reach it." style="m-muted q-pa-sm q-mb-none"/>

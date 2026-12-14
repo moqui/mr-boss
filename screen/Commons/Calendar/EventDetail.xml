@@ -139,7 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="cancelBooking">
         <actions>
-            <service-call name="ironstone.commons.EventServices.cancel#EventResource" out-map="cancelOut" in-map="{workEffortId:workEffortId, facilityId:facilityId, assetId:assetId}"/>
+            <service-call name="ironstone.commons.EventServices.cancel#EventResource" out-map="cancelOut" in-map="{workEffortId:workEffortId, facilityId:facilityId, assetId:assetId, workEffortAssetAssignId:workEffortAssetAssignId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(cancelOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab"/></default-response>
@@ -548,7 +548,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="statusHtml"><default-field><render-mode><text type="qvt"><![CDATA[${statusHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusHtml ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()})}]]></text></render-mode></default-field></field>
                                             <field name="cancel" align="right"><conditional-field condition="canBook" title="">
                                                 <link url="cancelBooking" link-type="hidden-form-link" icon="sym_o_close" text="" tooltip="Cancel the booking" style="m-btn-flat"
-                                                        confirmation="Cancel the booking of ${name}?" parameter-map="{workEffortId:workEffortId, instanceStart:instanceStart, assetId:assetId}"/>
+                                                        confirmation="Cancel the booking of ${name}?" parameter-map="{workEffortId:workEffortId, instanceStart:instanceStart, assetId:assetId, workEffortAssetAssignId:workEffortAssetAssignId}"/>
                                             </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
                                         </form-list>
                                     </widgets></section>

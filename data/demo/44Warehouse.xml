@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.asset.Asset assetId="BOSS_WH_FORKLIFT" assetTypeEnumId="AstTpEquipment" classEnumId="AsClsForklift"
             statusId="AstInUse" assetName="Forklift 2" facilityId="ZIRET_WH" locationSeqId="0601"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="N" serialNumber="FL-2026-002" receivedDate="2026-03-01 00:00:00"/>
-    <mantle.product.asset.AssetPartyAssignment assetId="BOSS_WH_FORKLIFT" partyId="BOSS_WH_MOVE" roleTypeId="Operator"
+    <mantle.product.asset.AssetPartyAssignment assetPartyAssignmentId="BOSS_APA_LIFT" assetId="BOSS_WH_FORKLIFT" partyId="BOSS_WH_MOVE" roleTypeId="Operator"
             fromDate="2026-03-01 00:00:00"/>
     <mantle.product.maintenance.AssetMaintenance assetMaintenanceId="BOSS_WH_FORKLIFT_OIL" assetId="BOSS_WH_FORKLIFT"
             statusId="AsMntScheduled" maintenanceTypeEnumId="MntTpOilChange" maintenanceDate="2026-11-15 08:00:00"
@@ -175,9 +175,9 @@ along with this software (see the LICENSE.md file). If not, see
             changeReason="Warehouse demo: every order is picked, packed and shipped; stock requests name a facility"/>
     <mantle.product.asset.AssetPool assetPoolId="BOSS_WH_POOL" pseudoId="KEY-ACCOUNTS" ownerPartyId="ORG_ZIZI_RETAIL"
             description="Key account stock"/>
-    <mantle.product.asset.AssetPoolParty assetPoolId="BOSS_WH_POOL" partyId="CustJqp" roleTypeId="Customer"
+    <mantle.product.asset.AssetPoolParty assetPoolPartyId="BOSS_POOL_CUST" assetPoolId="BOSS_WH_POOL" partyId="CustJqp" roleTypeId="Customer"
             fromDate="2026-01-01 00:00:00"/>
-    <mantle.product.asset.AssetPoolStore assetPoolId="BOSS_WH_POOL" productStoreId="POPC_DEFAULT"
+    <mantle.product.asset.AssetPoolStore assetPoolStoreId="BOSS_POOL_STORE" assetPoolId="BOSS_WH_POOL" productStoreId="POPC_DEFAULT"
             fromDate="2026-01-01 00:00:00"/>
     <!-- Warehouse P10: ZIRET_WH's count schedule, its pick bins every 30 days (blind, warehouse.count), the whole facility
         once a year on December 31, and a bin when its stock reaches zero -->
@@ -252,7 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="WeInPlanning" facilityId="ZIRET_WH" workEffortName="Morning picks" ownerPartyId="ORG_ZIZI_RETAIL"
             estimatedStartDate="2026-10-20 08:00:00" timeUomId="TF_hr"/>
     <mantle.party.PartyRole partyId="BOSS_WH_PICK" roleTypeId="Worker"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="BOSS_WH_LOAD" partyId="BOSS_WH_PICK" roleTypeId="Worker"
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_44_001" workEffortId="BOSS_WH_LOAD" partyId="BOSS_WH_PICK" roleTypeId="Worker"
             fromDate="2026-10-20 00:00:00" statusId="WeptAssigned"/>
     <mantle.shipment.Shipment shipmentId="BOSS_WH_SHIP_PICK" shipmentTypeEnumId="ShpTpSales" statusId="ShipScheduled"
             fromPartyId="ORG_ZIZI_RETAIL" toPartyId="CustJqp" shipWorkEffortId="BOSS_WH_LOAD" binLocationNumber="1"
@@ -434,9 +434,9 @@ along with this software (see the LICENSE.md file). If not, see
             lineRoleEnumId="PrlrMaterial" lineSeqNum="20" productId="BOSS_WH_TRF" quantity="4" quantityUomId="OTH_ea"
             stockQuantity="4" stockUomId="OTH_ea" conversionFactor="1" operationWorkEffortId="BOSS_WH_RUN_OP"
             frozenDate="2026-10-25 00:00:00"/>
-    <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_WH_RUN" productId="BOSS_WH_TRF" fromDate="2026-10-25 00:00:00"
+    <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_WH_RUN" productId="BOSS_WH_TRF" workEffortProductId="BOSS_44_WEP_1" fromDate="2026-10-25 00:00:00"
             typeEnumId="WeptConsume" estimatedQuantity="4"/>
-    <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_WH_RUN" productId="BOSS_WH_COATED" fromDate="2026-10-25 00:00:00"
+    <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_WH_RUN" productId="BOSS_WH_COATED" workEffortProductId="BOSS_44_WEP_2" fromDate="2026-10-25 00:00:00"
             typeEnumId="WeptProduce" estimatedQuantity="4"/>
     <mantle.order.OrderHeader orderId="BOSS_WH_SUB_PO" statusId="OrderPlaced" entryDate="2026-10-25 00:00:00"
             placedDate="2026-10-25 00:00:00" currencyUomId="USD" grandTotal="12"/>

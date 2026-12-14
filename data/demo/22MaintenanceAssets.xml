@@ -77,12 +77,12 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.asset.Asset assetId="BOSS_MNT_AIR_HANDLER" assetTypeEnumId="AstTpEquipment" statusId="AstInUse"
             assetName="Air handler AHU-2" serialNumber="AHU2-5531" ownerPartyId="ORG_ZIZI_SERVICES" facilityId="BOSS_MNT_FLOOR2"
             hasQuantity="N" warrantyThruDate="2026-11-28"/>
-    <mantle.product.maintenance.AssetMeter assetId="BOSS_MNT_COMPRESSOR" readingDate="2026-09-01 08:00:00" productMeterTypeId="PdMtrMotorTime"
+    <mantle.product.maintenance.AssetMeter assetMeterId="BOSS_MNT_AM_COMP_SEP" assetId="BOSS_MNT_COMPRESSOR" readingDate="2026-09-01 08:00:00" productMeterTypeId="PdMtrMotorTime"
             productMeterId="BOSS_MNT_COMP_HOURS" meterValue="1200" readingReasonEnumId="AmrReading"/>
-    <mantle.product.maintenance.AssetMeter assetId="BOSS_MNT_COMPRESSOR" readingDate="2026-10-01 08:00:00" productMeterTypeId="PdMtrMotorTime"
+    <mantle.product.maintenance.AssetMeter assetMeterId="BOSS_MNT_AM_COMP_OCT" assetId="BOSS_MNT_COMPRESSOR" readingDate="2026-10-01 08:00:00" productMeterTypeId="PdMtrMotorTime"
             productMeterId="BOSS_MNT_COMP_HOURS" meterValue="1310" readingReasonEnumId="AmrReading"/>
-    <mantle.product.maintenance.AssetMeter assetId="BOSS_MNT_COMPRESSOR" readingDate="2026-11-01 08:00:00" productMeterTypeId="PdMtrMotorTime"
+    <mantle.product.maintenance.AssetMeter assetMeterId="BOSS_MNT_AM_COMP_NOV" assetId="BOSS_MNT_COMPRESSOR" readingDate="2026-11-01 08:00:00" productMeterTypeId="PdMtrMotorTime"
             productMeterId="BOSS_MNT_COMP_HOURS" meterValue="1420" readingReasonEnumId="AmrReading"/>
-    <mantle.product.maintenance.AssetMeter assetId="BOSS_MNT_VAN" readingDate="2026-10-15 17:00:00" productMeterTypeId="PdMtrDistance"
+    <mantle.product.maintenance.AssetMeter assetMeterId="BOSS_MNT_AM_VAN_OCT" assetId="BOSS_MNT_VAN" readingDate="2026-10-15 17:00:00" productMeterTypeId="PdMtrDistance"
             meterValue="48210" readingReasonEnumId="AmrReading"/>
 </entity-facade-xml>

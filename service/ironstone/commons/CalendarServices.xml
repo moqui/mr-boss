@@ -640,15 +640,13 @@ along with this software (see the LICENSE.md file). If not, see
                 const facility = ec.entity.find('mantle.facility.Facility').condition('facilityId', row.facilityId).one()
                 rooms.push({facilityId: row.facilityId, name: facility?.facilityName || row.facilityId, statusId: null, statusLabel: L('Place'), statusColor: 'grey-7', legacy: true})
             }
-            const nowMs = Number(String(ec.user.nowTimestamp))
             const equipment = []
-            for (const assign of ec.entity.find('mantle.work.effort.WorkEffortAssetAssign').condition('workEffortId', workEffortId).orderBy('-fromDate').list()) {
-                const thru = toMillis(assign.thruDate)
-                if (thru != null && thru <= nowMs) continue
+            for (const assign of ec.entity.find('mantle.work.effort.WorkEffortAssetAssign').condition('workEffortId', workEffortId)
+                    .conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).orderBy('-fromDate').list()) {
                 if (equipment.some((item) => item.assetId === assign.assetId)) continue
                 const asset = ec.entity.find('mantle.product.asset.Asset').condition('assetId', assign.assetId).one()
                 const info = bookingInfo[assign.statusId] || [L('Booked'), 'positive']
-                equipment.push({assetId: assign.assetId, name: asset?.assetName || assign.assetId, statusId: assign.statusId || null,
+                equipment.push({workEffortAssetAssignId: assign.workEffortAssetAssignId, assetId: assign.assetId, name: asset?.assetName || assign.assetId, statusId: assign.statusId || null,
                     statusLabel: L(info[0]), statusColor: info[1], fromDate: assign.fromDate, comments: assign.comments || null})
             }
             const calendars = []

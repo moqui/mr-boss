@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
             <service-call name="mantle.work.MaintenanceExecutionServices.store#MaintenanceMaterial"
-                    in-map="{workEffortId:stepWorkEffortId || workEffortId, productId:productId, fromDate:fromDate || null,
+                    in-map="{workEffortId:stepWorkEffortId || workEffortId, productId:productId, workEffortProductId:workEffortProductId || null,
                         estimatedQuantity:estimatedQuantity || null, requiredDate:requiredDate || null,
                         sourceFacilityId:sourceFacilityId == null ? null : sourceFacilityId, remove:remove || null,
                         addSuggested:addSuggested || null}"/>
@@ -137,12 +137,12 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="Edit ${productName}" width="480" condition="parts.canPlan">
                                         <form-single name="EditPartForm" transition="storeMaterial"
                                                 map="{workEffortId:parts.workEffortId, stepWorkEffortId:workEffortId, productId:productId,
-                                                    fromDate:fromDate, estimatedQuantity:quantity, requiredDate:requiredDate,
+                                                    workEffortProductId:workEffortProductId, estimatedQuantity:quantity, requiredDate:requiredDate,
                                                     sourceFacilityId:sourceFacilityId}">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="stepWorkEffortId"><default-field><hidden/></default-field></field>
                                             <field name="productId"><default-field><hidden/></default-field></field>
-                                            <field name="fromDate"><default-field><hidden/></default-field></field>
+                                            <field name="workEffortProductId"><default-field><hidden/></default-field></field>
                                             <field name="estimatedQuantity"><default-field title="Quantity"><text-line size="6" input-type="number"/></default-field></field>
                                             <field name="requiredDate"><default-field title="Needed by"><date-time/></default-field></field>
                                             <field name="sourceFacilityId">
@@ -158,11 +158,11 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                         <form-single name="RemovePartForm" transition="storeMaterial"
                                                 map="{workEffortId:parts.workEffortId, stepWorkEffortId:workEffortId, productId:productId,
-                                                    fromDate:fromDate, remove:'Y'}">
+                                                    workEffortProductId:workEffortProductId, remove:'Y'}">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="stepWorkEffortId"><default-field><hidden/></default-field></field>
                                             <field name="productId"><default-field><hidden/></default-field></field>
-                                            <field name="fromDate"><default-field><hidden/></default-field></field>
+                                            <field name="workEffortProductId"><default-field><hidden/></default-field></field>
                                             <field name="remove"><default-field><hidden/></default-field></field>
                                             <field name="submitButton">
                                                 <default-field title="">

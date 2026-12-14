@@ -259,7 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <link url="storeAssignment" text="End" link-type="hidden-form"
                                                     parameter-map="{workEffortId:workEffortId, assignmentKind:'party',
-                                                        partyId:partyId, roleTypeId:roleTypeId, fromDate:fromDate,
+                                                        partyId:partyId, roleTypeId:roleTypeId, workEffortPartyId:workEffortPartyId,
                                                         endAssignment:'Y'}"/>
                                         </default-field>
                                     </field>
@@ -310,7 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <link url="storeAssignment" text="End" link-type="hidden-form"
                                                     parameter-map="{workEffortId:workEffortId, assignmentKind:'equipment',
-                                                        assetId:assetId, fromDate:fromDate, endAssignment:'Y'}"/>
+                                                        assetId:assetId, workEffortAssetAssignId:workEffortAssetAssignId, endAssignment:'Y'}"/>
                                         </default-field>
                                     </field>
                                 </form-list>

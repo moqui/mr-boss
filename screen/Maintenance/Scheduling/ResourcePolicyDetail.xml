@@ -172,14 +172,16 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="thruText"><default-field title="Until"><display/></default-field></field>
                             <field name="actions">
                                 <default-field title="">
-                                    <container-dialog id="EndApprover_${facilityPartyId || partyId}" condition="policyRead.canEdit" button-text="End"
+                                    <container-dialog id="EndApprover_${facilityPartyId || assetPartyAssignmentId}" condition="policyRead.canEdit" button-text="End"
                                             icon="sym_o_person_remove" title="End ${partyName} as an approver" width="520">
                                         <label text="Requests waiting for approval need another approver, or the reason they are left." type="p" style="text-caption"/>
                                         <form-single name="EndApprover" transition="storeApprover"
-                                                map="{assetId:assetId, facilityId:(assetId ? null : facilityId), approverPartyId:partyId, facilityPartyId:facilityPartyId, end:'Y'}">
+                                                map="{assetId:assetId, facilityId:(assetId ? null : facilityId), approverPartyId:partyId,
+                                                    facilityPartyId:facilityPartyId, assetPartyAssignmentId:assetPartyAssignmentId, end:'Y'}">
                                             <field name="assetId"><default-field><hidden/></default-field></field>
                                             <field name="facilityId"><default-field><hidden/></default-field></field>
                                             <field name="approverPartyId"><default-field><hidden/></default-field></field>
+                                            <field name="assetPartyAssignmentId"><default-field><hidden/></default-field></field>
                                             <field name="facilityPartyId"><default-field><hidden/></default-field></field>
                                             <field name="end"><default-field><hidden/></default-field></field>
                                             <field name="replacementPartyId">

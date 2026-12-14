@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field>
                                     <link url="storeRequirement" text="Remove" icon="sym_o_delete" link-type="hidden-form-link" condition="canEdit"
                                             parameter-map="{rootWorkEffortId:rootId, stepWorkEffortId:stepId, kind:kind,
-                                                productId:key, skillTypeEnumId:key, remove:'Y'}"/>
+                                                workEffortProductId:workEffortProductId, productId:key, skillTypeEnumId:key, remove:'Y'}"/>
                                 </default-field>
                             </field>
                         </form-list>

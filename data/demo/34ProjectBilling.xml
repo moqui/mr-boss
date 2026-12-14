@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_8f162a33c5d84d62d5b429f1" partyId="BOSS_DEMO_BRIGHTWATER" contactMechId="BOSS_DEMO_BW_PA" contactMechPurposeId="PostalBilling" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_DEMO_BW_BE" contactMechTypeEnumId="CmtEmailAddress" infoString="accounts@brightwater.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_f51e47c82f55ff5875b159c4" partyId="BOSS_DEMO_BRIGHTWATER" contactMechId="BOSS_DEMO_BW_BE" contactMechPurposeId="EmailBilling" fromDate="2026-01-01 00:00:00"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP" partyId="BOSS_DEMO_BRIGHTWATER" roleTypeId="Customer" fromDate="2026-09-01 09:00:00"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_34_001" workEffortId="SUPP" partyId="BOSS_DEMO_BRIGHTWATER" roleTypeId="Customer" fromDate="2026-09-01 09:00:00"/>
 
     <mantle.humanres.rate.RateAmount rateAmountId="BOSS_DEMO_RATE_SUPP" rateTypeEnumId="RatpStandard" ratePurposeEnumId="RaprClient" timePeriodUomId="TF_hr"
             workEffortId="SUPP" fromDate="2026-09-01 00:00:00" rateAmount="140.00" rateCurrencyUomId="USD"/>

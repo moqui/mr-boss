@@ -454,7 +454,7 @@ function equipment(p) {
             .condition("supersededByUnavailabilityId", "is-null", null)
             .count() > 0
     const reading = Array.from(
-        find("mantle.product.maintenance.AssetMeter").condition("assetId", asset.assetId).orderBy("-readingDate").limit(1).list()
+        find("mantle.product.maintenance.AssetMeter").condition("assetId", asset.assetId).orderBy("-readingDate,assetMeterId").limit(1).list()
     )[0]
     let bookRows = []
     if (!!userScope.capabilities.financialRead) {

@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                         if (!seen) hidden.set(event.workEffortId, event.title)
                         bookingList.push({resourceKey: key, key: key + '|' + event.workEffortId + '|' + event.startMillis, workEffortId: event.workEffortId,
                             title: seen ? event.title : L('Busy'), start: event.allDay ? event.start : wall(event.start), end: event.allDay ? event.end : wall(event.end),
-                            allDay: !!event.allDay, bookingStatusId: event.bookingStatusId || null, statusLabel: L(info[0]), statusColor: info[1],
+                            workEffortAssetAssignId: event.workEffortAssetAssignId || null, allDay: !!event.allDay, bookingStatusId: event.bookingStatusId || null, statusLabel: L(info[0]), statusColor: info[1],
                             organizerName: seen ? nameOf(row?.ownerPartyId) : null, mine: mine, canCancel: mine && !event.recurring,
                             recurring: !!event.recurring, localTimeText: localTimeOf(event),
                             url: seen ? '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(event.workEffortId) : null})
@@ -308,6 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" required="true"/>
             <parameter name="resourceType" required="true"/>
             <parameter name="resourceId" required="true"/>
+            <parameter name="workEffortAssetAssignId"/>
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="eventCancelled" type="Boolean"/></out-parameters>
         <actions><script><![CDATA[
@@ -315,8 +316,9 @@ along with this software (see the LICENSE.md file). If not, see
             const cf = ec.entity.conditionFactory
             eventCancelled = false
             const isRoom = resourceType === 'room'
+            if (!isRoom && !workEffortAssetAssignId) { ec.message.addError(L('Refresh the equipment booking')); return }
             ec.service.sync().name('mantle.work.EventServices.cancel#ResourceBooking').parameters({workEffortId: workEffortId,
-                facilityId: isRoom ? resourceId : null, assetId: isRoom ? null : resourceId}).call()
+                facilityId: isRoom ? resourceId : null, assetId: isRoom ? null : resourceId, workEffortAssetAssignId: workEffortAssetAssignId}).call()
             if (ec.message.hasError()) return
             const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             const partyId = ec.user.userAccount?.partyId

@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="endMember">
         <actions>
-            <service-call name="ironstone.projects.ProjectServices.end#ProjectMember" out-map="endOut" in-map="{workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/>
+            <service-call name="ironstone.projects.ProjectServices.end#ProjectMember" out-map="endOut" in-map="{workEffortPartyId:workEffortPartyId, workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(endOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
@@ -139,7 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="statusText"><default-field title="Status"><display/></default-field></field>
                 <field name="endLink"><conditional-field condition="canManage" title="">
                     <link url="endMember" link-type="hidden-form-link" text="End" confirmation="Take ${name} off ${project.workEffortName} as ${roleText}?"
-                            parameter-map="{workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/></conditional-field>
+                            parameter-map="{workEffortPartyId:workEffortPartyId, workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/></conditional-field>
                     <default-field><ignored/></default-field></field>
             </form-list>
             <section name="NoMembers" condition="!memberList.length"><widgets>
@@ -167,7 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="fromText"><default-field><label text="${fromText}" type="span" style="text-caption m-muted"/></default-field></field>
                         <field name="endLink"><conditional-field condition="canManage" title="">
                             <link url="endMember" link-type="hidden-form-link" text="End" confirmation="Take ${name} off ${project.workEffortName}?"
-                                    parameter-map="{workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/></conditional-field>
+                                    parameter-map="{workEffortPartyId:workEffortPartyId, workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/></conditional-field>
                             <default-field><ignored/></default-field></field>
                     </form-list>
                     <section name="NoTeams" condition="!teamList.length"><widgets>
@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="signInText"><default-field title="Sign-in"><display/></default-field></field>
                         <field name="endLink"><conditional-field condition="canManage" title="">
                             <link url="endMember" link-type="hidden-form-link" text="End" confirmation="Take ${name} off ${project.workEffortName} as ${roleText}?"
-                                    parameter-map="{workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/></conditional-field>
+                                    parameter-map="{workEffortPartyId:workEffortPartyId, workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/></conditional-field>
                             <default-field><ignored/></default-field></field>
                     </form-list>
                     <section name="NoClients" condition="!clientList.length"><widgets>

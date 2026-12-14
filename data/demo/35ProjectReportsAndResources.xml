@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="EX_JOHN_DOE" toPartyId="EX_PRJ_ANA" fromDate="2026-09-01 00:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="EX_PRJ_ANA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="ana.designer@ziziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_1e5eb4c1bc336be4e3518f56" partyId="EX_PRJ_ANA" contactMechId="EX_PRJ_ANA_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-09-01 00:00:00"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="ACME" partyId="EX_PRJ_ANA" roleTypeId="UiDesigner" fromDate="2026-09-14 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_35_001" workEffortId="ACME" partyId="EX_PRJ_ANA" roleTypeId="UiDesigner" fromDate="2026-09-14 09:00:00" statusId="WeptAssigned"/>
 
     <mantle.humanres.ability.PartySkill partyId="ORG_ZIZI_JD" skillTypeEnumId="BossSkMoqui" rating="5" yearsExperience="6"/>
     <mantle.humanres.ability.PartySkill partyId="ORG_ZIZI_JD" skillTypeEnumId="BossSkRust" rating="4" yearsExperience="3"/>

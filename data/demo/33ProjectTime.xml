@@ -23,10 +23,10 @@ along with this software (see the LICENSE.md file). If not, see
             visibilityEnumId="WevGeneral" priority="4" ownerPartyId="ORG_ZIZI_SERVICES" workEffortName="IronStone support desk"
             description="Questions, upgrades and the monthly maintenance of the IronStone installations we run."
             estimatedStartDate="2026-09-01 09:00:00" timeUomId="TF_hr"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP" partyId="EX_JOHN_DOE" roleTypeId="ProjectManager" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP" partyId="ORG_ZIZI_JD" roleTypeId="Programmer" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP" partyId="ORG_ZIZI_BD" roleTypeId="QualityAnalyst" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP" partyId="ORG_ZIZI_SERVICES" roleTypeId="Vendor" fromDate="2026-09-01 09:00:00"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_001" workEffortId="SUPP" partyId="EX_JOHN_DOE" roleTypeId="ProjectManager" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_002" workEffortId="SUPP" partyId="ORG_ZIZI_JD" roleTypeId="Programmer" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_003" workEffortId="SUPP" partyId="ORG_ZIZI_BD" roleTypeId="QualityAnalyst" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_004" workEffortId="SUPP" partyId="ORG_ZIZI_SERVICES" roleTypeId="Vendor" fromDate="2026-09-01 09:00:00"/>
     <moqui.entity.SequenceValueItem seqName="Project_SUPP" seqNum="4"/>
     <mantle.work.effort.WorkEffort workEffortId="SUPP-1" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask" statusId="WeInProgress"
             resolutionEnumId="WerUnresolved" visibilityEnumId="WevGeneral" priority="3" sequenceNum="1000" rootWorkEffortId="SUPP"
@@ -37,11 +37,11 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="SUPP-3" workEffortTypeEnumId="WetTask" purposeEnumId="WepTask" statusId="WeInProgress"
             resolutionEnumId="WerUnresolved" visibilityEnumId="WevGeneral" priority="5" sequenceNum="3000" rootWorkEffortId="SUPP"
             ownerPartyId="EX_JOHN_DOE" workEffortName="Monthly maintenance report" estimatedWorkTime="40" remainingWorkTime="40" timeUomId="TF_hr"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP-1" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP-1" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP-2" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP-3" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="SUPP-3" partyId="EX_JOHN_DOE" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_005" workEffortId="SUPP-1" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_006" workEffortId="SUPP-1" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_007" workEffortId="SUPP-2" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_008" workEffortId="SUPP-3" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_33_009" workEffortId="SUPP-3" partyId="EX_JOHN_DOE" roleTypeId="Assignee" fromDate="2026-09-01 09:00:00" statusId="WeptAssigned"/>
 
     <ironstone.projects.TimeDemoServices.load-TimeDemo/>
 </entity-facade-xml>

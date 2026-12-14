@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="WeInPlanning" resolutionEnumId="WerUnresolved" priority="5" ownerPartyId="EX_JOHN_DOE"
             workEffortName="Weekly team meeting" description="Plans for the week and open requests."
             estimatedStartDate="2026-10-21 10:00:00" estimatedWorkDuration="1" timeUomId="TF_hr"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="BOSS_DEMO_EVENT" partyId="EX_JOHN_DOE" roleTypeId="Assignee"
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_18_001" workEffortId="BOSS_DEMO_EVENT" partyId="EX_JOHN_DOE" roleTypeId="Assignee"
             fromDate="2026-10-01 09:00:00" statusId="WeptAssigned"/>
 
     <!-- Commons Tasks and Tasks/TaskDetail -->
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="WeInPlanning" resolutionEnumId="WerUnresolved" priority="4" ownerPartyId="EX_JOHN_DOE"
             workEffortName="Review the open support requests" description="Answer or assign each open request."
             estimatedCompletionDate="2026-10-23 17:00:00" estimatedWorkTime="2" remainingWorkTime="2" timeUomId="TF_hr"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="BOSS_DEMO_TASK" partyId="EX_JOHN_DOE" roleTypeId="Assignee"
+    <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_18_002" workEffortId="BOSS_DEMO_TASK" partyId="EX_JOHN_DOE" roleTypeId="Assignee"
             fromDate="2026-10-01 09:00:00" statusId="WeptAssigned"/>
 
     <!-- Comms Inbox and Inbox/MessageDetail -->

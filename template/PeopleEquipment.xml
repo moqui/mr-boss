@@ -56,12 +56,13 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="actions">
                                         <default-field title="">
-                                            <container-dialog id="ReturnEquipment_${partyId}_${roleTypeId}" button-text="End assignment" icon="sym_o_assignment_return"
+                                            <container-dialog id="ReturnEquipment_${assetPartyAssignmentId}" button-text="End assignment" icon="sym_o_assignment_return"
                                                     width="560" title="Return ${peopleEquipment.asset.assetName} from ${holderName}" condition="canReturn">
                                                 <label type="p" text="The equipment goes to the person receiving it; the holding of ${holderName} ends now and its return task is completed."/>
                                                 <form-single name="ReturnEquipment" transition="returnEquipment"
-                                                        map="{assetId:assetId, holderPartyId:partyId, roleTypeId:roleTypeId}">
+                                                        map="{assetPartyAssignmentId:assetPartyAssignmentId, assetId:assetId, holderPartyId:partyId, roleTypeId:roleTypeId}">
                                                     <field name="assetId"><default-field><hidden/></default-field></field>
+                                                    <field name="assetPartyAssignmentId"><default-field><hidden/></default-field></field>
                                                     <field name="holderPartyId"><default-field><hidden/></default-field></field>
                                                     <field name="roleTypeId"><default-field><hidden/></default-field></field>
                                                     <field name="newPartyId">

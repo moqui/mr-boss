@@ -96,7 +96,7 @@ function picklists(p) {
     if (!pickingOpen(userScope)) return {picklistRows: [], picklistRowsCount: 0}
     const facilityIds = facilityIdsOf(userScope, p)
     const assigned = p.assigneePartyId
-        ? rows("mantle.work.effort.WorkEffortParty", {partyId: p.assigneePartyId}).map(row => row.workEffortId)
+        ? rows("mantle.work.effort.WorkEffortParty", {partyId: p.assigneePartyId}).filter(row => lib.active(row)).map(row => row.workEffortId)
         : null
     // a find is used once: the count and the page each make their own
     const loadQuery = () => {
@@ -226,6 +226,7 @@ function picklistDetail(p) {
         },
         shipmentRows,
         peopleRows: people.map(row => ({
+            workEffortPartyId: row.workEffortPartyId,
             partyId: row.partyId,
             partyName: peopleNames[row.partyId] || row.partyId,
             roleTypeId: row.roleTypeId,
@@ -236,6 +237,7 @@ function picklistDetail(p) {
             active: lib.active(row)
         })),
         equipmentRows: equipment.map(row => ({
+            workEffortAssetAssignId: row.workEffortAssetAssignId,
             assetId: row.assetId,
             assetName: assets.get(row.assetId) || row.assetId,
             fromDate: row.fromDate,

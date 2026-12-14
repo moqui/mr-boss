@@ -125,6 +125,7 @@ function assignmentRows(assetId) {
         .map(row => {
             const current = (ms(row.fromDate) ?? 0) <= now && (row.thruDate == null || ms(row.thruDate) > now)
             return {
+                assetPartyAssignmentId: row.assetPartyAssignmentId,
                 partyId: row.partyId,
                 partyName: names[row.partyId] || row.partyId,
                 roleTypeId: row.roleTypeId,
@@ -167,8 +168,9 @@ function meterRows(asset) {
 // the recent readings, the newest first
 function readingRows(assetId) {
     return Array.from(
-        find("mantle.product.maintenance.AssetMeter", {assetId}).orderBy("-readingDate").limit(historyLimit).list()
+        find("mantle.product.maintenance.AssetMeter", {assetId}).orderBy("-readingDate,assetMeterId").limit(historyLimit).list()
     ).map(row => ({
+        assetMeterId: row.assetMeterId,
         readingDate: row.readingDate,
         readingDateText: dateText(row.readingDate),
         meterText:

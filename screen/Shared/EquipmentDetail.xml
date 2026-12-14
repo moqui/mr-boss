@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="returnEquipment">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.return#Equipment" out-map="returned"
-                    in-map="{assetId:assetId, partyId:holderPartyId, roleTypeId:roleTypeId, newPartyId:newPartyId}"/>
+                    in-map="{assetPartyAssignmentId:assetPartyAssignmentId, assetId:assetId, partyId:holderPartyId, roleTypeId:roleTypeId, newPartyId:newPartyId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Returned${returned.completed ? '; its return task is complete' : ''}</message></if>
         </actions>
         <default-response url="."><parameter name="assetId"/></default-response>

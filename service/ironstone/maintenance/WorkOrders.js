@@ -158,9 +158,9 @@ function openAssignments(partyId) {
         find("mantle.product.asset.AssetPartyAssignment", {partyId})
             .condition("roleTypeId", "in", ["Custodian", "Operator"])
             .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-            .selectField("assetId,roleTypeId")
+            .selectField("assetId,roleTypeId,assetPartyAssignmentId")
             .list()
-    ).map(row => row.assetId + "|" + row.roleTypeId)
+    ).map(row => row.assetId + "|" + row.roleTypeId + "|" + row.assetPartyAssignmentId)
     // P15: the rooms and equipment whose bookings the party approves now (BookingApprover)
     found.bookingApprovals = Array.from(
         find("mantle.facility.FacilityParty", {partyId, roleTypeId: "BookingApprover"})
@@ -173,9 +173,9 @@ function openAssignments(partyId) {
             Array.from(
                 find("mantle.product.asset.AssetPartyAssignment", {partyId, roleTypeId: "BookingApprover"})
                     .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-                    .selectField("assetId")
+                    .selectField("assetId,assetPartyAssignmentId")
                     .list()
-            ).map(row => "asset|" + row.assetId)
+            ).map(row => "asset|" + row.assetId + "|" + row.assetPartyAssignmentId)
         )
     return found
 }
@@ -234,20 +234,22 @@ function transferAssignments(p) {
                 })
             } else if (kind === "bookingApprovals") {
                 // the leaver ended now and the new person approving from then, the requests waiting kept for them
-                const [resourceType, resourceId, facilityPartyId] = id.split("|")
+                const [resourceType, resourceId, periodId] = id.split("|")
                 lib.probe("mantle.work.ResourceBookingServices.store#ResourceApprover", {
                     assetId: resourceType === "asset" ? resourceId : null,
                     facilityId: resourceType === "facility" ? resourceId : null,
-                    facilityPartyId: facilityPartyId || null,
+                    facilityPartyId: resourceType === "facility" ? periodId : null,
+                    assetPartyAssignmentId: resourceType === "asset" ? periodId : null,
                     partyId: fromPartyId,
                     end: "Y",
                     replacementPartyId: to.partyId
                 })
             } else {
-                const [assetId, roleTypeId] = id.split("|")
+                const [assetId, roleTypeId, assetPartyAssignmentId] = id.split("|")
                 lib.probe("mantle.product.MaintenanceResourceServices.change#MaintenanceCustody", {
                     assetId,
                     roleTypeId,
+                    assetPartyAssignmentId,
                     newPartyId: to.partyId
                 })
             }
