@@ -61,7 +61,7 @@ function depositReceipts(parameters) {
             selectedIdList: selectedIds(parameters.selected),
             pageSize: choiceLimit
         }).receiptRows
-    ).map(row => ({value: row.paymentId, label: row.label}))
+    ).map(row => ({value: row.receiptKey, label: row.label}))
 }
 const sources = {bankAccounts, bankLineCandidates, depositReceipts}
 
