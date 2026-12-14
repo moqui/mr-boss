@@ -548,9 +548,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (row == null) { event = null; return }
             const myPartyId = ec.user.userAccount?.partyId || null
             // the series of an instance changed on its own
-            const instanceLink = ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', workEffortId)
-                    .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').one()
-            const seriesId = instanceLink ? instanceLink.workEffortId : workEffortId
+            const instanceLink = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+            const seriesId = instanceLink ? instanceLink.seriesWorkEffortId : workEffortId
             const recurrence = ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', seriesId).one()
             const isRecurring = !!(recurrence?.rrule || instanceLink)
             // when: the instance asked (a generated one has the series' fields), else the event's own dates
@@ -687,7 +686,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const status = excluded ? statusLabels.WeCancelled : (statusLabels[row.statusId] || [row.statusId || '', 'grey-7'])
             const visibilityLabels = {WevAllUsers: 'Everyone', WevWorkGroup: 'Work group', WevRestricted: "Private: the people on it and its calendar's editors"}
-            event = {workEffortId: workEffortId, seriesId: seriesId, isInstance: !!instanceLink, instanceStart: instanceLink ? fmt(toMillis(instanceLink.fromDate), allDay ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm')
+            event = {workEffortId: workEffortId, seriesId: seriesId, isInstance: !!instanceLink, instanceStart: instanceLink ? fmt(toMillis(instanceLink.recurrenceDate), allDay ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm')
                     : (instanceText ? instanceText.substring(0, allDay ? 10 : 16) : null),
                 name: row.workEffortName || L('(no title)'), statusId: excluded ? 'WeCancelled' : (row.statusId || null), statusLabel: L(status[0]), statusColor: status[1],
                 cancelled: row.statusId === 'WeCancelled' || excluded, excluded: excluded, allDay: allDay, startText: startText, endText: endText, whenText: whenText,

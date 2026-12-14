@@ -28,6 +28,29 @@ spec({
     }
 })
 
+feature("replaying a demo standard preserves the routing approval and its dependency at the release boundary", {
+    when() {
+        const standard = "mantle.work.method.RoutingOperationStandard"
+        const date = system(() => {
+            const row = find(standard, {routingOperationStandardId: "BOSS_MFG_STD_A_10"})[0]
+            invoke("store#" + standard, row)
+            return row.fromDate
+        })
+        return as(users.method, () => {
+            const detail = asOfDate => invoke(R + "get#RoutingDetail", {workEffortId: ids.routingId, asOfDate})
+            return {before: detail(new Date(Number(date) - 1)), at: detail(date)}
+        })
+    },
+    then({before, at}) {
+        before.releasedOperationRows.length == 0
+        at.releasedOperationRows.length == 2
+        at.releasedOperationRows[0].routingOperationStandardId == "BOSS_MFG_STD_A_10"
+        at.releasedOperationRows[1].routingOperationStandardId == "BOSS_MFG_STD_A_20"
+        at.releasedOperationRows[1].predecessorWorkEffortIds == at.releasedOperationRows[0].workEffortId
+        at.releasedOperationRows[0].workEffortName == "Assemble"
+    }
+})
+
 feature(
     "the engineer builds a routing from two templates, one with a published instruction, and a BOM consuming at its second operation",
     {

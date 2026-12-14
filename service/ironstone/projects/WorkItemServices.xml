@@ -220,8 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (visibilityEnumId) conds.push(cf.makeCondition('visibilityEnumId', 'equals', visibilityEnumId))
             if (recurring === 'Y') {
                 const series = idsOf(ec.entity.find('mantle.work.effort.WorkEffortRecurrence').selectField('workEffortId').list())
-                const instances = idsOf(ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance')
-                        .selectField('toWorkEffortId').list(), 'toWorkEffortId')
+                const instances = idsOf(ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').selectField('workEffortId').list())
                 conds.push(inIds(Array.from(new Set(series.concat(instances)))))
             }
             if (dueFrom != null) conds.push(cf.makeCondition('estimatedCompletionDate', 'greater-equals', dueFrom))
@@ -351,8 +350,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // repeating: a series or an instance of one
             const recurring = new Set(Array.from(ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', 'in', ids).list()).map((row) => row.workEffortId))
-            for (const link of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', 'in', ids)
-                    .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').list()) recurring.add(link.toWorkEffortId)
+            for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance')
+                    .condition('workEffortId', 'in', ids).list()) recurring.add(link.workEffortId)
             // the roll-ups of the subtrees
             const rollups = {}
             try {
@@ -921,7 +920,7 @@ along with this software (see the LICENSE.md file). If not, see
                     // a relation to a confidential issue's task the user is no Owner of is not shown
                     const other = hiddenItems.shown(otherId) ? find(otherId) : null
                     if (other == null) return
-                    relationList.push({workEffortId: assoc.workEffortId, toWorkEffortId: assoc.toWorkEffortId, workEffortAssocTypeEnumId: assoc.workEffortAssocTypeEnumId,
+                    relationList.push({workEffortAssocId: assoc.workEffortAssocId, workEffortId: assoc.workEffortId, toWorkEffortId: assoc.toWorkEffortId, workEffortAssocTypeEnumId: assoc.workEffortAssocTypeEnumId,
                         fromDate: assoc.fromDate, kindText: ec.l10n.localize(kinds[assoc.workEffortAssocTypeEnumId][outward ? 0 : 1]),
                         otherId: otherId, otherName: other.workEffortName || otherId, otherStatus: statusLabel(other.statusId),
                         otherUrl: other.workEffortTypeEnumId === 'WetTask' ? path + encodeURIComponent(otherId) : null,
@@ -946,9 +945,8 @@ along with this software (see the LICENSE.md file). If not, see
                 let seriesId = workEffortId
                 let rule = ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', workEffortId).one()
                 if (rule == null) {
-                    const link = Array.from(ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', workEffortId)
-                            .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').list())[0]
-                    if (link) { seriesId = link.workEffortId; rule = ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', seriesId).one() }
+                    const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+                    if (link) { seriesId = link.seriesWorkEffortId; rule = ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', seriesId).one() }
                 }
                 if (rule?.rrule) recurrence = {seriesWorkEffortId: seriesId, rrule: rule.rrule, recurFromCompletion: rule.recurFromCompletion === 'Y',
                     text: ec.service.sync().name('ironstone.projects.WorkItemServices.describe#RepeatRule').parameters({rrule: rule.rrule,
@@ -1072,6 +1070,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="fromWorkEffortId" required="true"/>
             <parameter name="toWorkEffortId" required="true"/>
             <parameter name="workEffortAssocTypeEnumId" required="true"/>
+            <parameter name="workEffortAssocId" required="true"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions>
@@ -1079,9 +1078,19 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="fromWorkEffortId != workEffortId &amp;&amp; toWorkEffortId != workEffortId"><return error="true" message="Not a link of ${workEffortId}"/></if>
             <entity-find entity-name="mantle.work.effort.WorkEffortAssoc" list="assocList">
-                <date-filter/><econdition field-name="workEffortId" from="fromWorkEffortId"/><econdition field-name="toWorkEffortId"/>
+                <date-filter/><econdition field-name="workEffortAssocId"/><econdition field-name="workEffortId" from="fromWorkEffortId"/><econdition field-name="toWorkEffortId"/>
                 <econdition field-name="workEffortAssocTypeEnumId"/></entity-find>
-            <iterate list="assocList" entry="assoc"><set field="assoc.thruDate" from="ec.user.nowTimestamp"/><entity-update value-field="assoc"/></iterate>
+            <if condition="!assocList.length || !['WeatDependsOn', 'WeatRelatesTo', 'WeatDuplicates', 'WeatCausedBy', 'WeatClone', 'WeatBasedOn', 'WeatIndependentOf'].includes(workEffortAssocTypeEnumId)">
+                <return error="true" message="Reload the work item link"/></if>
+            <if condition="workEffortAssocTypeEnumId == 'WeatDependsOn'">
+                <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:fromWorkEffortId, need:'update', app:'projects'}"/>
+                <if condition="ec.message.hasError()"><return/></if>
+                <service-call name="mantle.work.TaskServices.remove#TaskDependency"
+                        in-map="{workEffortId:fromWorkEffortId, toWorkEffortId, workEffortAssocId}"/>
+                <else>
+                    <iterate list="assocList" entry="assoc"><set field="assoc.thruDate" from="ec.user.nowTimestamp"/><entity-update value-field="assoc"/></iterate>
+                </else>
+            </if>
             <set field="message" from="ec.l10n.localize('Link removed')"/>
         </actions>
     </service>

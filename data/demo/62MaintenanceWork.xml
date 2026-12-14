@@ -215,7 +215,7 @@ along with this software (see the LICENSE.md file). If not, see
             parentWorkEffortId="BOSS_MNT_PROC_COMP" rootWorkEffortId="BOSS_MNT_PROC_COMP" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="40"
             workEffortName="Read the discharge pressure" estimatedWorkTime="0.25"/>
     <mantle.work.effort.WorkEffortStepPolicy workEffortId="BOSS_MNT_PROC_COMP_PRESS" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrReading" measurementTypeId="AtmosphericPressure" measurementUomId="PRES_bar" minimumValue="7" maximumValue="9" evidenceRequired="N" commentRequired="Y" waiverAllowed="Y"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="BOSS_MNT_PROC_COMP_OIL" toWorkEffortId="BOSS_MNT_PROC_COMP_PREP" workEffortAssocTypeEnumId="WeatDependsOn" fromDate="2026-01-02 08:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_62_ASSOC_1" workEffortId="BOSS_MNT_PROC_COMP_OIL" toWorkEffortId="BOSS_MNT_PROC_COMP_PREP" workEffortAssocTypeEnumId="WeatDependsOn" fromDate="2026-01-02 08:00:00"/>
     <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MNT_PROC_COMP_FILTER" productId="BOSS_MNT_PART_FILTER" fromDate="2026-01-02 08:00:00"
             typeEnumId="WeptConsume" estimatedQuantity="1"/>
     <mantle.work.effort.WorkEffortApproval workEffortApprovalId="BOSS_MNT_PROC_COMP_A1" workEffortId="BOSS_MNT_PROC_COMP" statusId="WeaApproved"
@@ -268,7 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
             description="Keep one on the shelf after the AHU-2 leak" estimatedCompletionDate="2026-11-20 17:00:00"/>
     <mantle.work.effort.WorkEffortParty workEffortId="BOSS_MNT_TASK_AHU_GASKET" partyId="BOSS_MNT_TECH" roleTypeId="Assignee"
             fromDate="2026-11-11 11:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="BOSS_MNT_TASK_AHU_GASKET" toWorkEffortId="BOSS_MNT_WO_AHU" workEffortAssocTypeEnumId="WeatCausedBy"
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_62_ASSOC_2" workEffortId="BOSS_MNT_TASK_AHU_GASKET" toWorkEffortId="BOSS_MNT_WO_AHU" workEffortAssocTypeEnumId="WeatCausedBy"
             fromDate="2026-11-11 11:00:00"/>
 
     <!-- P9 (design-maintenance §3 PlannedParts and PartsUsed, AC-24): maint.tech issues stock (Warehouse's BOSS_WAREHOUSE_ISSUE grants

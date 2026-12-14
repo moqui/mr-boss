@@ -293,13 +293,17 @@ feature("the links tab: IRON-4 is blocked by IRON-3 a day after it; a link added
         const three = detail({ workEffortId: "IRON-3", tab: "links" })
         const added = post("WorkItems/WorkItemDetail/addLink", { workEffortId: made.sub, kind: "relatesTo", otherWorkEffortId: "IRON-9" })
         const self = post("WorkItems/WorkItemDetail/addLink", { workEffortId: made.sub, kind: "relatesTo", otherWorkEffortId: made.sub })
-        const linked = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: made.sub, workEffortAssocTypeEnumId: "WeatRelatesTo" }).map((row) => row.toWorkEffortId)
-        const removed = post("WorkItems/WorkItemDetail/removeLink", { workEffortId: made.sub, fromWorkEffortId: made.sub, toWorkEffortId: "IRON-9",
-            workEffortAssocTypeEnumId: "WeatRelatesTo" })
-        return { four, three, added, self, linked, removed,
+        const links = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: made.sub, workEffortAssocTypeEnumId: "WeatRelatesTo" })
+        const linked = links.map(row => row.toWorkEffortId)
+        const remove = workEffortAssocId => post("WorkItems/WorkItemDetail/removeLink", {workEffortAssocId, workEffortId: made.sub,
+            fromWorkEffortId: made.sub, toWorkEffortId: "IRON-9", workEffortAssocTypeEnumId: "WeatRelatesTo"})
+        const stale = remove("BOSS_30_ASSOC_1")
+        const removed = remove(links[0].workEffortAssocId)
+        return { four, three, added, self, linked, stale, removed,
             left: current("mantle.work.effort.WorkEffortAssoc", { workEffortId: made.sub, workEffortAssocTypeEnumId: "WeatRelatesTo" }).length }
     },
-    then({ four, three, added, self, linked, removed, left }) {
+    then({ four, three, added, self, linked, stale, removed, left }) {
+        stale.errors.includes("Reload the work item link")
         four.status == 200
         four.output.includes("Blocked by")
         four.output.includes("IRON-3 Expand and collapse rows")
@@ -443,14 +447,23 @@ feature("Joe links IRON-10 as blocking an item he sees but may not change: refus
         }))
         out.waits = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: "BOSS_TEST_VIEW-1", workEffortAssocTypeEnumId: "WeatDependsOn" }).length
         out.mine = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: "IRON-10", toWorkEffortId: "BOSS_TEST_VIEW-1" }).length
+        const reverse = sys(() => call("create#mantle.work.effort.WorkEffortAssoc", {workEffortId: "BOSS_TEST_VIEW-1",
+            toWorkEffortId: "IRON-9", workEffortAssocTypeEnumId: "WeatDependsOn"}))
+        out.remove = as("joe.developer", () => post("WorkItems/WorkItemDetail/removeLink", {workEffortId: "IRON-9",
+            workEffortAssocId: reverse.workEffortAssocId, fromWorkEffortId: "BOSS_TEST_VIEW-1", toWorkEffortId: "IRON-9",
+            workEffortAssocTypeEnumId: "WeatDependsOn"}))
+        out.unchanged = current("mantle.work.effort.WorkEffortAssoc", {workEffortAssocId: reverse.workEffortAssocId}).length
         sys(() => {
+            ec.entity.find("mantle.work.effort.WorkEffortAssoc").condition("workEffortAssocId", reverse.workEffortAssocId).deleteAll()
             ec.entity.find("mantle.work.effort.WorkEffortAssoc").condition("toWorkEffortId", "BOSS_TEST_VIEW-1").deleteAll()
             ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "BOSS_TEST_VIEW-1").deleteAll()
             ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "BOSS_TEST_VIEW").deleteAll()
         })
         return out
     },
-    then({ blocks, blockedBy, waits, mine }) {
+    then({ blocks, blockedBy, waits, mine, remove, unchanged }) {
+        remove.errors != ""
+        unchanged == 1
         blocks.errors.includes("IRON-10 blocks BOSS_TEST_VIEW-1 changes the schedule of BOSS_TEST_VIEW-1, which you may not change")
         waits == 0
         blockedBy.errors == ""

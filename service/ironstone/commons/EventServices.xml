@@ -28,8 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
             calendars it may go in, the people's free/busy at its time (get#FreeBusy: busy, tentative or free), the meeting
             rooms with their availability then, the attendees who have not had the latest invitation (pendingInvites), the
             records it is on (linkedRecordList: its request, task, page and other records through RequestWorkEffort,
-            WikiPageWorkEffort or WorkEffortRecord, and the work efforts of its WorkEffortAssoc rows other than the instances of a
-            series, each one the user may see: get#RecordLinkInfo checkOnly; when and by whom it was linked, and whether the
+            WikiPageWorkEffort or WorkEffortRecord, and the work efforts of its WorkEffortAssoc rows,
+            each one the user may see: get#RecordLinkInfo checkOnly; when and by whom it was linked, and whether the
             user may take it off), and what the user may do.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
@@ -222,10 +222,9 @@ along with this software (see the LICENSE.md file). If not, see
                         add('moqui.resource.wiki.WikiPage', link.wikiPageId, 'mantle.work.effort.WikiPageWorkEffort', link)
                     for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecord').condition('workEffortId', workEffortId).orderBy('linkedDate').list())
                         add(link.recordEntityName, link.recordId, 'mantle.work.effort.WorkEffortRecord', link)
-                    // the work efforts it is associated with, both ways, other than a series' instances
+                    // the work efforts it is associated with, both ways
                     for (const assoc of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition(cf.makeCondition([
                             cf.makeCondition('workEffortId', 'equals', workEffortId), cf.makeCondition('toWorkEffortId', 'equals', workEffortId)], 'or'))
-                            .condition(cf.makeCondition('workEffortAssocTypeEnumId', 'not-equals', 'WeatRecurrenceInstance'))
                             .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate').list())
                         add('mantle.work.effort.WorkEffort', assoc.workEffortId === workEffortId ? assoc.toWorkEffortId : assoc.workEffortId,
                             'mantle.work.effort.WorkEffortAssoc', assoc)
@@ -355,9 +354,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (ec.message.hasError()) return
                 // the calendar of the series
                 if (calendarId) {
-                    const link = ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', targetWorkEffortId)
-                            .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').one()
-                    const seriesId = link ? link.workEffortId : targetWorkEffortId
+                    const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', targetWorkEffortId).one()
+                    const seriesId = link ? link.seriesWorkEffortId : targetWorkEffortId
                     const current = Array.from(ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', seriesId).list()).map((row) => row.calendarId)
                     if (!current.includes(calendarId)) {
                         ec.service.sync().name('mantle.work.CalendarServices.add#CalendarEvent').parameters({calendarId: calendarId, workEffortId: seriesId}).call()
@@ -405,9 +403,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
                 const L = (text) => ec.l10n.localize(text)
-                const link = ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', workEffortId)
-                        .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').one()
-                const seriesId = link ? link.workEffortId : workEffortId
+                const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+                const seriesId = link ? link.seriesWorkEffortId : workEffortId
                 const series = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', seriesId).one()
                 const startValue = series.actualStartDate || series.estimatedStartDate
                 const allDay = startValue == null && series.allDayStart != null
@@ -572,9 +569,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const L = (text) => ec.l10n.localize(text)
                 const partyId = ec.user.userAccount?.partyId
                 if (!partyId) { ec.message.addError(L('Reminders need a user with a party')); return }
-                const link = ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', workEffortId)
-                        .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').one()
-                const seriesId = link ? link.workEffortId : workEffortId
+                const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+                const seriesId = link ? link.seriesWorkEffortId : workEffortId
                 const list = Array.from(ec.entity.find('mantle.work.effort.WorkEffortReminder').condition('workEffortId', seriesId).condition('partyId', partyId).list())
                         .filter((row) => row.reminderSeqId !== removeSeqId)
                         .map((row) => ({offsetMinutes: Number(String(row.offsetMinutes ?? 0)), methodEnumId: row.methodEnumId || 'WermNotification'}))
@@ -690,9 +686,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 const L = (text) => ec.l10n.localize(text)
                 if (ec.factory.getToolFactory('ICalendar') == null) { ec.message.addError(L('Export is not available: the iCalendar tool is turned off')); return }
-                const link = ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', workEffortId)
-                        .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').one()
-                const seriesId = link ? link.workEffortId : workEffortId
+                const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+                const seriesId = link ? link.seriesWorkEffortId : workEffortId
                 const maps = ec.service.sync().name('mantle.work.EventServices.get#EventIcsMaps').parameters({workEffortIdList: [seriesId]}).call()?.eventMapList || []
                 if (ec.message.hasError()) return
                 const text = ec.factory.getTool('ICalendar').write({method: 'PUBLISH', calendarName: access.workEffort.workEffortName || seriesId,

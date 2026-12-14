@@ -111,18 +111,18 @@ feature("When and Overview save: the series renamed for all, one instance moved 
         const before = notices("ORG_ZIZI_JD", "EventInvitation").length
         const moved = detailPost("saveOverview", { workEffortId: made.series, instanceStart: day(3) + " 08:00", scope: "this", workEffortName: "BOSS_TEST detail standup",
             allDay: "N", startDate: day(3), startTime: "09:15", endDate: day(3), endTime: "09:45", notify: "Y" })
-        const override = all("mantle.work.effort.WorkEffortAssoc", { workEffortId: made.series, workEffortAssocTypeEnumId: "WeatRecurrenceInstance" })[0] || {}
+        const override = all("mantle.work.effort.WorkEffortRecurrenceInstance", { seriesWorkEffortId: made.series })[0] || {}
         const place = detailPost("saveOverview", { workEffortId: made.series, scope: "all", location: "Room 2", infoUrl: "https://meet.example.com/standup",
             description: "Fifteen minutes", visibilityEnumId: "WevAllUsers", calendarId: "BOSS_DEMO_CAL_FAMILY" })
         const badLink = detailPost("saveOverview", { workEffortId: made.series, scope: "all", infoUrl: "meet.example.com" })
         return { renamed, moved, override, place, badLink, series: one("mantle.work.effort.WorkEffort", { workEffortId: made.series }),
-            overrideRow: one("mantle.work.effort.WorkEffort", { workEffortId: override.toWorkEffortId }) || {}, told: notices("ORG_ZIZI_JD", "EventInvitation").length - before,
+            overrideRow: one("mantle.work.effort.WorkEffort", { workEffortId: override.workEffortId }) || {}, told: notices("ORG_ZIZI_JD", "EventInvitation").length - before,
             calendars: all("mantle.work.calendar.CalendarWorkEffort", { workEffortId: made.series }).map((row) => row.calendarId) }
     },
     then({ renamed, moved, override, place, badLink, series, overrideRow, told, calendars }) {
         renamed.errors == ""
         moved.errors == ""
-        userText(override.fromDate) == day(3) + " 08:00"
+        userText(override.recurrenceDate) == day(3) + " 08:00"
         overrideRow.workEffortName == "BOSS_TEST detail standup"
         userText(overrideRow.estimatedStartDate) == day(3) + " 09:15"
         told == 1

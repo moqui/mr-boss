@@ -380,8 +380,10 @@ feature("the sprints of WorkItems: the current sprint find, the quick add into a
         post("WorkItems/List/bulkAction", { bulk: "sprint", selectedIds: item.workEffortId, value: "IRON-SP-1", keep: keep() })
         const afterClosed = current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint" }).map((row) => row.workEffortId)
         // the sprint 2 audit row of the quick add: a scope change of the sprint in progress, by john.doe
+        const period = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAssoc").condition({workEffortId: "IRON-SP-2",
+            toWorkEffortId: item.workEffortId, workEffortAssocTypeEnumId: "WeatSprint"}).one())
         const audit = sys(() => ec.entity.find("moqui.entity.EntityAuditLog").condition({ changedEntityName: "mantle.work.effort.WorkEffortAssoc",
-            pkPrimaryValue: "IRON-SP-2", pkSecondaryValue: item.workEffortId }).list()).map((row) => row.changedFieldName + " " + row.changedByUserId)
+            pkPrimaryValue: period.workEffortAssocId }).list()).map((row) => row.changedFieldName + " " + row.changedByUserId)
         sys(() => { item.statusId = "WeCancelled"; item.update() })
         return { currentIds, planned, page, added, inSprint, card, afterCard, bulk, afterBulk, afterClosed, audit }
     },

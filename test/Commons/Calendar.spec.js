@@ -521,7 +521,7 @@ feature("a weekly series changes as this event, this and following, and all even
         // this event: the second instance two hours later
         const thisOne = post("moveEvent", { workEffortId: series, instanceStart: day(8) + " 09:00", scope: "this", start: day(8) + " 11:00", end: day(8) + " 11:30" })
         const override = thisOne.json.targetWorkEffortId
-        const assoc = all("mantle.work.effort.WorkEffortAssoc", { workEffortId: series, toWorkEffortId: override, workEffortAssocTypeEnumId: "WeatRecurrenceInstance" })[0] || {}
+        const assoc = all("mantle.work.effort.WorkEffortRecurrenceInstance", { seriesWorkEffortId: series, workEffortId: override })[0] || {}
         const afterThis = events(day(0), day(30)).json.eventList || []
         // this and following: from the fourth instance at 14:00
         const following = post("moveEvent", { workEffortId: series, instanceStart: day(22) + " 09:00", scope: "following", start: day(22) + " 14:00", end: day(22) + " 14:30" })
@@ -541,7 +541,7 @@ feature("a weekly series changes as this event, this and following, and all even
     then({ thisOne, override, assoc, afterThis, following, next, afterFollowing, nextStarts, allMove, afterAllNext, seriesRule, nextRule, nextJoe, overrideJoe }) {
         thisOne.errors == ""
         override != made.series
-        userText(assoc.fromDate) == day(8) + " 09:00"
+        userText(assoc.recurrenceDate) == day(8) + " 09:00"
         overrideJoe == 1
         afterThis.includes(day(1) + " 09:00")
         afterThis.includes(day(8) + " 11:00")
@@ -575,8 +575,8 @@ feature("an instance, the following ones and a whole series cancel; the attendee
         // one instance is left out of the series (an EXDATE, UTC), not made an event of its own
         const exdate = new Date(millisOf(day(15) + " 09:00")).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
         const exdates = String((one("mantle.work.effort.WorkEffortRecurrence", { workEffortId: series }) || {}).exdates || "")
-        const instanceRows = all("mantle.work.effort.WorkEffortAssoc", { workEffortId: series, workEffortAssocTypeEnumId: "WeatRecurrenceInstance" })
-                .filter((assoc) => userText(assoc.fromDate) === day(15) + " 09:00").length
+        const instanceRows = all("mantle.work.effort.WorkEffortRecurrenceInstance", { seriesWorkEffortId: series })
+                .filter((assoc) => userText(assoc.recurrenceDate) === day(15) + " 09:00").length
         const quick = made.quick
         const whole = post("cancelEvent", { workEffortId: quick, instanceStart: day(4) + " 15:00", scope: "all", notify: "Y" })
         const quickRow = one("mantle.work.effort.WorkEffort", { workEffortId: quick })

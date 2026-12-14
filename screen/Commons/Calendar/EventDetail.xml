@@ -232,9 +232,9 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="instanceStart"><script><![CDATA[
             const match = /^(\d{4}-\d{2}-\d{2})([ T](\d{2}):(\d{2}))?/.exec(String(instanceStart))
             const keyTs = match ? ec.l10n.parseTimestamp(match[1] + ' ' + (match[3] ? match[3] + ':' + match[4] : '00:00') + ':00.000', 'yyyy-MM-dd HH:mm:ss.SSS') : null
-            const changed = keyTs == null ? null : ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', workEffortId)
-                    .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').condition('fromDate', keyTs).list()[0]
-            if (changed) { workEffortId = changed.toWorkEffortId; instanceStart = null }
+            const changed = keyTs == null ? null : ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance')
+                    .condition({seriesWorkEffortId: workEffortId, recurrenceDate: keyTs}).list()[0]
+            if (changed) { workEffortId = changed.workEffortId; instanceStart = null }
         ]]></script></if>
         <service-call name="ironstone.commons.EventServices.get#EventDetail" in-map="{workEffortId:workEffortId, instanceStart:instanceStart}" out-map="detail"/>
         <set field="recordFound" from="!!detail.visible"/>

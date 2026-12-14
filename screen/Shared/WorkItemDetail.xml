@@ -367,7 +367,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="removeLink">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.remove#WorkItemLink" out-map="linkOut" in-map="{workEffortId:workEffortId, fromWorkEffortId:fromWorkEffortId,
-                    toWorkEffortId:toWorkEffortId, workEffortAssocTypeEnumId:workEffortAssocTypeEnumId}"/>
+                    toWorkEffortId:toWorkEffortId, workEffortAssocTypeEnumId:workEffortAssocTypeEnumId, workEffortAssocId:workEffortAssocId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="links"/></default-response>
@@ -1353,7 +1353,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="remove" align="right"><conditional-field condition="canUpdate" title="">
                                 <link url="removeLink" link-type="hidden-form-link" icon="sym_o_link_off" text="" tooltip="Remove the link" style="m-btn-flat"
                                         parameter-map="{workEffortId:workEffortId, fromWorkEffortId:workEffortId, toWorkEffortId:toWorkEffortId,
-                                            workEffortAssocTypeEnumId:workEffortAssocTypeEnumId}"/>
+                                            workEffortAssocTypeEnumId:workEffortAssocTypeEnumId, workEffortAssocId:workEffortAssocId}"/>
                             </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
                         </form-list>
                         <section name="NoLinks" condition="!relationList.length"><widgets>

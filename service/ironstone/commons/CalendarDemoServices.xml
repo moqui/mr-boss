@@ -140,20 +140,21 @@ along with this software (see the LICENSE.md file). If not, see
                 store('mantle.work.effort.WorkEffortFacility', {workEffortId: 'BOSS_DEMO_EV_SYNC', facilityId: 'BOSS_DEMO_ROOM_MAPLE', statusId: 'WefAssigned'})
                 store('mantle.work.effort.WorkEffortReminder', {workEffortId: 'BOSS_DEMO_EV_SYNC', partyId: john, reminderSeqId: '01', offsetMinutes: 10,
                     methodEnumId: 'WermNotification', sentDate: null, snoozedThruDate: null})
-                for (const assoc of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', 'BOSS_DEMO_EV_SYNC')
-                        .condition('workEffortAssocTypeEnumId', 'WeatRecurrenceInstance').disableAuthz().list()) assoc.delete()
+                // Release both demo slots before shifting them, without removing other overrides.
+                for (const instance of ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance')
+                        .condition('workEffortId', 'in', ['BOSS_DEMO_EV_SYNC_MOVED', 'BOSS_DEMO_EV_SYNC_OFF']).disableAuthz().list()) instance.delete()
                 event('BOSS_DEMO_EV_SYNC_MOVED', Object.assign({ownerPartyId: john, workEffortName: 'Team sync', location: 'Maple meeting room',
                     description: 'Moved a day for the client visit.', estimatedWorkDuration: 0.5}, timed(8, '15:00', '15:30')), ['BOSS_DEMO_CAL_JD'])
                 party('BOSS_DEMO_EV_SYNC_MOVED', john, 'WeptAssigned', {mustRsvp: 'N'})
                 party('BOSS_DEMO_EV_SYNC_MOVED', joe, 'WeptAssigned', {invitationSentDate: since})
                 party('BOSS_DEMO_EV_SYNC_MOVED', bob, 'WeptOffered', {invitationSentDate: since, expectationEnumId: 'WepeInvRequested'})
-                store('mantle.work.effort.WorkEffortAssoc', {workEffortId: 'BOSS_DEMO_EV_SYNC', toWorkEffortId: 'BOSS_DEMO_EV_SYNC_MOVED',
-                    workEffortAssocTypeEnumId: 'WeatRecurrenceInstance', fromDate: at(7, '10:00')})
+                store('mantle.work.effort.WorkEffortRecurrenceInstance', {seriesWorkEffortId: 'BOSS_DEMO_EV_SYNC', workEffortId: 'BOSS_DEMO_EV_SYNC_MOVED',
+                    recurrenceDate: at(7, '10:00')})
                 event('BOSS_DEMO_EV_SYNC_OFF', Object.assign({ownerPartyId: john, workEffortName: 'Team sync', statusId: 'WeCancelled', estimatedWorkDuration: 0.5},
                     timed(14, '10:00', '10:30')), [])
                 party('BOSS_DEMO_EV_SYNC_OFF', john, 'WeptAssigned', {mustRsvp: 'N'})
-                store('mantle.work.effort.WorkEffortAssoc', {workEffortId: 'BOSS_DEMO_EV_SYNC', toWorkEffortId: 'BOSS_DEMO_EV_SYNC_OFF',
-                    workEffortAssocTypeEnumId: 'WeatRecurrenceInstance', fromDate: at(14, '10:00')})
+                store('mantle.work.effort.WorkEffortRecurrenceInstance', {seriesWorkEffortId: 'BOSS_DEMO_EV_SYNC', workEffortId: 'BOSS_DEMO_EV_SYNC_OFF',
+                    recurrenceDate: at(14, '10:00')})
 
                 // Bob's vendor demo, declined
                 event('BOSS_DEMO_EV_VENDOR', Object.assign({ownerPartyId: bob, workEffortName: 'Vendor demo: shared printers', location: 'Board room',

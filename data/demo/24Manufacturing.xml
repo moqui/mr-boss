@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         Test and pack (line A, line B), the routing BOSS_MFG_ROUTING_A copied from them and released, and the BOM
         BOSS_MFG_BOM_PILOT (method code PILOT, so Products' MAIN fixture method stays its own) released with that routing,
         DEMO_RM_1 consumed at the second operation. A release is its MethodReleaseDecision, whose audit references name the
-        approved header values (the EntityAuditLog rows below); the lines and WeatRoutingComp rows carry their dates. -->
+        approved header values (the EntityAuditLog rows below); the lines and routing standards carry their dates. -->
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_OPT_ASSEMBLE" workEffortTypeEnumId="WetTask" purposeEnumId="WepRoutingTask"
             ownerPartyId="ORG_ZIZI_RETAIL" isTemplate="Y" workEffortName="Assemble" description="Join the subassemblies and fasten"
             estimatedSetupTime="0.25" estimatedWorkTime="0.1" timeUomId="TF_hr" methodMachineSetupTime="0" methodMachineRunTime="0.05"
@@ -136,22 +136,26 @@ along with this software (see the LICENSE.md file). If not, see
             methodMachineSetupTime="0" methodMachineRunTime="0" methodBatchQuantity="1" methodQuantityUomId="OTH_ea"
             methodWorkCenterId="BOSS_MFG_LINE_B" methodPredecessorIds="BOSS_MFG_ROUTING_A_10" methodRequiredEvidence="Test result"
             methodChangeReason="Demo routing"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="BOSS_MFG_ROUTING_A" toWorkEffortId="BOSS_MFG_ROUTING_A_10"
-            workEffortAssocTypeEnumId="WeatRoutingComp" fromDate="2026-11-01 00:00:00" sequenceNum="10" setupTime="0.25" runTime="0.1"
-            machineSetupTime="0" machineRunTime="0.05" batchQuantity="1" quantityUomId="OTH_ea" timeUomId="TF_hr"
-            workCenterFacilityId="BOSS_MFG_LINE_A" methodReleaseDecisionId="BOSS_MFG_MRD_ROUTING_A"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="BOSS_MFG_ROUTING_A" toWorkEffortId="BOSS_MFG_ROUTING_A_20"
-            workEffortAssocTypeEnumId="WeatRoutingComp" fromDate="2026-11-01 00:00:00" sequenceNum="20" setupTime="0.1" runTime="0.05"
-            machineSetupTime="0" machineRunTime="0" batchQuantity="1" quantityUomId="OTH_ea" timeUomId="TF_hr"
-            workCenterFacilityId="BOSS_MFG_LINE_B" predecessorWorkEffortIds="BOSS_MFG_ROUTING_A_10"
-            methodReleaseDecisionId="BOSS_MFG_MRD_ROUTING_A"/>
     <mantle.work.method.MethodReleaseDecision methodReleaseDecisionId="BOSS_MFG_MRD_ROUTING_A" methodEntityName="mantle.work.effort.WorkEffort"
             methodId="BOSS_MFG_ROUTING_A" fromDate="2026-11-01 00:00:00" approvedDate="2026-11-01 00:00:00" approvedByUserId="BOSS_MFG_METHOD_APPROVE"
             changeReason="Demo routing released" auditRefsJson="{&quot;header&quot;:{&quot;workEffortName&quot;:&quot;BOSS_MFG_AUD_R1&quot;,&quot;description&quot;:null},&quot;operations&quot;:{&quot;BOSS_MFG_ROUTING_A_10&quot;:{&quot;names&quot;:{&quot;workEffortName&quot;:&quot;BOSS_MFG_AUD_R2&quot;,&quot;description&quot;:null},&quot;resources&quot;:[]},&quot;BOSS_MFG_ROUTING_A_20&quot;:{&quot;names&quot;:{&quot;workEffortName&quot;:&quot;BOSS_MFG_AUD_R3&quot;,&quot;description&quot;:null},&quot;resources&quot;:[]}}}"/>
+    <mantle.work.method.RoutingOperationStandard routingOperationStandardId="BOSS_MFG_STD_A_10"
+            routingWorkEffortId="BOSS_MFG_ROUTING_A" routingOperationWorkEffortId="BOSS_MFG_ROUTING_A_10"
+            fromDate="2026-11-01 00:00:00" sequenceNum="10" setupTime="0.25" runTime="0.1"
+            machineSetupTime="0" machineRunTime="0.05" batchQuantity="1" quantityUomId="OTH_ea" timeUomId="TF_hr"
+            workCenterFacilityId="BOSS_MFG_LINE_A" methodReleaseDecisionId="BOSS_MFG_MRD_ROUTING_A"/>
+    <mantle.work.method.RoutingOperationStandard routingOperationStandardId="BOSS_MFG_STD_A_20"
+            routingWorkEffortId="BOSS_MFG_ROUTING_A" routingOperationWorkEffortId="BOSS_MFG_ROUTING_A_20"
+            fromDate="2026-11-01 00:00:00" sequenceNum="20" setupTime="0.1" runTime="0.05"
+            machineSetupTime="0" machineRunTime="0" batchQuantity="1" quantityUomId="OTH_ea" timeUomId="TF_hr"
+            workCenterFacilityId="BOSS_MFG_LINE_B"
+            methodReleaseDecisionId="BOSS_MFG_MRD_ROUTING_A"/>
+    <mantle.work.method.RoutingOperationPredecessor routingOperationStandardId="BOSS_MFG_STD_A_20"
+            predecessorWorkEffortId="BOSS_MFG_ROUTING_A_10" sequenceNum="1"/>
     <mantle.work.method.MethodReleaseItem methodReleaseDecisionId="BOSS_MFG_MRD_ROUTING_A" itemSeqId="1"
-            lineEntityName="mantle.work.effort.WorkEffortAssoc" lineId="BOSS_MFG_ROUTING_A_10" action="start" fromDate="2026-11-01 00:00:00"/>
+            lineEntityName="mantle.work.method.RoutingOperationStandard" lineId="BOSS_MFG_STD_A_10" action="start" fromDate="2026-11-01 00:00:00"/>
     <mantle.work.method.MethodReleaseItem methodReleaseDecisionId="BOSS_MFG_MRD_ROUTING_A" itemSeqId="2"
-            lineEntityName="mantle.work.effort.WorkEffortAssoc" lineId="BOSS_MFG_ROUTING_A_20" action="start" fromDate="2026-11-01 00:00:00"/>
+            lineEntityName="mantle.work.method.RoutingOperationStandard" lineId="BOSS_MFG_STD_A_20" action="start" fromDate="2026-11-01 00:00:00"/>
     <mantle.product.bom.ProductBom productBomId="BOSS_MFG_BOM_PILOT" productId="DEMO_1_1" organizationPartyId="ORG_ZIZI_RETAIL"
             methodCode="PILOT" bomName="Line A pilot assembly" baseQuantity="1" quantityUomId="OTH_ea" isPhantom="N"
             routingWorkEffortId="BOSS_MFG_ROUTING_A" leadTimeDays="2" prepareDays="1" legacyImportComplete="Y"

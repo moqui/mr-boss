@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffortParty workEffortId="IRON-7" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-10-19 09:00:00" statusId="WeptAssigned"/>
     <mantle.work.effort.WorkEffortParty workEffortId="IRON-9" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-10-19 09:00:00" statusId="WeptAssigned"/>
     <mantle.work.effort.WorkEffortParty workEffortId="IRON-11" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-10-05 09:00:00" statusId="WeptAssigned"/>
-    <mantle.work.effort.WorkEffortParty workEffortId="IRON-12" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-10-07 10:00:00" statusId="WeptAssigned"/>
+    <mantle.work.effort.WorkEffortParty workEffortId="IRON-12" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-10-07T10:00:00.000Z" statusId="WeptAssigned"/>
     <mantle.work.effort.WorkEffortCategoryAppl workEffortId="IRON-3" workEffortCategoryId="BOSS_DEMO_LBL_UI"/>
     <mantle.work.effort.WorkEffortCategoryAppl workEffortId="IRON-4" workEffortCategoryId="BOSS_DEMO_LBL_UI"/>
     <mantle.work.effort.WorkEffortCategoryAppl workEffortId="IRON-8" workEffortCategoryId="BOSS_DEMO_LBL_SERVICES"/>
@@ -121,13 +121,13 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffortCategoryAppl workEffortId="IRON-10" workEffortCategoryId="BOSS_DEMO_LBL_DOCS"/>
     <!-- IRON-4 waits for IRON-3, a day after it, but starts the day after IRON-3 is due, so the Timeline shows a broken dependency.
         P4c, the timeline: the timesheet grid waits for the timer, approvals and the time import wait for the grid (not yet dated) -->
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-4" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatDependsOn"
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_1" workEffortId="IRON-4" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatDependsOn"
             fromDate="2026-10-19 09:00:00" lagDays="1"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-8" toWorkEffortId="IRON-7" workEffortAssocTypeEnumId="WeatDependsOn"
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_2" workEffortId="IRON-8" toWorkEffortId="IRON-7" workEffortAssocTypeEnumId="WeatDependsOn"
             fromDate="2026-10-21 10:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-13" toWorkEffortId="IRON-8" workEffortAssocTypeEnumId="WeatDependsOn"
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_3" workEffortId="IRON-13" toWorkEffortId="IRON-8" workEffortAssocTypeEnumId="WeatDependsOn"
             fromDate="2026-10-21 10:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-14" toWorkEffortId="IRON-8" workEffortAssocTypeEnumId="WeatDependsOn"
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_4" workEffortId="IRON-14" toWorkEffortId="IRON-8" workEffortAssocTypeEnumId="WeatDependsOn"
             fromDate="2026-10-21 10:00:00" lagDays="2"/>
     <!-- a meeting on the project's calendar (linked to IRON, quick create's link chip writes it), organized by Joe -->
     <mantle.work.effort.WorkEffort workEffortId="BOSS_DEMO_IRON_REVIEW" workEffortTypeEnumId="WetEvent" purposeEnumId="WepMeeting" statusId="WeInPlanning" resolutionEnumId="WerUnresolved"
@@ -160,29 +160,29 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffort workEffortId="IRON-SP-3" workEffortTypeEnumId="WetSprint" statusId="WeInPlanning" rootWorkEffortId="IRON"
             workEffortName="Sprint 3" description="Timesheets." estimatedStartDate="2026-11-02 09:00:00"
             estimatedCompletionDate="2026-11-13 17:00:00" estimatedPoints="12" timeUomId="TF_hr"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-MS-1" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-19 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-MS-1" toWorkEffortId="IRON-4" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-19 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-MS-1" toWorkEffortId="IRON-7" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-19 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-MS-1" toWorkEffortId="IRON-9" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-19 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-REL-1" toWorkEffortId="IRON-5" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-16 15:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-REL-1" toWorkEffortId="IRON-8" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-19 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-MS-2" toWorkEffortId="IRON-13" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-21 10:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-MS-2" toWorkEffortId="IRON-14" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-21 10:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-REL-2" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-19 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-REL-2" toWorkEffortId="IRON-7" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-19 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-REL-2" toWorkEffortId="IRON-9" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-19 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-REL-2" toWorkEffortId="IRON-11" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-09 16:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-REL-2" toWorkEffortId="IRON-12" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-14 15:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-1" toWorkEffortId="IRON-5" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-02 15:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-1" toWorkEffortId="IRON-11" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-02 15:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-1" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-02 15:00:00"
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_5" workEffortId="IRON-MS-1" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-19 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_6" workEffortId="IRON-MS-1" toWorkEffortId="IRON-4" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-19 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_7" workEffortId="IRON-MS-1" toWorkEffortId="IRON-7" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-19 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_8" workEffortId="IRON-MS-1" toWorkEffortId="IRON-9" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-19 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_9" workEffortId="IRON-REL-1" toWorkEffortId="IRON-5" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-16 15:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_10" workEffortId="IRON-REL-1" toWorkEffortId="IRON-8" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-19 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_11" workEffortId="IRON-MS-2" toWorkEffortId="IRON-13" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-21 10:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_12" workEffortId="IRON-MS-2" toWorkEffortId="IRON-14" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-10-21 10:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_13" workEffortId="IRON-REL-2" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-19 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_14" workEffortId="IRON-REL-2" toWorkEffortId="IRON-7" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-19 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_15" workEffortId="IRON-REL-2" toWorkEffortId="IRON-9" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-19 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_16" workEffortId="IRON-REL-2" toWorkEffortId="IRON-11" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-09 16:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_17" workEffortId="IRON-REL-2" toWorkEffortId="IRON-12" workEffortAssocTypeEnumId="WeatRelease" fromDate="2026-10-14 15:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_18" workEffortId="IRON-SP-1" toWorkEffortId="IRON-5" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-02 15:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_19" workEffortId="IRON-SP-1" toWorkEffortId="IRON-11" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-02 15:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_20" workEffortId="IRON-SP-1" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-02 15:00:00"
             thruDate="2026-10-16 17:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-1" toWorkEffortId="IRON-12" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-07 10:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-2" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-16 17:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-2" toWorkEffortId="IRON-7" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-16 17:30:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-2" toWorkEffortId="IRON-9" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-16 17:30:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-2" toWorkEffortId="IRON-10" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-20 11:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="IRON-SP-3" toWorkEffortId="IRON-8" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-21 10:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_21" workEffortId="IRON-SP-1" toWorkEffortId="IRON-12" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-07T10:00:00.000Z"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_22" workEffortId="IRON-SP-2" toWorkEffortId="IRON-3" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-16 17:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_23" workEffortId="IRON-SP-2" toWorkEffortId="IRON-7" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-16 17:30:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_24" workEffortId="IRON-SP-2" toWorkEffortId="IRON-9" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-16 17:30:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_25" workEffortId="IRON-SP-2" toWorkEffortId="IRON-10" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-20T11:00:00.000Z"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_26" workEffortId="IRON-SP-3" toWorkEffortId="IRON-8" workEffortAssocTypeEnumId="WeatSprint" fromDate="2026-10-21 10:00:00"/>
     <!-- the history of the sprints' burndown (mantle.work.ProjectReportServices.get#SprintBurndown): the status changes of Sprint 1's
         items, and who changed the scopes (the rows mantle.work.TaskServices.set#TaskSprint writes) -->
     <moqui.entity.EntityAuditLog auditHistorySeqId="BOSS_DEMO_IRON_AUD1" changedEntityName="mantle.work.effort.WorkEffort" changedFieldName="statusId"
@@ -192,11 +192,15 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.entity.EntityAuditLog auditHistorySeqId="BOSS_DEMO_IRON_AUD3" changedEntityName="mantle.work.effort.WorkEffort" changedFieldName="statusId"
             pkPrimaryValue="IRON-5" oldValueText="WeInTesting" newValueText="WeComplete" changedDate="2026-10-16 15:00:00" changedByUserId="ORG_ZIZI_JD"/>
     <moqui.entity.EntityAuditLog auditHistorySeqId="BOSS_DEMO_IRON_AUD4" changedEntityName="mantle.work.effort.WorkEffortAssoc" changedFieldName="fromDate"
-            pkPrimaryValue="IRON-SP-1" pkSecondaryValue="IRON-12" pkRestCombinedValue="workEffortAssocTypeEnumId:'WeatSprint'" newValueText="2026-10-07 10:00:00"
-            changedDate="2026-10-07 10:00:00" changedByUserId="EX_JOHN_DOE"/>
+            pkPrimaryValue="BOSS_30_ASSOC_21" changeOperation="create" changeId="BOSS_DEMO_IRON_AUD4" newValueText="2026-10-07T10:00:00.000Z"
+            originalKeyJson="{&quot;format&quot;:&quot;named-v1&quot;,&quot;entity&quot;:&quot;mantle.work.effort.WorkEffortAssoc&quot;,&quot;fields&quot;:{&quot;workEffortAssocId&quot;:&quot;BOSS_30_ASSOC_21&quot;}}"
+            businessIdentityJson="{&quot;format&quot;:&quot;business-v1&quot;,&quot;fields&quot;:{&quot;workEffortId&quot;:&quot;IRON-SP-1&quot;,&quot;toWorkEffortId&quot;:&quot;IRON-12&quot;,&quot;workEffortAssocTypeEnumId&quot;:&quot;WeatSprint&quot;,&quot;fromDate&quot;:&quot;1791367200000&quot;}}"
+            changedDate="2026-10-07T10:00:00.000Z" changedByUserId="EX_JOHN_DOE"/>
     <moqui.entity.EntityAuditLog auditHistorySeqId="BOSS_DEMO_IRON_AUD5" changedEntityName="mantle.work.effort.WorkEffortAssoc" changedFieldName="fromDate"
-            pkPrimaryValue="IRON-SP-2" pkSecondaryValue="IRON-10" pkRestCombinedValue="workEffortAssocTypeEnumId:'WeatSprint'" newValueText="2026-10-20 11:00:00"
-            changedDate="2026-10-20 11:00:00" changedByUserId="ORG_ZIZI_JD"/>
+            pkPrimaryValue="BOSS_30_ASSOC_25" changeOperation="create" changeId="BOSS_DEMO_IRON_AUD5" newValueText="2026-10-20T11:00:00.000Z"
+            originalKeyJson="{&quot;format&quot;:&quot;named-v1&quot;,&quot;entity&quot;:&quot;mantle.work.effort.WorkEffortAssoc&quot;,&quot;fields&quot;:{&quot;workEffortAssocId&quot;:&quot;BOSS_30_ASSOC_25&quot;}}"
+            businessIdentityJson="{&quot;format&quot;:&quot;business-v1&quot;,&quot;fields&quot;:{&quot;workEffortId&quot;:&quot;IRON-SP-2&quot;,&quot;toWorkEffortId&quot;:&quot;IRON-10&quot;,&quot;workEffortAssocTypeEnumId&quot;:&quot;WeatSprint&quot;,&quot;fromDate&quot;:&quot;1792494000000&quot;}}"
+            changedDate="2026-10-20T11:00:00.000Z" changedByUserId="ORG_ZIZI_JD"/>
     <!-- the project's own choices; the rest come from the organization -->
     <mantle.work.effort.WorkEffortSetting workEffortId="IRON" settingTypeEnumId="WstEstimateUnit" settingValue="points"/>
     <mantle.work.effort.WorkEffortSetting workEffortId="IRON" settingTypeEnumId="WstBranchPattern" settingValue="IRON-&lt;n&gt;-&lt;words&gt;"/>
@@ -254,9 +258,9 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffortRecurrence workEffortId="ACME-6" rrule="FREQ=WEEKLY;BYDAY=FR" recurFromCompletion="N" timeZone="America/Chicago"/>
     <mantle.work.effort.WorkEffort workEffortId="ACME-MS-1" workEffortTypeEnumId="WetMilestone" statusId="WeInProgress" rootWorkEffortId="ACME"
             workEffortName="Go live" estimatedStartDate="2026-09-14 09:00:00" estimatedCompletionDate="2026-12-04 17:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="ACME-MS-1" toWorkEffortId="ACME-1" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-09-14 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="ACME-MS-1" toWorkEffortId="ACME-4" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-09-14 09:00:00"/>
-    <mantle.work.effort.WorkEffortAssoc workEffortId="ACME-MS-1" toWorkEffortId="ACME-5" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-09-14 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_27" workEffortId="ACME-MS-1" toWorkEffortId="ACME-1" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-09-14 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_28" workEffortId="ACME-MS-1" toWorkEffortId="ACME-4" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-09-14 09:00:00"/>
+    <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_30_ASSOC_29" workEffortId="ACME-MS-1" toWorkEffortId="ACME-5" workEffortAssocTypeEnumId="WeatMilestone" fromDate="2026-09-14 09:00:00"/>
     <!-- the latest status update, posted for the client, set the health -->
     <mantle.party.communication.CommunicationEvent communicationEventId="BOSS_DEMO_ACME_UPD1" communicationEventTypeId="StatusUpdate"
             statusId="CeSent" fromPartyId="EX_JOHN_DOE" entryDate="2026-10-16 16:00:00" subject="Sign-in is late by a week"
