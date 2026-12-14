@@ -19,14 +19,20 @@ along with this software (see the LICENSE.md file). If not, see
     here with a link to the plan. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Plan schedule" default-menu-index="3">
+    <!-- the schedule shown: the one named, else the one that plans the facility. planFacilityId stays with it, as the facility
+        the user's access is checked on, also for a schedule that has no facility left -->
     <parameter name="planFacilityId"/>
+    <parameter name="planScheduleId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingReplenishmentParts.xml"/>
     <transition name="storeSchedule">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:planFacilityId, capability:'plan'}"/>
-            <service-call name="mantle.product.SupplyPlanningServices.store#PlanSchedule"
-                    in-map="{planScheduleId:planScheduleId || null, facilityIds:planScheduleId ? null : [planFacilityId],
+            <service-call name="ironstone.purchasing.ReplenishmentServices.get#PlanContext" out-map="planContext"
+                    in-map="{appRoot:appRoot, facilityId:planFacilityId}"/>
+            <service-call name="mantle.product.SupplyPlanningServices.store#PlanSchedule" out-map="stored"
+                    in-map="{planScheduleId:planScheduleId || null, organizationPartyId:planContext.organizationPartyId,
+                        facilityIds:planScheduleId ? null : scheduleScope == 'rest' ? [] : [planFacilityId],
                         intervalHours:intervalHours || null, nextRunDate:nextRunDate || null,
                         horizonDays:horizonDays || null, active:active, netHeldQuantity:netHeldQuantity,
                         changeReason:changeReason}"/>
@@ -34,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url=".">
             <parameter name="planFacilityId"/>
+            <parameter name="planScheduleId" from="stored.planScheduleId"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -55,12 +62,17 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:planFacilityId, capability:'plan'}"/>
             <service-call name="mantle.product.SupplyPlanningServices.run#SupplyPlan" out-map="ran"
-                    in-map="{facilityIds:[planFacilityId], horizonDays:horizonDays || null}"/>
-            <message type="success">Plan calculated: ${ran.suggestionCount} suggestions, ${ran.exceptionCount} with an
-                exception</message>
+                    in-map="{planScheduleId:planScheduleId || null, facilityIds:planScheduleId ? null : [planFacilityId],
+                        horizonDays:horizonDays || null}"/>
+            <if condition="ran.planningRunId">
+                <message type="success">Plan calculated: ${ran.suggestionCount} suggestions, ${ran.exceptionCount} with an
+                    exception</message>
+            </if>
+            <if condition="ran.skippedText"><message type="warning">${ran.skippedText}</message></if>
         </actions>
         <default-response url=".">
             <parameter name="planFacilityId"/>
+            <parameter name="planScheduleId"/>
         </default-response>
         <error-response url="."/>
     </transition>
@@ -71,13 +83,17 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="can" from="purchasing.capabilities"/>
         <if condition="planFacilityId">
             <service-call name="mantle.product.SupplyPlanningServices.get#SupplyPlan" out-map="plan"
-                    in-map="{facilityIds:[planFacilityId]}" transaction="force-new" ignore-error="true"/>
+                    in-map="{planScheduleId:planScheduleId || null, facilityIds:planScheduleId ? null : [planFacilityId]}"
+                    transaction="force-new" ignore-error="true"/>
         </if>
         <set field="schedule" from="plan?.schedule || {}"/>
+        <set field="planned" from="(plan?.facilityIds || []).length &gt; 0"/>
+        <set field="mayPlanRest" from="!schedule.exists &amp;&amp; !(plan?.schedules || []).some(row =&gt; row.plansRest)"/>
         <set field="run" from="plan?.run || null"/>
         <set field="buyCount" from="(plan?.suggestions || []).filter(row =&gt; row.methodEnumId == 'PsmBuy').length"/>
         <set field="otherSchedules" from="(plan?.schedules || []).filter(row =&gt; row.planScheduleId != schedule.planScheduleId)"/>
-        <set field="scheduleForm" from="{planFacilityId:planFacilityId, planScheduleId:schedule.planScheduleId, active:schedule.active || 'N',
+        <set field="scheduleForm" from="{planFacilityId:planFacilityId, planScheduleId:schedule.planScheduleId,
+                scheduleScope:'facility', active:schedule.active || 'N',
                 intervalHours:schedule.intervalHours || 24, nextRunDate:schedule.nextRunDate || null,
                 horizonDays:schedule.horizonDays, netHeldQuantity:schedule.netHeldQuantity || 'N'}"/>
         <set field="scheduleText" from="!schedule.exists ? 'No schedule yet: the plan runs only when someone recalculates it.'
@@ -119,14 +135,17 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{planFacilityId:planFacilityId, planScheduleId:schedule.planScheduleId}"
                                 confirmation="Remove this plan schedule? The plans it made stay."/>
                         <link url="previewRun" text="Preview run" link-type="hidden-form" btn-type="default" icon="sym_o_calculate"
-                                condition="can.plan" parameter-map="{planFacilityId:planFacilityId}"
+                                condition="can.plan &amp;&amp; planned"
+                                parameter-map="{planFacilityId:planFacilityId, planScheduleId:planScheduleId || null}"
                                 confirmation="Calculate the plan of ${plan.facilityNames} now? It replaces the current plan's unconverted suggestions."/>
                     </box-toolbar>
                     <box-body>
                         <label text="${scheduleText}" type="p"/>
                         <label text="Plans ${schedule.facilityNames}${schedule.plansRest ? ' (every facility no other schedule names)' : ''}"
                                 type="p" style="text-caption m-muted"
-                                condition="schedule.plansRest || schedule.facilityIds?.length &gt; 1"/>
+                                condition="planned &amp;&amp; (schedule.plansRest || schedule.facilityIds?.length &gt; 1)"/>
+                        <label text="No facility left: other schedules plan every warehouse and plant." type="p"
+                                condition="schedule.exists &amp;&amp; !planned"/>
                         <label text="${schedule.lastRunMessage}" type="p" style="text-negative"
                                 condition="schedule.lastRunMessage"/>
                         <section name="ScheduleEdit" condition="can.plan">
@@ -139,6 +158,17 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="planFacilityId">
                                         <default-field>
+                                            <hidden/>
+                                        </default-field>
+                                    </field>
+                                    <field name="scheduleScope">
+                                        <conditional-field condition="mayPlanRest" title="Plans">
+                                            <drop-down>
+                                                <option key="facility" text="This facility"/>
+                                                <option key="rest" text="Every facility no other schedule names"/>
+                                            </drop-down>
+                                        </conditional-field>
+                                        <default-field title="">
                                             <hidden/>
                                         </default-field>
                                     </field>
@@ -185,6 +215,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <field-layout>
+                                        <field-ref name="scheduleScope"/>
                                         <field-row>
                                             <field-ref name="active"/>
                                             <field-ref name="intervalHours"/>
@@ -208,7 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section-iterate name="OtherSchedules" list="otherSchedules" entry="other">
                             <widgets>
                                 <link url="." text="${other.facilityNames || 'No facility left'}" link-type="anchor"
-                                        parameter-map="{planFacilityId:other.facilityIds[0]}"
+                                        parameter-map="{planFacilityId:other.facilityIds[0] || planFacilityId, planScheduleId:other.planScheduleId}"
                                         tooltip="${other.active == 'Y' ? 'Runs every ' + other.intervalHours + ' hours, next ' + other.nextRunText : 'Schedule paused'}"/>
                             </widgets>
                         </section-iterate>
@@ -218,7 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Current plan"/>
                     <box-body>
                         <label text="No plan has been calculated for ${plan.facilityNames} yet. Preview a run to see what it suggests before enabling the schedule."
-                                type="p" condition="!run"/>
+                                type="p" condition="!run &amp;&amp; planned"/>
                         <label text="${run ? ['Calculated ' + run.ageText, 'as of ' + run.planDateText, run.suggestionCount + ' suggestions',
                                 buyCount + ' to buy', run.exceptionCount + ' with an exception', run.stale ? run.staleReason : '']
                                 .filter(Boolean).join(' · ') : ''}" type="p" condition="run"/>

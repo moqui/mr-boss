@@ -176,8 +176,47 @@ feature(
             plans.mine.intervalHours == 48 && plans.mine.facilityIds == [ids.facilityId]
             plans.other.intervalHours == 12 && plans.other.facilityIds == ["BOSS_PUR_SPEC_WH2"]
             screen.output.includes("Other schedules") && screen.output.includes("Spec second warehouse")
+            screen.output.includes("planScheduleId=" + plans.other.planScheduleId)
             removed.errors == []
             left.schedule.exists == false && left.schedules.length == 1
         }
     }
 )
+
+feature("PlanSchedule makes a schedule of the facilities no other names, and opens, pauses and removes it when none is left", {
+    when() {
+        const at = "Replenishment/ReorderRules/PlanSchedule"
+        const planFacilityId = ids.facilityId
+        const service = (name, parameters) => asUser(users.planner, () => invoke(S + name, parameters), false)
+        const open = planScheduleId =>
+            asUser(users.planner, () => page(at, Object.assign({planFacilityId}, planScheduleId ? {planScheduleId} : {}), "html"))
+        const post = (transition, values) =>
+            asUser(users.planner, () => page(at + "/" + transition, Object.assign({planFacilityId}, values)))
+        const blank = open()
+        const made = post("storeSchedule", {scheduleScope: "rest", active: "Y", intervalHours: "24", horizonDays: "30"})
+        const plan = service("get#SupplyPlan", {facilityIds: [planFacilityId]})
+        const rest = plan.schedule
+        // every one of its facilities put in a schedule of their own
+        const named = service("store#PlanSchedule", {
+            organizationPartyId: plan.organizationPartyId,
+            facilityIds: Array.from(rest.facilityIds)
+        })
+        const {planScheduleId} = rest
+        const empty = open(planScheduleId)
+        const paused = post("storeSchedule", {planScheduleId, active: "N", intervalHours: "24", horizonDays: ""})
+        const after = service("get#SupplyPlan", {planScheduleId}).schedule
+        const removed = post("removeSchedule", {planScheduleId})
+        const gone = one("mantle.request.requirement.PlanSchedule", {planScheduleId})
+        service("delete#PlanSchedule", {planScheduleId: named.planScheduleId})
+        return {blank, made, rest, named, empty, paused, after, removed, gone}
+    },
+    then({blank, made, rest, named, empty, paused, after, removed, gone}) {
+        blank.errors == [] && blank.output.includes("Every facility no other schedule names")
+        made.errors == [] && rest.plansRest == true && rest.active == "Y" && rest.horizonDays == 30
+        !!named.planScheduleId
+        empty.errors == [] && empty.output.includes("No facility left: other schedules plan every warehouse and plant.")
+        empty.output.includes("Save schedule") && empty.output.includes("Remove this plan schedule?")
+        paused.errors == [] && after.active == "N" && after.horizonDays == null && after.plansRest == true
+        removed.errors == [] && gone == null
+    }
+})
