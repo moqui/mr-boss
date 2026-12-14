@@ -549,13 +549,15 @@ function billDetail(p) {
     const documentRows = Array.from(find("mantle.record.RecordContent", {
         recordEntityName: "mantle.account.invoice.Invoice", recordId: invoiceId
     }).conditionDate("fromDate", "thruDate", ec.user.nowTimestamp).list())
-        .filter(row => !row.importedEvidenceStatus || row.importedEvidenceStatus === "verified")
         .map(row => ({
         description:
-            row.description ||
+            (row.description ||
             String(row.contentLocation || "")
                 .split("/")
-                .pop(),
+                .pop()) +
+            (row.importedEvidenceStatus && row.importedEvidenceStatus !== "verified"
+                ? " (imported, " + (row.importedEvidenceStatus === "unverified" ? "not verified" : "not available") + ")"
+                : ""),
         dateText: lib.dateText(row.contentDate)
     }))
     const open = holdRows.filter(row => row.open)
