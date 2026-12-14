@@ -68,13 +68,13 @@ along with this software (see the LICENSE.md file). If not, see
         duplicates (Commons/Contacts/Duplicates), with Mantle's CONTACT_ADMIN permission (which the ADMIN group has too). A pair
         a contact admin marks "not a duplicate" is Mantle's PartyNotDuplicate; the PartySetting BossNotDuplicates that held such
         pairs before is moved to it on a load (ironstone.commons.ContactServices.migrate#NotDuplicateSettings, nothing to do once done). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CONTACT_ADMIN" userPermissionId="CONTACT_ADMIN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0427" userGroupId="BOSS_CONTACT_ADMIN" userPermissionId="CONTACT_ADMIN" fromDate="0"/>
     <!-- Maps (design-crosscut §3.1, §3.32; mr-mantle docs/MapAdapters.md): a contact admin, who keeps the directory's addresses, chooses
         a party's or an address's location in View map (Mantle's party and postalAddress adapters check PARTY_LOCATION_EDIT and a party
         of the user's organizations; the owner of a personal contact needs none; a shared, _NA_-owned, contact stays read only, and an
         internal organization's own address needs ADMIN_SETTINGS_MANAGE too, as SEC-BOS-89). Sales' account editors, who change a contact's
         addresses too, do not hold it: the adapter's reach (every party of the user's organizations) is wider than Sales' own. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CONTACT_ADMIN" userPermissionId="PARTY_LOCATION_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0428" userGroupId="BOSS_CONTACT_ADMIN" userPermissionId="PARTY_LOCATION_EDIT" fromDate="0"/>
     <ironstone.commons.ContactServices.migrate-NotDuplicateSettings/>
 
     <!-- Files (design-drawers-commons.md §9 Records, impl-drawers-commons.md M8, R25): the Records drive, a view over the record
@@ -351,185 +351,185 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
 
     <!-- Shared Mantle permissions; launcher and organization scope remain separate. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_COST_ESTIMATE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_COST_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRICE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="SUPPLIER_PRICE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_CATALOG_ADMIN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_COST_READ" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_COST_ESTIMATE" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_COST_ESTIMATE" userPermissionId="PRODUCT_COST_ESTIMATE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_COST_APPROVE" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_COST_APPROVE" userPermissionId="PRODUCT_COST_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_PRICE_READ" userPermissionId="PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_PRICE_EDIT" userPermissionId="PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_PRICE_EDIT" userPermissionId="PRICE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_READ" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" userPermissionId="SUPPLIER_PRICE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_READ" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_METHOD" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_METHOD" userPermissionId="METHOD_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="METHOD_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="METHOD_RESOURCES" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="METHOD_COST_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_RESOURCES" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_COST_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_COST_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" userPermissionId="STOCK_POLICY_PLAN"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0695" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0694" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_COST_ESTIMATE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0693" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_COST_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0689" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0688" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRICE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0697" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0696" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="SUPPLIER_PRICE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0690" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_CATALOG_ADMIN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0704" userGroupId="BOSS_PRODUCTS_COST_READ" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0703" userGroupId="BOSS_PRODUCTS_COST_ESTIMATE" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0702" userGroupId="BOSS_PRODUCTS_COST_ESTIMATE" userPermissionId="PRODUCT_COST_ESTIMATE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0701" userGroupId="BOSS_PRODUCTS_COST_APPROVE" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0700" userGroupId="BOSS_PRODUCTS_COST_APPROVE" userPermissionId="PRODUCT_COST_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0707" userGroupId="BOSS_PRODUCTS_PRICE_READ" userPermissionId="PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0706" userGroupId="BOSS_PRODUCTS_PRICE_EDIT" userPermissionId="PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0705" userGroupId="BOSS_PRODUCTS_PRICE_EDIT" userPermissionId="PRICE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0710" userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_READ" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0709" userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0708" userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" userPermissionId="SUPPLIER_PRICE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0331" userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0333" userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0317" userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0316" userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0319" userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0606" userGroupId="BOSS_MANUFACTURING_READ" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0577" userGroupId="BOSS_MANUFACTURING_METHOD" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0576" userGroupId="BOSS_MANUFACTURING_METHOD" userPermissionId="METHOD_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0581" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0580" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="METHOD_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0610" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0609" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="METHOD_RESOURCES" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0571" userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0575" userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0570" userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="METHOD_COST_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0555" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0553" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0550" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0554" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_RESOURCES" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0564" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0552" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_COST_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0551" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="METHOD_COST_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0842" userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" userPermissionId="STOCK_POLICY_PLAN"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_MANAGER" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_MANAGER" userPermissionId="STOCK_POLICY_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" userPermissionId="STOCK_POLICY_PLAN"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0830" userGroupId="BOSS_WAREHOUSE_MANAGER" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0829" userGroupId="BOSS_WAREHOUSE_MANAGER" userPermissionId="STOCK_POLICY_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0826" userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" userPermissionId="STOCK_POLICY_PLAN"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" userPermissionId="STOCK_POLICY_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0825" userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" userPermissionId="STOCK_POLICY_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_POLICY_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_PLANNER" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0820" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0819" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_POLICY_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0748" userGroupId="BOSS_PURCHASING_PLANNER" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
     <!-- Warehouse users read their organization's catalog: product names on stock, and scans through
         resolve#ScannedProduct (impl-warehouse F56); the Products app stays closed to them -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0800" userGroupId="BOSS_WAREHOUSE" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0804" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
     <!-- Warehouse P1: the Mantle permissions the warehouse services check, each to its capability group and all to the
         administrator. STOCK_POLICY_PLAN and STOCK_POLICY_MANAGE are above; financial read is Accounting's ACCOUNTING_VIEW. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_RECEIVE" userPermissionId="STOCK_RECEIVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ISSUE" userPermissionId="STOCK_ISSUE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_MOVE" userPermissionId="STOCK_MOVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADJUST" userPermissionId="STOCK_ADJUST" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_COUNT" userPermissionId="STOCK_COUNT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_PICK" userPermissionId="SHIPMENT_PICK" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_PACK" userPermissionId="SHIPMENT_PACK" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_SHIP" userPermissionId="SHIPMENT_SHIP" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_INSPECT" userPermissionId="QUALITY_INSPECT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_COUNT_REVIEWER" userPermissionId="STOCK_COUNT_REVIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0839" userGroupId="BOSS_WAREHOUSE_RECEIVE" userPermissionId="STOCK_RECEIVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0828" userGroupId="BOSS_WAREHOUSE_ISSUE" userPermissionId="STOCK_ISSUE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0831" userGroupId="BOSS_WAREHOUSE_MOVE" userPermissionId="STOCK_MOVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0801" userGroupId="BOSS_WAREHOUSE_ADJUST" userPermissionId="STOCK_ADJUST" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0822" userGroupId="BOSS_WAREHOUSE_COUNT" userPermissionId="STOCK_COUNT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0833" userGroupId="BOSS_WAREHOUSE_PICK" userPermissionId="SHIPMENT_PICK" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0832" userGroupId="BOSS_WAREHOUSE_PACK" userPermissionId="SHIPMENT_PACK" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0840" userGroupId="BOSS_WAREHOUSE_SHIP" userPermissionId="SHIPMENT_SHIP" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0827" userGroupId="BOSS_WAREHOUSE_INSPECT" userPermissionId="QUALITY_INSPECT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0823" userGroupId="BOSS_WAREHOUSE_COUNT_REVIEWER" userPermissionId="STOCK_COUNT_REVIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_PICK_SUPERVISOR" userPermissionId="SHIPMENT_LOAD_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0834" userGroupId="BOSS_WAREHOUSE_PICK_SUPERVISOR" userPermissionId="SHIPMENT_LOAD_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" userPermissionId="FACILITY_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0824" userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" userPermissionId="FACILITY_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="QUALITY_VERIFY"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0838" userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="QUALITY_VERIFY"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="QUALITY_DISPOSE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0836" userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="QUALITY_DISPOSE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="QUALITY_TEMPLATE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0837" userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="QUALITY_TEMPLATE_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="LOT_EXPIRY_EXTEND"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0835" userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="LOT_EXPIRY_EXTEND"
             fromDate="0"/>
     <!-- Warehouse P13: the shipping manager ships; carrier methods and gateway bindings (Carriers), shared by every
         organization, are the Warehouse administrator's (P13 review B7) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" userPermissionId="SHIPMENT_SHIP"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0841" userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" userPermissionId="SHIPMENT_SHIP"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPPING_CARRIER_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0813" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPPING_CARRIER_EDIT"
             fromDate="0"/>
     <!-- the administrator works in its own organizations' facilities; every organization's is ADMIN's alone
         (FACILITY_ALL_ORGANIZATIONS, 15-seed-initial/Access.xml; the owner's call of Nov 19, 2026, SEC-BAP-86) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_RECEIVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_ISSUE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_MOVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_ADJUST" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_COUNT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_COUNT_REVIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="LOT_EXPIRY_EXTEND" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_PICK" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_LOAD_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_PACK" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_SHIP" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="FACILITY_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="QUALITY_INSPECT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="QUALITY_VERIFY" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="QUALITY_DISPOSE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="QUALITY_TEMPLATE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0821" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_RECEIVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0817" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_ISSUE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0818" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_MOVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0814" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_ADJUST" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0815" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_COUNT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0816" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_COUNT_REVIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0803" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="LOT_EXPIRY_EXTEND" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0811" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_PICK" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0809" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_LOAD_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0810" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_PACK" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0812" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_SHIP" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0802" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="FACILITY_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0806" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="QUALITY_INSPECT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0808" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="QUALITY_VERIFY" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0805" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="QUALITY_DISPOSE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0807" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="QUALITY_TEMPLATE_EDIT" fromDate="0"/>
     <!-- Manufacturing P1 (impl-manufacturing §2): the Mantle permissions the production, planning and quality services check,
         each to its capability group and all to the administrator. PRODUCTION_VIEW is every Manufacturing group's but the plant
         display's, and METHOD_VIEW the new groups' (Products P9 granted it to the method groups and _COST, with the method and
         cost permissions, F22). STOCK_ISSUE stays Warehouse's grant and ACCOUNTING_VIEW Accounting's. Later phases append
         their grants below. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_READ" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_SCHEDULE" userPermissionId="PRODUCTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0607" userGroupId="BOSS_MANUFACTURING_READ" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0590" userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0616" userGroupId="BOSS_MANUFACTURING_SCHEDULE" userPermissionId="PRODUCTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_METHOD" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="PRODUCTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0578" userGroupId="BOSS_MANUFACTURING_METHOD" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0582" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userPermissionId="PRODUCTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_OPERATE" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_SUPERVISE" userPermissionId="PRODUCTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0586" userGroupId="BOSS_MANUFACTURING_OPERATE" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0620" userGroupId="BOSS_MANUFACTURING_SUPERVISE" userPermissionId="PRODUCTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="PRODUCTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0598" userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="PRODUCTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="PRODUCTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0602" userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="PRODUCTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="PRODUCTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0594" userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="PRODUCTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="PRODUCTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0573" userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0612" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="PRODUCTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_SCHEDULE" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_OPERATE" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_SUPERVISE" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="METHOD_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0588" userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0614" userGroupId="BOSS_MANUFACTURING_SCHEDULE" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0584" userGroupId="BOSS_MANUFACTURING_OPERATE" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0618" userGroupId="BOSS_MANUFACTURING_SUPERVISE" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0597" userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="METHOD_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="METHOD_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0601" userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="METHOD_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="METHOD_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0593" userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="METHOD_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="PRODUCTION_PLAN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="SUPPLY_PLAN_RUN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_SCHEDULE" userPermissionId="PRODUCTION_SCHEDULE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0589" userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="PRODUCTION_PLAN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0592" userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="SUPPLY_PLAN_RUN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0615" userGroupId="BOSS_MANUFACTURING_SCHEDULE" userPermissionId="PRODUCTION_SCHEDULE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_OPERATE" userPermissionId="PRODUCTION_OPERATE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0585" userGroupId="BOSS_MANUFACTURING_OPERATE" userPermissionId="PRODUCTION_OPERATE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_SUPERVISE" userPermissionId="PRODUCTION_SUPERVISE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0619" userGroupId="BOSS_MANUFACTURING_SUPERVISE" userPermissionId="PRODUCTION_SUPERVISE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCTION_COST_REVIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0572" userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCTION_COST_REVIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="PRODUCTION_POLICY_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0611" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userPermissionId="PRODUCTION_POLICY_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="QUALITY_INSPECT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0600" userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" userPermissionId="QUALITY_INSPECT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="QUALITY_VERIFY"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0605" userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="QUALITY_VERIFY"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="QUALITY_DISPOSE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0604" userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" userPermissionId="QUALITY_DISPOSE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="QUALITY_TEMPLATE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0596" userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" userPermissionId="QUALITY_TEMPLATE_EDIT"
             fromDate="0"/>
     <!-- the administrator: every production and quality permission, and every organization's plants (impl-manufacturing §4),
         in Mantle's guards too, as BOSS_WAREHOUSE_ADMIN -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_PLAN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_SCHEDULE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0562" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0558" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_PLAN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0560" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_SCHEDULE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_OPERATE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0557" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_OPERATE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_SUPERVISE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0561" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_SUPERVISE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_COST_REVIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0556" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_COST_REVIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_POLICY_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0559" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCTION_POLICY_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="SUPPLY_PLAN_RUN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_INSPECT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_VERIFY" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_DISPOSE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_TEMPLATE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0569" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="SUPPLY_PLAN_RUN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0566" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_INSPECT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0568" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_VERIFY" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0565" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_DISPOSE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0567" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_TEMPLATE_EDIT"
             fromDate="0"/>
     <!-- the administrator works in its own organizations' plants; every organization's is ADMIN's alone (FACILITY_ALL_ORGANIZATIONS;
         the owner's call of Nov 19, 2026, SEC-BAP-86) -->

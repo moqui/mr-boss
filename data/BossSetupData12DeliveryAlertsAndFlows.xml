@@ -29,10 +29,10 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <!-- Personal scheduling is every reading group's (design §1.1: INSIGHTS_SCHEDULE added to the reader's grants); the
         administrator, who reads no business data, schedules nothing. Distribution stays the distributor's. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_READ" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_AUTHOR" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_FLOW" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0479" userGroupId="BOSS_INSIGHTS_READ" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0467" userGroupId="BOSS_INSIGHTS_AUTHOR" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0471" userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0477" userGroupId="BOSS_INSIGHTS_FLOW" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_INSIGHTS_READ" userPermissionId="INSIGHTS_SCHEDULE" capabilityKindEnumId="CpkExport"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_INSIGHTS_AUTHOR" userPermissionId="INSIGHTS_SCHEDULE" capabilityKindEnumId="CpkExport"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_SCHEDULE" capabilityKindEnumId="CpkExport"/>
@@ -141,8 +141,8 @@ along with this software (see the LICENSE.md file). If not, see
             resourceKind="schedule" lookupService="org.moqui.report.ReportServices.find#OwnedSchedules"
             transferService="org.moqui.report.ReportServices.transfer#DefinitionOwner" resourceParameter="screenScheduledId"
             pauseService="org.moqui.report.ReportServices.pause#OwnedSchedules" requiredPermission="REPORT_OWNER_CHANGE" sequenceNum="60"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="REPORT_OWNER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="REPORT_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0386" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="REPORT_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0366" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="REPORT_OWNER_CHANGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="REPORT_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="REPORT_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <artifactGroups artifactGroupId="BOSS_INS_LIFECYCLE" description="Insights: the lifecycle participant's report schedule operations">

@@ -119,12 +119,12 @@ feature("an author builds a lead form, routes it to Retail East with a lead rule
         // and routes it while also a Retail sales manager (for this step only)
         const unmanaged = route()
         const membership = {userGroupId: "BOSS_SALES_MANAGER", userId: "BOSS_MKT_AUTHOR", fromDate: new Date(Date.now() - 1000)}
-        system(() => ec.service.sync().name("create#moqui.security.UserGroupMember").parameters(membership).call())
+        const {userGroupMemberId} = system(() => ec.service.sync().name("create#moqui.security.UserGroupMember").parameters(membership).call())
         let routed
         try {
             routed = route()
         } finally {
-            update("moqui.security.UserGroupMember", Object.assign({thruDate: new Date()}, membership))
+            update("moqui.security.UserGroupMember", {userGroupMemberId, thruDate: new Date()})
         }
         const opened = asUser(users.author, () =>
             post("Surveys/SurveyDistribution/publishPublication", {publicationId: state.publicationId})

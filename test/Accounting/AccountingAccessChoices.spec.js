@@ -135,12 +135,13 @@ feature("server choices keep a selected label outside the search page", {
             invoke("create#moqui.security.UserGroupPermission", {userGroupId: "ACCT_SPEC_ALL_ORGS",
                 userPermissionId: "ACCOUNTING_ALL_ORGANIZATIONS", fromDate: since})
         }
-        invoke("create#moqui.security.UserGroupMember", {userGroupId: "ACCT_SPEC_ALL_ORGS", userId: "BOSS_ACCT_ADMIN", fromDate: since})
+        const {userGroupMemberId} = invoke("create#moqui.security.UserGroupMember", {
+            userGroupId: "ACCT_SPEC_ALL_ORGS", userId: "BOSS_ACCT_ADMIN", fromDate: since
+        })
         try {
             return choicesFeature()
         } finally {
-            invoke("update#moqui.security.UserGroupMember", {userGroupId: "ACCT_SPEC_ALL_ORGS", userId: "BOSS_ACCT_ADMIN", fromDate: since,
-                thruDate: ec.user.nowTimestamp})
+            invoke("update#moqui.security.UserGroupMember", {userGroupMemberId, thruDate: ec.user.nowTimestamp})
         }
     },
     then({failures}) {
@@ -333,12 +334,13 @@ feature("the chart's existing-account choice offers a standard-chart account, ne
             invoke("create#moqui.security.UserGroupPermission", {userGroupId: "ACCT_SPEC_ALL_ORGS",
                 userPermissionId: "ACCOUNTING_ALL_ORGANIZATIONS", fromDate: since})
         }
-        invoke("create#moqui.security.UserGroupMember", {userGroupId: "ACCT_SPEC_ALL_ORGS", userId: "BOSS_ACCT_ADMIN", fromDate: since})
+        const {userGroupMemberId} = invoke("create#moqui.security.UserGroupMember", {
+            userGroupId: "ACCT_SPEC_ALL_ORGS", userId: "BOSS_ACCT_ADMIN", fromDate: since
+        })
         try {
             return {finance, everyOrganization: offered("finance.admin")}
         } finally {
-            invoke("update#moqui.security.UserGroupMember", {userGroupId: "ACCT_SPEC_ALL_ORGS", userId: "BOSS_ACCT_ADMIN", fromDate: since,
-                thruDate: ec.user.nowTimestamp})
+            invoke("update#moqui.security.UserGroupMember", {userGroupMemberId, thruDate: ec.user.nowTimestamp})
         }
     },
     then({finance, everyOrganization}) {

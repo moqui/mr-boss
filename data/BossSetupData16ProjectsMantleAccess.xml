@@ -17,6 +17,6 @@ along with this software (see the LICENSE.md file). If not, see
     services they held this group by name. With its capability registry row (BossSetupData08CapabilityRegistry.xml). Seed, so a
     database made before it gets it with the move, or its project managers would manage only the projects they are managers of. -->
 <entity-facade-xml type="seed">
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="PROJECT_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0715" userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="PROJECT_MANAGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="PROJECT_MANAGE" capabilityKindEnumId="CpkEdit"/>
 </entity-facade-xml>

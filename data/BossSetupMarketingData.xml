@@ -63,39 +63,39 @@ along with this software (see the LICENSE.md file). If not, see
         Comms' MESSAGE_TEMPLATE_EDIT, MESSAGE_SENDING_CONFIGURE and MESSAGE_SUPPRESSION_REVIEW are explicit grants Comms owns, given by
         Marketing role with the screens that use them (the user's call of Nov 13): the suppression review to the administrator in P3,
         the template edit to the author and the sending configuration to the administrator in P6. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING" userPermissionId="MARKETING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MARKETING_CAMPAIGN_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MARKETING_SEND_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MARKETING_CONTENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MESSAGE_TEMPLATE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_AUDIENCE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_AUDIENCE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_AUDIENCE_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_AUDIENCE_EXPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_CONSENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_APPROVER" userPermissionId="MARKETING_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_DISPATCH" userPermissionId="MARKETING_DISPATCH" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_EVENTS" userPermissionId="MARKETING_EVENT_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ANALYST" userPermissionId="MARKETING_REPORT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_READ" userPermissionId="MARKETING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_READ" userPermissionId="MARKETING_REPORT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CAMPAIGN_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_SEND_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CONTENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_AUDIENCE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_AUDIENCE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_AUDIENCE_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_AUDIENCE_EXPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CONSENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_EVENT_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_REPORT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CONFIGURE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_TEMPLATE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0622" userGroupId="BOSS_MARKETING" userPermissionId="MARKETING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0646" userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MARKETING_CAMPAIGN_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0648" userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MARKETING_SEND_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0647" userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MARKETING_CONTENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0650" userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MESSAGE_TEMPLATE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0644" userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_AUDIENCE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0641" userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_AUDIENCE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0643" userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_AUDIENCE_IMPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0642" userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_AUDIENCE_EXPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0645" userGroupId="BOSS_MARKETING_AUDIENCE" userPermissionId="MARKETING_CONSENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0640" userGroupId="BOSS_MARKETING_APPROVER" userPermissionId="MARKETING_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0652" userGroupId="BOSS_MARKETING_DISPATCH" userPermissionId="MARKETING_DISPATCH" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0654" userGroupId="BOSS_MARKETING_EVENTS" userPermissionId="MARKETING_EVENT_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0639" userGroupId="BOSS_MARKETING_ANALYST" userPermissionId="MARKETING_REPORT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0656" userGroupId="BOSS_MARKETING_READ" userPermissionId="MARKETING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0655" userGroupId="BOSS_MARKETING_READ" userPermissionId="MARKETING_REPORT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0635" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0628" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CAMPAIGN_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0634" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_SEND_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0631" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CONTENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0627" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_AUDIENCE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0624" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_AUDIENCE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0626" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_AUDIENCE_IMPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0625" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_AUDIENCE_EXPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0630" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CONSENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0632" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_EVENT_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0633" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_REPORT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0629" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CONFIGURE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0638" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_TEMPLATE_VIEW" fromDate="0"/>
     <!-- MARKETING_ALL_ORGANIZATIONS (as SALES_ALL_ORGANIZATIONS, PEOPLE_ALL_ORGANIZATIONS and MAINTENANCE_ALL_ORGANIZATIONS, the user's
         calls for those apps): the administrator's Marketing scope is every internal organization, as its root's MANTLE_ACTIVE_ORG
         is while none is active; no other group holds it. In its bundle alone. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_ALL_ORGANIZATIONS" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0623" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_ALL_ORGANIZATIONS" fromDate="0"/>
     <!-- Marketing's capability bundles in Admin's registry (owner contract, impl-marketing P1; design-crosscut §1.4's rows, which
         Admin P3 left out as unbuilt): each group with the permissions it carries (view, edit or export) and the root user group's
         launcher with the root's filter sets; MARKETING_AUDIENCE_IMPORT in the audience manager's and the administrator's bundles
@@ -175,9 +175,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- MARKETING_OWNER_CHANGE (as SALES_OWNER_CHANGE, the user's call of Nov 13 for Sales): the transfer of a departing user's campaign
         manager and contributor rows by Marketing's lifecycle participant, held by Admin's identity operator and its administrator; no
         Marketing group holds it. In those groups' bundles. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="MARKETING_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0384" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="MARKETING_OWNER_CHANGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="MARKETING_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="MARKETING_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0363" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="MARKETING_OWNER_CHANGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="MARKETING_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <!-- Marketing's lifecycle participant (owner contract, design-admin §14; §4, F59): a departing user's manager and contributor rows on
         campaigns not completed or cancelled, through Mantle's own services on the owned-resource contract (CampaignServices
@@ -209,7 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Comms' MESSAGE_SUPPRESSION_REVIEW to the Marketing administrator (the user's call of Nov 13: Comms' explicit permissions split
         by Marketing role; granted with the screen that uses it, Suppressions' End). MESSAGE_TEMPLATE_EDIT and MESSAGE_SENDING_CONFIGURE
         are granted in P6 with their screens. In the administrator's bundle. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_SUPPRESSION_REVIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0637" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_SUPPRESSION_REVIEW" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_SUPPRESSION_REVIEW" capabilityKindEnumId="CpkEdit"/>
     <!-- ===== end of Marketing P3 ===== -->
 
@@ -253,9 +253,9 @@ along with this software (see the LICENSE.md file). If not, see
         edit to the content author group (MessageTemplateDetail's editor, publication and end), the sending configuration to the
         Marketing administrator (Settings/SendingProfiles; MESSAGE_SUPPRESSION_REVIEW was granted in P3). Comms' own groups gain them
         with Comms' settings area. Each in its group's bundle. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MESSAGE_TEMPLATE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0649" userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MESSAGE_TEMPLATE_EDIT" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MESSAGE_TEMPLATE_EDIT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_SENDING_CONFIGURE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0636" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_SENDING_CONFIGURE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_SENDING_CONFIGURE" capabilityKindEnumId="CpkEdit"/>
     <!-- ===== end of Marketing P6 ===== -->
 
@@ -285,7 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
         Comms' MESSAGE_DELIVERY_REVIEW, an explicit grant Comms owns, given to the dispatcher (F13); the ledger reaches only the
         deliveries of the dispatcher's organizations (every one for a system administrator alone). In its bundle. CampaignDelivery and
         RecipientDetail are in the Sends area (BOSS_MKT_SENDS), whose services check the permissions and the organization again. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_DISPATCH" userPermissionId="MESSAGE_DELIVERY_REVIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0653" userGroupId="BOSS_MARKETING_DISPATCH" userPermissionId="MESSAGE_DELIVERY_REVIEW" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MARKETING_DISPATCH" userPermissionId="MESSAGE_DELIVERY_REVIEW" capabilityKindEnumId="CpkEdit"/>
     <!-- ===== end of Marketing P9 ===== -->
 
@@ -402,7 +402,7 @@ along with this software (see the LICENSE.md file). If not, see
         (Admin's delegation rule), and the identity operator proposes it when making the display account. A person given it opens the
         page, whose check-ins Mantle refuses outside a registered device. -->
     <moqui.security.UserGroup userGroupId="BOSS_MARKETING_CHECKIN_DEVICE" description="Marketing event door tablet (display accounts)"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MARKETING_CHECKIN_DEVICE" userPermissionId="MARKETING_CHECKIN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0651" userGroupId="BOSS_MARKETING_CHECKIN_DEVICE" userPermissionId="MARKETING_CHECKIN" fromDate="0"/>
     <artifactGroups artifactGroupId="BOSS_MKT_CHECKIN_DEVICE" description="Marketing: the event check-in page alone">
         <artifacts artifactName="component://mr-boss/screen/Marketing/Events/CheckIn.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="N"/>
         <artifacts artifactName="component://mr-boss/screen/Marketing/Events/CheckIn.xml/checkIn" artifactTypeEnumId="AT_XML_SCREEN_TRANS"

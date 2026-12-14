@@ -88,52 +88,52 @@ along with this software (see the LICENSE.md file). If not, see
         root group's view until then. No Sales group holds an approval and the administrator neither, nor a price, cost, credit,
         finance, stock or deployment permission; People's PEOPLE_DIRECTORY_VIEW for the manager and the administrator is P2's
         (F53, below). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES" userPermissionId="SALES_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_REP" userPermissionId="SALES_OPPORTUNITY_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_REP" userPermissionId="SALES_ACCOUNT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_REP" userPermissionId="SALES_QUOTE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_REP" userPermissionId="SALES_QUOTE_SEND" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_REP" userPermissionId="SALES_ORDER_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_TEAM_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_TEAM_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_FORECAST_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_REPORT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_OPPORTUNITY_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_ACCOUNT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_QUOTE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_QUOTE_SEND" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_ORDER_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_CUSTOMER_INVITE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_APPROVE" userPermissionId="SALES_ORDER_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_AGREEMENT" userPermissionId="SALES_AGREEMENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_AGREEMENT" userPermissionId="SALES_RECURRENCE_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_READ" userPermissionId="SALES_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_READ" userPermissionId="SALES_TEAM_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_READ" userPermissionId="SALES_REPORT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_TEAM_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_TEAM_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_OPPORTUNITY_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ACCOUNT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_QUOTE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_QUOTE_SEND" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ORDER_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_AGREEMENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_RECURRENCE_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_FORECAST_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_REPORT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CUSTOMER_INVITE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CONFIGURE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0753" userGroupId="BOSS_SALES" userPermissionId="SALES_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0796" userGroupId="BOSS_SALES_REP" userPermissionId="SALES_OPPORTUNITY_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0794" userGroupId="BOSS_SALES_REP" userPermissionId="SALES_ACCOUNT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0798" userGroupId="BOSS_SALES_REP" userPermissionId="SALES_QUOTE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0799" userGroupId="BOSS_SALES_REP" userPermissionId="SALES_QUOTE_SEND" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0797" userGroupId="BOSS_SALES_REP" userPermissionId="SALES_ORDER_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0790" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_TEAM_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0789" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_TEAM_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0782" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_FORECAST_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0788" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_REPORT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0784" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_OPPORTUNITY_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0780" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_ACCOUNT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0786" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_QUOTE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0787" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_QUOTE_SEND" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0785" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_ORDER_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0781" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_CUSTOMER_INVITE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0783" userGroupId="BOSS_SALES_MANAGER" userPermissionId="SALES_IMPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0776" userGroupId="BOSS_SALES_APPROVE" userPermissionId="SALES_ORDER_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0772" userGroupId="BOSS_SALES_AGREEMENT" userPermissionId="SALES_AGREEMENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0773" userGroupId="BOSS_SALES_AGREEMENT" userPermissionId="SALES_RECURRENCE_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0793" userGroupId="BOSS_SALES_READ" userPermissionId="SALES_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0792" userGroupId="BOSS_SALES_READ" userPermissionId="SALES_TEAM_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0791" userGroupId="BOSS_SALES_READ" userPermissionId="SALES_REPORT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0771" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0770" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_TEAM_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0769" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_TEAM_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0763" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_OPPORTUNITY_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0756" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ACCOUNT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0765" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_QUOTE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0766" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_QUOTE_SEND" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0764" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ORDER_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0757" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_AGREEMENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0767" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_RECURRENCE_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0761" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_FORECAST_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0768" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_REPORT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0760" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CUSTOMER_INVITE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0762" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_IMPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0759" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CONFIGURE" fromDate="0"/>
     <!-- SALES_ALL_ORGANIZATIONS (the user's call of Nov 13, impl-sales P1 review; as PEOPLE_ALL_ORGANIZATIONS and
         MAINTENANCE_ALL_ORGANIZATIONS): the administrator's Sales scope is every internal organization, as its root's
         MANTLE_ACTIVE_ORG is while none is active; no other group holds it. In its bundle alone. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ALL_ORGANIZATIONS" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0758" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ALL_ORGANIZATIONS" fromDate="0"/>
     <!-- SALES_OWNER_CHANGE (impl-sales F54, the user's call of Nov 13): the transfer of a departing user's opportunities, accounts
         and open quotes by Sales' lifecycle participant (P6), held by Admin's identity group and (P6, the user's call of Nov 13) its
         administrator, as People's owner change is; no Sales group holds it. In those groups' bundles. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="SALES_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0387" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="SALES_OWNER_CHANGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="SALES_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <!-- Sales' capability bundles in Admin's registry (owner contract, impl-sales P1; design-crosscut §1.4's rows, which Admin P3 left
         out as unbuilt): each group with the permissions it carries (view or edit) and the root user group's launcher with the
@@ -223,8 +223,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- People's PEOPLE_DIRECTORY_VIEW for the manager and the administrator (F53, the user's call of Nov 13): TeamMembers' lookup
         labels the organization's employees with their work identity (mantle.humanres.PeopleServices.find#Employees answers only a
         People reader), and a member's Employee360 link opens for them, as Maintenance's planners hold it. In their bundles. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="PEOPLE_DIRECTORY_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="PEOPLE_DIRECTORY_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0779" userGroupId="BOSS_SALES_MANAGER" userPermissionId="PEOPLE_DIRECTORY_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0754" userGroupId="BOSS_SALES_ADMIN" userPermissionId="PEOPLE_DIRECTORY_VIEW" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_MANAGER" userPermissionId="PEOPLE_DIRECTORY_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="PEOPLE_DIRECTORY_VIEW" capabilityKindEnumId="CpkView"/>
     <!-- Sales' registrations with Admin (owner contract, impl-sales P2; design-admin §14's Sales row): the setup readiness, called
@@ -266,7 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== Sales P6: Home, shell, Assist and the pipeline dataset (impl-sales P6, F54, F65, F66; design-sales §3, §1.4, §12.2) ===== -->
     <!-- SALES_OWNER_CHANGE for Admin's administrator too, beside the identity operator (the user's call of Nov 13, F80), as every other
         owner change is; in its bundle -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="SALES_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0367" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="SALES_OWNER_CHANGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="SALES_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <!-- Sales' lifecycle participant (owner contract, design-admin §14; F54): the open leads and opportunities a departing user owns and
         the accounts they manage (quotes join in P7), through Mantle's own services on the owned-resource contract
@@ -358,8 +358,8 @@ along with this software (see the LICENSE.md file). If not, see
         for every Sales user and the administrator, as Customer Service's and Purchasing's users hold it: a read of the product master
         only; prices beyond a quote line's own stay Products' PRICE_VIEW, cost and stock actions their owners' (impl-sales §2). The
         quote services are Mantle's guarded ones, called by the root's screens (its inheritable grant), so no service row is added. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0752" userGroupId="BOSS_SALES" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0755" userGroupId="BOSS_SALES_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <!-- ===== end of Sales P7 ===== -->
@@ -368,7 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- SALES_APPROVE for the approver (F43, §4: granted with its screens): it decides quote exceptions (decide#Quote) and, filed by
         Customer Service, commercial order changes (OrderChangeServices decides them under SALES_APPROVE), from Approvals; in its
         bundle. No other Sales group holds it, the administrator neither (§4 Nov 13). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_APPROVE" userPermissionId="SALES_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0775" userGroupId="BOSS_SALES_APPROVE" userPermissionId="SALES_APPROVE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_APPROVE" userPermissionId="SALES_APPROVE" capabilityKindEnumId="CpkEdit"/>
     <!-- Approvals (design §5; Sales/Quotes/Approvals.xml): denied to the root user group, ALWAYS for the approver with the root's filter
         sets; the administrator and ADMIN open it through their ALWAYS on the root. The screen and its menu also ask SALES_APPROVE,
@@ -424,7 +424,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ORDER_APPROVE for the approver (F43, §4: granted with its screens), beside its SALES_ORDER_APPROVE (P1): it approves a sales order
         of a seller whose approval setting is off (approve#Order as built) and releases a Manual hold; SALES_ORDER_APPROVE approves one
         of a seller whose setting is on. In its bundle. No other Sales group holds it, the administrator neither (§4 Nov 13). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_APPROVE" userPermissionId="ORDER_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0774" userGroupId="BOSS_SALES_APPROVE" userPermissionId="ORDER_APPROVE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_APPROVE" userPermissionId="ORDER_APPROVE" capabilityKindEnumId="CpkEdit"/>
     <!-- Insights' attention providers (owner contract with Insights, design-insights §3, on Commerce's rows in BossSetupData11AttentionAndAdministration.xml): Sales'
         counts, each the count of the scoped list it opens (mantle.order.SalesOrderServices.get#SalesWorkSummary), shown to a viewer
@@ -463,8 +463,8 @@ along with this software (see the LICENSE.md file). If not, see
         applies a commercial order change the sales approver decided (mantle.order.OrderChangeServices, SalesOrderChanges.js), placing
         the Change hold its apply uses and releasing that hold; in its bundle. No other Sales group holds them, the administrator
         neither (§4 Nov 13). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_CHANGE" userPermissionId="SALES_ORDER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_CHANGE" userPermissionId="ORDER_CHANGE_HOLD_RELEASE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0778" userGroupId="BOSS_SALES_CHANGE" userPermissionId="SALES_ORDER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0777" userGroupId="BOSS_SALES_CHANGE" userPermissionId="ORDER_CHANGE_HOLD_RELEASE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_CHANGE" userPermissionId="SALES_ORDER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_CHANGE" userPermissionId="ORDER_CHANGE_HOLD_RELEASE" capabilityKindEnumId="CpkEdit"/>
     <!-- Changes (design §6 OrderChanges, Sales/Orders/OrderChanges.xml): denied to the root user group, ALWAYS for the change operator,
@@ -497,7 +497,7 @@ along with this software (see the LICENSE.md file). If not, see
         SALES_TEAM_MANAGE's (the manager's and the administrator's). Forecast, Targets and Target attainment need no area group of their
         own: Forecast is every Sales reader's under Pipeline, Targets is under Settings (BOSS_SAL_SETTINGS) and its tab and screen ask
         SALES_TEAM_MANAGE, Target attainment is under Reports (BOSS_SAL_REPORTS). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_SALES_REP" userPermissionId="SALES_FORECAST_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0795" userGroupId="BOSS_SALES_REP" userPermissionId="SALES_FORECAST_EDIT" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_REP" userPermissionId="SALES_FORECAST_EDIT" capabilityKindEnumId="CpkEdit"/>
     <!-- ===== end of Sales P18 ===== -->
     <!-- ===== Sales P19 (impl-sales P19; design-sales §8 Reports, §1.4 CX-OPS-REPORTS, §13.2): reports and Insights registrations ===== -->

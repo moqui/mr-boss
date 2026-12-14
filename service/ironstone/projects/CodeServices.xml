@@ -1185,14 +1185,22 @@ along with this software (see the LICENSE.md file). If not, see
             if (group == null) { ec.message.addError(ec.resource.expand('No user group ${userGroupId}', '', {userGroupId})); return }
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
-                const current = Array.from(ec.entity.find('moqui.security.UserGroupPermission').condition({userGroupId, userPermissionId: 'SSH_GIT'})
-                        .conditionDate('fromDate', 'thruDate', null).list())
+                const periods = Array.from(ec.entity.find('moqui.security.UserGroupPermission')
+                        .condition({userGroupId, userPermissionId: 'SSH_GIT'}).list())
+                const now = ec.user.timestampMillis(ec.user.nowTimestamp)
                 if (grant === 'Y' || grant === true) {
-                    if (!current.length) ec.service.sync().name('create#moqui.security.UserGroupPermission').parameters({userGroupId, userPermissionId: 'SSH_GIT',
-                        fromDate: ec.user.nowTimestamp}).call()
+                    const identity = ec.resource.script('component://framework/service/org/moqui/admin/Identity.js')
+                    const gap = identity.grantWindow(periods, now)
+                    if (gap) ec.service.sync().name('create#moqui.security.UserGroupPermission')
+                            .parameters({userGroupId, userPermissionId: 'SSH_GIT', fromDate: gap.fromDate, thruDate: gap.thruDate}).call()
                     if (!ec.message.hasError()) message = ec.resource.expand('${group} may use git over SSH', '', {group: group.description || userGroupId})
                 } else {
-                    for (const row of current) { row.thruDate = ec.user.nowTimestamp; row.update() }
+                    for (const row of periods) {
+                        if (ec.user.timestampMillis(row.fromDate) > now ||
+                                (row.thruDate != null && ec.user.timestampMillis(row.thruDate) <= now)) continue
+                        row.thruDate = now
+                        row.update()
+                    }
                     message = ec.resource.expand('${group} may no longer use git over SSH', '', {group: group.description || userGroupId})
                 }
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }

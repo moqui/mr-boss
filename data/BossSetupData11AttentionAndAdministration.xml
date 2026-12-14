@@ -223,14 +223,14 @@ along with this software (see the LICENSE.md file). If not, see
             transferService="ironstone.admin.LifecycleServices.transfer#Assignments" resourceParameter="assignmentKind"
             requiredPermission="ADMIN_IDENTITY_VIEW" sequenceNum="50"/>
     <!-- the owner changes the participants' services check for another user's resources -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="DRIVE_OWNER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="EMAIL_ACCOUNT_OWNER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="CALENDAR_OWNER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="CONTACT_BOOK_OWNER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="DRIVE_OWNER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="EMAIL_ACCOUNT_OWNER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="CALENDAR_OWNER_CHANGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="CONTACT_BOOK_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0382" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="DRIVE_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0383" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="EMAIL_ACCOUNT_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0380" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="CALENDAR_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0381" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="CONTACT_BOOK_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0361" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="DRIVE_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0362" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="EMAIL_ACCOUNT_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0359" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="CALENDAR_OWNER_CHANGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0360" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="CONTACT_BOOK_OWNER_CHANGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="DRIVE_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="EMAIL_ACCOUNT_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="CALENDAR_OWNER_CHANGE" capabilityKindEnumId="CpkEdit"/>
@@ -272,8 +272,8 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <!-- Organization Constitution edits are the configuration administrator's (design §1.1), with Mantle's ORG_CONSTITUTION_EDIT in
         the organizations it works in; the instance's document stays the sealed ADMIN_CONSTITUTION_GLOBAL's (ADMIN) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_CONFIGURE" userPermissionId="ORG_CONSTITUTION_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ORG_CONSTITUTION_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0373" userGroupId="BOSS_ADMIN_CONFIGURE" userPermissionId="ORG_CONSTITUTION_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0364" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ORG_CONSTITUTION_EDIT" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_CONFIGURE" userPermissionId="ORG_CONSTITUTION_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ORG_CONSTITUTION_EDIT" capabilityKindEnumId="CpkEdit"/>
     <!-- Admin's own settings index entries (impl-admin P2's "For the lead"): organizations and the Constitution, each shown to a user

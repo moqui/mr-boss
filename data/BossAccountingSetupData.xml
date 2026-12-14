@@ -20,94 +20,94 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING_READ" description="Accounting financial reader"/>
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING" description="Accounting app users (the launcher)"/>
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING_AR" description="Accounts receivable"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="RECEIVABLE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="RECEIVABLE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0314" userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="RECEIVABLE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0315" userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="RECEIVABLE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0313" userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0312" userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING_AP" description="Accounts payable"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYABLE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYABLE_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="INVOICE_HOLD" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="INVOICE_MATCH" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="SUPPLIER_TERMS_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0295" userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYABLE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0297" userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0298" userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0296" userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYABLE_IMPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0293" userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="INVOICE_HOLD" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0294" userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="INVOICE_MATCH" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0300" userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="SUPPLIER_TERMS_EDIT" fromDate="0"/>
     <!-- People P27 review (the user's call of Nov 13, 2026): payroll finance approves and pays payroll invoices; Accounting's payables
         and payment-run permissions with PAYROLL_VIEW, so it reads the payroll-origin documents (AC-23,
         mantle/account/PayrollOrigin.js) no other finance group does. It makes no pay: People's payroll groups do. -->
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING_PAYROLL" description="Payroll finance"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYABLE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_NUMBER_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="INVOICE_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="INVOICE_HOLD" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_RUN_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYROLL_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0324" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYABLE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0325" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0329" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0326" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0327" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_NUMBER_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0322" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="INVOICE_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0323" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="INVOICE_HOLD" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0328" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_RUN_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0330" userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYROLL_VIEW" fromDate="0"/>
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING_MATCH" description="Bill matching"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_MATCH" userPermissionId="INVOICE_MATCH" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0320" userGroupId="BOSS_ACCOUNTING_MATCH" userPermissionId="INVOICE_MATCH" fromDate="0"/>
     <!-- a match operator reads the bills it matches -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_MATCH" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0321" userGroupId="BOSS_ACCOUNTING_MATCH" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING_TREASURY" description="Treasury: payments and banking"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_NUMBER_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="BANK_RECONCILE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="BUDGET_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0337" userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0339" userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_NUMBER_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0340" userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0335" userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="BANK_RECONCILE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0336" userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0317" userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0316" userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0319" userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0318" userGroupId="BOSS_ACCOUNTING_GL" userPermissionId="BUDGET_EDIT" fromDate="0"/>
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING_TAX" description="Tax statements"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_TAX" userPermissionId="TAX_STATEMENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0334" userGroupId="BOSS_ACCOUNTING_TAX" userPermissionId="TAX_STATEMENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0331" userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0333" userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0332" userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
     <moqui.security.UserGroup userGroupId="BOSS_ACCOUNTING_APPROVE" description="Finance approvers"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="INVOICE_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="INVOICE_HOLD_RELEASE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="PAYMENT_RUN_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="FISCAL_CLOSE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="CREDIT_HOLD_RELEASE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="BUDGET_OVERRIDE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="BUDGET_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="RETURN_CREDIT_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="PRODUCTION_COST_POST" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0301" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0307" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="INVOICE_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0308" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="INVOICE_HOLD_RELEASE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0309" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="PAYMENT_RUN_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0306" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="FISCAL_CLOSE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0304" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="CREDIT_HOLD_RELEASE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0305" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0303" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="BUDGET_OVERRIDE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0302" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="BUDGET_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0311" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="RETURN_CREDIT_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0310" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="PRODUCTION_COST_POST" fromDate="0"/>
     <!-- the finance administrator's ACCOUNTING_ADMIN works in its holder's own organizations; ACCOUNTING_ALL_ORGANIZATIONS
         (every internal organization) is ADMIN's alone (SEC-BOS-02, mr-mantle 10-seed/Accounting.xml) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_ADMIN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="RECEIVABLE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="BANK_RECONCILE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="BUDGET_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="BUDGET_OVERRIDE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="BUDGET_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="CREDIT_HOLD_RELEASE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="FISCAL_CLOSE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="FISCAL_REOPEN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="INVOICE_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="INVOICE_HOLD" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="INVOICE_HOLD_RELEASE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="INVOICE_MATCH" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYABLE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYABLE_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYMENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYMENT_NUMBER_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYMENT_RUN_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PRODUCTION_COST_POST" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="RECEIVABLE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="RETURN_CREDIT_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="SUPPLIER_TERMS_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="TAX_STATEMENT_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="RECEIVABLE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0264" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_ADMIN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0265" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0266" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0281" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYABLE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0285" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYMENT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0289" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="RECEIVABLE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0267" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="BANK_RECONCILE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0269" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="BUDGET_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0270" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="BUDGET_OVERRIDE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0268" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="BUDGET_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0271" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="CREDIT_HOLD_RELEASE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0272" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="CUSTOMER_CREDIT_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0273" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="FISCAL_CLOSE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0274" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="FISCAL_REOPEN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0275" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="INVOICE_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0276" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="INVOICE_HOLD" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0277" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="INVOICE_HOLD_RELEASE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0278" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="INVOICE_MATCH" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0279" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYABLE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0280" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYABLE_IMPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0282" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYMENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0283" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYMENT_NUMBER_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0284" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PAYMENT_RUN_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0286" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PRODUCTION_COST_POST" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0287" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0288" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="RECEIVABLE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0290" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="RETURN_CREDIT_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0291" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="SUPPLIER_TERMS_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0292" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="TAX_STATEMENT_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0716" userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="RECEIVABLE_EDIT" fromDate="0"/>
     <artifactGroups artifactGroupId="BOSS_ACCOUNTING_ACCESS" description="Accounting root and guarded services">
         <artifacts artifactName="component://mr-boss/screen/Accounting.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
         <artifacts artifactName="ironstone\.accounting\..*" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
@@ -581,7 +581,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- mr-pass impl-shop P5 (X4, F15; design-accounting treasury): the payment operator releases an order's Payment hold
         (OrderHoldType OhtPayment: a capture that failed, or an amount or account mismatch after placement), which Commerce
         shows; Mantle seeds PAYMENT_HOLD_RELEASE with its ADMIN grant -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_HOLD_RELEASE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0338" userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_HOLD_RELEASE" fromDate="0"/>
     <!-- CalcGrid's accounting access profile (mr-mantle data/10-seed/Accounting.xml; mr-moqui docs/tools/Database.md, CalcGrid and
         access profiles; plans/archive/IronCalc-DB2.md CG5) for the finance groups that read the books (ACCOUNTING_VIEW: the
         administrators, general ledger posting and the financial readers): invoices, payments, financial accounts, ledger

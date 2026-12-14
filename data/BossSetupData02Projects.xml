@@ -206,7 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
             authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
     <!-- the Mantle permission that makes the project services see a client's part only (mantle.work.ProjectServices
         get#ClientProjectInfo, get#VisibleProjectInfo; CommunicationServices get#RecordLinkInfo, get#RecordTimeline) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_CLIENT" userPermissionId="PROJECT_CLIENT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0712" userGroupId="BOSS_PROJECT_CLIENT" userPermissionId="PROJECT_CLIENT" fromDate="0"/>
     <!-- a client's Hours tab of ProjectDetail (impl-projects.md P10b; design-projects.md §4 ProjectTime): for the client group only,
         replacing the file's own item, so no internal user lists or opens it; the project's hours by week and work item when it
         shares them, without rates (ironstone.projects.TimeServices.get#ClientHours) -->
@@ -217,7 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
         rooms (members too), public rooms they are not in, others' presence, the records drive over the screens, WebDAV and SFTP
         (FileServices.get#DriveAccess), and every agent feature (Assist, chat agents, AI tasks, A2A: the Agent* permissions are
         withheld from them and the model calls refused), whatever get#RecordLinkInfo says of a record -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_CLIENT" userPermissionId="EXTERNAL_USER" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0711" userGroupId="BOSS_PROJECT_CLIENT" userPermissionId="EXTERNAL_USER" fromDate="0"/>
     <!-- Projects' link of the WorkItemAssigned topic that Mantle seeds and sends (mantle.work.TaskServices.notify#TaskAssigned): the
         work item in Projects, for the email; the tray opens the record's screen (ironstone.commons.PaletteServices.get#RecordLink) -->
     <moqui.security.user.NotificationTopic topic="WorkItemAssigned" linkTemplate="/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=${workEffortId}"/>
@@ -278,25 +278,25 @@ along with this software (see the LICENSE.md file). If not, see
         <moqui.screen.form.FormListFindUserGroup userGroupId="BOSS_PROJECT_MANAGER"/>
     </moqui.screen.form.FormListFind>
     <!-- git over SSH needs SSH_GIT, which ALL_USERS cannot hold (mr-moqui plans/Remaining-Work.md) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_TEAM" userPermissionId="SSH_GIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="SSH_GIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0720" userGroupId="BOSS_PROJECT_TEAM" userPermissionId="SSH_GIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0717" userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="SSH_GIT" fromDate="0"/>
     <!-- the Projects managers approve anyone's week when the organization's timesheet policy says any (mantle.work.TimesheetServices;
         under the default policy a week's approvers are the managers of the projects its time is on) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="TIMESHEET_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0718" userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="TIMESHEET_APPROVE" fromDate="0"/>
     <!-- the Projects managers manage money (design-projects.md §1.1): they see and set time entry rates and amounts
         (mantle.work.TimeServices.find#TimeEntries withRates; TimeEntries, ProjectTime; impl-projects.md P6b) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="TIME_ENTRY_RATE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0719" userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="TIME_ENTRY_RATE" fromDate="0"/>
     <!-- an employee's pay rate (the worker rate of an employee's time, an employee's worker pay rate) is the people
         administrators' (Mantle's PAYROLL_VIEW and PAYROLL_EDIT, mantle.humanres.EmploymentServices.get#PayRateAccess): the
         Projects managers see and set client rates and the rates of workers who are not employees -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0659" userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0658" userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_EDIT" fromDate="0"/>
     <!-- the Projects managers decide allocations (design-projects.md §1.1, §9): approve, reject, change and staff them, and allocate at
         once (mantle.work.ResourceServices; impl-projects.md P7); a project's own managers request allocations on it -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="ALLOCATION_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0713" userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="ALLOCATION_APPROVE" fromDate="0"/>
     <!-- the Projects managers set milestone gates, send estimates and record a client's decision on a gate for the projects they see
         (mantle.work.ProjectServices, impl-projects.md P8b); until client users sign in (P10) the client's approval is recorded so -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="MILESTONE_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0714" userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="MILESTONE_APPROVE" fromDate="0"/>
     <!-- a client invoice by email (ironstone.projects.BillingServices.send#Invoice, impl-projects.md P8a): from the vendor's billing address, the
         subject, the body and the PDF passed by the service (subject, fromAddress, fromName in bodyParameters) -->
     <moqui.basic.email.EmailTemplate emailTemplateId="BOSS_PROJECT_INVOICE" description="Project Client Invoice" emailServerId="SYSTEM"

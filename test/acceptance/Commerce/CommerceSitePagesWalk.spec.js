@@ -62,9 +62,7 @@ const publisherMembership = thruDate =>
             .list()
         if (!rows.length) throw new Error("the demo publisher has no membership in BOSS_COMMERCE_PUBLISHER")
         for (const row of rows) call("update#moqui.security.UserGroupMember", {
-            userGroupId: row.userGroupId,
-            userId: row.userId,
-            fromDate: row.fromDate,
+            userGroupMemberId: row.userGroupMemberId,
             thruDate
         })
     })

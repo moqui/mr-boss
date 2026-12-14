@@ -356,11 +356,11 @@ feature("Disassembly shows a German user's half kit as 0,5 and reverses it; afte
     when() {
         // the supervisor reads values too while this runs (Accounting's read group), so the preview shows the kit's value
         const finance = {userGroupId: "BOSS_ACCOUNTING_READ", userId: "BOSS_MFG_SUPERVISE", fromDate: ec.user.nowTimestamp}
-        system(() => invoke("create#moqui.security.UserGroupMember", finance))
+        const {userGroupMemberId} = system(() => invoke("create#moqui.security.UserGroupMember", finance))
         try {
             return run()
         } finally {
-            system(() => invoke("delete#moqui.security.UserGroupMember", finance))
+            system(() => invoke("delete#moqui.security.UserGroupMember", {userGroupMemberId}))
         }
         function run() {
             return withKit(kitId =>

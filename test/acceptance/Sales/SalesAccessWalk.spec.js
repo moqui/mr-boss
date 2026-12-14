@@ -948,13 +948,13 @@ feature("finance: no Sales group reads an invoice or a payment, nor sends the in
         // get#SalesOrder lists invoices for a holder of RECEIVABLE_VIEW or ACCOUNTING_VIEW, which ADMIN is not given: john.doe reads
         // the order as an Accounting reader for the while
         const member = {userGroupId: "BOSS_ACCOUNTING_READ", userId: "EX_JOHN_DOE", fromDate: ec.user.nowTimestamp}
-        system(() => ec.service.sync().name("create#moqui.security.UserGroupMember").parameters(member).call())
+        const {userGroupMemberId} = system(() => ec.service.sync().name("create#moqui.security.UserGroupMember").parameters(member).call())
         const controlOrder = direct("john.doe", SO + "get#SalesOrder", {orderId: s.orderId})
         system(() =>
             ec.service
                 .sync()
                 .name("update#moqui.security.UserGroupMember")
-                .parameters(Object.assign({thruDate: ec.user.nowTimestamp}, member))
+                .parameters({userGroupMemberId, thruDate: ec.user.nowTimestamp})
                 .call()
         )
         return {

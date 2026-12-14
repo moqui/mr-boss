@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserPermission userPermissionId="ADMIN_ALL_ORGANIZATIONS" description="Admin of every organization"/>
     <moqui.security.UserPermission userPermissionId="SUPPORT_ALL_ORGANIZATIONS" description="Customer Service in every organization"/>
     <moqui.security.UserPermission userPermissionId="COMMERCE_ALL_ORGANIZATIONS" description="Commerce in every organization"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="PURCHASING_ALL_ORGANIZATIONS" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_ALL_ORGANIZATIONS" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="ADMIN_ALL_ORGANIZATIONS" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="SUPPORT_ALL_ORGANIZATIONS" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0167" userGroupId="ADMIN" userPermissionId="PURCHASING_ALL_ORGANIZATIONS" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0065" userGroupId="ADMIN" userPermissionId="INSIGHTS_ALL_ORGANIZATIONS" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0006" userGroupId="ADMIN" userPermissionId="ADMIN_ALL_ORGANIZATIONS" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0223" userGroupId="ADMIN" userPermissionId="SUPPORT_ALL_ORGANIZATIONS" fromDate="0"/>
 </entity-facade-xml>

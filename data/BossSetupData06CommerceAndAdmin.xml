@@ -164,69 +164,69 @@ along with this software (see the LICENSE.md file). If not, see
         screens open, P3); the manager, merchandiser and store operator read prices (PRICE_VIEW, as Customer Service F87); the
         administrator holds every COMMERCE_* permission with both reads. Operator host allowlists, credentials and other apps'
         financial, price-edit and stock privileges stay their owners' (design §1.1). Later phases append their grants below. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE" userPermissionId="COMMERCE_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0393" userGroupId="BOSS_COMMERCE" userPermissionId="COMMERCE_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0394" userGroupId="BOSS_COMMERCE" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_STORE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0414" userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_STORE_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_PROMOTION_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0413" userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_PROMOTION_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="PRICE_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0415" userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="PRICE_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_MERCHANDISER" userPermissionId="COMMERCE_MERCHANDISE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0416" userGroupId="BOSS_COMMERCE_MERCHANDISER" userPermissionId="COMMERCE_MERCHANDISE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_MERCHANDISER" userPermissionId="PRICE_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0417" userGroupId="BOSS_COMMERCE_MERCHANDISER" userPermissionId="PRICE_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_DESIGNER" userPermissionId="COMMERCE_THEME_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0412" userGroupId="BOSS_COMMERCE_DESIGNER" userPermissionId="COMMERCE_THEME_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_THEME_DEVELOPER" userPermissionId="COMMERCE_THEME_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0426" userGroupId="BOSS_COMMERCE_THEME_DEVELOPER" userPermissionId="COMMERCE_THEME_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_THEME_DEVELOPER" userPermissionId="COMMERCE_THEME_CODE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0425" userGroupId="BOSS_COMMERCE_THEME_DEVELOPER" userPermissionId="COMMERCE_THEME_CODE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_PUBLISHER" userPermissionId="COMMERCE_PUBLISH"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0421" userGroupId="BOSS_COMMERCE_PUBLISHER" userPermissionId="COMMERCE_PUBLISH"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_PUBLISHER" userPermissionId="COMMERCE_THEME_PUBLISH"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0422" userGroupId="BOSS_COMMERCE_PUBLISHER" userPermissionId="COMMERCE_THEME_PUBLISH"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_OPERATOR" userPermissionId="COMMERCE_ORDER_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0418" userGroupId="BOSS_COMMERCE_OPERATOR" userPermissionId="COMMERCE_ORDER_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_OPERATOR" userPermissionId="COMMERCE_RECOVERY"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0419" userGroupId="BOSS_COMMERCE_OPERATOR" userPermissionId="COMMERCE_RECOVERY"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_OPERATOR" userPermissionId="PRICE_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0420" userGroupId="BOSS_COMMERCE_OPERATOR" userPermissionId="PRICE_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_CHANNEL_OPERATOR" userPermissionId="COMMERCE_CHANNEL_OPERATE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0411" userGroupId="BOSS_COMMERCE_CHANNEL_OPERATOR" userPermissionId="COMMERCE_CHANNEL_OPERATE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_SUBSCRIPTION_OPERATOR" userPermissionId="COMMERCE_ORDER_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0423" userGroupId="BOSS_COMMERCE_SUBSCRIPTION_OPERATOR" userPermissionId="COMMERCE_ORDER_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_SUBSCRIPTION_OPERATOR" userPermissionId="COMMERCE_SUBSCRIPTION_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0424" userGroupId="BOSS_COMMERCE_SUBSCRIPTION_OPERATOR" userPermissionId="COMMERCE_SUBSCRIPTION_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0408" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_STORE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0403" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_STORE_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_MERCHANDISE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0397" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_MERCHANDISE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_PUBLISH"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0401" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_PUBLISH"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_THEME_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0406" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_THEME_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_THEME_CODE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0405" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_THEME_CODE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_THEME_PUBLISH"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0407" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_THEME_PUBLISH"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_ORDER_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0398" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_ORDER_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_RECOVERY"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0402" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_RECOVERY"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_PROMOTION_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0400" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_PROMOTION_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_CHANNEL_OPERATE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0396" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_CHANNEL_OPERATE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_SUBSCRIPTION_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0404" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_SUBSCRIPTION_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0410" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="PRICE_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0409" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="PRICE_VIEW"
             fromDate="0"/>
     <!-- Commerce P1 (impl-commerce F50): the store filter. The organization filters limit ProductStore by its organization only
         (MANTLE_USER_ORG_D), so a store-limited staff member (a current StoreStaff ProductStoreParty row) would see every
@@ -265,11 +265,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COM_RECORD_LINK_ADMIN" entityFilterSetId="COMMERCE_STORE"/>
     <!-- Commerce P6 review (F-P6-3): the administrator, whose authorizations carry the active organization filter, works every
         organization's stores (the active one's when one is active) in Mantle's store services too, as in Commerce.js -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_ALL_ORGANIZATIONS"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0395" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_ALL_ORGANIZATIONS"
             fromDate="0"/>
     <!-- Shop P8 (impl-commerce F108): resolving a stuck Shop placement (retry it, or release or refund its kept payment) is the
         Commerce administrator's; the store operators read it in CartDetail -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_PLACEMENT_RESOLVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0399" userGroupId="BOSS_COMMERCE_ADMIN" userPermissionId="COMMERCE_PLACEMENT_RESOLVE"
             fromDate="0"/>
     <!-- Admin P1 (impl-admin P1, F1, F2; design-admin §1.1): the root user group and the capability groups; the administrator group
         BOSS_ADMIN_ADMIN is above. Groups are not nested: an Admin user is in BOSS_USERS, BOSS_ADMIN and a capability group, the
@@ -349,68 +349,68 @@ along with this software (see the LICENSE.md file). If not, see
         ADMIN_BACKUP_DOWNLOAD, which the identity operator and backup operator "additionally need", and ADMIN_CONSTITUTION_GLOBAL
         stay the instance administrators' (ADMIN), granted only by a holder. BOSS_ADMIN_PRIVACY has none yet. Later phases append
         their grants below (each data target's domain permission on BOSS_ADMIN_DATA, P15). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_READ" userPermissionId="ADMIN_OVERVIEW_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0392" userGroupId="BOSS_ADMIN_READ" userPermissionId="ADMIN_OVERVIEW_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="ADMIN_IDENTITY_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0379" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="ADMIN_IDENTITY_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="ADMIN_IDENTITY_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0378" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="ADMIN_IDENTITY_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ACCESS" userPermissionId="ADMIN_ACCESS_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0342" userGroupId="BOSS_ADMIN_ACCESS" userPermissionId="ADMIN_ACCESS_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ACCESS" userPermissionId="ADMIN_ACCESS_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0341" userGroupId="BOSS_ADMIN_ACCESS" userPermissionId="ADMIN_ACCESS_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_CONFIGURE" userPermissionId="ADMIN_SETTINGS_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0372" userGroupId="BOSS_ADMIN_CONFIGURE" userPermissionId="ADMIN_SETTINGS_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_CONFIGURE" userPermissionId="ADMIN_SETTINGS_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0371" userGroupId="BOSS_ADMIN_CONFIGURE" userPermissionId="ADMIN_SETTINGS_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_INTEGRATIONS" userPermissionId="ADMIN_CONNECTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0389" userGroupId="BOSS_ADMIN_INTEGRATIONS" userPermissionId="ADMIN_CONNECTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_INTEGRATIONS" userPermissionId="ADMIN_CONNECTION_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0388" userGroupId="BOSS_ADMIN_INTEGRATIONS" userPermissionId="ADMIN_CONNECTION_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_OPERATIONS" userPermissionId="ADMIN_OPERATION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0391" userGroupId="BOSS_ADMIN_OPERATIONS" userPermissionId="ADMIN_OPERATION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_OPERATIONS" userPermissionId="ADMIN_OPERATION_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0390" userGroupId="BOSS_ADMIN_OPERATIONS" userPermissionId="ADMIN_OPERATION_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_DATA" userPermissionId="ADMIN_TRANSFER_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0375" userGroupId="BOSS_ADMIN_DATA" userPermissionId="ADMIN_TRANSFER_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_DATA" userPermissionId="ADMIN_TRANSFER_RUN"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0374" userGroupId="BOSS_ADMIN_DATA" userPermissionId="ADMIN_TRANSFER_RUN"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_AUDIT" userPermissionId="ADMIN_AUDIT_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0368" userGroupId="BOSS_ADMIN_AUDIT" userPermissionId="ADMIN_AUDIT_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_BACKUP" userPermissionId="ADMIN_BACKUP_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0370" userGroupId="BOSS_ADMIN_BACKUP" userPermissionId="ADMIN_BACKUP_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_BACKUP" userPermissionId="ADMIN_BACKUP_RUN"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0369" userGroupId="BOSS_ADMIN_BACKUP" userPermissionId="ADMIN_BACKUP_RUN"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_OVERVIEW_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0354" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_OVERVIEW_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_IDENTITY_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0351" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_IDENTITY_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_IDENTITY_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0350" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_IDENTITY_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_ACCESS_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0344" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_ACCESS_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_ACCESS_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0343" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_ACCESS_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_SETTINGS_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0356" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_SETTINGS_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_SETTINGS_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0355" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_SETTINGS_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_CONNECTION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0349" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_CONNECTION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_CONNECTION_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0348" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_CONNECTION_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_OPERATION_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0353" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_OPERATION_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_OPERATION_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0352" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_OPERATION_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_TRANSFER_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0358" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_TRANSFER_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_TRANSFER_RUN"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0357" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_TRANSFER_RUN"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_AUDIT_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0345" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_AUDIT_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_BACKUP_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0347" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_BACKUP_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_BACKUP_RUN"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0346" userGroupId="BOSS_ADMIN_ADMIN" userPermissionId="ADMIN_BACKUP_RUN"
             fromDate="0"/>
 </entity-facade-xml>

@@ -160,8 +160,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- PEOPLE_EXPENSE_MANAGE (the user's call, impl-people §4, Nov 12, 2026): every expense claim and advance of the user's
         employers, and acting for an employee (a claim made, changed, submitted or cancelled, an advance asked for them), to HR and to
         Accounting's payables group (BOSS_ACCOUNTING_AP, which holds Expense posting), each in its capability bundle -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PEOPLE_HR" userPermissionId="PEOPLE_EXPENSE_MANAGE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PEOPLE_EXPENSE_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0665" userGroupId="BOSS_PEOPLE_HR" userPermissionId="PEOPLE_EXPENSE_MANAGE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0299" userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PEOPLE_EXPENSE_MANAGE" fromDate="0"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_HR" userPermissionId="PEOPLE_EXPENSE_MANAGE" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PEOPLE_EXPENSE_MANAGE" capabilityKindEnumId="CpkSensitive"/>
     <!-- a claim's notice opens the claim where the user may (Commons' openRecord: People's page, else Marble's HR page, MYA-UI-001) -->
@@ -370,7 +370,7 @@ along with this software (see the LICENSE.md file). If not, see
         (create#DisplayAccount's grant proposal). Meant for display accounts: a person given it opens the page, whose punches
         Mantle refuses outside a registered device. -->
     <moqui.security.UserGroup userGroupId="BOSS_PEOPLE_KIOSK" description="People clocking kiosk (display accounts)"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PEOPLE_KIOSK" userPermissionId="PEOPLE_KIOSK_PUNCH" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0671" userGroupId="BOSS_PEOPLE_KIOSK" userPermissionId="PEOPLE_KIOSK_PUNCH" fromDate="0"/>
     <artifactGroups artifactGroupId="BOSS_PPL_KIOSK" description="People: the clocking kiosk's page alone">
         <artifacts artifactName="component://mr-boss/screen/People/Time/ClockingKiosk.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="N"/>
         <artifacts artifactName="component://mr-boss/screen/People/Time/ClockingKiosk.xml/punch" artifactTypeEnumId="AT_XML_SCREEN_TRANS"

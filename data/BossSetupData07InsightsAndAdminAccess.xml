@@ -63,29 +63,29 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserPermission userPermissionId="INSIGHTS_FLOW_EDIT" description="Insights: copy and maintain business flow maps"/>
     <moqui.security.UserPermission userPermissionId="INSIGHTS_SETTINGS_VIEW" description="Insights: see the organization's analytics settings"/>
     <moqui.security.UserPermission userPermissionId="INSIGHTS_SETTINGS_EDIT" description="Insights: change the organization's analytics settings"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_AUTHOR" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_DATASET_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_DATASET_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_DISTRIBUTE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_FLOW_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_SETTINGS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="ADMIN" userPermissionId="INSIGHTS_SETTINGS_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_READ" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_AUTHOR" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_AUTHOR" userPermissionId="INSIGHTS_AUTHOR" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_DATASET_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_DATASET_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_DISTRIBUTE" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_DISTRIBUTE" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_DISTRIBUTE" userPermissionId="INSIGHTS_DISTRIBUTE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_FLOW" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_FLOW" userPermissionId="INSIGHTS_FLOW_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_ADMIN" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_ADMIN" userPermissionId="INSIGHTS_SETTINGS_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_INSIGHTS_ADMIN" userPermissionId="INSIGHTS_SETTINGS_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0074" userGroupId="ADMIN" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0066" userGroupId="ADMIN" userPermissionId="INSIGHTS_AUTHOR" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0068" userGroupId="ADMIN" userPermissionId="INSIGHTS_DATASET_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0067" userGroupId="ADMIN" userPermissionId="INSIGHTS_DATASET_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0071" userGroupId="ADMIN" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0069" userGroupId="ADMIN" userPermissionId="INSIGHTS_DISTRIBUTE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0070" userGroupId="ADMIN" userPermissionId="INSIGHTS_FLOW_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0073" userGroupId="ADMIN" userPermissionId="INSIGHTS_SETTINGS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0072" userGroupId="ADMIN" userPermissionId="INSIGHTS_SETTINGS_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0480" userGroupId="BOSS_INSIGHTS_READ" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0468" userGroupId="BOSS_INSIGHTS_AUTHOR" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0466" userGroupId="BOSS_INSIGHTS_AUTHOR" userPermissionId="INSIGHTS_AUTHOR" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0472" userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0470" userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_DATASET_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0469" userGroupId="BOSS_INSIGHTS_DATA" userPermissionId="INSIGHTS_DATASET_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0475" userGroupId="BOSS_INSIGHTS_DISTRIBUTE" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0474" userGroupId="BOSS_INSIGHTS_DISTRIBUTE" userPermissionId="INSIGHTS_SCHEDULE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0473" userGroupId="BOSS_INSIGHTS_DISTRIBUTE" userPermissionId="INSIGHTS_DISTRIBUTE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0478" userGroupId="BOSS_INSIGHTS_FLOW" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0476" userGroupId="BOSS_INSIGHTS_FLOW" userPermissionId="INSIGHTS_FLOW_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0465" userGroupId="BOSS_INSIGHTS_ADMIN" userPermissionId="INSIGHTS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0464" userGroupId="BOSS_INSIGHTS_ADMIN" userPermissionId="INSIGHTS_SETTINGS_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0463" userGroupId="BOSS_INSIGHTS_ADMIN" userPermissionId="INSIGHTS_SETTINGS_EDIT" fromDate="0"/>
     <!-- The report engine's own artifacts by capability (impl-insights F2, F4, §4): never DASHBOARDS_APP, REPORT_DATASETS_ADMIN, the
         Tools Dashboards screens, the telemetry datasets (org.moqui.report.dataset.otel_*) or git sync. Reading (every Insights
         group): the /moqui/reports REST path the browser panels post to, and the query, document, dataset, dashboard, definition,

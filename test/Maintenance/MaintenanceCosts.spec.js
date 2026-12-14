@@ -27,14 +27,14 @@ feature("the cost reader's Costs tab estimates the air handler's work and links 
         // the Costs tab's one render: the air handler's gasket issued and returned, as the cost reader in Warehouse's root
         // group (a Services cost reader with warehouse read access), the membership removed after
         const member = {userGroupId: "BOSS_WAREHOUSE", userId: "BOSS_MNT_COST", fromDate: ec.user.nowTimestamp}
-        system(() => invoke("create#moqui.security.UserGroupMember", member))
+        const {userGroupMemberId} = system(() => invoke("create#moqui.security.UserGroupMember", member))
         let tab
         try {
             tab = asUser(users.cost, () =>
                 page("WorkOrders/WorkOrderDetail/Costs", {workEffortId: ids.inProgressOrderId, lastStandalone: "true"})
             )
         } finally {
-            system(() => invoke("delete#moqui.security.UserGroupMember", member))
+            system(() => invoke("delete#moqui.security.UserGroupMember", {userGroupMemberId}))
         }
         // without Warehouse: the sources as the screen's service call reads them (its inherited authorization), linked with
         // artifact authorization on as the screen links them

@@ -292,31 +292,31 @@ along with this software (see the LICENSE.md file). If not, see
         under Manufacturing (crosscut §3.5, product readers) reads the master through Products' services, which check
         PRODUCT_CATALOG_VIEW. Every group that reads methods holds it, the plant display not; the Products app stays closed to
         them, and catalog edit, prices and supplier prices stay Products' grants. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_READ" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0608" userGroupId="BOSS_MANUFACTURING_READ" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0591" userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_SCHEDULE" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0617" userGroupId="BOSS_MANUFACTURING_SCHEDULE" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_METHOD" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0579" userGroupId="BOSS_MANUFACTURING_METHOD" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0583" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE"
             userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_OPERATE" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0587" userGroupId="BOSS_MANUFACTURING_OPERATE" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_SUPERVISE" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0621" userGroupId="BOSS_MANUFACTURING_SUPERVISE" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0599" userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT"
             userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0603" userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY"
             userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0595" userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN"
             userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0574" userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0613" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN"
             userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0563" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
     <!-- the record links of the palette, Today and notifications for Manufacturing users (runs, operations, methods, routings
         and work centers route through ironstone.manufacturing's scope) -->
@@ -359,15 +359,15 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- due counts (Mantle's notify#DueCounts, impl-warehouse P10) open the Due saved find of the facility -->
     <moqui.security.user.NotificationTopic topic="WarehouseCountsDue"
             linkTemplate="/qapps/Warehouse/Counts/Counts?view=due&amp;facilityId=${facilityId}"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_CATALOG_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0687" userGroupId="BOSS_PRODUCTS" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0699" userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0698" userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0692" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0691" userGroupId="BOSS_PRODUCTS_ADMIN" userPermissionId="PRODUCT_CATALOG_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0266" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0265" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0287" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0729" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
     <moqui.security.user.NotificationTopic topic="CatalogImportResult" inboxEnumId="NinUpdates" description="Catalog import results" titleTemplate="${title}" showAlert="N" persistOnSend="Y" receiveNotifications="Y" emailNotifications="N" isPrivate="Y" typeString="info"/>
     <!-- Manufacturing P2: the method release requests (mr-mantle 15-seed-initial/Accounting.xml) open the method in Manufacturing -->
     <moqui.security.user.NotificationTopic topic="BomRelease"
@@ -403,16 +403,16 @@ along with this software (see the LICENSE.md file). If not, see
         a draft service line, bill import, the buyer fields of a supplier profile and the return authorization; all four to
         the Purchasing administrator. Both also read supplier prices (SUPPLIER_PRICE_VIEW), which pricing a converted line
         through the shared resolver needs, so the buyer group converts on its own (P14 review). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PURCHASE_ORDER_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PAYABLE_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_PROFILE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_RETURN_AUTHORIZE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_ORDER_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PAYABLE_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_PROFILE_EDIT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_RETURN_AUTHORIZE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0742" userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0730" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0741" userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PURCHASE_ORDER_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0739" userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PAYABLE_IMPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0743" userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_PROFILE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0744" userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_RETURN_AUTHORIZE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0727" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_ORDER_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0722" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PAYABLE_IMPORT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0731" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_PROFILE_EDIT" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0732" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_RETURN_AUTHORIZE" fromDate="0"/>
 
     <!-- Manufacturing P12: an override request opens the schedule on it; a schedule change the operation in its work order -->
     <moqui.security.user.NotificationTopic topic="ProductionScheduleOverride"

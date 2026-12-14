@@ -126,42 +126,42 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Purchasing P1 (impl-purchasing §4, X4): the Mantle permissions of the purchase approver, the planner's supply plan
         run, the buyer's scorecard edit (Manufacturing P14 granted the buyer's other four), and all of them with the policy
         edit to the administrator. The requester and reader groups hold none. Later phases append their grants below. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PURCHASE_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PURCHASE_ORDER_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0736" userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PURCHASE_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0738" userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PURCHASE_ORDER_APPROVE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PURCHASE_HOLD_RELEASE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0737" userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PURCHASE_HOLD_RELEASE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_PLANNER" userPermissionId="SUPPLY_PLAN_RUN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_SCORECARD_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0749" userGroupId="BOSS_PURCHASING_PLANNER" userPermissionId="SUPPLY_PLAN_RUN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0745" userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_SCORECARD_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_APPROVE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_ORDER_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0724" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_APPROVE" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0726" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_ORDER_APPROVE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_HOLD_RELEASE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0725" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_HOLD_RELEASE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLY_PLAN_RUN" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_SCORECARD_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0734" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLY_PLAN_RUN" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0733" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_SCORECARD_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_POLICY_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0728" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PURCHASE_POLICY_EDIT"
             fromDate="0"/>
     <!-- Purchasing P14a: the reader reads the supply plan of Replenishment (SUPPLY_PLAN_VIEW); the planner, buyer and
         administrator read it through SUPPLY_PLAN_RUN and PURCHASE_ORDER_EDIT -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_READ" userPermissionId="SUPPLY_PLAN_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0751" userGroupId="BOSS_PURCHASING_READ" userPermissionId="SUPPLY_PLAN_VIEW" fromDate="0"/>
     <!-- run#SupplyPlan explodes a made product's BOM through get#BomExplosion, which needs METHOD_VIEW, so the groups that
         run the plan from Replenishment hold it (F119's rule; impl-purchasing P14a) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_PLANNER" userPermissionId="METHOD_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0746" userGroupId="BOSS_PURCHASING_PLANNER" userPermissionId="METHOD_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0721" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="METHOD_VIEW" fromDate="0"/>
     <!-- Purchasing P2: the catalog read of Product360, SupplierPrices and PriceExplain under Purchasing (crosscut §3.5, §3.21)
         for the groups of the buying lists; the master stays read only there (Products' SharedContext.js Purchasing branch) -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0740" userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_PLANNER" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0747" userGroupId="BOSS_PURCHASING_PLANNER" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0735" userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_READ" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0750" userGroupId="BOSS_PURCHASING_READ" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0723" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
     <!-- Purchasing P3: the shell's quick create of a purchase order (NewPurchaseOrder, at the root: the buying lists' ALWAYS
         on Orders would reach a screen under it) for the buyers and the administrator only, as Manufacturing's new work order
@@ -384,59 +384,59 @@ along with this software (see the LICENSE.md file). If not, see
         administrator holds all of them with the policy edits. The root user group alone (a service reader) holds none; the
         borrowed stock, quality and settlement grants are their owners' groups (crosscut §1.4). Later phases append their
         grants below. -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="SUPPORT_CASE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0450" userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="SUPPORT_CASE_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="ORDER_CHANGE_REQUEST"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0448" userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="ORDER_CHANGE_REQUEST"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="CUSTOMER_CREDIT_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0447" userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="CUSTOMER_CREDIT_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="SUPPORT_CASE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0455" userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="SUPPORT_CASE_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="SUPPORT_CASE_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0456" userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="SUPPORT_CASE_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="RETURN_EXCEPTION_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0454" userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="RETURN_EXCEPTION_APPROVE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="ORDER_CHANGE_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0452" userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="ORDER_CHANGE_APPROVE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="WARRANTY_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0458" userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="WARRANTY_APPROVE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="SUPPORT_CONTACT_INVITE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0457" userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="SUPPORT_CONTACT_INVITE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="ORDER_CHANGE_APPLY"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0459" userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="ORDER_CHANGE_APPLY"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="ORDER_CHANGE_HOLD_RELEASE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0460" userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="ORDER_CHANGE_HOLD_RELEASE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_RETURN_AUTHORIZER" userPermissionId="RETURN_AUTHORIZE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0462" userGroupId="BOSS_CUSTOMER_SERVICE_RETURN_AUTHORIZER" userPermissionId="RETURN_AUTHORIZE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_KNOWLEDGE" userPermissionId="SUPPORT_KNOWLEDGE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0451" userGroupId="BOSS_CUSTOMER_SERVICE_KNOWLEDGE" userPermissionId="SUPPORT_KNOWLEDGE_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_CASE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0440" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_CASE_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="ORDER_CHANGE_REQUEST"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0434" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="ORDER_CHANGE_REQUEST"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="CUSTOMER_CREDIT_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0430" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="CUSTOMER_CREDIT_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_CASE_MANAGE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0441" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_CASE_MANAGE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="RETURN_EXCEPTION_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0438" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="RETURN_EXCEPTION_APPROVE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="ORDER_CHANGE_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0432" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="ORDER_CHANGE_APPROVE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="WARRANTY_APPROVE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0445" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="WARRANTY_APPROVE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_CONTACT_INVITE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0442" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_CONTACT_INVITE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="ORDER_CHANGE_APPLY"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0431" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="ORDER_CHANGE_APPLY"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="ORDER_CHANGE_HOLD_RELEASE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0433" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="ORDER_CHANGE_HOLD_RELEASE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="RETURN_AUTHORIZE"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0437" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="RETURN_AUTHORIZE"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_KNOWLEDGE_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0443" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_KNOWLEDGE_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_POLICY_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0444" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="SUPPORT_POLICY_EDIT"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="RETURN_POLICY_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0439" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="RETURN_POLICY_EDIT"
             fromDate="0"/>
     <!-- Customer Service P2: the case topics Mantle sends (mantle.request.SupportCaseServices, F44) open the case -->
     <moqui.security.user.NotificationTopic topic="SupportCaseAssigned" linkTemplate="/qapps/CustomerService/Cases/CaseDetail?requestId=${requestId}"/>
@@ -482,7 +482,7 @@ along with this software (see the LICENSE.md file). If not, see
         team's as its manager, mantle.work.CalendarServices.store#WorkingHours) -->
     <moqui.security.user.NotificationTopic topic="SupportCaseSlaWarning" linkTemplate="/qapps/CustomerService/Cases/CaseDetail?requestId=${requestId}&amp;tab=sla"/>
     <moqui.security.user.NotificationTopic topic="SupportCaseSlaBreach" linkTemplate="/qapps/CustomerService/Cases/CaseDetail?requestId=${requestId}&amp;tab=sla"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="WORKING_HOURS_EDIT"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0446" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="WORKING_HOURS_EDIT"
             fromDate="0"/>
     <!-- Customer Service P5: a case no eligible agent could take (Mantle's assign#Case, SupportCaseUnassigned) opens the case
         for its queue team's managers -->
@@ -492,13 +492,13 @@ along with this software (see the LICENSE.md file). If not, see
         price and policy off in this context), and price read (Product360's Prices and PriceExplain) for the agent, manager,
         order desk and administrator; the service reader reads no price. The Products app stays closed to them (its root
         authorization). -->
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0429" userGroupId="BOSS_CUSTOMER_SERVICE" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0436" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="PRODUCT_CATALOG_VIEW"
             fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="PRICE_VIEW" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0449" userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0453" userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" userPermissionId="PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0461" userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="PRICE_VIEW" fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0435" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="PRICE_VIEW" fromDate="0"/>
     <!-- Customer Service P10: an order change to decide (Mantle's OrderChangeApproval, sent to ORDER_CHANGE_APPROVE holders of
         the order's organization, and SALES_APPROVE holders for a commercial kind) opens where Commons' record-link resolver sends
         each recipient (impl-sales P9, F58: one link for every recipient, resolved per user through PaletteServices.get#RecordLink's
