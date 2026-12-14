@@ -229,7 +229,7 @@ feature("the call-context provider pops the caller's party and open requests for
                     fromDate: new Date(Date.now() - 60000) })
             }
             store("mantle.request.Request", { requestId: CTXREQ, requestName: "Ctxtest broken widget", statusId: "ReqSubmitted", requestDate: new Date() })
-            store("mantle.request.RequestParty", { requestId: CTXREQ, partyId: CTXOWN, roleTypeId: "Customer", fromDate: new Date(Date.now() - 60000) })
+            store("mantle.request.RequestParty", { requestPartyId: CTXREQ + "_C", requestId: CTXREQ, partyId: CTXOWN, roleTypeId: "Customer", fromDate: new Date(Date.now() - 60000) })
         })
         const ask = (number) => sys(() => call("org.moqui.ui.ShellServices.call#Providers", { hook: "call-context", parameters: { number } })) || {}
         const boss = (out) => (out.results || []).find((r) => r.sourceId == "boss.parties") || {}

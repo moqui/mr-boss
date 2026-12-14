@@ -147,6 +147,8 @@ feature("ReturnDetail's audience: settlement for F only, receipt for W only, the
     },
     then({agent, authorizer, finance, warehouse}) {
         agent.rh.statusId == "ReturnApproved"
+        !!agent.rh.returnPartyId
+        agent.rh.returnPartyId == authorizer.rh.returnPartyId
         !agent.settlement.reader
         !agent.rh.canAuthorize && !agent.rh.canIssueLabel && !agent.rh.canSettle
         authorizer.rh.canIssueLabel

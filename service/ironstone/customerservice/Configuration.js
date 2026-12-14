@@ -121,7 +121,7 @@ function serviceTeam(p) {
                 roleText: row.fromRoleTypeId === "Manager" ? "Manager" : "Agent",
                 fromText: dayText(row.fromDate),
                 openCaseCount: find("mantle.request.support.CaseRequestParty", {partyId: row.fromPartyId, roleTypeId: "Assignee"})
-                    .condition("thruDate", null)
+                    .conditionDate("fromDate", "thruDate", null)
                     .condition("statusId", "in", openStatuses)
                     .count()
             }))

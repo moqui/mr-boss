@@ -143,24 +143,24 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.Request requestId="BOSS_MNT_REQ_AHU" requestTypeEnumId="RqtMaintenance" statusId="ReqReviewed" priority="2"
             requestName="Air handler dripping water" description="Water on the floor under the air handler in the mechanical room"
             requestDate="2026-11-10 07:30:00" filedByPartyId="BOSS_MNT_REQUESTER" requestResolutionEnumId="RrUnresolved"/>
-    <mantle.request.RequestParty requestId="BOSS_MNT_REQ_AHU" partyId="BOSS_MNT_REQUESTER" roleTypeId="Reporter" fromDate="2026-11-10 07:30:00"/>
-    <mantle.request.RequestParty requestId="BOSS_MNT_REQ_AHU" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 07:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_01" requestId="BOSS_MNT_REQ_AHU" partyId="BOSS_MNT_REQUESTER" roleTypeId="Reporter" fromDate="2026-11-10 07:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_02" requestId="BOSS_MNT_REQ_AHU" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 07:30:00"/>
     <mantle.request.RequestRecord requestId="BOSS_MNT_REQ_AHU" recordEntityName="mantle.product.asset.Asset" recordId="BOSS_MNT_AIR_HANDLER"
             linkedDate="2026-11-10 07:30:00"/>
     <mantle.request.RequestWorkEffort requestId="BOSS_MNT_REQ_AHU" workEffortId="BOSS_MNT_WO_AHU"/>
     <mantle.request.Request requestId="BOSS_MNT_REQ_AHU2" requestTypeEnumId="RqtMaintenance" statusId="ReqReviewed" priority="5"
             requestName="Air handler rattles" requestDate="2026-11-10 07:45:00" filedByPartyId="BOSS_MNT_READER"
             requestResolutionEnumId="RrUnresolved"/>
-    <mantle.request.RequestParty requestId="BOSS_MNT_REQ_AHU2" partyId="BOSS_MNT_READER" roleTypeId="Reporter" fromDate="2026-11-10 07:45:00"/>
-    <mantle.request.RequestParty requestId="BOSS_MNT_REQ_AHU2" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 07:45:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_03" requestId="BOSS_MNT_REQ_AHU2" partyId="BOSS_MNT_READER" roleTypeId="Reporter" fromDate="2026-11-10 07:45:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_04" requestId="BOSS_MNT_REQ_AHU2" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 07:45:00"/>
     <mantle.request.RequestRecord requestId="BOSS_MNT_REQ_AHU2" recordEntityName="mantle.product.asset.Asset" recordId="BOSS_MNT_AIR_HANDLER"
             linkedDate="2026-11-10 07:45:00"/>
     <mantle.request.RequestWorkEffort requestId="BOSS_MNT_REQ_AHU2" workEffortId="BOSS_MNT_WO_AHU"/>
     <mantle.request.Request requestId="BOSS_MNT_REQ_COMP" requestTypeEnumId="RqtMaintenance" statusId="ReqSubmitted" priority="2"
             requestName="Compressor leaking oil" description="A puddle of oil under the compressor"
             requestDate="2026-11-11 06:50:00" filedByPartyId="BOSS_MNT_REQUESTER" requestResolutionEnumId="RrUnresolved"/>
-    <mantle.request.RequestParty requestId="BOSS_MNT_REQ_COMP" partyId="BOSS_MNT_REQUESTER" roleTypeId="Reporter" fromDate="2026-11-11 06:50:00"/>
-    <mantle.request.RequestParty requestId="BOSS_MNT_REQ_COMP" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-11 06:50:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_05" requestId="BOSS_MNT_REQ_COMP" partyId="BOSS_MNT_REQUESTER" roleTypeId="Reporter" fromDate="2026-11-11 06:50:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_06" requestId="BOSS_MNT_REQ_COMP" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-11 06:50:00"/>
     <mantle.request.RequestRecord requestId="BOSS_MNT_REQ_COMP" recordEntityName="mantle.product.asset.Asset" recordId="BOSS_MNT_COMPRESSOR"
             linkedDate="2026-11-11 06:50:00"/>
 
@@ -434,7 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.Request requestId="BOSS_MNT_PREQ_MOTOR" requestTypeEnumId="RqtPurchase" statusId="ReqInProgress"
             requestName="Rewind the compressor motor" description="For maintenance work order BOSS_MNT_WO_MOTOR"
             requestDate="2026-11-10 09:00:00" responseRequiredDate="2026-11-20 00:00:00" currencyUomId="USD" filedByPartyId="BOSS_MNT_PLANNER"/>
-    <mantle.request.RequestParty requestId="BOSS_MNT_PREQ_MOTOR" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 09:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_62_07" requestId="BOSS_MNT_PREQ_MOTOR" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal" fromDate="2026-11-10 09:00:00"/>
     <mantle.request.RequestItem requestId="BOSS_MNT_PREQ_MOTOR" requestItemSeqId="01" statusId="ReqInProgress" productId="BOSS_MNT_PRD_REWIND"
             description="Motor rewind (outside service)" quantity="1" quantityUomId="OTH_ea" requiredByDate="2026-11-20 00:00:00"
             supplierPartyId="BOSS_MNT_SUP_REWIND"/>
@@ -442,7 +442,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.requirement.Requirement requirementId="BOSS_MNT_RQMT_REWIND" requirementTypeEnumId="RqTpProduct" statusId="RqmtStOrdered"
             productId="BOSS_MNT_PRD_REWIND" description="Motor rewind (outside service)" quantity="1" requiredByDate="2026-11-20 00:00:00"/>
     <mantle.request.requirement.RequirementRequestItem requirementId="BOSS_MNT_RQMT_REWIND" requestId="BOSS_MNT_PREQ_MOTOR" requestItemSeqId="01"/>
-    <mantle.request.requirement.RequirementParty requirementId="BOSS_MNT_RQMT_REWIND" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal"
+    <mantle.request.requirement.RequirementParty requirementPartyId="BOSS_RQMP_62_01" requirementId="BOSS_MNT_RQMT_REWIND" partyId="ORG_ZIZI_SERVICES" roleTypeId="OrgInternal"
             fromDate="2026-11-10 09:00:00"/>
     <mantle.order.OrderHeader orderId="BOSS_MNT_PO_REWIND" orderName="Compressor motor rewind" statusId="OrderPlaced"
             entryDate="2026-11-11 10:00:00" placedDate="2026-11-11 10:00:00" currencyUomId="USD" grandTotal="480"/>

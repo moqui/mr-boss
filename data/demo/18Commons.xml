@@ -23,9 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
             requestName="Set up the shared team calendar" priority="3" requestDate="2026-10-01 09:00:00"
             requestResolutionEnumId="RrUnresolved" filedByPartyId="EX_JOHN_DOE"
             description="The team needs one calendar for meetings and time off, with everyone able to add events."/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_REQUEST" partyId="EX_JOHN_DOE" roleTypeId="Reporter" fromDate="2026-10-01 09:00:00"/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_REQUEST" partyId="EX_JOHN_DOE" roleTypeId="Assignee" fromDate="2026-10-01 09:00:00"/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_REQUEST" partyId="ORG_ACME_BA" roleTypeId="Customer" fromDate="2026-10-01 09:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_18_01" requestId="BOSS_DEMO_REQUEST" partyId="EX_JOHN_DOE" roleTypeId="Reporter" fromDate="2026-10-01 09:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_18_02" requestId="BOSS_DEMO_REQUEST" partyId="EX_JOHN_DOE" roleTypeId="Assignee" fromDate="2026-10-01 09:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_18_03" requestId="BOSS_DEMO_REQUEST" partyId="ORG_ACME_BA" roleTypeId="Customer" fromDate="2026-10-01 09:00:00"/>
 
     <!-- Commons Calendar and Calendar/EventDetail -->
     <mantle.work.effort.WorkEffort workEffortId="BOSS_DEMO_EVENT" workEffortTypeEnumId="WetEvent" purposeEnumId="WepMeeting"

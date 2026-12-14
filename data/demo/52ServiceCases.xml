@@ -39,36 +39,36 @@ along with this software (see the LICENSE.md file). If not, see
             salesChannelEnumId="ScPhone" requestDate="2026-11-02 09:30:00" requestResolutionEnumId="RrUnresolved"
             filedByPartyId="BOSS_CS_AGENT"
             description="Joe says the thermostat he received reads three degrees high since it was installed."/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_THERMO" partyId="CustJqp" roleTypeId="Customer" fromDate="2026-11-02 09:30:00"/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_THERMO" partyId="BOSS_CS_AGENT" roleTypeId="Assignee" fromDate="2026-11-02 09:30:00"/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_THERMO" partyId="BOSS_CS_AGENT" roleTypeId="Reporter" fromDate="2026-11-02 09:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_01" requestId="BOSS_CS_CASE_THERMO" partyId="CustJqp" roleTypeId="Customer" fromDate="2026-11-02 09:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_02" requestId="BOSS_CS_CASE_THERMO" partyId="BOSS_CS_AGENT" roleTypeId="Assignee" fromDate="2026-11-02 09:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_03" requestId="BOSS_CS_CASE_THERMO" partyId="BOSS_CS_AGENT" roleTypeId="Reporter" fromDate="2026-11-02 09:30:00"/>
     <mantle.request.RequestRecord requestId="BOSS_CS_CASE_THERMO" recordEntityName="mantle.order.OrderHeader" recordId="BOSS_CS_SO_DELIVERED"
             linkedByUserId="BOSS_CS_AGENT" linkedDate="2026-11-02 09:31:00"/>
-    <mantle.request.RequestTag requestId="BOSS_CS_CASE_THERMO" tagEnumId="RtgProduct" fromDate="2026-11-02 09:31:00"/>
+    <mantle.request.RequestTag requestTagId="BOSS_CS_THERMO_PRODUCT" requestId="BOSS_CS_CASE_THERMO" tagEnumId="RtgProduct" fromDate="2026-11-02 09:31:00"/>
     <mantle.request.Request requestId="BOSS_CS_CASE_FILTERS" requestName="When do the replacement filters ship?"
             requestTypeEnumId="RqtSupport" requestCategoryId="BOSS_CS_Q_SUPPORT" statusId="ReqSubmitted" priority="5"
             salesChannelEnumId="ScEmail" requestDate="2026-11-04 14:10:00" requestResolutionEnumId="RrUnresolved"
             filedByPartyId="CustJqp" description="Joe asks when the filters he wants to order will be in stock."/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_FILTERS" partyId="CustJqp" roleTypeId="Customer" fromDate="2026-11-04 14:10:00"/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_FILTERS" partyId="CustJqp" roleTypeId="Reporter" fromDate="2026-11-04 14:10:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_04" requestId="BOSS_CS_CASE_FILTERS" partyId="CustJqp" roleTypeId="Customer" fromDate="2026-11-04 14:10:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_05" requestId="BOSS_CS_CASE_FILTERS" partyId="CustJqp" roleTypeId="Reporter" fromDate="2026-11-04 14:10:00"/>
     <mantle.request.Request requestId="BOSS_CS_CASE_PICK" requestName="Status of order awaiting pick"
             requestTypeEnumId="RqtSupport" requestCategoryId="BOSS_CS_Q_SUPPORT" statusId="ReqWaitingCustomer" priority="6"
             salesChannelEnumId="ScPhone" requestDate="2026-11-03 11:00:00" requestResolutionEnumId="RrUnresolved"
             filedByPartyId="BOSS_CS_AGENT_WH" description="Joe's Distributing asked whether the four filters can ship sooner; we asked for their dock hours."/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_PICK" partyId="JoeDist" roleTypeId="Customer" fromDate="2026-11-03 11:00:00"/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_PICK" partyId="BOSS_CS_AGENT_WH" roleTypeId="Assignee" fromDate="2026-11-03 11:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_06" requestId="BOSS_CS_CASE_PICK" partyId="JoeDist" roleTypeId="Customer" fromDate="2026-11-03 11:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_07" requestId="BOSS_CS_CASE_PICK" partyId="BOSS_CS_AGENT_WH" roleTypeId="Assignee" fromDate="2026-11-03 11:00:00"/>
     <mantle.request.RequestRecord requestId="BOSS_CS_CASE_PICK" recordEntityName="mantle.order.OrderHeader" recordId="BOSS_CS_SO_PICK"
             linkedByUserId="BOSS_CS_AGENT_WH" linkedDate="2026-11-03 11:01:00"/>
     <mantle.request.Request requestId="BOSS_CS_CASE_PRIVACY" requestName="Please delete my account data"
             requestTypeEnumId="RqtPrivacy" requestCategoryId="BOSS_CS_Q_PRIVACY" statusId="ReqSubmitted" priority="3"
             salesChannelEnumId="ScEmail" requestDate="2026-11-04 08:00:00" requestResolutionEnumId="RrUnresolved"
             filedByPartyId="CustJqp" description="Joe asks that the data we hold on him be deleted."/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_PRIVACY" partyId="CustJqp" roleTypeId="Customer" fromDate="2026-11-04 08:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_08" requestId="BOSS_CS_CASE_PRIVACY" partyId="CustJqp" roleTypeId="Customer" fromDate="2026-11-04 08:00:00"/>
     <mantle.request.Request requestId="BOSS_CS_CASE_OTHER" requestName="Office supplies invoice question"
             requestTypeEnumId="RqtSupport" requestCategoryId="BOSS_CS_Q_SERVICES" statusId="ReqSubmitted" priority="5"
             salesChannelEnumId="ScPhone" requestDate="2026-11-04 10:00:00" requestResolutionEnumId="RrUnresolved"
             filedByPartyId="BOSS_CS_SERVICES" description="The Services customer asks about its invoice."/>
-    <mantle.request.RequestParty requestId="BOSS_CS_CASE_OTHER" partyId="BOSS_CS_CUST_OTHER" roleTypeId="Customer" fromDate="2026-11-04 10:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_52_09" requestId="BOSS_CS_CASE_OTHER" partyId="BOSS_CS_CUST_OTHER" roleTypeId="Customer" fromDate="2026-11-04 10:00:00"/>
     <!-- P12: the knowledge author works in the Support team (so sees its cases, for CaseToArticle), and Joe's thermostat case
         has the agent's reply (an outward email, with his name, address and order to take out of an article) and an internal
         note (never put in an article) -->

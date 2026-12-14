@@ -62,7 +62,7 @@ function ownRequestIds(partyId) {
 function requestsInScope(userScope, p = {}) {
     const factory = ec.entity.conditionFactory
     let query = find("mantle.request.RequestAndParty", {requestTypeEnumId: purchaseType, roleTypeId: "OrgInternal"})
-        .condition("thruDate", "is-null", null)
+        .conditionDate("fromDate", "thruDate", null)
         .orderBy("-requestDate")
         .limit(readLimit + 1)
     if (userScope.ownerIds) query = query.condition("partyId", "in", userScope.ownerIds.length ? userScope.ownerIds : ["_NA_"])

@@ -75,6 +75,8 @@ function authorities(p) {
         return Object.assign(lib.plain(row), {
             geoName: geos[row.taxAuthGeoId] || "",
             partyName: parties[row.taxAuthPartyId] || "",
+            taxAuthorityPartyId: registration?.taxAuthorityPartyId || null,
+            registrationRevision: String(registration?.lastUpdatedStamp ?? 0),
             isNexus: registration?.isNexus === "Y" ? "Y" : "N",
             partyTaxId: registration?.partyTaxId || "",
             glAccountId: glAccount?.glAccountId || "",

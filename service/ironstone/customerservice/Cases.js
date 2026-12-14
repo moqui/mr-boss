@@ -71,7 +71,7 @@ function statusFacts(caseWorkflowId, statusId) {
 function assignedTo(partyId) {
     if (!partyId) return []
     return Array.from(
-        find(CASE_PARTY, {partyId, roleTypeId: "Assignee"}).condition("thruDate", null).selectField("requestId").list()
+        find(CASE_PARTY, {partyId, roleTypeId: "Assignee"}).conditionDate("fromDate", "thruDate", null).selectField("requestId").list()
     ).map(row => row.requestId)
 }
 function scopeCondition(userScope) {
@@ -86,7 +86,7 @@ const withParty = (roleTypeId, partyIds) =>
     Array.from(
         find(CASE_PARTY, {roleTypeId})
             .condition("partyId", "in", partyIds)
-            .condition("thruDate", null)
+            .conditionDate("fromDate", "thruDate", null)
             .selectField("requestId")
             .list()
     ).map(row => row.requestId)
@@ -184,7 +184,7 @@ function viewCondition(view, userScope) {
         case "unassigned": {
             const assigned = Array.from(
                 find(CASE_PARTY, {roleTypeId: "Assignee"})
-                    .condition("thruDate", null)
+                    .conditionDate("fromDate", "thruDate", null)
                     .condition("statusId", "in", openStatuses)
                     .condition("requestCategoryId", "in", userScope.queueIds.length ? userScope.queueIds : ["_NA_"])
                     .selectField("requestId")
@@ -225,12 +225,14 @@ function viewCondition(view, userScope) {
 // The display of a page of cases, its parties, queues and tags read in one query each.
 function decorate(list) {
     const ids = list.map(row => row.requestId)
-    const parties = ids.length ? Array.from(find(PARTY).condition("requestId", "in", ids).condition("thruDate", null).list()) : []
+    const parties = ids.length
+        ? Array.from(find(PARTY).condition("requestId", "in", ids).conditionDate("fromDate", "thruDate", null).list())
+        : []
     const roleOf = (requestId, roleTypeId) =>
         parties.find(row => row.requestId === requestId && row.roleTypeId === roleTypeId)?.partyId || null
     const names = lib.partyNames(parties.map(row => row.partyId))
     const tags = ids.length
-        ? Array.from(find("mantle.request.RequestTag").condition("requestId", "in", ids).condition("thruDate", null).list())
+        ? Array.from(find("mantle.request.RequestTag").condition("requestId", "in", ids).conditionDate("fromDate", "thruDate", null).list())
         : []
     const bands = bandRows()
     // P4: each case's running clocks, the one due first shown (its warning or breach colours it)
@@ -371,7 +373,7 @@ function casesQuery(userScope, p) {
         const tagged = Array.from(
             find("mantle.request.RequestTag")
                 .condition("tagEnumId", "in", listOf(p.tagEnumId))
-                .condition("thruDate", null)
+                .conditionDate("fromDate", "thruDate", null)
                 .selectField("requestId")
                 .list()
         ).map(row => row.requestId)
@@ -459,7 +461,7 @@ function queueCounts() {
             const requestCategoryId = queue.requestCategoryId
             const openCount = find(CASE, {requestCategoryId}).condition("statusId", "in", openStatuses).count()
             const assignedCount = find(CASE_PARTY, {roleTypeId: "Assignee", requestCategoryId})
-                .condition("thruDate", null)
+                .conditionDate("fromDate", "thruDate", null)
                 .condition("statusId", "in", openStatuses)
                 .selectField("requestId")
                 .distinct(true)
@@ -733,8 +735,7 @@ function caseDetail(p) {
             linkedText: textOf(link.linkedDate)
         }
     })
-    const tags = rows("mantle.request.RequestTag", {requestId: p.requestId})
-        .filter(tag => !tag.thruDate)
+    const tags = Array.from(find("mantle.request.RequestTag", {requestId: p.requestId}).conditionDate("fromDate", "thruDate", null).list())
         .map(tag => ({tagEnumId: tag.tagEnumId, label: cs.enumText(tag.tagEnumId)}))
     const recent = decorated.customerPartyId
         ? findCases({recentFor: decorated.customerPartyId, excludeRequestId: p.requestId, pageSize: 10}).cases

@@ -973,6 +973,7 @@ function tracker(p) {
         period = periodOf(p, 90)
         requestIds = Array.from(
             find("mantle.request.RequestAndParty", {requestTypeEnumId: "RqtPurchase", roleTypeId: "OrgInternal"})
+                .conditionDate("fromDate", "thruDate", null)
                 .condition("partyId", "in", scope.organizationPartyIds)
                 .condition("requestDate", "greater-equals", new Date(period.from))
                 .condition("requestDate", "less-than", new Date(period.thru))
@@ -1230,6 +1231,7 @@ function orderLineTrace(scope, orderId, orderItemSeqId) {
 function requestChoices(userScope, term, selected) {
     const factory = ec.entity.conditionFactory
     let query = find("mantle.request.RequestAndParty", {requestTypeEnumId: "RqtPurchase", roleTypeId: "OrgInternal"})
+        .conditionDate("fromDate", "thruDate", null)
         .condition("partyId", "in", purchasing.buyerIds(userScope).length ? purchasing.buyerIds(userScope) : ["_NA_"])
         .orderBy("-requestDate")
         .limit(30)

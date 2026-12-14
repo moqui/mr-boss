@@ -90,7 +90,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId}"/>
             <service-call name="mantle.order.ReturnPolicyServices.assign#Return"
-                    in-map="{returnId:returnId, assigneePartyId:assigneePartyId || null}"/>
+                    in-map="{returnId:returnId, assigneePartyId:assigneePartyId || null,
+                        returnPartyId:returnPartyId || null, sourceRevision:sourceRevision}"/>
             <message type="success">Assigned return ${returnId}</message>
         </actions>
         <default-response url="."><parameter name="returnId"/></default-response>
@@ -349,8 +350,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="CsAssignReturn" button-text="Assign" type="default"
                                             title="Assign return ${rh.displayId}" width="480" condition="rh.canAssign">
                                         <form-single name="CsAssignReturnForm" transition="csAssignReturn"
-                                                map="{returnId:returnId, assigneePartyId:rh.assigneePartyId}">
+                                                map="{returnId:returnId, assigneePartyId:rh.assigneePartyId,
+                                                    returnPartyId:rh.returnPartyId, sourceRevision:rh.revision}">
                                             <field name="returnId"><default-field><hidden/></default-field></field>
+                                            <field name="returnPartyId"><default-field><hidden/></default-field></field>
+                                            <field name="sourceRevision"><default-field><hidden/></default-field></field>
                                             <field name="assigneePartyId">
                                                 <default-field title="Assignee">
                                                     <drop-down allow-empty="true">

@@ -28,29 +28,32 @@ along with this software (see the LICENSE.md file). If not, see
             intakeDefaultType="RqtSupport" intakeTriagePartyId="EX_JOHN_DOE" publicFormCaptcha="N" publicFormFiles="Y" publicFormMaxFiles="5"
             publicFormMaxMb="10" publicFormConfirm="N"/>
 
+    <!-- The mail rule assigns John in its own transaction. Run it before this file's request roles lock him. -->
+    <ironstone.projects.RequestDemoServices.load-ProjectRequestsDemo/>
+
     <!-- ACME: a feature the client asked for, accepted, with its work item; a bug to triage -->
     <mantle.request.Request requestId="BOSS_DEMO_PREQ_ACME1" requestTypeEnumId="RqtNewFeature" statusId="ReqReviewed" priority="4"
             requestName="Export the portal's users to a spreadsheet" rootWorkEffortId="ACME" filedByPartyId="ORG_ACME_SA"
             requestResolutionEnumId="RrUnresolved" requestDate="2026-10-08 10:15:00"
             description="Each quarter we review who has access. A CSV of the users with their last sign-in would save us an afternoon."/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_PREQ_ACME1" partyId="ORG_ACME_SA" roleTypeId="Reporter" fromDate="2026-10-08 10:15:00"/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_PREQ_ACME1" partyId="ORG_ACME" roleTypeId="Customer" fromDate="2026-10-08 10:15:00"/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_PREQ_ACME1" partyId="EX_JOHN_DOE" roleTypeId="Assignee" fromDate="2026-10-09 09:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_32_01" requestId="BOSS_DEMO_PREQ_ACME1" partyId="ORG_ACME_SA" roleTypeId="Reporter" fromDate="2026-10-08 10:15:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_32_02" requestId="BOSS_DEMO_PREQ_ACME1" partyId="ORG_ACME" roleTypeId="Customer" fromDate="2026-10-08 10:15:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_32_03" requestId="BOSS_DEMO_PREQ_ACME1" partyId="EX_JOHN_DOE" roleTypeId="Assignee" fromDate="2026-10-09 09:00:00"/>
     <mantle.request.RequestWorkEffort requestId="BOSS_DEMO_PREQ_ACME1" workEffortId="ACME-4"/>
     <mantle.request.Request requestId="BOSS_DEMO_PREQ_ACME2" requestTypeEnumId="RqtBugFix" statusId="ReqSubmitted" priority="3"
             requestName="The sign-in page is slow on phones" rootWorkEffortId="ACME" filedByPartyId="ORG_ACME_BA"
             requestResolutionEnumId="RrUnresolved" requestDate="2026-10-20 16:40:00"
             description="On a phone over 4G the sign-in page takes about eight seconds before the fields show."/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_PREQ_ACME2" partyId="ORG_ACME_BA" roleTypeId="Reporter" fromDate="2026-10-20 16:40:00"/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_PREQ_ACME2" partyId="ORG_ACME" roleTypeId="Customer" fromDate="2026-10-20 16:40:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_32_04" requestId="BOSS_DEMO_PREQ_ACME2" partyId="ORG_ACME_BA" roleTypeId="Reporter" fromDate="2026-10-20 16:40:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_32_05" requestId="BOSS_DEMO_PREQ_ACME2" partyId="ORG_ACME" roleTypeId="Customer" fromDate="2026-10-20 16:40:00"/>
 
     <!-- IRON: a change the team asked for, in progress with its work item -->
     <mantle.request.Request requestId="BOSS_DEMO_PREQ_IRON1" requestTypeEnumId="RqtNewFeature" statusId="ReqInProgress" priority="5"
             requestName="Leave holidays out of the burndown" rootWorkEffortId="IRON" filedByPartyId="ORG_ZIZI_BD"
             requestResolutionEnumId="RrUnresolved" requestDate="2026-10-14 11:00:00"
             description="The burndown counts the holiday on the 12th as a day we did no work, so the line looks late."/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_PREQ_IRON1" partyId="ORG_ZIZI_BD" roleTypeId="Reporter" fromDate="2026-10-14 11:00:00"/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_PREQ_IRON1" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-10-15 09:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_32_06" requestId="BOSS_DEMO_PREQ_IRON1" partyId="ORG_ZIZI_BD" roleTypeId="Reporter" fromDate="2026-10-14 11:00:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_32_07" requestId="BOSS_DEMO_PREQ_IRON1" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-10-15 09:00:00"/>
     <mantle.request.RequestWorkEffort requestId="BOSS_DEMO_PREQ_IRON1" workEffortId="IRON-7"/>
 
     <!-- with no project yet, of a type Projects triages -->
@@ -58,8 +61,6 @@ along with this software (see the LICENSE.md file). If not, see
             requestName="Bring over the tickets of the old tracker" filedByPartyId="ORG_ZIZI_JD"
             requestResolutionEnumId="RrUnresolved" requestDate="2026-10-21 09:30:00"
             description="Three hundred open tickets live in the old tracker. A project for moving them, or a plan to close them out?"/>
-    <mantle.request.RequestParty requestId="BOSS_DEMO_PREQ_TRIAGE" partyId="ORG_ZIZI_JD" roleTypeId="Reporter" fromDate="2026-10-21 09:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_32_08" requestId="BOSS_DEMO_PREQ_TRIAGE" partyId="ORG_ZIZI_JD" roleTypeId="Reporter" fromDate="2026-10-21 09:30:00"/>
 
-    <!-- IRON's intake, a request by email and one from the form -->
-    <ironstone.projects.RequestDemoServices.load-ProjectRequestsDemo/>
 </entity-facade-xml>

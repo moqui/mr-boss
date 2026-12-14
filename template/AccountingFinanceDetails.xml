@@ -566,7 +566,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="actions">
                                 <default-field title="">
-                                    <container-dialog id="EditFinanceTax_${taxAuthorityId}_${fromDate}"
+                                    <container-dialog id="EditFinanceTax_${taxAuthorityPartyId}"
                                             button-text="Edit"
                                             title="Edit tax registration"
                                             width="720"
@@ -602,7 +602,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <hidden/>
                                                 </default-field>
                                             </field>
-                                            <field name="fromDate" from="fromDate">
+                                            <field name="taxAuthorityPartyId" from="taxAuthorityPartyId">
                                                 <default-field title="">
                                                     <hidden/>
                                                 </default-field>

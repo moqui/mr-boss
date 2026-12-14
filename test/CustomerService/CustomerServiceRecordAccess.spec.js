@@ -102,10 +102,7 @@ function reassign(requestId, partyIds) {
     for (const partyId of partyIds.slice(1))
         system(() =>
             cases.withAssigneeWrite(requestId, () =>
-                ec.entity
-                    .makeValue(PARTY)
-                    .setAll({requestId, partyId, roleTypeId: "Assignee", fromDate: ec.user.nowTimestamp})
-                    .create()
+                call("create#" + PARTY, {requestId, partyId, roleTypeId: "Assignee", fromDate: ec.user.nowTimestamp})
             )
         )
 }
@@ -227,6 +224,12 @@ function changes(problems) {
     )
     if (!rawAssignee.includes("CASE_IN_CUSTOMER_SERVICE"))
         problems.push(`a raw Assignee row on a case: ${rawAssignee || "accepted"}`)
+    // An ID-only write must still load the protected role and request for the guard.
+    const requestPartyId = assigneesOf(ids.pickCaseId)[0].requestPartyId
+    for (const verb of ["update", "delete"]) {
+        const raw = system(() => refusal(verb + "#" + PARTY, {requestPartyId, thruDate: ec.user.nowTimestamp}))
+        if (!raw.includes("CASE_IN_CUSTOMER_SERVICE")) problems.push(verb + " by ID: " + (raw || "accepted"))
+    }
     // Projects' triage priority and edits through CaseGuard: the colleague's case refused; update#Request's priority on a case
     // refused for anyone (mr-marble's EditRequest)
     const priority = guarded(users.agent, () => guard().priority(ids.pickCaseId, 2))

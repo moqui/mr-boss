@@ -35,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#LeadSource"
                     in-map="{dataSourceId:(dataSourceId || null), description:(description ?? null), dataSourceTypeEnumId:(dataSourceTypeEnumId || null),
+                        salesLeadSourceBindingId:(salesLeadSourceBindingId || null),
                         organizationPartyId:(organizationPartyId || null), bind:(offer == 'Y'), unbind:(offer == 'N'),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError()">
@@ -161,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{organizationPartyId:organizationPartyId, dataSourceId:dataSourceId, offer:'Y'}"/>
                             <link url="storeSource" text="Stop offering" icon="sym_o_remove_circle" link-type="hidden-form" btn-type="default"
                                     condition="offeredText != 'Not offered'" confirmation="Stop offering ${description} here? Leads that name it keep it."
-                                    parameter-map="{organizationPartyId:organizationPartyId, dataSourceId:dataSourceId, offer:'N'}"/>
+                                    parameter-map="{organizationPartyId:organizationPartyId, dataSourceId:dataSourceId, salesLeadSourceBindingId:salesLeadSourceBindingId, offer:'N'}"/>
                             <container-dialog id="EditSource_${dataSourceId}" button-text="Rename" icon="sym_o_edit" type="default" width="520"
                                     title="Rename ${description}" condition="canRename">
                                 <form-single name="EditSource" transition="storeSource"

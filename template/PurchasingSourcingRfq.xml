@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
                         in-map="{appRoot:appRoot, recordType:'request', recordId:sourceRequestId, capability:'buy'}"/>
             </iterate>
             <entity-find entity-name="mantle.request.RequestParty" list="sourceParties" disable-authz="true">
+                <date-filter/>
                 <econdition field-name="requestId" from="rfqKeys.length ? rfqKeys[0].split(':')[0] : '_NA_'"/>
                 <econdition field-name="roleTypeId" value="OrgInternal"/>
             </entity-find>

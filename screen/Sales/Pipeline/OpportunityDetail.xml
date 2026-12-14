@@ -450,7 +450,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <link url="storeParty" link-type="hidden-form-link" text="End" icon="sym_o_link_off" btn-type="danger"
                                                     confirmation="End ${name} on the deal? The history is kept."
                                                     parameter-map="{salesOpportunityId:salesOpportunityId, expectedRevision:revision, partyId:partyId,
-                                                        roleTypeId:roleTypeId, fromDate:fromDate, endParty:'Y'}"/>
+                                                        roleTypeId:roleTypeId, salesOpportunityPartyId:salesOpportunityPartyId, endParty:'Y'}"/>
                                         </conditional-field>
                                         <default-field title=""><display text=""/></default-field>
                                     </field>

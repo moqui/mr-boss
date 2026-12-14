@@ -426,8 +426,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const request = (id, fields, parties) => {
                     storeWithStatus('mantle.request.Request', 'requestId', Object.assign({requestId: id, requestTypeEnumId: 'RqtSupport', statusId: 'ReqSubmitted',
                         requestResolutionEnumId: 'RrUnresolved', priority: 5, filedByPartyId: john, requestDate: inDays(-3, '10:00')}, fields))
-                    for (const [partyId, roleTypeId] of parties) store('mantle.request.RequestParty', {requestId: id, partyId: partyId, roleTypeId: roleTypeId,
-                        fromDate: fromDate})
+                    for (const [partyId, roleTypeId] of parties) store('mantle.request.RequestParty', {requestPartyId: id + '_' + roleTypeId,
+                        requestId: id, partyId, roleTypeId, fromDate})
                     requestIdList.push(id)
                 }
                 request('BOSS_DEMO_REQ_DRAFT', {requestName: 'Order a second monitor', requestTypeEnumId: 'RqtPurchase', statusId: 'ReqDraft', priority: 5,

@@ -374,3 +374,49 @@ feature("ReportsHome, the four reports and Customer360's Service tab render (qvt
         service.output.includes("New agreement")
     }
 })
+
+feature("assignment volumes count each start once, while my cases follow gaps and a future return", {
+    when() {
+        const cases = ec.resource.script("component://mr-mantle/service/mantle/request/SupportCases.js")
+        const requestId = asUser(users.agent, () =>
+            invoke("mantle.request.SupportCaseServices.create#Case", {
+                organizationPartyId: ids.organizationId,
+                customerPartyId: ids.customerId,
+                requestTypeEnumId: "RqtSupport",
+                requestCategoryId: ids.supportQueueId,
+                requestName: "Role period counts"
+            }).requestId,
+            false
+        )
+        const role = "mantle.request.RequestParty"
+        const assignments = []
+        const write = fn => system(() => cases.withAssigneeWrite(requestId, fn))
+        const assign = (partyId, fromDate, thruDate) =>
+            assignments.push(write(() => call("create#" + role, {requestId, roleTypeId: "Assignee", partyId, fromDate, thruDate})).requestPartyId)
+        const mine = () => asUser(users.agent, () => invoke("ironstone.customerservice.CaseServices.find#Cases", {}).cases.some(row => row.requestId === requestId))
+        const count = () => asUser(users.manager, () => invoke(R + "get#CaseVolumes", {
+            appRoot: "CustomerService", fromDate: "2015-02-01", thruDate: "2015-03-01"
+        }).answer.total.assignedCount)
+        const start = Date.parse("2015-02-05T12:00:00Z")
+        const now = Date.now()
+        const before = count()
+        try {
+            assign("BOSS_CS_AGENT", start, start + 1000)
+            assign("BOSS_CS_AGENT_WH", start + 1000, start + 2000)
+            assign("BOSS_CS_AGENT", start + 2000, start + 3000)
+            const three = count()
+            write(() => call("update#" + role, {requestPartyId: assignments[2], fromDate: start + 2100}))
+            const corrected = count()
+            assign("BOSS_CS_AGENT", now + 900000, null)
+            const gap = mine()
+            assign("BOSS_CS_AGENT", now - 60000, now + 60000)
+            return {before, three, corrected, gap, current: mine()}
+        } finally {
+            for (const requestPartyId of assignments) write(() => call("delete#" + role, {requestPartyId}))
+        }
+    },
+    then(r) {
+        r.three === r.before + 3 && r.corrected === r.three
+        !r.gap && r.current
+    }
+})

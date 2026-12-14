@@ -152,9 +152,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- OpportunityParties: the owner, team and contacts, dated -->
     <transition name="storeParty">
         <actions>
+            <if condition="endParty == 'Y' &amp;&amp; !salesOpportunityPartyId"><return error="true" message="Refresh the people on this deal"/></if>
             <service-call name="mantle.sales.OpportunityServices.store#OpportunityParty"
                     in-map="{salesOpportunityId:salesOpportunityId, expectedRevision:expectedRevision, partyId:partyId, roleTypeId:roleTypeId,
-                        fromDate:(fromDate || null), end:(endParty == 'Y')}"/>
+                        salesOpportunityPartyId:(salesOpportunityPartyId || null), end:(endParty == 'Y')}"/>
             <if condition="!ec.message.hasError()"><message type="success">${endParty == 'Y' ? 'Ended' : 'Saved'}</message></if>
         </actions>
         <default-response url="."/>

@@ -644,6 +644,7 @@ const searchFinds = [
         kind: "request",
         query: (userScope, condition) =>
             find("mantle.request.RequestAndParty", {requestTypeEnumId: purchaseRequestType, roleTypeId: "OrgInternal"})
+                .conditionDate("fromDate", "thruDate", null)
                 .condition("partyId", "in", buyerIds(userScope))
                 .condition(condition(["requestId", "requestName"]))
                 .selectField("requestId")
@@ -656,6 +657,7 @@ const searchFinds = [
         kind: "rfq",
         query: (userScope, condition) =>
             find("mantle.request.RequestAndParty", {requestTypeEnumId: rfqRequestType, roleTypeId: "OrgInternal"})
+                .conditionDate("fromDate", "thruDate", null)
                 .condition("partyId", "in", buyerIds(userScope))
                 .condition(condition(["requestId", "requestName"]))
                 .selectField("requestId")

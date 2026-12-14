@@ -75,6 +75,8 @@ feature("a finance administrator sees the authorities and rates with their actio
         admin.authorities.output.includes("Utah sales tax")
         admin.authorities.output.includes("12345678-002-STC")
         admin.authorities.output.includes('data-dialog="AddAuthorityDialog"')
+        admin.authorities.output.includes("taxAuthorityPartyId")
+        admin.authorities.output.includes("registrationRevision")
         admin.rates.errors == []
         admin.rates.output.includes("6.1%")
         admin.rates.output.includes("Add rate")

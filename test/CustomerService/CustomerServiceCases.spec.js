@@ -76,6 +76,23 @@ feature(
     }
 )
 
+feature("case tag filters include current bounded tags and exclude scheduled returns", {
+    when() {
+        const requestId = ids.thermostatCaseId
+        system(() => {
+            const now = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js").ms(ec.user.nowTimestamp)
+            call("create#mantle.request.RequestTag", {requestId, tagEnumId: "RtgBilling", fromDate: now - 60000, thruDate: now + 60000})
+            call("create#mantle.request.RequestTag", {requestId, tagEnumId: "RtgVip", fromDate: now + 60000})
+        })
+        const tagged = tagEnumId => asUser(users.agent, () => caseIds(invoke(cases + "find#Cases", {view: "all", tagEnumId})))
+        return {requestId, current: tagged("RtgBilling"), future: tagged("RtgVip")}
+    },
+    then(r) {
+        r.current.includes(r.requestId)
+        !r.future.includes(r.requestId)
+    }
+})
+
 feature(
     "apply#CaseBatch assigns the manager's selected cases and names another organization's Forbidden; a retry answers the first",
     {

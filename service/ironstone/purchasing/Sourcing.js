@@ -87,7 +87,7 @@ function rfqsInScope(userScope, p = {}) {
     const factory = ec.entity.conditionFactory
     let query = find("mantle.request.RequestAndParty", {requestTypeEnumId: rfqType, roleTypeId: "OrgInternal"})
         .condition("partyId", "in", buyers.length ? buyers : ["_NA_"])
-        .condition("thruDate", "is-null", null)
+        .conditionDate("fromDate", "thruDate", null)
         .orderBy("-requestDate")
         .limit(readLimit + 1)
     if (!blank(p.statusId)) query = query.condition("statusId", String(p.statusId))

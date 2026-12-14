@@ -17,7 +17,7 @@ const one = (entityName, fields) => find(entityName, fields).one()
 const store = (entityName, fields) => {
     const row = ec.entity.makeValue(entityName)
     row.setFields(fields, true, null, null)
-    row.createOrUpdate()
+    ec.transaction.runUseOrBegin(null, "Storing " + entityName, () => row.createOrUpdate())
 }
 function sys(run) {
     const disabled = ec.artifactExecution.disableAuthz()
@@ -52,7 +52,7 @@ function reviewTask(id, title, owner, parties, due) {
         visibilityEnumId: "WevWorkGroup", priority: 5, timeUomId: "TF_hr", estimatedCompletionDate: due,
         actualCompletionDate: null, description: "Disposable Commons review work; safe to edit and complete."})
     for (const partyId of parties)
-        store("mantle.work.effort.WorkEffortParty", {workEffortId: id, partyId, roleTypeId: "Assignee", fromDate: new Date(0),
+        store("mantle.work.effort.WorkEffortParty", {workEffortPartyId: id + "_" + partyId, workEffortId: id, partyId, roleTypeId: "Assignee", fromDate: new Date(0),
             thruDate: null, statusId: "WeptAssigned", snoozedThruDate: null})
 }
 
@@ -78,7 +78,7 @@ feature("least-privilege review actors and disposable shared work exist", {
                 priority: 5, filedByPartyId: joe, requestDate: ec.user.nowTimestamp,
                 description: "Disposable review request for two staff users and two addressed demo approvals."})
             for (const [partyId, roleTypeId] of [[joe, "Reporter"], [bob, "Assignee"]])
-                store("mantle.request.RequestParty", {requestId, partyId, roleTypeId, fromDate: new Date(0), thruDate: null})
+                store("mantle.request.RequestParty", {requestPartyId: requestId + "_" + roleTypeId, requestId, partyId, roleTypeId, fromDate: new Date(0), thruDate: null})
             store("mantle.request.RequestWorkEffort", {requestId, workEffortId: taskId})
             for (const [suffix, author] of [["JOE", joe], ["BOB", bob]]) {
                 const communicationEventId = "BOSS_UI_NOTE_" + suffix
@@ -165,7 +165,7 @@ feature("shared calendar roles, a DST recurrence and existing resource fixtures 
                 estimatedStartDate: new Date("2027-03-13T15:00:00Z"), estimatedCompletionDate: new Date("2027-03-13T15:30:00Z")})
             store("mantle.work.effort.WorkEffortRecurrence", {workEffortId: "BOSS_UI_DST_EVENT", rrule: "FREQ=DAILY;COUNT=3", timeZone: "US/Central"})
             store("mantle.work.calendar.CalendarWorkEffort", {calendarId: "BOSS_UI_CAL", workEffortId: "BOSS_UI_DST_EVENT", addedDate: ec.user.nowTimestamp})
-            store("mantle.work.effort.WorkEffortParty", {workEffortId: "BOSS_UI_DST_EVENT", partyId: joe,
+            store("mantle.work.effort.WorkEffortParty", {workEffortPartyId: "BOSS_UI_DST_JOE", workEffortId: "BOSS_UI_DST_EVENT", partyId: joe,
                 roleTypeId: "Assignee", fromDate: new Date(0), thruDate: null, statusId: "WeptAssigned", mustRsvp: "N"})
         })
         return {recurrence: one("mantle.work.effort.WorkEffortRecurrence", {workEffortId: "BOSS_UI_DST_EVENT"}),

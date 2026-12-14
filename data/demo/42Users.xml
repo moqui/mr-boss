@@ -707,8 +707,8 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.Request requestId="BOSS_PUR_REQ_A" requestName="Workshop fasteners" requestTypeEnumId="RqtPurchase"
             statusId="ReqInProgress" requestDate="2026-11-02 00:00:00" responseRequiredDate="2026-11-25 00:00:00"
             facilityId="ZIRET_WH" currencyUomId="USD" filedByPartyId="BOSS_PUR_REQUESTER" priority="5"/>
-    <mantle.request.RequestParty requestId="BOSS_PUR_REQ_A" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal" fromDate="0"/>
-    <mantle.request.RequestParty requestId="BOSS_PUR_REQ_A" partyId="BOSS_PUR_REQUESTER" roleTypeId="Reporter" fromDate="0"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_42_01" requestId="BOSS_PUR_REQ_A" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal" fromDate="0"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_42_02" requestId="BOSS_PUR_REQ_A" partyId="BOSS_PUR_REQUESTER" roleTypeId="Reporter" fromDate="0"/>
     <mantle.request.RequestItem requestId="BOSS_PUR_REQ_A" requestItemSeqId="01" statusId="ReqInProgress" productId="DEMO_1_1"
             description="Demo product one-one" quantity="12" quantityUomId="OTH_ea" requiredByDate="2026-11-25 00:00:00"
             supplierPartyId="ZiddlemanInc" costCenterId="ORG_ZIZI_RETAIL"/>
@@ -717,7 +717,7 @@ along with this software (see the LICENSE.md file). If not, see
             requiredByDate="2026-11-25 00:00:00" description="Purchase request BOSS_PUR_REQ_A line 01"/>
     <mantle.request.requirement.RequirementRequestItem requirementId="BOSS_PUR_REQ_A_01" requestId="BOSS_PUR_REQ_A"
             requestItemSeqId="01"/>
-    <mantle.request.requirement.RequirementParty requirementId="BOSS_PUR_REQ_A_01" partyId="ORG_ZIZI_RETAIL"
+    <mantle.request.requirement.RequirementParty requirementPartyId="BOSS_RQMP_42_01" requirementId="BOSS_PUR_REQ_A_01" partyId="ORG_ZIZI_RETAIL"
             roleTypeId="OrgInternal" fromDate="0"/>
     <!-- Customer Service (impl-customer-service P1): a user per group of design-customer-service §1, each in the root user
         group BOSS_CUSTOMER_SERVICE and their capability group, agents of Ziziwork Retail (16CustomerService.xml);

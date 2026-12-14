@@ -77,12 +77,12 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.DataSource dataSourceId="BOSS_SAL_SRC_PARTNER" dataSourceTypeEnumId="PARTNER" description="Partner referral"/>
     <moqui.basic.DataSource dataSourceId="BOSS_SAL_SRC_FAIR" dataSourceTypeEnumId="TRADE_SHOW" description="Retail trade fair"/>
     <moqui.basic.DataSource dataSourceId="BOSS_SAL_SRC_CALLS" dataSourceTypeEnumId="COLD_CALL" description="Outbound calls"/>
-    <mantle.sales.opportunity.SalesLeadSourceBinding dataSourceId="BOSS_SAL_SRC_WEB" organizationPartyId="ORG_ZIZI_RETAIL" fromDate="2026-01-01 00:00:00"/>
-    <mantle.sales.opportunity.SalesLeadSourceBinding dataSourceId="BOSS_SAL_SRC_WEB" organizationPartyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"/>
-    <mantle.sales.opportunity.SalesLeadSourceBinding dataSourceId="BOSS_SAL_SRC_PARTNER" organizationPartyId="ORG_ZIZI_RETAIL" fromDate="2026-01-01 00:00:00"/>
-    <mantle.sales.opportunity.SalesLeadSourceBinding dataSourceId="BOSS_SAL_SRC_PARTNER" organizationPartyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"/>
-    <mantle.sales.opportunity.SalesLeadSourceBinding dataSourceId="BOSS_SAL_SRC_FAIR" organizationPartyId="ORG_ZIZI_RETAIL" fromDate="2026-01-01 00:00:00"/>
-    <mantle.sales.opportunity.SalesLeadSourceBinding dataSourceId="BOSS_SAL_SRC_CALLS" organizationPartyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"/>
+    <mantle.sales.opportunity.SalesLeadSourceBinding salesLeadSourceBindingId="BOSS_SAL_SRC_WEB_ORG_ZIZI_RETAIL" dataSourceId="BOSS_SAL_SRC_WEB" organizationPartyId="ORG_ZIZI_RETAIL" fromDate="2026-01-01 00:00:00"/>
+    <mantle.sales.opportunity.SalesLeadSourceBinding salesLeadSourceBindingId="BOSS_SAL_SRC_WEB_ORG_ZIZI_SALES" dataSourceId="BOSS_SAL_SRC_WEB" organizationPartyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"/>
+    <mantle.sales.opportunity.SalesLeadSourceBinding salesLeadSourceBindingId="BOSS_SAL_SRC_PARTNER_ORG_ZIZI_RETAIL" dataSourceId="BOSS_SAL_SRC_PARTNER" organizationPartyId="ORG_ZIZI_RETAIL" fromDate="2026-01-01 00:00:00"/>
+    <mantle.sales.opportunity.SalesLeadSourceBinding salesLeadSourceBindingId="BOSS_SAL_SRC_PARTNER_ORG_ZIZI_SALES" dataSourceId="BOSS_SAL_SRC_PARTNER" organizationPartyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"/>
+    <mantle.sales.opportunity.SalesLeadSourceBinding salesLeadSourceBindingId="BOSS_SAL_SRC_FAIR_ORG_ZIZI_RETAIL" dataSourceId="BOSS_SAL_SRC_FAIR" organizationPartyId="ORG_ZIZI_RETAIL" fromDate="2026-01-01 00:00:00"/>
+    <mantle.sales.opportunity.SalesLeadSourceBinding salesLeadSourceBindingId="BOSS_SAL_SRC_CALLS_ORG_ZIZI_SALES" dataSourceId="BOSS_SAL_SRC_CALLS" organizationPartyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"/>
     <!-- ===== end of Sales P2 ===== -->
     <!-- ===== Sales P4 (design-sales §3): leads and opportunities ===== -->
     <!-- Retail East (sales.rep): Wingtip's refit in Proposal and its maintenance plan (a recurring deal), Kim Park's renewal won, a
@@ -97,11 +97,11 @@ along with this software (see the LICENSE.md file). If not, see
             probabilityModeEnumId="SpmStage" estimatedProbability="50" estimatedAmount="48000" currencyUomId="USD"
             estimatedCloseDate="2026-12-15 00:00:00" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" dataSourceId="BOSS_SAL_SRC_WEB" nextStep="Send the revised layout"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_Q4_ORG" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_Q4_REP" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_Q4_TEAM" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_WINGTIP_SVC" typeEnumId="SotOpportunity"
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Wingtip maintenance plan" accountPartyId="BOSS_SAL_ACC_WINGTIP"
@@ -109,11 +109,11 @@ along with this software (see the LICENSE.md file). If not, see
             probabilityModeEnumId="SpmStage" estimatedProbability="10" estimatedAmount="12000" currencyUomId="USD"
             estimatedCloseDate="2027-01-31 00:00:00" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             recurringAmount="1000" recurringPlanEnumId="SrpMonthly"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_WINGTIP_SVC" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_SVC_ORG" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_SVC" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_WINGTIP_SVC" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_SVC_REP" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_SVC" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_WINGTIP_SVC" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_SVC_TEAM" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_SVC" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_CONTOSO_PILOT" typeEnumId="SotOpportunity"
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Contoso lab pilot" accountPartyId="BOSS_SAL_ACC_CONTOSO"
@@ -121,11 +121,11 @@ along with this software (see the LICENSE.md file). If not, see
             probabilityModeEnumId="SpmStage" estimatedProbability="30" estimatedAmount="30000" currencyUomId="USD"
             estimatedCloseDate="2027-02-28 00:00:00" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" dataSourceId="BOSS_SAL_SRC_PARTNER"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_CONTOSO_PILOT" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_CONTOSO_PILOT_ORG" salesOpportunityId="BOSS_SAL_OPP_CONTOSO_PILOT" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_CONTOSO_PILOT" partyId="BOSS_SAL_REP2" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_CONTOSO_PILOT_REP" salesOpportunityId="BOSS_SAL_OPP_CONTOSO_PILOT" partyId="BOSS_SAL_REP2" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_CONTOSO_PILOT" partyId="BOSS_SAL_TEAM_WEST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_CONTOSO_PILOT_TEAM" salesOpportunityId="BOSS_SAL_OPP_CONTOSO_PILOT" partyId="BOSS_SAL_TEAM_WEST" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_KIM_RENEW" typeEnumId="SotOpportunity"
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Kim Park renewal" accountPartyId="BOSS_SAL_ACC_KIMPARK"
@@ -133,11 +133,11 @@ along with this software (see the LICENSE.md file). If not, see
             probabilityModeEnumId="SpmStage" estimatedProbability="75" estimatedAmount="5000" currencyUomId="USD"
             estimatedCloseDate="2026-10-30 00:00:00" statusId="SalesOppWon" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" closedDate="2026-10-28 15:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_KIM_RENEW" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_KIM_RENEW_ORG" salesOpportunityId="BOSS_SAL_OPP_KIM_RENEW" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_KIM_RENEW" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_KIM_RENEW_REP" salesOpportunityId="BOSS_SAL_OPP_KIM_RENEW" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_KIM_RENEW" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_KIM_RENEW_TEAM" salesOpportunityId="BOSS_SAL_OPP_KIM_RENEW" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_ADATUM_LOST" typeEnumId="SotOpportunity"
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Adatum warehouse racks" accountPartyId="BOSS_SAL_ACC_ADATUM"
@@ -145,11 +145,11 @@ along with this software (see the LICENSE.md file). If not, see
             probabilityModeEnumId="SpmStage" estimatedProbability="25" estimatedAmount="22000" currencyUomId="USD"
             estimatedCloseDate="2026-11-05 00:00:00" statusId="SalesOppLost" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" lostReasonEnumId="SlrCompetitor" closedDate="2026-11-03 10:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_ADATUM_LOST" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_ADATUM_LOST_ORG" salesOpportunityId="BOSS_SAL_OPP_ADATUM_LOST" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_ADATUM_LOST" partyId="BOSS_SAL_REP2" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_ADATUM_LOST_REP" salesOpportunityId="BOSS_SAL_OPP_ADATUM_LOST" partyId="BOSS_SAL_REP2" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_ADATUM_LOST" partyId="BOSS_SAL_TEAM_WEST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_ADATUM_LOST_TEAM" salesOpportunityId="BOSS_SAL_OPP_ADATUM_LOST" partyId="BOSS_SAL_TEAM_WEST" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_FABRIKAM_LINE" typeEnumId="SotOpportunity"
             organizationPartyId="ORG_ZIZI_SALES" opportunityName="Fabrikam line upgrade" accountPartyId="BOSS_SAL_ACC_FABRIKAM"
@@ -157,60 +157,60 @@ along with this software (see the LICENSE.md file). If not, see
             probabilityModeEnumId="SpmStage" estimatedProbability="25" estimatedAmount="65000" currencyUomId="USD"
             estimatedCloseDate="2027-03-15 00:00:00" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             convertedDate="2026-10-20 09:00:00" dataSourceId="BOSS_SAL_SRC_CALLS"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_FABRIKAM_LINE" partyId="ORG_ZIZI_SALES" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_FABRIKAM_LINE_ORG" salesOpportunityId="BOSS_SAL_OPP_FABRIKAM_LINE" partyId="ORG_ZIZI_SALES" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_FABRIKAM_LINE" partyId="BOSS_SAL_REP3" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_FABRIKAM_LINE_REP" salesOpportunityId="BOSS_SAL_OPP_FABRIKAM_LINE" partyId="BOSS_SAL_REP3" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_FABRIKAM_LINE" partyId="BOSS_SAL_TEAM_DIRECT" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_FABRIKAM_LINE_TEAM" salesOpportunityId="BOSS_SAL_OPP_FABRIKAM_LINE" partyId="BOSS_SAL_TEAM_DIRECT" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_LEAD_FAIR" typeEnumId="SotLead"
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Trade fair visitor: store shelving"
             probabilityModeEnumId="SpmStage" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             dataSourceId="BOSS_SAL_SRC_FAIR" description="Met at the retail trade fair; asked for a shelving quote for two
             stores."/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_FAIR" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_FAIR_ORG" salesOpportunityId="BOSS_SAL_OPP_LEAD_FAIR" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_FAIR" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_FAIR_TEAM" salesOpportunityId="BOSS_SAL_OPP_LEAD_FAIR" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_LEAD_WEB" typeEnumId="SotLead"
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Website enquiry: checkout counters"
             probabilityModeEnumId="SpmStage" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             dataSourceId="BOSS_SAL_SRC_WEB"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_WEB" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_WEB_ORG" salesOpportunityId="BOSS_SAL_OPP_LEAD_WEB" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_WEB" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_WEB_REP" salesOpportunityId="BOSS_SAL_OPP_LEAD_WEB" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_WEB" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_WEB_TEAM" salesOpportunityId="BOSS_SAL_OPP_LEAD_WEB" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_LEAD_CONTOSO" typeEnumId="SotLead"
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Contoso second site" accountPartyId="BOSS_SAL_ACC_CONTOSO"
             probabilityModeEnumId="SpmStage" statusId="SalesOppOpen" createdDate="2026-10-15 09:00:00"
             dataSourceId="BOSS_SAL_SRC_PARTNER"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_CONTOSO" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_CONTOSO_ORG" salesOpportunityId="BOSS_SAL_OPP_LEAD_CONTOSO" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_CONTOSO" partyId="BOSS_SAL_REP2" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_CONTOSO_REP" salesOpportunityId="BOSS_SAL_OPP_LEAD_CONTOSO" partyId="BOSS_SAL_REP2" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_CONTOSO" partyId="BOSS_SAL_TEAM_WEST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_CONTOSO_TEAM" salesOpportunityId="BOSS_SAL_OPP_LEAD_CONTOSO" partyId="BOSS_SAL_TEAM_WEST" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_LEAD_CALLS" typeEnumId="SotLead"
             organizationPartyId="ORG_ZIZI_SALES" opportunityName="Outbound call: Tailspin uniforms"
             accountPartyId="BOSS_SAL_ACC_TAILSPIN" probabilityModeEnumId="SpmStage" statusId="SalesOppOpen"
             createdDate="2026-10-15 09:00:00" dataSourceId="BOSS_SAL_SRC_CALLS"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_CALLS" partyId="ORG_ZIZI_SALES" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_CALLS_ORG" salesOpportunityId="BOSS_SAL_OPP_LEAD_CALLS" partyId="ORG_ZIZI_SALES" roleTypeId="OrgInternal"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_CALLS" partyId="BOSS_SAL_REP3" roleTypeId="SalesRepresentative"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_CALLS_REP" salesOpportunityId="BOSS_SAL_OPP_LEAD_CALLS" partyId="BOSS_SAL_REP3" roleTypeId="SalesRepresentative"
             fromDate="2026-10-15 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_CALLS" partyId="BOSS_SAL_TEAM_DIRECT" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_CALLS_TEAM" salesOpportunityId="BOSS_SAL_OPP_LEAD_CALLS" partyId="BOSS_SAL_TEAM_DIRECT" roleTypeId="SalesTeam"
             fromDate="2026-10-15 09:00:00"/>
     <!-- West's queue: a partner lead with no owner yet, seen by West's members -->
     <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_LEAD_WEST_QUEUE" typeEnumId="SotLead"
             organizationPartyId="ORG_ZIZI_RETAIL" opportunityName="Partner referral: cafe fit-out" probabilityModeEnumId="SpmStage"
             statusId="SalesOppOpen" createdDate="2026-11-05 09:00:00" dataSourceId="BOSS_SAL_SRC_PARTNER"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_WEST_QUEUE" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_WEST_QUEUE_ORG" salesOpportunityId="BOSS_SAL_OPP_LEAD_WEST_QUEUE" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-11-05 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_LEAD_WEST_QUEUE" partyId="BOSS_SAL_TEAM_WEST" roleTypeId="SalesTeam"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_LEAD_WEST_QUEUE_TEAM" salesOpportunityId="BOSS_SAL_OPP_LEAD_WEST_QUEUE" partyId="BOSS_SAL_TEAM_WEST" roleTypeId="SalesTeam"
             fromDate="2026-11-05 09:00:00"/>
-    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="BOSS_SAL_CON_DANA" roleTypeId="Contact"
+    <mantle.sales.opportunity.SalesOpportunityParty salesOpportunityPartyId="BOSS_SAL_OPP_WINGTIP_Q4_CONTACT" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" partyId="BOSS_SAL_CON_DANA" roleTypeId="Contact"
             fromDate="2026-10-15 09:00:00"/>
     <mantle.party.Party partyId="BOSS_SAL_CMP_NORTHGATE" pseudoId="NORTHGATE" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_RETAIL"
             disabled="N"/>
@@ -265,7 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
             salesCommercialRevisionOnly="Y" kitCostFromComponents="Y"/>
     <mantle.other.tax.TaxAuthority taxAuthorityId="BOSS_SAL_TAX_UT" taxAuthorityTypeEnumId="TatState" taxAuthGeoId="USA_UT"
             description="Utah"/>
-    <mantle.other.tax.TaxAuthorityParty taxAuthorityId="BOSS_SAL_TAX_UT" partyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"
+    <mantle.other.tax.TaxAuthorityParty taxAuthorityPartyId="BOSS_SAL_TAX_SALES" taxAuthorityId="BOSS_SAL_TAX_UT" partyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"
             isNexus="Y" partyTaxId="UT-SALES-DEMO"/>
     <mantle.other.tax.TaxAuthorityRate taxAuthorityRateId="BOSS_SAL_TAX_UT_2026" taxAuthorityId="BOSS_SAL_TAX_UT"
             rateTypeEnumId="TarSalesTax" organizationPartyId="ORG_ZIZI_SALES" taxPercentage="6.1" taxShipping="Y"
@@ -383,11 +383,11 @@ along with this software (see the LICENSE.md file). If not, see
             requestName="Wingtip stockroom shelving" requestDate="2026-11-12 15:30:00" responseRequiredDate="2026-11-30 00:00:00"
             salesChannelEnumId="ScPhone" requestResolutionEnumId="RrUnresolved" priority="5"
             description="Dana asked by phone for shelving for the new stockroom and one display unit, with delivery and installation."/>
-    <mantle.request.RequestParty requestId="BOSS_SAL_RFQ_WINGTIP" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal" fromDate="2026-11-12 15:30:00"/>
-    <mantle.request.RequestParty requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_ACC_WINGTIP" roleTypeId="Customer" fromDate="2026-11-12 15:30:00"/>
-    <mantle.request.RequestParty requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_CON_DANA" roleTypeId="Contact" fromDate="2026-11-12 15:30:00"/>
-    <mantle.request.RequestParty requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative" fromDate="2026-11-12 15:30:00"/>
-    <mantle.request.RequestParty requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam" fromDate="2026-11-12 15:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_01" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal" fromDate="2026-11-12 15:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_02" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_ACC_WINGTIP" roleTypeId="Customer" fromDate="2026-11-12 15:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_03" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_CON_DANA" roleTypeId="Contact" fromDate="2026-11-12 15:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_04" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_REP" roleTypeId="SalesRepresentative" fromDate="2026-11-12 15:30:00"/>
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_70_05" requestId="BOSS_SAL_RFQ_WINGTIP" partyId="BOSS_SAL_TEAM_EAST" roleTypeId="SalesTeam" fromDate="2026-11-12 15:30:00"/>
     <mantle.request.RequestItem requestId="BOSS_SAL_RFQ_WINGTIP" requestItemSeqId="01" statusId="ReqSubmitted" productId="DEMO_1_1"
             quantity="20" description="Shelving units, grey"/>
     <mantle.request.RequestItem requestId="BOSS_SAL_RFQ_WINGTIP" requestItemSeqId="02" statusId="ReqSubmitted" productId="DEMO_1_2"

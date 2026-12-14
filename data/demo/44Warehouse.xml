@@ -464,9 +464,9 @@ along with this software (see the LICENSE.md file). If not, see
             requestName="Filters for the east line" facilityId="BOSS_WH_EAST" filedByPartyId="BOSS_WH_MOVE"
             requestDate="2026-10-28 00:00:00" responseRequiredDate="2026-11-06 00:00:00" priority="5"
             description="The east pick face runs out of filters this week"/>
-    <mantle.request.RequestParty requestId="BOSS_WH_REQ" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_44_01" requestId="BOSS_WH_REQ" partyId="ORG_ZIZI_RETAIL" roleTypeId="OrgInternal"
             fromDate="2026-10-28 00:00:00"/>
-    <mantle.request.RequestParty requestId="BOSS_WH_REQ" partyId="BOSS_WH_MOVE" roleTypeId="Reporter"
+    <mantle.request.RequestParty requestPartyId="BOSS_RQP_44_02" requestId="BOSS_WH_REQ" partyId="BOSS_WH_MOVE" roleTypeId="Reporter"
             fromDate="2026-10-28 00:00:00"/>
     <mantle.request.RequestItem requestId="BOSS_WH_REQ" requestItemSeqId="01" statusId="ReqSubmitted" productId="BOSS_WH_TRF"
             quantity="4" requiredByDate="2026-11-06 00:00:00" description="Transfer demo filter"/>
