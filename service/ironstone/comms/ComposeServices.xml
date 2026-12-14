@@ -1238,9 +1238,14 @@ along with this software (see the LICENSE.md file). If not, see
                         const row = receipts.previous(receipts.client(SEND_REF, ref), true)
                         let kept = claim.result || {}
                         try { kept = row?.resultJson ? JSON.parse(row.resultJson) : kept } catch (err) { kept = claim.result || {} }
-                        const keptIds = Array.from(kept.communicationEventIdList || []).map(String)
-                        const live = keptIds.length ? Array.from(ec.entity.find('mantle.party.communication.CommunicationEvent').condition('communicationEventId', 'in', keptIds)
-                                .condition('statusId', 'not-equals', 'CeCancelled').selectField('communicationEventId').selectField('statusId').disableAuthz().list()) : []
+                        // A capped or unreadable answer cannot show that every prior message was undone.
+                        const keptIds = kept?.communicationEventIdList
+                        if (!Array.isArray(keptIds) || !keptIds.length || keptIds.some(id => typeof id !== 'string' || !id)) {
+                            duplicate = true
+                            return
+                        }
+                        const live = Array.from(ec.entity.find('mantle.party.communication.CommunicationEvent').condition('communicationEventId', 'in', keptIds)
+                                .condition('statusId', 'not-equals', 'CeCancelled').selectField('communicationEventId').selectField('statusId').disableAuthz().list())
                         if (live.length) {
                             // the first send's messages, as they are now
                             communicationEventIdList = keptIds
@@ -1250,7 +1255,17 @@ along with this software (see the LICENSE.md file). If not, see
                             duplicate = true
                             return
                         }
-                        // every message of the first send was taken back (Undo) or is gone: this send goes, and its answer replaces the ref's
+                        // Every prior message was undone or removed. Reopen only this caller's locked
+                        // client receipt, in the send transaction. A failed resend restores the old answer.
+                        if (!row?.completedDate) throw new Error("The internal send is still pending")
+                        row.set('completedDate', null)
+                        row.set('resultJson', null)
+                        const disabled = ec.artifactExecution.disableAuthz()
+                        try {
+                            row.update()
+                        } finally {
+                            if (!disabled) ec.artifactExecution.enableAuthz()
+                        }
                     }
                 }
                 // a reply keeps its thread's people when the user is one of them, as create#Message does (SEC-BOS-98)
