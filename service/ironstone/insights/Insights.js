@@ -13,7 +13,7 @@
 // (menu areas whose authorization is a capability) and linkPaths (sharedLinks).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const zones = ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js")
-const {find, one, rows, denied, call} = lib
+const {find, one, oneWith, rows, denied, call} = lib
 const access = lib.access
 
 const rootLocation = "component://mr-boss/screen/Insights.xml"
@@ -328,7 +328,7 @@ function reportLinks(capabilities) {
 // below, set by Scheduled reports and by Business alerts through the framework's ReportMount.js policyWith).
 function reportPolicy(capabilities, settings) {
     const weekOffset = settings.weekStart
-        ? one("moqui.basic.Enumeration", {enumId: settings.weekStart, enumTypeId: "InsightsWeekStart"})?.enumCode || null
+        ? oneWith("moqui.basic.Enumeration", {enumId: settings.weekStart}, {enumTypeId: "InsightsWeekStart"})?.enumCode || null
         : null
     return {
         features: {alert: !!(capabilities.author || capabilities.distribute), share: !!capabilities.author},

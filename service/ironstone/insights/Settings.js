@@ -20,7 +20,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const insights = ec.resource.script("component://mr-boss/service/ironstone/insights/Insights.js")
 const admin = ec.resource.script("component://mr-boss/service/ironstone/admin/Admin.js")
-const {find, one, rows, denied, reasonCode} = lib
+const {find, one, oneWith, rows, denied, reasonCode} = lib
 
 const R = "org.moqui.report.ReportServices."
 const READINESS = "org.moqui.admin.ReadinessServices.get#Readiness"
@@ -49,7 +49,7 @@ function frequencyText(minutes) {
 // The freshness policy's lag allowed, in minutes (its enumCode); a day when none is chosen or it does not read as a number.
 function policyOf(freshnessPolicyId) {
     const policy = freshnessPolicyId
-        ? one("moqui.basic.Enumeration", {enumId: freshnessPolicyId, enumTypeId: freshnessType})
+        ? oneWith("moqui.basic.Enumeration", {enumId: freshnessPolicyId}, {enumTypeId: freshnessType})
         : null
     const minutes = Number(policy?.enumCode)
     return {

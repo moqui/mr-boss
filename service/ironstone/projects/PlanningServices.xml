@@ -47,8 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
                         workEffortContentId: workEffortContentId, approverPartyId: me}).condition('statusId', 'not-equals', 'WeaCancelled')
                         .disableAuthz().count() > 0
                 if (!money && !named) return
-                contentLocation = ec.entity.find('mantle.work.effort.WorkEffortContent').condition({workEffortContentId: workEffortContentId,
-                        workEffortId: workEffortId}).disableAuthz().one()?.contentLocation || null
+                contentLocation = ec.entity.find('mantle.work.effort.WorkEffortContent').condition('workEffortContentId', workEffortContentId)
+                        .condition('workEffortId', workEffortId).disableAuthz().one()?.contentLocation || null
             } finally {
                 ec.message.clearErrors()
                 ec.message.popErrors()

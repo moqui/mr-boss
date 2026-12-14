@@ -1182,10 +1182,10 @@ feature("shared repositories: a client reads its project's, read only and withou
 
 feature("a client approver downloads from a milestone only the estimate a live approval request to them names, never another file on it (SEC-BOS-96)", {
     when() {
-        const file = (suffix, text) => {
+        const file = (suffix, text, workEffortId = "ACME-MS-1") => {
             const location = "dbresource://test/projects-milestone-" + suffix + ".txt"
             sys(() => ec.resource.getLocationReference(location).putText(text))
-            return sys(() => ec.service.sync().name("create#mantle.work.effort.WorkEffortContent").parameters({ workEffortId: "ACME-MS-1",
+            return sys(() => ec.service.sync().name("create#mantle.work.effort.WorkEffortContent").parameters({ workEffortId,
                 contentLocation: location, contentTypeEnumId: "WectDesign", contentDate: ec.user.nowTimestamp }).call().workEffortContentId)
         }
         const estimate = file("estimate", "ZQX-ESTIMATE the figures to approve")
@@ -1199,12 +1199,17 @@ feature("a client approver downloads from a milestone only the estimate a live a
         approval("BOSS_TEST_EST_AP3", JOHN_ID, "WeaRequested", internal)
         try {
             const get = (workEffortContentId) => hit("Projects/Projects/MilestoneDetail/estimateFile", { workEffortId: "ACME-MS-1", workEffortContentId })
-            return as(SHELDON, () => ({ named: get(estimate), other: get(internal), withdrawn: get(cancelled) }))
+            // one who manages money opens any file of the milestone, and not one filed on other work through it
+            const elsewhere = file("elsewhere", "ZQX-ELSEWHERE another project's file", "HIRE")
+            const money = { own: get(internal), elsewhere: get(elsewhere) }
+            return { money, ...as(SHELDON, () => ({ named: get(estimate), other: get(internal), withdrawn: get(cancelled) })) }
         } finally {
             sys(() => ec.entity.find("mantle.work.effort.WorkEffortApproval").condition("workEffortApprovalId", "in", ["BOSS_TEST_EST_AP", "BOSS_TEST_EST_AP2", "BOSS_TEST_EST_AP3"]).deleteAll())
         }
     },
-    then({ named, other, withdrawn }) {
+    then({ money, named, other, withdrawn }) {
+        money.own.output.includes("ZQX-MILESTONE-INTERNAL")
+        !money.elsewhere.output.includes("ZQX-ELSEWHERE")
         named.output.includes("ZQX-ESTIMATE")
         !other.output.includes("ZQX-MILESTONE-INTERNAL")
         other.output.includes("The file is not available")

@@ -20,7 +20,7 @@ const plans = () => ec.resource.script("component://mr-mantle/service/mantle/wor
 const settings = () => ec.resource.script("component://mr-mantle/service/mantle/work/MaintenanceSettings.js")
 // P8 review: People's restricted qualification kinds, left out of the qualification choice
 const development = () => ec.resource.script("component://mr-mantle/service/mantle/humanres/Development.js")
-const {find, one, denied} = lib
+const {find, one, oneWith, denied} = lib
 const L = (words) => ec.l10n.localize(words)
 const access = lib.access
 
@@ -402,7 +402,7 @@ function enumOptions(enumTypeId, term, selected, filter = null, onlyIds = null) 
         .limit(choiceLimit * 2)
     if (term) query = query.condition(factory.makeCondition("description", "like", likeText(term)).ignoreCase())
     if (onlyIds) {
-        if (!onlyIds.length) return withSelected([], selected, enumId => !!one("moqui.basic.Enumeration", {enumId, enumTypeId}), enumId => one("moqui.basic.Enumeration", {enumId})?.description || enumId)
+        if (!onlyIds.length) return withSelected([], selected, enumId => !!oneWith("moqui.basic.Enumeration", {enumId}, {enumTypeId}), enumId => one("moqui.basic.Enumeration", {enumId})?.description || enumId)
         query = query.condition("enumId", "in", onlyIds)
     }
     let rows = Array.from(query.list())
@@ -411,7 +411,7 @@ function enumOptions(enumTypeId, term, selected, filter = null, onlyIds = null) 
     return withSelected(
         options,
         selected,
-        enumId => !!one("moqui.basic.Enumeration", {enumId, enumTypeId}),
+        enumId => !!oneWith("moqui.basic.Enumeration", {enumId}, {enumTypeId}),
         enumId => one("moqui.basic.Enumeration", {enumId})?.description || enumId
     )
 }

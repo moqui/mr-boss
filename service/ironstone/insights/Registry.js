@@ -13,7 +13,7 @@
 // A registration naming a missing service is logged by name and left out; an owner's catalogue that fails is named among the
 // unavailable owners and the others still answer.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
-const {find, one, rows, denied} = lib
+const {find, one, oneWith, rows, denied} = lib
 const insights = ec.resource.script("component://mr-boss/service/ironstone/insights/Insights.js")
 const admin = ec.resource.script("component://mr-boss/service/ironstone/admin/Admin.js")
 const R = "org.moqui.report.ReportServices."
@@ -603,7 +603,7 @@ function storePanelMeasure(p) {
     if (previous.metricId === registered.metricId && previous.target) body.business.target = previous.target
     return savePanel(definition, body, p.expectedVersion, "Measure " + registered.metricId)
 }
-const currencyUom = uomId => !blank(uomId) && !!one("moqui.basic.Uom", {uomId, uomTypeEnumId: "UT_CURRENCY_MEASURE"})
+const currencyUom = uomId => !blank(uomId) && !!oneWith("moqui.basic.Uom", {uomId}, {uomTypeEnumId: "UT_CURRENCY_MEASURE"})
 // store#PanelTarget: the typed target input of design §4 ({panelId, targetKind, targetMetricId, targetValue, targetUnitId,
 // periodBinding, betterDirection, expectedVersion}). The target kind takes only its own value; a target shares the measure's
 // unit and basis; a money target names one currency and the panel must be filtered to that one currency, so a target is

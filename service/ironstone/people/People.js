@@ -15,7 +15,7 @@
 // recordKinds (a kind of record: its read and, once built, its screen), searchFinds (the palette), choiceSources (the
 // drop-downs), linkPaths (sharedLinks) and employee360Apps (the per-app context of Shared/Employee360, P2).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
-const {find, one, denied, call} = lib
+const {find, one, oneWith, denied, call} = lib
 const access = lib.access
 
 const rootLocation = "component://mr-boss/screen/People.xml"
@@ -1272,7 +1272,7 @@ choiceSources.payComponents = (userScope, term, selected, p) => {
     return withSelected(
         rows.map(row => ({value: row.payrollComponentId, label: label(row)})),
         selected,
-        id => !!one(C, {payrollComponentId: id, organizationPartyId}),
+        id => !!oneWith(C, {payrollComponentId: id}, {organizationPartyId}),
         id => label(one(C, {payrollComponentId: id}))
     )
 }
@@ -1289,7 +1289,7 @@ choiceSources.payGroups = (userScope, term, selected, p) => {
     return withSelected(
         rows.map(row => ({value: row.payrollGroupId, label: row.groupName || row.payrollGroupId})),
         selected,
-        id => !!one(G, {payrollGroupId: id, organizationPartyId}),
+        id => !!oneWith(G, {payrollGroupId: id}, {organizationPartyId}),
         id => one(G, {payrollGroupId: id})?.groupName || id
     )
 }

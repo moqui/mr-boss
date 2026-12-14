@@ -214,6 +214,16 @@ feature("the choices give an employer's pay components, pay groups and accounts 
                     .call()
                 ec.service.sync().name("create#mantle.party.Organization").parameters({partyId, organizationName}).call()
             }
+            ec.service
+                .sync()
+                .name("create#mantle.humanres.payroll.PayrollComponent")
+                .parameters({
+                    payrollComponentId: "PCS_OTHER_COMPONENT",
+                    organizationPartyId: ids.otherOrganizationId,
+                    componentCode: "PCS_THEIRS",
+                    componentName: "Their component"
+                })
+                .call()
         })
         return {
             payees: labels(users.payroll, {choice: "payrollPayees", term: "pcs payee"}),
@@ -235,6 +245,21 @@ feature("the choices give an employer's pay components, pay groups and accounts 
                 organizationPartyId: ids.otherOrganizationId,
                 selected: state.otherGroup
             }),
+            // the selected one of another organization is not named here
+            foreign: [
+                labels(users.payroll, {
+                    choice: "payGroups",
+                    organizationPartyId: ids.organizationId,
+                    term: "none",
+                    selected: state.otherGroup
+                }),
+                labels(users.payroll, {
+                    choice: "payComponents",
+                    organizationPartyId: ids.organizationId,
+                    term: "none",
+                    selected: "PCS_OTHER_COMPONENT"
+                })
+            ],
             accounts: values(users.payroll, {
                 choice: "glAccounts",
                 organizationPartyId: ids.organizationId,
@@ -245,12 +270,13 @@ feature("the choices give an employer's pay components, pay groups and accounts 
             hrLocalizations: labels(users.hr, {choice: "payrollLocalizations"})
         }
     },
-    then({payees, components, hrComponents, groups, otherGroups, accounts, localizations, hrLocalizations}) {
+    then({payees, components, hrComponents, groups, otherGroups, foreign, accounts, localizations, hrLocalizations}) {
         payees == ["Pcs payee shared"]
         components == ["PCS_BASE · Spec hourly pay", "PCS_DED · Spec saving plan"]
         hrComponents == []
         groups == ["Pay config spec monthly"]
         otherGroups == []
+        foreign == [[], []]
         accounts == [state.accounts[1]]
         localizations == ["Demonstration (synthetic, not statutory)"]
         hrLocalizations == []
