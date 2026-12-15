@@ -261,8 +261,7 @@ feature("price history starts with the reader's permitted direction and organiza
     when() {
         const fromDate = new Date(time - 1).toISOString()
         // another spec's setting of this organization would overlap this one
-        for (const row of ec.entity.find(P + "ProductPricingSetting").disableAuthz()
-                .condition("organizationPartyId", "ORG_ZIZI_SERVICES").list()) row.delete()
+        ec.entity.find(P + "ProductPricingSetting").condition("organizationPartyId", "ORG_ZIZI_SERVICES").disableAuthz().deleteAll()
         as("john.doe", () =>
             makeRow(P + "ProductPricingSetting", {
                 organizationPartyId: "ORG_ZIZI_SERVICES",
