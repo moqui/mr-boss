@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
             requestRows = Array.from(requestsFound?.requests || [])
             requestMoreText = requestsFound && requestsFound.requestsCount > requestRows.length
                 ? 'The newest ' + requestRows.length + ' of ' + requestsFound.requestsCount + '.' : ''
-            requestColors = {PapPending: 'warning', PapApproved: 'positive', PapRefused: 'negative', PapSuperseded: 'grey-8'}
+            requestColors = {ApvPending: 'warning', ApvApproved: 'positive', ApvRefused: 'negative', ApvSuperseded: 'grey-8', ApvReturned: 'warning', ApvVoided: 'grey-8'}
             taskRows = Array.from(tasksFound?.dueWork || [])
             openRequestText = String(self?.openRequestCount || 0)
             openTaskText = String(self?.openTaskCount || 0)

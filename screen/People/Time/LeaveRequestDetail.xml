@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.LeaveServices.decide#Request" out-map="decided"
                     in-map="{leaveRequestId:leaveRequestId, decision:(decision || null), reason:(reason || null),
-                        expectedRevision:(expectedRevision || null), sourceRevision:(sourceRevision || null)}"/>
+                        expectedRevision:(expectedRevision || null), recordRevision:(recordRevision || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; decided">
                 <message type="success">${decided.repeated ? 'Already done' : decided.statusText}</message></if>
         </actions>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                     value: ec.resource.expand('${amount} ${unit}', '', {amount: leave.chargedAmount, unit: unitWord})},
                 {term: ec.l10n.localize('Left after it'), value: ec.resource.expand('${amount} ${unit}', '', {amount: statement.remainder, unit: unitWord})}
             ] : []
-            decideValues = leave ? {leaveRequestId: leave.leaveRequestId, sourceRevision: approval?.sourceRevision || null} : {}
+            decideValues = leave ? {leaveRequestId: leave.leaveRequestId, recordRevision: approval?.recordRevision || null} : {}
             revisionValues = leave ? {leaveRequestId: leave.leaveRequestId, expectedRevision: leave.revision} : {}
             reasonValues = leave ? {reason: leave.reason} : {}
             requestsUrl = sharedLinks?.['Time/LeaveRequests'] || null
@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="${leave.statusEnumId == 'LrsCancelRequested' ? 'Approving gives back what was taken and frees the days.' : 'The days are counted again and the balance checked with the other requests waiting; the leave is then taken.'}"/>
                                 <form-single name="ApproveLeave" transition="decide" map="decideValues">
                                     <field name="leaveRequestId"><default-field><hidden/></default-field></field>
-                                    <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                     <field name="decision"><default-field><hidden default-value="approve"/></default-field></field>
                                     <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
                                 </form-single>
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Refuse ${leave.personName}'s leave" condition="found.canDecide">
                                 <form-single name="RefuseLeave" transition="decide" map="decideValues">
                                     <field name="leaveRequestId"><default-field><hidden/></default-field></field>
-                                    <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                     <field name="decision"><default-field><hidden default-value="refuse"/></default-field></field>
                                     <field name="reason"><default-field title="Why" tooltip="The person reads it"><text-area rows="2"/></default-field></field>
                                     <field name="submitButton"><default-field title="Refuse"><submit/></default-field></field>

@@ -35,9 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.humanres.PeopleApprovalServices.store#Policy"
-                    in-map="{peopleApprovalPolicyId:(peopleApprovalPolicyId || null), organizationPartyId:(organizationPartyId || null),
+                    in-map="{approvalPolicyId:(approvalPolicyId || null), organizationPartyId:(organizationPartyId || null),
                         approvalKindEnumId:(approvalKindEnumId || null), departmentPartyId:(departmentPartyId ?? null),
-                        employeePartyId:(employeePartyId ?? null), sequenceNum:(sequenceNum ?? null),
+                        subjectPartyId:(employeePartyId ?? null), sequenceNum:(sequenceNum ?? null),
                         approverRoleEnumId:(approverRoleEnumId || null), approverPartyId:(approverPartyId ?? null),
                         alternatePartyId:(alternatePartyId ?? null), description:(description ?? null), fromDate:(fromDate || null),
                         thruDate:(thruDate || (endRule == 'Y' ? ec.user.nowTimestamp : null)), changeReason:(changeReason || null), expectedRevision:(expectedRevision || null)}"/>
@@ -68,6 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="policiesFound" from="!!found?.policies"/>
         <set field="policies" from="found?.policies || []"/>
+        <!-- People's kinds of approval, as Mantle names them (find#Policies) -->
+        <set field="kindOptions" from="found?.kindOptions || []"/>
         <set field="policiesCount" from="found?.policiesCount || 0"/>
         <set field="policiesPageIndex" from="found?.policiesPageIndex || 0"/>
         <set field="policiesPageSize" from="found?.policiesPageSize || 20"/>
@@ -77,10 +79,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="previewSteps" from="resolved?.steps || []"/>
         <set field="previewBasis" from="resolved?.basisText || ''"/>
         <set field="stateColors" from="{current: 'positive', future: 'primary', ended: 'grey-8'}"/>
+        <!-- who decides a People step: HR's officers are the employer's holders of PEOPLE_HR_EDIT (Mantle's store#Policy) -->
+        <set field="roleOptions" from="[{enumId: 'AprDepartmentHead', description: 'Department head'}, {enumId: 'AprManager', description: 'Manager'},
+                {enumId: 'AprParty', description: 'Named person'}, {enumId: 'AprPermission', description: 'HR officers'},
+                {enumId: 'AprFallback', description: 'HR fallback'}]"/>
         <set field="findValues" from="{organizationPartyId: organizationPartyId || null, approvalKindEnumId: approvalKindEnumId || null,
                 includeEnded: includeEnded || null}"/>
         <set field="newPolicy" from="{organizationPartyId: organizationPartyId || null, approvalKindEnumId: approvalKindEnumId || 'PakPosition',
-                sequenceNum: 1, approverRoleEnumId: 'ParDepartmentHead'}"/>
+                sequenceNum: 1, approverRoleEnumId: 'AprDepartmentHead'}"/>
         <set field="previewValues" from="{organizationPartyId: organizationPartyId || null, approvalKindEnumId: approvalKindEnumId || 'PakPosition',
                 departmentPartyId: departmentPartyId || null, subjectPartyId: subjectPartyId || null,
                 requesterPartyId: requesterPartyId || null, preview: 'Y'}"/>
@@ -116,24 +122,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="approvalKindEnumId">
                                     <default-field title="Kind of request">
                                         <drop-down>
-                                            <entity-options key="${enumId}" text="${description}">
-                                                <entity-find entity-name="moqui.basic.Enumeration" cache="true">
-                                                    <econdition field-name="enumTypeId" value="PeopleApprovalKind"/>
-                                                    <order-by field-name="sequenceNum"/>
-                                                </entity-find>
-                                            </entity-options>
+                                            <list-options list="kindOptions" key="${enumId}" text="${description}"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
                                 <field name="approverRoleEnumId">
                                     <default-field title="Decided by">
                                         <drop-down>
-                                            <entity-options key="${enumId}" text="${description}">
-                                                <entity-find entity-name="moqui.basic.Enumeration" cache="true">
-                                                    <econdition field-name="enumTypeId" value="PeopleApproverRole"/>
-                                                    <order-by field-name="sequenceNum"/>
-                                                </entity-find>
-                                            </entity-options>
+                                            <list-options list="roleOptions" key="${enumId}" text="${description}"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
@@ -148,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
+                                <!-- the rule's subjectPartyId, named apart from the preview's person so neither form fills the other -->
                                 <field name="employeePartyId">
                                     <default-field title="Only for employee" tooltip="A rule of its own for this employee's requests">
                                         <drop-down allow-empty="true">
@@ -206,12 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="approvalKindEnumId">
                         <default-field title="Kind of request">
                             <drop-down allow-empty="true">
-                                <entity-options key="${enumId}" text="${description}">
-                                    <entity-find entity-name="moqui.basic.Enumeration" cache="true">
-                                        <econdition field-name="enumTypeId" value="PeopleApprovalKind"/>
-                                        <order-by field-name="sequenceNum"/>
-                                    </entity-find>
-                                </entity-options>
+                                <list-options list="kindOptions" key="${enumId}" text="${description}"/>
                             </drop-down>
                         </default-field>
                     </field>
@@ -251,24 +243,19 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="actions">
                                         <default-field title="">
-                                            <container-dialog id="ChangeRule_${peopleApprovalPolicyId}" button-text="Change" icon="sym_o_edit" type="default"
+                                            <container-dialog id="ChangeRule_${approvalPolicyId}" button-text="Change" icon="sym_o_edit" type="default"
                                                     width="640" title="Change the rule: ${scopeText}, ${stepText}" condition="canEdit">
                                                 <label type="p" text="A change takes effect from the date given; the rule before it ends then and stays on record with the reason."/>
                                                 <form-single name="ChangeRule" transition="storePolicy"
-                                                        map="{peopleApprovalPolicyId:peopleApprovalPolicyId, expectedRevision:revision, organizationPartyId:organizationPartyId,
+                                                        map="{approvalPolicyId:approvalPolicyId, expectedRevision:revision, organizationPartyId:organizationPartyId,
                                                             approverRoleEnumId:approverRoleEnumId, approverPartyId:approverPartyId, alternatePartyId:alternatePartyId}">
-                                                    <field name="peopleApprovalPolicyId"><default-field><hidden/></default-field></field>
+                                                    <field name="approvalPolicyId"><default-field><hidden/></default-field></field>
                                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                                     <field name="approverRoleEnumId">
                                                         <default-field title="Decided by">
                                                             <drop-down>
-                                                                <entity-options key="${enumId}" text="${description}">
-                                                                    <entity-find entity-name="moqui.basic.Enumeration" cache="true">
-                                                                        <econdition field-name="enumTypeId" value="PeopleApproverRole"/>
-                                                                        <order-by field-name="sequenceNum"/>
-                                                                    </entity-find>
-                                                                </entity-options>
+                                                                <list-options list="roleOptions" key="${enumId}" text="${description}"/>
                                                             </drop-down>
                                                         </default-field>
                                                     </field>
@@ -297,13 +284,13 @@ along with this software (see the LICENSE.md file). If not, see
                                                     </field>
                                                 </form-single>
                                             </container-dialog>
-                                            <container-dialog id="EndRule_${peopleApprovalPolicyId}" button-text="End" icon="sym_o_event_busy" type="default"
+                                            <container-dialog id="EndRule_${approvalPolicyId}" button-text="End" icon="sym_o_event_busy" type="default"
                                                     width="520" title="End the rule: ${scopeText}, ${stepText}" condition="canEdit">
                                                 <label type="p" text="The rule ends on the date given and stays on record; requests waiting are routed again."/>
                                                 <form-single name="EndRule" transition="storePolicy"
-                                                        map="{peopleApprovalPolicyId:peopleApprovalPolicyId, expectedRevision:revision, organizationPartyId:organizationPartyId,
+                                                        map="{approvalPolicyId:approvalPolicyId, expectedRevision:revision, organizationPartyId:organizationPartyId,
                                                             endRule:'Y'}">
-                                                    <field name="peopleApprovalPolicyId"><default-field><hidden/></default-field></field>
+                                                    <field name="approvalPolicyId"><default-field><hidden/></default-field></field>
                                                     <field name="endRule"><default-field><hidden/></default-field></field>
                                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -349,12 +336,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="approvalKindEnumId">
                                 <default-field title="Kind of request">
                                     <drop-down>
-                                        <entity-options key="${enumId}" text="${description}">
-                                            <entity-find entity-name="moqui.basic.Enumeration" cache="true">
-                                                <econdition field-name="enumTypeId" value="PeopleApprovalKind"/>
-                                                <order-by field-name="sequenceNum"/>
-                                            </entity-find>
-                                        </entity-options>
+                                        <list-options list="kindOptions" key="${enumId}" text="${description}"/>
                                     </drop-down>
                                 </default-field>
                             </field>

@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="decide">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.decide#Claim" out-map="decided"
-                    in-map="{invoiceId:invoiceId, decision:(decision || null), reason:(reason || null), sourceRevision:(sourceRevision || null)}"/>
+                    in-map="{invoiceId:invoiceId, decision:(decision || null), reason:(reason || null), recordRevision:(recordRevision || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; decided">
                 <message type="success">${decided.repeated ? 'Already done' : decided.statusText}</message></if>
         </actions>
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
             decisionRows = Array.from(approval?.decisions || [])
             paymentRows = Array.from(found?.payments || [])
             advanceRows = Array.from(found?.advances || [])
-            decideValues = claim ? {invoiceId: claim.invoiceId, sourceRevision: approval?.sourceRevision || null} : {}
+            decideValues = claim ? {invoiceId: claim.invoiceId, recordRevision: approval?.recordRevision || null} : {}
             canEdit = !!found?.canEdit
             canSubmit = !!found?.canSubmit
             canDecide = !!found?.canDecide
@@ -226,7 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="Your approval is the claim's business approval; finance then checks and approves it for payment."/>
                                 <form-single name="ApproveClaim" transition="decide" map="decideValues">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
-                                    <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                     <field name="decision"><default-field><hidden default-value="approve"/></default-field></field>
                                     <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
                                 </form-single>
@@ -235,7 +235,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Return the claim for correction" condition="canDecide">
                                 <form-single name="ReturnClaim" transition="decide" map="decideValues">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
-                                    <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                     <field name="decision"><default-field><hidden default-value="return"/></default-field></field>
                                     <field name="reason"><default-field title="What to correct" tooltip="The claimant reads it"><text-area rows="2"/></default-field></field>
                                     <field name="submitButton"><default-field title="Return"><submit/></default-field></field>
@@ -247,7 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label type="p" text="A refused claim is closed and its invoice cancelled; Return lets the claimant correct it."/>
                                     <form-single name="RefuseClaim" transition="decide" map="decideValues">
                                         <field name="invoiceId"><default-field><hidden/></default-field></field>
-                                        <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                        <field name="recordRevision"><default-field><hidden/></default-field></field>
                                         <field name="decision"><default-field><hidden default-value="refuse"/></default-field></field>
                                         <field name="reason"><default-field title="Why" tooltip="The claimant reads it"><text-area rows="2"/></default-field></field>
                                         <field name="submitButton">

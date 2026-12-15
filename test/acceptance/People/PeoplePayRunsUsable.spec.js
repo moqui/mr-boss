@@ -305,7 +305,7 @@ feature("the payroll operator asks for approval and may not approve; the payroll
             "apps/People/Payroll/PayRunDetail/decideRun",
             {
                 payrollRunId: state.runId,
-                peopleApprovalId: found.approval?.peopleApprovalId,
+                approvalId: found.approval?.approvalId,
                 decision: "approve"
             },
             "post"
@@ -318,8 +318,8 @@ feature("the payroll operator asks for approval and may not approve; the payroll
             "apps/People/Payroll/PayRunDetail/decideRun",
             {
                 payrollRunId: state.runId,
-                peopleApprovalId: found.approval?.peopleApprovalId,
-                sourceRevision: found.approval?.sourceRevision,
+                approvalId: found.approval?.approvalId,
+                recordRevision: found.approval?.recordRevision,
                 decision: "approve"
             },
             "post"

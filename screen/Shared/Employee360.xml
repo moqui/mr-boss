@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="decideChange">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.decide#EmploymentChange" out-map="decided"
-                    in-map="{employmentChangeId:employmentChangeId, peopleApprovalId:(peopleApprovalId || null),
+                    in-map="{employmentChangeId:employmentChangeId, approvalId:(approvalId || null),
                         decision:(decision || 'approve'), reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${decided.applied ? 'Approved and applied' :
                 decision == 'refuse' ? 'Refused' : 'Approved'}</message></if>
@@ -266,7 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                     : [row.departmentName, row.positionName, row.managerName ? 'manager ' + row.managerName : '', row.facilityName]
                         .filter(Boolean).join(' · '),
                 waitingText: row.approval?.waitingText || (row.accessFailure ? 'Access request failed: ' + row.accessFailure : ''),
-                peopleApprovalId: row.approval?.peopleApprovalId || null,
+                approvalId: row.approval?.approvalId || null,
                 // P17: the change's lifecycle letter, HR's under People (the print of its preview is People's route)
                 canIssueLetter: !!row.letterOffered && !row.letterIssued && !!sharedLinks?.['Employees/EmploymentLetter']
             }))
@@ -739,11 +739,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <label type="p" text="${changeText} from ${effectiveDateText}: ${termsText}. The last approval applies it."/>
                                                 <form-single name="ApproveChange" transition="decideChange"
                                                         map="{partyId:partyId, partyRelationshipId:record.partyRelationshipId,
-                                                            employmentChangeId:employmentChangeId, peopleApprovalId:peopleApprovalId, decision:'approve'}">
+                                                            employmentChangeId:employmentChangeId, approvalId:approvalId, decision:'approve'}">
                                                     <field name="partyId"><default-field><hidden/></default-field></field>
                                                     <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
                                                     <field name="employmentChangeId"><default-field><hidden/></default-field></field>
-                                                    <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
+                                                    <field name="approvalId"><default-field><hidden/></default-field></field>
                                                     <field name="decision"><default-field><hidden/></default-field></field>
                                                     <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
                                                 </form-single>
@@ -754,11 +754,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <label type="p" text="The employment stays as it is; the reason goes to the record of the request."/>
                                                 <form-single name="RefuseChange" transition="decideChange"
                                                         map="{partyId:partyId, partyRelationshipId:record.partyRelationshipId,
-                                                            employmentChangeId:employmentChangeId, peopleApprovalId:peopleApprovalId, decision:'refuse'}">
+                                                            employmentChangeId:employmentChangeId, approvalId:approvalId, decision:'refuse'}">
                                                     <field name="partyId"><default-field><hidden/></default-field></field>
                                                     <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
                                                     <field name="employmentChangeId"><default-field><hidden/></default-field></field>
-                                                    <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
+                                                    <field name="approvalId"><default-field><hidden/></default-field></field>
                                                     <field name="decision"><default-field><hidden/></default-field></field>
                                                     <field name="reason"><default-field title="Why"><text-line size="40"/></default-field></field>
                                                     <field name="submitButton">

@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#OfferState" out-map="changed"
                     in-map="{employmentOfferId:employmentOfferId, action:action, revision:(revision || null), reason:(reason || null),
-                        sourceRevision:(sourceRevision || null), responseDate:(responseDate || null), responseNote:(responseNote || null),
+                        recordRevision:(recordRevision || null), responseDate:(responseDate || null), responseNote:(responseNote || null),
                         evidenceFile:(evidenceFile || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${changed.repeated ? 'Already done' : changed.stateText}</message></if>
@@ -129,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
             payValues = offer ? {employmentOfferId: offer.employmentOfferId, revision: offer.revision, payAmount: offer.payAmount,
                 currencyUomId: offer.currencyUomId, timePeriodTypeId: offer.timePeriodTypeId} : {}
             stateValues = offer ? {employmentOfferId: offer.employmentOfferId, revision: offer.revision,
-                sourceRevision: approval?.sourceRevision || null, responseDate: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')} : {}
+                recordRevision: approval?.recordRevision || null, responseDate: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')} : {}
             applicationUrl = recruiter ? sharedLinks?.['Staffing/ApplicantDetail'] || null : null
             backUrl = sharedLinks?.['Staffing/ApplicantPipeline'] || null
             hireUrl = offer?.canHire ? (sharedLinks?.['Employees/HireEmployee'] || null) : null
@@ -190,7 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="Once approved, the recruiter issues it: its letter is stored as it reads then."/>
                                 <form-single name="ApproveOffer" transition="changeState" map="stateValues">
                                     <field name="employmentOfferId"><default-field><hidden/></default-field></field>
-                                    <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                     <field name="action"><default-field><hidden default-value="approve"/></default-field></field>
                                     <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
                                 </form-single>
@@ -222,7 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label type="p" text="The offer goes back to its recruiter as a draft, with your reason."/>
                                     <form-single name="RefuseOffer" transition="changeState" map="stateValues">
                                         <field name="employmentOfferId"><default-field><hidden/></default-field></field>
-                                        <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                        <field name="recordRevision"><default-field><hidden/></default-field></field>
                                         <field name="action"><default-field><hidden default-value="refuse"/></default-field></field>
                                         <field name="reason"><default-field title="Why"><text-area rows="2"/></default-field></field>
                                         <field name="submitButton">

@@ -254,7 +254,7 @@ feature("people.hr separates Priya from Retail, decided by the HR fallback; her 
         const rule = as(users.admin, "mantle.humanres.PeopleApprovalServices.store#Policy", {
             organizationPartyId: ids.organizationId,
             approvalKindEnumId: "PakEmploymentChange",
-            approverRoleEnumId: "ParHrFallback",
+            approverRoleEnumId: "AprFallback",
             approverPartyId: ids.managerPartyId,
             fromDate: state.today
         })

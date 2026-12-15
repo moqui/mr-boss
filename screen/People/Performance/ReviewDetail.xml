@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.ReviewServices.change#ReviewState" out-map="changed"
                     in-map="{performanceReviewId:performanceReviewId, action:action, performanceReviewStepId:(performanceReviewStepId || null),
                         partyId:(partyId || null), dueDate:(dueDate || null), reason:(reason || null), comment:(comment || null),
-                        peopleApprovalId:(peopleApprovalId || null), sourceRevision:(sourceRevision || null),
+                        approvalId:(approvalId || null), recordRevision:(recordRevision || null),
                         expectedRevision:(expectedRevision || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; changed">
                 <message type="success">${changed.repeated ? 'Already done' : (action == 'requestFeedback' ? 'Feedback asked for'
@@ -175,10 +175,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Approve the review of ${review.personName}" condition="primary == 'approve'">
                                 <label type="p" text="Approving finalizes the review; the reviewer then releases it to the person."/>
                                 <form-single name="ApproveReview" transition="changeState"
-                                        map="{performanceReviewId:performanceReviewId, peopleApprovalId:approval?.peopleApprovalId, sourceRevision:approval?.sourceRevision}">
+                                        map="{performanceReviewId:performanceReviewId, approvalId:approval?.approvalId, recordRevision:approval?.recordRevision}">
                                     <field name="performanceReviewId"><default-field><hidden/></default-field></field>
-                                    <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
-                                    <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                    <field name="approvalId"><default-field><hidden/></default-field></field>
+                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                     <field name="action"><default-field><hidden default-value="approve"/></default-field></field>
                                     <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
                                 </form-single>
@@ -241,10 +241,10 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Refuse the review of ${review.personName}" condition="found.canDecide">
                                     <label type="p" text="Refusing returns the reviewer's assessment to them, with your reason."/>
                                     <form-single name="RefuseReview" transition="changeState"
-                                            map="{performanceReviewId:performanceReviewId, peopleApprovalId:approval?.peopleApprovalId, sourceRevision:approval?.sourceRevision}">
+                                            map="{performanceReviewId:performanceReviewId, approvalId:approval?.approvalId, recordRevision:approval?.recordRevision}">
                                         <field name="performanceReviewId"><default-field><hidden/></default-field></field>
-                                        <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
-                                        <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                        <field name="approvalId"><default-field><hidden/></default-field></field>
+                                        <field name="recordRevision"><default-field><hidden/></default-field></field>
                                         <field name="action"><default-field><hidden default-value="refuse"/></default-field></field>
                                         <field name="reason"><default-field title="Why" tooltip="The reviewer reads it"><text-area rows="2"/></default-field></field>
                                         <field name="submitButton"><default-field title="Refuse"><submit type="danger"/></default-field></field>

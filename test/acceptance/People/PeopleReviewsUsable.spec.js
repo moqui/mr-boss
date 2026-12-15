@@ -123,8 +123,8 @@ feature("the HR officer approves it; Hannah releases it; Tomas reads and prints 
         const approved = request(users.hr, detailPath + "changeState", {
             performanceReviewId: state.reviewId,
             action: "approve",
-            peopleApprovalId: approval?.peopleApprovalId,
-            sourceRevision: approval?.sourceRevision
+            approvalId: approval?.approvalId,
+            recordRevision: approval?.recordRevision
         })
         const revision = read(users.manager, R + "get#Review", {performanceReviewId: state.reviewId}).review.revision
         const released = request(users.manager, detailPath + "changeState", {

@@ -67,8 +67,8 @@ function calculateAskApprove(payrollRunId) {
         "apps/People/Payroll/PayRunDetail/decideRun",
         {
             payrollRunId,
-            peopleApprovalId: found.approval?.peopleApprovalId,
-            sourceRevision: found.approval?.sourceRevision,
+            approvalId: found.approval?.approvalId,
+            recordRevision: found.approval?.recordRevision,
             decision: "approve"
         },
         "post"

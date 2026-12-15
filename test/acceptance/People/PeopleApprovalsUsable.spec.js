@@ -59,7 +59,7 @@ feature("people.admin sets a rule that a Retail position needs its department he
                 organizationPartyId: ids.organizationId,
                 approvalKindEnumId: "PakPosition",
                 sequenceNum: "1",
-                approverRoleEnumId: "ParDepartmentHead",
+                approverRoleEnumId: "AprDepartmentHead",
                 description: "A new seat needs its department head"
             },
             "post"
@@ -151,7 +151,7 @@ feature(
             if (approved.errors) problems.push(`Hannah's approval: ${approved.errors}`)
             const after = read(users.hr, S + "get#Position", {emplPositionId: ids.plannedPositionId})
             if (after.position.statusId !== "EmpsActive") problems.push(`the seat is ${after.position.statusId}`)
-            if (after.approval?.statusId !== "PapApproved" || after.approval.decisions[0]?.decidedByName !== "Hannah Okafor")
+            if (after.approval?.statusId !== "ApvApproved" || after.approval.decisions[0]?.decidedByName !== "Hannah Okafor")
                 problems.push(`the approval: ${JSON.stringify(after.approval)}`)
             if (waiting(users.manager).some(row => row.recordId === ids.plannedPositionId))
                 problems.push("the approval still waits for Hannah")

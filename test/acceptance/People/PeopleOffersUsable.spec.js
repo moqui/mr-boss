@@ -134,7 +134,7 @@ feature("HR approves; the recruiter issues it (the letter with pay is payroll's)
         const approved = post(users.hr, "Staffing/OfferDetail/changeState", {
             employmentOfferId: state.offerId,
             action: "approve",
-            sourceRevision: view.approval?.sourceRevision
+            recordRevision: view.approval?.recordRevision
         })
         const revision = () => read(users.recruiter, R + "get#Offer", {employmentOfferId: state.offerId}).offer.revision
         const issued = post(users.recruiter, "Staffing/OfferDetail/changeState", {

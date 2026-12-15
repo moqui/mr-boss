@@ -109,11 +109,11 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <if condition="decision == 'return'">
                 <service-call name="mantle.humanres.PayrollRunServices.return#Run"
-                        in-map="{payrollRunId:payrollRunId, peopleApprovalId:(peopleApprovalId || null), sourceRevision:(sourceRevision || null), reason:(reason || null)}"/>
+                        in-map="{payrollRunId:payrollRunId, approvalId:(approvalId || null), recordRevision:(recordRevision || null), reason:(reason || null)}"/>
                 <if condition="!ec.message.hasError()"><message type="success">Returned to review</message></if>
                 <else>
                     <service-call name="mantle.humanres.PayrollRunServices.approve#Run"
-                            in-map="{payrollRunId:payrollRunId, peopleApprovalId:(peopleApprovalId || null), sourceRevision:(sourceRevision || null)}"/>
+                            in-map="{payrollRunId:payrollRunId, approvalId:(approvalId || null), recordRevision:(recordRevision || null)}"/>
                     <if condition="!ec.message.hasError()"><message type="success">Pay run approved</message></if>
                 </else>
             </if>
@@ -623,10 +623,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="ApproveDialog" button-text="Approve" icon="sym_o_check" type="primary" width="480"
                                         title="Approve this pay run" condition="canDecide">
                                     <form-single name="ApproveRun" transition="decideRun"
-                                            map="{payrollRunId:payrollRunId, peopleApprovalId:approval?.peopleApprovalId, sourceRevision:approval?.sourceRevision}">
+                                            map="{payrollRunId:payrollRunId, approvalId:approval?.approvalId, recordRevision:approval?.recordRevision}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
-                                        <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
-                                        <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                        <field name="approvalId"><default-field><hidden/></default-field></field>
+                                        <field name="recordRevision"><default-field><hidden/></default-field></field>
                                         <field name="decision"><default-field><hidden default-value="approve"/></default-field></field>
                                         <field name="submitButton"><default-field title="Approve"><submit confirmation="${netConfirm}"/></default-field></field>
                                     </form-single>
@@ -634,10 +634,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="ReturnDialog" button-text="Return" icon="sym_o_undo" width="480"
                                         title="Return this pay run to review" condition="canDecide">
                                     <form-single name="ReturnRun" transition="decideRun"
-                                            map="{payrollRunId:payrollRunId, peopleApprovalId:approval?.peopleApprovalId, sourceRevision:approval?.sourceRevision}">
+                                            map="{payrollRunId:payrollRunId, approvalId:approval?.approvalId, recordRevision:approval?.recordRevision}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
-                                        <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
-                                        <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                        <field name="approvalId"><default-field><hidden/></default-field></field>
+                                        <field name="recordRevision"><default-field><hidden/></default-field></field>
                                         <field name="decision"><default-field><hidden default-value="return"/></default-field></field>
                                         <field name="reason"><default-field title="Why" tooltip="Payroll reads it on the run"><text-area rows="2"/></default-field></field>
                                         <field name="submitButton"><default-field title="Return"><submit type="danger"/></default-field></field>

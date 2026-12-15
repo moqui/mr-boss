@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.decide#Enrollment" out-map="decided"
                     in-map="{personTrainingId:personTrainingId, decision:(decision || null), reason:(reason || null),
-                        peopleApprovalId:(peopleApprovalId || null), sourceRevision:(sourceRevision || null)}"/>
+                        approvalId:(approvalId || null), recordRevision:(recordRevision || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; decided">
                 <message type="success">${decided.repeated ? 'Already done' : decided.statusText}</message></if>
         </actions>
@@ -307,11 +307,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="Approve_${personTrainingId}" button-text="Approve" icon="sym_o_check" width="480"
                                                     title="Approve ${personName}'s place" condition="canDecide">
                                                 <form-single name="ApprovePlace" transition="decide"
-                                                        map="{workEffortId:training.workEffortId, personTrainingId:personTrainingId, peopleApprovalId:peopleApprovalId, sourceRevision:sourceRevision}">
+                                                        map="{workEffortId:training.workEffortId, personTrainingId:personTrainingId, approvalId:approvalId, recordRevision:recordRevision}">
                                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                     <field name="personTrainingId"><default-field><hidden/></default-field></field>
-                                                    <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
-                                                    <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                                    <field name="approvalId"><default-field><hidden/></default-field></field>
+                                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                                     <field name="decision"><default-field><hidden default-value="approve"/></default-field></field>
                                                     <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
                                                 </form-single>
@@ -319,11 +319,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="Refuse_${personTrainingId}" button-text="Refuse" icon="sym_o_block" width="480"
                                                     title="Refuse ${personName}'s place" condition="canDecide">
                                                 <form-single name="RefusePlace" transition="decide"
-                                                        map="{workEffortId:training.workEffortId, personTrainingId:personTrainingId, peopleApprovalId:peopleApprovalId, sourceRevision:sourceRevision}">
+                                                        map="{workEffortId:training.workEffortId, personTrainingId:personTrainingId, approvalId:approvalId, recordRevision:recordRevision}">
                                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                     <field name="personTrainingId"><default-field><hidden/></default-field></field>
-                                                    <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
-                                                    <field name="sourceRevision"><default-field><hidden/></default-field></field>
+                                                    <field name="approvalId"><default-field><hidden/></default-field></field>
+                                                    <field name="recordRevision"><default-field><hidden/></default-field></field>
                                                     <field name="decision"><default-field><hidden default-value="refuse"/></default-field></field>
                                                     <field name="reason"><default-field title="Why" tooltip="The person reads it"><text-area rows="2"/></default-field></field>
                                                     <field name="submitButton"><default-field title="Refuse"><submit type="danger"/></default-field></field>

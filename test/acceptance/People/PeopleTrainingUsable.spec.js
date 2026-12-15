@@ -97,8 +97,8 @@ feature("Tomas asks for a place, which waits for Hannah's approval; the learning
             workEffortId: state.sessionId,
             personTrainingId: state.tomasPlace,
             decision: "approve",
-            peopleApprovalId: forHannah.peopleApprovalId,
-            sourceRevision: forHannah.sourceRevision
+            approvalId: forHannah.approvalId,
+            recordRevision: forHannah.recordRevision
         })
         const enrolled = request(users.develop, detailPath + "enroll", {
             workEffortId: state.sessionId,

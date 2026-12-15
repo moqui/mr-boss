@@ -87,7 +87,7 @@ feature("Approvals lists the department head's position activation and not anoth
         return {request: made.request, rendered: asUser(users.manager, () => page("Approvals"))}
     },
     then({request, rendered}) {
-        request.statusId == "PapPending"
+        request.statusId == "ApvPending"
         request.waitingText == "Waiting for Hannah Okafor"
         rendered.status == 200
         rendered.errors == []

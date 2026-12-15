@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="decidePublication">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.decide#Publication"
-                    in-map="{payrollComponentId:payrollComponentId, decision:(decision || 'approve'), reason:(reason || null), peopleApprovalId:(peopleApprovalId || null)}"/>
+                    in-map="{payrollComponentId:payrollComponentId, decision:(decision || 'approve'), reason:(reason || null), approvalId:(approvalId || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${decision == 'refuse' ? 'Publishing refused' : 'Approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="payrollComponentId"/></default-response>
@@ -243,9 +243,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Approve publishing ${component.componentCode}" condition="canDecide">
                                 <label type="p" text="${approval.justification ? 'Asked by ' + approval.requestedByName + ': ' + approval.justification + '. ' : ''}Approving publishes it from its date, checked again."/>
                                 <form-single name="ApprovePublication" transition="decidePublication"
-                                        map="{payrollComponentId:component.payrollComponentId, peopleApprovalId:approval?.peopleApprovalId}">
+                                        map="{payrollComponentId:component.payrollComponentId, approvalId:approval?.approvalId}">
                                     <field name="payrollComponentId"><default-field><hidden/></default-field></field>
-                                    <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
+                                    <field name="approvalId"><default-field><hidden/></default-field></field>
                                     <field name="decision"><default-field><hidden default-value="approve"/></default-field></field>
                                     <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
                                 </form-single>
@@ -253,9 +253,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" width="480"
                                     title="Refuse publishing ${component.componentCode}" condition="canDecide">
                                 <form-single name="RefusePublication" transition="decidePublication"
-                                        map="{payrollComponentId:component.payrollComponentId, peopleApprovalId:approval?.peopleApprovalId}">
+                                        map="{payrollComponentId:component.payrollComponentId, approvalId:approval?.approvalId}">
                                     <field name="payrollComponentId"><default-field><hidden/></default-field></field>
-                                    <field name="peopleApprovalId"><default-field><hidden/></default-field></field>
+                                    <field name="approvalId"><default-field><hidden/></default-field></field>
                                     <field name="decision"><default-field><hidden default-value="refuse"/></default-field></field>
                                     <field name="reason"><default-field title="Why" tooltip="Who asked reads it"><text-area rows="2"/></default-field></field>
                                     <field name="submitButton"><default-field title="Refuse"><submit type="danger"/></default-field></field>
