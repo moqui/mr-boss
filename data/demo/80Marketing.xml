@@ -236,10 +236,10 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_05" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_MAYA" fromDate="2025-06-01 00:00:00"
             statusId="CLPT_ACCEPTED" preferredContactMechId="BOSS_MKT_CON_MAYA_EM" revision="0"/>
     <!-- two suppressions: a hard bounce for every organization (a delivery status report) and Olive's complaint, Retail's -->
-    <mantle.party.MessageSuppression suppressionId="BOSS_MKT_SUP_BOUNCE" channelEnumId="MdcEmail" destinationKey="old.address@zizi-customers.example"
+    <mantle.party.MessageSuppression messageSuppressionId="BOSS_MKT_SUP_BOUNCE" channelEnumId="MdcEmail" destinationKey="old.address@zizi-customers.example"
             reasonEnumId="MsrHardBounce" sourceEnumId="MssReport" sourceRef="dsn-2026-10-28" evidenceText="550 5.1.1 The email account does not exist"
             fromDate="2026-10-28 07:00:00"/>
-    <mantle.party.MessageSuppression suppressionId="BOSS_MKT_SUP_COMPLAINT" channelEnumId="MdcEmail" destinationKey="olive.harper@zizi-customers.example"
+    <mantle.party.MessageSuppression messageSuppressionId="BOSS_MKT_SUP_COMPLAINT" channelEnumId="MdcEmail" destinationKey="olive.harper@zizi-customers.example"
             organizationPartyId="ORG_ZIZI_RETAIL" reasonEnumId="MsrComplaint" sourceEnumId="MssProvider" sourceRef="arf-2026-11-01"
             evidenceText="Marked the October newsletter as spam" fromDate="2026-11-01 18:00:00"/>
     <!-- ===== end of Marketing P3 ===== -->
@@ -341,12 +341,12 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.email.EmailAccount emailAccountId="BOSS_MKT_BOUNCES" ownerPartyId="ORG_ZIZI_RETAIL" accountKindEnumId="EakShared"
             emailServerId="BOSS_COM_DEMO_MAIL" emailAddress="bounces@bounce.retail.example" accountName="Retail bounces"
             statusId="EasActive" recordFilingEnumId="ErfLinkedOnly"/>
-    <mantle.party.MessageSendingProfile sendingProfileId="BOSS_MKT_PROFILE_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL" profileName="Retail news"
+    <mantle.party.MessageSendingProfile messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL" profileName="Retail news"
             channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="news@retail.example" fromName="Ziziwork Retail"
             replyToAddress="hello@retail.example" purposeEnumId="MtpPromotional" throttlePerHour="2000" quietFrom="21:00" quietThru="07:00"
             timeZone="America/Chicago" trackingPolicyEnumId="MtrConsented" bounceDomain="bounce.retail.example"
             fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
-    <mantle.party.MessageSendingProfile sendingProfileId="BOSS_MKT_PROFILE_SERVICES" organizationPartyId="ORG_ZIZI_SERVICES" profileName="Services notices"
+    <mantle.party.MessageSendingProfile messageSendingProfileId="BOSS_MKT_PROFILE_SERVICES" organizationPartyId="ORG_ZIZI_SERVICES" profileName="Services notices"
             channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="hello@services.example" fromName="Ziziwork Services"
             trackingPolicyEnumId="MtrNone" bounceDomain="bounce.services.example" fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
     <!-- ===== end of Marketing P6 ===== -->
@@ -357,14 +357,14 @@ along with this software (see the LICENSE.md file). If not, see
         announcements stay unoffered. Its PASS Subscribe page is shop.zizi.localhost/marketing once the site is published. -->
     <!-- Retail's transactional profile (P7 review): a subscription's verification is transactional and never goes from the promotional
         "Retail news" profile -->
-    <mantle.party.MessageSendingProfile sendingProfileId="BOSS_MKT_PROFILE_RETAIL_NOTICES" organizationPartyId="ORG_ZIZI_RETAIL"
+    <mantle.party.MessageSendingProfile messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL_NOTICES" organizationPartyId="ORG_ZIZI_RETAIL"
             profileName="Retail notices" channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="hello@retail.example"
             fromName="Ziziwork Retail" purposeEnumId="MtpTransactional" trackingPolicyEnumId="MtrNone" bounceDomain="bounce.retail.example"
             fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
     <mantle.public.PublicSiteApp siteId="ZIZI_SHOP" appMountId="marketing" appCode="marketing" pathPrefix="/marketing" enabled="Y"
             targetId="ORG_ZIZI_RETAIL"/>
     <mantle.marketing.contact.ContactListPolicy contactListPolicyId="BOSS_MKT_GARDEN_POLICY" contactListId="BOSS_MKT_LIST_GARDEN" fromDate="2026-10-01 09:00:00" publicOffer="Y"
-            publicSiteId="ZIZI_SHOP" offerFromDate="2026-10-01 09:00:00" confirmEmailTemplateId="MT_BOSS_MKT_TPL_CONFIRM"/>
+            siteId="ZIZI_SHOP" offerFromDate="2026-10-01 09:00:00" confirmEmailTemplateId="MT_BOSS_MKT_TPL_CONFIRM"/>
     <!-- ===== end of Marketing P7 ===== -->
 
     <!-- ===== Marketing P8: sends and the composer (impl-marketing P8; design-marketing §5) ===== -->
@@ -378,14 +378,14 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_PREVIEW" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Spring preview invitation" channelEnumId="MdcEmail"
             contactListId="BOSS_MKT_LIST_VIP" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_SPRING"
-            sendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="You are invited, ${firstName}"
+            messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="You are invited, ${firstName}"
             bodyLocation="component://mr-boss/template/marketing/DemoSpringPreview.html.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;friend&quot;,&quot;required&quot;:false}]" localeId="en"
             statusId="CsDraft" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
             createdDate="2026-11-12 10:00:00"/>
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_NOV" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Garden newsletter, November" channelEnumId="MdcEmail"
             contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS"
-            sendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="Garden news for ${firstName}" preheader="Autumn planting days"
+            messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="Garden news for ${firstName}" preheader="Autumn planting days"
             bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
             statusId="CsApproved" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
@@ -415,7 +415,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_DEC" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Garden newsletter, December" channelEnumId="MdcEmail"
             contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS"
-            sendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="Garden news for ${firstName}" preheader="Winter care"
+            messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="Garden news for ${firstName}" preheader="Winter care"
             bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
             scheduleTimeZone="America/Chicago"
@@ -458,7 +458,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_ABTEST" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Spring sale subject test" channelEnumId="MdcEmail"
             contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS"
-            sendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="The spring sale is on, ${firstName}" preheader="Seeds and tools"
+            messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="The spring sale is on, ${firstName}" preheader="Seeds and tools"
             bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
             statusId="CsDraft" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
@@ -493,14 +493,14 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.automation.MarketingAutomation marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" automationName="Garden newsletter welcome"
             description="Welcomes each new subscriber of the garden newsletter and follows up with the season's tips" channelEnumId="MdcEmail"
-            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" sendingProfileId="BOSS_MKT_PROFILE_RETAIL"
+            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
             triggerEnumId="AtrSubscription" reentryEnumId="ArOnce" timeZone="America/Chicago" statusId="MaActive" automationRevision="1"
             definitionDate="2026-10-02 09:00:00" createdByUserId="BOSS_MKT_AUTHOR" createdDate="2026-10-02 09:00:00"
             revisedByUserId="BOSS_MKT_AUTHOR" activatedDate="2026-10-04 09:00:00" activatedByUserId="BOSS_MKT_DISPATCH"
             activationDecisionId="BOSS_MKT_DEC_AUTO_OK" admissionCursorDate="2026-11-12 09:00:00" lastAdmissionDate="2026-11-12 09:00:00"/>
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_AUTO_WELCOME" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Welcome" channelEnumId="MdcEmail" contactListId="BOSS_MKT_LIST_GARDEN"
-            purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS" sendingProfileId="BOSS_MKT_PROFILE_RETAIL"
+            purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
             subject="Welcome to the garden newsletter, ${firstName}"
             bodyLocation="component://mr-boss/template/marketing/DemoWelcome.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoWelcome.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
@@ -509,10 +509,10 @@ along with this software (see the LICENSE.md file). If not, see
             contentDate="2026-10-02 09:00:00" preparedSubject="Welcome to the garden newsletter, ${firstName}"
             preparedBodyLocation="component://mr-boss/template/marketing/DemoWelcome.html.fancy-locked"
             preparedTextLocation="component://mr-boss/template/marketing/DemoWelcome.fancy-locked" preparedVariablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
-            preparedAttachmentsJson="[]" marketingAutomationId="BOSS_MKT_AUTO_WELCOME" automationStepId="BOSS_MKT_STEP_WELCOME_1"/>
+            preparedAttachmentsJson="[]" marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_1"/>
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_AUTO_TIPS" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Garden tips" channelEnumId="MdcEmail" contactListId="BOSS_MKT_LIST_GARDEN"
-            purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS" sendingProfileId="BOSS_MKT_PROFILE_RETAIL"
+            purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
             subject="Garden news for ${firstName}" bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
             statusId="CsAutomation" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
@@ -520,14 +520,14 @@ along with this software (see the LICENSE.md file). If not, see
             contentDate="2026-10-02 09:00:00" preparedSubject="Garden news for ${firstName}"
             preparedBodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             preparedTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" preparedVariablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
-            preparedAttachmentsJson="[]" marketingAutomationId="BOSS_MKT_AUTO_WELCOME" automationStepId="BOSS_MKT_STEP_WELCOME_3"/>
-    <mantle.marketing.automation.MarketingAutomationStep automationStepId="BOSS_MKT_STEP_WELCOME_1" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
+            preparedAttachmentsJson="[]" marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_3"/>
+    <mantle.marketing.automation.MarketingAutomationStep marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_1" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
             sequenceNum="10" stepKindEnumId="AskSendEmail" stepName="Welcome" campaignSendId="BOSS_MKT_SEND_AUTO_WELCOME"
             messageTemplateId="BOSS_MKT_TPL_NEWS" automationRevision="1" fromDate="2026-10-02 09:00:00"/>
-    <mantle.marketing.automation.MarketingAutomationStep automationStepId="BOSS_MKT_STEP_WELCOME_2" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
+    <mantle.marketing.automation.MarketingAutomationStep marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_2" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
             sequenceNum="20" stepKindEnumId="AskWait" waitAmount="3" waitUnitEnumId="AwuDays" automationRevision="1"
             fromDate="2026-10-02 09:00:00"/>
-    <mantle.marketing.automation.MarketingAutomationStep automationStepId="BOSS_MKT_STEP_WELCOME_3" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
+    <mantle.marketing.automation.MarketingAutomationStep marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_3" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
             sequenceNum="30" stepKindEnumId="AskSendEmail" stepName="Garden tips" campaignSendId="BOSS_MKT_SEND_AUTO_TIPS"
             messageTemplateId="BOSS_MKT_TPL_NEWS" automationRevision="1" fromDate="2026-10-02 09:00:00"/>
     <!-- Maya: admitted on her confirmed subscription, welcomed, waiting three days (her next step later on) -->
@@ -541,10 +541,10 @@ along with this software (see the LICENSE.md file). If not, see
             admittedDate="2026-10-06 11:05:00" statusId="AenActive" nextSequenceNum="20" nextDueDate="2027-01-15 11:05:00"
             skipNextSend="N" lastStepDate="2026-11-12 11:05:00"/>
     <mantle.marketing.automation.AutomationStepExecution automationStepExecutionId="BOSS_MKT_AEX_MAYA_1" automationEnrollmentId="BOSS_MKT_ENR_MAYA"
-            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" automationStepId="BOSS_MKT_STEP_WELCOME_1" sequenceNum="10"
+            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_1" sequenceNum="10"
             stepKindEnumId="AskSendEmail" outcomeEnumId="AsoHandedOff" executedDate="2026-10-06 11:10:00" campaignSendId="BOSS_MKT_SEND_AUTO_WELCOME"/>
     <mantle.marketing.automation.AutomationStepExecution automationStepExecutionId="BOSS_MKT_AEX_MAYA_2" automationEnrollmentId="BOSS_MKT_ENR_MAYA"
-            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" automationStepId="BOSS_MKT_STEP_WELCOME_2" sequenceNum="20" stepKindEnumId="AskWait"
+            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_2" sequenceNum="20" stepKindEnumId="AskWait"
             outcomeEnumId="AsoWaiting" executedDate="2026-11-12 11:05:00" dueDate="2027-01-15 11:05:00"/>
     <!-- Olive: welcomed in October, then stopped at her request (the monthly newsletter only) before the tips -->
     <mantle.marketing.automation.AutomationSourceEvent automationSourceEventId="BOSS_MKT_AEV_OLIVE" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
@@ -558,10 +558,10 @@ along with this software (see the LICENSE.md file). If not, see
             lastStepDate="2026-10-05 10:10:00" endReasonCode="STOPPED" endReason="Asked for the monthly newsletter only"
             endedDate="2026-10-06 09:00:00" endedByUserId="BOSS_MKT_AUDIENCE"/>
     <mantle.marketing.automation.AutomationStepExecution automationStepExecutionId="BOSS_MKT_AEX_OLIVE_1" automationEnrollmentId="BOSS_MKT_ENR_OLIVE"
-            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" automationStepId="BOSS_MKT_STEP_WELCOME_1" sequenceNum="10"
+            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_1" sequenceNum="10"
             stepKindEnumId="AskSendEmail" outcomeEnumId="AsoHandedOff" executedDate="2026-10-05 10:10:00" campaignSendId="BOSS_MKT_SEND_AUTO_WELCOME"/>
     <mantle.marketing.automation.AutomationStepExecution automationStepExecutionId="BOSS_MKT_AEX_OLIVE_2" automationEnrollmentId="BOSS_MKT_ENR_OLIVE"
-            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" automationStepId="BOSS_MKT_STEP_WELCOME_2" sequenceNum="20" stepKindEnumId="AskWait"
+            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_2" sequenceNum="20" stepKindEnumId="AskWait"
             outcomeEnumId="AsoWaiting" executedDate="2026-10-05 10:10:00" dueDate="2026-10-08 10:10:00"/>
     <!-- ===== end of Marketing P11 ===== -->
 
@@ -585,14 +585,14 @@ along with this software (see the LICENSE.md file). If not, see
             scoreValue="2" fromDate="2026-11-05 09:00:00"/>
     <moqui.screen.form.DbFormField formId="BOSS_MKT_FORM_VISIT" fieldName="comment" title="Anything we could do better?"
             fieldTypeEnumId="DBFFT_text-area" isRequired="N" audienceEnumId="RecExternal" layoutSequenceNum="20" fromDate="2026-10-10 09:00:00"/>
-    <mantle.party.FormPublication publicationId="BOSS_MKT_PUB_VISIT" formId="BOSS_MKT_FORM_VISIT" purposeEnumId="FppSurvey"
+    <mantle.party.FormPublication formPublicationId="BOSS_MKT_PUB_VISIT" formId="BOSS_MKT_FORM_VISIT" purposeEnumId="FppSurvey"
             organizationPartyId="ORG_ZIZI_RETAIL" contextRecordEntityName="mantle.marketing.campaign.MarketingCampaign" contextRecordId="BOSS_MKT_CMP_SPRING"
             siteId="ZIZI_SHOP" accessEnumId="FpaAnonymous" repeatEnumId="FprMany" description="Visit survey on the shop"
             titleText="How was your visit?" introText="Two questions about your last visit to the garden centre."
             completionMessage="Thank you: your answer helps us plan the spring." subscriptionListId="BOSS_MKT_LIST_GARDEN"
             fromDate="2026-10-10 09:00:00" publishedDate="2026-10-10 09:00:00" publishedByUserId="BOSS_MKT_AUTHOR"
             createdDate="2026-10-10 08:30:00" createdByUserId="BOSS_MKT_AUTHOR"/>
-    <mantle.party.FormPublication publicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT" purposeEnumId="FppSurvey"
+    <mantle.party.FormPublication formPublicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT" purposeEnumId="FppSurvey"
             organizationPartyId="ORG_ZIZI_RETAIL" contextRecordEntityName="mantle.marketing.campaign.MarketingCampaign" contextRecordId="BOSS_MKT_CMP_SPRING"
             siteId="ZIZI_SHOP" accessEnumId="FpaInvited" repeatEnumId="FprOnce" description="Visit survey for newsletter readers"
             titleText="How was your visit?" completionMessage="Thank you for answering." fromDate="2026-11-05 09:00:00"
@@ -607,7 +607,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the invitation send to the garden newsletter (sent; Maya its one invited recipient) -->
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_SURVEY" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Invitation: visit survey" channelEnumId="MdcEmail"
-            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" sendingProfileId="BOSS_MKT_PROFILE_RETAIL"
+            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
             subject="How was your visit, ${firstName}?" statusId="CsCompleted" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR"
             revisedByUserId="BOSS_MKT_AUTHOR" createdDate="2026-11-05 10:00:00" formPublicationId="BOSS_MKT_PUB_VISIT_INVITED"/>
     <!-- an anonymous answer on 20 October ("Good", before the change) -->
@@ -622,17 +622,17 @@ along with this software (see the LICENSE.md file). If not, see
             responseDate="2026-11-08 18:00:00"/>
     <moqui.screen.form.FormResponseAnswer formResponseAnswerId="BOSS_MKT_FRA_VISIT_2A" formResponseId="BOSS_MKT_FR_VISIT_2"
             formId="BOSS_MKT_FORM_VISIT" fieldName="rating" valueText="good"/>
-    <mantle.party.FormInvitation invitationId="BOSS_MKT_FIN_VISIT_MAYA" publicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT"
+    <mantle.party.FormInvitation formInvitationId="BOSS_MKT_FIN_VISIT_MAYA" formPublicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT"
             organizationPartyId="ORG_ZIZI_RETAIL" partyId="BOSS_MKT_CON_MAYA" contactPartyId="BOSS_MKT_CON_MAYA"
             emailAddress="maya.lindqvist@zizi-customers.example" recordEntityName="mantle.marketing.campaign.CampaignSend"
             recordId="BOSS_MKT_SEND_SURVEY" invitationKey="mkt-send:BOSS_MKT_SEND_SURVEY:BOSS_MKT_CON_MAYA" statusEnumId="FinResponded"
             scheduledDate="2026-11-05 10:30:00" sentDate="2026-11-05 10:30:00" lastSentDate="2026-11-05 10:30:00" expireDate="2026-12-05 10:30:00"
             attemptCount="1" reminderCount="0" formResponseId="BOSS_MKT_FR_VISIT_2" responseDate="2026-11-08 18:00:00" createdDate="2026-11-05 10:30:00"/>
-    <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_VISIT_1" publicationId="BOSS_MKT_PUB_VISIT" formId="BOSS_MKT_FORM_VISIT"
+    <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_VISIT_1" formPublicationId="BOSS_MKT_PUB_VISIT" formId="BOSS_MKT_FORM_VISIT"
             organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_VISIT_1" siteId="ZIZI_SHOP" requestKey="demo-visit-1"
             payloadDigest="demo" submittedDate="2026-10-20 15:00:00" statusEnumId="FsbApplied"/>
-    <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_VISIT_2" publicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT"
-            organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_VISIT_2" invitationId="BOSS_MKT_FIN_VISIT_MAYA"
+    <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_VISIT_2" formPublicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT"
+            organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_VISIT_2" formInvitationId="BOSS_MKT_FIN_VISIT_MAYA"
             partyId="BOSS_MKT_CON_MAYA" siteId="ZIZI_SHOP" requestKey="demo-visit-2" payloadDigest="demo"
             submittedDate="2026-11-08 18:00:00" statusEnumId="FsbApplied"/>
     <!-- ===== end of Marketing P12 ===== -->
@@ -656,7 +656,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="2026-11-01 09:00:00"/>
     <moqui.screen.form.DbFormFieldOption formId="BOSS_MKT_FORM_QUOTE" fieldName="wish" sequenceNum="2" keyValue="design" text="A garden design"
             fromDate="2026-11-01 09:00:00"/>
-    <mantle.party.FormPublication publicationId="BOSS_MKT_PUB_QUOTE" formId="BOSS_MKT_FORM_QUOTE" purposeEnumId="FppLead"
+    <mantle.party.FormPublication formPublicationId="BOSS_MKT_PUB_QUOTE" formId="BOSS_MKT_FORM_QUOTE" purposeEnumId="FppLead"
             organizationPartyId="ORG_ZIZI_RETAIL" contextRecordEntityName="mantle.marketing.campaign.MarketingCampaign" contextRecordId="BOSS_MKT_CMP_SPRING"
             siteId="ZIZI_SHOP" accessEnumId="FpaAnonymous" repeatEnumId="FprMany" description="Garden plan request on the shop"
             titleText="Ask for a garden plan" introText="Tell us what you have in mind and a garden adviser will be in touch."
@@ -665,7 +665,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.campaign.CampaignAssociation campaignAssociationId="BOSS_MKT_CAS_QUOTE" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             associationKindEnumId="CakForm" sourceId="BOSS_MKT_PUB_QUOTE" purpose="Survey" fromDate="2026-11-01 10:00:00"
             createdByUserId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.lead.MarketingLeadRule leadRuleId="BOSS_MKT_LRULE_QUOTE" organizationPartyId="ORG_ZIZI_RETAIL" ruleName="Garden plans to Retail East"
+    <mantle.marketing.lead.MarketingLeadRule marketingLeadRuleId="BOSS_MKT_LRULE_QUOTE" organizationPartyId="ORG_ZIZI_RETAIL" ruleName="Garden plans to Retail East"
             sourceKindEnumId="MlsFormPublication" sourceId="BOSS_MKT_PUB_QUOTE" triggerEnumId="MltFormSubmitted" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             dataSourceId="BOSS_SAL_SRC_WEB" teamPartyId="BOSS_SAL_TEAM_EAST" nameFieldName="fullName" organizationFieldName="company"
             emailFieldName="email" noteFieldNames="wish" noticeText="A garden adviser from our Retail East team will contact you about your plan."
@@ -681,12 +681,12 @@ along with this software (see the LICENSE.md file). If not, see
             formId="BOSS_MKT_FORM_QUOTE" fieldName="email" valueText="ivy@thornton-cafe.example"/>
     <moqui.screen.form.FormResponseAnswer formResponseAnswerId="BOSS_MKT_FRA_QUOTE_1D" formResponseId="BOSS_MKT_FR_QUOTE_1"
             formId="BOSS_MKT_FORM_QUOTE" fieldName="wish" valueText="design"/>
-    <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_QUOTE_1" publicationId="BOSS_MKT_PUB_QUOTE" formId="BOSS_MKT_FORM_QUOTE"
+    <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_QUOTE_1" formPublicationId="BOSS_MKT_PUB_QUOTE" formId="BOSS_MKT_FORM_QUOTE"
             organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_QUOTE_1" siteId="ZIZI_SHOP" requestKey="demo-quote-1"
             payloadDigest="demo" submittedDate="2026-11-10 11:00:00" statusEnumId="FsbApplied" effectsText="lead: handed to the capture"/>
-    <mantle.marketing.lead.MarketingLeadCapture leadCaptureId="BOSS_MKT_LCAP_QUOTE_1" leadRuleId="BOSS_MKT_LRULE_QUOTE"
+    <mantle.marketing.lead.MarketingLeadCapture marketingLeadCaptureId="BOSS_MKT_LCAP_QUOTE_1" marketingLeadRuleId="BOSS_MKT_LRULE_QUOTE"
             organizationPartyId="ORG_ZIZI_RETAIL" sourceKindEnumId="MlcsFormSubmission" sourceId="BOSS_MKT_FSB_QUOTE_1"
-            publicationId="BOSS_MKT_PUB_QUOTE" formResponseId="BOSS_MKT_FR_QUOTE_1" marketingCampaignId="BOSS_MKT_CMP_SPRING"
+            formPublicationId="BOSS_MKT_PUB_QUOTE" formResponseId="BOSS_MKT_FR_QUOTE_1" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             statusId="MlcFailed" operationKey="mkt-lead:BOSS_MKT_LCAP_QUOTE_1" attemptCount="8" lastAttemptDate="2026-11-12 11:00:00"
             errorText="TEAM_UNAVAILABLE: Choose a current team of the organization as the queue" capturedDate="2026-11-10 11:00:00"/>
     <!-- ===== end of Marketing P13 ===== -->
@@ -718,7 +718,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.campaign.MarketingPolicy marketingPolicyId="BOSS_MKT_POLICY_RETAIL" visitorKeys="Y" trackingDomains="ziziwork.example"/>
     <mantle.marketing.tracking.TrackingCode trackingCodeId="BOSS_MKT_TRK_POSTER" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" siteId="ZIZI_SHOP" publicCode="SpringQr2026" description="Spring garden poster (QR code)"
-            destinationKindEnumId="TdkSitePage" sitePageId="BOSS_MKT_PAGE_SPRING" utmSource="poster" utmMedium="qr" utmContent="spring-garden"
+            destinationKindEnumId="TdkSitePage" publicSitePageId="BOSS_MKT_PAGE_SPRING" utmSource="poster" utmMedium="qr" utmContent="spring-garden"
             disabled="N" fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_AUTHOR"/>
     <mantle.marketing.tracking.TrackingCode trackingCodeId="BOSS_MKT_TRK_NEWS" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" siteId="ZIZI_SHOP" publicCode="SpringNews2026" description="Garden newsletter: the spring page"
@@ -765,7 +765,7 @@ along with this software (see the LICENSE.md file). If not, see
             termsText="Free. The link to join is sent with your confirmation." cancellationTerms="Cancel any time from your registration."
             questionScopeEnumId="ErqAttendee" offerRevision="3" termsRevision="0" publishedDate="2026-11-02 09:00:00" publishedByUserId="BOSS_MKT_EVENTS"
             createdByUserId="BOSS_MKT_EVENTS" createdDate="2026-11-01 10:00:00"/>
-    <mantle.work.registration.EventTicketType ticketTypeId="BOSS_MKT_TT_WEBINAR" eventRegistrationOfferId="BOSS_MKT_OFFER_WEBINAR" ticketName="Free place"
+    <mantle.work.registration.EventTicketType eventTicketTypeId="BOSS_MKT_TT_WEBINAR" eventRegistrationOfferId="BOSS_MKT_OFFER_WEBINAR" ticketName="Free place"
             priceSourceEnumId="EtpFree" perOrderLimit="1" sequenceNum="1" fromDate="2026-11-01 10:00:00" createdByUserId="BOSS_MKT_EVENTS"/>
     <mantle.work.registration.EventRegistrationOffer eventRegistrationOfferId="BOSS_MKT_OFFER_WORKSHOP" workEffortId="BOSS_MKT_EV_WORKSHOP"
             occurrenceStart="2099-03-13 09:00:00" occurrenceEnd="2099-03-13 12:00:00" organizationPartyId="ORG_ZIZI_RETAIL" statusId="EroPublished"
@@ -775,9 +775,9 @@ along with this software (see the LICENSE.md file). If not, see
             cancelDeadlineHours="48" refundPercent="100" lateCancelAllowed="N"
             questionScopeEnumId="ErqAttendee" offerRevision="4" termsRevision="0" publishedDate="2026-11-02 09:00:00" publishedByUserId="BOSS_MKT_EVENTS"
             createdByUserId="BOSS_MKT_EVENTS" createdDate="2026-11-01 10:00:00"/>
-    <mantle.work.registration.EventTicketType ticketTypeId="BOSS_MKT_TT_STD" eventRegistrationOfferId="BOSS_MKT_OFFER_WORKSHOP" ticketName="Standard"
+    <mantle.work.registration.EventTicketType eventTicketTypeId="BOSS_MKT_TT_STD" eventRegistrationOfferId="BOSS_MKT_OFFER_WORKSHOP" ticketName="Standard"
             priceSourceEnumId="EtpProduct" productId="BOSS_MKT_TICKET_STD" perOrderLimit="4" sequenceNum="1" fromDate="2026-11-01 10:00:00" createdByUserId="BOSS_MKT_EVENTS"/>
-    <mantle.work.registration.EventTicketType ticketTypeId="BOSS_MKT_TT_MEMBER" eventRegistrationOfferId="BOSS_MKT_OFFER_WORKSHOP" ticketName="Members"
+    <mantle.work.registration.EventTicketType eventTicketTypeId="BOSS_MKT_TT_MEMBER" eventRegistrationOfferId="BOSS_MKT_OFFER_WORKSHOP" ticketName="Members"
             priceSourceEnumId="EtpProduct" productId="BOSS_MKT_TICKET_MEMBER" capacity="4" perOrderLimit="2" sequenceNum="2" fromDate="2026-11-01 10:00:00" createdByUserId="BOSS_MKT_EVENTS"/>
     <!-- Marketing follow-up 3 (§4 Nov 15, the user's call): the events' dates are relative to the load, so the webinar is always upcoming
         and the workshop a few months out; the 2099 dates above are only placeholders that ironstone.marketing.DemoServices.load#EventDatesDemo

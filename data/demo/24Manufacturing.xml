@@ -170,15 +170,15 @@ along with this software (see the LICENSE.md file). If not, see
             methodCode="PILOT" bomName="Line A pilot assembly" baseQuantity="1" quantityUomId="OTH_ea" isPhantom="N"
             routingWorkEffortId="BOSS_MFG_ROUTING_A" leadTimeDays="2" prepareDays="1" legacyImportComplete="Y"
             changeReason="Demo method"/>
-    <mantle.product.bom.ProductBomItem bomItemId="BOSS_MFG_BOM_PILOT_1" productBomId="BOSS_MFG_BOM_PILOT" productId="DEMO_SA_1"
+    <mantle.product.bom.ProductBomItem productBomItemId="BOSS_MFG_BOM_PILOT_1" productBomId="BOSS_MFG_BOM_PILOT" productId="DEMO_SA_1"
             roleEnumId="BmirConsume" quantity="1" quantityUomId="OTH_ea" scrapFactor="0" sequenceNum="10"
             operationWorkEffortId="BOSS_MFG_ROUTING_A_10" substitutionRuleEnumId="BsrNone" state="released" removeOnRelease="N"
             fromDate="2026-11-01 00:00:00" changeReason="Demo method"/>
-    <mantle.product.bom.ProductBomItem bomItemId="BOSS_MFG_BOM_PILOT_2" productBomId="BOSS_MFG_BOM_PILOT" productId="DEMO_SA_2"
+    <mantle.product.bom.ProductBomItem productBomItemId="BOSS_MFG_BOM_PILOT_2" productBomId="BOSS_MFG_BOM_PILOT" productId="DEMO_SA_2"
             roleEnumId="BmirConsume" quantity="2" quantityUomId="OTH_ea" scrapFactor="0" sequenceNum="20"
             operationWorkEffortId="BOSS_MFG_ROUTING_A_10" substitutionRuleEnumId="BsrNone" state="released" removeOnRelease="N"
             fromDate="2026-11-01 00:00:00" changeReason="Demo method"/>
-    <mantle.product.bom.ProductBomItem bomItemId="BOSS_MFG_BOM_PILOT_3" productBomId="BOSS_MFG_BOM_PILOT" productId="DEMO_RM_1"
+    <mantle.product.bom.ProductBomItem productBomItemId="BOSS_MFG_BOM_PILOT_3" productBomId="BOSS_MFG_BOM_PILOT" productId="DEMO_RM_1"
             roleEnumId="BmirConsume" quantity="4" quantityUomId="OTH_ea" scrapFactor="0.05" sequenceNum="30"
             operationWorkEffortId="BOSS_MFG_ROUTING_A_20" substitutionRuleEnumId="BsrNone" state="released" removeOnRelease="N"
             fromDate="2026-11-01 00:00:00" changeReason="Demo method"/>

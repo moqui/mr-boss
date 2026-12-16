@@ -55,12 +55,16 @@ feature("the registrations resolve, the definitions load and no shipped document
         const problems = []
         for (const row of registered.catalog.concat(registered.metrics))
             for (const name of [row.catalogueService, row.serviceName].filter(Boolean))
-                if (!ec.service.getServiceDefinition(name)) problems.push((row.entryId || row.metricId) + " names " + name)
+                if (!ec.service.getServiceDefinition(name))
+                    problems.push((row.reportCatalogEntryId || row.metricRegistrationId) + " names " + name)
         for (const row of registered.providers)
-            if (!ec.service.getServiceDefinition(row.countService)) problems.push(row.providerKey + " names " + row.countService)
+            if (!ec.service.getServiceDefinition(row.countService))
+                problems.push(row.attentionProviderKey + " names " + row.countService)
         for (const row of registered.catalog.concat(registered.providers, registered.targets))
             if (!screenExists(row.routePath))
-                problems.push((row.entryId || row.providerKey || row.targetId) + " opens " + row.routePath)
+                problems.push(
+                    (row.reportCatalogEntryId || row.attentionProviderKey || row.flowTargetId) + " opens " + row.routePath
+                )
         const loaded = definitions.map(definitionId => {
             const found = invoke(R + "get#Definition", {definitionId}).definition || {}
             return definitionId + " " + found.type
@@ -70,7 +74,7 @@ feature("the registrations resolve, the definitions load and no shipped document
         return {registered, problems, loaded, peopleStep, templateVersion: flowMap.body?.templateVersion}
     },
     then({registered, problems, loaded, peopleStep, templateVersion}) {
-        registered.catalog.map(row => row.entryId).sort() ==
+        registered.catalog.map(row => row.reportCatalogEntryId).sort() ==
             [
                 "People.Attendance",
                 "People.Expenses",
@@ -81,13 +85,14 @@ feature("the registrations resolve, the definitions load and no shipped document
                 "People.Recruiting",
                 "People.Reviews"
             ]
-        registered.metrics.map(row => row.metricId).sort() == ["People.Headcount", "People.Turnover"]
-        registered.providers.map(row => row.providerKey).sort() == ["People.Decisions", "People.NoManager", "People.Vacancies"]
+        registered.metrics.map(row => row.metricRegistrationId).sort() == ["People.Headcount", "People.Turnover"]
+        registered.providers.map(row => row.attentionProviderKey).sort() ==
+            ["People.Decisions", "People.NoManager", "People.Vacancies"]
         // every People dataset is People data, which Insights' Assist and MCP never admit (F70)
         registered.classes.map(row => row.datasetId + " " + row.classEnumId).sort() ==
             datasets.map(datasetId => datasetId + " InsDcPeople")
         registered.admitted.length == 3
-        registered.targets.map(row => row.targetId) == ["People.Employees"]
+        registered.targets.map(row => row.flowTargetId) == ["People.Employees"]
         problems == []
         loaded ==
             [
@@ -128,7 +133,18 @@ feature("Insights' catalog opens a People report with it chosen; the payroll reg
             })
         return {
             entries: entries.map(row => row.entryId),
+            // the answer keeps the registry's former key names, the rows are named for their entities (K3)
+            headcountKeys: Object.keys(entries.find(row => row.entryId === "People.Headcount") || {}).filter(key =>
+                ["entryId", "reportCatalogEntryId"].includes(key)
+            ),
             headcountUrl: entries.find(row => row.entryId === "People.Headcount")?.url,
+            // the registry's own rows, which FlowMaps reads: the former key alone, not the field's name beside it
+            registryKeys: Object.keys(
+                ec.resource
+                    .script("component://mr-boss/service/ironstone/insights/Registry.js")
+                    .catalogEntries()
+                    .find(row => row.entryId === "People.Headcount") || {}
+            ).filter(key => ["entryId", "reportCatalogEntryId"].includes(key)),
             link,
             hr: catalogueOf(users.hr),
             payroll: catalogueOf(users.payroll),
@@ -139,9 +155,11 @@ feature("Insights' catalog opens a People report with it chosen; the payroll reg
             })
         }
     },
-    then({entries, headcountUrl, link, hr, payroll, recruiter, reader}) {
+    then({entries, headcountKeys, registryKeys, headcountUrl, link, hr, payroll, recruiter, reader}) {
         // the system administrator reads every People report
         entries.length == 8
+        headcountKeys == ["entryId"]
+        registryKeys == ["entryId"]
         headcountUrl == "/qapps/People/Reports?reportId=headcount"
         // the range's days as the report's date-period field (its contract's reportDate_from and reportDate_thru)
         link.url ==

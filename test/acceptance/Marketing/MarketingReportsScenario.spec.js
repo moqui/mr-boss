@@ -52,7 +52,7 @@ spec({
             ["3", "MdsFailed", null, "N"]
         ]) {
             make("mantle.party.MessageDelivery", {
-                deliveryId: prefix + "_DLV" + n,
+                messageDeliveryId: prefix + "_DLV" + n,
                 eventKey: "CampaignSend:" + prefix + "_SEND:" + n,
                 sourceEnumId: "MdsrcCampaignSend",
                 recipientPartyId: n === "1" ? ids.acceptedPartyId : ids.legacyPartyId,
@@ -93,7 +93,7 @@ spec({
                 "mantle.marketing.tracking.MarketingTrackingEvent",
                 Object.assign(
                     {
-                        trackingEventId: prefix + "_EV_" + n,
+                        marketingTrackingEventId: prefix + "_EV_" + n,
                         trackingCodeId: ids.trackingLinkId,
                         organizationPartyId: ids.organizationId,
                         marketingCampaignId: ids.runningCampaignId,
@@ -146,7 +146,7 @@ feature("an order from the campaign's link and one from its lead are each attrib
         first.outcomeLinkId == again.outcomeLinkId
         shop.length == 1 && shop[0].marketingCampaignId == ids.runningCampaignId && shop[0].basisEnumId == "MobTrackingEvent"
         salesDecisions.length == 1 && salesDecisions[0].basisEnumId == "MobOpportunity"
-        sales.outcomeLinkId == salesDecisions[0].outcomeLinkId
+        sales.outcomeLinkId == salesDecisions[0].marketingOutcomeLinkId
     }
 })
 
@@ -239,9 +239,10 @@ feature("an order placed through a remote PASS (no local visit) is attributed by
     },
     then({kept, decided, decisions}) {
         kept == tracking().visitorKeyHash(VISITOR_KEY) && kept != VISITOR_KEY
-        decisions.length == 1 && decisions[0].outcomeLinkId == decided.outcomeLinkId
+        decisions.length == 1 && decisions[0].marketingOutcomeLinkId == decided.outcomeLinkId
         decisions[0].basisEnumId == "MobTrackingEvent" && decisions[0].marketingCampaignId == ids.runningCampaignId
-        decisions[0].trackingEventId == prefix + "_EV_CLICK" || decisions[0].trackingEventId == prefix + "_EV_PAGE"
+        decisions[0].marketingTrackingEventId == prefix + "_EV_CLICK" ||
+            decisions[0].marketingTrackingEventId == prefix + "_EV_PAGE"
     }
 })
 

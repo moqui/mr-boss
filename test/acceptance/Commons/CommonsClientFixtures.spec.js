@@ -345,7 +345,7 @@ feature("Wave 7 moderation review fixtures", {
                 const review = one("mantle.forum.ForumReviewItem", {siteId, targetId: event.communicationEventId})
                 const state = one("mantle.forum.ForumPostState", {communicationEventId: event.communicationEventId})
                 if (!review || !state) throw new Error("Wave 7 post has no review or publication state: " + decision)
-                held.push({decision, rootCommEventId: event.communicationEventId, reviewId: review.reviewId,
+                held.push({decision, rootCommEventId: event.communicationEventId, reviewId: review.forumReviewItemId,
                     reviewState: review.statusId, reviewRevision: Number(review.revision), visibility: state.statusId})
             }
             return {siteId, categoryId, fresh, held, publicHost: "wave7-forum.localhost", publicForumPath: "/forum",

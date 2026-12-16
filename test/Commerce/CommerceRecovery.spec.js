@@ -61,7 +61,7 @@ spec({
                 unitAmount: 25
             })
             make("mantle.order.StoreCartAccess", {
-                cartAccessId: cartId,
+                storeCartAccessId: cartId,
                 orderId: cartId,
                 siteId: ids.siteId,
                 appMountId: "shop",

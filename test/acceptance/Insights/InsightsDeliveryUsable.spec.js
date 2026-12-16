@@ -350,7 +350,7 @@ feature("disabling the distributor in Admin pauses the schedule until a second d
                 "html"
             )
         )
-        operationId = one("mantle.party.UserLifecycleOperation", {operationKey: P + "DISABLE" + run})?.operationId
+        operationId = one("mantle.party.UserLifecycleOperation", {operationKey: P + "DISABLE" + run})?.userLifecycleOperationId
         const atDisable = scheduleById(scheduleId)
         // the schedule's next occurrence while its owner is gone: nothing is sent
         system(() => {
@@ -368,7 +368,7 @@ feature("disabling the distributor in Admin pauses the schedule until a second d
         )
         const whilePaused = capture.count()
         const lifecycle = asUser(adminLib.users.admin, () => adminLib.page("Users/LifecycleDetail", {operationId}, "html"))
-        const step = list("mantle.party.UserLifecycleOperationStep", {operationId}).find(
+        const step = list("mantle.party.UserLifecycleOperationStep", {userLifecycleOperationId: operationId}).find(
             row => row.stepKind == "transfer" && String(row.actionService || "").endsWith("transfer#DefinitionOwner")
         )
         const transfer = toUserId =>

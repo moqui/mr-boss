@@ -60,8 +60,8 @@ feature("treasury settles what two organizations owe each other from its screen 
                 toMethodToken: choice(other.org, other.bankId), effectiveDate: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
                 referenceNumber: "DUE-25", reason: "Monthly settlement"})
             if (refused.errors.length) throw new Error(refused.errors.join("; "))
-            const {previewId} = ec.entity.find("mantle.account.payment.PaymentReview").condition("previewKindEnumId", "PrkOrgSettlement")
-                .orderBy("-previewId").disableAuthz().useCache(false).list()[0]
+            const {paymentReviewId: previewId} = ec.entity.find("mantle.account.payment.PaymentReview").condition("previewKindEnumId", "PrkOrgSettlement")
+                .orderBy("-paymentReviewId").disableAuthz().useCache(false).list()[0]
             const context = () => helper.call("ironstone.accounting.PaymentScreenServices.get#OrganizationSettlementContext", {previewId})
             const {review} = context()
             const reviewed = helper.page(path, {previewId}, "html")

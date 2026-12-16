@@ -171,7 +171,7 @@ spec({
             state.sam = person("Sam", {account: true})
             // the Retail profile's demo quiet hours (21:00 to 07:00 Chicago time) would hold the sends at those hours of a
             // run; they are taken off for the scenario and put back after it (as MarketingClientFixtures does for the walks)
-            const profile = ec.entity.find("mantle.party.MessageSendingProfile").condition("sendingProfileId", ids.retailProfileId)
+            const profile = ec.entity.find("mantle.party.MessageSendingProfile").condition("messageSendingProfileId", ids.retailProfileId)
                 .disableAuthz().one()
             state.quiet = profile ? {quietFrom: profile.quietFrom, quietThru: profile.quietThru} : null
             if (profile && (profile.quietFrom || profile.quietThru)) {
@@ -186,7 +186,7 @@ spec({
         capture.reset()
         system(() => {
             const profile = state.quiet && ec.entity.find("mantle.party.MessageSendingProfile")
-                .condition("sendingProfileId", ids.retailProfileId).disableAuthz().one()
+                .condition("messageSendingProfileId", ids.retailProfileId).disableAuthz().one()
             if (profile) {
                 profile.set("quietFrom", state.quiet.quietFrom)
                 profile.set("quietThru", state.quiet.quietThru)
@@ -362,7 +362,7 @@ feature("a store whose recovery sender is the cart automation sends one recovery
                 unitAmount: "8.00"
             })
             call("create#mantle.order.StoreCartAccess", {
-                cartAccessId: orderId,
+                storeCartAccessId: orderId,
                 orderId,
                 appMountId: "shop",
                 productStoreId: store,

@@ -127,14 +127,14 @@ feature("the shipped templates are valid against the registrations, and every fl
         }
         const targets = system(() => Array.from(ec.entity.find("ironstone.insights.FlowTarget").list()))
         for (const target of targets) {
-            if (!screenExists(target.routePath)) problems.push(target.targetId + " names no screen: " + target.routePath)
+            if (!screenExists(target.routePath)) problems.push(target.flowTargetId + " names no screen: " + target.routePath)
             try {
                 const contract = target.parameterContract ? JSON.parse(String(target.parameterContract)) : {}
                 for (const [name, rule] of Object.entries(contract))
                     if (rule.type !== "organization" && !(rule.type === "choice" && rule.values.length))
-                        problems.push(target.targetId + " parameter " + name + " has no type")
+                        problems.push(target.flowTargetId + " parameter " + name + " has no type")
             } catch (error) {
-                problems.push(target.targetId + " contract: " + error.message)
+                problems.push(target.flowTargetId + " contract: " + error.message)
             }
         }
         return {problems, targetCount: targets.length}

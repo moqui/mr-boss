@@ -51,12 +51,12 @@ function run(op, parameters) {
                 list => a.systemAdmin || a.ownerPartyIds.includes(list.organizationPartyId)
             )) {
                 if (
-                    rows(P + "ProductPriceListParty", {priceListId: list.priceListId}).some(
+                    rows(P + "ProductPriceListParty", {productPriceListId: list.productPriceListId}).some(
                         listParty => !visible(one("mantle.party.Party", {partyId: listParty.partyId}) || {})
                     )
                 )
                     continue
-                listChoices.push({priceListId: list.priceListId, listName: list.listName})
+                listChoices.push({priceListId: list.productPriceListId, listName: list.listName})
             }
         return {
             pricingAccess: a,

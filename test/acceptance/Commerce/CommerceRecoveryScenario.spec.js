@@ -84,7 +84,7 @@ const deliveries = orderId =>
         String(row.eventKey).startsWith("cartRecovery:" + orderId + ":")
     )
 const idle = (orderId, minutes) =>
-    update(A, {cartAccessId: list(A, {orderId})[0].cartAccessId, lastActivityDate: new Date(Date.now() - minutes * 60000)})
+    update(A, {storeCartAccessId: list(A, {orderId})[0].storeCartAccessId, lastActivityDate: new Date(Date.now() - minutes * 60000)})
 
 spec({
     stepwise: true,

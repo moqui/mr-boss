@@ -64,10 +64,11 @@ function findRules(p) {
             const draft = !row.fromDate
             const future = !draft && Number(ms(row.fromDate)) > at
             const cursor = one("mantle.request.support.ServiceAssignmentCursor", {
-                rootRuleId: row.rootRuleId || row.assignmentRuleId
+                rootAssignmentRuleId: row.rootAssignmentRuleId || row.assignmentRuleId
             })
             const conditions = mantle.conditionsOf(row.assignmentRuleId).map(condition =>
                 Object.assign(lib.map(condition), {
+                    conditionSeqId: condition.assignmentConditionSeqId,
                     text: mantle.conditionText(condition, organizationPartyId),
                     assignmentRuleId: row.assignmentRuleId,
                     organizationPartyId

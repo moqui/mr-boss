@@ -46,7 +46,7 @@ spec({
         // The issued single portion is a SQL DATE, independent of the historical timestamp's author zone.
         call("create#mantle.account.invoice.InvoiceDueSchedule", {
             invoiceId: made.id,
-            scheduleSeqId: "01",
+            dueScheduleSeqId: "01",
             dueDate: "2026-12-09",
             amount: 0,
             settlementTermId: "Net30"

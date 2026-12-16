@@ -210,7 +210,7 @@ feature(
                 addedSource,
                 picked,
                 original: one("mantle.order.OrderItem", {orderId, orderItemSeqId: "01"}),
-                exception: one("mantle.shipment.ShipmentPickException", {exceptionId}),
+                exception: one("mantle.shipment.ShipmentPickException", {shipmentPickExceptionId: exceptionId}),
                 order: one("mantle.order.OrderHeader", {orderId}),
                 change: detailOf(users.orderDesk, flow.requestId)
             }

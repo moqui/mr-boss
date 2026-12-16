@@ -193,7 +193,7 @@ feature(
         when() {
             const punch = (number, pin, key) =>
                 request(kiosk + "/punch", {badgeText: number, password: pin, operationKey: key + run}, state.cookie, null, "post")
-            const before = system(() => find(PUNCH, {deviceId: state.deviceId}).count())
+            const before = system(() => find(PUNCH, {deviceCredentialId: state.deviceId}).count())
             const inesNoPin = punch(state.ines, "5270", "ines-none-")
             ownPin(ids.reportEmploymentId, "5270")
             return {
@@ -204,7 +204,7 @@ feature(
                 ines: punch(state.ines, "5270", "ines-"),
                 kenji: punch(state.kenji, "9044", "kenji-"),
                 wrong: punch(state.ines, "0000", "ines-wrong-"),
-                added: system(() => find(PUNCH, {deviceId: state.deviceId}).count()) - before,
+                added: system(() => find(PUNCH, {deviceCredentialId: state.deviceId}).count()) - before,
                 refused: {
                     home: request("apps/People/Home", {}, state.cookie),
                     directory: request("apps/People/Employees/List", {}, state.cookie),

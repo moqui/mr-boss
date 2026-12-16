@@ -17,7 +17,7 @@ function createOnce(entity, key, values) {
 function capability(capabilityId, recordType, recordId, scopes, token, recordRevision) {
     createOnce(
         "mantle.party.ExternalAccessCapability",
-        {capabilityId},
+        {externalAccessCapabilityId: capabilityId},
         {
             organizationPartyId: org,
             partyId: supplier,

@@ -56,10 +56,10 @@ feature(
             }))
             const problems = []
             for (const row of registered.metrics)
-                if (!ec.service.getServiceDefinition(row.serviceName)) problems.push(row.metricId + " names " + row.serviceName)
+                if (!ec.service.getServiceDefinition(row.serviceName)) problems.push(row.metricRegistrationId + " names " + row.serviceName)
             for (const row of registered.providers)
                 if (!ec.service.getServiceDefinition(row.countService))
-                    problems.push(row.providerKey + " names " + row.countService)
+                    problems.push(row.attentionProviderKey + " names " + row.countService)
             for (const row of registered.catalog.concat(registered.providers)) {
                 const parts = String(row.routePath).split("/")
                 const parent = ec.resource.getLocationReference(
@@ -67,7 +67,7 @@ feature(
                 )
                 const file = ec.resource.getLocationReference("component://mr-boss/screen/" + row.routePath + ".xml")
                 if (!file.getExists() && !String(parent.getText()).includes('name="' + parts[parts.length - 1] + '"'))
-                    problems.push((row.entryId || row.providerKey) + " opens " + row.routePath)
+                    problems.push((row.reportCatalogEntryId || row.attentionProviderKey) + " opens " + row.routePath)
             }
             const loaded = definitions.map(definitionId => {
                 const found = invoke("org.moqui.report.ReportServices.get#Definition", {definitionId}).definition || {}
@@ -94,7 +94,7 @@ feature(
             otherApp != ""
             // the system administrator, who reads maintenance work, sees the same entries in Insights' catalog
             insightsEntries.sort() == ["Maintenance.Cost", "Maintenance.PreventiveCompliance", "Maintenance.WorkStatus"]
-            registered.metrics.map(row => row.metricId).sort() ==
+            registered.metrics.map(row => row.metricRegistrationId).sort() ==
                 ["Maintenance.Backlog", "Maintenance.OnTimePm", "Maintenance.OverduePm"]
             registered.providers.length == 3
             registered.classes.length == 3

@@ -51,7 +51,7 @@ function live(input) {
 }
 const runJob = () => asUser("john.doe", () => invoke(T + "run#ScheduledSitePublications", {}), false)
 const dueNow = sitePageId =>
-    system(() => call("update#mantle.public.PublicSitePage", {sitePageId, scheduledFromDate: Date.now() - 1000}))
+    system(() => call("update#mantle.public.PublicSitePage", {publicSitePageId: sitePageId, scheduledFromDate: Date.now() - 1000}))
 // the publisher's membership in the publisher group, ended at thruDate (or open again with null): each row of it, whatever its
 // fromDate in the demo data
 const publisherMembership = thruDate =>
@@ -105,7 +105,7 @@ spec({
 
 feature("a designer drafts the returns policy, a publisher publishes it from a date, and the Forum's guidelines read as before", {
     when() {
-        const sitePageId = walk.returns.sitePageId
+        const sitePageId = walk.returns.publicSitePageId
         const text = "# Returns policy\n\nReturn an item within 45 days of delivery. Walk " + Date.now() + "\n"
         const saved = post(users.designer, "Website/PageDetail/PageContent/savePage", {
             sitePageId,
@@ -119,11 +119,11 @@ feature("a designer drafts the returns policy, a publisher publishes it from a d
             publishAction: "publish",
             versionName: json(saved).versionName,
             fromDate,
-            expectedRevision: row({sitePageId}).publicationRevision,
+            expectedRevision: row({publicSitePageId: sitePageId}).publicationRevision,
             changeReason: "Longer returns window",
             operationKey: "walk-returns-" + Date.now()
         })
-        const waiting = row({sitePageId})
+        const waiting = row({publicSitePageId: sitePageId})
         const stillOld = live({pageRole: "returns"})
         dueNow(sitePageId)
         const job = runJob()
@@ -149,7 +149,7 @@ feature("a designer drafts the returns policy, a publisher publishes it from a d
         r.job.activatedCount >= 1
         r.after.page.body.includes("45 days")
         r.after.page.version == r.saved.versionName
-        r.byRoute.page.sitePageId == walk.returns.sitePageId
+        r.byRoute.page.sitePageId == walk.returns.publicSitePageId
         r.guidelines.page.body == walk.guidelinesBefore.page.body
         r.guidelines.page.body.includes("Be kind")
     }
@@ -164,7 +164,7 @@ feature("a menu item of a draft product is refused, and so are a redirect onto /
                 .disableAuthz()
                 .one()
         )
-        const base = {siteId: ids.siteId, navigationId: menu.navigationId, expectedRevision: menu.draftRevision}
+        const base = {siteId: ids.siteId, navigationId: menu.publicSiteNavigationId, expectedRevision: menu.draftRevision}
         const draftItem = post(
             users.merchandiser,
             "Website/Navigation/saveItem",
@@ -192,7 +192,7 @@ feature("a menu item of a draft product is refused, and so are a redirect onto /
             () =>
                 ec.entity
                     .find("mantle.public.PublicSiteNavigation")
-                    .condition("navigationId", menu.navigationId)
+                    .condition("publicSiteNavigationId", menu.publicSiteNavigationId)
                     .disableAuthz()
                     .one().draftRevision
         )
@@ -205,7 +205,7 @@ feature("a menu item of a draft product is refused, and so are a redirect onto /
                 .one()
         )
         if (firstRow)
-            post(users.merchandiser, "Website/Navigation/removeRedirect", {siteId: ids.siteId, redirectId: firstRow.redirectId})
+            post(users.merchandiser, "Website/Navigation/removeRedirect", {siteId: ids.siteId, redirectId: firstRow.publicSiteRedirectId})
         return {draftItem, toApi, first, loop, unchanged, revision: menu.draftRevision}
     },
     then(r) {
@@ -230,7 +230,7 @@ feature("a scheduled page whose publisher lost the publish grant stays unpublish
             delivery = row({siteId: ids.siteId, pageRoleEnumId: "PsprDelivery"})
             walk.created = created
         }
-        const sitePageId = delivery.sitePageId
+        const sitePageId = delivery.publicSitePageId
         const versionName = asUser(
             users.designer,
             () => invoke(T + "get#SitePageHistory", {sitePageId}).currentVersionName,
@@ -241,14 +241,14 @@ feature("a scheduled page whose publisher lost the publish grant stays unpublish
             publishAction: "publish",
             versionName,
             fromDate: Date.now() + 3600000,
-            expectedRevision: row({sitePageId}).publicationRevision,
+            expectedRevision: row({publicSitePageId: sitePageId}).publicationRevision,
             operationKey: "walk-delivery-" + Date.now()
         })
         publisherMembership(Date.now() - 1000)
         dueNow(sitePageId)
         runJob()
         publisherMembership(null)
-        const after = row({sitePageId})
+        const after = row({publicSitePageId: sitePageId})
         const readiness = asUser(
             users.manager,
             () => invoke("mantle.product.StoreAdminServices.check#StoreReadiness", {productStoreId: ids.storeId}),
@@ -262,7 +262,7 @@ feature("a scheduled page whose publisher lost the publish grant stays unpublish
             expectedRevision: after.publicationRevision,
             operationKey: "walk-cancel-" + Date.now()
         })
-        return {scheduled, after, notLive: live({pageRole: "delivery"}), finding, cleared: row({sitePageId})}
+        return {scheduled, after, notLive: live({pageRole: "delivery"}), finding, cleared: row({publicSitePageId: sitePageId})}
     },
     then(r) {
         r.scheduled.errors == []
@@ -277,7 +277,7 @@ feature("a scheduled page whose publisher lost the publish grant stays unpublish
 
 feature("each Website screen opens for its users in qvt and html", {
     when() {
-        const sitePageId = walk.returns.sitePageId
+        const sitePageId = walk.returns.publicSitePageId
         const screens = [
             [users.designer, "Website/Pages", {}],
             [users.designer, "Website/PageDetail", {sitePageId}],

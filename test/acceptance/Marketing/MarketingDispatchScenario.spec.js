@@ -166,12 +166,12 @@ feature("a stop after a hand-off leaves one delivery uncertain; the dispatcher r
                 call(D + "handOff#Recipient", {campaignRecipientId, claimKey: claim.claimKey, verdict: {eligible: true, address}})
             }
         })
-        const first = deliveries(sendId).sort((a, b) => (a.deliveryId < b.deliveryId ? -1 : 1))[0]
+        const first = deliveries(sendId).sort((a, b) => (a.messageDeliveryId < b.messageDeliveryId ? -1 : 1))[0]
         system(() =>
             call("update#" + DELIVERY, {
-                deliveryId: first.deliveryId,
+                messageDeliveryId: first.messageDeliveryId,
                 stateEnumId: "MdsUncertain",
-                attempts: 1,
+                attemptCount: 1,
                 lastError: "The worker stopped after the hand-off"
             })
         )
@@ -182,7 +182,7 @@ feature("a stop after a hand-off leaves one delivery uncertain; the dispatcher r
             call(D + "dispatch#Send", {campaignSendId: sendId})
         })
         const before = one(SEND, {campaignSendId: sendId}).statusId
-        const uncertainRecipient = one(RECIPIENT, {messageDeliveryId: first.deliveryId})
+        const uncertainRecipient = one(RECIPIENT, {messageDeliveryId: first.messageDeliveryId})
         const uncertainMail = Array.from(capture.getMessages()).filter(m =>
             Array.from(m.toList || []).includes(first.toAddress)
         ).length
@@ -227,7 +227,7 @@ feature("a duplicate bounce report changes no count", {
     when() {
         const delivery = deliveries(sendId).find(d => d.stateEnumId == "MdsSent")
         const account = one("moqui.basic.email.EmailAccount", {emailAddress: "bounces@bounce.retail.example"})
-        const verp = "bounces+" + delivery.deliveryId + "." + delivery.bounceKey + "@bounce.retail.example"
+        const verp = "bounces+" + delivery.messageDeliveryId + "." + delivery.bounceKey + "@bounce.retail.example"
         const emailMessageId = prefix + "_DSN"
         system(() => {
             call("create#moqui.basic.email.EmailMessage", {
@@ -261,7 +261,7 @@ feature("a duplicate bounce report changes no count", {
         return {
             read,
             suppressions: all("mantle.party.MessageSuppression", {destinationKey: delivery.toAddress}).length,
-            receipts: all("mantle.party.MessageDeliveryReceipt", {deliveryId: delivery.deliveryId}).length,
+            receipts: all("mantle.party.MessageDeliveryReceipt", {messageDeliveryId: delivery.messageDeliveryId}).length,
             summary
         }
     },

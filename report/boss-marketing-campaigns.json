@@ -36,7 +36,7 @@
                 "type": "cardinality",
                 "role": "metric",
                 "params": {
-                  "field": "deliveryId"
+                  "field": "messageDeliveryId"
                 }
               }
             ],
@@ -100,7 +100,7 @@
                 "type": "cardinality",
                 "role": "metric",
                 "params": {
-                  "field": "deliveryId"
+                  "field": "messageDeliveryId"
                 }
               }
             ],
@@ -165,7 +165,7 @@
                 "type": "cardinality",
                 "role": "metric",
                 "params": {
-                  "field": "deliveryId"
+                  "field": "messageDeliveryId"
                 }
               }
             ],

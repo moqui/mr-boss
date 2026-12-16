@@ -140,7 +140,7 @@ spec({
             const demo = one("mantle.party.ExternalAccessCapability", {tokenDigest: ec.user.singleUseCodeHash(intake)})
             if (demo?.revokedDate)
                 invoke("update#mantle.party.ExternalAccessCapability", {
-                    capabilityId: demo.capabilityId,
+                    externalAccessCapabilityId: demo.externalAccessCapabilityId,
                     revokedDate: null,
                     revokedByUserId: null
                 })

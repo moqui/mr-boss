@@ -36,9 +36,9 @@ spec({
                 .sync()
                 .name("create#mantle.work.registration.EventRegistration")
                 .parameters({
-                    registrationId: "MKPROMO_WALK_REG",
+                    eventRegistrationId: "MKPROMO_WALK_REG",
                     eventRegistrationOfferId: ids.webinarOfferId,
-                    ticketTypeId: ids.webinarTicketId,
+                    eventTicketTypeId: ids.webinarTicketId,
                     attendeePartyId: ids.acceptedPartyId,
                     buyerPartyId: ids.acceptedPartyId,
                     statusId: "EvrConfirmed",

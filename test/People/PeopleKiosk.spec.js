@@ -202,7 +202,7 @@ feature("as the tablet: the bare page and its form, Tomas clocks in and out by b
         retry.status == 200 && retried.screenUrl == "/apps/People/Time/ClockingKiosk"
         JSON.stringify(retried.messageInfos).includes("clocked in at") && !retry.output.includes(pin)
         clockOut.errors == "" && clockOut.messages.includes("clocked out at")
-        added == 2 && lastPunch.directionEnumId == "AtdOut" && lastPunch.deviceId == state.deviceId
+        added == 2 && lastPunch.directionEnumId == "AtdOut" && lastPunch.deviceCredentialId == state.deviceId
         lastPunch.recordedByUserId == state.displayUserId
         Object.entries(refused)
             .filter(([, out]) => !outside(out))

@@ -173,14 +173,14 @@ feature("released lines are kept: a change is a draft replacement that the next 
         const staged = as(users.method, () =>
             shared("store#BomItem", {
                 productBomId: built.productBomId,
-                bomItemId: released.bomItemId,
+                bomItemId: released.productBomItemId,
                 componentProductId: ids.componentId,
                 quantity: 5,
                 quantityUomId: "OTH_ea",
                 changeReason: "More material"
             })
         )
-        const kept = find("mantle.product.bom.ProductBomItem", {bomItemId: released.bomItemId})[0]
+        const kept = find("mantle.product.bom.ProductBomItem", {productBomItemId: released.productBomItemId})[0]
         const approved = as(users.methodApprove, () => {
             const context = shared("get#MethodContext", {productBomId: built.productBomId})
             return shared("release#BomDraft", {
@@ -189,15 +189,15 @@ feature("released lines are kept: a change is a draft replacement that the next 
                 changeReason: "Second release"
             })
         })
-        const ended = find("mantle.product.bom.ProductBomItem", {bomItemId: released.bomItemId})[0]
+        const ended = find("mantle.product.bom.ProductBomItem", {productBomItemId: released.productBomItemId})[0]
         return {released, staged, kept, ended}
     },
     then({released, staged, kept, ended}) {
-        staged.bomItemId != released.bomItemId
+        staged.bomItemId != released.productBomItemId
         kept.quantity == 3
         kept.thruDate == null
         ended.thruDate != null
-        find("mantle.product.bom.ProductBomItem", {bomItemId: staged.bomItemId})[0].replacesBomItemId == released.bomItemId
+        find("mantle.product.bom.ProductBomItem", {productBomItemId: staged.bomItemId})[0].replacesBomItemId == released.productBomItemId
     }
 })
 feature("where used shows a component's methods, and DEMO_PA's kit read only with its Kit components link", {

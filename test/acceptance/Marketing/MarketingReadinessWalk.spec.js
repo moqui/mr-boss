@@ -73,7 +73,7 @@ feature("the administrator binds a profile and sees it not ready until its bounc
                 purposeEnumId: "MtpTransactional"
             })
         )
-        profileId = one("mantle.party.MessageSendingProfile", {profileName: "Walk notices"})?.sendingProfileId
+        profileId = one("mantle.party.MessageSendingProfile", {profileName: "Walk notices"})?.messageSendingProfileId
         const notReady = asUser(users.admin, () => page("Settings/SendingProfiles", {sendingProfileId: profileId}, "html"))
         system(() =>
             call("create#moqui.basic.email.EmailAccount", {
@@ -163,7 +163,7 @@ feature(
                 "bounces+" +
                 deliveries[name] +
                 "." +
-                one("mantle.party.MessageDelivery", {deliveryId: deliveries[name]}).bounceKey +
+                one("mantle.party.MessageDelivery", {messageDeliveryId: deliveries[name]}).bounceKey +
                 "@" +
                 domain
             const dsn = stored(
@@ -184,8 +184,8 @@ feature(
             read[0].receiptEnumId == "MdrHardBounce" && read[1].receiptEnumId == "MdrComplaint" && read[2].duplicate == true
             all("mantle.party.MessageSuppression", {destinationKey: "dsn@readywalk-customers.example"}).length == 1
             all("mantle.party.MessageSuppression", {destinationKey: "arf@readywalk-customers.example"}).length == 1
-            one("mantle.party.MessageDelivery", {deliveryId: deliveries.dsn}).receiptEnumId == "MdrHardBounce"
-            one("mantle.party.MessageDelivery", {deliveryId: deliveries.arf}).receiptEnumId == "MdrComplaint"
+            one("mantle.party.MessageDelivery", {messageDeliveryId: deliveries.dsn}).receiptEnumId == "MdrHardBounce"
+            one("mantle.party.MessageDelivery", {messageDeliveryId: deliveries.arf}).receiptEnumId == "MdrComplaint"
         }
     }
 )

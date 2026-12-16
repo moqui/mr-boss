@@ -136,7 +136,7 @@ function blog() {
 }
 function landingPage() {
     const sitePageId = "BOSS_MKT_PAGE_SPRING"
-    if (one("mantle.public.PublicSitePage", {sitePageId})) return
+    if (one("mantle.public.PublicSitePage", {publicSitePageId: sitePageId})) return
     space(PAGE_SPACE, "Landing pages of Ziziwork Retail")
     if (!lib.rows("mantle.marketing.content.MarketingPageSpace", {organizationPartyId: ORG}).length)
         call("create#mantle.marketing.content.MarketingPageSpace", {
@@ -147,7 +147,7 @@ function landingPage() {
         })
     const written = page(PAGE_SPACE, "page-" + sitePageId, pageText, "md", true)
     created("mantle.public.PublicSitePage", {
-        sitePageId,
+        publicSitePageId: sitePageId,
         siteId: "ZIZI_SHOP",
         appMountId: "marketing",
         routePath: "spring-garden",
@@ -168,7 +168,7 @@ function landingPage() {
         marketingCampaignId: CAMPAIGN,
         organizationPartyId: ORG,
         contentKindEnumId: "CckSitePage",
-        sitePageId,
+        publicSitePageId: sitePageId,
         useText: "Landing page",
         intendedDate: ago(5),
         fromDate: ago(6),

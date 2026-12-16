@@ -55,9 +55,9 @@ spec({
                 fromDate: new Date(Date.now() - 60000)
             })
             make(REGISTRATION, {
-                registrationId: prefix + "_REG",
+                eventRegistrationId: prefix + "_REG",
                 eventRegistrationOfferId: ids.webinarOfferId,
-                ticketTypeId: ids.webinarTicketId,
+                eventTicketTypeId: ids.webinarTicketId,
                 attendeePartyId: prefix + "_CALLER",
                 statusId: "EvrConfirmed",
                 createdDate: new Date()
@@ -67,7 +67,7 @@ spec({
     cleanupSpec() {
         system(() => {
             for (const [entity, fields] of [
-                [REGISTRATION, {registrationId: prefix + "_REG"}],
+                [REGISTRATION, {eventRegistrationId: prefix + "_REG"}],
                 ["mantle.party.contact.PartyContactMech", {partyId: prefix + "_CALLER"}],
                 ["mantle.party.contact.TelecomNumber", {contactMechId: prefix + "_PHONE"}],
                 ["mantle.party.contact.ContactMech", {contactMechId: prefix + "_PHONE"}],

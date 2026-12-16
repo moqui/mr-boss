@@ -51,7 +51,7 @@ function offerOf(key, title, startMs) {
         publishedDate: new Date()
     })
     make("mantle.work.registration.EventTicketType", {
-        ticketTypeId: eventRegistrationOfferId + "_T",
+        eventTicketTypeId: eventRegistrationOfferId + "_T",
         eventRegistrationOfferId,
         ticketName: "Free place",
         priceSourceEnumId: "EtpFree",
@@ -63,14 +63,14 @@ function offerOf(key, title, startMs) {
 // a confirmed place of a new person: its id, and its entry code kept for the walk when asked
 function placeOf(eventRegistrationOfferId, firstName, keepCode) {
     const registrationId = prefix + "_R_" + firstName.toUpperCase()
-    if (one("mantle.work.registration.EventRegistration", {registrationId})) return registrationId
+    if (one("mantle.work.registration.EventRegistration", {eventRegistrationId: registrationId})) return registrationId
     const partyId = prefix + "_P_" + firstName.toUpperCase()
     make("mantle.party.Party", {partyId, partyTypeEnumId: "PtyPerson"})
     make("mantle.party.Person", {partyId, firstName, lastName: "Gardener"})
     make("mantle.work.registration.EventRegistration", {
-        registrationId,
+        eventRegistrationId: registrationId,
         eventRegistrationOfferId,
-        ticketTypeId: eventRegistrationOfferId + "_T",
+        eventTicketTypeId: eventRegistrationOfferId + "_T",
         attendeePartyId: partyId,
         buyerPartyId: partyId,
         statusId: "EvrConfirmed",
@@ -107,12 +107,12 @@ feature("Retail's open evening is under way with Nora's, Pia's and Owen's places
         const owen = placeOf(offer, "Owen", true)
         ec.entity
             .find("mantle.work.registration.EventRegistration")
-            .condition("registrationId", owen)
+            .condition("eventRegistrationId", owen)
             .updateAll({statusId: "EvrCancelled"})
         return {
             offer: one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: offer}),
             nora: one("moqui.basic.Enumeration", {enumId: prefix + "_CODE_NORA"}),
-            owen: one("mantle.work.registration.EventRegistration", {registrationId: owen})
+            owen: one("mantle.work.registration.EventRegistration", {eventRegistrationId: owen})
         }
     },
     then(r) {
@@ -127,9 +127,9 @@ feature("cancelling an event stops its pending reminders", {
         const offer = offerOf("LATER", "Door spec autumn walk", Date.now() + 2 * 86400000)
         const registrationId = placeOf(offer, "Quinn", false)
         // a reminder three days before the start: due now
-        if (!one("mantle.work.registration.EventCommunicationSchedule", {scheduleId: prefix + "_REMINDER"}))
+        if (!one("mantle.work.registration.EventCommunicationSchedule", {eventCommunicationScheduleId: prefix + "_REMINDER"}))
             make("mantle.work.registration.EventCommunicationSchedule", {
-                scheduleId: prefix + "_REMINDER",
+                eventCommunicationScheduleId: prefix + "_REMINDER",
                 eventRegistrationOfferId: offer,
                 triggerEnumId: "EctBeforeStart",
                 offsetMinutes: 3 * 24 * 60,

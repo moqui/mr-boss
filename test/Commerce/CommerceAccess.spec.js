@@ -526,7 +526,7 @@ feature("a published page is edited by its store's editor and publisher, not the
                 user,
                 () =>
                     refusal("mantle.public.ThemeServices.store#SitePage", {
-                        sitePageId: page.sitePageId,
+                        sitePageId: page.publicSitePageId,
                         seoDescription,
                         expectedRevision: page.publicationRevision || 0
                     }),
@@ -594,16 +594,16 @@ feature("the administrator works another organization's store in Mantle as in th
 feature("a theme's source is saved by the theme developer, not the designer, nor another organization", {
     when() {
         const theme = system(() =>
-            ec.entity.find("mantle.public.PublicTheme").condition({productStoreId: ids.storeId}).orderBy("themeId").disableAuthz().list()[0]
+            ec.entity.find("mantle.public.PublicTheme").condition({productStoreId: ids.storeId}).orderBy("publicThemeId").disableAuthz().list()[0]
         )
         const path = "snippets/price.html.fancy-locked"
-        const read = asUser(users.developer, () => invoke("mantle.public.ThemeServices.get#ThemeFile", {themeId: theme.themeId, path}), false)
+        const read = asUser(users.developer, () => invoke("mantle.public.ThemeServices.get#ThemeFile", {themeId: theme.publicThemeId, path}), false)
         const save = user =>
             asUser(
                 user,
                 () =>
                     refusal("mantle.public.ThemeServices.store#ThemeFile", {
-                        themeId: theme.themeId,
+                        themeId: theme.publicThemeId,
                         expectedRevision: Number(read.draftRevision),
                         path,
                         text: read.text
@@ -612,8 +612,8 @@ feature("a theme's source is saved by the theme developer, not the designer, nor
             )
         const designer = save(users.designer)
         const developer = save(users.developer)
-        const other = asUser(users.services, () => refusal("mantle.public.ThemeServices.get#ThemeComposition", {themeId: theme.themeId}), false)
-        const own = asUser(users.manager, () => refusal("mantle.public.ThemeServices.get#ThemeComposition", {themeId: theme.themeId}), false)
+        const other = asUser(users.services, () => refusal("mantle.public.ThemeServices.get#ThemeComposition", {themeId: theme.publicThemeId}), false)
+        const own = asUser(users.manager, () => refusal("mantle.public.ThemeServices.get#ThemeComposition", {themeId: theme.publicThemeId}), false)
         return {designer, developer, other, own}
     },
     then({designer, developer, other, own}) {
@@ -661,7 +661,7 @@ feature(
                         systemMessageRemoteId: otherRemoteId,
                         description: "Digital store channel",
                         productStoreId: ids.otherStoreId,
-                        storeConnectorId: "ChannelOrders",
+                        storeChannelConnectorId: "ChannelOrders",
                         systemMessageTypeId: "StoreChannelOrders",
                         storeDisabled: "Y"
                     })

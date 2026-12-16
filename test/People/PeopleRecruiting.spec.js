@@ -146,7 +146,7 @@ feature(
                 const card = invoke(R + "get#MyInterview", {workEffortId: scheduled.workEffortId}).interview.scorecard
                 const submitted = refusal(R + "submit#Scorecard", {invitationId: card.invitationId, values: {[fieldName]: "2"}})
                 const invitation = system(() =>
-                    ec.entity.find("mantle.party.FormInvitation").condition("invitationId", card.invitationId).one()
+                    ec.entity.find("mantle.party.FormInvitation").condition("formInvitationId", card.invitationId).one()
                 )
                 const caseResponse = asUser("customerservice.manager", () =>
                     system(() =>

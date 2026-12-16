@@ -163,8 +163,8 @@ feature("disabling an offboarded rep in Admin lists their deals and moves them t
                 "Admin"
             )
         )
-        const operationId = rows("mantle.party.UserLifecycleOperation", {operationKey: "SAL-USABLE-" + run})[0]?.operationId
-        const step = rows("mantle.party.UserLifecycleOperationStep", {operationId: operationId || "_NA_"}).find(
+        const operationId = rows("mantle.party.UserLifecycleOperation", {operationKey: "SAL-USABLE-" + run})[0]?.userLifecycleOperationId
+        const step = rows("mantle.party.UserLifecycleOperationStep", {userLifecycleOperationId: operationId || "_NA_"}).find(
             row => row.resourceId === "deal:" + dealId
         )
         const moved = asUser(users.identity, () =>

@@ -134,7 +134,7 @@ function seller(key, approvalOn) {
             statusId: "EasActive"
         })
         mantle.make("mantle.party.MessageSendingProfile", {
-            sendingProfileId: site + "_P",
+            messageSendingProfileId: site + "_P",
             organizationPartyId: org,
             profileName: "Notices",
             channelEnumId: "MdcEmail",
@@ -201,7 +201,7 @@ function seller(key, approvalOn) {
             publishedDate: new Date()
         })
         mantle.make("mantle.work.registration.EventTicketType", {
-            ticketTypeId: prefix + "_TT_" + key,
+            eventTicketTypeId: prefix + "_TT_" + key,
             eventRegistrationOfferId: prefix + "_OFFER_" + key,
             ticketName: "Seat",
             priceSourceEnumId: "EtpProduct",
@@ -305,12 +305,12 @@ feature("the paid registration confirms on the gateway's verified result, taxed 
         complete(state.paid.site, state.first.token, "First attendee")
         const started = pay(state.paid.site, state.first.token)
         const confirmed = result(state.paid.site, state.first.token)
-        const reservation = one("mantle.work.registration.EventReservation", {reservationId: state.first.registration.reference})
+        const reservation = one("mantle.work.registration.EventReservation", {eventReservationId: state.first.registration.reference})
         const order = one("mantle.order.OrderHeader", {orderId: reservation.orderId})
         const tax = all("mantle.order.OrderItem", {orderId: reservation.orderId, itemTypeEnumId: "ItemSalesTax"})
         state.registrationId = all("mantle.work.registration.EventRegistration", {
-            reservationId: reservation.reservationId
-        })[0].registrationId
+            eventReservationId: reservation.eventReservationId
+        })[0].eventRegistrationId
         return {started, confirmed, order, tax}
     },
     then(r) {
@@ -326,7 +326,7 @@ feature(
             // the confirmation's tx-commit rules run on the service workers (the order's approval and invoice) and touch the
             // registration: the events manager reads it once they are done, as the page would after its load
             ec.factory.waitWorkerPoolEmpty(50)
-            const before = one("mantle.work.registration.EventRegistration", {registrationId: state.registrationId})
+            const before = one("mantle.work.registration.EventRegistration", {eventRegistrationId: state.registrationId})
             // RegistrationDetail's cancel as the instance administrator (ADMIN: every organization; the scenario organization has no
             // demo events manager)
             const cancelled = asUser("john.doe", () =>
@@ -336,10 +336,10 @@ feature(
                     reason: "Cannot come"
                 })
             )
-            const after = one("mantle.work.registration.EventRegistration", {registrationId: state.registrationId})
+            const after = one("mantle.work.registration.EventRegistration", {eventRegistrationId: state.registrationId})
             system(() => ec.service.sync().name("mantle.work.EventRegistrationServices.run#RegistrationHolds").call())
             const offered = all("mantle.work.registration.EventRegistration", {
-                reservationId: state.second.registration.reference
+                eventReservationId: state.second.registration.reference
             })[0]
             const page = visitor("get#Registration", {siteId: state.paid.site, token: state.first.token})
             return {cancelled, after, offered, page}
@@ -358,7 +358,7 @@ feature("with the Sales approval setting on, a paid registration shows pending w
         complete(state.approval.site, reserved.token, "Waiting attendee")
         pay(state.approval.site, reserved.token)
         const pending = result(state.approval.site, reserved.token)
-        const reservation = one("mantle.work.registration.EventReservation", {reservationId: reserved.registration.reference})
+        const reservation = one("mantle.work.registration.EventReservation", {eventReservationId: reserved.registration.reference})
         const placed = one("mantle.order.OrderHeader", {orderId: reservation.orderId}).statusId
         // a holder of SALES_ORDER_APPROVE approves it from Sales' Awaiting approval list (approve#Order, as Sales' list does)
         const approved = asUser("john.doe", () =>

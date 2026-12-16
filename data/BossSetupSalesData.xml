@@ -439,19 +439,19 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
-    <ironstone.insights.AttentionProvider providerKey="Sales.QuotesToSend" descriptorRevision="1" ownerAppCode="Sales" title="Quotes to send"
+    <ironstone.insights.AttentionProvider attentionProviderKey="Sales.QuotesToSend" descriptorRevision="1" ownerAppCode="Sales" title="Quotes to send"
             description="Proposed quotes with no issue standing."
             countService="mantle.order.SalesOrderServices.get#SalesWorkSummary" countField="counts.quotesToSend"
             organizationParameter="organizationPartyId"
             routePath="Sales/Quotes/Quotes" routeParameters="state=proposed&amp;issue=unsent"
             organizationScope="Your quotes and your teams', or your organization's" sequenceNum="10"/>
-    <ironstone.insights.AttentionProvider providerKey="Sales.QuotesExpiring" descriptorRevision="1" ownerAppCode="Sales" title="Quotes expiring"
+    <ironstone.insights.AttentionProvider attentionProviderKey="Sales.QuotesExpiring" descriptorRevision="1" ownerAppCode="Sales" title="Quotes expiring"
             description="Open quotes whose validity ends within a week."
             countService="mantle.order.SalesOrderServices.get#SalesWorkSummary" countField="counts.quotesExpiring"
             organizationParameter="organizationPartyId"
             routePath="Sales/Quotes/Quotes" routeParameters="state=open&amp;validity=expiring"
             organizationScope="Your quotes and your teams', or your organization's" sequenceNum="20"/>
-    <ironstone.insights.AttentionProvider providerKey="Sales.OrdersAwaitingApproval" descriptorRevision="1" ownerAppCode="Sales" title="Orders awaiting approval"
+    <ironstone.insights.AttentionProvider attentionProviderKey="Sales.OrdersAwaitingApproval" descriptorRevision="1" ownerAppCode="Sales" title="Orders awaiting approval"
             description="Placed sales orders waiting for a person's approval."
             countService="mantle.order.SalesOrderServices.get#SalesWorkSummary" countField="counts.ordersAwaitingApproval"
             organizationParameter="organizationPartyId"
@@ -512,7 +512,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Sales' reports in Insights' catalog (owner contract, impl-insights §7; design-insights §6.1; F3, F24, F59), read through Sales'
         catalogue, mantle.sales.SalesWorkspaceServices.get#SalesReports (answering the app root Sales only); Sales.SalesAnalysis, moved
         to Sales' route, is in BossSetupData10ReportsAndMetrics.xml beside Accounting's own entry for its mount -->
-    <ironstone.insights.ReportCatalogEntry entryId="Sales.SalesSummary" descriptorRevision="1" ownerAppCode="Sales" title="Sales summary"
+    <ironstone.insights.ReportCatalogEntry reportCatalogEntryId="Sales.SalesSummary" descriptorRevision="1" ownerAppCode="Sales" title="Sales summary"
             description="Orders placed and invoices issued by period in one currency, with top products and customer classes."
             purposeCode="Sales" basis="Placed date (orders), invoice date (invoices), one currency" routePath="Sales/Reports/SalesSummary"
             parameterContract="organizationPartyId,interval,currencyUomId"
@@ -520,7 +520,7 @@ along with this software (see the LICENSE.md file). If not, see
             metricIds="Sales.Orders,Sales.OrderValue,Accounting.InvoicedRevenue"
             catalogueService="mantle.sales.SalesWorkspaceServices.get#SalesReports" catalogueKey="Sales.SalesSummary"
             exportFormats="CSV" sequenceNum="245"/>
-    <ironstone.insights.ReportCatalogEntry entryId="Sales.PipelineAnalysis" descriptorRevision="1" ownerAppCode="Sales" title="Pipeline analysis"
+    <ironstone.insights.ReportCatalogEntry reportCatalogEntryId="Sales.PipelineAnalysis" descriptorRevision="1" ownerAppCode="Sales" title="Pipeline analysis"
             description="Open pipeline by stage, source, owner or age as of a time; stage durations, lead conversion and the funnel."
             purposeCode="Sales" basis="Deals as of a time, from their audit log; leads by created date" routePath="Sales/Reports/PipelineAnalysis"
             parameterContract="organizationPartyId,asOfDate,groupBy"
@@ -528,21 +528,21 @@ along with this software (see the LICENSE.md file). If not, see
             metricIds="Sales.OpenPipeline,Sales.WeightedPipeline"
             catalogueService="mantle.sales.SalesWorkspaceServices.get#SalesReports" catalogueKey="Sales.PipelineAnalysis"
             exportFormats="CSV,XLSX" sequenceNum="252"/>
-    <ironstone.insights.ReportCatalogEntry entryId="Sales.WinLoss" descriptorRevision="1" ownerAppCode="Sales" title="Win/loss"
+    <ironstone.insights.ReportCatalogEntry reportCatalogEntryId="Sales.WinLoss" descriptorRevision="1" ownerAppCode="Sales" title="Win/loss"
             description="Won and lost deals of a close cohort, win rate, loss reasons, cycle time and reopenings; disqualified leads apart."
             purposeCode="Sales" basis="Close date in the period; final outcome as of the report time, or each close event"
             routePath="Sales/Reports/WinLoss" parameterContract="organizationPartyId,closedDate_from,closedDate_thru,mode"
             sourceReference="mantle.sales.ForecastServices.get#WinLoss" metricIds="Sales.WonValue,Sales.WinRate"
             catalogueService="mantle.sales.SalesWorkspaceServices.get#SalesReports" catalogueKey="Sales.WinLoss"
             exportFormats="CSV,XLSX" sequenceNum="254"/>
-    <ironstone.insights.ReportCatalogEntry entryId="Sales.TargetAttainment" descriptorRevision="1" ownerAppCode="Sales" title="Target attainment"
+    <ironstone.insights.ReportCatalogEntry reportCatalogEntryId="Sales.TargetAttainment" descriptorRevision="1" ownerAppCode="Sales" title="Target attainment"
             description="Each target's quota against the one basis it is measured on, with variance; unassigned amounts apart."
             purposeCode="Sales" basis="The target's basis: won deals, placed orders or finalized invoices, in the period"
             routePath="Sales/Reports/TargetAttainment" parameterContract="organizationPartyId,timePeriodId,currencyUomId"
             sourceReference="mantle.sales.ForecastServices.get#TargetAttainment"
             catalogueService="mantle.sales.SalesWorkspaceServices.get#SalesReports" catalogueKey="Sales.TargetAttainment"
             exportFormats="CSV" sequenceNum="256"/>
-    <ironstone.insights.ReportCatalogEntry entryId="Sales.Forecast" descriptorRevision="1" ownerAppCode="Sales" title="Forecast"
+    <ironstone.insights.ReportCatalogEntry reportCatalogEntryId="Sales.Forecast" descriptorRevision="1" ownerAppCode="Sales" title="Forecast"
             description="A forecast's quota, pipeline, weighted and won amounts and submitted judgement, with the deals behind them."
             purposeCode="Sales" basis="Deals expected to close in the period, as of a time" routePath="Sales/Pipeline/Forecast"
             parameterContract="organizationPartyId,timePeriodId,currencyUomId"
@@ -550,7 +550,7 @@ along with this software (see the LICENSE.md file). If not, see
             catalogueService="mantle.sales.SalesWorkspaceServices.get#SalesReports" catalogueKey="Sales.Forecast"
             exportFormats="CSV" sequenceNum="258"/>
     <!-- Sales' measures (owner contract, design-insights §6.2; design-sales §8 metric owners), beside Sales.Orders and Sales.OrderValue -->
-    <ironstone.insights.MetricRegistration metricId="Sales.OpenPipeline" descriptorRevision="1" ownerAppCode="Sales" title="Open pipeline"
+    <ironstone.insights.MetricRegistration metricRegistrationId="Sales.OpenPipeline" descriptorRevision="1" ownerAppCode="Sales" title="Open pipeline"
             description="The estimated amount of open qualified opportunities, in each deal's own currency, as of a time."
             serviceName="mantle.sales.ForecastServices.get#PipelineAnalysis" datasetIds="mantle-sales-pipeline"
             catalogEntryId="Sales.PipelineAnalysis" grain="Opportunity" recordKey="salesOpportunityId"
@@ -562,7 +562,7 @@ along with this software (see the LICENSE.md file). If not, see
             exclusions="Leads, won and lost deals; a deal with no estimate is counted apart, never as zero"
             drillContract="The open deals of the selected bucket" scopePolicy="The viewer's sales scope (MantleSalesScope)"
             freshness="Live; the dataset by the MantleSalesPipeline feed" sequenceNum="30"/>
-    <ironstone.insights.MetricRegistration metricId="Sales.WeightedPipeline" descriptorRevision="1" ownerAppCode="Sales" title="Weighted pipeline"
+    <ironstone.insights.MetricRegistration metricRegistrationId="Sales.WeightedPipeline" descriptorRevision="1" ownerAppCode="Sales" title="Weighted pipeline"
             description="Open qualified opportunities' estimated amounts times their probability, in each deal's own currency, as of a time."
             serviceName="mantle.sales.ForecastServices.get#PipelineAnalysis" datasetIds="mantle-sales-pipeline"
             catalogEntryId="Sales.PipelineAnalysis" grain="Opportunity" recordKey="salesOpportunityId"
@@ -574,7 +574,7 @@ along with this software (see the LICENSE.md file). If not, see
             exclusions="Leads, won and lost deals; a deal with no estimate or no probability adds nothing and is named"
             drillContract="The open deals of the selected bucket" scopePolicy="The viewer's sales scope (MantleSalesScope)"
             freshness="Live" sequenceNum="32"/>
-    <ironstone.insights.MetricRegistration metricId="Sales.WonValue" descriptorRevision="1" ownerAppCode="Sales" title="Won value"
+    <ironstone.insights.MetricRegistration metricRegistrationId="Sales.WonValue" descriptorRevision="1" ownerAppCode="Sales" title="Won value"
             description="The estimated amount of opportunities closed won in a period, in each deal's own currency; not invoiced revenue."
             serviceName="mantle.sales.ForecastServices.get#WinLoss" datasetIds="mantle-sales-pipeline" catalogEntryId="Sales.WinLoss"
             grain="Opportunity" recordKey="salesOpportunityId" dateBasis="Close date"
@@ -586,7 +586,7 @@ along with this software (see the LICENSE.md file). If not, see
             exclusions="Leads; a deal reopened after the report time counts by its outcome then"
             drillContract="The won deals of the period" scopePolicy="The viewer's sales scope (MantleSalesScope)" freshness="Live"
             sequenceNum="34"/>
-    <ironstone.insights.MetricRegistration metricId="Sales.WinRate" descriptorRevision="1" ownerAppCode="Sales" title="Win rate"
+    <ironstone.insights.MetricRegistration metricRegistrationId="Sales.WinRate" descriptorRevision="1" ownerAppCode="Sales" title="Win rate"
             description="Won opportunities over won and lost opportunities closed in a period."
             serviceName="mantle.sales.ForecastServices.get#WinLoss" datasetIds="mantle-sales-pipeline" catalogEntryId="Sales.WinLoss"
             grain="Opportunity" recordKey="salesOpportunityId" dateBasis="Close date"
@@ -600,23 +600,23 @@ along with this software (see the LICENSE.md file). If not, see
             freshness="Live" sequenceNum="36"/>
     <!-- Sales' work lists for the flow maps (owner contract, design-insights §9; BossSetupData12DeliveryAlertsAndFlows.xml's flow targets): the suite's customer
         flow's quote step opens Quotes -->
-    <ironstone.insights.FlowTarget targetId="Sales.Leads" descriptorRevision="1" ownerAppCode="Sales" title="Leads"
+    <ironstone.insights.FlowTarget flowTargetId="Sales.Leads" descriptorRevision="1" ownerAppCode="Sales" title="Leads"
             description="Leads to work: yours and your teams' queues, or the organization's."
             routePath="Sales/Pipeline/Leads" parameterContract='{"organizationPartyId":{"type":"organization"},"statusId":{"type":"choice","values":["SalesOppOpen","SalesOppLost","all"]}}'
             sequenceNum="5"/>
-    <ironstone.insights.FlowTarget targetId="Sales.Opportunities" descriptorRevision="1" ownerAppCode="Sales" title="Opportunities"
+    <ironstone.insights.FlowTarget flowTargetId="Sales.Opportunities" descriptorRevision="1" ownerAppCode="Sales" title="Opportunities"
             description="Opportunities you see, by stage, owner or expected close."
             routePath="Sales/Pipeline/Opportunities" parameterContract='{"organizationPartyId":{"type":"organization"}}'
             sequenceNum="6"/>
-    <ironstone.insights.FlowTarget targetId="Sales.Quotes" descriptorRevision="1" ownerAppCode="Sales" title="Quotes"
+    <ironstone.insights.FlowTarget flowTargetId="Sales.Quotes" descriptorRevision="1" ownerAppCode="Sales" title="Quotes"
             description="Quotes, by state: drafts, sent, expiring and expired."
             routePath="Sales/Quotes/Quotes" parameterContract='{"organizationPartyId":{"type":"organization"},"state":{"type":"choice","values":["draft","proposed","open","expiring","expired","cancelled","all"]}}'
             sequenceNum="7"/>
-    <ironstone.insights.FlowTarget targetId="Sales.Orders" descriptorRevision="1" ownerAppCode="Sales" title="Sales orders"
+    <ironstone.insights.FlowTarget flowTargetId="Sales.Orders" descriptorRevision="1" ownerAppCode="Sales" title="Sales orders"
             description="Sales orders, by what needs doing: awaiting approval, held, to fulfil, to invoice."
             routePath="Sales/Orders/Orders" parameterContract='{"organizationPartyId":{"type":"organization"},"list":{"type":"choice","values":["recent","draft","awaiting","held","blocked","toFulfill","partFulfilled","toInvoice","cancelled"]}}'
             sequenceNum="8"/>
-    <ironstone.insights.FlowTarget targetId="Sales.OrderChanges" descriptorRevision="1" ownerAppCode="Sales" title="Order changes"
+    <ironstone.insights.FlowTarget flowTargetId="Sales.OrderChanges" descriptorRevision="1" ownerAppCode="Sales" title="Order changes"
             description="Commercial changes to sales orders, waiting for a decision or applied."
             routePath="Sales/Orders/OrderChanges" parameterContract='{"organizationPartyId":{"type":"organization"}}'
             sequenceNum="9"/>

@@ -167,7 +167,7 @@ feature("Sales' Subscriptions shows a storeless subscription beside a store cont
                 thruDate: new Date(Date.now() + 30 * dayMs)
             })
             invoke("create#mantle.product.subscription.StoreRecurringContract", {
-                contractId: "SAL_ACC_CON_" + run,
+                storeRecurringContractId: "SAL_ACC_CON_" + run,
                 productStoreId: store.productStoreId,
                 customerPartyId: ids.accounts.wingtip,
                 productId: "DEMO_1_1",

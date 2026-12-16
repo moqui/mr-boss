@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     Commerce's own Reports screens read through the store-scoped services. -->
     <dataDocuments dataDocumentId="BossStoreCheckout" indexName="boss_commerce" documentName="Store Checkout"
             primaryEntityName="mantle.order.StoreCheckout" documentTitle="${checkoutId}">
-        <fields fieldSeqId="01" fieldPath="checkoutId"/>
+        <fields fieldSeqId="01" fieldPath="storeCheckoutId" fieldNameAlias="checkoutId"/>
         <fields fieldSeqId="02" fieldPath="orderId"/>
         <fields fieldSeqId="03" fieldPath="siteId"/>
         <fields fieldSeqId="04" fieldPath="productStoreId"/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <fields fieldSeqId="03" fieldPath="productStoreId"/>
         <fields fieldSeqId="04" fieldPath="purposeEnumId"/>
         <fields fieldSeqId="05" fieldPath="orderId"/>
-        <fields fieldSeqId="06" fieldPath="checkoutId"/>
+        <fields fieldSeqId="06" fieldPath="storeCheckoutId" fieldNameAlias="checkoutId"/>
         <fields fieldSeqId="07" fieldPath="phase"/>
         <fields fieldSeqId="08" fieldPath="outcome"/>
         <fields fieldSeqId="09" fieldPath="checkCount"/>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         as the datasets above -->
     <dataDocuments dataDocumentId="BossStoreFeedBuild" indexName="boss_commerce" documentName="Store Feed Build"
             primaryEntityName="mantle.product.store.ProductStoreFeedBuild" documentTitle="${feedBuildId}">
-        <fields fieldSeqId="01" fieldPath="feedBuildId"/>
+        <fields fieldSeqId="01" fieldPath="productStoreFeedBuildId" fieldNameAlias="feedBuildId"/>
         <fields fieldSeqId="02" fieldPath="productStoreFeedId"/>
         <fields fieldSeqId="03" fieldPath="productStoreId"/>
         <fields fieldSeqId="04" fieldPath="siteId"/>
@@ -149,12 +149,12 @@ along with this software (see the LICENSE.md file). If not, see
     Granted here to ADMIN; Marketing's report readers and the Insights groups, the admission, the dataset classes and the readiness and
     refresh rows are in BossSetupMarketingData.xml. -->
     <dataDocuments dataDocumentId="BossMarketingDelivery" indexName="boss_marketing" documentName="Marketing Delivery"
-            primaryEntityName="mantle.party.MessageDelivery" documentTitle="${deliveryId}">
-        <fields fieldSeqId="01" fieldPath="deliveryId"/>
+            primaryEntityName="mantle.party.MessageDelivery" documentTitle="${messageDeliveryId}">
+        <fields fieldSeqId="01" fieldPath="messageDeliveryId"/>
         <fields fieldSeqId="02" fieldPath="sourceEnumId"/>
         <fields fieldSeqId="03" fieldPath="organizationPartyId"/>
         <fields fieldSeqId="04" fieldPath="channelEnumId"/>
-        <fields fieldSeqId="05" fieldPath="sendingProfileId"/>
+        <fields fieldSeqId="05" fieldPath="messageSendingProfileId"/>
         <fields fieldSeqId="06" fieldPath="stateEnumId"/>
         <fields fieldSeqId="07" fieldPath="receiptEnumId"/>
         <fields fieldSeqId="08" fieldPath="attemptCount"/>

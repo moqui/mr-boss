@@ -1762,7 +1762,7 @@ function portal() {
     ])
         createOnce(
             "mantle.party.ExternalAccessCapability",
-            {capabilityId},
+            {externalAccessCapabilityId: capabilityId},
             {
                 organizationPartyId: org,
                 partyId,
@@ -2083,7 +2083,7 @@ function overdueReceivable(currency, invoiceId, customerPartyId, amount, daysOve
     for (const row of policy.rows("mantle.account.invoice.InvoiceDueSchedule", {invoiceId}))
         policy.call("update#mantle.account.invoice.InvoiceDueSchedule", {
             invoiceId,
-            scheduleSeqId: row.scheduleSeqId,
+            dueScheduleSeqId: row.dueScheduleSeqId,
             dueDate: ec.l10n.format(due, "yyyy-MM-dd")
         })
 }

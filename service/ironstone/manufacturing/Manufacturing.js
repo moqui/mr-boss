@@ -1387,7 +1387,7 @@ Object.assign(choiceSources, {
 // sharedLinks; a schedule change (an override request) is checked by its organization and target work center and opens the
 // schedule on it.
 function readScheduleChange(scheduleChangeId) {
-    const row = one("mantle.work.production.ProductionScheduleChange", {scheduleChangeId})
+    const row = one("mantle.work.production.ProductionScheduleChange", {productionScheduleChangeId: scheduleChangeId})
     if (!row) return null
     const facility = facilityById(row.toFacilityId || row.fromFacilityId)
     return {

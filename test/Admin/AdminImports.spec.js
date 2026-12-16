@@ -357,7 +357,7 @@ feature("a bulk invite with a password column is refused, and its accepted rows 
         !JSON.stringify(out.wizard).includes("Services.")
         opened(out.detail)
         out.detail.output.includes("Partly applied")
-        out.detail.output.includes(out.one[0].invitationId)
+        out.detail.output.includes(out.one[0].userInvitationId)
         out.detail.output.includes("Error CSV")
         // a file's rows are read by its importer and those the target admits: the data operator lacks the identity permission
         has(out.dataRead.error, /not available/)

@@ -85,7 +85,7 @@ function apart(serviceName, parameters) {
 // here, never stored on a step); an unreadable contract leaves the target without parameters.
 function registrations() {
     const byKey = (list, field) => new Map(list.map(row => [String(row[field]), row]))
-    const targets = registry.registered("ironstone.insights.FlowTarget", "targetId", [])
+    const targets = registry.registered("ironstone.insights.FlowTarget", "flowTargetId", "targetId", [])
     const contracts = new Map()
     for (const target of targets) {
         const parsed = blank(target.parameterContract) ? {} : lib.json(target.parameterContract, null)

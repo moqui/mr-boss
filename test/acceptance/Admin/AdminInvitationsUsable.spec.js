@@ -34,7 +34,7 @@ function inviteAndCopy(emailAddress, bundleGroupIdList, names = {}, inviter = us
         )
         const invitation = invitationOf(emailAddress)
         if (!invitation) return null
-        const shown = page("Users/Invitations", {revealInvitationId: invitation.invitationId})
+        const shown = page("Users/Invitations", {revealInvitationId: invitation.userInvitationId})
         return (shown.output.match(/\/i\/([A-Za-z0-9_-]{43})/) || [])[1]
     })
 }

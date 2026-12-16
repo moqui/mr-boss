@@ -469,14 +469,14 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Maintenance's reports in Insights' catalog (owner contract, impl-insights §7; design-insights §6.1), read through Maintenance's
         get#ReportCatalogue (a maintenance reader's: work status and PM compliance; the cost report, impl-maintenance P11's, the cost
         reader's alone, MAINTENANCE_COST_VIEW, as its screen's BOSS_MNT_COSTS is) -->
-    <ironstone.insights.ReportCatalogEntry entryId="Maintenance.WorkStatus" descriptorRevision="1" ownerAppCode="Maintenance" title="Work status"
+    <ironstone.insights.ReportCatalogEntry reportCatalogEntryId="Maintenance.WorkStatus" descriptorRevision="1" ownerAppCode="Maintenance" title="Work status"
             description="Maintenance work orders opened, completed and cancelled in a period, and the backlog, overdue and unassigned at its end, by state, team, resource or source."
             purposeCode="Maintenance" basis="Opened, completed (once, while still complete) and cancelled in the period; backlog as of a time"
             routePath="Maintenance/Reports/WorkStatusReport" parameterContract="organizationPartyId,statusDate_from,statusDate_thru"
             sourceReference="mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport" metricIds="Maintenance.Backlog"
             catalogueService="ironstone.maintenance.ReportServices.get#ReportCatalogue" catalogueKey="Maintenance.WorkStatus"
             exportFormats="CSV" sequenceNum="610"/>
-    <ironstone.insights.ReportCatalogEntry entryId="Maintenance.PreventiveCompliance" descriptorRevision="1" ownerAppCode="Maintenance"
+    <ironstone.insights.ReportCatalogEntry reportCatalogEntryId="Maintenance.PreventiveCompliance" descriptorRevision="1" ownerAppCode="Maintenance"
             title="PM compliance"
             description="Preventive obligations due in a period, each on time, late, outstanding, skipped or unknown, over the obligations due, not the work orders made."
             purposeCode="Maintenance" basis="Due date in the period, as of a time" routePath="Maintenance/Reports/PreventiveComplianceReport"
@@ -485,7 +485,7 @@ along with this software (see the LICENSE.md file). If not, see
             metricIds="Maintenance.OverduePm,Maintenance.OnTimePm"
             catalogueService="ironstone.maintenance.ReportServices.get#ReportCatalogue"
             catalogueKey="Maintenance.PreventiveCompliance" exportFormats="CSV" sequenceNum="620"/>
-    <ironstone.insights.ReportCatalogEntry entryId="Maintenance.Cost" descriptorRevision="1" ownerAppCode="Maintenance" title="Maintenance costs"
+    <ironstone.insights.ReportCatalogEntry reportCatalogEntryId="Maintenance.Cost" descriptorRevision="1" ownerAppCode="Maintenance" title="Maintenance costs"
             description="Parts, labor at the costing rate and outside service of maintenance work, each source once, by currency; unapproved and unpriced hours apart."
             purposeCode="Maintenance" basis="Source date in the period" routePath="Maintenance/Reports/MaintenanceCostReport"
             parameterContract="organizationPartyId,costDate_from,costDate_thru"
@@ -493,7 +493,7 @@ along with this software (see the LICENSE.md file). If not, see
             catalogueService="ironstone.maintenance.ReportServices.get#ReportCatalogue" catalogueKey="Maintenance.Cost"
             exportFormats="CSV" sequenceNum="630"/>
     <!-- Maintenance's measures (owner contract, design-insights §6.2): the backlog, overdue PM and on-time PM -->
-    <ironstone.insights.MetricRegistration metricId="Maintenance.Backlog" descriptorRevision="1" ownerAppCode="Maintenance" title="Maintenance backlog"
+    <ironstone.insights.MetricRegistration metricRegistrationId="Maintenance.Backlog" descriptorRevision="1" ownerAppCode="Maintenance" title="Maintenance backlog"
             description="Maintenance work orders open at a moment (in planning, approved, in progress or on hold)."
             serviceName="mantle.work.MaintenanceReportServices.get#MaintenanceStatusReport" datasetIds="boss-maintenance-work-status"
             catalogEntryId="Maintenance.WorkStatus" grain="Work order (an execution root)" recordKey="workEffortId"
@@ -503,7 +503,7 @@ along with this software (see the LICENSE.md file). If not, see
             supportedFilters="organizationPartyId, facilityId, assetId, teamPartyId, sourceEnumId, maintenanceKindEnumId, thruDate"
             exclusions="Procedures and process steps; a work order not yet created at the as-of time"
             scopePolicy="The viewer's organizations; a maintenance reader" freshness="Live" sequenceNum="90"/>
-    <ironstone.insights.MetricRegistration metricId="Maintenance.OverduePm" descriptorRevision="1" ownerAppCode="Maintenance" title="Overdue preventive maintenance"
+    <ironstone.insights.MetricRegistration metricRegistrationId="Maintenance.OverduePm" descriptorRevision="1" ownerAppCode="Maintenance" title="Overdue preventive maintenance"
             description="Preventive obligations past their due date and not done, in a period."
             serviceName="mantle.work.MaintenanceReportServices.get#MaintenanceCompliance" datasetIds="boss-maintenance-pm-compliance"
             catalogEntryId="Maintenance.PreventiveCompliance" grain="Preventive obligation" recordKey="maintenanceScheduleId, obligationKey"
@@ -513,7 +513,7 @@ along with this software (see the LICENSE.md file). If not, see
             supportedFilters="organizationPartyId, maintenanceScheduleId, assetId, facilityId, fromDate, thruDate"
             exclusions="Unknown obligations (no time zone, no meter reading, a stale meter) and those not yet due"
             scopePolicy="The viewer's organizations; a maintenance reader" freshness="Live" sequenceNum="100"/>
-    <ironstone.insights.MetricRegistration metricId="Maintenance.OnTimePm" descriptorRevision="1" ownerAppCode="Maintenance" title="On-time preventive maintenance"
+    <ironstone.insights.MetricRegistration metricRegistrationId="Maintenance.OnTimePm" descriptorRevision="1" ownerAppCode="Maintenance" title="On-time preventive maintenance"
             description="Preventive obligations satisfied by their due date over the obligations due, in a period."
             serviceName="mantle.work.MaintenanceReportServices.get#MaintenanceCompliance" datasetIds="boss-maintenance-pm-compliance"
             catalogEntryId="Maintenance.PreventiveCompliance" grain="Preventive obligation" recordKey="maintenanceScheduleId, obligationKey"
@@ -527,26 +527,26 @@ along with this software (see the LICENSE.md file). If not, see
             scopePolicy="The viewer's organizations; a maintenance reader" freshness="Live" sequenceNum="110"/>
     <!-- Maintenance's worklists on Insights' attention board (owner contract, design-insights §7): Home's counts, null for a user a
         count is not for (then left out) -->
-    <ironstone.insights.AttentionProvider providerKey="Maintenance.Unassigned" descriptorRevision="1" ownerAppCode="Maintenance" title="Unassigned work orders"
+    <ironstone.insights.AttentionProvider attentionProviderKey="Maintenance.Unassigned" descriptorRevision="1" ownerAppCode="Maintenance" title="Unassigned work orders"
             description="Open maintenance work orders with no technician."
             countService="mantle.work.MaintenanceReportServices.get#MaintenanceHome" countField="counters.unassignedCount"
             organizationParameter="organizationPartyId"
             routePath="Maintenance/WorkOrders/Find" routeParameters="savedFind=unassigned"
             organizationScope="Your organizations" sequenceNum="920"/>
-    <ironstone.insights.AttentionProvider providerKey="Maintenance.OverduePm" descriptorRevision="1" ownerAppCode="Maintenance" title="Overdue preventive maintenance"
+    <ironstone.insights.AttentionProvider attentionProviderKey="Maintenance.OverduePm" descriptorRevision="1" ownerAppCode="Maintenance" title="Overdue preventive maintenance"
             description="Active preventive plans past their due date."
             countService="mantle.work.MaintenanceReportServices.get#MaintenanceHome" countField="counters.overduePmCount"
             organizationParameter="organizationPartyId"
             routePath="Maintenance/Preventive/DueMaintenance" routeParameters="state=overdue" requiredPermission="MAINTENANCE_VIEW"
             organizationScope="Your organizations" sequenceNum="930"/>
-    <ironstone.insights.AttentionProvider providerKey="Maintenance.ResourcesDown" descriptorRevision="1" ownerAppCode="Maintenance" title="Resources down"
+    <ironstone.insights.AttentionProvider attentionProviderKey="Maintenance.ResourcesDown" descriptorRevision="1" ownerAppCode="Maintenance" title="Resources down"
             description="Equipment and facilities out of service now."
             countService="mantle.work.MaintenanceReportServices.get#MaintenanceHome" countField="counters.downResourceCount"
             organizationParameter="organizationPartyId"
             routePath="Maintenance/Equipment/Downtime" routeParameters="open=true"
             organizationScope="Your organizations" sequenceNum="940"/>
     <!-- Maintenance's worklist for the flow maps (owner contract, impl-insights P9): the internal flow's Maintenance step opens it -->
-    <ironstone.insights.FlowTarget targetId="Maintenance.WorkOrders" descriptorRevision="1" ownerAppCode="Maintenance" title="Maintenance work orders"
+    <ironstone.insights.FlowTarget flowTargetId="Maintenance.WorkOrders" descriptorRevision="1" ownerAppCode="Maintenance" title="Maintenance work orders"
             description="Maintenance work orders, open, unassigned or overdue."
             routePath="Maintenance/WorkOrders/Find"
             parameterContract='{"savedFind":{"type":"choice","values":["unassigned","overdue"]},"organizationPartyId":{"type":"organization"}}'

@@ -501,7 +501,7 @@ const recordKinds = {
         destination: {path: "Events/RegistrationDetail", parameter: "registrationId"},
         read: (userScope, registrationId) => {
             if (!userScope.capabilities.eventManage) return null
-            const row = one("mantle.work.registration.EventRegistration", {registrationId})
+            const row = one("mantle.work.registration.EventRegistration", {eventRegistrationId: registrationId})
             const offer = row
                 ? one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: row.eventRegistrationOfferId})
                 : null
@@ -642,8 +642,8 @@ function audienceParty(userScope, partyId) {
         return true
     return ownedIn(
         "mantle.party.FormPublication",
-        "publicationId",
-        idsOf("mantle.party.FormSubmission", {partyId}, "publicationId"),
+        "formPublicationId",
+        idsOf("mantle.party.FormSubmission", {partyId}, "formPublicationId"),
         "organizationPartyId",
         row => ["FppSurvey", "FppLead", "FppRegistration"].includes(row.purposeEnumId)
     )
@@ -1003,11 +1003,11 @@ const choiceSources = {
             .condition(factory.makeCondition("thruDate", "greater", ec.user.nowTimestamp, true))
             .orderBy("^profileName")
             .limit(choiceLimit)
-        if (term) query = query.condition(textCondition(["sendingProfileId", "profileName"], term))
+        if (term) query = query.condition(textCondition(["messageSendingProfileId", "profileName"], term))
         return Array.from(query.list()).map(row => ({
-            value: row.sendingProfileId,
+            value: row.messageSendingProfileId,
             // P22: an SMS profile named as one
-            label: (row.profileName || row.sendingProfileId) + (row.channelEnumId === "MdcSms" ? " · text messages" : "")
+            label: (row.profileName || row.messageSendingProfileId) + (row.channelEnumId === "MdcSms" ? " · text messages" : "")
         }))
     },
     // P8: the files a send's message may attach: the send's own and its campaign's, by name (each the caller sees through the send)
@@ -1183,7 +1183,7 @@ const choiceSources = {
                 .limit(choiceLimit)
             if (term) query = query.condition(textCondition(["title", "routePath"], term))
             return Array.from(query.list()).map(row => ({
-                value: row.sitePageId,
+                value: row.publicSitePageId,
                 label: (row.title || row.routePath) + " · /pages/" + row.routePath
             }))
         }
@@ -1246,11 +1246,11 @@ const choiceSources = {
             .condition("organizationPartyId", "in", ids)
             .condition("purposeEnumId", "in", forms.PUBLICATION_PURPOSES)
         let query = inScope()
-        if (term) query = query.condition(textCondition(["publicationId", "titleText"], term))
-        const option = row => ({value: row.publicationId, label: row.titleText || row.publicationId})
-        const options = Array.from(query.orderBy("titleText,publicationId").limit(choiceLimit).list()).map(option)
+        if (term) query = query.condition(textCondition(["formPublicationId", "titleText"], term))
+        const option = row => ({value: row.formPublicationId, label: row.titleText || row.formPublicationId})
+        const options = Array.from(query.orderBy("titleText,formPublicationId").limit(choiceLimit).list()).map(option)
         if (selected && !options.some(row => row.value === selected)) {
-            const row = inScope().condition("publicationId", selected).one()
+            const row = inScope().condition("formPublicationId", selected).one()
             if (row) options.push(option(row))
         }
         return options
@@ -1390,10 +1390,10 @@ const choiceSources = {
             .condition(factory.makeCondition("thruDate", "greater", ec.user.nowTimestamp, true))
             .orderBy("^profileName")
             .limit(choiceLimit)
-        if (term) query = query.condition(textCondition(["sendingProfileId", "profileName"], term))
+        if (term) query = query.condition(textCondition(["messageSendingProfileId", "profileName"], term))
         return Array.from(query.list()).map(row => ({
-            value: row.sendingProfileId,
-            label: row.profileName || row.sendingProfileId
+            value: row.messageSendingProfileId,
+            label: row.profileName || row.messageSendingProfileId
         }))
     },
     // P16: the calendars the user may add an event to (edit or manage, not a subscription), by name
@@ -1851,7 +1851,7 @@ function lookupCard(userScope, kind, recordId) {
     }
     if (!found) return null
     const status =
-        kind === "registration" ? statusName(one(REGISTRATION, {registrationId: recordId})?.statusId) : found.detail || ""
+        kind === "registration" ? statusName(one(REGISTRATION, {eventRegistrationId: recordId})?.statusId) : found.detail || ""
     return {
         entity: Object.entries(lookupKinds).find(([, value]) => value === kind)[0],
         title: found.label,
@@ -2027,13 +2027,13 @@ function callContext(p) {
             title:
                 L("Registration") +
                 " " +
-                row.registrationId +
+                row.eventRegistrationId +
                 ": " +
                 (offer.publicTitle || offer.eventRegistrationOfferId) +
                 (offer.occurrenceStart ? " · " + ec.l10n.format(offer.occurrenceStart, "yyyy-MM-dd HH:mm") : ""),
             status: statusName(row.statusId),
             url:
-                sharedPath("Marketing", "Events/RegistrationDetail") + "?registrationId=" + encodeURIComponent(row.registrationId)
+                sharedPath("Marketing", "Events/RegistrationDetail") + "?registrationId=" + encodeURIComponent(row.eventRegistrationId)
         })
     }
     return {contactList: [], recordList}

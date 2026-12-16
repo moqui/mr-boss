@@ -137,7 +137,7 @@ feature("an author builds a survey, publishes its questions, and publishes it by
                 description: "Planting day, newsletter readers"
             })
         )
-        state.invited = all("mantle.party.FormPublication", {formId}).find(p => p.accessEnumId === "FpaInvited")?.publicationId
+        state.invited = all("mantle.party.FormPublication", {formId}).find(p => p.accessEnumId === "FpaInvited")?.formPublicationId
         const opened = asUser(users.author, () =>
             post("Surveys/SurveyDistribution/publishPublication", {publicationId: state.invited})
         )
@@ -153,7 +153,7 @@ feature("an author builds a survey, publishes its questions, and publishes it by
         )
         state.anonymous = all("mantle.party.FormPublication", {formId}).find(
             p => p.accessEnumId === "FpaAnonymous"
-        )?.publicationId
+        )?.formPublicationId
         const openedPublic = asUser(users.author, () =>
             post("Surveys/SurveyDistribution/publishPublication", {publicationId: state.anonymous})
         )
@@ -163,7 +163,7 @@ feature("an author builds a survey, publishes its questions, and publishes it by
         r.published.errors === "" && r.stored.errors === "" && r.opened.errors === ""
         r.storedPublic.errors === "" && r.openedPublic.errors === ""
         state.invited != null && state.anonymous != null
-        one("mantle.party.FormPublication", {publicationId: state.invited}).fromDate != null
+        one("mantle.party.FormPublication", {formPublicationId: state.invited}).fromDate != null
     }
 })
 
@@ -202,7 +202,7 @@ feature("the invitation send is approved and released apart; Mira answers from h
         })
         // the walk sends now, whatever the clock: the retail profile's quiet hours (21:00 to 07:00 Chicago) would hold its
         // deliveries queued (MessageDelivery "Quiet hours of the sending profile"), so they are off for the send and kept after
-        const profile = {sendingProfileId: ids.retailProfileId}
+        const profile = {messageSendingProfileId: ids.retailProfileId}
         const quiet = one("mantle.party.MessageSendingProfile", profile)
         const quietHours = {quietFrom: quiet?.quietFrom ?? null, quietThru: quiet?.quietThru ?? null}
         system(() =>
@@ -231,7 +231,7 @@ feature("the invitation send is approved and released apart; Mira answers from h
         const fieldName = one("moqui.screen.form.DbFormField", {formId: state.formId})?.fieldName
         const answered = visitor("submit#Form", {siteId: site, token, values: {[fieldName]: "yes"}, operationId: key()})
         const again = visitor("submit#Form", {siteId: site, token, values: {[fieldName]: "no"}, operationId: key()})
-        state.invitedSubmissions = all("mantle.party.FormSubmission", {publicationId: state.invited})
+        state.invitedSubmissions = all("mantle.party.FormSubmission", {formPublicationId: state.invited})
         return {made, token, scanned, answered, again, submissions: state.invitedSubmissions}
     },
     then(r) {

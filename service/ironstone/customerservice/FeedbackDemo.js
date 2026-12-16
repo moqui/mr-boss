@@ -83,7 +83,7 @@ function ensureAnswer() {
     const made = call(F + "create#Invitation", {requestId: request.requestId})
     const invitationId = made.invitationId
     if (!invitationId) throw new Error("No invitation: " + made.reason)
-    if (one("mantle.party.FormInvitation", {invitationId})?.formResponseId) return
+    if (one("mantle.party.FormInvitation", {formInvitationId: invitationId})?.formResponseId) return
     const link = ec.resource
         .script("component://mr-mantle/service/mantle/party/ExternalAccess.js")
         .create({recordType: "FormInvitation", recordId: invitationId, scopes: "CaseFeedback", validDays: 14})

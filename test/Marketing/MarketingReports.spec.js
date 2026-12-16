@@ -156,10 +156,10 @@ feature(
             }))
             const problems = []
             for (const row of registered.metrics)
-                if (!ec.service.getServiceDefinition(row.serviceName)) problems.push(row.metricId + " names " + row.serviceName)
+                if (!ec.service.getServiceDefinition(row.serviceName)) problems.push(row.metricRegistrationId + " names " + row.serviceName)
             for (const row of registered.providers)
                 if (!ec.service.getServiceDefinition(row.countService))
-                    problems.push(row.providerKey + " names " + row.countService)
+                    problems.push(row.attentionProviderKey + " names " + row.countService)
             for (const row of registered.catalog.concat(registered.providers)) {
                 const parts = String(row.routePath).split("/")
                 const parent = ec.resource.getLocationReference(
@@ -167,7 +167,7 @@ feature(
                 )
                 const file = ec.resource.getLocationReference("component://mr-boss/screen/" + row.routePath + ".xml")
                 if (!file.getExists() && !String(parent.getText()).includes('name="' + parts[parts.length - 1] + '"'))
-                    problems.push((row.entryId || row.providerKey) + " opens " + row.routePath)
+                    problems.push((row.reportCatalogEntryId || row.attentionProviderKey) + " opens " + row.routePath)
             }
             const loaded = [
                 "boss-marketing-deliveries",

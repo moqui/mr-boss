@@ -18,7 +18,7 @@ let operationId
 const one = (entityName, conditions) => system(() => ec.entity.find(entityName).condition(conditions).one())
 const steps = () =>
     system(() =>
-        Array.from(ec.entity.find("mantle.party.UserLifecycleOperationStep").condition("operationId", operationId).list())
+        Array.from(ec.entity.find("mantle.party.UserLifecycleOperationStep").condition("userLifecycleOperationId", operationId).list())
     ).sort((a, b) => a.stepSeqId.localeCompare(b.stepSeqId))
 
 spec({
@@ -80,7 +80,7 @@ feature("the operator confirms a disable: access revoked at once, the shared dri
                 "html"
             )
         )
-        operationId = one("mantle.party.UserLifecycleOperation", {operationKey: "ADM-LIFE-" + run})?.operationId
+        operationId = one("mantle.party.UserLifecycleOperation", {operationKey: "ADM-LIFE-" + run})?.userLifecycleOperationId
         return {preview, confirmed}
     },
     then({preview, confirmed}) {
@@ -211,7 +211,7 @@ feature(
                     fromDate: ec.user.nowTimestamp
                 })
                 make("mantle.party.UserLifecycleOperationStep", {
-                    operationId,
+                    userLifecycleOperationId: operationId,
                     stepSeqId: "91",
                     stepKind: "transfer",
                     providerKey: "projects.assignments",

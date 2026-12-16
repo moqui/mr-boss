@@ -97,7 +97,7 @@ feature("an author builds a lead form, routes it to Retail East with a lead rule
                 titleText: "Plan a shade garden"
             })
         )
-        state.publicationId = all("mantle.party.FormPublication", {formId})[0]?.publicationId
+        state.publicationId = all("mantle.party.FormPublication", {formId})[0]?.formPublicationId
         const unrouted = asUser(users.author, () =>
             post("Surveys/SurveyDistribution/publishPublication", {publicationId: state.publicationId})
         )
@@ -137,7 +137,7 @@ feature("an author builds a lead form, routes it to Retail East with a lead rule
         r.unrouted.errors.includes("NOT_READY")
         r.unmanaged.errors.includes("TEAM_PERMISSION")
         r.routed.errors === "" && r.opened.errors === ""
-        one("mantle.party.FormPublication", {publicationId: state.publicationId}).fromDate != null
+        one("mantle.party.FormPublication", {formPublicationId: state.publicationId}).fromDate != null
     }
 })
 
@@ -177,21 +177,21 @@ feature("with Sales' intake failing the answer is kept, and the author's Try aga
         })
         answer({[state.fields.name]: "Sky Fern", [state.fields.email]: "sky@fern.example", [state.fields.size]: "small"}, key())
         settle()
-        const failed = all(CAPTURE, {publicationId: state.publicationId}).filter(row => row.statusId === "MlcFailed")
+        const failed = all(CAPTURE, {formPublicationId: state.publicationId}).filter(row => row.statusId === "MlcFailed")
         const kept = failed[0] ? one("moqui.screen.form.FormResponse", {formResponseId: failed[0].formResponseId}) : null
         update("mantle.party.PartyRelationship", {partyRelationshipId: "BOSS_SAL_TEAM_EAST_OF", thruDate: null})
         const rule = all("mantle.marketing.lead.MarketingLeadRule", {sourceId: state.publicationId})[0]
         const retried = asUser(users.author, () =>
             post("Leads/LeadRuleDetail/processLeadCaptures", {
-                leadRuleId: rule.leadRuleId,
-                selectedKeys: failed.map(row => row.leadCaptureId),
+                leadRuleId: rule.marketingLeadRuleId,
+                selectedKeys: failed.map(row => row.marketingLeadCaptureId),
                 reason: "Retail East is back"
             })
         )
         const again = asUser(users.author, () =>
             post("Leads/LeadRuleDetail/processLeadCaptures", {
-                leadRuleId: rule.leadRuleId,
-                selectedKeys: failed.map(row => row.leadCaptureId),
+                leadRuleId: rule.marketingLeadRuleId,
+                selectedKeys: failed.map(row => row.marketingLeadCaptureId),
                 reason: "Once more"
             })
         )

@@ -103,7 +103,7 @@ feature("a reminder left sending is settled on Dunning by AR as sent with a note
             () => ec.entity.find("mantle.account.invoice.DunningNotice").condition({dunningRunId, statusId: "DntPending"}).one(),
             false
         )
-        const key = {dunningRunId, noticeSeqId: notice.noticeSeqId}
+        const key = {dunningRunId, dunningNoticeSeqId: notice.dunningNoticeSeqId}
         // its email's outcome unknown, as after an exception during the email call
         lib().asUser(
             "john.doe",
@@ -114,7 +114,8 @@ feature("a reminder left sending is settled on Dunning by AR as sent with a note
         const readPage = lib().asUser("finance.read", () => lib().page("Receivables/Dunning", {dunningRunId}, "qvt"))
         const resolved = lib().asUser("finance.ar", () =>
             lib().call("mantle.account.CollectionServices.resolve#DunningNotice", {
-                ...key,
+                dunningRunId,
+                noticeSeqId: key.dunningNoticeSeqId,
                 statusId: "DntSent",
                 note: "Customer confirmed by phone"
             })

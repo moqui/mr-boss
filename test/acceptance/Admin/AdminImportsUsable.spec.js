@@ -218,7 +218,7 @@ feature(
             out.imports.status == 200 && out.imports.errors.length == 0
             out.imports.output.includes("Staff invitations") && out.imports.output.includes("Partly applied")
             out.detail.status == 200 && out.detail.errors.length == 0
-            out.detail.output.includes(sent[0][0].invitationId)
+            out.detail.output.includes(sent[0][0].userInvitationId)
             out.detail.output.includes("Repeats row 2")
             // the error file: the two rows, and no applied one; the results file writes a formula cell as text
             out.errors.output.includes(email("dee")) && out.errors.output.includes("Ana Again")

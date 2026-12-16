@@ -135,7 +135,7 @@ feature("a provider that fails names itself on its own card while the others sho
                 .sync()
                 .name("create#ironstone.insights.AttentionProvider")
                 .parameters({
-                    providerKey: "InsightsUsable.Broken",
+                    attentionProviderKey: "InsightsUsable.Broken",
                     ownerAppCode: "InsightsUsable",
                     title: "Broken count",
                     countService: G + "get#Home",

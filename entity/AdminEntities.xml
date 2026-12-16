@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <entity entity-name="ReportCatalogEntry" package="ironstone.insights" use="configuration">
         <description>A report in Insights' catalog (design §6.1): one entry per report, owned by one app (review Z10); another
             app that shows the report mounts the owner's route. The entry grants nothing.</description>
-        <field name="entryId" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the report
+        <field name="reportCatalogEntryId" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the report
             (CustomerService.ServiceLevelCompliance); pins and saved references keep it</description></field>
         <field name="descriptorRevision" type="number-integer"/>
         <field name="ownerAppCode" type="text-short"><description>The one owner of the report (Sales, Accounting, ...)</description></field>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             one owner defines in a domain report service or an admitted dataset. A panel names it in its body
             (business.metricId and metricVersion); a dataset definition may carry its own descriptor (body.business). The
             comparison rules of design §6.3 are its unit, aggregation and exclusion fields.</description>
-        <field name="metricId" type="id-long" is-pk="true"><description>The owner, a dot and the measure (Sales.Orders)</description></field>
+        <field name="metricRegistrationId" type="id-long" is-pk="true"><description>The owner, a dot and the measure (Sales.Orders)</description></field>
         <field name="descriptorRevision" type="number-integer"><description>Raised when its meaning changes; a panel naming an older
             version is told</description></field>
         <field name="ownerAppCode" type="text-short"/>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <field name="sequenceNum" type="number-integer"/>
         <field name="disabled" type="text-indicator"/>
         <relationship type="one-nofk" related="ironstone.insights.ReportCatalogEntry" short-alias="catalogEntry">
-            <key-map field-name="catalogEntryId" related="entryId"/></relationship>
+            <key-map field-name="catalogEntryId" related="reportCatalogEntryId"/></relationship>
     </entity>
     <!-- Insights' attention providers (impl-insights §4, P5; design-insights §3 Home, review Z9): each built app's Home work
         counts whose count is the query of the worklist they open (impl-insights F29), and Monitor's Business operations dashboard
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
     <entity entity-name="AttentionProvider" package="ironstone.insights" use="configuration">
         <description>A count of work waiting in one app's worklist (design §3 Attention): the owner's count service, called as
             the viewer, answers the count by the same query as the worklist the route opens with its filter.</description>
-        <field name="providerKey" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the worklist
+        <field name="attentionProviderKey" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the worklist
             (Purchasing.DraftOrders)</description></field>
         <field name="descriptorRevision" type="number-integer"/>
         <field name="ownerAppCode" type="text-short"><description>The app that owns the worklist and its query</description></field>
@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
     <entity entity-name="FlowTarget" package="ironstone.insights" use="configuration">
         <description>A worklist a business flow map's step may open (design §9): the owner's canonical route and its typed
             parameters. A step stores the target's id and values for its parameters, never a path.</description>
-        <field name="targetId" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the worklist
+        <field name="flowTargetId" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the worklist
             (Commerce.Orders)</description></field>
         <field name="descriptorRevision" type="number-integer"/>
         <field name="ownerAppCode" type="text-short"><description>The app that owns the worklist</description></field>
@@ -202,7 +202,9 @@ along with this software (see the LICENSE.md file). If not, see
         operations answers Assist and MCP; one that carries costs or margins answers Assist only for a viewer who holds
         PRODUCT_COST_VIEW and never an MCP client; a People or payroll one neither; a dataset without a row answers neither
         (fail closed, a steward's new dataset included). A class opens nothing: the dataset's admission, artifact and row
-        filter still decide every read. Configuration rows with no organization, as the other registries here. -->
+        filter still decide every read. Configuration rows with no organization, as the other registries here. An extension of
+        the report engine's moqui.report.BusinessDataset, keyed by its datasetId (K5); a class may be seeded before its dataset
+        is admitted, so the relationship is one-nofk. -->
     <entity entity-name="DatasetClass" package="ironstone.insights" use="configuration">
         <description>The class of a business dataset for Assist and MCP (design §1.2), and the domain that owns its source
             (design §11 SourceOwners). The row grants nothing.</description>
@@ -215,5 +217,6 @@ along with this software (see the LICENSE.md file). If not, see
         <field name="disabled" type="text-indicator"/>
         <relationship type="one" title="InsightsDatasetClass" related="moqui.basic.Enumeration" short-alias="datasetClass">
             <key-map field-name="classEnumId" related="enumId"/></relationship>
+        <relationship type="one-nofk" related="moqui.report.BusinessDataset" short-alias="dataset"/>
     </entity>
 </entities>

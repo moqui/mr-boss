@@ -247,7 +247,7 @@ function run(op, parameters) {
         if (
             p.bomItemId &&
             !rows("mantle.product.bom.ProductBomItem", {productBomId: found.productBomId}).some(
-                row => row.bomItemId === p.bomItemId
+                row => row.productBomItemId === p.bomItemId
             )
         )
             throw new Error(ec.l10n.localize("BOM item is not in this product method"))

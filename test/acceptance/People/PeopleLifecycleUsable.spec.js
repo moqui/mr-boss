@@ -121,7 +121,7 @@ feature(
             out.operations = rows("mantle.party.UserLifecycleOperation", {
                 sourceReference: "EmploymentChange:" + hired.employmentChangeId
             }).length
-            const invite = one("mantle.party.UserLifecycleOperationStep", {operationId: state.operationId, stepKind: "invite"})
+            const invite = one("mantle.party.UserLifecycleOperationStep", {userLifecycleOperationId: state.operationId, stepKind: "invite"})
             out.waiting = invite?.reasonCode
             // the identity operator sends the invitation from LifecycleDetail's Retry, as themselves
             const sent = as(
@@ -161,7 +161,7 @@ feature(
     {
         when() {
             const out = {}
-            const shown = as("admin.identity", S + "reveal#InvitationLink", {invitationId: state.invitation.invitationId}, false)
+            const shown = as("admin.identity", S + "reveal#InvitationLink", {invitationId: state.invitation.userInvitationId}, false)
             const token = String(shown.acceptUrl || "").split("/i/")[1] || ""
             logout()
             const accepted = system(() =>

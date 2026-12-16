@@ -68,7 +68,7 @@ spec({
             // Ziziwork Services' digital store, another organization's
             storeOrder(otherOrderId, "OrderApproved", ids.otherStoreId, ids.otherOrganizationId)
             make("mantle.order.StoreCartAccess", {
-                cartAccessId: prefix + "_ACCESS",
+                storeCartAccessId: prefix + "_ACCESS",
                 orderId: cartId,
                 productStoreId: ids.storeId,
                 customerPartyId: ids.customerId,

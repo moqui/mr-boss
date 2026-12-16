@@ -42,7 +42,7 @@ spec({
         system(() => {
             const profile = ec.entity
                 .find("mantle.party.MessageSendingProfile")
-                .condition("sendingProfileId", ids.retailProfileId)
+                .condition("messageSendingProfileId", ids.retailProfileId)
                 .disableAuthz()
                 .one()
             quiet = profile ? {quietFrom: profile.quietFrom, quietThru: profile.quietThru} : null
@@ -60,7 +60,7 @@ spec({
                 quiet &&
                 ec.entity
                     .find("mantle.party.MessageSendingProfile")
-                    .condition("sendingProfileId", ids.retailProfileId)
+                    .condition("messageSendingProfileId", ids.retailProfileId)
                     .disableAuthz()
                     .one()
             if (profile) {

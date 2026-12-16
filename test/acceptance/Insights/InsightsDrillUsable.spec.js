@@ -36,7 +36,7 @@ function render(user, path, parameters = {}, method = null) {
     })
 }
 function removeSpecData() {
-    system(() => ec.entity.find("mantle.product.ProductPriceList").condition("priceListId", priceListId).deleteAll())
+    system(() => ec.entity.find("mantle.product.ProductPriceList").condition("productPriceListId", priceListId).deleteAll())
     // the analyses the author saved here, deleted as their owner
     const saved = system(() =>
         Array.from(
@@ -181,7 +181,7 @@ feature("a price list published for ORG_ZIZI_RETAIL is a marker on the suite's o
             const list = ec.entity.makeValue("mantle.product.ProductPriceList")
             list.setFields(
                 {
-                    priceListId,
+                    productPriceListId: priceListId,
                     listName: "Usable spring list",
                     organizationPartyId: ids.organizationId,
                     direction: "sales",

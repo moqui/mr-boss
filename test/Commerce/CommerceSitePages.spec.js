@@ -17,7 +17,7 @@ spec({
             ec.entity.find("mantle.public.PublicSitePage").condition({siteId: ids.siteId, routePath: route}).disableAuthz().one()
         )
         state.sitePageId = existing
-            ? existing.sitePageId
+            ? existing.publicSitePageId
             : asUser(
                   users.designer,
                   () =>
@@ -80,7 +80,7 @@ feature("PageRoute shows a published page's values to the designer without Save,
                 .one()
         )
         return asUser(users.designer, () =>
-            lib.page("Website/PageDetail/PageRoute", {sitePageId: page.sitePageId, lastStandalone: "1"})
+            lib.page("Website/PageDetail/PageRoute", {sitePageId: page.publicSitePageId, lastStandalone: "1"})
         )
     },
     then(result) {

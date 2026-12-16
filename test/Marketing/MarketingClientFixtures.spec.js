@@ -9,13 +9,13 @@ feature("the walk's Retail sending profile has no quiet hours, so its send is de
     when() {
         const wasDisabled = ec.artifactExecution.disableAuthz()
         try {
-            const profile = ec.entity.find("mantle.party.MessageSendingProfile").condition("sendingProfileId", PROFILE).one()
+            const profile = ec.entity.find("mantle.party.MessageSendingProfile").condition("messageSendingProfileId", PROFILE).one()
             if (profile && (profile.quietFrom || profile.quietThru)) {
                 profile.set("quietFrom", null)
                 profile.set("quietThru", null)
                 profile.update()
             }
-            const after = ec.entity.find("mantle.party.MessageSendingProfile").condition("sendingProfileId", PROFILE).one()
+            const after = ec.entity.find("mantle.party.MessageSendingProfile").condition("messageSendingProfileId", PROFILE).one()
             return {found: !!after, quietFrom: after?.quietFrom ?? null, quietThru: after?.quietThru ?? null}
         } finally {
             if (!wasDisabled) ec.artifactExecution.enableAuthz()

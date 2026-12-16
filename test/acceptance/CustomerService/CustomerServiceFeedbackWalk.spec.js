@@ -168,24 +168,36 @@ feature("resolving Joe's case makes one invitation, mailed only after the delay 
         const invitation = waitFor(
             () => rows(INVITATION, {recordEntityName: "mantle.request.Request", recordId: state.requestId})[0]
         )
-        state.invitationId = invitation.invitationId
+        state.invitationId = invitation.formInvitationId
         const early = system(() => invoke(F + "send#Invitations", {invitationIds: state.invitationId}))
         ec.user.setEffectiveTime(Date.now() + 61 * 60000)
         const due = system(() => invoke(F + "send#Invitations", {invitationIds: state.invitationId}))
         const again = system(() => invoke(F + "send#Invitations", {invitationIds: state.invitationId}))
         ec.user.setEffectiveTime(null)
-        const sent = one(INVITATION, {invitationId: state.invitationId})
+        const sent = one(INVITATION, {formInvitationId: state.invitationId})
+        // the mail is the invitation's delivery on the outbound ledger (M7), one for the one send, attempted on the send's commit;
+        // its attempt makes the mailed link and ends the invitation's earlier ones, so the walk's own links come after it
+        const delivered = () => {
+            const found = rows("mantle.party.MessageDelivery", {recordEntityName: INVITATION, recordId: state.invitationId})
+            return found.length && found.every(row => row.lastAttemptDate) ? found : null
+        }
+        ec.factory.waitWorkerPoolEmpty(50)
+        const deliveries =
+            waitFor(delivered) ||
+            rows("mantle.party.MessageDelivery", {recordEntityName: INVITATION, recordId: state.invitationId})
         const twice = system(() => invoke(F + "create#Invitation", {requestId: state.requestId}))
-        return {invitation, early, due, again, sent, twice}
+        return {invitation, early, due, again, sent, deliveries, twice}
     },
-    then({invitation, early, due, again, sent, twice}) {
+    then({invitation, early, due, again, sent, deliveries, twice}) {
         invitation.formId == state.formId
         invitation.emailAddress == "joe@public.com"
         early.sent == 0
         due.sent == 1
         again.sent == 0
         sent.statusEnumId == "FinSent"
-        sent.emailMessageId != null
+        deliveries.length == 1
+        deliveries[0].sourceEnumId == "MdsrcFormInvitation"
+        deliveries[0].toAddress == "joe@public.com"
         twice.reason == "ALREADY_INVITED"
     }
 })
@@ -207,7 +219,7 @@ feature(
                 values: {rating: "2", reason: "speed", comment: "Three days for a reply", contactOk: "Y"}
             })
             const repeat = pageCall(F + "submit#CaseFeedback", {siteId: "ZIZI_PORTAL", token: open, values: {rating: "5"}})
-            const invitation = one(INVITATION, {invitationId: state.invitationId})
+            const invitation = one(INVITATION, {formInvitationId: state.invitationId})
             state.formResponseId = invitation.formResponseId
             return {read, bad, rated, repeat, invitation}
         },
@@ -227,9 +239,9 @@ feature(
     "the low score's follow-up goes to the team's manager, who records it on ResponseDetail; the response cannot be changed",
     {
         when() {
-            const followUp = rows("mantle.request.support.FeedbackFollowUp", {invitationId: state.invitationId})[0]
+            const followUp = rows("mantle.request.support.FeedbackFollowUp", {formInvitationId: state.invitationId})[0]
             const notified = rows("moqui.security.user.NotificationMessage", {topic: "CaseFeedbackFollowUp"}).some(row =>
-                String(row.messageJson).includes(followUp.followUpId)
+                String(row.messageJson).includes(followUp.feedbackFollowUpId)
             )
             const detail = asUser(users.manager, () => lib.page("Reports/ResponseDetail", {formResponseId: state.formResponseId}))
             const recorded = post(users.manager, "Reports/ResponseDetail/recordFollowUp", {
@@ -238,7 +250,7 @@ feature(
                 statusEnumId: "FfsDone",
                 note: "Called Joe; a cover ships today"
             })
-            const after = one("mantle.request.support.FeedbackFollowUp", {followUpId: followUp.followUpId})
+            const after = one("mantle.request.support.FeedbackFollowUp", {feedbackFollowUpId: followUp.feedbackFollowUpId})
             const D = "org.moqui.impl.ScreenServices."
             const update = system(() =>
                 refusal(D + "update#FormResponse", {formResponseId: state.formResponseId, responseMap: {rating: "5"}})

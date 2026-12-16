@@ -96,8 +96,9 @@ const descriptorOf = row =>
         unitPolicy: row.unitPolicyCode ?? null,
         version: row.descriptorRevision ?? null
     })
-// The enabled rows of a registry whose services exist, each invalid one logged by name and left out.
-function registered(entityName, keyField, serviceFields) {
+// The enabled rows of a registry whose services exist, each invalid one logged by name and left out. Each answers its key, the
+// row's keyField (named for its entity, K3), by the registry's former name, answerKey (entryId, metricId, providerKey).
+function registered(entityName, keyField, answerKey, serviceFields) {
     const known = new Map()
     const exists = name => {
         if (!known.has(name)) known.set(name, !!ec.service.getServiceDefinition(name))
@@ -111,13 +112,16 @@ function registered(entityName, keyField, serviceFields) {
             ec.logger.error("Insights registry " + entityName + " " + row[keyField] + " names a missing service " + missing)
             continue
         }
-        valid.push(descriptorOf(row))
+        // the answer names the row by its former key alone (K3): the field's own name is left out
+        const descriptor = descriptorOf(row)
+        delete descriptor[keyField]
+        valid.push(Object.assign(descriptor, {[answerKey]: row[keyField]}))
     }
-    return valid.sort((a, b) => (a.sequenceNum ?? 999) - (b.sequenceNum ?? 999) || String(a[keyField]).localeCompare(b[keyField]))
+    return valid.sort((a, b) => (a.sequenceNum ?? 999) - (b.sequenceNum ?? 999) || String(a[answerKey]).localeCompare(b[answerKey]))
 }
 const catalogEntries = () =>
-    registered("ironstone.insights.ReportCatalogEntry", "entryId", ["catalogueService", "optionsService"])
-const metricRegistrations = () => registered("ironstone.insights.MetricRegistration", "metricId", ["serviceName"])
+    registered("ironstone.insights.ReportCatalogEntry", "reportCatalogEntryId", "entryId", ["catalogueService", "optionsService"])
+const metricRegistrations = () => registered("ironstone.insights.MetricRegistration", "metricRegistrationId", "metricId", ["serviceName"])
 
 // ===== catalog read =====
 // The app a route or an owner's catalogue answers for: the route's first segment, else the owner.
@@ -1026,7 +1030,7 @@ function searchRecords(p) {
 // ===== Home and attention (impl-insights P5; design-insights §3 Home) =====
 const suiteDashboardId = "insights-suite"
 const homePanelLimit = 6
-const attentionProviders = () => registered("ironstone.insights.AttentionProvider", "providerKey", ["countService"])
+const attentionProviders = () => registered("ironstone.insights.AttentionProvider", "attentionProviderKey", "providerKey", ["countService"])
 const json = text => lib.json(text, null)
 const preferenceIds = key => {
     const stored = json(ec.user.getPreference(key))

@@ -1014,7 +1014,7 @@ choiceSources.shortPicks = (userScope, term, selected, p) => {
             shipmentItemSourceId: source.shipmentItemSourceId
         }))
             options.push({
-                value: exception.exceptionId,
+                value: exception.shipmentPickExceptionId,
                 label:
                     "Line " +
                     source.orderItemSeqId +

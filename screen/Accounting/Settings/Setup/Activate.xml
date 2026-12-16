@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="currencyUomId" from="preview.currencyUomId"/>
         <set field="activation" from="setupRun ? {organizationPartyId:organizationPartyId, runVersion:setupRun.runVersion,
-                operationKey:('setup-' + setupRun.setupRunId + '-' + setupRun.runVersion + '-' + ec.user.userId).slice(0, 40)}
+                operationKey:('setup-' + setupRun.accountingSetupRunId + '-' + setupRun.runVersion + '-' + ec.user.userId).slice(0, 40)}
                 : {}"/>
         <set field="reviewText" from="setupRun ? 'Opening day ' + setupRun.openingDateText + ' · debits '
                 + ec.l10n.formatCurrency(preview.debitTotal, currencyUomId) + ', credits '

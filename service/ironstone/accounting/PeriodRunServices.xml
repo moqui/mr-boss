@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <econdition field-name="runKindEnumId" ignore-if-empty="true"/>
                 <econdition field-name="timePeriodId" ignore-if-empty="true"/>
                 <econdition field-name="statusId" ignore-if-empty="true"/>
-                <order-by field-name="-createdDate,-periodRunId"/>
+                <order-by field-name="-createdDate,-accountingPeriodRunId"/>
             </entity-find>
             <set field="periodIds" from="[...new Set(Array.from(runList).map((row) =&gt; row.timePeriodId))]"/>
             <entity-find entity-name="mantle.party.time.TimePeriod" list="periodList" disable-authz="true">
@@ -71,7 +71,9 @@ along with this software (see the LICENSE.md file). If not, see
             </entity-find>
             <set field="colors" from="{PrnPreview:'primary', PrnPosted:'positive', PrnPartial:'warning', PrnFailed:'negative',
                     PrnSuperseded:'grey-8', PrnReversed:'grey-8'}"/>
+            <!-- a record keeps periodRunId, the screen parameter -->
             <set field="records" from="Array.from(runList).map((row) =&gt; Object.assign(lib.plain(row), {
+                    periodRunId: row.accountingPeriodRunId,
                     kindText: lib.policy.one('moqui.basic.Enumeration', {enumId: row.runKindEnumId})?.description
                         || row.runKindEnumId,
                     periodText: Array.from(periodList).find((p) =&gt; p.timePeriodId === row.timePeriodId)?.periodName

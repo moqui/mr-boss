@@ -58,7 +58,7 @@ feature("with no mail server InviteStaff's link is shown once on Invitations, as
             )
             invitationId = system(() =>
                 ec.entity.find("mantle.party.UserInvitation").condition("emailAddress", address).one()
-            )?.invitationId
+            )?.userInvitationId
             const shown = page("Users/Invitations", {revealInvitationId: invitationId})
             const again = page("Users/Invitations", {revealInvitationId: invitationId})
             return {sent, shown, again}
@@ -66,7 +66,7 @@ feature("with no mail server InviteStaff's link is shown once on Invitations, as
     },
     then({sent, shown, again}) {
         sent.errors.length == 0 && invitationId
-        const row = system(() => ec.entity.find("mantle.party.UserInvitation").condition("invitationId", invitationId).one())
+        const row = system(() => ec.entity.find("mantle.party.UserInvitation").condition("userInvitationId", invitationId).one())
         // BOSS_USERS always comes with the proposal
         row.bundleGroupIds == "BOSS_USERS,BOSS_PURCHASING" && row.linkShownDate != null && row.mailSent == "N"
         shown.status == 200 && shown.errors.length == 0
@@ -128,7 +128,7 @@ feature("a GET of the invitation's account step makes no account; the form's pos
                     {emailAddress: invited, firstName: "Gia", lastName: "Get", organizationPartyId: ids.organizationId, bundleGroupIdList: "BOSS_PURCHASING"},
                     "html"
                 )
-                const id = system(() => ec.entity.find("mantle.party.UserInvitation").condition("emailAddress", invited).one())?.invitationId
+                const id = system(() => ec.entity.find("mantle.party.UserInvitation").condition("emailAddress", invited).one())?.userInvitationId
                 return (page("Users/Invitations", {revealInvitationId: id}).output.match(/\/i\/([A-Za-z0-9_-]{43})/) || [])[1]
             })
         const inviteToken = tokenOf()

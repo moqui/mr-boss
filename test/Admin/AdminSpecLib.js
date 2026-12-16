@@ -150,7 +150,7 @@ function sweepParameters() {
         "Access/GroupDetail": {userGroupId: ids.delegateGroupId},
         "Access/AccessReview": {groups: ids.delegateGroupId},
         "Users/UserDetail": {userId: ids.retailUserId},
-        "Users/LifecycleDetail": {operationId: first("mantle.party.UserLifecycleOperation", "operationId")},
+        "Users/LifecycleDetail": {operationId: first("mantle.party.UserLifecycleOperation", "userLifecycleOperationId")},
         "Settings/OrganizationDetail": {organizationPartyId: ids.organizationId},
         "Integrations/ConnectionDetail": {
             adapterKey: "paymentGateway",

@@ -18,9 +18,9 @@ spec({
                 ec.entity
                     .find("mantle.public.PublicTheme")
                     .condition({productStoreId: ids.storeId})
-                    .orderBy("themeId")
+                    .orderBy("publicThemeId")
                     .disableAuthz()
-                    .list()[0]?.themeId
+                    .list()[0]?.publicThemeId
         )
     },
     cleanupSpec() {
@@ -131,8 +131,8 @@ feature("reloading the demo preserves the initial Shop release and the merchant'
         login("john.doe")
         const current = () => system(() => {
             const binding = ec.entity.find("mantle.public.PublicThemeBinding").condition({siteId: ids.siteId, appMountId: "shop"}).one()
-            const draft = ec.entity.find("mantle.public.PublicTheme").condition({themeId: state.themeId}).one()
-            return {release: binding?.releaseId, theme: binding?.themeId, revision: binding?.revision, draft: draft.draftRevision}
+            const draft = ec.entity.find("mantle.public.PublicTheme").condition({publicThemeId: state.themeId}).one()
+            return {release: binding?.publicThemeReleaseId, theme: binding?.publicThemeId, revision: binding?.revision, draft: draft.draftRevision}
         })
         const before = current()
         invoke("ironstone.commerce.DemoServices.run#CommerceDemoStep", {step: "theme"})

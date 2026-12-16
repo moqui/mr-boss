@@ -141,7 +141,7 @@ feature(
                     "html"
                 )
             )
-            disableOperationId = one("mantle.party.UserLifecycleOperation", {operationKey: P + "DISABLE" + run})?.operationId
+            disableOperationId = one("mantle.party.UserLifecycleOperation", {operationKey: P + "DISABLE" + run})?.userLifecycleOperationId
             return {
                 confirmed,
                 detail: asUser(users.admin, () => page("Users/LifecycleDetail", {operationId: disableOperationId}, "html"))

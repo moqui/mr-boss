@@ -181,7 +181,7 @@ feature("the administrator binds an SMS profile to Retail's messaging number, an
         )
         ec.message.clearErrors()
         const profile = one("mantle.party.MessageSendingProfile", {profileName: "Retail texts"})
-        ids.smsProfileId = profile?.sendingProfileId
+        ids.smsProfileId = profile?.messageSendingProfileId
         const listed = asUser(users.admin, () => page("Settings/SendingProfiles", {sendingProfileId: ids.smsProfileId}))
         return {stored, profile, listed}
     },
@@ -233,7 +233,9 @@ feature("a text send to the consenting members shows its segment estimate at app
         recipients.every(r => r.partyId != members[2].partyId)
         // each consenting member's text was handed to the framework (the closed port refuses it, so it waits to be tried again)
         handedOff.length == 2
-        handedOff.every(d => d.channelEnumId == "MdcSms" && d.attempts == 1 && ["MdsRetry", "MdsSent"].includes(d.stateEnumId))
+        handedOff.every(
+            d => d.channelEnumId == "MdcSms" && d.attemptCount == 1 && ["MdsRetry", "MdsSent"].includes(d.stateEnumId)
+        )
     }
 })
 

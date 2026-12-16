@@ -112,7 +112,7 @@ feature("the manager adds local rates for two zones; the simulator quotes each a
                 .map(row => row.getMap())
                 .filter(row => String(row.description || "").endsWith(walk.stamp))
         )
-        walk.rateIds = rows.map(row => row.shippingRateId)
+        walk.rateIds = rows.map(row => row.productStoreShippingRateId)
         const page = asUser(users.manager, () =>
             lib.page("Settings/CheckoutSettings", {
                 productStoreId: ids.storeId,

@@ -122,8 +122,8 @@ feature("a reader sees only the entries their owner grants; SalesAnalysis is Sal
     when() {
         const salesAnalysis = system(() =>
             Array.from(ec.entity.find("ironstone.insights.ReportCatalogEntry").list())
-                .filter(row => /SalesAnalysis/.test(row.entryId + " " + (row.routePath || "") + " " + (row.catalogueKey || "")))
-                .map(row => row.entryId + " " + row.ownerAppCode + " " + row.routePath)
+                .filter(row => /SalesAnalysis/.test(row.reportCatalogEntryId + " " + (row.routePath || "") + " " + (row.catalogueKey || "")))
+                .map(row => row.reportCatalogEntryId + " " + row.ownerAppCode + " " + row.routePath)
                 .sort()
         )
         return {
@@ -231,7 +231,7 @@ feature("a refusal in the reader's language is still a refusal", {
 feature("a pin edits the user's preference only, over entries they read; Reports shows it first", {
     when() {
         const entryId = "CustomerService.ServiceLevelCompliance"
-        const before = system(() => ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("entryId", entryId).one())
+        const before = system(() => ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("reportCatalogEntryId", entryId).one())
         // one sign-in for the manager's calls: pin, a stale and an unreadable pin refused, the catalog, pinned only, the saved pins,
         // Reports' one qvt render (the pinned entry first with its Unpin, and ReportContext for another entry), and unpin
         const run = asUser(users.serviceManager, () => {
@@ -257,7 +257,7 @@ feature("a pin edits the user's preference only, over entries they read; Reports
                 .condition("preferenceKey", homeKey)
                 .one()
         )
-        const after = system(() => ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("entryId", entryId).one())
+        const after = system(() => ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("reportCatalogEntryId", entryId).one())
         return {
             pinned,
             stale,

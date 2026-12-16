@@ -208,7 +208,7 @@ feature("revising a sent quote ends the old issue's authority and keeps its PDF"
                 operationKey: "usable-late-" + run
             })
         )
-        const issue = one("mantle.sales.quote.SalesQuoteIssue", {issueId})
+        const issue = one("mantle.sales.quote.SalesQuoteIssue", {salesQuoteIssueId: issueId})
         const pdf = system(() => ec.resource.getLocationReference(issue.contentLocation).getExists())
         return {revised, late, issue, pdf, statusId: one("mantle.order.OrderHeader", {orderId}).statusId}
     },

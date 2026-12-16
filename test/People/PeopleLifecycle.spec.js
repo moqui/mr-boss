@@ -96,9 +96,9 @@ feature(
             const change = waitFor(() =>
                 changeOf(hired.employmentChangeId)?.accessOperationId ? changeOf(hired.employmentChangeId) : null
             )
-            const operation = change ? one("mantle.party.UserLifecycleOperation", {operationId: change.accessOperationId}) : null
+            const operation = change ? one("mantle.party.UserLifecycleOperation", {userLifecycleOperationId: change.accessOperationId}) : null
             out.operation = operation ? [operation.kindEnumId, operation.organizationPartyId, operation.statusId] : []
-            const steps = operation ? rows("mantle.party.UserLifecycleOperationStep", {operationId: operation.operationId}) : []
+            const steps = operation ? rows("mantle.party.UserLifecycleOperationStep", {userLifecycleOperationId: operation.userLifecycleOperationId}) : []
             out.proposal = steps.find(step => step.stepKind === "grants")?.resourceId || ""
             out.invite = [
                 steps.find(step => step.stepKind === "invite")?.statusId,
@@ -116,9 +116,9 @@ feature(
             const itTask = waitFor(() =>
                 tasks
                     .map(workEffortId => one("mantle.humanres.checklist.ChecklistStep", {workEffortId}))
-                    .find(step => step?.sourceLinkEnumId === "ClsItAccess" && step.operationId)
+                    .find(step => step?.sourceLinkEnumId === "ClsItAccess" && step.userLifecycleOperationId)
             )
-            out.itTask = itTask?.operationId === change?.accessOperationId
+            out.itTask = itTask?.userLifecycleOperationId === change?.accessOperationId
             // a hire with no account asked requests nothing
             const plain = hire("Bo")
             out.plain =
@@ -296,7 +296,7 @@ feature(
                         ec.entity
                             .find("mantle.humanres.checklist.ChecklistStep")
                             .condition("sourceLinkEnumId", "ClsItAccess")
-                            .condition("operationId", "is-not-null", null)
+                            .condition("userLifecycleOperationId", "is-not-null", null)
                             .list()
                     )[0]
             )

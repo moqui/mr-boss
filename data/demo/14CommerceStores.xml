@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.Organization partyId="BOSS_COM_MARKETPLACE" organizationName="Ziziwork Marketplace"/>
     <mantle.party.PartyRole partyId="BOSS_COM_MARKETPLACE" roleTypeId="Customer"/>
     <moqui.service.message.SystemMessageRemote systemMessageRemoteId="BOSS_COM_MARKETPLACE" description="Ziziwork Marketplace orders"
-            productStoreId="POPC_DEFAULT" storeConnectorId="ChannelOrders" systemMessageTypeId="StoreChannelOrders" storeMappingVersion="1"
+            productStoreId="POPC_DEFAULT" storeChannelConnectorId="ChannelOrders" systemMessageTypeId="StoreChannelOrders" storeMappingVersion="1"
             storeMappingJson="{&quot;customerPartyId&quot;:&quot;BOSS_COM_MARKETPLACE&quot;,&quot;salesChannelEnumId&quot;:&quot;ScWebExternal&quot;}"
             storeDisabled="Y" messageAuthEnumId="SmatHmacSha256"/>
 </entity-facade-xml>

@@ -158,7 +158,7 @@ feature("the events manager sets the offer, two ticket types and the questions, 
         all("mantle.work.registration.EventTicketType", {eventRegistrationOfferId: state.offerId}).length == 2
         // the questions' publication opened with the offer, on its site
         one("mantle.party.FormPublication", {
-            publicationId: one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: state.offerId})
+            formPublicationId: one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: state.offerId})
                 .formPublicationId
         }).siteId == site
     }

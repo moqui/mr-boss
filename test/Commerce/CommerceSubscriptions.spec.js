@@ -41,7 +41,7 @@ function tab(path, parameters) {
 function contract(id, productStoreId, productId) {
     const paidThrough = new Date(Number(ec.user.nowTimestamp) + 10 * 86400000)
     make("mantle.product.subscription.StoreRecurringContract", {
-        contractId: id,
+        storeRecurringContractId: id,
         productStoreId,
         customerPartyId: ids.customerId,
         productId,
@@ -81,8 +81,8 @@ spec({
                 effectiveDate: ec.user.nowTimestamp
             })
             make("mantle.product.subscription.StoreRenewalOccurrence", {
-                occurrenceId: prefix + "_OCC",
-                contractId,
+                storeRenewalOccurrenceId: prefix + "_OCC",
+                storeRecurringContractId: contractId,
                 periodStartDate: new Date(Number(ec.user.nowTimestamp) - 86400000),
                 stateEnumId: "SrsCharging",
                 paymentId: prefix + "_PAY",

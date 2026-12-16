@@ -180,7 +180,7 @@ feature(
                 supervisorRead,
                 schedulerDecides,
                 approved,
-                change: one("mantle.work.production.ProductionScheduleChange", {scheduleChangeId: changeId || "_NA_"}),
+                change: one("mantle.work.production.ProductionScheduleChange", {productionScheduleChangeId: changeId || "_NA_"}),
                 moved: operation(run2.assemble),
                 capacityBefore,
                 capacityAfter: count("mantle.work.production.WorkCenterCapacity", {facilityId: ids.lineBId})

@@ -144,7 +144,7 @@ function sweepParameters() {
             return Array.from(query.limit(1).list())[0] || null
         })
     const store = {productStoreId: ids.storeId}
-    const contract = first("mantle.product.subscription.StoreRecurringContract", {productStoreId: ids.otherStoreId}, "contractId")
+    const contract = first("mantle.product.subscription.StoreRecurringContract", {productStoreId: ids.otherStoreId}, "storeRecurringContractId")
     const cart = first("mantle.order.StoreCartAccess", {productStoreId: ids.storeId}, "-lastActivityDate")
     // a return of one of the demo store's orders
     const returned = system(() => {
@@ -159,8 +159,8 @@ function sweepParameters() {
     })
     const request = first("mantle.request.Request", {requestTypeEnumId: "RqtSupport"}, "-requestDate")
     const feed = first("mantle.product.store.ProductStoreFeed", {}, "productStoreFeedId")
-    const theme = first("mantle.public.PublicTheme", {productStoreId: ids.storeId}, "themeId")
-    const sitePage = first("mantle.public.PublicSitePage", {siteId: ids.siteId}, "sitePageId")
+    const theme = first("mantle.public.PublicTheme", {productStoreId: ids.storeId}, "publicThemeId")
+    const sitePage = first("mantle.public.PublicSitePage", {siteId: ids.siteId}, "publicSitePageId")
     const product = {productId: "DEMO_1_1", productStoreId: ids.storeId}
     const category = {productCategoryId: "DEMO_ONE", productStoreId: ids.storeId}
     return {
@@ -175,19 +175,19 @@ function sweepParameters() {
         "Merchandising/PriceExplain": product,
         "Merchandising/InventoryAvailability": {productId: "DEMO_1_1", facilityId: "ZIRET_WH"},
         "Merchandising/Reviews": store,
-        "Website/PageDetail": {sitePageId: sitePage?.sitePageId || "-"},
+        "Website/PageDetail": {sitePageId: sitePage?.publicSitePageId || "-"},
         "Website/Navigation": {siteId: ids.siteId},
         "Website/Themes": store,
-        "Website/ThemeDetail": {themeId: theme?.themeId || "-"},
-        "Website/ThemeEditor": {themeId: theme?.themeId || "-"},
-        "Website/ThemeEditorTui": {themeId: theme?.themeId || "-"},
-        "Website/TemplateEditor": {themeId: theme?.themeId || "-"},
-        "Website/TemplateEditorTui": {themeId: theme?.themeId || "-"},
+        "Website/ThemeDetail": {themeId: theme?.publicThemeId || "-"},
+        "Website/ThemeEditor": {themeId: theme?.publicThemeId || "-"},
+        "Website/ThemeEditorTui": {themeId: theme?.publicThemeId || "-"},
+        "Website/TemplateEditor": {themeId: theme?.publicThemeId || "-"},
+        "Website/TemplateEditorTui": {themeId: theme?.publicThemeId || "-"},
         "Orders/OrderDetail": {orderId: ids.storeOrderId},
         "Orders/CartDetail": {orderId: cart?.orderId || "-"},
         "Orders/ReturnDetail": {returnId: returned?.returnId || "-"},
         "Orders/LogNote": {orderId: ids.storeOrderId},
-        "Customers/SubscriptionDetail": {contractId: contract?.contractId || "-"},
+        "Customers/SubscriptionDetail": {contractId: contract?.storeRecurringContractId || "-"},
         "Customers/Customer360": {customerPartyId: ids.customerId, partyId: ids.customerId},
         "Customers/RequestDetail": {requestId: request?.requestId || "-"},
         "Promotions/PromotionDetail": {storePromotionId: "PopcBuyGet"},
