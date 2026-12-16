@@ -95,7 +95,7 @@ function findRoutes(p) {
                 ruleName: rule.ruleName || rule.emailRuleId,
                 queueText: cs.queueName(action.actionValue),
                 accountText: one("moqui.basic.email.EmailAccount", {emailAccountId: rule.emailAccountId})?.emailAddress || "",
-                enabledText: rule.enabled === "N" ? L("Off") : L("On")
+                enabledText: rule.disabled === "Y" ? L("Off") : L("On")
             })
     }
     // each queue's public form token: in effect until when, or none

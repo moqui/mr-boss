@@ -74,7 +74,6 @@ feature("ChannelRouting reads the demo routes, a mail rule naming the queue and 
                 emailAccountId: ids.serviceMailAccountId,
                 ruleName: "Support intake",
                 sequenceNum: 0,
-                enabled: "Y",
                 matchAllEnumId: "ErmAll",
                 stopProcessing: "Y"
             })

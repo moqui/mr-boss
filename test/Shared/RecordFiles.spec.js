@@ -268,7 +268,7 @@ feature("a pre-snapshot deletion allows file-only recovery for a drive manager o
         let managerOffered
         try { managerOffered = row() } finally { sys(() => membership.delete()) }
         const share = sys(() => ec.entity.makeValue("moqui.resource.ResourceShare").setAll({shareId:"BOSS_TEST_TRASH_PATH_EDIT",
-            driveId:"BOSS_RECORDS", sharedWithUserId:ec.user.userId, permissionEnumId:"RspEdit", path:file.drivePath + ".other"}).create())
+            driveId:"BOSS_RECORDS", userId:ec.user.userId, permissionEnumId:"RspEdit", path:file.drivePath + ".other"}).create())
         try {
             const otherShareSees = !!row()
             sys(() => { share.path = file.drivePath; share.update() })

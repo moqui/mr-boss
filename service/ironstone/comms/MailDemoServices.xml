@@ -64,7 +64,9 @@ along with this software (see the LICENSE.md file). If not, see
 
                 // the account, its folders, labels and identity
                 store('moqui.basic.email.EmailAccount', {emailAccountId: ACCT, ownerUserId: 'EX_JOHN_DOE', accountKindEnumId: 'EakExternal', emailAddress: ME,
-                    accountName: 'John Doe', recordFilingEnumId: 'ErfLinkedOnly', statusId: 'EasActive', sequenceNum: 1, lastSyncDate: ago(0.1)})
+                    accountName: 'John Doe', recordFilingEnumId: 'ErfLinkedOnly', statusId: 'EasActive', sequenceNum: 1})
+                // its sync's state (EmailAccountSync)
+                store('moqui.basic.email.EmailAccountSync', {emailAccountId: ACCT, lastSyncDate: ago(0.1)})
                 const FOLDERS = [['INBOX', 'Inbox', 'EfkInbox'], ['DRAFTS', 'Drafts', 'EfkDrafts'], ['SENT', 'Sent', 'EfkSent'], ['ARCHIVE', 'Archive', 'EfkArchive'],
                     ['JUNK', 'Spam', 'EfkJunk'], ['TRASH', 'Trash', 'EfkTrash'], ['CLIENTS', 'Clients', 'EfkOther'], ['RECEIPTS', 'Receipts', 'EfkOther']]
                 FOLDERS.forEach(([key, name, kind], index) => store('moqui.basic.email.EmailFolder', {emailFolderId: 'BOSS_DEMO_MAIL_F_' + key, emailAccountId: ACCT,
@@ -281,7 +283,8 @@ along with this software (see the LICENSE.md file). If not, see
                     storeMarkSeen: 'N', storeSkipSeen: 'N', mailUsername: 'support@ziziwork.example', mailPassword: 'demo-not-a-password', authTypeEnumId: 'EatPassword'})
                 store('moqui.basic.email.EmailAccount', {emailAccountId: SHARED, ownerUserId: 'EX_JOHN_DOE', accountKindEnumId: 'EakShared',
                     emailServerId: 'BOSS_DEMO_MAIL_SRV', ownsEmailServer: 'Y', emailAddress: 'support@ziziwork.example', accountName: 'Support',
-                    recordFilingEnumId: 'ErfAllMatches', syncWindowDays: 365, statusId: 'EasAuthFailed', sequenceNum: 2, lastSyncDate: ago(26),
+                    recordFilingEnumId: 'ErfAllMatches', syncWindowDays: 365, statusId: 'EasAuthFailed', sequenceNum: 2})
+                store('moqui.basic.email.EmailAccountSync', {emailAccountId: SHARED, lastSyncDate: ago(26),
                     lastSyncError: 'IMAP imap.ziziwork.example:993: Authentication failed: [AUTHENTICATIONFAILED] Invalid credentials (Failure)'})
                 const FOLDERS = [['INBOX', 'Inbox', 'EfkInbox', 'INBOX'], ['DRAFTS', 'Drafts', 'EfkDrafts', 'Drafts'], ['SENT', 'Sent', 'EfkSent', 'Sent'],
                     ['ARCHIVE', 'Archive', 'EfkArchive', 'Archive'], ['JUNK', 'Junk', 'EfkJunk', 'Junk'], ['TRASH', 'Trash', 'EfkTrash', 'Trash']]
@@ -297,7 +300,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // the rules of john.doe's own account
                 const rule = (id, sequenceNum, fields, conditionList, actionList) => {
                     store('moqui.basic.email.EmailRule', Object.assign({emailRuleId: id, ownerUserId: 'EX_JOHN_DOE',
-                        emailAccountId: 'BOSS_DEMO_MAIL_ACCT', sequenceNum: sequenceNum, enabled: 'Y', matchAllEnumId: 'ErmAll', stopProcessing: 'N'}, fields))
+                        emailAccountId: 'BOSS_DEMO_MAIL_ACCT', sequenceNum: sequenceNum, matchAllEnumId: 'ErmAll', stopProcessing: 'N'}, fields))
                     // its conditions and actions as the rule's rows (EmailRuleCondition, EmailRuleAction)
                     ec.service.sync().name('org.moqui.mail.EmailClientServices.store#EmailRuleLines').parameters({emailRuleId: id,
                         conditionList: conditionList, actionList: actionList}).disableAuthz().call()
@@ -310,11 +313,11 @@ along with this software (see the LICENSE.md file). If not, see
                 rule('BOSS_DEMO_MAIL_R_NEWS', 20, {ruleName: 'Newsletters', matchAllEnumId: 'ErmAny'},
                     [{field: 'from', operator: 'contains', value: 'newsletter'}, {field: 'listId', operator: 'contains', value: 'news'}],
                     [{action: 'addLabel', value: 'BOSS_DEMO_MAIL_L_NEWS'}])
-                rule('BOSS_DEMO_MAIL_R_ACME', 30, {ruleName: 'Flag mail from Acme', enabled: 'N'},
+                rule('BOSS_DEMO_MAIL_R_ACME', 30, {ruleName: 'Flag mail from Acme', disabled: 'Y'},
                     [{field: 'from', operator: 'contains', value: '@acme.example'}], [{action: 'flag'}])
 
                 // the automatic reply, written and off
-                store('moqui.basic.email.EmailOutOfOffice', {emailAccountId: 'BOSS_DEMO_MAIL_ACCT', enabled: 'N', fromDate: null, thruDate: null,
+                store('moqui.basic.email.EmailOutOfOffice', {emailAccountId: 'BOSS_DEMO_MAIL_ACCT', disabled: 'Y', fromDate: null, thruDate: null,
                     subject: 'Away until Monday', replyOncePerDays: 4,
                     bodyHtml: '<p>Thank you for your mail. I am out of the office until Monday and will answer then.</p><p>For anything urgent, please write to support@ziziwork.example.</p>',
                     internalBodyHtml: '<p>Out until Monday; call my mobile if it cannot wait.</p>'})

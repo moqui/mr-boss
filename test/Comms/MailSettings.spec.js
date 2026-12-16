@@ -259,7 +259,7 @@ feature("rules: the demo's in words with the blocked sender apart; a new rule sa
         reordered.errors == ""
         afterOrder[0] == "Invoices to Archive"
         off.errors == ""
-        offRule.enabled == "N"
+        offRule.disabled == "Y"
         run.errors == ""
         run.json.matchedCount == 1
         invoice.emailFolderId == ownArchive
@@ -288,7 +288,7 @@ feature("out of office: the demo's reply shows off; turned on for three days it 
         const supportReply = one("moqui.basic.email.EmailOutOfOffice", { emailAccountId: SUPPORT })
         const ownReply = one("moqui.basic.email.EmailOutOfOffice", { emailAccountId: ownId })
         for (const id of [DEMO, SUPPORT, ownId]) settings("OutOfOffice/turnOff", { emailAccountId: id })
-        const afterOff = rows("moqui.basic.email.EmailOutOfOffice", {}).filter((row) => [DEMO, SUPPORT, ownId].includes(row.emailAccountId) && row.enabled == "Y")
+        const afterOff = rows("moqui.basic.email.EmailOutOfOffice", {}).filter((row) => [DEMO, SUPPORT, ownId].includes(row.emailAccountId) && row.disabled != "Y")
         // who gets it: people inside only; contacts are the hook's (BossSetupData03CommonsAndPermissions.xml's STRT_EMAIL_CONTACT_SERVICE), so no note says otherwise
         const inside = settings("OutOfOffice/storeReply", { emailAccountId: DEMO, enabled: "Y", fromDate: fmt(now - 3600000), thruDate: fmt(now + 3 * 86400000),
             subject: "Away", bodyHtml: "<p>Away until Thursday.</p>", replyOncePerDays: "2", replyAudienceEnumId: "EraInternal",
@@ -314,7 +314,7 @@ feature("out of office: the demo's reply shows off; turned on for three days it 
         offKeepsAudience.internalDomains == "partner.example.org,ally.example.com"
         !shownInside.output.includes("counts as a contact")
         shownInside.output.includes("Your contacts are the people your address book knows")
-        offKeepsAudience.enabled == "N"
+        offKeepsAudience.disabled == "Y"
         offKeepsAudience.replyAudienceEnumId == "EraInternal"
         shown.errors == ""
         !shown.broken
@@ -322,15 +322,16 @@ feature("out of office: the demo's reply shows off; turned on for three days it 
         shown.output.includes("Off.")
         shownChips.some((chip) => chip.accountName === "Support" && chip.stateText === "off")
         on.errors == ""
-        stored.enabled == "Y"
+        // on: the row keeps disabled empty (the screen's enabled, inverted)
+        stored.disabled == null
         stored.replyOncePerDays == 2
         stored.internalBodyHtml == null
         !stored.bodyHtml.includes("onerror")
         shownOn.output.includes("On now, until")
         inbox.outOfOfficeList.some((item) => item.emailAccountId == "BOSS_DEMO_MAIL_ACCT")
         all.errors == ""
-        supportReply.enabled == "Y"
-        ownReply.enabled == "Y"
+        supportReply.disabled == null
+        ownReply.disabled == null
         afterOff.length == 0
     },
 })

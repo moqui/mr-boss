@@ -166,7 +166,7 @@ feature("a phone call is not transferred to another organization's user; the sam
             ec.entity.find("moqui.call.VoiceTrunk").condition("voiceTrunkId", TRUNK).deleteAll()
             const trunk = ec.entity.makeValue("moqui.call.VoiceTrunk")
             trunk.setFields({ voiceTrunkId: TRUNK, name: "Call target trunk", host: "sip.example.invalid", transportEnumId: "VtrTls",
-                mediaEncryptionEnumId: "VmeSrtp", providerProfileEnumId: "VppGeneric", statusId: "VtsOk", disabled: "N" }, true, null, null)
+                mediaEncryptionEnumId: "VmeSrtp", providerProfileEnumId: "VppGeneric", disabled: "N" }, true, null, null)
             trunk.create()
             const number = ec.entity.makeValue("moqui.call.PhoneNumber")
             number.setFields({ phoneNumber: NUMBER, voiceTrunkId: TRUNK, routeTypeEnumId: "PnrUser", routeId: joe }, true, null, null)

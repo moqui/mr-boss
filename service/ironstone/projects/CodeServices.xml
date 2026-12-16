@@ -94,7 +94,8 @@ along with this software (see the LICENSE.md file). If not, see
             try {
                 const access = ec.service.sync().name('org.moqui.git.GitServices.get#GitRepositoryAccess').parameters({repositoryId}).call() || {}
                 if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
-                const row = ec.entity.find('moqui.resource.GitRepository').condition('repositoryId', repositoryId).disableAuthz().one()
+                // the repository with its state (head, fetch, collection: GitRepositoryState)
+                const row = ec.entity.find('moqui.resource.GitRepositoryAndState').condition('repositoryId', repositoryId).disableAuthz().one()
                 if (row == null || !access.canView) return
                 canView = true; canCreate = !!access.canCreate; canUpdate = !!access.canUpdate; canDelete = !!access.canDelete; archived = !!access.archived
                 const L = (text) => ec.l10n.localize(text)

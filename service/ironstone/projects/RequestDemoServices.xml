@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                     profile({intakeEmailAccountId: SUPPORT})
                     setting('WstIntakePlusTag', 'iron')
                     ec.service.sync().name('store#moqui.basic.email.EmailRule').parameters({emailRuleId: 'BOSS_DEMO_MAIL_R_INTAKE_IRON', ownerUserId: 'EX_JOHN_DOE',
-                        emailAccountId: SUPPORT, ruleName: 'Intake: IronStone Projects', sequenceNum: 10, enabled: 'Y', matchAllEnumId: 'ErmAll',
+                        emailAccountId: SUPPORT, ruleName: 'Intake: IronStone Projects', sequenceNum: 10, matchAllEnumId: 'ErmAll',
                         stopProcessing: 'N'}).requireNewTransaction(true).call()
                     ec.service.sync().name('org.moqui.mail.EmailClientServices.store#EmailRuleLines').parameters({emailRuleId: 'BOSS_DEMO_MAIL_R_INTAKE_IRON',
                         conditionList: [{field: 'to', operator: 'contains', value: 'support+iron@ziziwork.example'}],

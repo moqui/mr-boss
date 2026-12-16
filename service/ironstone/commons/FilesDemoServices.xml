@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                         })
                         as('joe', 2, () => {
                             const share = ec.entity.find('moqui.resource.ResourceShare').condition('driveId', driveId).condition('path', 'Projects/Office move')
-                                    .condition('sharedWithUserId', ids.joe).one()
+                                    .condition('userId', ids.joe).one()
                             if (share) call(`${FILES}.accept#Share`, {shareId: share.shareId})
                             const joeDrive = call(`${FILES}.ensure#PersonalDrive`).driveId
                             folder(joeDrive, '', 'Notes')

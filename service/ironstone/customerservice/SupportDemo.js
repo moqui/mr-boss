@@ -71,7 +71,7 @@ function ensureContacts() {
         call("create#moqui.security.public.VerifiedAddress", {
             userId: c.partyId,
             emailAddress: c.username,
-            verifiedAt: ec.user.nowTimestamp
+            verifiedDate: ec.user.nowTimestamp
         })
         const invited = call("mantle.party.ExternalAccessServices.invite#Contact", {
             organizationPartyId,
@@ -98,7 +98,7 @@ function ensureSelf() {
         call("create#moqui.security.public.VerifiedAddress", {
             userId: "CustJqp",
             emailAddress: email,
-            verifiedAt: ec.user.nowTimestamp
+            verifiedDate: ec.user.nowTimestamp
         })
 }
 // the JoeDist contact's own case, filed through the Support app's operation

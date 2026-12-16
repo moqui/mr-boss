@@ -316,8 +316,11 @@ feature("a shared account: the wizard back with another kind changes the account
 
 feature("a sign-in that failed: the list offers Fix, the page asks for the password again, saves it and tests at once", {
     when() {
-        sys(() => ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", sharedId).updateAll({ statusId: "EasAuthFailed",
-            lastSyncDate: new Date(), lastSyncError: "IMAP 127.0.0.1:1: Authentication failed" }))
+        sys(() => {
+            ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", sharedId).updateAll({ statusId: "EasAuthFailed" })
+            // the sync's state is the account's EmailAccountSync row
+            store("moqui.basic.email.EmailAccountSync", { emailAccountId: sharedId, lastSyncDate: new Date(), lastSyncError: "IMAP 127.0.0.1:1: Authentication failed" })
+        })
         const list = render("List", {})
         const page = render("Account", { emailAccountId: sharedId, fix: "Y" })
         const saved = post("Account/savePassword", { emailAccountId: sharedId, emailAddress: "support@acme.example", mailPassword: "new-app-pass" })
@@ -342,8 +345,10 @@ feature("a sign-in that failed: the list offers Fix, the page asks for the passw
 
 feature("the account's page: pause and resume, servers, and members", {
     when() {
-        sys(() => ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", personalId).updateAll({ statusId: "EasActive",
-            lastSyncDate: new Date(), lastSyncError: null }))
+        sys(() => {
+            ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", personalId).updateAll({ statusId: "EasActive" })
+            store("moqui.basic.email.EmailAccountSync", { emailAccountId: personalId, lastSyncDate: new Date(), lastSyncError: null })
+        })
         const paused = post("Account/pause", { emailAccountId: personalId })
         const pausedStatus = accountOf("pat@acme.example").statusId
         const resumed = post("Account/resume", { emailAccountId: personalId })
@@ -755,7 +760,8 @@ feature("a provider's sign-in on the screens: Connect offers it, and POP where t
             const account = ec.entity.find("moqui.basic.email.EmailAccount").condition("emailAccountId", samId).one()
             store("moqui.basic.email.EmailServer", { emailServerId: account.emailServerId, oauthRefreshToken: "boss-accounts-refresh-token", oauthSignInDate: new Date(),
                 mailUsername: `sam@${DOMAIN}` })
-            store("moqui.basic.email.EmailAccount", { emailAccountId: samId, statusId: "EasActive", lastSyncDate: new Date() })
+            store("moqui.basic.email.EmailAccount", { emailAccountId: samId, statusId: "EasActive" })
+            store("moqui.basic.email.EmailAccountSync", { emailAccountId: samId, lastSyncDate: new Date() })
         })
         const signedIn = render("Account", { emailAccountId: samId })
         const signedOut = post("Account/signOut", { emailAccountId: samId })
@@ -765,7 +771,10 @@ feature("a provider's sign-in on the screens: Connect offers it, and POP where t
         post("Add/Connect/saveConnection", Object.assign({ emailAddress: `lee@${DOMAIN}`, displayName: "Lee Doe", accountKindEnumId: "EakExternal",
             mailUsername: `lee@${DOMAIN}`, mailPassword: "lee-app-pass" }, local))
         const lee = accountOf(`lee@${DOMAIN}`)
-        sys(() => store("moqui.basic.email.EmailAccount", { emailAccountId: lee.emailAccountId, statusId: "EasActive", lastSyncDate: new Date() }))
+        sys(() => {
+            store("moqui.basic.email.EmailAccount", { emailAccountId: lee.emailAccountId, statusId: "EasActive" })
+            store("moqui.basic.email.EmailAccountSync", { emailAccountId: lee.emailAccountId, lastSyncDate: new Date() })
+        })
         const offer = render("Account", { emailAccountId: lee.emailAccountId })
         return { connect, noPop, pop, needs, signedIn, signedOut, fix, list, offer }
     },

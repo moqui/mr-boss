@@ -220,7 +220,8 @@ feature("Sign out ends a sign-in: the token goes and the account needs a sign-in
         sys(() => {
             const account = accountById(made.samId)
             store("moqui.basic.email.EmailServer", { emailServerId: account.emailServerId, oauthRefreshToken: TOKEN, oauthSignInDate: new Date(), mailUsername: `sam@${DOMAIN}` })
-            store("moqui.basic.email.EmailAccount", { emailAccountId: made.samId, statusId: "EasActive", lastSyncDate: new Date() })
+            store("moqui.basic.email.EmailAccount", { emailAccountId: made.samId, statusId: "EasActive" })
+            store("moqui.basic.email.EmailAccountSync", { emailAccountId: made.samId, lastSyncDate: new Date() })
         })
         const signedOut = post("Account/signOut", { emailAccountId: made.samId })
         const after = accountById(made.samId)

@@ -117,7 +117,7 @@ function buyer(name) {
         passwordHashType: "SHA",
         timeZone: "UTC"
     })
-    make("moqui.security.public.VerifiedAddress", {userId: partyId, emailAddress: email, verifiedAt: ec.user.nowTimestamp})
+    make("moqui.security.public.VerifiedAddress", {userId: partyId, emailAddress: email, verifiedDate: ec.user.nowTimestamp})
     const orderId = make("mantle.order.OrderHeader", {
         productStoreId: ids.storeId,
         statusId: "OrderOpen",

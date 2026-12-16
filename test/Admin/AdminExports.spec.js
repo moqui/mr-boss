@@ -103,7 +103,7 @@ spec({
                 occurrenceId,
                 userId: "BOSS_ADM_ADMIN",
                 statusId: "RptDlvSent",
-                attemptDate: now - 3590000
+                lastAttemptDate: now - 3590000
             })
         })
         // the exporter's own personal book with one contact

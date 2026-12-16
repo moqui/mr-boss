@@ -116,7 +116,7 @@ spec({
         make("moqui.security.public.VerifiedAddress", {
             userId: walk.shopper,
             emailAddress: walk.email,
-            verifiedAt: ec.user.nowTimestamp
+            verifiedDate: ec.user.nowTimestamp
         })
     },
     cleanupSpec() {

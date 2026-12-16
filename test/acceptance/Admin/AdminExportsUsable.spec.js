@@ -75,7 +75,7 @@ spec({
                 occurrenceId,
                 userId: "BOSS_ADM_ADMIN",
                 statusId: "RptDlvSent",
-                attemptDate: now - 590000
+                lastAttemptDate: now - 590000
             })
             shippedColumns = find("moqui.server.TransferTarget", {targetId: TARGET}).one().columnsJson
         })

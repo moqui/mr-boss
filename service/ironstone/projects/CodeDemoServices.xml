@@ -79,7 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const row = (repositoryId) => ec.entity.find('moqui.resource.GitRepository').condition('repositoryId', repositoryId).disableAuthz().one()
             const exists = (repositoryId) => row(repositoryId) != null
-            const empty = (repositoryId) => exists(repositoryId) && !row(repositoryId).headCommitId
+            const empty = (repositoryId) => exists(repositoryId)
+                && !ec.entity.find('moqui.resource.GitRepositoryState').condition('repositoryId', repositoryId).disableAuthz().one()?.headCommitId
             const commit = (repositoryId, message, fileMap) => call(`${GIT}.commit#GitFiles`, {repositoryId, message, fileMap}).commitId
             // a commit on a branch: the branch is the repository's default for the moment
             const commitOn = (repositoryId, branch, message, fileMap) => {

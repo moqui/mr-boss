@@ -133,7 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (mailIds.length) {
                 ec.message.pushErrors()
                 try {
-                    for (const row of ec.entity.find('moqui.basic.email.EmailOutOfOffice').condition('emailAccountId', 'in', mailIds).condition('enabled', 'Y').list()) {
+                    for (const row of ec.entity.find('moqui.basic.email.EmailOutOfOffice').condition('emailAccountId', 'in', mailIds)
+                            .condition(ec.entity.conditionFactory.makeCondition('disabled', 'not-equals', 'Y', true)).list()) {
                         const from = toMillis(row.fromDate), thru = toMillis(row.thruDate)
                         if ((from != null && from > nowMillis) || (thru != null && thru <= nowMillis)) continue
                         const account = accountList.find((item) => item.emailAccountId === row.emailAccountId)

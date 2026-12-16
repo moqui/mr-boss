@@ -82,7 +82,7 @@ function person(name, extra = {}) {
         call("create#moqui.security.public.VerifiedAddress", {
             userId: partyId,
             emailAddress: addressOf(name),
-            verifiedAt: ago(10)
+            verifiedDate: ago(10)
         })
     }
     return partyId

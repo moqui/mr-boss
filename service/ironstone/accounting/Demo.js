@@ -1797,7 +1797,7 @@ function portalContact(org, siteId, c) {
     policy.call("create#moqui.security.public.VerifiedAddress", {
         userId: c.partyId,
         emailAddress: c.emailAddress,
-        verifiedAt: ec.user.nowTimestamp
+        verifiedDate: ec.user.nowTimestamp
     })
     const invited = policy.call("mantle.party.ExternalAccessServices.invite#Contact", {
         organizationPartyId: org,
