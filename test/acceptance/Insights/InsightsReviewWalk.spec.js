@@ -270,7 +270,7 @@ feature("schedules and alerts reach only owner-equivalent recipients, each refus
         const post = (path, parameters) => transition(users.distributor, webroot, "apps/Insights/Alerts/" + path, parameters)
         const copied = post("Rules/copyAlert", {sourceDefinitionId: "boss-service-sla-breach", title})
         const copiedId = String(
-            system(() => ec.entity.find("moqui.report.Definition").condition({title, definitionType: "alert"}).one())?.definitionId || ""
+            system(() => ec.entity.find("moqui.report.ReportDefinition").condition({title, definitionType: "alert"}).one())?.definitionId || ""
         )
         let draft = {}
         let alert = {}
@@ -285,7 +285,7 @@ feature("schedules and alerts reach only owner-equivalent recipients, each refus
                 userGroupId: "BOSS_INSIGHTS"
             })
             alert = post("AlertDetail/pauseAlert", {definitionId: copiedId, paused: "false"})
-            stored = system(() => JSON.parse(String(ec.entity.find("moqui.report.Definition").condition("definitionId", copiedId).one().bodyJson)))
+            stored = system(() => JSON.parse(String(ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", copiedId).one().bodyJson)))
         } finally {
             if (copiedId) post("AlertDetail/deleteAlert", {definitionId: copiedId})
         }
@@ -351,7 +351,7 @@ feature("editing grants no source: a steward's alias over the log index or a bus
         }).refused || ""
         const direct = attempt(users.steward, R + "query#Documents", Object.assign({datasetId: "otel_logs", pageSize: 1}, range)).refused || ""
         const kept = system(() =>
-            ec.entity.find("moqui.report.Definition").condition("definitionId", "like", "insights-review-%" + run).count()
+            ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", "like", "insights-review-%" + run).count()
         )
         return {logs, raw, signal, authorAlias, direct, kept}
     },

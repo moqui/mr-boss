@@ -18,7 +18,7 @@ let mapId
 let pageId
 
 const one = (entityName, conditions) => system(() => ec.entity.find(entityName).condition(conditions).useCache(false).one())
-const body = () => JSON.parse(String(one("moqui.report.Definition", {definitionId: mapId}).bodyJson))
+const body = () => JSON.parse(String(one("moqui.report.ReportDefinition", {definitionId: mapId}).bodyJson))
 const stepOf = (map, stepId) => Array.from(map.steps || []).find(step => step.stepId === stepId) || {}
 // a screen or a transition as the user: a page in qvt (html for another app's list), a transition as a post or a get
 function screen(user, path, parameters = {}, method = null, mode = "qvt") {
@@ -63,7 +63,7 @@ spec({
     cleanupSpec() {
         ec.message.clearErrors()
         login(users.system)
-        if (mapId && one("moqui.report.Definition", {definitionId: mapId}))
+        if (mapId && one("moqui.report.ReportDefinition", {definitionId: mapId}))
             asUser(users.flow, () => invoke(F + "delete#Map", {definitionId: mapId}))
         system(() => ec.entity.find("moqui.security.UserPreference").condition("preferenceKey", "InsightsFlowMap").deleteAll())
         ec.message.clearErrors()
@@ -87,7 +87,7 @@ feature("the flow editor copies the customer flow for Ziziwork Retail, and the c
             },
             "post"
         )
-        mapId = one("moqui.report.Definition", {title, ownerId: "BOSS_INS_FLOW"})?.definitionId
+        mapId = one("moqui.report.ReportDefinition", {title, ownerUserId: "BOSS_INS_FLOW"})?.definitionId
         return {
             maps,
             copied,
@@ -149,7 +149,7 @@ feature("they rename a step and link a Knowledge page they read", {
             saved,
             stale,
             step: body().steps.find(row => row.stepId === "approve"),
-            version: Number(one("moqui.report.Definition", {definitionId: mapId}).versionNumber)
+            version: Number(one("moqui.report.ReportDefinition", {definitionId: mapId}).versionNumber)
         }
     },
     then({saved, stale, step, version}) {
@@ -254,7 +254,7 @@ feature("a later version of the template leaves the copy as it is, and the map s
     when() {
         // as if the suite had since raised the template from the version this copy was made from
         system(() => {
-            const row = ec.entity.find("moqui.report.Definition").condition("definitionId", mapId).one()
+            const row = ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", mapId).one()
             const stored = JSON.parse(String(row.bodyJson))
             stored.sourceVersion = 0
             row.bodyJson = JSON.stringify(stored)
@@ -281,7 +281,7 @@ feature("the flow editor removes the copy; the template stays", {
         )
         return {
             removed,
-            left: one("moqui.report.Definition", {definitionId: mapId}),
+            left: one("moqui.report.ReportDefinition", {definitionId: mapId}),
             template: asUser(users.reader, () => invoke(F + "get#Map", {definitionId: template})).map.title
         }
     },

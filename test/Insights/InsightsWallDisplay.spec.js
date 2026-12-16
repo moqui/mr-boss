@@ -25,9 +25,9 @@ const createdIds = ["SPEC_WALL_BY_AUTHOR", "SPEC_WALL_BY_DISTRIBUTOR"]
 function removeCreated() {
     system(() => {
         for (const entityName of [
-            "moqui.report.DefinitionReference",
-            "moqui.report.DefinitionVersion",
-            "moqui.report.Definition"
+            "moqui.report.ReportDefinitionReference",
+            "moqui.report.ReportDefinitionVersion",
+            "moqui.report.ReportDefinition"
         ])
             ec.entity.find(entityName).condition("definitionId", "in", createdIds).deleteAll()
     })
@@ -94,7 +94,7 @@ feature("an author shares a playlist with the wall displays, and a display accou
                     body: {kind: "playlist", seconds: 30, playlist: [{definitionId: "SPEC_WALL_AUTHOR_BOARD"}]}}, note: "Wall display spec"})
             }
         })
-        const groupOf = definitionId => system(() => ec.entity.find("moqui.report.Definition").condition("definitionId", definitionId).one())?.userGroupId || null
+        const groupOf = definitionId => system(() => ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", definitionId).one())?.userGroupId || null
         // through Insights' route: the wall displays (the policy's group, the author's to name), then a group that is neither
         out.byAuthor = sharePlaylist(users.author, "SPEC_WALL_AUTHORS", "BOSS_INSIGHTS_DISPLAY").errors
         out.authorsGroup = groupOf("SPEC_WALL_AUTHORS")
@@ -111,10 +111,10 @@ feature("an author shares a playlist with the wall displays, and a display accou
         out.createdByAuthor = createPlaylist(users.author, "SPEC_WALL_BY_AUTHOR").errors
         out.createdByDistributor = createPlaylist(users.distributor, "SPEC_WALL_BY_DISTRIBUTOR").errors
         const stored = definitionId =>
-            system(() => ec.entity.find("moqui.report.Definition").condition("definitionId", definitionId).one())
+            system(() => ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", definitionId).one())
         out.authorsCreated = stored("SPEC_WALL_BY_AUTHOR")
         out.distributorsCreated = stored("SPEC_WALL_BY_DISTRIBUTOR")
-        out.shared = system(() => ec.entity.find("moqui.report.Definition").condition("definitionId", playlistId).one())
+        out.shared = system(() => ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", playlistId).one())
         // the display account (Retail's, the reader and wall display bundles) and its device, registered by an administrator
         display = system(() => ec.entity.find("moqui.security.UserAccount").condition("username", "display.spec.wall.display").one())
         if (!display) {
@@ -147,7 +147,7 @@ feature("an author shares a playlist with the wall displays, and a display accou
         otherGroup.includes("Share only with a group you belong to") && byReader.includes("Sharing is not offered to you here")
         byDistributor.includes("SHARE_GROUP_UNAVAILABLE")
         afterRefusals == "BOSS_INSIGHTS_DISPLAY"
-        createdByAuthor == "" && authorsCreated?.ownerId == "BOSS_INS_AUTHOR"
+        createdByAuthor == "" && authorsCreated?.ownerUserId == "BOSS_INS_AUTHOR"
         createdByDistributor.includes("Making a playlist is not offered to you here") && distributorsCreated == null
         shared.userGroupId == "BOSS_INSIGHTS_DISPLAY"
         display != null && display.displayAccount == "Y"

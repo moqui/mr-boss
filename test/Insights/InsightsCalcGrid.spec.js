@@ -46,11 +46,11 @@ const made = []
 function removeMade() {
     for (const definitionId of made.splice(0)) {
         system(() => {
-            for (const schedule of ec.entity.find("moqui.screen.ScreenScheduled").condition("reportDefinitionId", definitionId).useCache(false).list()) {
+            for (const schedule of ec.entity.find("moqui.report.ReportSchedule").condition("reportDefinitionId", definitionId).useCache(false).list()) {
                 const key = {screenScheduledId: schedule.screenScheduledId}
                 for (const occurrence of ec.entity.find("moqui.report.ReportOccurrence").condition(key).list())
                     ec.entity.find("moqui.report.ReportRecipientDelivery").condition("occurrenceId", occurrence.occurrenceId).deleteAll()
-                for (const entity of ["moqui.report.ReportOccurrence", "moqui.report.ReportScheduleRecipient", "moqui.screen.ScreenScheduledLock", "moqui.screen.ScreenScheduled"])
+                for (const entity of ["moqui.report.ReportOccurrence", "moqui.report.ReportScheduleRecipient", "moqui.screen.ScreenScheduledLock", "moqui.report.ReportSchedule", "moqui.screen.ScreenScheduled"])
                     ec.entity.find(entity).condition(key).deleteAll()
             }
         })
@@ -324,7 +324,7 @@ feature("an Insights author opens a dataset's documents as a data sheet under th
         } finally {
             system(() => {
                 for (const enumId of ["INSCG-D1", "INSCG-D2"]) ec.search.deleteDocument("InscgDocs", enumId)
-                for (const entityName of ["moqui.report.DefinitionVersion", "moqui.report.Definition"])
+                for (const entityName of ["moqui.report.ReportDefinitionVersion", "moqui.report.ReportDefinition"])
                     ec.entity.find(entityName).condition("definitionId", "inscg-docs").deleteAll()
                 for (const [entityName, fields] of rows.slice().reverse()) ec.entity.find(entityName).condition(fields).deleteAll()
             })

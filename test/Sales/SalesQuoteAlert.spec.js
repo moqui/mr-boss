@@ -24,7 +24,7 @@ function copyOf(username, key) {
         )
     )
     system(() => {
-        const row = ec.entity.find("moqui.report.Definition").condition("definitionId", definitionId).useCache(false).one()
+        const row = ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", definitionId).useCache(false).one()
         const body = JSON.parse(String(row.bodyJson))
         body.paused = false
         delete body.pausedReason

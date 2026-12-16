@@ -295,18 +295,23 @@ along with this software (see the LICENSE.md file). If not, see
                 store('moqui.basic.email.EmailAccountUser', {emailAccountUserId: 'DEMO_SHARED_BD', emailAccountId: SHARED, userId: 'ORG_ZIZI_BD', fromDate: since, permissionEnumId: 'EapRead'})
 
                 // the rules of john.doe's own account
-                const rule = (id, sequenceNum, fields) => store('moqui.basic.email.EmailRule', Object.assign({emailRuleId: id, ownerUserId: 'EX_JOHN_DOE',
-                    emailAccountId: 'BOSS_DEMO_MAIL_ACCT', sequenceNum: sequenceNum, enabled: 'Y', matchAllEnumId: 'ErmAll', stopProcessing: 'N', matchedCount: 0}, fields))
-                rule('BOSS_DEMO_MAIL_R_BLOCK', 0, {ruleName: 'Block offers@deals.example', stopProcessing: 'Y', matchedCount: 6,
-                    conditionsJson: JSON.stringify([{field: 'from', operator: 'is', value: 'offers@deals.example'}]), actionsJson: JSON.stringify([{action: 'markSpam'}])})
-                rule('BOSS_DEMO_MAIL_R_RECEIPTS', 10, {ruleName: 'Receipts', matchAllEnumId: 'ErmAny', matchedCount: 3,
-                    conditionsJson: JSON.stringify([{field: 'subject', operator: 'contains', value: 'receipt'}, {field: 'from', operator: 'startsWith', value: 'billing@'}]),
-                    actionsJson: JSON.stringify([{action: 'moveToFolder', value: 'BOSS_DEMO_MAIL_F_RECEIPTS'}, {action: 'markRead'}])})
-                rule('BOSS_DEMO_MAIL_R_NEWS', 20, {ruleName: 'Newsletters', matchedCount: 12, matchAllEnumId: 'ErmAny',
-                    conditionsJson: JSON.stringify([{field: 'from', operator: 'contains', value: 'newsletter'}, {field: 'listId', operator: 'contains', value: 'news'}]),
-                    actionsJson: JSON.stringify([{action: 'addLabel', value: 'BOSS_DEMO_MAIL_L_NEWS'}])})
-                rule('BOSS_DEMO_MAIL_R_ACME', 30, {ruleName: 'Flag mail from Acme', enabled: 'N',
-                    conditionsJson: JSON.stringify([{field: 'from', operator: 'contains', value: '@acme.example'}]), actionsJson: JSON.stringify([{action: 'flag'}])})
+                const rule = (id, sequenceNum, fields, conditionList, actionList) => {
+                    store('moqui.basic.email.EmailRule', Object.assign({emailRuleId: id, ownerUserId: 'EX_JOHN_DOE',
+                        emailAccountId: 'BOSS_DEMO_MAIL_ACCT', sequenceNum: sequenceNum, enabled: 'Y', matchAllEnumId: 'ErmAll', stopProcessing: 'N'}, fields))
+                    // its conditions and actions as the rule's rows (EmailRuleCondition, EmailRuleAction)
+                    ec.service.sync().name('org.moqui.mail.EmailClientServices.store#EmailRuleLines').parameters({emailRuleId: id,
+                        conditionList: conditionList, actionList: actionList}).disableAuthz().call()
+                }
+                rule('BOSS_DEMO_MAIL_R_BLOCK', 0, {ruleName: 'Block offers@deals.example', stopProcessing: 'Y'},
+                    [{field: 'from', operator: 'is', value: 'offers@deals.example'}], [{action: 'markSpam'}])
+                rule('BOSS_DEMO_MAIL_R_RECEIPTS', 10, {ruleName: 'Receipts', matchAllEnumId: 'ErmAny'},
+                    [{field: 'subject', operator: 'contains', value: 'receipt'}, {field: 'from', operator: 'startsWith', value: 'billing@'}],
+                    [{action: 'moveToFolder', value: 'BOSS_DEMO_MAIL_F_RECEIPTS'}, {action: 'markRead'}])
+                rule('BOSS_DEMO_MAIL_R_NEWS', 20, {ruleName: 'Newsletters', matchAllEnumId: 'ErmAny'},
+                    [{field: 'from', operator: 'contains', value: 'newsletter'}, {field: 'listId', operator: 'contains', value: 'news'}],
+                    [{action: 'addLabel', value: 'BOSS_DEMO_MAIL_L_NEWS'}])
+                rule('BOSS_DEMO_MAIL_R_ACME', 30, {ruleName: 'Flag mail from Acme', enabled: 'N'},
+                    [{field: 'from', operator: 'contains', value: '@acme.example'}], [{action: 'flag'}])
 
                 // the automatic reply, written and off
                 store('moqui.basic.email.EmailOutOfOffice', {emailAccountId: 'BOSS_DEMO_MAIL_ACCT', enabled: 'N', fromDate: null, thruDate: null,

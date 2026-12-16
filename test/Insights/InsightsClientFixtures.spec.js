@@ -64,7 +64,7 @@ feature("the walk's shared dashboard and library panel exist", {
         })
         return {
             count: ec.entity
-                .find("moqui.report.Definition")
+                .find("moqui.report.ReportDefinition")
                 .condition("definitionId", "in", ["INS_WALK_PANEL", "INS_WALK_BOARD"])
                 .disableAuthz()
                 .count()

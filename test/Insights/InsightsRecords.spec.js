@@ -296,7 +296,7 @@ feature("an analysis summing amounts across currencies is refused until grouped 
         const routed = {title: "Routed analysis", groupBy: "currencyUomId"}
         const analyses = userId =>
             system(() =>
-                ec.entity.find("moqui.report.Definition").condition("ownerId", userId).condition("title", routed.title).count()
+                ec.entity.find("moqui.report.ReportDefinition").condition("ownerUserId", userId).condition("title", routed.title).count()
             )
         const byDistributor = post(users.distributor, "ReportBuilder/Analysis/saveAnalysis", Object.assign({}, routed, choices))
         const byAuthor = post(users.author, "ReportBuilder/Analysis/saveAnalysis", Object.assign({}, routed, choices))

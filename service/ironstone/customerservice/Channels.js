@@ -81,25 +81,22 @@ function findRoutes(p) {
         }))
     // the Comms rules that file mail into a queue (ErActCreateRequest's value), each named with its account
     const rules = []
-    for (const rule of find("moqui.basic.email.EmailRule")
-        .condition("actionsJson", "like", "%createRequest%")
+    // each createRequest action of a rule (EmailRuleAction), its queue the action's value
+    for (const action of find("moqui.basic.email.EmailRuleAction")
+        .condition("actionCode", "createRequest")
+        .orderBy("emailRuleId")
+        .orderBy("actionSeq")
         .limit(500)
         .list()) {
-        let actions = []
-        try {
-            actions = JSON.parse(rule.actionsJson || "[]")
-        } catch (error) {
-            ec.logger.warn("Email rule " + rule.emailRuleId + ": its actions are not JSON, left out of ChannelRouting")
-        }
-        for (const action of Array.isArray(actions) ? actions : [])
-            if (action?.action === "createRequest" && queueIds.includes(String(action.value || "")))
-                rules.push({
-                    emailRuleId: rule.emailRuleId,
-                    ruleName: rule.ruleName || rule.emailRuleId,
-                    queueText: cs.queueName(action.value),
-                    accountText: one("moqui.basic.email.EmailAccount", {emailAccountId: rule.emailAccountId})?.emailAddress || "",
-                    enabledText: rule.enabled === "N" ? L("Off") : L("On")
-                })
+        const rule = one("moqui.basic.email.EmailRule", {emailRuleId: action.emailRuleId})
+        if (rule && queueIds.includes(String(action.actionValue || "")))
+            rules.push({
+                emailRuleId: rule.emailRuleId,
+                ruleName: rule.ruleName || rule.emailRuleId,
+                queueText: cs.queueName(action.actionValue),
+                accountText: one("moqui.basic.email.EmailAccount", {emailAccountId: rule.emailAccountId})?.emailAddress || "",
+                enabledText: rule.enabled === "N" ? L("Off") : L("On")
+            })
     }
     // each queue's public form token: in effect until when, or none
     const tokens = queues.map(queue => {

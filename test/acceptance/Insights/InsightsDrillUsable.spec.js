@@ -40,7 +40,7 @@ function removeSpecData() {
     // the analyses the author saved here, deleted as their owner
     const saved = system(() =>
         Array.from(
-            ec.entity.find("moqui.report.Definition").condition("definitionId", "like", "analysis-usable-order-value%").list()
+            ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", "like", "analysis-usable-order-value%").list()
         ).map(row => row.definitionId)
     )
     for (const definitionId of saved) asUser(users.author, () => refusal(R + "delete#Definition", {definitionId}))

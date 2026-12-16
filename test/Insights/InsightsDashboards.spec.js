@@ -56,9 +56,9 @@ function post(user, path, parameters) {
 function removeDefinitions() {
     system(() => {
         for (const entityName of [
-            "moqui.report.DefinitionReference",
-            "moqui.report.DefinitionVersion",
-            "moqui.report.Definition"
+            "moqui.report.ReportDefinitionReference",
+            "moqui.report.ReportDefinitionVersion",
+            "moqui.report.ReportDefinition"
         ])
             ec.entity.find(entityName).condition("definitionId", "in", definitionIds).deleteAll()
     })
@@ -198,14 +198,14 @@ feature("the mounted editor saves a copy and a version and returns under Insight
             definitionId: "boss-commerce-checkout-failures",
             copyId: copyId + "_A"
         })
-        const stored = system(() => ec.entity.find("moqui.report.Definition").condition("definitionId", copyId).one())
+        const stored = system(() => ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", copyId).one())
         return {
             copied,
             saved,
             regrouped,
             search,
             alert,
-            owner: stored?.ownerId,
+            owner: stored?.ownerUserId,
             version: stored?.versionNumber,
             group: stored?.userGroupId
         }
@@ -227,7 +227,7 @@ feature("the mounted editor saves a copy and a version and returns under Insight
 feature("the owner, an author, shares a dashboard with their group and makes it private; a distributor, another group, a reader and a shipped one refused", {
     when() {
         const problems = []
-        const group = id => system(() => ec.entity.find("moqui.report.Definition").condition("definitionId", id).one())?.userGroupId || null
+        const group = id => system(() => ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", id).one())?.userGroupId || null
         const board = definitionId => asUser(users.author, () => invoke(reports + "get#Definition", {definitionId}).definition)
         // the author's own dashboard and one of their own groups, through Insights' route
         const shared = post(users.author, "Dashboard/share", {definitionId: boardId, userGroupId: "BOSS_INSIGHTS"})

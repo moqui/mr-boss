@@ -221,7 +221,7 @@ feature(
             }
             const stored = () =>
                 system(() => {
-                    const row = ec.entity.find("moqui.report.Definition").condition("definitionId", created.datasetId).one()
+                    const row = ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", created.datasetId).one()
                     return row ? JSON.parse(row.bodyJson) : null
                 })
             // an author opens the list and reaches its transition, and is not granted the engine's create
@@ -293,7 +293,7 @@ feature("the steward's own dataset is no way to the log index or past the sales 
                 signal: "business"
             }),
             kept: system(() =>
-                ec.entity.find("moqui.report.Definition").condition("definitionId", "like", "insights-spec-%").count()
+                ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", "like", "insights-spec-%").count()
             )
         }
     },

@@ -796,7 +796,10 @@ function migrateLegacySavedFinds(p) {
         const exists = ec.resource.getLocationReference("component://mr-boss/screen/" + relative + ".xml").getText() != null
         const out = {
             screenScheduledId: row.screenScheduledId,
-            ownerUserId: row.userId || row.reportOwnerId || null,
+            ownerUserId:
+                row.userId ||
+                one("moqui.report.ReportSchedule", {screenScheduledId: row.screenScheduledId})?.reportOwnerUserId ||
+                null,
             sharedWithGroupId: row.userGroupId || null,
             screenPath: path,
             formListFindId: row.formListFindId || null,
@@ -1003,7 +1006,7 @@ function searchRecords(p) {
                 title: row.title,
                 subtitle: "Insights · " + row.kindName,
                 icon: row.flowMap ? "sym_o_account_tree" : row.kind === "dashboard" ? "sym_o_dashboard" : "sym_o_saved_search",
-                recordEntity: "moqui.report.Definition",
+                recordEntity: "moqui.report.ReportDefinition",
                 recordId: row.id,
                 url: row.url
             }))

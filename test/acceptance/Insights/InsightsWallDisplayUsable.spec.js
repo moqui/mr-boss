@@ -78,8 +78,8 @@ feature("an author makes Retail's operations playlist and shares it and its dash
             const shared = request("apps/Insights/Playlists/sharePlaylist", {shareDefinitionId: playlistId, userGroupId: "BOSS_INSIGHTS_DISPLAY"}, null, null, "post")
             return {
                 shared,
-                row: system(() => find("moqui.report.Definition", {definitionId: playlistId}).one()),
-                board: system(() => find("moqui.report.Definition", {definitionId: boardId}).one())
+                row: system(() => find("moqui.report.ReportDefinition", {definitionId: playlistId}).one()),
+                board: system(() => find("moqui.report.ReportDefinition", {definitionId: boardId}).one())
             }
         })
     },

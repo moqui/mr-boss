@@ -104,7 +104,7 @@ spec({
         // the mail gateway whose Authentication-Results the intake trusts (receive's)
         setConf("smtp-server@authserv-id", GATEWAY)
         // the service mailbox's rule: its mail to the support address files into the Support queue
-        system(() =>
+        system(() => {
             invoke("store#moqui.basic.email.EmailRule", {
                 emailRuleId: "CSCW_SUPPORT_RULE",
                 ownerUserId: "BOSS_CS_ADMIN",
@@ -113,12 +113,22 @@ spec({
                 sequenceNum: 0,
                 enabled: "Y",
                 matchAllEnumId: "ErmAll",
-                stopProcessing: "Y",
-                conditionsJson: JSON.stringify([{field: "to", operator: "contains", value: "service@retail.example"}]),
-                actionsJson: JSON.stringify([{action: "createRequest", value: ids.supportQueueId}]),
-                matchedCount: 0
+                stopProcessing: "Y"
             })
-        )
+            invoke("store#moqui.basic.email.EmailRuleCondition", {
+                emailRuleId: "CSCW_SUPPORT_RULE",
+                conditionSeq: 1,
+                fieldCode: "to",
+                operatorCode: "contains",
+                conditionValue: "service@retail.example"
+            })
+            invoke("store#moqui.basic.email.EmailRuleAction", {
+                emailRuleId: "CSCW_SUPPORT_RULE",
+                actionSeq: 1,
+                actionCode: "createRequest",
+                actionValue: ids.supportQueueId
+            })
+        })
     },
     cleanupSpec() {
         ec.message.clearErrors()

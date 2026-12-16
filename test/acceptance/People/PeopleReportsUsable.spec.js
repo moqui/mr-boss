@@ -101,14 +101,15 @@ spec({
                 for (const entityName of [
                     "moqui.report.ReportOccurrence",
                     "moqui.report.ReportScheduleRecipient",
-                    "moqui.screen.ScreenScheduledLock"
+                    "moqui.screen.ScreenScheduledLock",
+                    "moqui.report.ReportSchedule"
                 ])
                     ec.entity.find(entityName).condition({screenScheduledId}).deleteAll()
                 ec.entity.find("moqui.screen.ScreenScheduled").condition({screenScheduledId}).deleteAll()
             }
         })
         reindex()
-        if (state.ruleId && one("moqui.report.Definition", {definitionId: state.ruleId}))
+        if (state.ruleId && one("moqui.report.ReportDefinition", {definitionId: state.ruleId}))
             insights(analyst, "Alerts/AlertDetail/deleteAlert", {definitionId: state.ruleId}, "post")
         ec.message.clearErrors()
         ec.artifactExecution.enableAuthz()
@@ -163,8 +164,8 @@ feature("the analyst opens the People workforce dashboard and schedules the mont
         const schedule = system(() =>
             Array.from(
                 ec.entity
-                    .find("moqui.screen.ScreenScheduled")
-                    .condition({reportOwnerId: analystId, reportDefinitionId: "boss-people-workforce"})
+                    .find("moqui.report.ReportSchedule")
+                    .condition({reportOwnerUserId: analystId, reportDefinitionId: "boss-people-workforce"})
                     .useCache(false)
                     .list()
             )
@@ -210,7 +211,7 @@ feature("a qualifications expiring alert copied from the template tells its owne
             {sourceDefinitionId: "boss-people-qualification-expiring", title},
             "post"
         )
-        state.ruleId = one("moqui.report.Definition", {title})?.definitionId
+        state.ruleId = one("moqui.report.ReportDefinition", {title})?.definitionId
         const activated = insights(
             analyst,
             "Alerts/AlertDetail/pauseAlert",

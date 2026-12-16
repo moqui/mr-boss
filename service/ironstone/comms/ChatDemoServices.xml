@@ -162,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                         .updateAll({lastReadEventSeq: seq, lastReadDate: ago(0)})
 
                 // a direct message with Joe: a picture, a reaction, an edited reply, two unread
-                room('BOSS_DEMO_CHAT_JOE', {roomTypeEnumId: 'CrtDirect', visibilityEnumId: 'CrvMembers', directKey: [JOHN, JOE].sort().join(','),
+                room('BOSS_DEMO_CHAT_JOE', {roomTypeEnumId: 'CrtDirect', visibilityEnumId: 'CrvMembers', directKeyHash: ec.resource.digestText([JOHN, JOE].sort().join(',')),
                     createdByUserId: JOE}, [{userId: JOHN}, {userId: JOE}], 30)
                 message('BOSS_DEMO_CHAT_JOE', JOE, 27, '<p>Morning! The new floor plan for the office move is ready.</p>')
                 message('BOSS_DEMO_CHAT_JOE', JOHN, 26.9, '<p>Great, can you send it over?</p>')
@@ -179,7 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                 read('BOSS_DEMO_CHAT_JOE', JOE, joeLast)
 
                 // a direct message with Bob, read, linking the demo request
-                room('BOSS_DEMO_CHAT_BOB', {roomTypeEnumId: 'CrtDirect', visibilityEnumId: 'CrvMembers', directKey: [JOHN, BOB].sort().join(','),
+                room('BOSS_DEMO_CHAT_BOB', {roomTypeEnumId: 'CrtDirect', visibilityEnumId: 'CrvMembers', directKeyHash: ec.resource.digestText([JOHN, BOB].sort().join(',')),
                     createdByUserId: BOB}, [{userId: JOHN}, {userId: BOB}], 52)
                 message('BOSS_DEMO_CHAT_BOB', BOB, 50, '<p>Thanks for the help with the supplier invoice yesterday.</p>')
                 message('BOSS_DEMO_CHAT_BOB', JOHN, 49.8, '<p>Any time. It is with Accounting now.</p>')

@@ -30,11 +30,11 @@ const people = {
 }
 const notOffered = "Setting an alert is not offered to you here"
 const one = (entityName, fields) => system(() => ec.entity.find(entityName).condition(fields).useCache(false).one())
-const bodyOf = definitionId => JSON.parse(String(one("moqui.report.Definition", {definitionId})?.bodyJson || "{}"))
-const rulesOf = ownerId =>
+const bodyOf = definitionId => JSON.parse(String(one("moqui.report.ReportDefinition", {definitionId})?.bodyJson || "{}"))
+const rulesOf = ownerUserId =>
     system(() =>
         Array.from(
-            ec.entity.find("moqui.report.Definition").condition({ownerId, definitionType: "alert"}).useCache(false).list()
+            ec.entity.find("moqui.report.ReportDefinition").condition({ownerUserId, definitionType: "alert"}).useCache(false).list()
         ).map(row => String(row.definitionId))
     )
 // the screens' transitions through Insights' route and through Tools' own, each under the server's root, where a
@@ -462,7 +462,7 @@ feature(
                 noPermission,
                 unqualified,
                 deleted,
-                left: one("moqui.report.Definition", {definitionId: copiedId})
+                left: one("moqui.report.ReportDefinition", {definitionId: copiedId})
             }
         },
         then({

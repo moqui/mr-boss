@@ -100,7 +100,7 @@ spec({
             }
         })
         reindex()
-        if (state.ruleId && one("moqui.report.Definition", {definitionId: state.ruleId}))
+        if (state.ruleId && one("moqui.report.ReportDefinition", {definitionId: state.ruleId}))
             insights(users.system, "Alerts/AlertDetail/deleteAlert", {definitionId: state.ruleId}, "post")
         ec.message.clearErrors()
         ec.artifactExecution.enableAuthz()
@@ -209,7 +209,7 @@ feature("an overdue PM alert copied from the template tells its owner once", {
             {sourceDefinitionId: "boss-maintenance-overdue-pm", title},
             "post"
         )
-        state.ruleId = one("moqui.report.Definition", {title})?.definitionId
+        state.ruleId = one("moqui.report.ReportDefinition", {title})?.definitionId
         const activated = insights(
             users.system,
             "Alerts/AlertDetail/pauseAlert",

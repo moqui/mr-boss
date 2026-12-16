@@ -81,7 +81,7 @@ spec({
         // the copied alert deleted as Insights deletes it (its versions with it)
         if (
             shared.ruleId &&
-            system(() => ec.entity.find("moqui.report.Definition").condition("definitionId", shared.ruleId).one())
+            system(() => ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", shared.ruleId).one())
         )
             insights(users.manager, "Alerts/AlertDetail/deleteAlert", {definitionId: shared.ruleId}, "post")
         ec.message.clearErrors()
@@ -94,13 +94,12 @@ spec({
                     ?.set("emailAddress", null)
                     .update()
             for (const schedule of Array.from(
-                ec.entity.find("moqui.screen.ScreenScheduled").condition("reportOwnerId", managerId).list()
+                ec.entity.find("moqui.report.ReportSchedule").condition("reportOwnerUserId", managerId).list()
             )) {
-                ec.entity
-                    .find("moqui.screen.ScreenScheduledLock")
-                    .condition("screenScheduledId", schedule.screenScheduledId)
-                    .deleteAll()
+                for (const entityName of ["moqui.screen.ScreenScheduledLock", "moqui.report.ReportScheduleRecipient"])
+                    ec.entity.find(entityName).condition("screenScheduledId", schedule.screenScheduledId).deleteAll()
                 schedule.delete()
+                ec.entity.find("moqui.screen.ScreenScheduled").condition("screenScheduledId", schedule.screenScheduledId).deleteAll()
             }
             if (shared.stalled)
                 ec.entity
@@ -186,7 +185,7 @@ feature("a manager subscribes to the weekly pipeline digest and copies the stall
             "post"
         )
         const schedules = system(() =>
-            Array.from(ec.entity.find("moqui.screen.ScreenScheduled").condition("reportOwnerId", managerId).list())
+            Array.from(ec.entity.find("moqui.report.ReportSchedule").condition("reportOwnerUserId", managerId).list())
         ).length
         const copied = insights(
             users.manager,
@@ -195,7 +194,7 @@ feature("a manager subscribes to the weekly pipeline digest and copies the stall
             "post"
         )
         shared.ruleId = system(() =>
-            ec.entity.find("moqui.report.Definition").condition({title, ownerId: managerId}).one()
+            ec.entity.find("moqui.report.ReportDefinition").condition({title, ownerUserId: managerId}).one()
         )?.definitionId
         const activated = insights(
             users.manager,

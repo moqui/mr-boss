@@ -237,9 +237,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.email.EmailAccountUser emailAccountUserId="DEMO_SAL_BOSS_SAL_REP" emailAccountId="BOSS_SAL_INTAKE_MAIL" userId="BOSS_SAL_REP" fromDate="0" permissionEnumId="EapSend"/>
     <moqui.basic.email.EmailAccountUser emailAccountUserId="DEMO_SAL_BOSS_SAL_REP2" emailAccountId="BOSS_SAL_INTAKE_MAIL" userId="BOSS_SAL_REP2" fromDate="0" permissionEnumId="EapSend"/>
     <moqui.basic.email.EmailRule emailRuleId="BOSS_SAL_INTAKE_RULE" ownerUserId="BOSS_SAL_MANAGER" emailAccountId="BOSS_SAL_INTAKE_MAIL"
-            ruleName="Sales leads by plus tag" sequenceNum="10" enabled="Y" matchAllEnumId="ErmAll"
-            conditionsJson='[{"field":"to","operator":"contains","value":"sales+"}]'
-            actionsJson='[{"action":"createLead","value":null}]'/>
+            ruleName="Sales leads by plus tag" sequenceNum="10" enabled="Y" matchAllEnumId="ErmAll"/>
+    <moqui.basic.email.EmailRuleCondition emailRuleId="BOSS_SAL_INTAKE_RULE" conditionSeq="1" fieldCode="to" operatorCode="contains" conditionValue="sales+"/>
+    <moqui.basic.email.EmailRuleAction emailRuleId="BOSS_SAL_INTAKE_RULE" actionSeq="1" actionCode="createLead"/>
     <mantle.party.PartySetting partyId="BOSS_SAL_TEAM_EAST" partySettingTypeId="SalesIntakePlusTag" settingValue="leads"/>
     <mantle.party.PartySetting partyId="BOSS_SAL_TEAM_EAST" partySettingTypeId="SalesIntakeSource" settingValue="BOSS_SAL_SRC_WEB"/>
     <mantle.party.PartySetting partyId="BOSS_SAL_TEAM_WEST" partySettingTypeId="SalesIntakePlusTag" settingValue="west"/>
@@ -373,9 +373,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Retail's RFQ address: sales.manager's rule on the intake mailbox, before the leads' rule, makes mail to sales+rfq@ a request
         for quote in East's queue (createQuoteRequest, which stops the later rules); Wingtip Traders' buyer asks for counters by mail -->
     <moqui.basic.email.EmailRule emailRuleId="BOSS_SAL_RFQ_RULE" ownerUserId="BOSS_SAL_MANAGER" emailAccountId="BOSS_SAL_INTAKE_MAIL"
-            ruleName="Requests for quote" sequenceNum="5" enabled="Y" matchAllEnumId="ErmAll"
-            conditionsJson='[{"field":"to","operator":"contains","value":"sales+rfq@"}]'
-            actionsJson='[{"action":"createQuoteRequest","value":"BOSS_SAL_TEAM_EAST"}]'/>
+            ruleName="Requests for quote" sequenceNum="5" enabled="Y" matchAllEnumId="ErmAll"/>
+    <moqui.basic.email.EmailRuleCondition emailRuleId="BOSS_SAL_RFQ_RULE" conditionSeq="1" fieldCode="to" operatorCode="contains" conditionValue="sales+rfq@"/>
+    <moqui.basic.email.EmailRuleAction emailRuleId="BOSS_SAL_RFQ_RULE" actionSeq="1" actionCode="createQuoteRequest" actionValue="BOSS_SAL_TEAM_EAST"/>
     <moqui.basic.email.EmailMessage emailMessageId="BOSS_SAL_MSG_RFQ" emailAccountId="BOSS_SAL_INTAKE_MAIL" statusId="ES_RECEIVED"
             receivedDate="2026-11-11 09:20:00" messageDate="2026-11-11 09:20:00" isRead="N" hasAttachment="N"
             fromAddress="buying@wingtip.example" fromName="Wingtip Buying" toAddresses="sales+rfq@retail.example"

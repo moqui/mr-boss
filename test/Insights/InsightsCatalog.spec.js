@@ -25,13 +25,13 @@ function post(path, parameters) {
 const entryIds = user => asUser(user, () => Array.from(invoke(G + "find#Reports", {}).reports || []).map(row => row.entryId))
 function removeSpecData() {
     system(() => {
-        const authored = Array.from(ec.entity.find("moqui.report.Definition").condition("ownerId", "BOSS_INS_AUTHOR").list())
+        const authored = Array.from(ec.entity.find("moqui.report.ReportDefinition").condition("ownerUserId", "BOSS_INS_AUTHOR").list())
             .map(row => row.definitionId)
             .filter(id => Object.values(panelIds).includes(id) || id.startsWith("ins-panel-bossinsauthor"))
         for (const entityName of [
-            "moqui.report.DefinitionReference",
-            "moqui.report.DefinitionVersion",
-            "moqui.report.Definition"
+            "moqui.report.ReportDefinitionReference",
+            "moqui.report.ReportDefinitionVersion",
+            "moqui.report.ReportDefinition"
         ])
             if (authored.length) ec.entity.find(entityName).condition("definitionId", "in", authored).deleteAll()
         ec.entity

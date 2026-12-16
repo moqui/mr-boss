@@ -35,23 +35,35 @@ const insights = (user, path, parameters, method) =>
     transition(user, insightsRoot, "ScheduledReports/" + path, parameters, method)
 const tools = (path, parameters) => transition(users.system, webroot, "apps/dashboards/" + path, parameters)
 const one = (entityName, fields) => system(() => ec.entity.find(entityName).condition(fields).useCache(false).one())
-const schedulesOf = (reportOwnerId, more) =>
+// a report schedule as one object: its ScreenScheduled with the report facts of its moqui.report.ReportSchedule
+const scheduleById = screenScheduledId =>
+    Object.assign(
+        {},
+        one("moqui.screen.ScreenScheduled", {screenScheduledId})?.getMap() || {},
+        one("moqui.report.ReportSchedule", {screenScheduledId})?.getMap() || {}
+    )
+const schedulesOf = (reportOwnerUserId, more) =>
     system(() =>
         Array.from(
             ec.entity
-                .find("moqui.screen.ScreenScheduled")
-                .condition(Object.assign({reportOwnerId}, more || {}))
+                .find("moqui.report.ReportSchedule")
+                .condition(Object.assign({reportOwnerUserId}, more || {}))
+                .orderBy("screenScheduledId")
                 .useCache(false)
                 .list()
-        )
+        ).map(row => scheduleById(row.screenScheduledId))
     )
-function removeSchedules(reportOwnerId) {
+function removeSchedules(reportOwnerUserId) {
     system(() => {
-        for (const row of schedulesOf(reportOwnerId)) {
+        for (const row of schedulesOf(reportOwnerUserId)) {
             const key = {screenScheduledId: row.screenScheduledId}
-            ec.entity.find("moqui.report.ReportScheduleRecipient").condition(key).deleteAll()
-            ec.entity.find("moqui.screen.ScreenScheduledLock").condition(key).deleteAll()
-            row.delete()
+            for (const entityName of [
+                "moqui.report.ReportScheduleRecipient",
+                "moqui.screen.ScreenScheduledLock",
+                "moqui.report.ReportSchedule",
+                "moqui.screen.ScreenScheduled"
+            ])
+                ec.entity.find(entityName).condition(key).deleteAll()
         }
     })
 }
@@ -285,7 +297,8 @@ feature(
     {
         when() {
             const scheduleId = String(
-                one("moqui.screen.ScreenScheduled", {reportOwnerId: people.distributor, deliveryMode: "group"}).screenScheduledId
+                one("moqui.report.ReportSchedule", {reportOwnerUserId: people.distributor, deliveryMode: "group"})
+                    .screenScheduledId
             )
             capture.clear()
             const sent = insights(users.distributor, "ScheduledReportDetail/sendNow", {screenScheduledId: scheduleId})
@@ -295,7 +308,7 @@ feature(
             // the reader: their own report rendered again as themselves; the author's delivery and the schedule refused
             const ownReport = insights(users.reader, "ReportDelivery/ownReportFile", {deliveryId: idOf(people.reader)}, null)
             const anothers = insights(users.reader, "ReportDelivery/ownReportFile", {deliveryId: idOf(people.author)}, null)
-            const revision = one("moqui.screen.ScreenScheduled", {screenScheduledId: scheduleId}).versionNumber
+            const revision = scheduleById(scheduleId).versionNumber
             const notMine = insights(users.reader, "ScheduledReportDetail/storeSchedule", {
                 screenScheduledId: scheduleId,
                 cronSelected: "0 0 6 ? * *",
@@ -338,7 +351,7 @@ feature(
                 ownReport,
                 anothers,
                 notMine,
-                cron: String(one("moqui.screen.ScreenScheduled", {screenScheduledId: scheduleId}).cronExpression),
+                cron: String(scheduleById(scheduleId).cronExpression),
                 ownerAudit,
                 ownerRows: ownerAudit.output.trim().split(/\r?\n/).length - 1,
                 readerAudit,
@@ -418,7 +431,7 @@ feature("a distributor composes a digest of dashboards they read and shows it on
         const found = asUser(users.distributor, () => invoke(D + "get#Digest", {definitionId: composed.definitionId}))
         // private to its composer: another reader does not find it
         const private_ = asUser(users.reader, () => refusal(D + "get#Digest", {definitionId: composed.definitionId}))
-        const saved = one("moqui.report.Definition", {definitionId: composed.definitionId})
+        const saved = one("moqui.report.ReportDefinition", {definitionId: composed.definitionId})
         return {
             composed,
             reader,
@@ -427,7 +440,7 @@ feature("a distributor composes a digest of dashboards they read and shows it on
             home,
             found,
             private_,
-            owner: String(saved?.ownerId),
+            owner: String(saved?.ownerUserId),
             kind: JSON.parse(String(saved?.bodyJson || "{}")).kind
         }
     },
@@ -453,7 +466,7 @@ feature("a distributor composes a digest of dashboards they read and shows it on
 feature("Admin's lifecycle finds the schedule through Insights' participant and hands it only to an owner who qualifies", {
     when() {
         const scheduleId = String(
-            one("moqui.screen.ScreenScheduled", {reportOwnerId: people.distributor, deliveryMode: "group"}).screenScheduledId
+            one("moqui.report.ReportSchedule", {reportOwnerUserId: people.distributor, deliveryMode: "group"}).screenScheduledId
         )
         const owned = asUser("admin.identity", () =>
             invoke("ironstone.admin.LifecycleServices.find#OwnedResources", {appRoot: "Admin", userId: people.distributor})
@@ -474,9 +487,9 @@ feature("Admin's lifecycle finds the schedule through Insights' participant and 
         )
         // a reader may schedule for themselves but not deliver to a group, so cannot take a group schedule
         const unqualified = asUser("admin.identity", () => refusal(R + "transfer#DefinitionOwner", transfer(people.reader)))
-        const atPause = one("moqui.screen.ScreenScheduled", {screenScheduledId: scheduleId})
+        const atPause = scheduleById(scheduleId)
         const resumed = insights(users.distributor, "Schedules/pauseSchedules", {screenScheduledIds: scheduleId, paused: "false"})
-        const afterResume = one("moqui.screen.ScreenScheduled", {screenScheduledId: scheduleId})
+        const afterResume = scheduleById(scheduleId)
         return {
             participant,
             resources: Array.from(participant.resourceList || []).map(resource => resource.resourceId),
@@ -488,9 +501,9 @@ feature("Admin's lifecycle finds the schedule through Insights' participant and 
             noPermission,
             pausedCount: paused.pausedCount,
             unqualified,
-            atPause: [atPause.reportOwnerId, atPause.paused, atPause.pausedReason].join(","),
+            atPause: [atPause.reportOwnerUserId, atPause.paused, atPause.pausedReason].join(","),
             resumed,
-            afterResume: [afterResume.reportOwnerId, afterResume.paused, afterResume.pausedReason || ""].join(",")
+            afterResume: [afterResume.reportOwnerUserId, afterResume.paused, afterResume.pausedReason || ""].join(",")
         }
     },
     then({

@@ -117,8 +117,10 @@ feature(
             const scheduleId = (saved.location.match(/screenScheduledId=([^&]+)/) || [])[1] || "_NA_"
             const stored = system(() => {
                 const row = ec.entity.find("moqui.screen.ScreenScheduled").condition("screenScheduledId", scheduleId).one()
-                const cap = row ? Number(row.recipientCap) : null
+                const report = ec.entity.find("moqui.report.ReportSchedule").condition("screenScheduledId", scheduleId).one()
+                const cap = report ? Number(report.recipientCap) : null
                 ec.entity.find("moqui.screen.ScreenScheduledLock").condition("screenScheduledId", scheduleId).deleteAll()
+                if (report) report.delete()
                 if (row) row.delete()
                 return cap
             })
@@ -433,7 +435,7 @@ feature(
             )
             const saved = add(users.author, answerText)
             const definition = saved.definitionId
-                ? system(() => ec.entity.find("moqui.report.Definition").condition("definitionId", saved.definitionId).one())
+                ? system(() => ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", saved.definitionId).one())
                 : null
             const authorId = system(
                 () => ec.entity.find("moqui.security.UserAccount").condition("username", users.author).one().userId
@@ -445,7 +447,7 @@ feature(
             noQuery.applied === false && noQuery.reasonCode == "PANEL_REQUIRED"
             forgedLine.applied === false && forgedLine.reasonCode == "DATASET_RESTRICTED"
             saved.applied === true && saved.definitionId.startsWith("analysis-")
-            definition.definitionType == "panel" && definition.ownerId == authorId && definition.userGroupId == null
+            definition.definitionType == "panel" && definition.ownerUserId == authorId && definition.userGroupId == null
         }
     }
 )

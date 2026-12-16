@@ -27,9 +27,9 @@ spec({
         login("john.doe")
         system(() => {
             for (const entityName of [
-                "moqui.report.DefinitionReference",
-                "moqui.report.DefinitionVersion",
-                "moqui.report.Definition"
+                "moqui.report.ReportDefinitionReference",
+                "moqui.report.ReportDefinitionVersion",
+                "moqui.report.ReportDefinition"
             ])
                 ec.entity.find(entityName).condition("definitionId", "in", [dashboardId, datasetId]).deleteAll()
             // a schedule the reader is refused, should a refusal regress
@@ -332,8 +332,8 @@ feature(
             }
             const saved = system(() =>
                 Array.from(
-                    ec.entity.find("moqui.report.Definition").condition("definitionId", "in", [dashboardId, datasetId]).list()
-                ).map(row => row.definitionId + " " + row.ownerId)
+                    ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", "in", [dashboardId, datasetId]).list()
+                ).map(row => row.definitionId + " " + row.ownerUserId)
             )
             if (saved.sort().join(",") !== `${dashboardId} BOSS_INS_AUTHOR,${datasetId} BOSS_INS_STEWARD`)
                 problems.push(`definitions stored: ${saved}`)

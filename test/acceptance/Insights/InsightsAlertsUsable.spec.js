@@ -22,7 +22,7 @@ let clockBefore
 let evaluations = 0
 
 const one = (entityName, conditions) => system(() => ec.entity.find(entityName).condition(conditions).useCache(false).one())
-const body = () => JSON.parse(String(one("moqui.report.Definition", {definitionId: ruleId}).bodyJson))
+const body = () => JSON.parse(String(one("moqui.report.ReportDefinition", {definitionId: ruleId}).bodyJson))
 // a screen or a transition under Insights as the user: a page in qvt, a transition as a post
 function insights(user, path, parameters = {}, method = null) {
     return asUser(user, () => {
@@ -89,7 +89,7 @@ spec({
                 }
             }
         })
-        if (ruleId && one("moqui.report.Definition", {definitionId: ruleId}))
+        if (ruleId && one("moqui.report.ReportDefinition", {definitionId: ruleId}))
             insights(users.distributor, "Alerts/AlertDetail/deleteAlert", {definitionId: ruleId}, "post")
         ec.message.clearErrors()
         ec.artifactExecution.enableAuthz()
@@ -105,7 +105,7 @@ feature("the distributor copies the service level breach template, and the copy 
             {sourceDefinitionId: "boss-service-sla-breach", title},
             "post"
         )
-        ruleId = one("moqui.report.Definition", {title, ownerId: people.manager})?.definitionId
+        ruleId = one("moqui.report.ReportDefinition", {title, ownerUserId: people.manager})?.definitionId
         const detail = insights(users.distributor, "Alerts/AlertDetail", {definitionId: ruleId})
         // a reader, who may set no alert, is refused the same copy
         const reader = insights(
@@ -134,7 +134,7 @@ feature("the distributor copies the service level breach template, and the copy 
         detail.output.includes("Not active yet")
         detail.output.includes("Activate")
         reader.errors.includes("Setting an alert is not offered to you here")
-        one("moqui.report.Definition", {title: title + " reader"}) == null
+        one("moqui.report.ReportDefinition", {title: title + " reader"}) == null
     }
 })
 

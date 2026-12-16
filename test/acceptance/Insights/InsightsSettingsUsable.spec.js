@@ -291,7 +291,7 @@ feature("an author keeps the answer with Add to my dashboard; a reader is told i
             "post"
         )
         const saved = system(() =>
-            ec.entity.find("moqui.report.Definition").condition({title: panelTitle, ownerId: "BOSS_INS_AUTHOR"}).one()
+            ec.entity.find("moqui.report.ReportDefinition").condition({title: panelTitle, ownerUserId: "BOSS_INS_AUTHOR"}).one()
         )
         panelId = saved?.definitionId
         const readerAdd = asUser(users.reader, () => invoke(A + "add#AssistPanel", {answerText: answer.panel, title: panelTitle}))

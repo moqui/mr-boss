@@ -20,12 +20,12 @@ let copyId = null
 
 const stored = definitionId =>
     system(() => {
-        const row = ec.entity.find("moqui.report.Definition").condition("definitionId", definitionId).useCache(false).one()
+        const row = ec.entity.find("moqui.report.ReportDefinition").condition("definitionId", definitionId).useCache(false).one()
         return row
             ? {
                   body: JSON.parse(String(row.bodyJson)),
                   version: Number(row.versionNumber),
-                  ownerId: row.ownerId,
+                  ownerId: row.ownerUserId,
                   group: row.userGroupId
               }
             : null
@@ -33,16 +33,16 @@ const stored = definitionId =>
 function removeSpecData() {
     system(() => {
         const definitions = ec.entity
-            .find("moqui.report.Definition")
+            .find("moqui.report.ReportDefinition")
             .condition("definitionId", "like", "ins-flowmap-bossinsflow-%")
             .list()
         for (const definitionId of Array.from(definitions)
             .map(row => row.definitionId)
             .concat([toolsMapId])) {
             for (const entityName of [
-                "moqui.report.DefinitionVersion",
-                "moqui.report.DefinitionReference",
-                "moqui.report.Definition"
+                "moqui.report.ReportDefinitionVersion",
+                "moqui.report.ReportDefinitionReference",
+                "moqui.report.ReportDefinition"
             ])
                 ec.entity.find(entityName).condition("definitionId", definitionId).deleteAll()
         }

@@ -67,7 +67,7 @@ spec({
 feature("ChannelRouting reads the demo routes, a mail rule naming the queue and a request held for review", {
     when() {
         // a Comms rule of the service mailbox filing into the Support queue, and an unknown sender's mail held by it
-        system(() =>
+        system(() => {
             invoke("store#moqui.basic.email.EmailRule", {
                 emailRuleId: "CSCH_RULE",
                 ownerUserId: "BOSS_CS_ADMIN",
@@ -76,12 +76,16 @@ feature("ChannelRouting reads the demo routes, a mail rule naming the queue and 
                 sequenceNum: 0,
                 enabled: "Y",
                 matchAllEnumId: "ErmAll",
-                stopProcessing: "Y",
-                conditionsJson: "[]",
-                actionsJson: JSON.stringify([{action: "createRequest", value: ids.supportQueueId}]),
-                matchedCount: 0
+                stopProcessing: "Y"
             })
-        )
+            // no condition: it never matches, and its action names the queue
+            invoke("store#moqui.basic.email.EmailRuleAction", {
+                emailRuleId: "CSCH_RULE",
+                actionSeq: 1,
+                actionCode: "createRequest",
+                actionValue: ids.supportQueueId
+            })
+        })
         const held = receive({
             fromAddress: "stranger.csch@example.net",
             fromName: "Stan Ger",

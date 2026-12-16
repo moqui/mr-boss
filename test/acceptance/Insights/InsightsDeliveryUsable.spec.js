@@ -60,7 +60,15 @@ const addresses = () =>
         .map(message => Array.from(message.toList).join("+"))
         .sort()
         .join(",")
-const schedulesOf = userId => list("moqui.screen.ScreenScheduled", {reportOwnerId: userId})
+// a report schedule as one object: its ScreenScheduled with the report facts of its moqui.report.ReportSchedule
+const scheduleById = screenScheduledId =>
+    Object.assign(
+        {},
+        one("moqui.screen.ScreenScheduled", {screenScheduledId})?.getMap() || {},
+        one("moqui.report.ReportSchedule", {screenScheduledId})?.getMap() || {}
+    )
+const schedulesOf = userId =>
+    list("moqui.report.ReportSchedule", {reportOwnerUserId: userId}).map(row => scheduleById(row.screenScheduledId))
 // a distributor of Ziziwork Retail: an agent of the organization in the Insights root and distributor groups, with an address
 function distributor(person, lastName) {
     make("mantle.party.Party", {partyId: person.userId, partyTypeEnumId: "PtyPerson"})
@@ -92,8 +100,8 @@ function removeSpecData() {
     system(() => {
         for (const person of [leaver, successor]) {
             for (const schedule of ec.entity
-                .find("moqui.screen.ScreenScheduled")
-                .condition("reportOwnerId", person.userId)
+                .find("moqui.report.ReportSchedule")
+                .condition("reportOwnerUserId", person.userId)
                 .list()) {
                 const screenScheduledId = schedule.screenScheduledId
                 for (const occurrence of ec.entity.find("moqui.report.ReportOccurrence").condition({screenScheduledId}).list())
@@ -108,6 +116,7 @@ function removeSpecData() {
                 ])
                     ec.entity.find(entityName).condition({screenScheduledId}).deleteAll()
                 schedule.delete()
+                ec.entity.find("moqui.screen.ScreenScheduled").condition({screenScheduledId}).deleteAll()
             }
         }
     })
@@ -190,7 +199,7 @@ feature("a distributor schedules the weekly digest to two Retail colleagues; the
             saved,
             mode: schedule?.deliveryMode,
             recipients: list("moqui.report.ReportScheduleRecipient", {screenScheduledId: scheduleId})
-                .map(row => row.recipientId)
+                .map(row => row.userId || row.userGroupId)
                 .sort()
                 .join(","),
             detail,
@@ -342,7 +351,7 @@ feature("disabling the distributor in Admin pauses the schedule until a second d
             )
         )
         operationId = one("mantle.party.UserLifecycleOperation", {operationKey: P + "DISABLE" + run})?.operationId
-        const atDisable = one("moqui.screen.ScreenScheduled", {screenScheduledId: scheduleId})
+        const atDisable = scheduleById(scheduleId)
         // the schedule's next occurrence while its owner is gone: nothing is sent
         system(() => {
             const lock = ec.entity.find("moqui.screen.ScreenScheduledLock").condition("screenScheduledId", scheduleId).one()
@@ -375,7 +384,7 @@ feature("disabling the distributor in Admin pauses the schedule until a second d
         // a reader schedules for themselves but may not deliver to a group: not a qualified owner
         const unqualified = transfer(people.reader)
         const accepted = transfer(successor.userId)
-        const pending = one("moqui.screen.ScreenScheduled", {screenScheduledId: scheduleId})
+        const pending = scheduleById(scheduleId)
         // the new owner: the schedule is theirs under Shared administration, paused; Send now is refused until they resume it
         const sendPaused = insights(
             successor.username,
@@ -389,7 +398,7 @@ feature("disabling the distributor in Admin pauses the schedule until a second d
             {screenScheduledId: scheduleId, paused: "false"},
             "post"
         )
-        const after = one("moqui.screen.ScreenScheduled", {screenScheduledId: scheduleId})
+        const after = scheduleById(scheduleId)
         capture.clear()
         const sentAgain = insights(
             successor.username,
@@ -405,10 +414,10 @@ feature("disabling the distributor in Admin pauses the schedule until a second d
             lifecycle,
             unqualified,
             accepted,
-            pending: [pending.reportOwnerId, pending.paused, pending.pausedReason].join(","),
+            pending: [pending.reportOwnerUserId, pending.paused, pending.pausedReason].join(","),
             sendPaused,
             resumed,
-            after: [after.reportOwnerId, after.paused, after.pausedReason || ""].join(","),
+            after: [after.reportOwnerUserId, after.paused, after.pausedReason || ""].join(","),
             sentAgain,
             delivered: addresses()
         }
