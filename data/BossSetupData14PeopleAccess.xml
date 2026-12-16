@@ -162,9 +162,9 @@ along with this software (see the LICENSE.md file). If not, see
         The services check PEOPLE_APPROVAL_OWNER_CHANGE for another user's; the identity operator and the administrator, who
         offboard, hold it. Openings and review steps join the same lookup with their phases: P16's review adds the draft and open
         openings the user is the recruiting owner of, handed to a new owner who works for the employer. -->
-    <ironstone.admin.LifecycleParticipant participantKey="people.approvals" version="1" ownerApp="People" title="People approvals"
+    <ironstone.admin.LifecycleParticipant participantKey="people.approvals" descriptorRevision="1" ownerAppCode="People" title="People approvals"
             description="The People approval rules that name the user to decide, handed to a new approver, the openings they own, handed to a new recruiting owner, the requests waiting for their decision, the open confidential cases they handle (by name alone; each goes back to the employer's case intake handlers when they leave), and the open reviews they review and the feedback asked of them (by the person's name; a review goes to the person's manager and the feedback is withdrawn when they leave)."
-            resourceKind="approval" lookupService="mantle.humanres.PeopleApprovalServices.find#OwnedApprovals"
+            resourceKindCode="approval" lookupService="mantle.humanres.PeopleApprovalServices.find#OwnedApprovals"
             transferService="mantle.humanres.PeopleApprovalServices.transfer#ApprovalOwner" resourceParameter="approvalResourceId"
             requiredPermission="PEOPLE_APPROVAL_OWNER_CHANGE" sequenceNum="70"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0385" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="PEOPLE_APPROVAL_OWNER_CHANGE" fromDate="0"/>

@@ -255,10 +255,13 @@ function serviceSettings(p) {
         mappings,
         transitions,
         readiness,
-        workflows: rows("moqui.basic.Enumeration", {enumTypeId: "CaseWorkflow"}).map(row => ({
-            value: row.enumId,
-            label: row.description || row.enumId
-        })),
+        // the case workflows: the StatusFlows of the Request statuses, not the system's Default flow (M9)
+        workflows: rows("moqui.basic.StatusFlow", {statusTypeId: "Request"})
+            .filter(row => row.statusFlowId !== "Default")
+            .map(row => ({
+                value: row.statusFlowId,
+                label: row.description || row.statusFlowId
+            })),
         queueOptions: cs
             .currentQueues()
             .filter(row => cs.queueOwner(row.requestCategoryId) === organizationPartyId)

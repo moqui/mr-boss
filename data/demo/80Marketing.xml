@@ -215,14 +215,14 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.contact.SubscriptionRequest subscriptionRequestId="BOSS_MKT_SR_MAYA" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_MAYA"
             contactMechId="BOSS_MKT_CON_MAYA_EM" organizationPartyId="ORG_ZIZI_RETAIL" purposeEnumId="PcpMarketingEmail" requestKindEnumId="SrkStaff"
             sourceEnumId="PcsForm" evidenceDate="2026-10-04 15:00:00" evidenceText="Garden newsletter sign-up card at the Spring fair, confirmed by phone"
-            statusEnumId="SrsAccepted" requestedDate="2026-10-06 11:00:00" requestedByUserId="BOSS_MKT_AUDIENCE" decidedDate="2026-10-06 11:00:00"
+            statusId="SrsAccepted" requestedDate="2026-10-06 11:00:00" requestedByUserId="BOSS_MKT_AUDIENCE" decidedDate="2026-10-06 11:00:00"
             partyConsentId="BOSS_MKT_PC_MAYA"/>
     <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_02" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_NOAH" fromDate="2026-11-10 09:30:00"
             statusId="CLPT_PENDING" preferredContactMechId="BOSS_MKT_CON_NOAH_EM" revision="1"/>
     <mantle.marketing.contact.SubscriptionRequest subscriptionRequestId="BOSS_MKT_SR_NOAH" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_NOAH"
             contactMechId="BOSS_MKT_CON_NOAH_EM" organizationPartyId="ORG_ZIZI_RETAIL" purposeEnumId="PcpMarketingEmail" requestKindEnumId="SrkStaff"
             sourceEnumId="PcsStaff" evidenceDate="2026-11-09 16:00:00" evidenceText="Asked at the till to get the newsletter"
-            statusEnumId="SrsPending" requestedDate="2026-11-10 09:30:00" requestedByUserId="BOSS_MKT_AUDIENCE" decidedDate="2026-11-10 09:30:00"/>
+            statusId="SrsPending" requestedDate="2026-11-10 09:30:00" requestedByUserId="BOSS_MKT_AUDIENCE" decidedDate="2026-11-10 09:30:00"/>
     <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_03" contactListId="BOSS_MKT_LIST_GARDEN" partyId="BOSS_MKT_CON_OLIVE" fromDate="2026-10-05 10:00:00"
             statusId="CLPT_UNSUBSCRIBED" preferredContactMechId="BOSS_MKT_CON_OLIVE_EM" revision="2"/>
     <mantle.party.PartyConsent partyConsentId="BOSS_MKT_PC_OLIVE1" partyId="BOSS_MKT_CON_OLIVE" contactMechId="BOSS_MKT_CON_OLIVE_EM"
@@ -253,31 +253,31 @@ along with this software (see the LICENSE.md file). If not, see
             importKey="demo-fall-fair" fileName="fall-fair-signups.csv" fileHash="demo" rowCount="3"
             mappingJson="{&quot;columnMapping&quot;:{&quot;Name&quot;:&quot;fullName&quot;,&quot;Email&quot;:&quot;email1&quot;}}"
             sourceEnumId="PcsForm" evidenceDate="2026-11-08 14:00:00" evidenceText="Fall fair sign-up sheet: store news by email"
-            acceptEvidence="N" stateEnumId="AisComplete" stagedDate="2026-11-12 10:00:00" stagedByUserId="BOSS_MKT_AUDIENCE"
+            acceptEvidence="N" statusId="AisComplete" stagedDate="2026-11-12 10:00:00" stagedByUserId="BOSS_MKT_AUDIENCE"
             appliedDate="2026-11-12 10:05:00" appliedByUserId="BOSS_MKT_AUDIENCE" completedDate="2026-11-12 10:05:00"
             pendingCount="2" acceptedCount="0" existingCount="0" refusedCount="1" skippedCount="0" failedCount="0"/>
     <mantle.marketing.contact.SubscriptionRequest subscriptionRequestId="BOSS_MKT_SR_FAIR1" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_NOAH"
             contactMechId="BOSS_MKT_CON_NOAH_EM" organizationPartyId="ORG_ZIZI_RETAIL" purposeEnumId="PcpMarketingEmail" requestKindEnumId="SrkImport"
             sourceEnumId="PcsForm" evidenceDate="2026-11-08 14:00:00" evidenceText="Fall fair sign-up sheet: store news by email"
-            sourceRecordId="BOSS_MKT_IMP_FAIR:1" statusEnumId="SrsPending" requestedDate="2026-11-12 10:05:00" requestedByUserId="BOSS_MKT_AUDIENCE"
+            sourceRecordId="BOSS_MKT_IMP_FAIR:1" statusId="SrsPending" requestedDate="2026-11-12 10:05:00" requestedByUserId="BOSS_MKT_AUDIENCE"
             decidedDate="2026-11-12 10:05:00"/>
     <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_06" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_NOAH" fromDate="2026-11-12 10:05:00"
             statusId="CLPT_PENDING" preferredContactMechId="BOSS_MKT_CON_NOAH_EM" revision="1"/>
     <mantle.marketing.contact.SubscriptionRequest subscriptionRequestId="BOSS_MKT_SR_FAIR2" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_OLIVE"
             contactMechId="BOSS_MKT_CON_OLIVE_EM" organizationPartyId="ORG_ZIZI_RETAIL" purposeEnumId="PcpMarketingEmail" requestKindEnumId="SrkImport"
             sourceEnumId="PcsForm" evidenceDate="2026-11-08 14:00:00" evidenceText="Fall fair sign-up sheet: store news by email"
-            sourceRecordId="BOSS_MKT_IMP_FAIR:2" statusEnumId="SrsPending" requestedDate="2026-11-12 10:05:00" requestedByUserId="BOSS_MKT_AUDIENCE"
+            sourceRecordId="BOSS_MKT_IMP_FAIR:2" statusId="SrsPending" requestedDate="2026-11-12 10:05:00" requestedByUserId="BOSS_MKT_AUDIENCE"
             decidedDate="2026-11-12 10:05:00"/>
     <mantle.marketing.contact.ContactListParty contactListPartyId="BOSS_CLP_07" contactListId="BOSS_MKT_LIST_STORE" partyId="BOSS_MKT_CON_OLIVE" fromDate="2026-11-12 10:05:00"
             statusId="CLPT_PENDING" preferredContactMechId="BOSS_MKT_CON_OLIVE_EM" revision="1"/>
-    <mantle.marketing.contact.AudienceImportItem audienceImportId="BOSS_MKT_IMP_FAIR" rowNumber="1" proposedAction="match" matchedPartyId="BOSS_MKT_CON_NOAH"
-            matchReason="email" addressMasked="n***@zizi-customers.example" contactName="Noah Brandt" outcome="pending" partyId="BOSS_MKT_CON_NOAH"
+    <mantle.marketing.contact.AudienceImportItem audienceImportId="BOSS_MKT_IMP_FAIR" rowNumber="1" proposedActionCode="match" matchedPartyId="BOSS_MKT_CON_NOAH"
+            matchReasonCode="email" addressMasked="n***@zizi-customers.example" contactName="Noah Brandt" outcomeCode="pending" partyId="BOSS_MKT_CON_NOAH"
             subscriptionRequestId="BOSS_MKT_SR_FAIR1" attemptCount="1" appliedDate="2026-11-12 10:05:00"/>
-    <mantle.marketing.contact.AudienceImportItem audienceImportId="BOSS_MKT_IMP_FAIR" rowNumber="2" proposedAction="match" matchedPartyId="BOSS_MKT_CON_OLIVE"
-            matchReason="email" addressMasked="o***@zizi-customers.example" contactName="Olive Harper" exclusionCode="SUPPRESSED" outcome="pending"
+    <mantle.marketing.contact.AudienceImportItem audienceImportId="BOSS_MKT_IMP_FAIR" rowNumber="2" proposedActionCode="match" matchedPartyId="BOSS_MKT_CON_OLIVE"
+            matchReasonCode="email" addressMasked="o***@zizi-customers.example" contactName="Olive Harper" exclusionCode="SUPPRESSED" outcomeCode="pending"
             partyId="BOSS_MKT_CON_OLIVE" subscriptionRequestId="BOSS_MKT_SR_FAIR2" attemptCount="1" appliedDate="2026-11-12 10:05:00"/>
-    <mantle.marketing.contact.AudienceImportItem audienceImportId="BOSS_MKT_IMP_FAIR" rowNumber="3" proposedAction="exclude" addressMasked="o***"
-            contactName="Owen" exclusionCode="INVALID_ADDRESS" problemText="Email owen at home is not a valid address" outcome="invalid"
+    <mantle.marketing.contact.AudienceImportItem audienceImportId="BOSS_MKT_IMP_FAIR" rowNumber="3" proposedActionCode="exclude" addressMasked="o***"
+            contactName="Owen" exclusionCode="INVALID_ADDRESS" problemText="Email owen at home is not a valid address" outcomeCode="invalid"
             reasonCode="INVALID_ADDRESS" attemptCount="1" appliedDate="2026-11-12 10:05:00"/>
     <!-- ===== end of Marketing P4 ===== -->
 
@@ -361,7 +361,7 @@ along with this software (see the LICENSE.md file). If not, see
             profileName="Retail notices" channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="hello@retail.example"
             fromName="Ziziwork Retail" purposeEnumId="MtpTransactional" trackingPolicyEnumId="MtrNone" bounceDomain="bounce.retail.example"
             fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
-    <mantle.public.PublicSiteApp siteId="ZIZI_SHOP" appMountId="marketing" app="marketing" pathPrefix="/marketing" enabled="Y"
+    <mantle.public.PublicSiteApp siteId="ZIZI_SHOP" appMountId="marketing" appCode="marketing" pathPrefix="/marketing" enabled="Y"
             targetId="ORG_ZIZI_RETAIL"/>
     <mantle.marketing.contact.ContactListPolicy contactListPolicyId="BOSS_MKT_GARDEN_POLICY" contactListId="BOSS_MKT_LIST_GARDEN" fromDate="2026-10-01 09:00:00" publicOffer="Y"
             publicSiteId="ZIZI_SHOP" offerFromDate="2026-10-01 09:00:00" confirmEmailTemplateId="MT_BOSS_MKT_TPL_CONFIRM"/>
@@ -533,7 +533,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Maya: admitted on her confirmed subscription, welcomed, waiting three days (her next step later on) -->
     <mantle.marketing.automation.AutomationSourceEvent automationSourceEventId="BOSS_MKT_AEV_MAYA" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
             triggerEnumId="AtrSubscription" sourceKey="subscription:BOSS_MKT_SR_MAYA" sourceId="BOSS_MKT_SR_MAYA" partyId="BOSS_MKT_CON_MAYA"
-            eventDate="2026-10-06 11:00:00" filedDate="2026-10-06 11:05:00" statusEnumId="AseAdmitted"
+            eventDate="2026-10-06 11:00:00" filedDate="2026-10-06 11:05:00" statusId="AseAdmitted"
             automationEnrollmentId="BOSS_MKT_ENR_MAYA" processedDate="2026-10-06 11:05:00"/>
     <mantle.marketing.automation.AutomationEnrollment automationEnrollmentId="BOSS_MKT_ENR_MAYA" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
             partyId="BOSS_MKT_CON_MAYA" organizationPartyId="ORG_ZIZI_RETAIL" automationSourceEventId="BOSS_MKT_AEV_MAYA"
@@ -549,7 +549,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Olive: welcomed in October, then stopped at her request (the monthly newsletter only) before the tips -->
     <mantle.marketing.automation.AutomationSourceEvent automationSourceEventId="BOSS_MKT_AEV_OLIVE" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
             triggerEnumId="AtrSubscription" sourceKey="subscription:BOSS_MKT_SR_OLIVE" partyId="BOSS_MKT_CON_OLIVE"
-            eventDate="2026-10-05 10:00:00" filedDate="2026-10-05 10:05:00" statusEnumId="AseAdmitted"
+            eventDate="2026-10-05 10:00:00" filedDate="2026-10-05 10:05:00" statusId="AseAdmitted"
             automationEnrollmentId="BOSS_MKT_ENR_OLIVE" processedDate="2026-10-05 10:05:00"/>
     <mantle.marketing.automation.AutomationEnrollment automationEnrollmentId="BOSS_MKT_ENR_OLIVE" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
             partyId="BOSS_MKT_CON_OLIVE" organizationPartyId="ORG_ZIZI_RETAIL" automationSourceEventId="BOSS_MKT_AEV_OLIVE"
@@ -687,7 +687,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.marketing.lead.MarketingLeadCapture leadCaptureId="BOSS_MKT_LCAP_QUOTE_1" leadRuleId="BOSS_MKT_LRULE_QUOTE"
             organizationPartyId="ORG_ZIZI_RETAIL" sourceKindEnumId="MlcsFormSubmission" sourceId="BOSS_MKT_FSB_QUOTE_1"
             publicationId="BOSS_MKT_PUB_QUOTE" formResponseId="BOSS_MKT_FR_QUOTE_1" marketingCampaignId="BOSS_MKT_CMP_SPRING"
-            statusEnumId="MlcFailed" operationKey="mkt-lead:BOSS_MKT_LCAP_QUOTE_1" attemptCount="8" lastAttemptDate="2026-11-12 11:00:00"
+            statusId="MlcFailed" operationKey="mkt-lead:BOSS_MKT_LCAP_QUOTE_1" attemptCount="8" lastAttemptDate="2026-11-12 11:00:00"
             errorText="TEAM_UNAVAILABLE: Choose a current team of the organization as the queue" capturedDate="2026-11-10 11:00:00"/>
     <!-- ===== end of Marketing P13 ===== -->
 

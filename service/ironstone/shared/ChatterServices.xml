@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const organizations = new Set()
                 for (const mount of ec.entity.find('mantle.public.PublicSiteApp').condition('siteId', recordId).disableAuthz().list()) {
                     if (!mount.targetId) continue
-                    const store = mount.app === 'shop' ? ec.entity.find('mantle.product.store.ProductStore').condition('productStoreId', mount.targetId)
+                    const store = mount.appCode === 'shop' ? ec.entity.find('mantle.product.store.ProductStore').condition('productStoreId', mount.targetId)
                             .disableAuthz().one() : null
                     if (store?.organizationPartyId) organizations.add(store.organizationPartyId)
                     else organizations.add(mount.targetId)

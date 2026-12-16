@@ -85,6 +85,97 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PROJECT_CLIENT_ORH" entityName="mantle.order.OrderHeader" filterMap="({orderId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_ORI" entityName="mantle.order.OrderItem" filterMap="({orderId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_OIWE" entityName="mantle.order.OrderItemWorkEffort" filterMap="({orderId: '_NA_'})"/>
+        <!-- the children of orders, invoices and payments that carry their parent's organization fields (mr-mantle's organization
+            filters, Data-Model-Review D1): what both sides of an invoice share, of the client's own invoices as Invoice above; of an order
+            nothing, as of its header and lines; of a book's own records (holds, matches, schedules, messages, a payment's run, review,
+            deductions, checks) nothing, as a client has no book -->
+        <filters entityFilterId="BOSS_PC_InvoiceDueSchedule" entityName="mantle.account.invoice.InvoiceDueSchedule"
+                filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceContactMech" entityName="mantle.account.invoice.InvoiceContactMech"
+                filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceItemDetail" entityName="mantle.account.invoice.InvoiceItemDetail"
+                filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceItemAssoc" entityName="mantle.account.invoice.InvoiceItemAssoc"
+                filterMap="({invoiceToPartyId: ec.user.context.clientPartyIds || ['_NA_']})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceHold" entityName="mantle.account.invoice.InvoiceHold" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceEmailMessage" entityName="mantle.account.invoice.InvoiceEmailMessage" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceMatch" entityName="mantle.account.invoice.InvoiceMatch" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceMatchLine" entityName="mantle.account.invoice.InvoiceMatchLine" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceSchedule" entityName="mantle.account.invoice.InvoiceSchedule" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_InvoiceOccurrence" entityName="mantle.account.invoice.InvoiceScheduleOccurrence" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_LandedCostAllocation" entityName="mantle.account.invoice.LandedCostAllocation" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupplierBillSubmission" entityName="mantle.account.invoice.SupplierBillSubmission" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PaymentLifecycleEvent" entityName="mantle.account.payment.PaymentLifecycleEvent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PaymentReview" entityName="mantle.account.payment.PaymentReview" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PaymentRun" entityName="mantle.account.payment.PaymentRun" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PaymentRunItem" entityName="mantle.account.payment.PaymentRunItem" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PortalPaymentAttempt" entityName="mantle.account.payment.PortalPaymentAttempt" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Deduction" entityName="mantle.account.payment.Deduction" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_BankAccountCheck" entityName="mantle.account.method.BankAccountCheck" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderItemBilling" entityName="mantle.order.OrderItemBilling" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderItemParty" entityName="mantle.order.OrderItemParty" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderItemFormResponse" entityName="mantle.order.OrderItemFormResponse" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderPartParty" entityName="mantle.order.OrderPartParty" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderPartContactMech" entityName="mantle.order.OrderPartContactMech" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderPartTerm" entityName="mantle.order.OrderPartTerm" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderPromoCode" entityName="mantle.order.OrderPromoCode" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderEmailMessage" entityName="mantle.order.OrderEmailMessage" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderSystemMessage" entityName="mantle.order.OrderSystemMessage" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupplierPortalResponse" entityName="mantle.order.SupplierPortalResponse" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceAcceptance" entityName="mantle.order.purchase.ServiceAcceptance" filterMap="({organizationPartyId: '_NA_'})"/>
+        <!-- the rest of what the organization filters cover (mr-mantle 15-seed-initial/OrganizationFilters.xml) that a project client
+            never reads: an order's content, messages and holds, its returns, carts and checkouts, the approval facts, credit, accounts,
+            postings, budgets and tax, forecasts and opportunities, evidence, requirements, stock, store fulfillment and contracts,
+            shipments, campaigns and segments: nothing. Left to the other filters of the set or open, as before: approvals and their
+            decisions and the milestone approval facts (approve#MilestoneApproval checks the client itself), agreements, products,
+            categories, features, stores, facilities, time periods, contact lists, subscriptions and the organizations. -->
+        <filters entityFilterId="BOSS_PC_OrderContent" entityName="mantle.order.OrderContent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderCommunicationEvent" entityName="mantle.order.OrderCommunicationEvent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderHoldReason" entityName="mantle.order.OrderHoldReason" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_StoreCheckout" entityName="mantle.order.StoreCheckout" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_StoreCartAccess" entityName="mantle.order.StoreCartAccess" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ReturnHeader" entityName="mantle.order.return.ReturnHeader" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ReturnItem" entityName="mantle.order.return.ReturnItem" filterMap="({returnVendorPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ReturnItemBilling" entityName="mantle.order.return.ReturnItemBilling" filterMap="({returnVendorPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ReturnParty" entityName="mantle.order.return.ReturnParty" filterMap="({returnVendorPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ReturnEvent" entityName="mantle.order.return.ReturnEvent" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ReturnExceptionRequest" entityName="mantle.order.return.ReturnExceptionRequest" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PaymentRunApprovalFact" entityName="mantle.account.payment.PaymentRunApprovalFact" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PurchaseApprovalFact" entityName="mantle.order.purchase.PurchaseApprovalFact" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesApprovalFact" entityName="mantle.sales.policy.SalesApprovalFact" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_OrderChangeApprovalFact" entityName="mantle.request.support.OrderChangeApprovalFact" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CreditHoldRelease" entityName="mantle.account.billing.CreditHoldRelease" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FinancialAccount" entityName="mantle.account.financial.FinancialAccount" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AcctgTrans" entityName="mantle.ledger.transaction.AcctgTrans" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Budget" entityName="mantle.other.budget.Budget" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_BudgetItem" entityName="mantle.other.budget.BudgetItem" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_BudgetItemDetail" entityName="mantle.other.budget.BudgetItemDetail" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_BudgetParty" entityName="mantle.other.budget.BudgetParty" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_BudgetRevision" entityName="mantle.other.budget.BudgetRevision" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_BudgetRevisionImpact" entityName="mantle.other.budget.BudgetRevisionImpact" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_TaxStatement" entityName="mantle.other.tax.TaxStatement" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesForecast" entityName="mantle.sales.forecast.SalesForecast" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SalesOpportunity" entityName="mantle.sales.opportunity.SalesOpportunity" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EvidenceRetention" entityName="mantle.record.EvidenceRetention" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_EvidenceUse" entityName="mantle.record.EvidenceUse" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Requirement" entityName="mantle.request.requirement.Requirement" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AssetDetail" entityName="mantle.product.asset.AssetDetail" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PhysicalInventory" entityName="mantle.product.asset.PhysicalInventory" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PhysicalInventoryCount" entityName="mantle.product.asset.PhysicalInventoryCount" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AssetIssuance" entityName="mantle.product.issuance.AssetIssuance" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_AssetReceipt" entityName="mantle.product.receipt.AssetReceipt" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_StoreDownloadGrant" entityName="mantle.product.store.StoreDownloadGrant" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_StoreItemFulfillment" entityName="mantle.product.store.StoreItemFulfillment" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_StoreRecurringContract" entityName="mantle.product.subscription.StoreRecurringContract" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_StoreRenewalOccurrence" entityName="mantle.product.subscription.StoreRenewalOccurrence" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Shipment" entityName="mantle.shipment.Shipment" filterMap="({fromPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ShipmentItemSource" entityName="mantle.shipment.ShipmentItemSource" filterMap="({vendorPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ShipmentPackageLabel" entityName="mantle.shipment.ShipmentPackageLabel" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ShipmentPackageRouteSeg" entityName="mantle.shipment.ShipmentPackageRouteSeg" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ShipmentPickException" entityName="mantle.shipment.ShipmentPickException" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ShippingGatewayRequest" entityName="mantle.shipment.carrier.ShippingGatewayRequest" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketingCampaign" entityName="mantle.marketing.campaign.MarketingCampaign" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_MarketSegment" entityName="mantle.marketing.segment.MarketSegment" filterMap="({ownerPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WEB" entityName="mantle.work.effort.WorkEffortBilling" filterMap="({workEffortId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WEI" entityName="mantle.work.effort.WorkEffortInvoice" filterMap="({workEffortId: '_NA_'})"/>
         <!-- time: none until the client states of P10b (a project that shares its hours, without rates) -->

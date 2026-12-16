@@ -123,7 +123,7 @@ feature("a reader sees only the entries their owner grants; SalesAnalysis is Sal
         const salesAnalysis = system(() =>
             Array.from(ec.entity.find("ironstone.insights.ReportCatalogEntry").list())
                 .filter(row => /SalesAnalysis/.test(row.entryId + " " + (row.routePath || "") + " " + (row.catalogueKey || "")))
-                .map(row => row.entryId + " " + row.ownerApp + " " + row.routePath)
+                .map(row => row.entryId + " " + row.ownerAppCode + " " + row.routePath)
                 .sort()
         )
         return {

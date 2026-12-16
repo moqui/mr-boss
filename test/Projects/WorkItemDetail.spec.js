@@ -120,7 +120,7 @@ function issueTracker() {
     const key = Date.now().toString(36)
     const siteId = smithy.site("BWI" + key)
     smithy.make("mantle.public.PublicSiteHost", { hostname: "issues-" + key + ".boss.test", siteId, canonical: "Y" })
-    smithy.make("mantle.public.PublicSiteParty", { siteId, partyId: ec.user.userAccount.partyId, state: "active", role: "owner", revision: 1 })
+    smithy.make("mantle.public.PublicSiteParty", { siteId, partyId: ec.user.userAccount.partyId, statusId: "PspActive", roleEnumId: "PsroOwner", revision: 1 })
     const groupId = smithy.run("mantle.smithy.SmithyServices.create#Group", { siteId, pathSegment: "boss-issues", visibility: "public" }).groupId
     const repositoryId = smithy.run("mantle.smithy.SmithyServices.create#Repository", { siteId, groupId, slug: "code", visibility: "public", repositoryKind: "db" }).repositoryId
     smithy.run("mantle.smithy.SmithyServices.update#Repository", { input: { siteId, repositoryId, issuesEnabled: true,
@@ -187,8 +187,8 @@ feature("a confidential issue's task is nowhere for the tracker's project manage
         })
         const manager = as("joe.developer", look)
         // the same user made an Owner of the repository, as its Members tab makes one: Mantle puts him on the companion project
-        tracker.smithy.make("mantle.public.PublicSiteParty", { siteId: tracker.siteId, partyId: joe, state: "active", role: "member", revision: 1 })
-        tracker.smithy.make("mantle.public.PublicSiteProfile", { siteId: tracker.siteId, partyId: joe, handle: "joedev", displayName: "Joe", discoverability: "public", revision: 1 })
+        tracker.smithy.make("mantle.public.PublicSiteParty", { siteId: tracker.siteId, partyId: joe, statusId: "PspActive", roleEnumId: "PsroMember", revision: 1 })
+        tracker.smithy.make("mantle.public.PublicSiteProfile", { siteId: tracker.siteId, partyId: joe, handle: "joedev", displayName: "Joe", discoverabilityEnumId: "PpdPublic", revision: 1 })
         tracker.smithy.run("mantle.smithy.SmithyServices.set#RepositoryMember", { input: { siteId: tracker.siteId, repositoryId: tracker.repositoryId, handle: "joedev", role: "owner" } })
         return { manager, owner: as("joe.developer", look), admin: look() }
     },

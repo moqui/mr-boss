@@ -151,7 +151,6 @@ function run(op, parameters) {
         const identifications = list(P + "ProductIdentification", {productId: p.productId})
         result.identifierRows = identifications.filter(row => row.isOther !== "Y").map(withDates)
         result.otherIdentifierRows = identifications.filter(row => row.isOther === "Y").map(withDates)
-        result.legacyDimensionRows = list(P + "ProductDimension", {productId: p.productId}).map(withDates)
         result.variantRows = list(P + "ProductAssoc", {productId: p.productId, productAssocTypeEnumId: "PatVariant"})
             .filter(current)
             .filter(row => visible(row.toProductId))

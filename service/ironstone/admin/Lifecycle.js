@@ -68,7 +68,8 @@ function participants() {
                 ec.logger.error("Lifecycle participant " + row.participantKey + " names " + problem)
                 continue
             }
-            valid.push(row)
+            // as the services answer it: the row's ownerAppCode and resourceKindCode (Data-Model-Review #31) by their former names
+            valid.push(Object.assign({}, lib.map(row), {ownerApp: row.ownerAppCode ?? null, resourceKind: row.resourceKindCode ?? null}))
         } catch (error) {
             ec.logger.error("Lifecycle participant " + row.participantKey + " was not read: " + error.message)
         }

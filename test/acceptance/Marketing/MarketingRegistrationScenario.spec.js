@@ -111,8 +111,8 @@ function seller(key, approvalOn) {
         mantle.make("mantle.public.PublicSite", {
             siteId: site,
             name: "Scenario " + key,
-            state: "published",
-            registrationMode: "closed",
+            statusId: "PsiPublished",
+            registrationModeEnumId: "PrmClosed",
             locale: "en",
             timeZone: "UTC",
             policyRevision: 1,
@@ -122,7 +122,7 @@ function seller(key, approvalOn) {
         mantle.make("mantle.public.PublicSiteApp", {
             siteId: site,
             appMountId: "marketing",
-            app: "marketing",
+            appCode: "marketing",
             pathPrefix: "/marketing",
             enabled: "Y",
             targetId: org
@@ -252,7 +252,7 @@ spec({
             ec.service
                 .sync()
                 .name("update#mantle.public.PublicSite")
-                .parameters({siteId: "ZIZI_SHOP", state: "published"})
+                .parameters({siteId: "ZIZI_SHOP", statusId: "PsiPublished"})
                 .disableAuthz()
                 .call()
         })

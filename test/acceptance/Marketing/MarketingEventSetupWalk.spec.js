@@ -34,7 +34,7 @@ spec({
         login("john.doe")
         // the shop's site is published for the walk (the demo leaves it to be published)
         system(() =>
-            ec.service.sync().name("update#mantle.public.PublicSite").parameters({siteId: site, state: "published"}).call()
+            ec.service.sync().name("update#mantle.public.PublicSite").parameters({siteId: site, statusId: "PsiPublished"}).call()
         )
         // registration questions an author builds and publishes in Surveys (the shared builder's services)
         const form = as(users.author, "mantle.party.FormDefinitionServices.create#Form", {

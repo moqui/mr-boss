@@ -690,7 +690,7 @@ feature(
             attempt(
                 "supplier profile",
                 "mantle.party.SupplierServices.store#SupplierProfile",
-                {organizationPartyId: org, supplierPartyId: "BOSS_ACCT_SUPPLIER", selfBillingIndicator: "Y"},
+                {organizationPartyId: org, supplierPartyId: "BOSS_ACCT_SUPPLIER", isSelfBilling: "Y"},
                 ["finance.ap"],
                 ["finance.ar"]
             )

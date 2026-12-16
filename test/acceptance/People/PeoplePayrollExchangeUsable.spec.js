@@ -48,7 +48,7 @@ spec({
                 groupName: "Walk external processing",
                 currencyUomId: "USD",
                 timePeriodTypeId: "PayrollMonth",
-                firstPeriodFromDate: from,
+                firstPeriodFromDay: from,
                 periodsPerYear: 12,
                 payDateOffsetDays: 0,
                 prorationEnumId: "PprCalendarDays",
@@ -72,7 +72,7 @@ spec({
             call("create#mantle.humanres.payroll.PayrollGroupPeriod", {
                 payrollGroupId: state.group,
                 timePeriodId: state.period,
-                payDate: today()
+                payDay: today()
             })
             call("create#mantle.humanres.payroll.PayrollStructure", {
                 payrollStructureId: prefix + "_STRUCT",
@@ -100,7 +100,7 @@ spec({
                 timePeriodId: state.period,
                 inputTypeEnumId: "PitWorked",
                 inputName: "workedHours",
-                inputDate: from,
+                inputDay: from,
                 quantity: "7.5",
                 quantityUomId: "TF_hr",
                 statusId: "PinApproved",

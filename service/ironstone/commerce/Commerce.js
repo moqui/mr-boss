@@ -13,6 +13,8 @@
 // permission), areas (the menu areas whose authorization is a capability), recordKinds (a kind of record: its read and,
 // once built, its screen), searchFinds (the palette), choiceSources (the drop-downs) and linkPaths (sharedLinks).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
+// a site's state as its word (PublicSite.statusId)
+const words = () => ec.resource.script("component://mr-mantle/service/mantle/public/PublicWords.js")
 const {find, one, rows, denied, call} = lib
 const access = lib.access
 
@@ -323,9 +325,9 @@ function readSite(siteId) {
     if (!site) return null
     const mounts = rows("mantle.public.PublicSiteApp", {siteId}).filter(mount => mount.targetId)
     const stores = mounts
-        .filter(mount => mount.app === "shop" && one("mantle.product.store.ProductStore", {productStoreId: mount.targetId}))
+        .filter(mount => mount.appCode === "shop" && one("mantle.product.store.ProductStore", {productStoreId: mount.targetId}))
         .map(mount => mount.targetId)
-    const owners = mounts.filter(mount => mount.app !== "shop" && isInternal(mount.targetId)).map(mount => mount.targetId)
+    const owners = mounts.filter(mount => mount.appCode !== "shop" && isInternal(mount.targetId)).map(mount => mount.targetId)
     const hosts = rows("mantle.public.PublicSiteHost", {siteId}).map(host => host.hostname)
     return {
         owners: Array.from(new Set(owners)),
@@ -333,7 +335,7 @@ function readSite(siteId) {
         // a store-limited staff member reaches a site only through one of their stores
         storeBound: true,
         label: site.name || siteId,
-        detail: [hosts.join(", "), site.state].filter(Boolean).join(" · ")
+        detail: [hosts.join(", "), words().wordOf("siteStatus", site.statusId)].filter(Boolean).join(" · ")
     }
 }
 // A store's order (open: a cart): its vendors and its store. An order of no store is not Commerce's.
@@ -568,7 +570,7 @@ const choiceSources = {
                   new Set(
                       Array.from(
                           find("mantle.public.PublicSiteApp")
-                              .condition("app", "shop")
+                              .condition("appCode", "shop")
                               .condition("targetId", "in", storeIds)
                               .list()
                       ).map(row => row.siteId)
@@ -611,7 +613,7 @@ const choiceSources = {
     // P4: a menu item's or redirect's destination on a site of the user's stores, by its kind: the store's published products,
     // its categories, the site's published pages or its apps (paths and other websites are typed, not chosen)
     destinations: (userScope, term, selected, p) => {
-        const mount = p.siteId ? rows("mantle.public.PublicSiteApp", {siteId: p.siteId, app: "shop"})[0] : null
+        const mount = p.siteId ? rows("mantle.public.PublicSiteApp", {siteId: p.siteId, appCode: "shop"})[0] : null
         if (!mount?.targetId || !storeIn(userScope, mount.targetId)) return []
         const type = p.destinationTypeEnumId
         if (type === "SdtProduct") {
@@ -643,7 +645,7 @@ const choiceSources = {
         if (type === "SdtMount")
             return rows("mantle.public.PublicSiteApp", {siteId: p.siteId})
                 .filter(row => row.enabled === "Y")
-                .map(row => ({value: row.appMountId, label: row.app + " (" + row.pathPrefix + ")"}))
+                .map(row => ({value: row.appMountId, label: row.appCode + " (" + row.pathPrefix + ")"}))
         return []
     }
 }

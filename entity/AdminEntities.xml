@@ -16,7 +16,9 @@ along with this software (see the LICENSE.md file). If not, see
     (impl-admin §4, P2, F32; design-admin §14) are the framework's since mr-moqui plans/archive/Admin-Screens-Down.md A6: moqui.server
     ReadinessProvider, RefreshOperation and SettingsEntry, which each owner seeds in its own setup data and
     org.moqui.admin.ReadinessServices reads. Insights P4 has its records (ReportCatalogEntry, MetricRegistration); Admin P6 the
-    lifecycle participants after them. -->
+    lifecycle participants after them. The words the code owns (an owner app, a purpose, an aggregation, a unit policy, a
+    resource kind) are *Code fields and a descriptor's version is descriptorRevision (mr-moqui plans/Data-Model-Review.md #31);
+    the registry services answer them by their former names (Registry.js registered, Lifecycle.js participants). -->
 <entities xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-entity-definition.xsd">
     <!-- Insights' registries (impl-insights §4, P4; design-insights §6.1, §6.2): the report catalog and the metric registrations
         of the domain report services, BOSS seed records each owner fills in its own block of BossSetupData12DeliveryAlertsAndFlows.xml. They hold navigation
@@ -28,11 +30,11 @@ along with this software (see the LICENSE.md file). If not, see
             app that shows the report mounts the owner's route. The entry grants nothing.</description>
         <field name="entryId" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the report
             (CustomerService.ServiceLevelCompliance); pins and saved references keep it</description></field>
-        <field name="version" type="number-integer"/>
-        <field name="ownerApp" type="text-short"><description>The one owner of the report (Sales, Accounting, ...)</description></field>
+        <field name="descriptorRevision" type="number-integer"/>
+        <field name="ownerAppCode" type="text-short"><description>The one owner of the report (Sales, Accounting, ...)</description></field>
         <field name="title" type="text-medium"/>
         <field name="description" type="text-long"><description>What it answers, in the owner's words</description></field>
-        <field name="purpose" type="text-short"><description>The business purpose it is grouped by (Service, Sales, Finance,
+        <field name="purposeCode" type="text-short"><description>The business purpose it is grouped by (Service, Sales, Finance,
             Inventory, Production, Projects, Catalog, Purchasing)</description></field>
         <field name="basis" type="text-medium"><description>Its date or status basis, as the owner states it</description></field>
         <field name="routePath" type="text-medium"><description>The canonical owner route, a path under /qapps, which may carry fixed
@@ -66,9 +68,9 @@ along with this software (see the LICENSE.md file). If not, see
             (business.metricId and metricVersion); a dataset definition may carry its own descriptor (body.business). The
             comparison rules of design §6.3 are its unit, aggregation and exclusion fields.</description>
         <field name="metricId" type="id-long" is-pk="true"><description>The owner, a dot and the measure (Sales.Orders)</description></field>
-        <field name="version" type="number-integer"><description>Raised when its meaning changes; a panel naming an older
+        <field name="descriptorRevision" type="number-integer"><description>Raised when its meaning changes; a panel naming an older
             version is told</description></field>
-        <field name="ownerApp" type="text-short"/>
+        <field name="ownerAppCode" type="text-short"/>
         <field name="title" type="text-medium"/>
         <field name="description" type="text-long"/>
         <field name="serviceName" type="text-medium"><description>The registered domain report service that computes it</description></field>
@@ -78,11 +80,11 @@ along with this software (see the LICENSE.md file). If not, see
         <field name="recordKey" type="text-medium"/>
         <field name="dateBasis" type="text-medium"/>
         <field name="statusBasis" type="text-medium"/>
-        <field name="aggregation" type="text-short"><description>count, sum, ratio or snapshot: a ratio is recomputed from its
+        <field name="aggregationCode" type="text-short"><description>count, sum, ratio or snapshot: a ratio is recomputed from its
             numerator and denominator, a snapshot never summed across dates</description></field>
         <field name="numerator" type="text-medium"/>
         <field name="denominator" type="text-medium"/>
-        <field name="unitPolicy" type="text-short"><description>currency (native currencies apart, never summed across
+        <field name="unitPolicyCode" type="text-short"><description>currency (native currencies apart, never summed across
             currencies), quantity (by product unit), percent, hours or count</description></field>
         <field name="additiveDimensions" type="text-medium"/>
         <field name="nonAdditiveDimensions" type="text-medium"/>
@@ -111,8 +113,8 @@ along with this software (see the LICENSE.md file). If not, see
             the viewer, answers the count by the same query as the worklist the route opens with its filter.</description>
         <field name="providerKey" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the worklist
             (Purchasing.DraftOrders)</description></field>
-        <field name="version" type="number-integer"/>
-        <field name="ownerApp" type="text-short"><description>The app that owns the worklist and its query</description></field>
+        <field name="descriptorRevision" type="number-integer"/>
+        <field name="ownerAppCode" type="text-short"><description>The app that owns the worklist and its query</description></field>
         <field name="title" type="text-medium"><description>The card's label, the owner's own (Draft orders)</description></field>
         <field name="description" type="text-long"><description>What the count holds, in the owner's words</description></field>
         <field name="countService" type="text-medium"><description>The owner's service whose answer holds the count, called as
@@ -148,11 +150,11 @@ along with this software (see the LICENSE.md file). If not, see
             owner's services check their own permission and the new owner. The registration grants nothing.</description>
         <field name="participantKey" type="id-long" is-pk="true"><description>The owner app, a dot and the kind
             (commons.drives)</description></field>
-        <field name="version" type="number-integer"/>
-        <field name="ownerApp" type="text-short"/>
+        <field name="descriptorRevision" type="number-integer"/>
+        <field name="ownerAppCode" type="text-short"/>
         <field name="title" type="text-medium"/>
         <field name="description" type="text-long"/>
-        <field name="resourceKind" type="text-short"><description>drive, mailAccount, calendar, contactBook, assignment,
+        <field name="resourceKindCode" type="text-short"><description>drive, mailAccount, calendar, contactBook, assignment,
             schedule</description></field>
         <field name="lookupService" type="text-medium"><description>What a user owns (define#OwnedResourceLookup)</description></field>
         <field name="transferService" type="text-medium"><description>One resource to a new owner
@@ -180,8 +182,8 @@ along with this software (see the LICENSE.md file). If not, see
             parameters. A step stores the target's id and values for its parameters, never a path.</description>
         <field name="targetId" type="id-long" is-pk="true"><description>Stable: the owner app, a dot and the worklist
             (Commerce.Orders)</description></field>
-        <field name="version" type="number-integer"/>
-        <field name="ownerApp" type="text-short"><description>The app that owns the worklist</description></field>
+        <field name="descriptorRevision" type="number-integer"/>
+        <field name="ownerAppCode" type="text-short"><description>The app that owns the worklist</description></field>
         <field name="title" type="text-medium"><description>The worklist's name, the owner's own (Store orders)</description></field>
         <field name="description" type="text-long"><description>What opening it shows, in the owner's words</description></field>
         <field name="routePath" type="text-medium"><description>The worklist's canonical owner route, a path under /qapps</description></field>
@@ -206,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
             (design §11 SourceOwners). The row grants nothing.</description>
         <field name="datasetId" type="id-long" is-pk="true"><description>The report engine's dataset definition id
             (mantle-sales-orders)</description></field>
-        <field name="version" type="number-integer"/>
+        <field name="descriptorRevision" type="number-integer"/>
         <field name="domainOwner" type="text-short"><description>The app whose records the dataset reads (Sales, Commerce,
             Customer Service, Warehouse)</description></field>
         <field name="classEnumId" type="id"><description>Business operations, costs and margins, or People and payroll</description></field>

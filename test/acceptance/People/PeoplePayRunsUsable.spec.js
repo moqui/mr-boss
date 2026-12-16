@@ -52,7 +52,7 @@ spec({
                 groupName: "Walk monthly staff",
                 currencyUomId: "USD",
                 timePeriodTypeId: "PayrollMonth",
-                firstPeriodFromDate: "2026-12-01",
+                firstPeriodFromDay: "2026-12-01",
                 periodsPerYear: 12,
                 payDateOffsetDays: 0,
                 prorationEnumId: "PprCalendarDays",
@@ -76,7 +76,7 @@ spec({
             call("create#mantle.humanres.payroll.PayrollGroupPeriod", {
                 payrollGroupId: state.group,
                 timePeriodId: state.december,
-                payDate: "2026-12-31"
+                payDay: "2026-12-31"
             })
             const component = (code, kind, term) => {
                 const payrollComponentId = prefix + "_C_" + code
@@ -217,14 +217,14 @@ spec({
                 )
             }
             const worked = {inputTypeEnumId: "PitWorked", inputName: "workedHours", quantityUomId: "TF_hr"}
-            input("rafael", Object.assign({inputDate: "2026-12-01", quantity: "8"}, worked))
-            input("rafael", Object.assign({inputDate: "2026-12-02", quantity: "8"}, worked))
-            input("tomas", Object.assign({inputDate: "2026-12-01", quantity: "8"}, worked))
+            input("rafael", Object.assign({inputDay: "2026-12-01", quantity: "8"}, worked))
+            input("rafael", Object.assign({inputDay: "2026-12-02", quantity: "8"}, worked))
+            input("tomas", Object.assign({inputDay: "2026-12-01", quantity: "8"}, worked))
             input("tomas", {
                 inputTypeEnumId: "PitPieces",
                 inputName: "pieces",
                 quantityUomId: "OTH_ea",
-                inputDate: "2026-12-01",
+                inputDay: "2026-12-01",
                 quantity: "100"
             })
         })

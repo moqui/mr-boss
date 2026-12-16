@@ -145,11 +145,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <form-single name="OperatorPass" transition="saveReading"
                                                             map="{qualityInspectionId:qualityInspectionId,
                                                                 inspectionTemplateItemId:nextStep.inspectionTemplateItemId,
-                                                                sampleNumber:nextStep.sampleNumber, passIndicator:'Y'}">
+                                                                sampleNumber:nextStep.sampleNumber, passed:'Y'}">
                                                         <field name="qualityInspectionId"><default-field><hidden/></default-field></field>
                                                         <field name="inspectionTemplateItemId"><default-field><hidden/></default-field></field>
                                                         <field name="sampleNumber"><default-field><hidden/></default-field></field>
-                                                        <field name="passIndicator"><default-field><hidden/></default-field></field>
+                                                        <field name="passed"><default-field><hidden/></default-field></field>
                                                         <field name="submit">
                                                             <default-field title=""><submit text="Pass" icon="sym_o_check"/></default-field>
                                                         </field>
@@ -157,11 +157,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <form-single name="OperatorFail" transition="saveReading"
                                                             map="{qualityInspectionId:qualityInspectionId,
                                                                 inspectionTemplateItemId:nextStep.inspectionTemplateItemId,
-                                                                sampleNumber:nextStep.sampleNumber, passIndicator:'N'}">
+                                                                sampleNumber:nextStep.sampleNumber, passed:'N'}">
                                                         <field name="qualityInspectionId"><default-field><hidden/></default-field></field>
                                                         <field name="inspectionTemplateItemId"><default-field><hidden/></default-field></field>
                                                         <field name="sampleNumber"><default-field><hidden/></default-field></field>
-                                                        <field name="passIndicator"><default-field><hidden/></default-field></field>
+                                                        <field name="passed"><default-field><hidden/></default-field></field>
                                                         <field name="submit">
                                                             <default-field title="">
                                                                 <submit text="Fail" icon="sym_o_close" type="danger"/>
@@ -581,7 +581,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <text-line size="10"/>
                                                 </default-field>
                                             </field>
-                                            <field name="passIndicator">
+                                            <field name="passed">
                                                 <conditional-field condition="readingTypeEnumId == 'QrtNumeric'" title="">
                                                     <ignored/>
                                                 </conditional-field>

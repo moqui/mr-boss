@@ -539,7 +539,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const milestoneRows = milestoneBills.map((web) => {
                     const milestone = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', web.workEffortId).one()
                     const item = items.find((one) => one.invoiceItemSeqId === web.invoiceItemSeqId)
-                    const oib = Array.from(ec.entity.find('mantle.order.OrderItemBilling').condition({invoiceId: invoiceId, invoiceItemSeqId: web.invoiceItemSeqId}).list())[0]
+                    // the line's billing link of this invoice, already found readable: a client's filter reads no order child (BOSS_PC_OrderItemBilling)
+                    const oib = Array.from(ec.entity.find('mantle.order.OrderItemBilling').condition({invoiceId: invoiceId, invoiceItemSeqId: web.invoiceItemSeqId}).disableAuthz().list())[0]
                     const orderItem = oib ? ec.entity.find('mantle.order.OrderItem').condition({orderId: oib.orderId, orderItemSeqId: oib.orderItemSeqId}).one() : null
                     return {invoiceItemSeqId: web.invoiceItemSeqId, workEffortId: web.workEffortId, milestoneName: milestone?.workEffortName || web.workEffortId,
                         milestoneUrl: '/qapps/Projects/Projects/MilestoneDetail?workEffortId=' + encodeURIComponent(web.workEffortId),

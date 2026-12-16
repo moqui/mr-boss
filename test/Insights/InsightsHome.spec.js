@@ -89,7 +89,7 @@ const specProviders = [
 ]
 function removeSpecData() {
     system(() => {
-        ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerApp", specOwner).deleteAll()
+        ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerAppCode", specOwner).deleteAll()
         ec.entity
             .find("moqui.security.UserPreference")
             .condition("userId", "in", userIds)
@@ -121,7 +121,7 @@ spec({
                     .name("create#ironstone.insights.AttentionProvider")
                     .parameters({
                         providerKey: specOwner + "." + provider.key,
-                        ownerApp: specOwner,
+                        ownerAppCode: specOwner,
                         title: "Spec " + provider.key,
                         countService: provider.service,
                         countParameters: provider.parameters ? JSON.stringify(provider.parameters) : null,
@@ -206,7 +206,7 @@ feature("the registered providers name existing services and owner screens, and 
     when() {
         const rows = system(() =>
             Array.from(
-                ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerApp", "not-equals", specOwner).list()
+                ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerAppCode", "not-equals", specOwner).list()
             )
         )
         const problems = []

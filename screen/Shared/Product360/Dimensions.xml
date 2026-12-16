@@ -153,35 +153,6 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </widgets>
                         </section>
-                        <container-box>
-                            <box-header title="Legacy dimensions (read only)"/>
-                            <box-body>
-                                <form-list name="LegacyDimensions" list="detail.legacyDimensionRows" skip-form="true" paginate="false">
-                                    <field name="dimensionTypeEnumId">
-                                        <header-field title="Type"/>
-                                        <default-field>
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <field name="value">
-                                        <header-field title="Value"/>
-                                        <default-field>
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <field name="uomId">
-                                        <header-field title="Unit"/>
-                                        <default-field>
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <columns type="mobile">
-                                        <column><field-ref name="dimensionTypeEnumId"/></column>
-                                        <column><field-ref name="value"/></column>
-                                    </columns>
-                                </form-list>
-                            </box-body>
-                        </container-box>
                     </box-body>
                 </container-box>
             </widgets>

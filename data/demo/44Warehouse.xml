@@ -184,7 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
         once a year on December 31, and a bin when its stock reaches zero -->
     <mantle.facility.CountSchedule countScheduleId="BOSS_WH_CS_PICK" organizationPartyId="ORG_ZIZI_RETAIL"
             facilityId="ZIRET_WH" locationTypeEnumId="FltPick" scheduleKindEnumId="CskPeriodic" frequencyDays="30"
-            countModeEnumId="CntModeCycle" blindIndicator="Y" assigneePartyId="BOSS_WH_COUNT"
+            countModeEnumId="CntModeCycle" isBlind="Y" assigneePartyId="BOSS_WH_COUNT"
             fromDate="2026-01-01 00:00:00" changeReason="Warehouse demo: pick faces counted monthly"/>
     <mantle.facility.CountSchedule countScheduleId="BOSS_WH_CS_ANNUAL" organizationPartyId="ORG_ZIZI_RETAIL"
             facilityId="ZIRET_WH" scheduleKindEnumId="CskAnnual" annualMonth="12" annualDay="31" countModeEnumId="CntModeFull"
@@ -287,8 +287,8 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.Product productId="BOSS_WH_PACKED" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Pack demo hinge" ownerPartyId="ORG_ZIZI_RETAIL"
             amountUomId="OTH_ea"/>
-    <mantle.product.ProductDimension productId="BOSS_WH_PACKED" dimensionTypeId="ShippingWeight" value="0.5"
-            valueUomId="WT_lb"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_PACKED_WT" productId="BOSS_WH_PACKED"
+            uomDimensionTypeId="ShippingWeight" value="0.5" uomId="WT_lb"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_PACK_STOCK" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstAvailable" productId="BOSS_WH_PACKED" facilityId="ZIRET_WH" locationSeqId="01020201"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
@@ -564,8 +564,8 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.Product productId="BOSS_WH_SHIPPED" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Ship demo bracket" ownerPartyId="ORG_ZIZI_RETAIL"
             amountUomId="OTH_ea"/>
-    <mantle.product.ProductDimension productId="BOSS_WH_SHIPPED" dimensionTypeId="ShippingWeight" value="1"
-            valueUomId="WT_lb"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_WH_SHIPPED_WT" productId="BOSS_WH_SHIPPED"
+            uomDimensionTypeId="ShippingWeight" value="1" uomId="WT_lb"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_SHIP_STOCK" assetTypeEnumId="AstTpInventory" classEnumId="AsClsInventoryFin"
             statusId="AstAvailable" productId="BOSS_WH_SHIPPED" facilityId="ZIRET_WH" locationSeqId="01020201"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="Y" quantityOnHandTotal="0" availableToPromiseTotal="0"
@@ -666,7 +666,7 @@ along with this software (see the LICENSE.md file). If not, see
             productId="BOSS_WH_SHEET" effectiveDate="2026-09-15 12:00:00" quantityOnHandDiff="-12"
             availableToPromiseDiff="-12" assetIssuanceId="BOSS_WH_SHEET_ISS" shipmentId="BOSS_WH_SHIP_SHEET_OUT"/>
     <mantle.product.asset.PhysicalInventory physicalInventoryId="BOSS_WH_SHEET_SCRAP" organizationPartyId="ORG_ZIZI_RETAIL" statusId="PIComplete"
-            facilityId="ZIRET_WH" physicalInventoryDate="2026-09-20 12:00:00" scrapIndicator="Y"
+            facilityId="ZIRET_WH" physicalInventoryDate="2026-09-20 12:00:00" isScrap="Y"
             comments="Torn sheet scrapped"/>
     <mantle.product.asset.AssetDetail assetDetailId="BOSS_WH_SHEET_SCRAP" organizationPartyId="ORG_ZIZI_RETAIL" assetId="BOSS_WH_SHEET_STOCK"
             productId="BOSS_WH_SHEET" effectiveDate="2026-09-20 12:00:00" quantityOnHandDiff="-0.5"

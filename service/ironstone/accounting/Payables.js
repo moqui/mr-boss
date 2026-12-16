@@ -165,7 +165,7 @@ function supplierContext(parameters) {
     const profileRow = row =>
         Object.assign(policy.display(row), {
             termText: row.settlementTermId ? terms[row.settlementTermId] || row.settlementTermId : ec.l10n.localize("Organization's default"),
-            selfBillingText: row.selfBillingIndicator === "Y" ? ec.l10n.localize("Self-billed") : ec.l10n.localize("Supplier bills")
+            selfBillingText: row.isSelfBilling === "Y" ? ec.l10n.localize("Self-billed") : ec.l10n.localize("Supplier bills")
         })
     const supplierDetail = {
         supplierPartyId,
@@ -206,7 +206,7 @@ function supplierContext(parameters) {
         supplierLinkParameters: {organizationPartyId: scope.organizationPartyId, supplierPartyId},
         termsValue: {
             settlementTermId: profile?.settlementTermId || "",
-            selfBillingIndicator: profile?.selfBillingIndicator || "N"
+            isSelfBilling: profile?.isSelfBilling || "N"
         }
     }
 }

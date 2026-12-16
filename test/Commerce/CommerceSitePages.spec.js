@@ -75,7 +75,7 @@ feature("PageRoute shows a published page's values to the designer without Save,
         const page = system(() =>
             ec.entity
                 .find("mantle.public.PublicSitePage")
-                .condition({siteId: ids.siteId, pageRole: "returns"})
+                .condition({siteId: ids.siteId, pageRoleEnumId: "PsprReturns"})
                 .disableAuthz()
                 .one()
         )

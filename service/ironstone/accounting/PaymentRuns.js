@@ -22,10 +22,7 @@ function runs(parameters) {
     const ids = list.map(row => row.paymentRunId)
     const items = ids.length
         ? array(
-              policy
-                  .find("mantle.account.payment.PaymentRunItem", {selectedIndicator: "Y"})
-                  .condition("paymentRunId", "in", ids)
-                  .list()
+              policy.find("mantle.account.payment.PaymentRunItem", {isSelected: "Y"}).condition("paymentRunId", "in", ids).list()
           )
         : []
     const methodIds = [...new Set(list.map(row => row.paymentMethodId).filter(Boolean))]
@@ -102,8 +99,8 @@ function runContext(parameters) {
             // People P27 (AC-23): the run's payroll bills, for a reader without PAYROLL_VIEW one masked amount
             payrollMaskedText: run.payrollMaskedCount ? money(run.payrollMaskedTotal, run.currencyUomId) : null
         }),
-        selectedItems: items.filter(row => row.selectedIndicator === "Y"),
-        excludedItems: items.filter(row => row.selectedIndicator !== "Y"),
+        selectedItems: items.filter(row => row.isSelected === "Y"),
+        excludedItems: items.filter(row => row.isSelected !== "Y"),
         runCapabilities: capabilities,
         // a form submitted once: a resubmitted execute is answered as the first
         executeOperationKey: lib.operationKey("RUN"),

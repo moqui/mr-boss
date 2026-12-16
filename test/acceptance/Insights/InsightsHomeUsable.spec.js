@@ -30,7 +30,7 @@ function render(user, path, parameters = {}, mode = "qvt") {
 }
 function removeSpecData() {
     system(() => {
-        ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerApp", "InsightsUsable").deleteAll()
+        ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerAppCode", "InsightsUsable").deleteAll()
         ec.entity
             .find("moqui.security.UserPreference")
             .condition("userId", "in", userIds)
@@ -136,7 +136,7 @@ feature("a provider that fails names itself on its own card while the others sho
                 .name("create#ironstone.insights.AttentionProvider")
                 .parameters({
                     providerKey: "InsightsUsable.Broken",
-                    ownerApp: "InsightsUsable",
+                    ownerAppCode: "InsightsUsable",
                     title: "Broken count",
                     countService: G + "get#Home",
                     countField: "noSuchCount",

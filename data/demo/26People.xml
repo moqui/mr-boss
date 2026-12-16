@@ -556,22 +556,22 @@ along with this software (see the LICENSE.md file). If not, see
             description="Electrical safety certificate" sequenceNum="22"/>
     <mantle.humanres.position.EmplPositionClassSkill emplPositionClassSkillId="BOSS_PPL_REQ_01"
             emplPositionClassId="BOSS_PPL_JC_ASSOC" skillTypeEnumId="BOSS_PPL_SK_SERVICE"
-            minimumLevel="2" requiredFlag="Y" fromDate="2024-01-01 00:00:00"/>
+            minimumLevel="2" isRequired="Y" fromDate="2024-01-01 00:00:00"/>
     <mantle.humanres.position.EmplPositionClassSkill emplPositionClassSkillId="BOSS_PPL_REQ_02"
             emplPositionClassId="BOSS_PPL_JC_ASSOC" skillTypeEnumId="BOSS_PPL_SK_POS"
-            minimumLevel="2" requiredFlag="Y" fromDate="2024-01-01 00:00:00"/>
+            minimumLevel="2" isRequired="Y" fromDate="2024-01-01 00:00:00"/>
     <mantle.humanres.position.EmplPositionClassSkill emplPositionClassSkillId="BOSS_PPL_REQ_03"
             emplPositionClassId="BOSS_PPL_JC_ASSOC" skillTypeEnumId="BOSS_PPL_SK_FIRSTAID"
-            qualificationTypeEnumId="BOSS_PPL_QT_FIRSTAID" requiredFlag="Y" fromDate="2024-01-01 00:00:00"/>
+            qualificationTypeEnumId="BOSS_PPL_QT_FIRSTAID" isRequired="Y" fromDate="2024-01-01 00:00:00"/>
     <mantle.humanres.position.EmplPositionClassSkill emplPositionClassSkillId="BOSS_PPL_REQ_04"
             emplPositionClassId="BOSS_PPL_JC_STOREMGR" skillTypeEnumId="BOSS_PPL_SK_LEAD"
-            minimumLevel="3" requiredFlag="Y" fromDate="2024-01-01 00:00:00"/>
+            minimumLevel="3" isRequired="Y" fromDate="2024-01-01 00:00:00"/>
     <mantle.humanres.position.EmplPositionClassSkill emplPositionClassSkillId="BOSS_PPL_REQ_05"
             emplPositionClassId="BOSS_PPL_JC_STOREMGR" skillTypeEnumId="BOSS_PPL_SK_SERVICE"
-            minimumLevel="3" requiredFlag="Y" fromDate="2024-01-01 00:00:00"/>
+            minimumLevel="3" isRequired="Y" fromDate="2024-01-01 00:00:00"/>
     <mantle.humanres.position.EmplPositionClassSkill emplPositionClassSkillId="BOSS_PPL_REQ_06"
             emplPositionClassId="BOSS_PPL_JC_TECH" skillTypeEnumId="BOSS_PPL_SK_FIELD"
-            minimumLevel="3" qualificationTypeEnumId="BOSS_PPL_QT_ELECTRICAL" requiredFlag="Y" fromDate="2024-01-01 00:00:00"/>
+            minimumLevel="3" qualificationTypeEnumId="BOSS_PPL_QT_ELECTRICAL" isRequired="Y" fromDate="2024-01-01 00:00:00"/>
     <mantle.humanres.ability.PartySkillEvaluation partySkillEvaluationId="BOSS_PPL_SE_TOMAS_SVC" partyId="BOSS_PPL_TOMAS"
             skillTypeEnumId="BOSS_PPL_SK_SERVICE" sourceEnumId="SksManagerEvaluated" skillLevel="3" evaluationDate="2026-03-02 10:00:00"
             assessorPartyId="BOSS_PPL_HANNAH" evidence="Observed on the floor during the spring sale"/>

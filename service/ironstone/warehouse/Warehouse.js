@@ -437,7 +437,7 @@ function recordOf(userScope, kind, recordId, p = {}) {
         // a count has a count mode, on its InventoryCount (P10; Mantle's extension, K5): a scrap's PhysicalInventory (P6,
         // WH-SCRAP), an adjustment's and Mantle's immediate postings have none and are not counts
         const inventory = one("mantle.product.asset.PhysicalInventoryAndCount", {physicalInventoryId: recordId})
-        const count = inventory?.scrapIndicator === "Y" || !inventory?.countModeEnumId ? null : inventory
+        const count = inventory?.isScrap === "Y" || !inventory?.countModeEnumId ? null : inventory
         const facility = facilityById(count?.facilityId)
         found = answer(count, facility ? [facility] : [], recordId, statusText(count?.statusId))
     } else if (kind === "load") {

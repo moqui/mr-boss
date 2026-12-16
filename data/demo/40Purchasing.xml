@@ -105,17 +105,17 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="1265184000000"/>
     <mantle.party.supplier.SupplierProfile supplierProfileId="BOSS_PUR_PROF_ZIDDLEMAN" organizationPartyId="ORG_ZIZI_RETAIL"
             supplierPartyId="ZiddlemanInc" fromDate="1265184000000" currencyUomId="USD" incotermEnumId="TtFOB"
-            approvalStatusId="SupaApproved" selfBillingIndicator="N" changeReason="Purchasing demo: approved supplier"/>
+            approvalStatusId="SupaApproved" isSelfBilling="N" changeReason="Purchasing demo: approved supplier"/>
     <mantle.party.supplier.SupplierProfile supplierProfileId="BOSS_PUR_PROF_B" organizationPartyId="ORG_ZIZI_RETAIL"
             supplierPartyId="BOSS_PUR_SUP_B" fromDate="1265184000000" currencyUomId="USD" incotermEnumId="TtEXW"
-            approvalStatusId="SupaApproved" selfBillingIndicator="N" changeReason="Purchasing demo: approved supplier"/>
+            approvalStatusId="SupaApproved" isSelfBilling="N" changeReason="Purchasing demo: approved supplier"/>
     <mantle.party.supplier.SupplierProfile supplierProfileId="BOSS_PUR_PROF_PENDING" organizationPartyId="ORG_ZIZI_RETAIL"
             supplierPartyId="BOSS_PUR_SUP_PENDING" fromDate="1265184000000" currencyUomId="USD"
-            approvalStatusId="SupaPending" selfBillingIndicator="N" changeReason="Purchasing demo: new supplier"/>
+            approvalStatusId="SupaPending" isSelfBilling="N" changeReason="Purchasing demo: new supplier"/>
     <mantle.party.supplier.SupplierProfile supplierProfileId="BOSS_PUR_PROF_BLOCKED" organizationPartyId="ORG_ZIZI_RETAIL"
             supplierPartyId="BOSS_PUR_SUP_BLOCKED" fromDate="1265184000000" currencyUomId="USD"
             approvalStatusId="SupaApproved" purchaseBlockFromDate="2026-11-01 00:00:00"
-            purchaseBlockReason="Quality hold: failed incoming inspection" selfBillingIndicator="N"
+            purchaseBlockReason="Quality hold: failed incoming inspection" isSelfBilling="N"
             changeReason="Purchasing demo: blocked supplier"/>
 
     <!-- P3: purchase orders sent from the demo go to a local sink (send#PurchaseOrder's template on a server of its own, as

@@ -101,7 +101,7 @@ feature(
                 facilities: list(S + "ProductStoreFacility", {productStoreId: walk.storeId}),
                 staff,
                 staffRows: current(list(S + "ProductStoreParty", {productStoreId: walk.storeId, roleTypeId: "StoreStaff"})),
-                mounts: list("mantle.public.PublicSiteApp", {app: "shop", targetId: walk.storeId}),
+                mounts: list("mantle.public.PublicSiteApp", {appCode: "shop", targetId: walk.storeId}),
                 general,
                 tomorrow
             }
@@ -164,7 +164,7 @@ feature(
                     row => row.roleTypeId !== "StoreStaff"
                 ),
                 products: list(S + "ProductStoreProduct", {productStoreId: cloneId}),
-                mounts: list("mantle.public.PublicSiteApp", {app: "shop", targetId: cloneId}),
+                mounts: list("mantle.public.PublicSiteApp", {appCode: "shop", targetId: cloneId}),
                 promotions: list(S + "ProductStorePromotion", {productStoreId: cloneId})
             }
         },

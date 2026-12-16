@@ -141,8 +141,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.product.QualityServices.save#InspectionReading" out-map="saved"
                     in-map="{qualityInspectionId:qualityInspectionId, inspectionTemplateItemId:inspectionTemplateItemId,
                         sampleNumber:sampleNumber || null, numericValue:numericValue || null,
-                        passIndicator:passIndicator || null, textValue:textValue || null, comments:comments || null}"/>
-            <message type="success">Reading saved${saved.passIndicator == 'N' ? ': out of limits' : ''}</message>
+                        passed:passed || null, textValue:textValue || null, comments:comments || null}"/>
+            <message type="success">Reading saved${saved.passed == 'N' ? ': out of limits' : ''}</message>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

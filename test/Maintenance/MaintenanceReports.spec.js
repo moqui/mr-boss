@@ -39,13 +39,13 @@ feature(
                 .filter(id => id.startsWith("Maintenance."))
             const registered = system(() => ({
                 catalog: Array.from(
-                    ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("ownerApp", "Maintenance").list()
+                    ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("ownerAppCode", "Maintenance").list()
                 ),
                 metrics: Array.from(
-                    ec.entity.find("ironstone.insights.MetricRegistration").condition("ownerApp", "Maintenance").list()
+                    ec.entity.find("ironstone.insights.MetricRegistration").condition("ownerAppCode", "Maintenance").list()
                 ),
                 providers: Array.from(
-                    ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerApp", "Maintenance").list()
+                    ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerAppCode", "Maintenance").list()
                 ),
                 classes: Array.from(
                     ec.entity.find("ironstone.insights.DatasetClass").condition("domainOwner", "Maintenance").list()

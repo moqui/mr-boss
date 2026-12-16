@@ -25,7 +25,7 @@ spec({
                 groupName: "Spec payslip staff",
                 currencyUomId: "USD",
                 timePeriodTypeId: "PayrollMonth",
-                firstPeriodFromDate: "2026-06-01",
+                firstPeriodFromDay: "2026-06-01",
                 periodsPerYear: 12,
                 payDateOffsetDays: 0,
                 prorationEnumId: "PprCalendarDays",
@@ -49,7 +49,7 @@ spec({
             call("create#mantle.humanres.payroll.PayrollGroupPeriod", {
                 payrollGroupId: state.group,
                 timePeriodId: state.june,
-                payDate: "2026-06-30"
+                payDay: "2026-06-30"
             })
             const component = (code, name, kind, term) => {
                 const payrollComponentId = prefix + "_C_" + code

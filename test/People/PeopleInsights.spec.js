@@ -36,11 +36,17 @@ spec({
 feature("the registrations resolve, the definitions load and no shipped document carries pay or private data", {
     when() {
         const registered = system(() => ({
-            catalog: Array.from(ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("ownerApp", "People").list()),
-            metrics: Array.from(ec.entity.find("ironstone.insights.MetricRegistration").condition("ownerApp", "People").list()),
-            providers: Array.from(ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerApp", "People").list()),
+            catalog: Array.from(
+                ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("ownerAppCode", "People").list()
+            ),
+            metrics: Array.from(
+                ec.entity.find("ironstone.insights.MetricRegistration").condition("ownerAppCode", "People").list()
+            ),
+            providers: Array.from(
+                ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerAppCode", "People").list()
+            ),
             classes: Array.from(ec.entity.find("ironstone.insights.DatasetClass").condition("domainOwner", "People").list()),
-            targets: Array.from(ec.entity.find("ironstone.insights.FlowTarget").condition("ownerApp", "People").list()),
+            targets: Array.from(ec.entity.find("ironstone.insights.FlowTarget").condition("ownerAppCode", "People").list()),
             admitted: Array.from(ec.entity.find("moqui.report.BusinessDataset").condition("datasetId", "in", datasets).list()),
             fields: Array.from(
                 ec.entity.find("moqui.entity.document.DataDocumentField").condition("dataDocumentId", "in", documents).list()

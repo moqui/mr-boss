@@ -408,9 +408,9 @@ feature(
                 invoke("create#mantle.public.PublicSiteParty", {
                     siteId: site,
                     partyId,
-                    state: "active",
-                    role: "member",
-                    joinedAt: at,
+                    statusId: "PspActive",
+                    roleEnumId: "PsroMember",
+                    joinedDate: at,
                     revision: 1
                 })
                 invoke("create#mantle.public.PublicSiteProfile", {
@@ -418,20 +418,21 @@ feature(
                     partyId,
                     handle: "rae",
                     displayName: "rae",
-                    discoverability: "members",
+                    discoverabilityEnumId: "PpdMembers",
                     revision: 1
                 })
+                // the poster joins the category; the agent who made it is its ListOwner already (create#ContactList)
+                invoke("create#mantle.marketing.contact.ContactListParty", {
+                    contactListId: categoryId,
+                    partyId,
+                    statusId: "CLPT_ACCEPTED",
+                    fromDate: at - 1000
+                })
                 for (const member of [partyId, "BOSS_CS_AGENT"]) {
-                    invoke("create#mantle.marketing.contact.ContactListParty", {
-                        contactListId: categoryId,
-                        partyId: member,
-                        statusId: "CLPT_ACCEPTED",
-                        fromDate: at - 1000
-                    })
                     invoke("store#mantle.forum.ForumMemberState", {
                         siteId: site,
                         partyId: member,
-                        trustLevel: "basic",
+                        trustLevelEnumId: "FtlBasic",
                         approvedContributions: 10,
                         dailyTopics: 0,
                         dailyReplies: 0,

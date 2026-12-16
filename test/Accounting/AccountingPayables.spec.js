@@ -214,12 +214,12 @@ feature("with a Supplier site for the organization, AP gets an approved order's 
             c("create#mantle.public.PublicSite", {
                 siteId,
                 name: "Accounting supplier site",
-                state: "published",
-                registrationMode: "invitation",
+                statusId: "PsiPublished",
+                registrationModeEnumId: "PrmInvitation",
                 policyRevision: 1,
                 generation: 1
             })
-            c("create#mantle.public.PublicSiteParty", {siteId, partyId: ec.user.userAccount.partyId, state: "active", role: "owner", revision: 1})
+            c("create#mantle.public.PublicSiteParty", {siteId, partyId: ec.user.userAccount.partyId, statusId: "PspActive", roleEnumId: "PsroOwner", revision: 1})
             c("mantle.public.SiteServices.store#Mounts", {
                 input: {
                     siteId,
@@ -262,7 +262,7 @@ feature("the portal demo: ORG_ZIZI_RETAIL's Billing, Supplier and Support site, 
         const invoice = list("mantle.account.invoice.Invoice", {invoiceId: links.find(c => c.recordType == "Invoice")?.recordId})[0]
         const grants = partyId => list("mantle.party.ExternalAccessContact", {partyId}).map(g => g.app + ":" + g.outsidePartyId)
         return {
-            mounts: list("mantle.public.PublicSiteApp", {siteId: "ZIZI_PORTAL"}).map(m => m.app + ":" + (m.targetId || "")),
+            mounts: list("mantle.public.PublicSiteApp", {siteId: "ZIZI_PORTAL"}).map(m => m.appCode + ":" + (m.targetId || "")),
             invoice,
             // the corporation's invoice payment gateway, its AccountingPolicy's (R42)
             gateway: ec.resource

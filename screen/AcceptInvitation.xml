@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="step" from="summary.step || 'spent'"/>
         <set field="onAccount" from="step === 'invitation' &amp;&amp; stage === 'account'"/>
         <set field="bundleText" from="(summary.bundleList || []).map(bundle => bundle.description + (bundle.appName ? ' (' + bundle.appName + ')' : '')).join(', ')"/>
-        <set field="expiresText" from="summary.expiresDate ? ec.l10n.format(new Date(Number(summary.expiresDate)), 'MMM d, yyyy HH:mm') : ''"/>
+        <set field="expiresText" from="summary.expireDate ? ec.l10n.format(new Date(Number(summary.expireDate)), 'MMM d, yyyy HH:mm') : ''"/>
         <set field="signInUrl" from="'/Login?returnTo=' + encodeURIComponent(basePath + '?stage=account')"/>
     </actions>
     <widgets>

@@ -372,7 +372,7 @@ spec({
                 ec.service
                     .sync()
                     .name("update#mantle.public.PublicSite")
-                    .parameters({siteId: "ZIZI_SHOP", state: "published"})
+                    .parameters({siteId: "ZIZI_SHOP", statusId: "PsiPublished"})
                     .disableAuthz()
                     .call()
             )

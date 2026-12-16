@@ -91,7 +91,7 @@ spec({
                 groupName: "Walk payslip staff",
                 currencyUomId: "USD",
                 timePeriodTypeId: "PayrollMonth",
-                firstPeriodFromDate: "2026-11-01",
+                firstPeriodFromDay: "2026-11-01",
                 periodsPerYear: 12,
                 payDateOffsetDays: 0,
                 prorationEnumId: "PprCalendarDays",
@@ -115,7 +115,7 @@ spec({
             call("create#mantle.humanres.payroll.PayrollGroupPeriod", {
                 payrollGroupId: state.group,
                 timePeriodId: state.november,
-                payDate: "2026-11-30"
+                payDay: "2026-11-30"
             })
             const component = (code, term) => {
                 const payrollComponentId = prefix + "_C_" + code
@@ -206,8 +206,8 @@ spec({
                 thruDate: "2026-12-01 00:00:00"
             })
         })
-        input("tomas", {inputDate: "2026-11-02", quantity: "8"})
-        input("tomas", {inputDate: "2026-11-03", quantity: "8"})
+        input("tomas", {inputDay: "2026-11-02", quantity: "8"})
+        input("tomas", {inputDay: "2026-11-03", quantity: "8"})
     },
     cleanupSpec() {
         ec.message.clearErrors()
@@ -258,7 +258,7 @@ feature("an approved run's results are preview slips: payroll reads each line ex
 feature("a correction run links to the original slip, which stays, with the net effect; the employee still sees nothing", {
     when() {
         // four more hours of November 20, approved late (an approved input, as data: hours for pay is its own walk's)
-        input("tomas", {inputDate: "2026-11-20", quantity: "4"})
+        input("tomas", {inputDay: "2026-11-20", quantity: "4"})
         const corrected = request(
             users.payroll,
             "apps/People/Payroll/PayslipDetail/createCorrection",

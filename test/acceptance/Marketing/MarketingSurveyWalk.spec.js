@@ -63,7 +63,7 @@ spec({
         login("john.doe")
         // the shop's site is published for the walk (the demo leaves it to be published)
         system(() => {
-            ec.service.sync().name("update#mantle.public.PublicSite").parameters({siteId: site, state: "published"}).call()
+            ec.service.sync().name("update#mantle.public.PublicSite").parameters({siteId: site, statusId: "PsiPublished"}).call()
             const make = (entity, values) =>
                 ec.service
                     .sync()
@@ -200,6 +200,14 @@ feature("the invitation send is approved and released apart; Mira answers from h
             targetRevision,
             decision: "approve"
         })
+        // the walk sends now, whatever the clock: the retail profile's quiet hours (21:00 to 07:00 Chicago) would hold its
+        // deliveries queued (MessageDelivery "Quiet hours of the sending profile"), so they are off for the send and kept after
+        const profile = {sendingProfileId: ids.retailProfileId}
+        const quiet = one("mantle.party.MessageSendingProfile", profile)
+        const quietHours = {quietFrom: quiet?.quietFrom ?? null, quietThru: quiet?.quietThru ?? null}
+        system(() =>
+            ec.entity.find("mantle.party.MessageSendingProfile").condition(profile).updateAll({quietFrom: null, quietThru: null})
+        )
         capture.clear()
         as(users.dispatch, D + "release#Send", {campaignSendId, expectedRevision: sendRevision(campaignSendId)})
         // the dispatcher's runs, a page at a time, until the send completes (the garden newsletter holds the members other specs of a
@@ -216,6 +224,7 @@ feature("the invitation send is approved and released apart; Mira answers from h
             settle()
             if (one("mantle.marketing.campaign.CampaignSend", {campaignSendId}).statusId === "CsCompleted") break
         }
+        system(() => ec.entity.find("mantle.party.MessageSendingProfile").condition(profile).updateAll(quietHours))
         const mail = Array.from(capture.getMessages()).find(m => Array.from(m.toList || []).includes(inviteeEmail)) || {}
         const token = decodeURIComponent(/SubmitForm\?token=([A-Za-z0-9_%-]+)/.exec(String(mail.body || ""))?.[1] || "")
         const scanned = visitor("get#Form", {siteId: site, token})

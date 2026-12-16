@@ -50,7 +50,7 @@ function block(on) {
                 approvalStatusId: inEffect?.approvalStatusId ?? null,
                 currencyUomId: inEffect?.currencyUomId ?? null,
                 incotermEnumId: inEffect?.incotermEnumId ?? null,
-                selfBillingIndicator: inEffect?.selfBillingIndicator ?? "N",
+                isSelfBilling: inEffect?.isSelfBilling ?? "N",
                 fromDate: new Date(Number(ec.user.nowTimestamp) - 1000),
                 purchaseBlockFromDate: new Date(Number(ec.user.nowTimestamp) - 1000),
                 purchaseBlockReason: "Walk quality hold"

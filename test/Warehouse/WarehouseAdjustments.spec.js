@@ -268,7 +268,7 @@ feature("a scrapped expired lot moves to the morgue, posts once to the demo's sc
         retry == ""
         qoh("BOSS_WH_P6_OLD") == 0
         one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P6_OLD"}).locationSeqId == "0991"
-        inventory.scrapIndicator == "Y"
+        inventory.isScrap == "Y"
         trans.length == 1
         net([trans[0].acctgTransId], "519200000") == 35.25
         scrapCount.includes("RECORD_UNAVAILABLE")

@@ -91,7 +91,7 @@ feature("the buyer is assigned to the supplier from a date and sets its currency
                     organizationPartyId: ids.organizationId,
                     supplierPartyId: vendorPartyId,
                     settlementTermId: "Net30",
-                    selfBillingIndicator: "Y"
+                    isSelfBilling: "Y"
                 })
             )
         )

@@ -131,12 +131,12 @@ feature("the demo: POPC_DEFAULT completed, the digital store, and two disabled s
             const list = (entity, fields) => Array.from(ec.entity.find(entity).condition(fields).list())
             const one = (entity, fields) => ec.entity.find(entity).condition(fields).one()
             const site = siteId => ({
-                state: one("mantle.public.PublicSite", {siteId})?.state,
+                state: one("mantle.public.PublicSite", {siteId})?.statusId,
                 hosts: list("mantle.public.PublicSiteHost", {siteId})
                     .map(row => row.hostname)
                     .sort(),
                 mounts: list("mantle.public.PublicSiteApp", {siteId})
-                    .map(row => row.app + ":" + (row.targetId || ""))
+                    .map(row => row.appCode + ":" + (row.targetId || ""))
                     .sort()
             })
             return {
@@ -164,18 +164,18 @@ feature("the demo: POPC_DEFAULT completed, the digital store, and two disabled s
         shipOptions == 3
         staff == ["BOSS_COM_STAFF"]
         digital == ids.otherOrganizationId
-        shop.state == "disabled"
+        shop.state == "PsiDisabled"
         // Commerce P5 added ZIZI_SHOP's theme preview host
         shop.hosts == ["preview.shop.zizi.localhost", "shop.zizi.localhost"]
         // Marketing's demo (data/demo/80Marketing.xml) gives ZIZI_SHOP Retail's Marketing mount
         shop.mounts == ["account:", "billing:ORG_ZIZI_RETAIL", "marketing:ORG_ZIZI_RETAIL", "shop:POPC_DEFAULT", "support:ORG_ZIZI_RETAIL"]
-        digitalSite.state == "disabled"
+        digitalSite.state == "PsiDisabled"
         digitalSite.hosts == ["digital.zizi.localhost"]
         // P15 (Shop F107): its Forum, whose members' category the monthly membership opens
         digitalSite.mounts ==
             ["account:", "billing:ORG_ZIZI_SERVICES", "forum:", "shop:BOSS_COM_DIGITAL", "support:ORG_ZIZI_SERVICES"]
-        members.publicationState == "published"
-        members.visibility == "category"
+        members.statusId == "FcsPublished"
+        members.visibilityEnumId == "FcvCategory"
         members.qualifyingSources == "subscription,manual"
         binding.siteId == ids.otherSiteId
         binding.targetType == "category"

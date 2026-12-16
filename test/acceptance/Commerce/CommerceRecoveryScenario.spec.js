@@ -91,13 +91,19 @@ spec({
     setupSpec() {
         capture.enable()
         login("john.doe")
-        make("mantle.public.PublicSite", {siteId: SITE, name: "Recovery walk", state: "published", locale: "en", generation: 1})
+        make("mantle.public.PublicSite", {
+            siteId: SITE,
+            name: "Recovery walk",
+            statusId: "PsiPublished",
+            locale: "en",
+            generation: 1
+        })
         make("mantle.public.PublicSiteHost", {hostname: HOST, siteId: SITE, canonical: "Y"})
         for (const [app, pathPrefix, targetId] of [
             ["shop", "/shop", ids.storeId],
             ["account", "/account", ids.organizationId]
         ])
-            make("mantle.public.PublicSiteApp", {siteId: SITE, appMountId: app, app, pathPrefix, enabled: "Y", targetId})
+            make("mantle.public.PublicSiteApp", {siteId: SITE, appMountId: app, appCode: app, pathPrefix, enabled: "Y", targetId})
         // the shopper: a verified account of the site
         walk.shopper = "BOSS_REC_SHOPPER_" + stamp
         make("mantle.party.Party", {partyId: walk.shopper, partyTypeEnumId: "PtyPerson"})
@@ -153,11 +159,23 @@ feature("a signed-in shopper turns on cart reminders and leaves a cart; a guest 
                     .call().recovery,
             false
         )
+        // the form carries the policy's schedule revision it was read at, as CommerceRecovery.spec.js passes it
+        const scheduleRevision = asUser(
+            users.manager,
+            () =>
+                ec.service
+                    .sync()
+                    .name("mantle.product.StoreAdminServices.get#CartRecoveryPolicy")
+                    .parameters({productStoreId: ids.storeId})
+                    .call().values.scheduleRevision,
+            false
+        )
         const saved = commerce(
             users.manager,
             "Settings/CheckoutSettings/saveRecovery",
             {
                 productStoreId: ids.storeId,
+                scheduleRevision,
                 enabled: "true",
                 delayMinutes: "60",
                 sender: "builtin",

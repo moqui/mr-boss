@@ -41,7 +41,7 @@ spec({
                 Array.from(
                     ec.entity
                         .find("mantle.humanres.attendance.AttendanceDay")
-                        .condition({partyRelationshipId: ids.employmentId, attendanceDate: "2026-10-05"})
+                        .condition({partyRelationshipId: ids.employmentId, attendanceDay: "2026-10-05"})
                         .list()
                 )[0]?.attendanceDayId
         )

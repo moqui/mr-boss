@@ -136,9 +136,9 @@ along with this software (see the LICENSE.md file). If not, see
         resumes it, which checks every recipient against the new owner's scope. The services check REPORT_OWNER_CHANGE for
         another user's schedules; the identity operator and the administrator hold it and the three operations (ALWAYS, past
         BOSS_INS_REPORT_ENGINE's deny for one who is also in Insights). The caller gains no report data. -->
-    <ironstone.admin.LifecycleParticipant participantKey="insights.schedules" version="1" ownerApp="Insights" title="Report schedules"
+    <ironstone.admin.LifecycleParticipant participantKey="insights.schedules" descriptorRevision="1" ownerAppCode="Insights" title="Report schedules"
             description="The scheduled reports and digests the user owns, paused when access ends and handed to a new owner who passes the same recipient check."
-            resourceKind="schedule" lookupService="org.moqui.report.ReportServices.find#OwnedSchedules"
+            resourceKindCode="schedule" lookupService="org.moqui.report.ReportServices.find#OwnedSchedules"
             transferService="org.moqui.report.ReportServices.transfer#DefinitionOwner" resourceParameter="screenScheduledId"
             pauseService="org.moqui.report.ReportServices.pause#OwnedSchedules" requiredPermission="REPORT_OWNER_CHANGE" sequenceNum="60"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0386" userGroupId="BOSS_ADMIN_IDENTITY" userPermissionId="REPORT_OWNER_CHANGE" fromDate="0"/>
@@ -250,9 +250,9 @@ along with this software (see the LICENSE.md file). If not, see
         who must be able to save rules, read its sources and, for a group audience, deliver to a group; the rule stays paused
         until that owner activates it, which checks every recipient against the new owner's scope. The services check
         REPORT_OWNER_CHANGE for another user's rules. The caller gains no state and no value. -->
-    <ironstone.admin.LifecycleParticipant participantKey="insights.alerts" version="1" ownerApp="Insights" title="Business alerts"
+    <ironstone.admin.LifecycleParticipant participantKey="insights.alerts" descriptorRevision="1" ownerAppCode="Insights" title="Business alerts"
             description="The alert rules the user owns, paused when access ends and handed to a new owner who passes the same recipient check."
-            resourceKind="alert" lookupService="org.moqui.report.ReportServices.find#OwnedAlertRules"
+            resourceKindCode="alert" lookupService="org.moqui.report.ReportServices.find#OwnedAlertRules"
             transferService="org.moqui.report.ReportServices.transfer#AlertRuleOwner" resourceParameter="definitionId"
             pauseService="org.moqui.report.ReportServices.pause#OwnedAlertRules" requiredPermission="REPORT_OWNER_CHANGE" sequenceNum="61"/>
     <artifactGroups artifactGroupId="BOSS_INS_ALERT_LIFECYCLE" description="Insights: the lifecycle participant's alert rule operations">
@@ -293,129 +293,129 @@ along with this software (see the LICENSE.md file). If not, see
         parameter is the organization in the map's scope, set when the map is read. Sales, Marketing, People and Maintenance
         register theirs when they are built; until then their steps are information. -->
     <!-- Commerce (owner contract, design-commerce §3): the store work lists -->
-    <ironstone.insights.FlowTarget targetId="Commerce.Orders" version="1" ownerApp="Commerce" title="Store orders"
+    <ironstone.insights.FlowTarget targetId="Commerce.Orders" descriptorRevision="1" ownerAppCode="Commerce" title="Store orders"
             description="Store orders, by status or by what needs attention."
             routePath="Commerce/Orders/Orders"
             parameterContract='{"statusId":{"type":"choice","values":["OrderPlaced","OrderApproved","OrderProcessing","OrderSent","OrderHold","OrderCompleted","OrderCancelled"]},"attention":{"type":"choice","values":["paymentHold","hold","cancelRequest","stuck","notice"]}}' sequenceNum="10"/>
-    <ironstone.insights.FlowTarget targetId="Commerce.Carts" version="1" ownerApp="Commerce" title="Carts"
+    <ironstone.insights.FlowTarget targetId="Commerce.Carts" descriptorRevision="1" ownerAppCode="Commerce" title="Carts"
             description="Carts customers have open in the stores."
             routePath="Commerce/Orders/Carts" sequenceNum="20"/>
-    <ironstone.insights.FlowTarget targetId="Commerce.Returns" version="1" ownerApp="Commerce" title="Store returns"
+    <ironstone.insights.FlowTarget targetId="Commerce.Returns" descriptorRevision="1" ownerAppCode="Commerce" title="Store returns"
             description="Returns customers asked for in the stores."
             routePath="Commerce/Orders/Returns" sequenceNum="30"/>
     <!-- Customer Service (owner contract, design-customer-service §3): cases and returns -->
-    <ironstone.insights.FlowTarget targetId="CustomerService.Cases" version="1" ownerApp="CustomerService" title="Cases"
+    <ironstone.insights.FlowTarget targetId="CustomerService.Cases" descriptorRevision="1" ownerAppCode="CustomerService" title="Cases"
             description="Customer cases, by the saved view."
             routePath="CustomerService/Cases/Cases"
             parameterContract='{"view":{"type":"choice","values":["mine","unassigned","waiting","needsResponse","slaRisk","resolved","all"]}}' sequenceNum="40"/>
-    <ironstone.insights.FlowTarget targetId="CustomerService.Returns" version="1" ownerApp="CustomerService" title="Returns"
+    <ironstone.insights.FlowTarget targetId="CustomerService.Returns" descriptorRevision="1" ownerAppCode="CustomerService" title="Returns"
             description="Return authorizations."
             routePath="CustomerService/Returns/Returns" sequenceNum="50"/>
     <!-- Warehouse (owner contract, design-warehouse §14): the floor's lists, each for the selected facility -->
-    <ironstone.insights.FlowTarget targetId="Warehouse.Picklists" version="1" ownerApp="Warehouse" title="Picklists"
+    <ironstone.insights.FlowTarget targetId="Warehouse.Picklists" descriptorRevision="1" ownerAppCode="Warehouse" title="Picklists"
             description="Picklists to pick and pack."
             routePath="Warehouse/Picking/Picklists" sequenceNum="60"/>
-    <ironstone.insights.FlowTarget targetId="Warehouse.Shipments" version="1" ownerApp="Warehouse" title="Shipments"
+    <ironstone.insights.FlowTarget targetId="Warehouse.Shipments" descriptorRevision="1" ownerAppCode="Warehouse" title="Shipments"
             description="Outgoing shipments to pack and ship."
             routePath="Warehouse/Shipping/Shipments" sequenceNum="70"/>
-    <ironstone.insights.FlowTarget targetId="Warehouse.Receipts" version="1" ownerApp="Warehouse" title="Receiving"
+    <ironstone.insights.FlowTarget targetId="Warehouse.Receipts" descriptorRevision="1" ownerAppCode="Warehouse" title="Receiving"
             description="Purchase receipts expected at the dock."
             routePath="Warehouse/Receiving/Receipts" sequenceNum="80"/>
-    <ironstone.insights.FlowTarget targetId="Warehouse.Putaway" version="1" ownerApp="Warehouse" title="Putaway"
+    <ironstone.insights.FlowTarget targetId="Warehouse.Putaway" descriptorRevision="1" ownerAppCode="Warehouse" title="Putaway"
             description="Received stock waiting to be put away."
             routePath="Warehouse/Receiving/Putaway" sequenceNum="90"/>
-    <ironstone.insights.FlowTarget targetId="Warehouse.Returns" version="1" ownerApp="Warehouse" title="Returns"
+    <ironstone.insights.FlowTarget targetId="Warehouse.Returns" descriptorRevision="1" ownerAppCode="Warehouse" title="Returns"
             description="Customer and supplier returns on the floor."
             routePath="Warehouse/Returns/Returns" sequenceNum="100"/>
-    <ironstone.insights.FlowTarget targetId="Warehouse.Inventory" version="1" ownerApp="Warehouse" title="Inventory"
+    <ironstone.insights.FlowTarget targetId="Warehouse.Inventory" descriptorRevision="1" ownerAppCode="Warehouse" title="Inventory"
             description="Stock on hand by product, lot and location."
             routePath="Warehouse/Inventory/Assets" sequenceNum="110"/>
-    <ironstone.insights.FlowTarget targetId="Warehouse.Transfers" version="1" ownerApp="Warehouse" title="Transfers"
+    <ironstone.insights.FlowTarget targetId="Warehouse.Transfers" descriptorRevision="1" ownerAppCode="Warehouse" title="Transfers"
             description="Stock moving between facilities."
             routePath="Warehouse/Transfers/Transfers" sequenceNum="120"/>
-    <ironstone.insights.FlowTarget targetId="Warehouse.Counts" version="1" ownerApp="Warehouse" title="Counts"
+    <ironstone.insights.FlowTarget targetId="Warehouse.Counts" descriptorRevision="1" ownerAppCode="Warehouse" title="Counts"
             description="Stock counts planned and in progress."
             routePath="Warehouse/Counts/Counts" sequenceNum="130"/>
     <!-- Accounting (owner contract, design-accounting §13): the finance lists, each for the organization in the map's scope -->
-    <ironstone.insights.FlowTarget targetId="Accounting.Invoices" version="1" ownerApp="Accounting" title="Customer invoices"
+    <ironstone.insights.FlowTarget targetId="Accounting.Invoices" descriptorRevision="1" ownerAppCode="Accounting" title="Customer invoices"
             description="Receivable invoices."
             routePath="Accounting/Receivables/Invoices"
             parameterContract='{"organizationPartyId":{"type":"organization"}}' sequenceNum="140"/>
-    <ironstone.insights.FlowTarget targetId="Accounting.Payments" version="1" ownerApp="Accounting" title="Payments"
+    <ironstone.insights.FlowTarget targetId="Accounting.Payments" descriptorRevision="1" ownerAppCode="Accounting" title="Payments"
             description="Payments received and made."
             routePath="Accounting/Payments/Payments"
             parameterContract='{"organizationPartyId":{"type":"organization"}}' sequenceNum="150"/>
-    <ironstone.insights.FlowTarget targetId="Accounting.Bills" version="1" ownerApp="Accounting" title="Supplier bills"
+    <ironstone.insights.FlowTarget targetId="Accounting.Bills" descriptorRevision="1" ownerAppCode="Accounting" title="Supplier bills"
             description="Payable bills, by queue."
             routePath="Accounting/Payables/Bills"
             parameterContract='{"queue":{"type":"choice","values":["incoming","review","held","approved","due","overdue","credits","expenses","all"]},"organizationPartyId":{"type":"organization"}}' sequenceNum="160"/>
-    <ironstone.insights.FlowTarget targetId="Accounting.PaymentRuns" version="1" ownerApp="Accounting" title="Payment runs"
+    <ironstone.insights.FlowTarget targetId="Accounting.PaymentRuns" descriptorRevision="1" ownerAppCode="Accounting" title="Payment runs"
             description="Runs that pay approved bills."
             routePath="Accounting/Payables/PaymentRuns"
             parameterContract='{"organizationPartyId":{"type":"organization"}}' sequenceNum="170"/>
-    <ironstone.insights.FlowTarget targetId="Accounting.JournalEntries" version="1" ownerApp="Accounting" title="Journal entries"
+    <ironstone.insights.FlowTarget targetId="Accounting.JournalEntries" descriptorRevision="1" ownerAppCode="Accounting" title="Journal entries"
             description="Ledger entries, draft or posted."
             routePath="Accounting/GeneralLedger/JournalEntries"
             parameterContract='{"isPosted":{"type":"choice","values":["Y","N"]},"organizationPartyId":{"type":"organization"}}' sequenceNum="180"/>
-    <ironstone.insights.FlowTarget targetId="Accounting.Periods" version="1" ownerApp="Accounting" title="Fiscal periods"
+    <ironstone.insights.FlowTarget targetId="Accounting.Periods" descriptorRevision="1" ownerAppCode="Accounting" title="Fiscal periods"
             description="The periods to close."
             routePath="Accounting/PeriodClose/Periods"
             parameterContract='{"organizationPartyId":{"type":"organization"}}' sequenceNum="190"/>
     <!-- Purchasing (owner contract, design-purchasing §11): the buyer's lists -->
-    <ironstone.insights.FlowTarget targetId="Purchasing.Requests" version="1" ownerApp="Purchasing" title="Purchase requests"
+    <ironstone.insights.FlowTarget targetId="Purchasing.Requests" descriptorRevision="1" ownerAppCode="Purchasing" title="Purchase requests"
             description="Requests to buy."
             routePath="Purchasing/Requests/PurchaseRequests" sequenceNum="200"/>
-    <ironstone.insights.FlowTarget targetId="Purchasing.Quotes" version="1" ownerApp="Purchasing" title="Supplier quotes"
+    <ironstone.insights.FlowTarget targetId="Purchasing.Quotes" descriptorRevision="1" ownerAppCode="Purchasing" title="Supplier quotes"
             description="Quotes received from suppliers."
             routePath="Purchasing/Sourcing/Quotes"
             parameterContract='{"view":{"type":"choice","values":["expiring"]}}' sequenceNum="210"/>
-    <ironstone.insights.FlowTarget targetId="Purchasing.Orders" version="1" ownerApp="Purchasing" title="Purchase orders"
+    <ironstone.insights.FlowTarget targetId="Purchasing.Orders" descriptorRevision="1" ownerAppCode="Purchasing" title="Purchase orders"
             description="Purchase orders, by view."
             routePath="Purchasing/Orders/PurchaseOrders"
             parameterContract='{"view":{"type":"choice","values":["draft","approval","unsent","open","late","held","closed","unbilled","dropship"]}}' sequenceNum="220"/>
-    <ironstone.insights.FlowTarget targetId="Purchasing.Acknowledgements" version="1" ownerApp="Purchasing" title="Acknowledgements"
+    <ironstone.insights.FlowTarget targetId="Purchasing.Acknowledgements" descriptorRevision="1" ownerAppCode="Purchasing" title="Acknowledgements"
             description="Sent orders and the suppliers' acknowledgements."
             routePath="Purchasing/Orders/Acknowledgements"
             parameterContract='{"view":{"type":"choice","values":["unacknowledged"]}}' sequenceNum="230"/>
-    <ironstone.insights.FlowTarget targetId="Purchasing.Receipts" version="1" ownerApp="Purchasing" title="Expected receipts"
+    <ironstone.insights.FlowTarget targetId="Purchasing.Receipts" descriptorRevision="1" ownerAppCode="Purchasing" title="Expected receipts"
             description="Purchase order lines to be received."
             routePath="Purchasing/Receiving/Receipts"
             parameterContract='{"view":{"type":"choice","values":["late"]}}' sequenceNum="240"/>
-    <ironstone.insights.FlowTarget targetId="Purchasing.MatchExceptions" version="1" ownerApp="Purchasing" title="Bill match exceptions"
+    <ironstone.insights.FlowTarget targetId="Purchasing.MatchExceptions" descriptorRevision="1" ownerAppCode="Purchasing" title="Bill match exceptions"
             description="Supplier bills that do not match their order or receipt."
             routePath="Purchasing/Bills/MatchExceptions"
             parameterContract='{"view":{"type":"choice","values":["held"]}}' sequenceNum="250"/>
-    <ironstone.insights.FlowTarget targetId="Purchasing.SupplierReturns" version="1" ownerApp="Purchasing" title="Supplier returns"
+    <ironstone.insights.FlowTarget targetId="Purchasing.SupplierReturns" descriptorRevision="1" ownerAppCode="Purchasing" title="Supplier returns"
             description="Goods going back to suppliers."
             routePath="Purchasing/Returns/SupplierReturns" sequenceNum="260"/>
     <!-- Manufacturing (owner contract, design-manufacturing §9): the production lists -->
-    <ironstone.insights.FlowTarget targetId="Manufacturing.WorkOrders" version="1" ownerApp="Manufacturing" title="Work orders"
+    <ironstone.insights.FlowTarget targetId="Manufacturing.WorkOrders" descriptorRevision="1" ownerAppCode="Manufacturing" title="Work orders"
             description="Work orders, open, in progress or late."
             routePath="Manufacturing/WorkOrders/Find"
             parameterContract='{"statusId":{"type":"choice","values":["WeInProgress"]},"late":{"type":"choice","values":["Y"]}}' sequenceNum="270"/>
-    <ironstone.insights.FlowTarget targetId="Manufacturing.Schedule" version="1" ownerApp="Manufacturing" title="Production schedule"
+    <ironstone.insights.FlowTarget targetId="Manufacturing.Schedule" descriptorRevision="1" ownerAppCode="Manufacturing" title="Production schedule"
             description="The plant's schedule."
             routePath="Manufacturing/Planning/ProductionSchedule" sequenceNum="280"/>
     <!-- Products (owner contract, design-products §1.3): the catalog lists -->
-    <ironstone.insights.FlowTarget targetId="Products.Products" version="1" ownerApp="Products" title="Products"
+    <ironstone.insights.FlowTarget targetId="Products.Products" descriptorRevision="1" ownerAppCode="Products" title="Products"
             description="The product catalog, by list."
             routePath="Products/Products"
             parameterContract='{"list":{"type":"choice","values":["activeSkus","variants","discontinuingSoon"]}}' sequenceNum="290"/>
-    <ironstone.insights.FlowTarget targetId="Products.PriceLists" version="1" ownerApp="Products" title="Price lists"
+    <ironstone.insights.FlowTarget targetId="Products.PriceLists" descriptorRevision="1" ownerAppCode="Products" title="Price lists"
             description="Price lists and their versions."
             routePath="Products/Prices/PriceLists" sequenceNum="300"/>
     <!-- Projects (owner contract, design-projects §11): the project lists -->
-    <ironstone.insights.FlowTarget targetId="Projects.Projects" version="1" ownerApp="Projects" title="Projects"
+    <ironstone.insights.FlowTarget targetId="Projects.Projects" descriptorRevision="1" ownerAppCode="Projects" title="Projects"
             description="Projects and their health."
             routePath="Projects/Projects/List" sequenceNum="310"/>
-    <ironstone.insights.FlowTarget targetId="Projects.WorkItems" version="1" ownerApp="Projects" title="Work items"
+    <ironstone.insights.FlowTarget targetId="Projects.WorkItems" descriptorRevision="1" ownerAppCode="Projects" title="Work items"
             description="Tasks and other work items."
             routePath="Projects/WorkItems/List" sequenceNum="320"/>
-    <ironstone.insights.FlowTarget targetId="Projects.Timesheets" version="1" ownerApp="Projects" title="Timesheets"
+    <ironstone.insights.FlowTarget targetId="Projects.Timesheets" descriptorRevision="1" ownerAppCode="Projects" title="Timesheets"
             description="Timesheets, yours or those you approve."
             routePath="Projects/Time/Timesheets"
             parameterContract='{"list":{"type":"choice","values":["toApprove"]}}' sequenceNum="330"/>
-    <ironstone.insights.FlowTarget targetId="Projects.Requests" version="1" ownerApp="Projects" title="Requests"
+    <ironstone.insights.FlowTarget targetId="Projects.Requests" descriptorRevision="1" ownerAppCode="Projects" title="Requests"
             description="Requests taken in for projects."
             routePath="Projects/Requests/List" sequenceNum="340"/>
 

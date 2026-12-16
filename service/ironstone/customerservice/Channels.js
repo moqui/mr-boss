@@ -625,7 +625,7 @@ function caseForumTopic(p) {
     const userScope = cs.required()
     cs.recordOf(userScope, "case", p.requestId)
     const link = rows("mantle.public.PublicDiscussionLink", {sourceType: "case", sourceId: p.requestId}).find(
-        row => !row.detachedAt
+        row => !row.detachedDate
     )
     if (!link) return {topic: null}
     const root = one("mantle.party.communication.CommunicationEvent", {communicationEventId: link.rootCommEventId})

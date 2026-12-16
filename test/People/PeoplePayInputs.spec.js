@@ -29,7 +29,7 @@ spec({
                 groupName: "Spec hourly staff",
                 currencyUomId: "USD",
                 timePeriodTypeId: "PayrollMonth",
-                firstPeriodFromDate: "2026-03-01",
+                firstPeriodFromDay: "2026-03-01",
                 periodsPerYear: 12,
                 payDateOffsetDays: 5,
                 prorationEnumId: "PprHours",
@@ -53,7 +53,7 @@ spec({
             call("create#mantle.humanres.payroll.PayrollGroupPeriod", {
                 payrollGroupId: state.group,
                 timePeriodId: state.march,
-                payDate: "2026-04-05"
+                payDay: "2026-04-05"
             })
             call("create#mantle.humanres.payroll.PayrollAssignment", {
                 partyRelationshipId: employmentId,

@@ -68,7 +68,7 @@ spec({
         login("john.doe")
         // the shop's site is published for the scenario (the demo leaves it to be published)
         system(() =>
-            ec.service.sync().name("update#mantle.public.PublicSite").parameters({siteId: site, state: "published"}).call()
+            ec.service.sync().name("update#mantle.public.PublicSite").parameters({siteId: site, statusId: "PsiPublished"}).call()
         )
     },
     cleanupSpec() {

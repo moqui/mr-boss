@@ -311,9 +311,10 @@ feature("Wave 7 moderation review fixtures", {
                 for (const actor of actors) {
                     // the same local demo login as the other review actors; no organization, as public members
                     account(actor.id, actor.username, actor.name, "Review", null, actor.groups, "America/Chicago")
-                    store("mantle.public.PublicSiteParty", {siteId, partyId: actor.id, state: "active", role: actor.role, joinedAt: at, revision: 1})
+                    store("mantle.public.PublicSiteParty", {siteId, partyId: actor.id, statusId: "PspActive",
+                        roleEnumId: actor.role === "moderator" ? "PsroModerator" : "PsroMember", joinedDate: at, revision: 1})
                     store("mantle.public.PublicSiteProfile", {siteId, partyId: actor.id, handle: "w7-" + actor.key.toLowerCase(), displayName: actor.name,
-                        discoverability: "members", revision: 1})
+                        discoverabilityEnumId: "PpdMembers", revision: 1})
                     store("mantle.marketing.contact.ContactListParty", {contactListPartyId: actor.id + "_CLP", contactListId: categoryId, partyId: actor.id,
                         ...(actor.key === "moderator" ? {roleTypeId: "ListModerator"} : {}), statusId: "CLPT_ACCEPTED", fromDate: new Date(0)})
                 }
@@ -345,7 +346,7 @@ feature("Wave 7 moderation review fixtures", {
                 const state = one("mantle.forum.ForumPostState", {communicationEventId: event.communicationEventId})
                 if (!review || !state) throw new Error("Wave 7 post has no review or publication state: " + decision)
                 held.push({decision, rootCommEventId: event.communicationEventId, reviewId: review.reviewId,
-                    reviewState: review.state, reviewRevision: Number(review.revision), visibility: state.visibility})
+                    reviewState: review.statusId, reviewRevision: Number(review.revision), visibility: state.statusId})
             }
             return {siteId, categoryId, fresh, held, publicHost: "wave7-forum.localhost", publicForumPath: "/forum",
                 actors: actors.map(actor => ({username: actor.username, userId: actor.id, groups: actor.groups, publicRole: actor.role}))}
@@ -364,7 +365,7 @@ feature("Wave 7 moderation review fixtures", {
     then({fixture, moderator, scope, nonmoderator, publicModerator, publicBossGroups}) {
         fixture.held.length == 2
         fixture.held.every(item => item.reviewId && item.rootCommEventId)
-        !fixture.fresh || fixture.held.every(item => item.visibility === "pending")
+        !fixture.fresh || fixture.held.every(item => item.visibility === "FpsPending")
         moderator.internal == true
         scope != null
         nonmoderator.internal == true

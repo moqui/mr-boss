@@ -251,7 +251,6 @@ function run(op, parameters) {
                     demand: info.orderNotReserved,
                     consume: info.estRunConsumeRemaining,
                     produce: info.estRunProduceRemaining,
-                    incoming: info.prodEstQuantitySum,
                     projected: info.totalProjected,
                     freshness: matches ? ec.l10n.localize("Stock quantity agrees") : ec.l10n.localize("Stock quantity differs")
                 })

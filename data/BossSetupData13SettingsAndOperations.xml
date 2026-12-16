@@ -81,15 +81,15 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.Enumeration enumId="InsDcOperations" enumTypeId="InsightsDatasetClass" description="Business operations" sequenceNum="1"/>
     <moqui.basic.Enumeration enumId="InsDcCost" enumTypeId="InsightsDatasetClass" description="Costs and margins" sequenceNum="2"/>
     <moqui.basic.Enumeration enumId="InsDcPeople" enumTypeId="InsightsDatasetClass" description="People and payroll" sequenceNum="3"/>
-    <ironstone.insights.DatasetClass datasetId="mantle-sales-orders" version="1" domainOwner="Sales" classEnumId="InsDcOperations"/>
-    <ironstone.insights.DatasetClass datasetId="mantle-sales-items" version="1" domainOwner="Sales" classEnumId="InsDcCost"/>
-    <ironstone.insights.DatasetClass datasetId="mantle-sales-lines" version="1" domainOwner="Sales" classEnumId="InsDcOperations"/>
-    <ironstone.insights.DatasetClass datasetId="mantle-inventory" version="1" domainOwner="Warehouse" classEnumId="InsDcOperations"/>
-    <ironstone.insights.DatasetClass datasetId="boss-commerce-checkouts" version="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
-    <ironstone.insights.DatasetClass datasetId="boss-commerce-payment-attempts" version="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
-    <ironstone.insights.DatasetClass datasetId="boss-commerce-feed-builds" version="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
-    <ironstone.insights.DatasetClass datasetId="boss-service-clocks" version="1" domainOwner="Customer Service" classEnumId="InsDcOperations"/>
-    <ironstone.insights.DatasetClass datasetId="boss-service-breaches" version="1" domainOwner="Customer Service" classEnumId="InsDcOperations"/>
+    <ironstone.insights.DatasetClass datasetId="mantle-sales-orders" descriptorRevision="1" domainOwner="Sales" classEnumId="InsDcOperations"/>
+    <ironstone.insights.DatasetClass datasetId="mantle-sales-items" descriptorRevision="1" domainOwner="Sales" classEnumId="InsDcCost"/>
+    <ironstone.insights.DatasetClass datasetId="mantle-sales-lines" descriptorRevision="1" domainOwner="Sales" classEnumId="InsDcOperations"/>
+    <ironstone.insights.DatasetClass datasetId="mantle-inventory" descriptorRevision="1" domainOwner="Warehouse" classEnumId="InsDcOperations"/>
+    <ironstone.insights.DatasetClass datasetId="boss-commerce-checkouts" descriptorRevision="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
+    <ironstone.insights.DatasetClass datasetId="boss-commerce-payment-attempts" descriptorRevision="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
+    <ironstone.insights.DatasetClass datasetId="boss-commerce-feed-builds" descriptorRevision="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
+    <ironstone.insights.DatasetClass datasetId="boss-service-clocks" descriptorRevision="1" domainOwner="Customer Service" classEnumId="InsDcOperations"/>
+    <ironstone.insights.DatasetClass datasetId="boss-service-breaches" descriptorRevision="1" domainOwner="Customer Service" classEnumId="InsDcOperations"/>
     <!-- Assist and MCP (design §1.2, INS-10): the read tools of the insights-analyst skill (skill/insights-analyst.md), each run
         as the signed-in user under the framework's read fence. The catalog and a measure's meaning are navigation and wording,
         offered to both surfaces. A number is a saved panel's own result or a typed query over an admitted dataset

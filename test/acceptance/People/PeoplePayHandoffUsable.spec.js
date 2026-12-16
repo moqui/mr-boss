@@ -42,7 +42,7 @@ function group(payrollGroupId, payrollLocalizationId, extra = {}) {
                 groupName: payrollGroupId,
                 currencyUomId: "USD",
                 timePeriodTypeId: "PayrollMonth",
-                firstPeriodFromDate: from,
+                firstPeriodFromDay: from,
                 periodsPerYear: 12,
                 payDateOffsetDays: 0,
                 prorationEnumId: "PprCalendarDays",
@@ -68,7 +68,7 @@ function group(payrollGroupId, payrollLocalizationId, extra = {}) {
               fromDate: from,
               thruDate: thru
           }).timePeriodId
-    call("create#mantle.humanres.payroll.PayrollGroupPeriod", {payrollGroupId, timePeriodId: state.period, payDate: today()})
+    call("create#mantle.humanres.payroll.PayrollGroupPeriod", {payrollGroupId, timePeriodId: state.period, payDay: today()})
 }
 
 spec({

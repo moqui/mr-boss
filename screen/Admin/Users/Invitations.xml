@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const when = (value) => value ? ec.l10n.format(new Date(Number(value)), 'yyyy-MM-dd HH:mm') : ''
             invitations = Array.from(found?.invitationList || []).map(row => Object.assign({}, row, {
-                expiresText: row.state === 'pending' || row.state === 'expired' ? when(row.expiresDate) : '',
+                expiresText: row.state === 'pending' || row.state === 'expired' ? when(row.expireDate) : '',
                 sentText: when(row.sentDate) + (row.sendCount > 1 ? ' (' + row.sendCount + ' sends)' : ''),
                 outcomeText: row.state === 'accepted' ? when(row.acceptedDate) : row.state === 'revoked' ? when(row.revokedDate) : ''}))
         ]]></script>

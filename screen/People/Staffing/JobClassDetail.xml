@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{emplPositionClassId:emplPositionClassId, emplPositionClassSkillId:(emplPositionClassSkillId || null),
                         skillTypeEnumId:(skillTypeEnumId || null), remove:(remove == 'true'),
                         change:(change == 'true'), expectedRevision:(expectedRevision || null), minimumLevel:(minimumLevel ?? null),
-                        qualificationTypeEnumId:(qualificationTypeEnumId ?? null), requiredFlag:(requiredFlag || null)}"/>
+                        qualificationTypeEnumId:(qualificationTypeEnumId ?? null), isRequired:(isRequired || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${remove == 'true' ? 'Skill removed' : change == 'true' ? 'Requirement changed' : 'Skill added'}</message></if>
         </actions>
@@ -195,7 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <drop-down allow-empty="true"><list-options list="qualificationTypeOptions" key="${key}" text="${text}"/></drop-down>
                                     </default-field>
                                 </field>
-                                <field name="requiredFlag">
+                                <field name="isRequired">
                                     <default-field title="">
                                         <radio no-current-selected-key="Y"><option key="Y" text="Required"/><option key="N" text="Desired"/></radio>
                                     </default-field>
@@ -221,7 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         map="{emplPositionClassId:jobClass.emplPositionClassId, emplPositionClassSkillId:emplPositionClassSkillId,
                                                             skillTypeEnumId:skillTypeEnumId, change:'true',
                                                             expectedRevision:revision, minimumLevel:(minimumLevel == null ? '' : String(minimumLevel)),
-                                                            qualificationTypeEnumId:(qualificationTypeEnumId || ''), requiredFlag:requiredFlag}">
+                                                            qualificationTypeEnumId:(qualificationTypeEnumId || ''), isRequired:isRequired}">
                                                     <field name="emplPositionClassId"><default-field><hidden/></default-field></field>
                                                     <field name="skillTypeEnumId"><default-field><hidden/></default-field></field>
                                                     <field name="emplPositionClassSkillId"><default-field><hidden/></default-field></field>
@@ -237,7 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <drop-down allow-empty="true"><list-options list="qualificationTypeOptions" key="${key}" text="${text}"/></drop-down>
                                                         </default-field>
                                                     </field>
-                                                    <field name="requiredFlag">
+                                                    <field name="isRequired">
                                                         <default-field title="">
                                                             <radio><option key="Y" text="Required"/><option key="N" text="Desired"/></radio>
                                                         </default-field>

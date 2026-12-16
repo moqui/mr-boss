@@ -84,5 +84,5 @@
     <mantle.product.Product productId="BOSS_CHK_DUP_B" productName="Identifier review B" ownerPartyId="ORG_ZIZI_SERVICES" productTypeEnumId="PtAsset" amountUomId="OTH_ea" statusId="PrdDraft"/>
     <mantle.product.ProductIdentification productIdentificationId="BOSS_PID_DUP_A_SKU" productId="BOSS_CHK_DUP_A" productIdTypeEnumId="PidtSku" idValue="LEGACY_REVIEW_CODE"/>
     <mantle.product.ProductIdentification productIdentificationId="BOSS_PID_DUP_B_SKU" productId="BOSS_CHK_DUP_B" productIdTypeEnumId="PidtSku" idValue="LEGACY_REVIEW_CODE"/>
-    <mantle.product.ProductDimension productId="BOSS_PRD_PACK" dimensionTypeId="QuantityIncluded" value="12" uomId="OTH_ea"/>
+    <mantle.product.ProductUomDimension productUomDimensionId="BOSS_PRD_PACK_QTY" productId="BOSS_PRD_PACK" uomDimensionTypeId="QuantityIncluded" value="12" uomId="OTH_ea"/>
 </entity-facade-xml>

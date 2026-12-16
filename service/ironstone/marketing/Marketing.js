@@ -1066,7 +1066,7 @@ const choiceSources = {
         if (!ids.length) return []
         const siteIds = Array.from(
             find("mantle.public.PublicSiteApp")
-                .condition("app", "marketing")
+                .condition("appCode", "marketing")
                 .condition("targetId", "in", ids)
                 .selectField("siteId")
                 .list()
@@ -1160,7 +1160,7 @@ const choiceSources = {
         if (!campaign || !covers(userScope, campaign.organizationPartyId)) return []
         if (kind === "CckSitePage") {
             const mounts = Array.from(
-                find("mantle.public.PublicSiteApp", {app: "marketing", targetId: campaign.organizationPartyId}).list()
+                find("mantle.public.PublicSiteApp", {appCode: "marketing", targetId: campaign.organizationPartyId}).list()
             )
             if (!mounts.length) return []
             const factory = ec.entity.conditionFactory

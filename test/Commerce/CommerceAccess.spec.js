@@ -514,7 +514,7 @@ feature("a published page is edited by its store's editor and publisher, not the
         const page = system(() =>
             ec.entity
                 .find("mantle.public.PublicSitePage")
-                .condition({siteId: ids.siteId, pageRole: "returns"})
+                .condition({siteId: ids.siteId, pageRoleEnumId: "PsprReturns"})
                 .disableAuthz()
                 .one()
         )

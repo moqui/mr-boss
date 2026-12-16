@@ -72,11 +72,11 @@ spec({
     stepwise: true,
     setupSpec() {
         login("john.doe")
-        walk.siteState = system(() => ec.entity.find("mantle.public.PublicSite").condition("siteId", ids.siteId).one().state)
-        system(() => call("update#mantle.public.PublicSite", {siteId: ids.siteId, state: "published"}))
-        walk.returns = row({siteId: ids.siteId, pageRole: "returns"})
+        walk.siteState = system(() => ec.entity.find("mantle.public.PublicSite").condition("siteId", ids.siteId).one().statusId)
+        system(() => call("update#mantle.public.PublicSite", {siteId: ids.siteId, statusId: "PsiPublished"}))
+        walk.returns = row({siteId: ids.siteId, pageRoleEnumId: "PsprReturns"})
         // the Forum's guidelines page of the same site, bound by an operator as PASS Sites does
-        let guidelines = row({siteId: ids.siteId, pageRole: "guidelines"})
+        let guidelines = row({siteId: ids.siteId, pageRoleEnumId: "PsprGuidelines"})
         if (!guidelines)
             system(() => {
                 const wiki = (verb, input) => call("org.moqui.resource.WikiServices." + verb, input)
@@ -97,7 +97,7 @@ spec({
     },
     cleanupSpec() {
         publisherMembership(null)
-        system(() => call("update#mantle.public.PublicSite", {siteId: ids.siteId, state: walk.siteState || "disabled"}))
+        system(() => call("update#mantle.public.PublicSite", {siteId: ids.siteId, statusId: walk.siteState || "PsiDisabled"}))
         login("john.doe")
         ec.artifactExecution.enableAuthz()
     }
@@ -219,7 +219,7 @@ feature("a menu item of a draft product is refused, and so are a redirect onto /
 
 feature("a scheduled page whose publisher lost the publish grant stays unpublished at its date, with a readiness finding", {
     when() {
-        let delivery = row({siteId: ids.siteId, pageRole: "delivery"})
+        let delivery = row({siteId: ids.siteId, pageRoleEnumId: "PsprDelivery"})
         if (!delivery) {
             const created = post(users.designer, "Website/Pages/createPage", {
                 siteId: ids.siteId,
@@ -227,7 +227,7 @@ feature("a scheduled page whose publisher lost the publish grant stays unpublish
                 routePath: "delivery",
                 pageRole: "delivery"
             })
-            delivery = row({siteId: ids.siteId, pageRole: "delivery"})
+            delivery = row({siteId: ids.siteId, pageRoleEnumId: "PsprDelivery"})
             walk.created = created
         }
         const sitePageId = delivery.sitePageId

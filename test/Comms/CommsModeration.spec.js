@@ -133,10 +133,10 @@ feature("a public member's first post in a bound category waits in the queue", {
                 call('create#mantle.public.PublicSiteParty', {
                     siteId,
                     partyId: party[name],
-                    state: 'active',
+                    statusId: 'PspActive',
                     // Max moderates the public site, as a public account.
-                    role: name === 'max' ? 'moderator' : 'member',
-                    joinedAt: at,
+                    roleEnumId: name === 'max' ? 'PsroModerator' : 'PsroMember',
+                    joinedDate: at,
                     revision: 1,
                 })
                 call('create#mantle.public.PublicSiteProfile', {
@@ -144,7 +144,7 @@ feature("a public member's first post in a bound category waits in the queue", {
                     partyId: party[name],
                     handle: name,
                     displayName: name,
-                    discoverability: 'members',
+                    discoverabilityEnumId: 'PpdMembers',
                     revision: 1,
                 })
             }
@@ -208,8 +208,8 @@ feature(
                 boss('get#Review', { siteId, reviewId }),
             )
             const dates = as('boss.mod.ivy', () => ({
-                queued: ec.l10n.format(new Date(Number(queue.find(row => row.reviewId === reviewId).createdAt)), 'yyyy-MM-dd HH:mm'),
-                noted: ec.l10n.format(new Date(Number(review.noteList[0].createdAt)), 'yyyy-MM-dd HH:mm'),
+                queued: ec.l10n.format(new Date(Number(queue.find(row => row.reviewId === reviewId).createdDate)), 'yyyy-MM-dd HH:mm'),
+                noted: ec.l10n.format(new Date(Number(review.noteList[0].createdDate)), 'yyyy-MM-dd HH:mm'),
             }))
             as('boss.mod.ivy', () =>
                 boss('decide#Review', {
@@ -225,7 +225,7 @@ feature(
                     ec.entity
                         .find('mantle.forum.ForumPostState')
                         .condition('communicationEventId', rootId)
-                        .one().visibility,
+                        .one().statusId,
             )
             const audit = sys(() =>
                 Array.from(
@@ -248,14 +248,14 @@ feature(
             !page.broken && page.output.includes('First question here')
             page.output.includes(dates.queued)
             queue.find(row => row.reviewId === reviewId).createdAtText === dates.queued
-            Number.isFinite(Number(queue.find(row => row.reviewId === reviewId).createdAt))
+            Number.isFinite(Number(queue.find(row => row.reviewId === reviewId).createdDate))
             !detail.broken && detail.output.includes('How do I reset it?')
             detail.output.includes('Review timestamp check')
             detail.output.includes(dates.noted)
             review.noteList[0].createdAtText === dates.noted
-            Number.isFinite(Number(review.noteList[0].createdAt))
+            Number.isFinite(Number(review.noteList[0].createdDate))
             review.post.title === 'First question here'
-            state === 'approved'
+            state === 'FpsApproved'
             audit.length > 0
         },
     },

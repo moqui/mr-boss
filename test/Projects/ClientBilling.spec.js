@@ -360,6 +360,58 @@ feature("a project client reads no order header or line of its own organization,
     }
 })
 
+feature("a project client reads the shared children of its own invoices only, and no order child or book record", {
+    when() {
+        const contact = sys(
+            () => Array.from(ec.entity.find("mantle.party.contact.PartyContactMech").condition("partyId", "ORG_ACME").list())[0]
+        )
+        sys(() => {
+            for (const invoiceId of [INV.sent, INV.bluth])
+                call("create#mantle.account.invoice.InvoiceContactMech", {
+                    invoiceId,
+                    contactMechPurposeId: contact.contactMechPurposeId || "EmailBilling",
+                    contactMechId: contact.contactMechId
+                })
+            call("create#mantle.account.invoice.InvoiceHold", {invoiceHoldId: "CBT_HOLD", invoiceId: INV.sent, holdComment: "ZQX-HOLD"})
+            call("create#mantle.order.OrderItemBilling", {
+                orderItemBillingId: "CBT_OIB",
+                orderId: "CBT_ORDER",
+                orderItemSeqId: "01",
+                invoiceId: INV.sent,
+                invoiceItemSeqId: "01",
+                quantity: 1,
+                amount: 12
+            })
+        })
+        const read = () => {
+            const count = (entity, fields) => ec.entity.find(entity).condition(fields).count()
+            return {
+                ownMech: count("mantle.account.invoice.InvoiceContactMech", {invoiceId: INV.sent}),
+                otherMech: count("mantle.account.invoice.InvoiceContactMech", {invoiceId: INV.bluth}),
+                hold: count("mantle.account.invoice.InvoiceHold", {invoiceHoldId: "CBT_HOLD"}),
+                billing: count("mantle.order.OrderItemBilling", {orderItemBillingId: "CBT_OIB"}),
+                // what else the organization filters cover that a client never reads: postings, shipments, returns, requirements
+                others: ["mantle.ledger.transaction.AcctgTrans", "mantle.shipment.Shipment", "mantle.order.return.ReturnHeader",
+                    "mantle.request.requirement.Requirement", "mantle.order.OrderHoldReason"].map(entity => count(entity, {}))
+            }
+        }
+        return {
+            staff: sys(read),
+            client: as(SHELDON, () => {
+                service("mantle.work.ProjectServices.setup#ClientProjectInfo")
+                return ec.artifactExecution.runAsUser("component://mr-boss/screen/Projects.xml", read)
+            })
+        }
+    },
+    then({staff, client}) {
+        staff.ownMech == 1 && staff.otherMech == 1 && staff.hold == 1 && staff.billing == 1
+        client.ownMech == 1 && client.otherMech == 0
+        client.hold == 0 && client.billing == 0
+        staff.others[0] > 0 && staff.others[1] > 0
+        client.others.join() == "0,0,0,0,0"
+    }
+})
+
 feature(
     "a client's Billing: the menu has Invoices only, Billing opens on Invoices, Unbilled, Rates and OrderDetail are refused",
     {

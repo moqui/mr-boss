@@ -55,8 +55,8 @@ function ensureSite(site) {
         {siteId},
         {
             name: site.name,
-            state: "disabled",
-            registrationMode: "open",
+            statusId: "PsiDisabled",
+            registrationModeEnumId: "PrmOpen",
             approvalRequired: "N",
             locale: "en",
             timeZone: "America/Chicago",
@@ -70,18 +70,22 @@ function ensureSite(site) {
         ["billing", site.organizationPartyId],
         ["support", site.organizationPartyId]
     ])
-        createOnce("mantle.public.PublicSiteApp", {siteId, appMountId: app}, {app, pathPrefix: "/" + app, enabled: "Y", targetId})
+        createOnce(
+            "mantle.public.PublicSiteApp",
+            {siteId, appMountId: app},
+            {appCode: app, pathPrefix: "/" + app, enabled: "Y", targetId}
+        )
     // the Shop mount (Shop P1, F-SP1-3): ZIZI_SHOP's at its root, ZIZI_DIGITAL's at /shop, each targeting its store
     createOnce(
         "mantle.public.PublicSiteApp",
         {siteId, appMountId: "shop"},
-        {app: "shop", pathPrefix: site.shopPath, enabled: "Y", targetId: site.productStoreId}
+        {appCode: "shop", pathPrefix: site.shopPath, enabled: "Y", targetId: site.productStoreId}
     )
     if (site.forum)
         createOnce(
             "mantle.public.PublicSiteApp",
             {siteId, appMountId: "forum"},
-            {app: "forum", pathPrefix: "/forum", enabled: "Y"}
+            {appCode: "forum", pathPrefix: "/forum", enabled: "Y"}
         )
 }
 
@@ -96,9 +100,11 @@ const termsPage = {siteId: "ZIZI_SHOP", title: "Terms of sale", routePath: "term
 const termsPageText =
     "# Terms of sale\n\nPrices are in US dollars and include the shipping shown at checkout; tax is added where it applies.\n\n" +
     "An order is accepted when it ships. See the Returns policy for returns and refunds.\n"
+// a page's role as it is stored (PublicSitePage.pageRoleEnumId); store#SitePage takes the word
+const pageRoleId = role => ec.resource.script("component://mr-mantle/service/mantle/public/PublicWords.js").idOf("pageRole", role)
 function ensurePages(page = demoPage, pageText = demoPageText) {
     const S = "mantle.public."
-    const found = lib.rows(S + "PublicSitePage", {siteId: page.siteId, pageRole: page.pageRole})[0]
+    const found = lib.rows(S + "PublicSitePage", {siteId: page.siteId, pageRoleEnumId: pageRoleId(page.pageRole)})[0]
     if (!found) {
         const created = call(S + "ThemeServices.store#SitePage", Object.assign({pageText, changeReason: "Demo"}, page))
         call(S + "SiteServices.publish#SitePage", {
@@ -114,7 +120,7 @@ function ensurePages(page = demoPage, pageText = demoPageText) {
 }
 function ensureMenu() {
     const S = "mantle.public."
-    const page = lib.rows(S + "PublicSitePage", {siteId: demoPage.siteId, pageRole: demoPage.pageRole})[0]
+    const page = lib.rows(S + "PublicSitePage", {siteId: demoPage.siteId, pageRoleEnumId: pageRoleId(demoPage.pageRole)})[0]
     if (!page) throw new Error("ZIZI_SHOP has no returns page for its menu")
     if (lib.rows(S + "PublicSiteNavigation", {siteId: demoPage.siteId, menuKey: "main"}).length) return
     const menu = call(S + "ThemeServices.store#SiteNavigation", {siteId: demoPage.siteId, menuKey: "main", name: "Main menu"})
@@ -246,7 +252,7 @@ function ensurePaidCategory() {
         })
         category = one("mantle.forum.ForumCategory", {contactListId: made.contactListId})
     }
-    if (category.publicationState !== "published")
+    if (category.statusId !== "FcsPublished")
         forum("mantle.forum.ForumServices.set#CategoryAccess", {
             siteId,
             contactListId: category.contactListId,

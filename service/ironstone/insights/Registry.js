@@ -86,6 +86,16 @@ function engine(name, parameters) {
 }
 
 // ===== registrations =====
+// A registry row as the registry's answers name it: the words the code owns are *Code fields and a descriptor's version is
+// descriptorRevision on the row (Data-Model-Review #31), and ownerApp, purpose, aggregation, unitPolicy and version here.
+const descriptorOf = row =>
+    Object.assign({}, lib.map(row), {
+        ownerApp: row.ownerAppCode ?? null,
+        purpose: row.purposeCode ?? null,
+        aggregation: row.aggregationCode ?? null,
+        unitPolicy: row.unitPolicyCode ?? null,
+        version: row.descriptorRevision ?? null
+    })
 // The enabled rows of a registry whose services exist, each invalid one logged by name and left out.
 function registered(entityName, keyField, serviceFields) {
     const known = new Map()
@@ -101,7 +111,7 @@ function registered(entityName, keyField, serviceFields) {
             ec.logger.error("Insights registry " + entityName + " " + row[keyField] + " names a missing service " + missing)
             continue
         }
-        valid.push(row)
+        valid.push(descriptorOf(row))
     }
     return valid.sort((a, b) => (a.sequenceNum ?? 999) - (b.sequenceNum ?? 999) || String(a[keyField]).localeCompare(b[keyField]))
 }

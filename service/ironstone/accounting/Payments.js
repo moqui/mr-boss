@@ -584,7 +584,7 @@ function reviewPresentation(retained, kind = "state", organizationPartyId = null
         danger: endActions.includes(action) || kind === "unapply" || kind === "refund" || ["release", "refund"].includes(action),
         returnTab: gateway && action === "refund" ? "Refunds" : reviewTabs[kind],
         amountText,
-        expiresDateText: retained.expiresDateText || policy.dateText(retained.expiresDate),
+        expiresDateText: retained.expiresDateText || policy.dateText(retained.expireDate),
         confirmation: ec.resource.expand(
             ec.l10n.localize(amountText ? "${title} ${paymentId} for ${amount}?" : "${title} ${paymentId}?"),
             "",
@@ -997,7 +997,7 @@ function organizationSettlement(parameters) {
                   hasResults: !!result.paymentId,
                   canConfirm: retained.canApply === true,
                   amountText: money(retained.amount, pair.currencyUomId),
-                  expiresDateText: policy.dateText(retained.expiresDate),
+                  expiresDateText: policy.dateText(retained.expireDate),
                   confirmation: ec.resource.expand(
                       ec.l10n.localize("Pay ${amount} from ${from} to ${to}? Both books post."),
                       "",

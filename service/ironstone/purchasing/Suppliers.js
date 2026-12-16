@@ -113,7 +113,7 @@ function profileDisplay(profile, at) {
             ? one("mantle.account.invoice.SettlementTerm", {settlementTermId: profile.settlementTermId})?.description ||
               profile.settlementTermId
             : "",
-        selfBillingText: profile?.selfBillingIndicator === "Y" ? "Yes" : "No"
+        selfBillingText: profile?.isSelfBilling === "Y" ? "Yes" : "No"
     }
 }
 

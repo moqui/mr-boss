@@ -291,12 +291,12 @@ feature("payroll finance approves and pays a payroll invoice that the AP clerk, 
                     ec.entity.find("mantle.account.payment.PaymentRunItem").condition("paymentRunId", made.paymentRunId).list()
                 )
             )
-            for (const item of items.filter(row => row.selectedIndicator == "Y" && row.invoiceId != secondInvoiceId))
+            for (const item of items.filter(row => row.isSelected == "Y" && row.invoiceId != secondInvoiceId))
                 lib().call("mantle.account.PaymentRunServices.store#RunItem", {
                     organizationPartyId: org,
                     paymentRunId: made.paymentRunId,
                     paymentRunItemSeqId: item.paymentRunItemSeqId,
-                    selectedIndicator: "N",
+                    isSelected: "N",
                     excludeComment: "Not this spec's"
                 })
             return {paymentRunId: made.paymentRunId, selected: items.some(row => row.invoiceId == secondInvoiceId)}

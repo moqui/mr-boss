@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="2026-01-01 00:00:00"/>
     <!-- West's own pipeline for its key accounts; Retail's default stays the shared one (data/15-seed-initial/MarketingAndSales.xml in mr-mantle) -->
     <mantle.sales.opportunity.SalesPipeline salesPipelineId="BOSS_SAL_PL_WEST" organizationPartyId="ORG_ZIZI_RETAIL"
-            pipelineName="West key accounts" teamPartyId="BOSS_SAL_TEAM_WEST" defaultFlag="N" fromDate="2026-01-01 00:00:00"
+            pipelineName="West key accounts" teamPartyId="BOSS_SAL_TEAM_WEST" isDefault="N" fromDate="2026-01-01 00:00:00"
             description="Longer cycles for the West team's key accounts"/>
     <mantle.sales.opportunity.SalesOpportunityStage opportunityStageId="BOSS_SAL_PL_WEST_QUAL" salesPipelineId="BOSS_SAL_PL_WEST"
             description="Qualified" defaultProbability="10" sequenceNum="10" fromDate="2026-01-01 00:00:00"/>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.sales.opportunity.SalesOpportunityStage opportunityStageId="BOSS_SAL_PL_WEST_TRIAL" salesPipelineId="BOSS_SAL_PL_WEST"
             description="Trial" defaultProbability="50" sequenceNum="30" fromDate="2026-01-01 00:00:00"/>
     <mantle.sales.opportunity.SalesOpportunityStage opportunityStageId="BOSS_SAL_PL_WEST_CONTRACT" salesPipelineId="BOSS_SAL_PL_WEST"
-            description="Contract" defaultProbability="80" sequenceNum="40" foldFlag="N" fromDate="2026-01-01 00:00:00"/>
+            description="Contract" defaultProbability="80" sequenceNum="40" folded="N" fromDate="2026-01-01 00:00:00"/>
     <!-- Lead sources: the website and partners offered to both organizations, the trade fair to Retail alone, cold calls to Ziziwork
         Sales alone -->
     <moqui.basic.DataSource dataSourceId="BOSS_SAL_SRC_WEB" dataSourceTypeEnumId="WEB_SITE" description="Website enquiry"/>

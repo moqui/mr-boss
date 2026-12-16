@@ -63,7 +63,7 @@ spec({
         login("john.doe")
         // the shop's site is published for the scenario (the demo leaves it to be published)
         system(() =>
-            ec.service.sync().name("update#mantle.public.PublicSite").parameters({siteId: site, state: "published"}).call()
+            ec.service.sync().name("update#mantle.public.PublicSite").parameters({siteId: site, statusId: "PsiPublished"}).call()
         )
     },
     cleanupSpec() {
@@ -177,7 +177,7 @@ feature("with Sales' intake failing the answer is kept, and the author's Try aga
         })
         answer({[state.fields.name]: "Sky Fern", [state.fields.email]: "sky@fern.example", [state.fields.size]: "small"}, key())
         settle()
-        const failed = all(CAPTURE, {publicationId: state.publicationId}).filter(row => row.statusEnumId === "MlcFailed")
+        const failed = all(CAPTURE, {publicationId: state.publicationId}).filter(row => row.statusId === "MlcFailed")
         const kept = failed[0] ? one("moqui.screen.form.FormResponse", {formResponseId: failed[0].formResponseId}) : null
         update("mantle.party.PartyRelationship", {partyRelationshipId: "BOSS_SAL_TEAM_EAST_OF", thruDate: null})
         const rule = all("mantle.marketing.lead.MarketingLeadRule", {sourceId: state.publicationId})[0]

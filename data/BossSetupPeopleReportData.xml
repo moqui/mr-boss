@@ -156,9 +156,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.report.BusinessDataset datasetId="boss-people-headcount" admittedDate="2026-11-12 00:00:00" versionNumber="1"/>
     <moqui.report.BusinessDataset datasetId="boss-people-leave-balances" admittedDate="2026-11-12 00:00:00" versionNumber="1"/>
     <moqui.report.BusinessDataset datasetId="boss-people-qualifications" admittedDate="2026-11-12 00:00:00" versionNumber="1"/>
-    <ironstone.insights.DatasetClass datasetId="boss-people-headcount" version="1" domainOwner="People" classEnumId="InsDcPeople"/>
-    <ironstone.insights.DatasetClass datasetId="boss-people-leave-balances" version="1" domainOwner="People" classEnumId="InsDcPeople"/>
-    <ironstone.insights.DatasetClass datasetId="boss-people-qualifications" version="1" domainOwner="People" classEnumId="InsDcPeople"/>
+    <ironstone.insights.DatasetClass datasetId="boss-people-headcount" descriptorRevision="1" domainOwner="People" classEnumId="InsDcPeople"/>
+    <ironstone.insights.DatasetClass datasetId="boss-people-leave-balances" descriptorRevision="1" domainOwner="People" classEnumId="InsDcPeople"/>
+    <ironstone.insights.DatasetClass datasetId="boss-people-qualifications" descriptorRevision="1" domainOwner="People" classEnumId="InsDcPeople"/>
     <moqui.server.ReadinessProvider providerKey="insights.dataset.boss-people-headcount" version="1" ownerApp="Insights"
             title="Employments index" description="The headcount and turnover dataset's admission and its index's last build"
             healthGroupEnumId="AdmHgObservability" scopeEnumId="AdmScInstance"
@@ -190,100 +190,100 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- People's reports in Insights' catalog (owner contract, impl-insights §7; design-insights §6.1): read through Mantle's
         PeopleReportServices.get#Options, called as the viewer (each report by the capability it names; a user who reads none is
         refused, which hides the entries), each opening People's Reports with its report chosen (the route's fixed reportId) -->
-    <ironstone.insights.ReportCatalogEntry entryId="People.Headcount" version="1" ownerApp="People" title="Headcount and turnover"
+    <ironstone.insights.ReportCatalogEntry entryId="People.Headcount" descriptorRevision="1" ownerAppCode="People" title="Headcount and turnover"
             description="Headcount at the start and end of a period, joins, exits and turnover with its denominator, by employer or department."
-            purpose="People" basis="Headcount as of a date (distinct people); joins and exits are employments; turnover over the average headcount"
+            purposeCode="People" basis="Headcount as of a date (distinct people); joins and exits are employments; turnover over the average headcount"
             routePath="People/Reports?reportId=headcount" parameterContract="organizationPartyId,reportDate_from,reportDate_thru"
             sourceReference="mantle.humanres.PeopleReportServices.run#Report" metricIds="People.Headcount,People.Turnover"
             catalogueService="mantle.humanres.PeopleReportServices.get#Options" catalogueKey="headcount"
             exportFormats="CSV" sequenceNum="710"/>
-    <ironstone.insights.ReportCatalogEntry entryId="People.Recruiting" version="1" ownerApp="People" title="Vacancies and hiring funnel"
+    <ironstone.insights.ReportCatalogEntry entryId="People.Recruiting" descriptorRevision="1" ownerAppCode="People" title="Vacancies and hiring funnel"
             description="Vacant seats now and the applications of a period by opening, stage and source."
-            purpose="People" basis="Applications received in the period, by their stage now"
+            purposeCode="People" basis="Applications received in the period, by their stage now"
             routePath="People/Reports?reportId=recruiting" parameterContract="organizationPartyId,reportDate_from,reportDate_thru"
             sourceReference="mantle.humanres.PeopleReportServices.run#Report"
             catalogueService="mantle.humanres.PeopleReportServices.get#Options" catalogueKey="recruiting"
             exportFormats="CSV" sequenceNum="720"/>
-    <ironstone.insights.ReportCatalogEntry entryId="People.Attendance" version="1" ownerApp="People" title="Attendance exceptions"
+    <ironstone.insights.ReportCatalogEntry entryId="People.Attendance" descriptorRevision="1" ownerAppCode="People" title="Attendance exceptions"
             description="Days of a period with a missing clock in or out or a repeated punch, and whether they were corrected."
-            purpose="People" basis="Attendance days in the period"
+            purposeCode="People" basis="Attendance days in the period"
             routePath="People/Reports?reportId=attendance" parameterContract="organizationPartyId,reportDate_from,reportDate_thru"
             sourceReference="mantle.humanres.PeopleReportServices.run#Report"
             catalogueService="mantle.humanres.PeopleReportServices.get#Options" catalogueKey="attendance"
             exportFormats="CSV" sequenceNum="730"/>
-    <ironstone.insights.ReportCatalogEntry entryId="People.LeaveBalances" version="1" ownerApp="People" title="Leave balances"
+    <ironstone.insights.ReportCatalogEntry entryId="People.LeaveBalances" descriptorRevision="1" ownerAppCode="People" title="Leave balances"
             description="Each employee's leave by type as of a date: granted, accrued, taken, expired, adjusted and the balance."
-            purpose="People" basis="The leave ledger as of a date"
+            purposeCode="People" basis="The leave ledger as of a date"
             routePath="People/Reports?reportId=leaveBalances" parameterContract="organizationPartyId,thruDate"
             sourceReference="mantle.humanres.PeopleReportServices.run#Report"
             catalogueService="mantle.humanres.PeopleReportServices.get#Options" catalogueKey="leaveBalances"
             exportFormats="CSV" sequenceNum="740"/>
-    <ironstone.insights.ReportCatalogEntry entryId="People.Expenses" version="1" ownerApp="People" title="Expense claims"
+    <ironstone.insights.ReportCatalogEntry entryId="People.Expenses" descriptorRevision="1" ownerAppCode="People" title="Expense claims"
             description="Claims submitted in a period by employer and state, counted and totalled in each currency."
-            purpose="People" basis="Submitted in the period, by state now; each currency apart"
+            purposeCode="People" basis="Submitted in the period, by state now; each currency apart"
             routePath="People/Reports?reportId=expenses" parameterContract="organizationPartyId,reportDate_from,reportDate_thru"
             sourceReference="mantle.humanres.PeopleReportServices.run#Report"
             catalogueService="mantle.humanres.PeopleReportServices.get#Options" catalogueKey="expenses"
             exportFormats="CSV" sequenceNum="750"/>
-    <ironstone.insights.ReportCatalogEntry entryId="People.Qualifications" version="1" ownerApp="People" title="Qualification expiry"
+    <ironstone.insights.ReportCatalogEntry entryId="People.Qualifications" descriptorRevision="1" ownerAppCode="People" title="Qualification expiry"
             description="Verified qualifications of the employees expired and not renewed, or expiring within a window."
-            purpose="People" basis="Expiry within the window (90 days by default)"
+            purposeCode="People" basis="Expiry within the window (90 days by default)"
             routePath="People/Reports?reportId=qualifications" parameterContract="organizationPartyId,reportDate_from,reportDate_thru"
             sourceReference="mantle.humanres.PeopleReportServices.run#Report"
             catalogueService="mantle.humanres.PeopleReportServices.get#Options" catalogueKey="qualifications"
             exportFormats="CSV" sequenceNum="760"/>
-    <ironstone.insights.ReportCatalogEntry entryId="People.Reviews" version="1" ownerApp="People" title="Review completion"
+    <ironstone.insights.ReportCatalogEntry entryId="People.Reviews" descriptorRevision="1" ownerAppCode="People" title="Review completion"
             description="Each review cycle's reviews by state and the share completed."
-            purpose="People" basis="Started review cycles, by the reviews' state now"
+            purposeCode="People" basis="Started review cycles, by the reviews' state now"
             routePath="People/Reports?reportId=reviews" parameterContract="organizationPartyId,reportDate_from,reportDate_thru"
             sourceReference="mantle.humanres.PeopleReportServices.run#Report"
             catalogueService="mantle.humanres.PeopleReportServices.get#Options" catalogueKey="reviews"
             exportFormats="CSV" sequenceNum="770"/>
-    <ironstone.insights.ReportCatalogEntry entryId="People.PayrollRegister" version="1" ownerApp="People" title="Payroll register"
+    <ironstone.insights.ReportCatalogEntry entryId="People.PayrollRegister" descriptorRevision="1" ownerAppCode="People" title="Payroll register"
             description="Each employee's gross, deductions, contributions, net and employer cost in the pay runs of a period, by currency."
-            purpose="People" basis="Pay runs paid in the period; each currency apart"
+            purposeCode="People" basis="Pay runs paid in the period; each currency apart"
             routePath="People/Reports?reportId=payrollRegister" parameterContract="organizationPartyId,reportDate_from,reportDate_thru"
             sourceReference="mantle.humanres.PeopleReportServices.run#Report"
             catalogueService="mantle.humanres.PeopleReportServices.get#Options" catalogueKey="payrollRegister"
             exportFormats="CSV" sequenceNum="780"/>
     <!-- People's measures (owner contract, design-insights §6.2): headcount and turnover -->
-    <ironstone.insights.MetricRegistration metricId="People.Headcount" version="1" ownerApp="People" title="Headcount"
+    <ironstone.insights.MetricRegistration metricId="People.Headcount" descriptorRevision="1" ownerAppCode="People" title="Headcount"
             description="Distinct people with an employment in effect at a moment."
             serviceName="mantle.humanres.PeopleReportServices.run#Report" datasetIds="boss-people-headcount"
             catalogEntryId="People.Headcount" grain="Person (an employment's holder)" recordKey="partyId"
             dateBasis="As of a time" statusBasis="An employment in effect: begun and not ended"
-            aggregation="snapshot" unitPolicy="count" additiveDimensions="none (a person employed by two employers counts once)"
+            aggregationCode="snapshot" unitPolicyCode="count" additiveDimensions="none (a person employed by two employers counts once)"
             nonAdditiveDimensions="date, employer, department" allowedDimensions="employer, department"
             supportedFilters="organizationPartyId, thruDate"
             exclusions="Agents and contractors; an employment not begun or already ended at the as-of time"
             scopePolicy="The viewer's employers; an HR reader or the People administrator" freshness="Live" sequenceNum="120"/>
-    <ironstone.insights.MetricRegistration metricId="People.Turnover" version="1" ownerApp="People" title="Turnover"
+    <ironstone.insights.MetricRegistration metricId="People.Turnover" descriptorRevision="1" ownerAppCode="People" title="Turnover"
             description="Employments ended in a period over the average headcount of the period."
             serviceName="mantle.humanres.PeopleReportServices.run#Report" datasetIds="boss-people-headcount"
             catalogEntryId="People.Headcount" grain="Employment" recordKey="partyRelationshipId"
             dateBasis="Ended in the period" statusBasis="Exits: employments ended in the period"
-            aggregation="ratio" numerator="Exits: employments ended in the period"
-            denominator="Average headcount: (headcount at the start + headcount at the end) / 2" unitPolicy="percent"
+            aggregationCode="ratio" numerator="Exits: employments ended in the period"
+            denominator="Average headcount: (headcount at the start + headcount at the end) / 2" unitPolicyCode="percent"
             additiveDimensions="none (recompute from the parts)" nonAdditiveDimensions="every dimension"
             allowedDimensions="employer, department" supportedFilters="organizationPartyId, fromDate, thruDate"
             exclusions="Agents and contractors"
             scopePolicy="The viewer's employers; an HR reader or the People administrator" freshness="Live" sequenceNum="130"/>
     <!-- People's worklists on Insights' attention board (owner contract, design-insights §7): People Home's counts, null for a user a
         count is not for (then left out); a user without People's staff read is refused there and shown nothing -->
-    <ironstone.insights.AttentionProvider providerKey="People.NoManager" version="1" ownerApp="People" title="Employees with no manager"
+    <ironstone.insights.AttentionProvider providerKey="People.NoManager" descriptorRevision="1" ownerAppCode="People" title="Employees with no manager"
             description="Current employments with no manager at their employer."
             countService="mantle.humanres.PeopleServices.get#Home" countField="dueWorkCount" organizationParameter="organizationPartyId"
             routePath="People/Home" requiredPermission="PEOPLE_HR_VIEW" organizationScope="Your employers" sequenceNum="950"/>
-    <ironstone.insights.AttentionProvider providerKey="People.Vacancies" version="1" ownerApp="People" title="Vacant seats"
+    <ironstone.insights.AttentionProvider providerKey="People.Vacancies" descriptorRevision="1" ownerAppCode="People" title="Vacant seats"
             description="Approved seats in effect with no one in them."
             countService="mantle.humanres.PeopleServices.get#Home" countField="counts.vacancies" organizationParameter="organizationPartyId"
             routePath="People/Staffing/Positions" routeParameters="vacancy=vacant" organizationScope="Your employers" sequenceNum="960"/>
-    <ironstone.insights.AttentionProvider providerKey="People.Decisions" version="1" ownerApp="People" title="People decisions waiting"
+    <ironstone.insights.AttentionProvider providerKey="People.Decisions" descriptorRevision="1" ownerAppCode="People" title="People decisions waiting"
             description="People requests waiting for your decision (leave, expenses, positions, changes and the others)."
             countService="mantle.humanres.PeopleServices.get#Home" countField="counts.decisions"
             routePath="People/Approvals" organizationScope="Yours" sequenceNum="970"/>
     <!-- People's worklist for the flow maps (owner contract, impl-insights P9): the internal flow's People step opens it -->
-    <ironstone.insights.FlowTarget targetId="People.Employees" version="1" ownerApp="People" title="Employees"
+    <ironstone.insights.FlowTarget targetId="People.Employees" descriptorRevision="1" ownerAppCode="People" title="Employees"
             description="The employee directory of your employers."
             routePath="People/Employees/List" parameterContract='{"organizationPartyId":{"type":"organization"}}'
             sequenceNum="360"/>

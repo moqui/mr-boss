@@ -96,7 +96,7 @@ const foreignRoutes = [
 // its changes, files, a note, following) opens them for a user who is not a system administrator (F437)
 const panelKinds = ["mantle.account.billing.CustomerCreditPolicy", "mantle.account.payment.PaymentRun",
     "mantle.account.invoice.InvoiceHold", "mantle.account.invoice.CollectionPromise", "mantle.other.budget.Budget",
-    "mantle.account.method.BankReconciliation", "mantle.ledger.reconciliation.GlReconciliation",
+    "mantle.account.method.BankReconciliation",
     "mantle.ledger.config.AccountingLock", "mantle.account.invoice.DunningRun", "mantle.account.invoice.InvoiceMatch",
     "mantle.account.invoice.SettlementTermLine", "mantle.product.asset.FixedAssetClass", "mantle.ledger.transaction.AcctgTransTemplate",
     "mantle.other.tax.TaxStatement", "mantle.account.financial.FinancialAccount", "mantle.account.invoice.InvoiceSchedule",

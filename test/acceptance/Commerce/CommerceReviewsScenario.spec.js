@@ -155,12 +155,18 @@ spec({
     stepwise: true,
     setupSpec() {
         login("john.doe")
-        make("mantle.public.PublicSite", {siteId: SITE, name: "Reviews walk", state: "published", locale: "en", generation: 1})
+        make("mantle.public.PublicSite", {
+            siteId: SITE,
+            name: "Reviews walk",
+            statusId: "PsiPublished",
+            locale: "en",
+            generation: 1
+        })
         make("mantle.public.PublicSiteHost", {hostname: HOST, siteId: SITE, canonical: "Y"})
         make("mantle.public.PublicSiteApp", {
             siteId: SITE,
             appMountId: "shop",
-            app: "shop",
+            appCode: "shop",
             pathPrefix: "/shop",
             enabled: "Y",
             targetId: ids.storeId

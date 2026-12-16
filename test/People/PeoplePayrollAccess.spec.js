@@ -223,7 +223,7 @@ feature(
                     groupName: "Access spec group",
                     currencyUomId: "USD",
                     timePeriodTypeId: "PayrollMonth",
-                    firstPeriodFromDate: "2026-01-01",
+                    firstPeriodFromDay: "2026-01-01",
                     periodsPerYear: 12,
                     payDateOffsetDays: 0,
                     prorationEnumId: "PprCalendarDays",
@@ -308,7 +308,7 @@ feature(
                         groupName: payrollGroupId,
                         currencyUomId: "USD",
                         timePeriodTypeId: "PayrollMonth",
-                        firstPeriodFromDate: "2026-02-01",
+                        firstPeriodFromDay: "2026-02-01",
                         periodsPerYear: 12,
                         payDateOffsetDays: 0,
                         prorationEnumId: "PprCalendarDays",
@@ -332,7 +332,7 @@ feature(
                     call("create#mantle.humanres.payroll.PayrollGroupPeriod", {
                         payrollGroupId,
                         timePeriodId,
-                        payDate: "2026-02-28"
+                        payDay: "2026-02-28"
                     })
                     return {payrollGroupId, timePeriodId}
                 })
@@ -399,7 +399,7 @@ feature(
                         groupName: payrollGroupId,
                         currencyUomId: "USD",
                         timePeriodTypeId: "PayrollMonth",
-                        firstPeriodFromDate: "2026-05-01",
+                        firstPeriodFromDay: "2026-05-01",
                         periodsPerYear: 12,
                         payDateOffsetDays: 0,
                         prorationEnumId: "PprCalendarDays",
@@ -423,7 +423,7 @@ feature(
                     call("create#mantle.humanres.payroll.PayrollGroupPeriod", {
                         payrollGroupId,
                         timePeriodId,
-                        payDate: "2026-05-31"
+                        payDay: "2026-05-31"
                     })
                     return {payrollGroupId, timePeriodId}
                 })
@@ -488,7 +488,7 @@ feature(
                     groupName: g,
                     currencyUomId: "USD",
                     timePeriodTypeId: "PayrollMonth",
-                    firstPeriodFromDate: "2026-07-01",
+                    firstPeriodFromDay: "2026-07-01",
                     periodsPerYear: 12,
                     payDateOffsetDays: 0,
                     prorationEnumId: "PprCalendarDays",
@@ -512,7 +512,7 @@ feature(
                 call("create#mantle.humanres.payroll.PayrollGroupPeriod", {
                     payrollGroupId: g,
                     timePeriodId,
-                    payDate: "2026-07-31"
+                    payDay: "2026-07-31"
                 })
                 call("create#mantle.humanres.payroll.PayrollComponent", {
                     payrollComponentId: g + "_C",
@@ -569,7 +569,7 @@ feature(
                     organizationPartyId: ids.otherOrganizationId,
                     partyRelationshipId: ids.otherEmploymentId,
                     partyId: ids.otherEmployeePartyId,
-                    payDate: "2026-07-31",
+                    payDay: "2026-07-31",
                     currencyUomId: "USD",
                     runKindEnumId: "PrkRegular",
                     statusId: "PssPreview",

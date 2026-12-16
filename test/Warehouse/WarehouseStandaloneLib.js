@@ -187,8 +187,8 @@ function setup() {
     address("BOSS_P18_DEST", "89119", {partyId: CUSTOMER})
     store("mantle.product.Product", {productId: PRODUCT, productName: "P18 secret gasket", productTypeEnumId: "PtAsset",
         assetTypeEnumId: "AstTpInventory", amountUomId: "OTH_ea", ownerPartyId: ORG})
-    store("mantle.product.ProductDimension", {productId: PRODUCT, dimensionTypeId: "ShippingWeight", value: 2,
-        valueUomId: "WT_lb"})
+    store("mantle.product.ProductUomDimension", {productUomDimensionId: "BOSS_P18_WT", productId: PRODUCT,
+        uomDimensionTypeId: "ShippingWeight", value: 2, uomId: "WT_lb"})
     // the pick face, below its minimum once the order ships, and a putaway rule to it
     store("mantle.facility.ProductFacilityLocation", {productId: PRODUCT, facilityId: FACILITY, locationSeqId: "PICK1",
         minimumStock: 5})

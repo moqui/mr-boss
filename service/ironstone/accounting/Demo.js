@@ -889,7 +889,7 @@ function payables(currency) {
             organizationPartyId,
             supplierPartyId,
             settlementTermId: "BOSS_ACCT_NET30",
-            selfBillingIndicator: "N",
+            isSelfBilling: "N",
             fromDate: new Date(Number(ec.user.nowTimestamp) - 86400000),
             changeReason: "Agreed on onboarding"
         })
@@ -1648,8 +1648,8 @@ function portal() {
         {siteId},
         {
             name: "Ziziwork customers and suppliers",
-            state: "published",
-            registrationMode: "invitation",
+            statusId: "PsiPublished",
+            registrationModeEnumId: "PrmInvitation",
             locale: "en",
             timeZone: "America/Chicago",
             policyRevision: 1,
@@ -1664,7 +1664,7 @@ function portal() {
         // Customer Service P13: the Support app (its Feedback page), for Retail's service desk
         ["support", org]
     ])
-        createOnce("mantle.public.PublicSiteApp", {siteId, appMountId: app}, {app, pathPrefix: "/" + app, enabled: "Y", targetId})
+        createOnce("mantle.public.PublicSiteApp", {siteId, appMountId: app}, {appCode: app, pathPrefix: "/" + app, enabled: "Y", targetId})
     createOnce(
         "mantle.account.method.PaymentGatewayConfig",
         {paymentGatewayConfigId: "ZIZI_PORTAL_HOSTED"},
@@ -1903,11 +1903,11 @@ function paymentRuns(currency) {
             description: demoRunDescription
         })
         for (const item of policy.rows("mantle.account.payment.PaymentRunItem", {paymentRunId: run.paymentRunId}))
-            if (item.invoiceId !== "BOSS_ACCT_BILL_RUN" && item.selectedIndicator === "Y")
+            if (item.invoiceId !== "BOSS_ACCT_BILL_RUN" && item.isSelected === "Y")
                 policy.call("mantle.account.PaymentRunServices.store#RunItem", {
                     paymentRunId: run.paymentRunId,
                     paymentRunItemSeqId: item.paymentRunItemSeqId,
-                    selectedIndicator: "N",
+                    isSelected: "N",
                     excludeComment: "Paid in the next run"
                 })
     }

@@ -92,7 +92,7 @@ feature("an inspector records readings and submits through QualityInspection, an
                     qualityInspectionId: state.inspectionId,
                     inspectionTemplateItemId: "BOSS_WH_TMPL_2",
                     sampleNumber: 1,
-                    passIndicator: "Y"
+                    passed: "Y"
                 })
             ]
             const submitted = post(detail + "/submitInspection", {
@@ -113,9 +113,7 @@ feature("an inspector records readings and submits through QualityInspection, an
         submitted == ""
         inspection().statusId == "QiSubmitted"
         inspection().resultEnumId == "QirPartial"
-        rows("mantle.product.quality.InspectionReading", {qualityInspectionId: state.inspectionId}).some(
-            row => row.passIndicator == "N"
-        )
+        rows("mantle.product.quality.InspectionReading", {qualityInspectionId: state.inspectionId}).some(row => row.passed == "N")
         shown.output.includes("Partly accepted")
         !shown.output.includes("Record reading")
     }

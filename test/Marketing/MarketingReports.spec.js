@@ -139,13 +139,13 @@ feature(
         when() {
             const registered = system(() => ({
                 catalog: Array.from(
-                    ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("ownerApp", "Marketing").list()
+                    ec.entity.find("ironstone.insights.ReportCatalogEntry").condition("ownerAppCode", "Marketing").list()
                 ),
                 metrics: Array.from(
-                    ec.entity.find("ironstone.insights.MetricRegistration").condition("ownerApp", "Marketing").list()
+                    ec.entity.find("ironstone.insights.MetricRegistration").condition("ownerAppCode", "Marketing").list()
                 ),
                 providers: Array.from(
-                    ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerApp", "Marketing").list()
+                    ec.entity.find("ironstone.insights.AttentionProvider").condition("ownerAppCode", "Marketing").list()
                 ),
                 fields: Array.from(
                     ec.entity
