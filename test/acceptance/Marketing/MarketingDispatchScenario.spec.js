@@ -40,11 +40,28 @@ const deliveries = id =>
     )
 const settle = () => ec.factory.waitWorkerPoolEmpty(50)
 let sendId = null
+let quiet = null
+// the Retail profile's quiet hours (the demo's 21:00 to 07:00 Chicago time), off for the scenario and put back after it, so a
+// run at those hours does not hold every delivery (as MarketingComposeWalk does)
+function quietHours(values) {
+    system(() => {
+        const profile = ec.entity
+            .find("mantle.party.MessageSendingProfile")
+            .condition("messageSendingProfileId", ids.retailProfileId)
+            .one()
+        if (!profile) return
+        if (!values) quiet = {quietFrom: profile.quietFrom, quietThru: profile.quietThru}
+        profile.set("quietFrom", values ? values.quietFrom : null)
+        profile.set("quietThru", values ? values.quietThru : null)
+        profile.update()
+    })
+}
 
 spec({
     setupSpec() {
         login("john.doe")
         capture.enable()
+        quietHours(null)
         // forty subscribers of Retail's garden newsletter, each with a granted list consent
         system(() => {
             for (let n = 0; n < count; n++) {
@@ -85,6 +102,7 @@ spec({
     cleanupSpec() {
         settle()
         capture.reset()
+        if (quiet) quietHours(quiet)
         login("john.doe")
     }
 })

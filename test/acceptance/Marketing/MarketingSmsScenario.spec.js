@@ -22,6 +22,8 @@ const bridge = prefix + "_BRIDGE"
 const OURS = "+15550008800"
 const smsList = prefix + "_LIST"
 const servicesSmsList = prefix + "_LIST_SERVICES"
+// Services' own email list (the demo gives Services none): the topic its email send is made to
+const servicesEmailList = prefix + "_LIST_SERVICES_EM"
 const members = [
     {name: "Ana", number: "+15550108801", consent: true},
     {name: "Ben", number: "+15550108802", consent: true},
@@ -116,15 +118,16 @@ spec({
             })
             make("moqui.call.PhoneNumber", {phoneNumber: OURS, messagingBridgeId: bridge, description: "Retail texts"})
             telecom(ids.organizationId, OURS, "PhoneWork")
-            for (const [contactListId, ownerPartyId, contactListName] of [
-                [smsList, ids.organizationId, "Spring sale texts"],
-                [servicesSmsList, ids.otherOrganizationId, "Services texts"]
+            for (const [contactListId, ownerPartyId, contactListName, contactMechTypeEnumId] of [
+                [smsList, ids.organizationId, "Spring sale texts", "CmtTelecomNumber"],
+                [servicesSmsList, ids.otherOrganizationId, "Services texts", "CmtTelecomNumber"],
+                [servicesEmailList, ids.otherOrganizationId, "Services news", "CmtEmailAddress"]
             ])
                 make("mantle.marketing.contact.ContactList", {
                     contactListId,
                     contactListName,
                     contactListTypeEnumId: "MARKETING",
-                    contactMechTypeEnumId: "CmtTelecomNumber",
+                    contactMechTypeEnumId,
                     ownerPartyId
                 })
             for (const member of members) {
