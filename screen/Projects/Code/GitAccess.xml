@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="NewTokenShown" condition="newAccessToken"><widgets>
                             <container-box type="success"><box-body>
                                 <label type="p" text="Your new access token, shown only now: copy it somewhere safe." style="text-weight-medium q-mb-xs"/>
-                                <label text="${newAccessToken}" type="div" style="text-mono"/>
+                                <section name="NewTokenKept" ai-opt-out="true"><widgets><label text="${newAccessToken}" type="div" style="text-mono"/></widgets></section>
                             </box-body></container-box>
                         </widgets></section>
                         <form-list name="AccessTokens" list="tokenList" skip-form="true" paginate="false">

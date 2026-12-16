@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     from the click the app asks for; the page's Lock forgets it too, the idle lock does not. Leaving the vault screens for
     anything but them and Commons › Contacts locks the vault, as the apps do. Settings › Vault key lists the
     devices that remember the key (/rest/s1/vault/deviceMemories) and takes one off. -->
-<template><div class="boss-vault">
+<template><div class="boss-vault" data-ai-opt-out="section">
     <div v-if="S.failed && !S.config" class="q-pa-lg text-center">
         <q-icon name="sym_o_error" size="40px" color="negative"></q-icon>
         <div class="text-h6 q-mt-sm">{{t('The vault could not start')}}</div>

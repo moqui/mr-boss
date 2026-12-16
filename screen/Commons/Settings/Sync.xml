@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="NewPassword" condition="newAppPassword"><widgets>
             <container-box type="success"><box-header title="App password for ${newAppPasswordName}"/><box-body>
                 <label type="p" text="Enter it in the device now, as the password of the account with the username ${syncUsername}. It is shown only this once; make another if you lose it."/>
-                <label type="pre" text="${newAppPassword}" style="text-h6"/>
+                <section name="NewPasswordShown" ai-opt-out="true"><widgets><label type="pre" text="${newAppPassword}" style="text-h6"/></widgets></section>
             </box-body></container-box>
         </widgets></section>
 

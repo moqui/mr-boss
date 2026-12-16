@@ -185,11 +185,11 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="CodeShown" condition="registrationCode"><widgets>
             <container-box type="warning"><box-header title="Registration code for ${revealed.deviceName}"/><box-body>
                 <label type="p" text="On the device, open ${devicePageUrl} and enter this code before ${codeExpiresText}. It works once and is shown only now: to get another, revoke the device and register it again."/>
-                <render-mode>
+                <section name="CodeKept" ai-opt-out="true"><widgets><render-mode>
                     <text type="qvt"><![CDATA[<q-input class="m-device-code" readonly outlined dense model-value="${registrationCode}" aria-label="Registration code" input-class="text-h6" style="max-width: 24em"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="Copy the code" @click="$q.copyToClipboard ? $q.copyToClipboard('${registrationCode}') : navigator.clipboard.writeText('${registrationCode}')"></q-btn></template></q-input>]]></text>
                     <text type="html"><![CDATA[<p><strong>${registrationCode}</strong></p>]]></text>
                     <text type="tui">${JSON.stringify({t: 'text', text: registrationCode})}</text>
-                </render-mode>
+                </render-mode></widgets></section>
             </box-body></container-box>
         </widgets></section>
         <label type="p" style="text-warning" condition="revealRefused" text="${revealRefused}"/>

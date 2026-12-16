@@ -232,7 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="SingleUseCodesDisplay" condition="singleUseCodeText"><widgets>
             <container-box type="warning"><box-header title="Single use codes"/><box-body>
                 <label type="p" text="Write down these codes. They appear only once." style="text-warning"/>
-                <label type="p" text="${singleUseCodeText}" style="text-mono text-subtitle1"/>
+                <section name="SingleUseCodesShown" ai-opt-out="true"><widgets><label type="p" text="${singleUseCodeText}" style="text-mono text-subtitle1"/></widgets></section>
             </box-body></container-box>
         </widgets></section>
 
@@ -397,7 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="AccountNewToken" condition="newAccessToken"><widgets>
                             <container style="q-pa-sm">
                                 <label type="p" text="Your new access token, shown only now: copy it somewhere safe." style="text-weight-medium q-mb-xs"/>
-                                <label text="${newAccessToken}" type="div" style="text-mono"/>
+                                <section name="AccountNewTokenShown" ai-opt-out="true"><widgets><label text="${newAccessToken}" type="div" style="text-mono"/></widgets></section>
                             </container>
                         </widgets></section>
                         <form-list name="AccountAccessTokens" list="tokenList" skip-form="true" paginate="false">
