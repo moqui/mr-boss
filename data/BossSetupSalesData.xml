@@ -157,7 +157,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CONFIGURE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ALL_ORGANIZATIONS" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_SALES" appName="Sales" description="Sales app users (the launcher)" scopeDependency="organization" sequenceNum="1510"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" description="Sales launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" description="Sales launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES" userPermissionId="SALES_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_SALES_REP" appName="Sales" description="Sales representative" scopeDependency="organization, assigned and team records" sequenceNum="1520"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_REP" userPermissionId="SALES_OPPORTUNITY_EDIT" capabilityKindEnumId="CpkEdit"/>

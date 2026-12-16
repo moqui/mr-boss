@@ -100,7 +100,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_CONFIGURE" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PEOPLE_ALL_ORGANIZATIONS" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE" appName="People" description="People app users (the launcher)" scopeDependency="organization, employment" sequenceNum="1110"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" description="People launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" description="People launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_READ" appName="People" description="People directory reader" scopeDependency="organization, employment" sequenceNum="1120"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_READ" userPermissionId="PEOPLE_DIRECTORY_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_SELF" appName="People" description="Employee self-service" scopeDependency="own party and employments" sequenceNum="1130"/>

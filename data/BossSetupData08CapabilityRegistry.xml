@@ -27,8 +27,12 @@ along with this software (see the LICENSE.md file). If not, see
         grants (impl-admin §4). -->
     <!-- Commons -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_USERS" appName="Commons" description="IronStone BOSS users" scopeDependency="organization" sequenceNum="10"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMONS" description="Commons launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMS" description="Comms launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMONS" description="Commons launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMONS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMONS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMS" description="Comms launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_USERS" artifactGroupId="BOSS_COMMS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_COMMONS_ADMIN" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Commons" description="Commons administrator" scopeDependency="organization" sequenceNum="20"/>
     <!-- Comms -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_COMMS_ADMIN" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Comms" description="Comms administrator" scopeDependency="organization" sequenceNum="30"/>
@@ -56,7 +60,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="PRICE_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_CUSTOMER_SERVICE" appName="Customer Service" description="Customer Service app users (the launcher)" scopeDependency="organization, team" sequenceNum="60"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE" artifactGroupId="BOSS_CUSTOMER_SERVICE" description="Customer Service launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE" artifactGroupId="BOSS_CUSTOMER_SERVICE" description="Customer Service launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE" artifactGroupId="BOSS_CUSTOMER_SERVICE" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE" artifactGroupId="BOSS_CUSTOMER_SERVICE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" appName="Customer Service" description="Service agent" scopeDependency="organization, team" sequenceNum="70"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="SUPPORT_CASE_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userPermissionId="ORDER_CHANGE_REQUEST" capabilityKindEnumId="CpkEdit"/>
@@ -99,7 +105,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_COMMERCE" appName="Commerce" description="Commerce app users (the launcher)" scopeDependency="organization, store" sequenceNum="130"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE" userPermissionId="COMMERCE_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_COMMERCE" artifactGroupId="BOSS_COMMERCE" description="Commerce launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT,COMMERCE_STORE"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_COMMERCE" artifactGroupId="BOSS_COMMERCE" description="Commerce launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE" artifactGroupId="BOSS_COMMERCE" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE" artifactGroupId="BOSS_COMMERCE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_COMMERCE" artifactGroupId="BOSS_COMMERCE" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_COMMERCE_MANAGER" appName="Commerce" description="Store manager" scopeDependency="organization, store" sequenceNum="140"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_STORE_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_COMMERCE_MANAGER" userPermissionId="COMMERCE_PROMOTION_EDIT" capabilityKindEnumId="CpkEdit"/>
@@ -127,7 +136,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Products -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_PRODUCTS" appName="Products" description="Catalog reader" scopeDependency="organization" sequenceNum="220"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PRODUCTS" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" description="Products launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" description="Products launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" appName="Products" description="Catalog editor" scopeDependency="organization" sequenceNum="230"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_EDIT" capabilityKindEnumId="CpkEdit"/>
@@ -190,7 +201,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="SUPPLIER_SCORECARD_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_BUYER" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PURCHASING" appName="Purchasing" description="Purchasing app users (the launcher)" scopeDependency="organization" sequenceNum="350"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PURCHASING" artifactGroupId="BOSS_PURCHASING" description="Purchasing launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PURCHASING" artifactGroupId="BOSS_PURCHASING" description="Purchasing launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING" artifactGroupId="BOSS_PURCHASING" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING" artifactGroupId="BOSS_PURCHASING" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PURCHASING_REQUESTER" appName="Purchasing" description="Purchase requester" scopeDependency="organization" sequenceNum="360"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PURCHASING_APPROVE" appName="Purchasing" description="Purchase approver" scopeDependency="organization" sequenceNum="370"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PURCHASING_APPROVE" userPermissionId="PURCHASE_APPROVE" capabilityKindEnumId="CpkEdit"/>
@@ -233,7 +246,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" userPermissionId="FACILITY_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_WAREHOUSE" appName="Warehouse" description="Warehouse app users (the launcher)" scopeDependency="organization, facility" sequenceNum="430"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE" artifactGroupId="BOSS_WAREHOUSE" description="Warehouse launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE" artifactGroupId="BOSS_WAREHOUSE" description="Warehouse launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE" artifactGroupId="BOSS_WAREHOUSE" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE" artifactGroupId="BOSS_WAREHOUSE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_WAREHOUSE_RECEIVE" appName="Warehouse" description="Warehouse receiving" scopeDependency="organization, facility" sequenceNum="440"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE_RECEIVE" userPermissionId="STOCK_RECEIVE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_WAREHOUSE_INSPECT" appName="Warehouse" description="Warehouse inspection" scopeDependency="organization, facility" sequenceNum="450"/>
@@ -313,7 +328,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCTION_COST_REVIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_COST" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING" appName="Manufacturing" description="Manufacturing app users (the launcher)" scopeDependency="organization, plant" sequenceNum="650"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MANUFACTURING" artifactGroupId="BOSS_MANUFACTURING" description="Manufacturing launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MANUFACTURING" artifactGroupId="BOSS_MANUFACTURING" description="Manufacturing launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING" artifactGroupId="BOSS_MANUFACTURING" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING" artifactGroupId="BOSS_MANUFACTURING" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING_PLAN" appName="Manufacturing" description="Production planner" scopeDependency="organization, plant" sequenceNum="660"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="METHOD_VIEW" capabilityKindEnumId="CpkView"/>
@@ -392,7 +409,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="PRODUCT_COST_VIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_READ" userPermissionId="CUSTOMER_CREDIT_VIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING" appName="Accounting" description="Accounting app users (the launcher)" scopeDependency="organization" sequenceNum="770"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ACCOUNTING" artifactGroupId="BOSS_ACCOUNTING_ACCESS" description="Accounting launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ACCOUNTING" artifactGroupId="BOSS_ACCOUNTING_ACCESS" description="Accounting launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ACCOUNTING" artifactGroupId="BOSS_ACCOUNTING_ACCESS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ACCOUNTING" artifactGroupId="BOSS_ACCOUNTING_ACCESS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_AR" appName="Accounting" description="Accounts receivable" scopeDependency="organization" sequenceNum="780"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="RECEIVABLE_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="RECEIVABLE_VIEW" capabilityKindEnumId="CpkView"/>
@@ -444,7 +463,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Projects -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_PROJECT_TEAM" appName="Projects" description="Project team (IronStone Projects): employees and contractors who do project work" scopeDependency="organization, project" sequenceNum="840"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PROJECT_TEAM" userPermissionId="SSH_GIT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PROJECT_TEAM" artifactGroupId="BOSS_PROJECTS" description="Projects launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PROJECT_TEAM" artifactGroupId="BOSS_PROJECTS" description="Projects launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PROJECT_TEAM" artifactGroupId="BOSS_PROJECTS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PROJECT_TEAM" artifactGroupId="BOSS_PROJECTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PROJECT_MANAGER" appName="Projects" description="Project managers (IronStone Projects): project, delivery and resource managers, and who bills the work" scopeDependency="organization, project" sequenceNum="850"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="SSH_GIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PROJECT_MANAGER" userPermissionId="TIMESHEET_APPROVE" capabilityKindEnumId="CpkEdit"/>
@@ -459,7 +480,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_INSIGHTS_ADMIN" userPermissionId="INSIGHTS_SETTINGS_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_INSIGHTS_ADMIN" userPermissionId="INSIGHTS_SETTINGS_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_INSIGHTS" appName="Insights" description="Insights app users (the launcher)" scopeDependency="organization; each source by its own view permission" sequenceNum="880"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_INSIGHTS" artifactGroupId="BOSS_INSIGHTS" description="Insights launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_INSIGHTS" artifactGroupId="BOSS_INSIGHTS" description="Insights launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_INSIGHTS" artifactGroupId="BOSS_INSIGHTS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_INSIGHTS" artifactGroupId="BOSS_INSIGHTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_INSIGHTS_READ" appName="Insights" description="Insights reader" scopeDependency="organization; each source by its own view permission" sequenceNum="890"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_INSIGHTS_READ" userPermissionId="INSIGHTS_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_INSIGHTS_AUTHOR" appName="Insights" description="Insights author" scopeDependency="organization; each source by its own view permission" sequenceNum="900"/>
@@ -480,7 +503,9 @@ along with this software (see the LICENSE.md file). If not, see
         administrator assigns them or grants from them; an identity operator (ADMIN_IDENTITY_MANAGE, not sealed) proposes an
         app's other bundles only (SEC-ADM-06; org.moqui.admin Access.js delegable). -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_ADMIN" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Admin" description="Admin app users (the launcher)" scopeDependency="organization" sequenceNum="940"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ADMIN" artifactGroupId="BOSS_ADMIN" description="Admin launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL" entityFilterSetIds="MANTLE_USER_ORG,MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ADMIN" artifactGroupId="BOSS_ADMIN" description="Admin launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN" artifactGroupId="BOSS_ADMIN" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN" artifactGroupId="BOSS_ADMIN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_ADMIN_READ" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Admin" description="Administrative reader" scopeDependency="organization" sequenceNum="950"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ADMIN_READ" userPermissionId="ADMIN_OVERVIEW_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_ADMIN_IDENTITY" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Admin" description="Identity operator" scopeDependency="organization" sequenceNum="960"/>
