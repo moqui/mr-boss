@@ -389,7 +389,7 @@ along with this software (see the LICENSE.md file). If not, see
             nameIsPattern="N" artifactName="component://mr-boss/screen/Marketing/Events/CheckIn.xml/checkIn"/>
     <moqui.security.ArtifactGroupMember artifactGroupId="BOSS_DEV_MKT_CHECKIN" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"
             nameIsPattern="N" artifactName="component://mr-boss/screen/Marketing/Events/CheckIn.xml/scanResolve"/>
-    <moqui.security.DeviceRouteGroup routeGroupId="MARKETING_CHECKIN" description="Marketing event check-in (door tablet)" ownerName="Marketing"
+    <moqui.security.DeviceRouteGroup deviceRouteGroupId="MARKETING_CHECKIN" description="Marketing event check-in (door tablet)" ownerName="Marketing"
             artifactGroupId="BOSS_DEV_MKT_CHECKIN" homePath="/apps/Marketing/Events/CheckIn" parameterName="eventRegistrationOfferId"
             parameterTitle="Event offer (one occurrence)" parameterRequired="Y" defaultIdleMinutes="1440" defaultLifetimeDays="365"
             sequenceNum="30"/>

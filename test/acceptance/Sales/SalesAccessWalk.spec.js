@@ -733,7 +733,7 @@ feature(
                 opportunityName: "Renamed"
             })
             // the wizard's stage, posted by a representative, is refused and stages nothing
-            const batches = () => rows("moqui.server.TransferBatch", {targetId: "opportunities", userId: "BOSS_SAL_REP"}).length
+            const batches = () => rows("moqui.server.TransferBatch", {transferTargetId: "opportunities", userId: "BOSS_SAL_REP"}).length
             const before = batches()
             const staged = post(users.rep, "Pipeline/OpportunityImport/Index/stage", {
                 organizationPartyId: ids.organizationId,

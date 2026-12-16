@@ -303,8 +303,8 @@ feature(
             capture.clear()
             const sent = insights(users.distributor, "ScheduledReportDetail/sendNow", {screenScheduledId: scheduleId})
             const messages = Array.from(capture.getMessages())
-            const occurrenceId = String(one("moqui.report.ReportOccurrence", {screenScheduledId: scheduleId})?.occurrenceId)
-            const idOf = userId => String(one("moqui.report.ReportRecipientDelivery", {occurrenceId, userId})?.deliveryId || "")
+            const occurrenceId = String(one("moqui.report.ReportOccurrence", {screenScheduledId: scheduleId})?.reportOccurrenceId)
+            const idOf = userId => String(one("moqui.report.ReportRecipientDelivery", {reportOccurrenceId: occurrenceId, userId})?.reportRecipientDeliveryId || "")
             // the reader: their own report rendered again as themselves; the author's delivery and the schedule refused
             const ownReport = insights(users.reader, "ReportDelivery/ownReportFile", {deliveryId: idOf(people.reader)}, null)
             const anothers = insights(users.reader, "ReportDelivery/ownReportFile", {deliveryId: idOf(people.author)}, null)

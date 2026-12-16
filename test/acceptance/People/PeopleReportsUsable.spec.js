@@ -96,7 +96,7 @@ spec({
                 for (const occurrence of ec.entity.find("moqui.report.ReportOccurrence").condition({screenScheduledId}).list())
                     ec.entity
                         .find("moqui.report.ReportRecipientDelivery")
-                        .condition("occurrenceId", occurrence.occurrenceId)
+                        .condition("reportOccurrenceId", occurrence.reportOccurrenceId)
                         .deleteAll()
                 for (const entityName of [
                     "moqui.report.ReportOccurrence",

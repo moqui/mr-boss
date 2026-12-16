@@ -35,7 +35,7 @@ function invoke(name, parameters = {}) {
 // screens' grant covers the services below it, each of which checks the user's own permission and scope (the spec calls the
 // screen's service with authorization off for the same reach)
 const listAs = (username, parameters = {}) => asUser(username, () => invoke(T + "find#ImportRuns", parameters), false)
-const batches = (targetId, userId) => rows("moqui.server.TransferBatch", {targetId, userId})
+const batches = (targetId, userId) => rows("moqui.server.TransferBatch", {transferTargetId: targetId, userId})
 // a user of both the data operator's and the identity operator's groups, and one who is also a catalog editor
 const importer = {userId: "SPEC_ADM_IMPORTER", username: "spec.adm.importer"}
 const cataloger = {userId: "SPEC_ADM_CATALOGER", username: "spec.adm.cataloger"}
@@ -263,7 +263,7 @@ feature("a bulk invite with a password column is refused, and its accepted rows 
             organizationPartyId: ids.organizationId,
             sourceText: good
         })
-        const key = batches("staffInvitations", importer.userId)[0]?.transferId
+        const key = batches("staffInvitations", importer.userId)[0]?.transferBatchId
         const get = () =>
             asUser(importer.username, () => invoke(T + "get#Transfer", {targetId: "staffInvitations", operationKey: key}))
         post(importer.username, "Data/DataImport/mapping", {

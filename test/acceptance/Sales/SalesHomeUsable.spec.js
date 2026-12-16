@@ -84,9 +84,9 @@ feature("a CSV of five deals, one with an unknown stage, imports four through th
         const post = (path, parameters) =>
             asUser(users.manager, () => page("Pipeline/OpportunityImport/Index/" + path, parameters, "html"))
         const staged = post("stage", {organizationPartyId: ids.organizationId, sourceText: csv})
-        const key = rows("moqui.server.TransferBatch", {targetId: "opportunities", userId: "BOSS_SAL_MANAGER"}).sort((a, b) =>
-            String(b.transferId).localeCompare(String(a.transferId))
-        )[0]?.transferId
+        const key = rows("moqui.server.TransferBatch", {transferTargetId: "opportunities", userId: "BOSS_SAL_MANAGER"}).sort((a, b) =>
+            String(b.transferBatchId).localeCompare(String(a.transferBatchId))
+        )[0]?.transferBatchId
         const get = () =>
             asUser(users.manager, () => system(() => invoke(T + "get#Transfer", {targetId: "opportunities", operationKey: key})))
         const validated = asUser(users.manager, () =>

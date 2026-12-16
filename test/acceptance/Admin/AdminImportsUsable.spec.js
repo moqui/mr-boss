@@ -44,7 +44,7 @@ const transfer = (username, targetId, operationKey) =>
             .parameters({targetId, operationKey})
             .call()
     )
-const batchOf = (targetId, userId) => rows("moqui.server.TransferBatch", {targetId, userId})[0]?.transferId
+const batchOf = (targetId, userId) => rows("moqui.server.TransferBatch", {transferTargetId: targetId, userId})[0]?.transferBatchId
 
 spec({
     stepwise: true,

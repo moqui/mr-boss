@@ -289,7 +289,7 @@ along with this software (see the LICENSE.md file). If not, see
             sequenceNum="360"/>
     <!-- Reports' exports in Admin's Exports (owner contract, impl-admin P16; F53, F72): one wizard target for People's Reports, whose
         reports export their own rows as CSV (run#Report's projection), nothing dispatched -->
-    <moqui.server.TransferTarget targetId="peopleReports" direction="export" targetMode="wizard" title="People reports"
+    <moqui.server.TransferTarget transferTargetId="peopleReports" direction="export" targetMode="wizard" title="People reports"
             description="A People report's rows as CSV, from Reports in People (headcount and turnover, the hiring funnel, leave balances, the others)"
             ownerApp="People" targetVersion="1" ownerRoute="peopleReports" sequenceNum="69"/>
 </entity-facade-xml>

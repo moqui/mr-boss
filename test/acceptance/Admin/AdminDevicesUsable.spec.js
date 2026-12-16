@@ -138,9 +138,9 @@ feature("admin.access registers a browser for the Playlists route group and read
         out.before = deviceRow()
         asUser(users.access, () => page("Security/Devices/registerDevice", registration(display.userId), "html"))
         const device = deviceRow()
-        out.shown = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceId}))
+        out.shown = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
         code = (out.shown.output.match(codePattern) || [""])[0]
-        out.again = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceId}))
+        out.again = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
         out.stored = deviceRow()
         return out
     },
@@ -194,9 +194,9 @@ feature("revoking the device in Devices refuses its next request, and the audit 
     when() {
         const device = deviceRow()
         const out = {}
-        asUser(users.configure, () => page("Security/Devices/revokeDevice", {deviceId: device.deviceId}, "html"))
+        asUser(users.configure, () => page("Security/Devices/revokeDevice", {deviceId: device.deviceCredentialId}, "html"))
         out.afterConfigure = deviceRow().revokedDate
-        asUser(users.access, () => page("Security/Devices/revokeDevice", {deviceId: device.deviceId}, "html"))
+        asUser(users.access, () => page("Security/Devices/revokeDevice", {deviceId: device.deviceCredentialId}, "html"))
         out.next = request("apps/Insights/WallDisplay/data", {}, "get", cookie)
         out.revoked = deviceRow()
         out.audit = asUser(users.audit, () => page("Audit/AuditChanges", {recordKey: display.userId}, "html"))

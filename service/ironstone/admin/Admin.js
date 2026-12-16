@@ -564,7 +564,7 @@ function readGroup(userGroupId) {
 // A shared device (P18): its display account's organizations, in Mantle's identity scope as the account's are (SharedDevices.js
 // reads a device the same way), labelled by the device's name.
 function readDevice(deviceId) {
-    const device = deviceId ? one("moqui.security.DeviceCredential", {deviceId}) : null
+    const device = deviceId ? one("moqui.security.DeviceCredential", {deviceCredentialId: deviceId}) : null
     const account = device ? readUser(device.displayUserId) : null
     if (!account) return null
     return Object.assign(account, {label: device.deviceName || deviceId, detail: account.label})

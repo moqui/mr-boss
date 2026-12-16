@@ -54,7 +54,7 @@ spec({
             }
             const now = Number(ec.user.nowTimestamp)
             make("moqui.report.ReportOccurrence", {
-                occurrenceId,
+                reportOccurrenceId: occurrenceId,
                 occurrenceKey: "usable-occurrence-" + run,
                 occurrenceKind: "scheduled",
                 occurrenceDate: now - 600000,
@@ -71,13 +71,13 @@ spec({
                 uncertainCount: 0
             })
             make("moqui.report.ReportRecipientDelivery", {
-                deliveryId,
-                occurrenceId,
+                reportRecipientDeliveryId: deliveryId,
+                reportOccurrenceId: occurrenceId,
                 userId: "BOSS_ADM_ADMIN",
                 statusId: "RptDlvSent",
                 lastAttemptDate: now - 590000
             })
-            shippedColumns = find("moqui.server.TransferTarget", {targetId: TARGET}).one().columnsJson
+            shippedColumns = find("moqui.server.TransferTarget", {transferTargetId: TARGET}).one().columnsJson
         })
         // the data operator's own contact book, as Commons makes it on first use
         asUser(
@@ -102,13 +102,13 @@ spec({
     cleanupSpec() {
         ec.message.clearErrors()
         system(() => {
-            const target = find("moqui.server.TransferTarget", {targetId: TARGET}).one()
+            const target = find("moqui.server.TransferTarget", {transferTargetId: TARGET}).one()
             if (shippedColumns && target.columnsJson !== shippedColumns) {
                 target.set("columnsJson", shippedColumns)
                 target.update()
             }
-            find("moqui.report.ReportRecipientDelivery", {deliveryId}).deleteAll()
-            find("moqui.report.ReportOccurrence", {occurrenceId}).deleteAll()
+            find("moqui.report.ReportRecipientDelivery", {reportRecipientDeliveryId: deliveryId}).deleteAll()
+            find("moqui.report.ReportOccurrence", {reportOccurrenceId: occurrenceId}).deleteAll()
             find("moqui.service.job.ServiceJobRun", {jobName: JOB}).deleteAll()
             find("moqui.server.BackupRequestLedger", {jobName: JOB}).deleteAll()
         })
@@ -196,7 +196,7 @@ feature("the data operator exports a contact book as vCard and sees it in Export
         )
         // the owner's registration says who reads a contact's notes: the data operator does not
         system(() => {
-            const target = find("moqui.server.TransferTarget", {targetId: TARGET}).one()
+            const target = find("moqui.server.TransferTarget", {transferTargetId: TARGET}).one()
             target.set(
                 "columnsJson",
                 JSON.stringify(
@@ -215,7 +215,7 @@ feature("the data operator exports a contact book as vCard and sees it in Export
             Object.assign({fields: "name,emails,notes"}, request)
         )
         system(() => {
-            const target = find("moqui.server.TransferTarget", {targetId: TARGET}).one()
+            const target = find("moqui.server.TransferTarget", {transferTargetId: TARGET}).one()
             target.set("columnsJson", shippedColumns)
             target.update()
         })
@@ -227,7 +227,7 @@ feature("the data operator exports a contact book as vCard and sees it in Export
             Object.assign({fields: "name,userId", toAddress: "elsewhere@example.com"}, request)
         )
         out.exports = screen("Admin", users.data, "Data/Exports", {}, "qvt")
-        out.records = rows("moqui.server.TransferBatch", {targetId: TARGET, userId: "BOSS_ADM_DATA"})
+        out.records = rows("moqui.server.TransferBatch", {transferTargetId: TARGET, userId: "BOSS_ADM_DATA"})
         // the identity operator, outside the Data area, posts nothing to it
         out.outside = screen("Admin", users.identity, "Data/DataExport/download", request)
         return out

@@ -82,7 +82,7 @@ spec({
             // a scheduled report's occurrence of another owner, with a delivery to its own recipient
             const now = Number(ec.user.nowTimestamp)
             make("moqui.report.ReportOccurrence", {
-                occurrenceId,
+                reportOccurrenceId: occurrenceId,
                 occurrenceKey: "spec-adm-occurrence-1",
                 occurrenceKind: "scheduled",
                 occurrenceDate: now - 3600000,
@@ -99,8 +99,8 @@ spec({
                 uncertainCount: 0
             })
             make("moqui.report.ReportRecipientDelivery", {
-                deliveryId,
-                occurrenceId,
+                reportRecipientDeliveryId: deliveryId,
+                reportOccurrenceId: occurrenceId,
                 userId: "BOSS_ADM_ADMIN",
                 statusId: "RptDlvSent",
                 lastAttemptDate: now - 3590000
@@ -124,8 +124,8 @@ spec({
     cleanupSpec() {
         ec.message.clearErrors()
         system(() => {
-            find("moqui.report.ReportRecipientDelivery", {deliveryId}).deleteAll()
-            find("moqui.report.ReportOccurrence", {occurrenceId}).deleteAll()
+            find("moqui.report.ReportRecipientDelivery", {reportRecipientDeliveryId: deliveryId}).deleteAll()
+            find("moqui.report.ReportOccurrence", {reportOccurrenceId: occurrenceId}).deleteAll()
         })
     }
 })
@@ -150,7 +150,7 @@ feature("a contact book's vCard through Admin: its viewer's export, to them alon
         }
         // outside the Data area nothing is posted to the wizard
         out.outside = post(users.identity, "Data/DataExport/download", request)
-        out.records = rows(BATCH, {targetId: TARGET})
+        out.records = rows(BATCH, {transferTargetId: TARGET})
         return out
     },
     then(out) {
@@ -194,7 +194,7 @@ feature("a contact book's vCard through Admin: its viewer's export, to them alon
                 out.records.every(record => record.userId === exporter.userId && record.state === "exported"),
             out.records.length
         )
-        assert(out.records.some(record => record.transferId === "SPEC_ADM_X1" && Number(record.rowCount) === 1))
+        assert(out.records.some(record => record.transferBatchId === "SPEC_ADM_X1" && Number(record.rowCount) === 1))
         assert(
             !JSON.stringify(out.records).includes("Cardholder") && !JSON.stringify(out.records).includes("private note"),
             "a record holds content"

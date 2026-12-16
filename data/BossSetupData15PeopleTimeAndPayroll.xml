@@ -356,7 +356,7 @@ along with this software (see the LICENSE.md file). If not, see
             nameIsPattern="N" artifactName="component://mr-boss/screen/People/Time/ClockingKiosk.xml/punch"/>
     <moqui.security.ArtifactGroupMember artifactGroupId="BOSS_DEV_PPL_CLOCKING" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"
             nameIsPattern="N" artifactName="component://mr-boss/screen/People/Time/ClockingKiosk.xml/scanResolve"/>
-    <moqui.security.DeviceRouteGroup routeGroupId="PEOPLE_CLOCKING" description="People clocking kiosk" ownerName="People"
+    <moqui.security.DeviceRouteGroup deviceRouteGroupId="PEOPLE_CLOCKING" description="People clocking kiosk" ownerName="People"
             artifactGroupId="BOSS_DEV_PPL_CLOCKING" homePath="/apps/People/Time/ClockingKiosk" defaultIdleMinutes="10080"
             defaultLifetimeDays="365" sequenceNum="20"/>
     <!-- P30: what a clocking kiosk's display account holds (impl-people F55; Insights' BOSS_INSIGHTS_DISPLAY is the pattern). The People

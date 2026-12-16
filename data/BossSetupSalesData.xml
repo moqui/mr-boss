@@ -314,10 +314,10 @@ along with this software (see the LICENSE.md file). If not, see
         Admin's Exports as wizard export targets with their owner route (Admin.js mountRoutes salesOpportunities, salesLeads), nothing
         dispatched, as Projects' work item list is; the import's owner route is salesOpportunityImport (mr-mantle
         data/10-seed/Sales.xml's target `opportunities`). -->
-    <moqui.server.TransferTarget targetId="salesOpportunityList" direction="export" targetMode="wizard" title="Sales opportunities"
+    <moqui.server.TransferTarget transferTargetId="salesOpportunityList" direction="export" targetMode="wizard" title="Sales opportunities"
             description="The opportunities of a list as CSV or XLSX, from Opportunities in Sales"
             ownerApp="Sales" targetVersion="1" ownerRoute="salesOpportunities" sequenceNum="69"/>
-    <moqui.server.TransferTarget targetId="salesLeadList" direction="export" targetMode="wizard" title="Sales leads"
+    <moqui.server.TransferTarget transferTargetId="salesLeadList" direction="export" targetMode="wizard" title="Sales leads"
             description="The leads of a list as CSV or XLSX, from Leads in Sales"
             ownerApp="Sales" targetVersion="1" ownerRoute="salesLeads" sequenceNum="70"/>
     <!-- Assist's tools (design §1.4 CX-ASSIST; Admin's rows, BossSetupData07InsightsAndAdminAccess.xml AgentToolExposure): find#Opportunities for the Assistant and

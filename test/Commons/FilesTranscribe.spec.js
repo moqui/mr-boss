@@ -94,7 +94,7 @@ function bindFake(on) {
         if (!ec.entity.find("moqui.llm.LlmModel").condition("modelId", STT).one()) {
             ec.entity
                 .makeValue("moqui.llm.LlmModel")
-                .setAll({modelId: STT, endpointId: "local", providerModel: "fake:stt", tier: "fast"})
+                .setAll({modelId: STT, llmEndpointId: "local", providerModel: "fake:stt", tier: "fast"})
                 .create()
         }
         ec.entity

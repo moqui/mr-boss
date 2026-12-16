@@ -107,7 +107,7 @@ function removeSpecData() {
                 for (const occurrence of ec.entity.find("moqui.report.ReportOccurrence").condition({screenScheduledId}).list())
                     ec.entity
                         .find("moqui.report.ReportRecipientDelivery")
-                        .condition("occurrenceId", occurrence.occurrenceId)
+                        .condition("reportOccurrenceId", occurrence.reportOccurrenceId)
                         .deleteAll()
                 for (const entityName of [
                     "moqui.report.ReportOccurrence",
@@ -240,20 +240,20 @@ feature("each recipient gets a message of their own and reads their own delivery
         const first = addresses()
         const messages = Array.from(capture.getMessages())
         const occurrence = one("moqui.report.ReportOccurrence", {screenScheduledId: scheduleId})
-        occurrenceId = occurrence ? String(occurrence.occurrenceId) : null
-        const delivery = userId => one("moqui.report.ReportRecipientDelivery", {occurrenceId, userId})
+        occurrenceId = occurrence ? String(occurrence.reportOccurrenceId) : null
+        const delivery = userId => one("moqui.report.ReportRecipientDelivery", {reportOccurrenceId: occurrenceId, userId})
         // the reader's own delivery and report; the owner's page of every recipient's outcome
         const readerPage = insights(users.reader, "ScheduledReports/ReportDelivery", {occurrenceId})
         const readerFile = insights(
             users.reader,
             "ScheduledReports/ReportDelivery/ownReportFile",
-            {occurrenceId, deliveryId: String(delivery(people.reader)?.deliveryId)},
+            {occurrenceId, deliveryId: String(delivery(people.reader)?.reportRecipientDeliveryId)},
             null
         )
         const authorsFile = insights(
             users.reader,
             "ScheduledReports/ReportDelivery/ownReportFile",
-            {occurrenceId, deliveryId: String(delivery(people.author)?.deliveryId)},
+            {occurrenceId, deliveryId: String(delivery(people.author)?.reportRecipientDeliveryId)},
             null
         )
         const servicesPage = insights(users.services, "ScheduledReports/ReportDelivery", {occurrenceId})
@@ -261,7 +261,7 @@ feature("each recipient gets a message of their own and reads their own delivery
         system(() => {
             const failed = ec.entity
                 .find("moqui.report.ReportRecipientDelivery")
-                .condition({occurrenceId, userId: people.reader})
+                .condition({reportOccurrenceId: occurrenceId, userId: people.reader})
                 .one()
             failed.statusId = "RptDlvFailed"
             failed.reasonCode = "transport-failure"
@@ -275,8 +275,8 @@ feature("each recipient gets a message of their own and reads their own delivery
             {
                 occurrenceId,
                 // both chosen: only the failed one is sent again
-                deliveryIds: [delivery(people.reader), delivery(people.author)].map(row => String(row.deliveryId)).join(","),
-                expectedRevision: Number(one("moqui.report.ReportOccurrence", {occurrenceId}).versionNumber),
+                deliveryIds: [delivery(people.reader), delivery(people.author)].map(row => String(row.reportRecipientDeliveryId)).join(","),
+                expectedRevision: Number(one("moqui.report.ReportOccurrence", {reportOccurrenceId: occurrenceId}).versionNumber),
                 reason: "Mailbox was full"
             },
             "post"

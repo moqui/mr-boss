@@ -81,7 +81,7 @@ feature("the link is mailed by sendLink once the technician confirmed, and a sha
         const afterSend = mails()
         const declined = share(state.repair.tech)
         const stopped = post(state.repair.tech, "stop", {shareId: declined.shareId})
-        const ended = lib.system(() => ec.entity.find("moqui.maps.LocationShare").condition("shareId", declined.shareId).one())
+        const ended = lib.system(() => ec.entity.find("moqui.maps.LocationShare").condition("locationShareId", declined.shareId).one())
         return {before, sent, afterSend, declined, stopped, ended, afterStop: mails().length}
     },
     then({before, sent, afterSend, declined, stopped, ended, afterStop}) {

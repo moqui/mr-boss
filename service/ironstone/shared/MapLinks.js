@@ -69,7 +69,7 @@ function placeShown(adapterKey, recordKey, addressPurpose) {
     try {
         const adapter = ec.entity
             .find("moqui.maps.MapAdapter")
-            .condition("adapterKey", String(adapterKey || ""))
+            .condition("mapAdapterKey", String(adapterKey || ""))
             .useCache(true)
             .disableAuthz()
             .one()

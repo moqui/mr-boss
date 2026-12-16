@@ -215,7 +215,7 @@ feature("the trash: trashed items list there, restore one, delete one for good, 
 feature("search by name, a tag, favorites and recent across the drives", {
     when() {
         return { search: get("rows", { view: "search", text: "budget" }), inFolder: get("rows", { view: "search", text: "plan", driveId: personalDriveId, path: "Projects" }),
-            tag: get("rows", { view: "tag", tagId: sys(() => ec.entity.find("moqui.resource.ResourceTag").condition("tagName", "Important").one().tagId) }),
+            tag: get("rows", { view: "tag", tagId: sys(() => ec.entity.find("moqui.resource.ResourceTag").condition("tagName", "Important").one().resourceTagId) }),
             favorites: get("rows", { view: "favorites" }), recent: get("rows", { view: "recent" }), shared: get("rows", { view: "shared" }),
             sharedByMe: get("rows", { view: "sharedByMe" }) }
     },

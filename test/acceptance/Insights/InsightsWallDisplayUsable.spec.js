@@ -103,7 +103,7 @@ feature("a display account for Retail is made, and admin.access registers the pl
             ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").render("Security/Devices/registerDevice", registration, "post"))
         const device = system(() => find(DEVICE, {deviceName}).one())
         out.shown = asUser(admin.users.access, () =>
-            ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").renderMode("html").render("Security/Devices", {revealDeviceId: device?.deviceId}, null))
+            ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").renderMode("html").render("Security/Devices", {revealDeviceId: device?.deviceCredentialId}, null))
         const code = (String(out.shown.output || "").match(codePattern) || [""])[0]
         out.redeemed = request("Device/redeem", {code}, null, null, "post")
         cookie = out.redeemed.setCookie.split(";")[0].replace("moqui.device=", "")
@@ -113,8 +113,8 @@ feature("a display account for Retail is made, and admin.access registers the pl
     },
     then({device}) {
         display != null && display.displayAccount == "Y"
-        device != null && device.parameterValue == playlistId && device.routeGroupId == "INSIGHTS_PLAYLISTS"
-        cookie.startsWith(device.deviceId + ".")
+        device != null && device.parameterValue == playlistId && device.deviceRouteGroupId == "INSIGHTS_PLAYLISTS"
+        cookie.startsWith(device.deviceCredentialId + ".")
     }
 })
 
@@ -157,7 +157,7 @@ feature("with Retail's membership of the display account ended the wall shows no
         // the display account is no longer Retail's, so it is out of admin.access's organization scope (Mantle SharedDevices:
         // DEVICE_UNAVAILABLE, as one that does not exist): the instance's administrator revokes it in Admin
         asUser(admin.users.system, () =>
-            ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").render("Security/Devices/revokeDevice", {deviceId: device.deviceId}, "post"))
+            ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").render("Security/Devices/revokeDevice", {deviceId: device.deviceCredentialId}, "post"))
         out.next = request("apps/Insights/WallDisplay/data", {index: "0"}, cookie)
         return out
     },

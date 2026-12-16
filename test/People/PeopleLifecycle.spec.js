@@ -225,14 +225,14 @@ feature(
                     ec.message.popErrors()
                 }
             })
-            out.readerBatches = rows("moqui.server.TransferBatch", {targetId: "employees", userId: "BOSS_PPL_READER"}).length
+            out.readerBatches = rows("moqui.server.TransferBatch", {transferTargetId: "employees", userId: "BOSS_PPL_READER"}).length
             // through the wizard's transitions under People/Employees/EmployeeImport
             const post = (path, parameters) =>
                 asUser(users.hr, () => page("Employees/EmployeeImport/Index/" + path, parameters, "html"))
             out.staged = post("stage", {organizationPartyId: ids.organizationId, sourceText: good})
-            const key = rows("moqui.server.TransferBatch", {targetId: "employees", userId: "BOSS_PPL_HR"}).sort((a, b) =>
-                String(b.transferId).localeCompare(String(a.transferId))
-            )[0]?.transferId
+            const key = rows("moqui.server.TransferBatch", {transferTargetId: "employees", userId: "BOSS_PPL_HR"}).sort((a, b) =>
+                String(b.transferBatchId).localeCompare(String(a.transferBatchId))
+            )[0]?.transferBatchId
             const get = () => asUser(users.hr, () => invoke(T + "get#Transfer", {targetId: "employees", operationKey: key}))
             const validated = asUser(users.hr, () =>
                 invoke(T + "validate#Import", {targetId: "employees", operationKey: key, mappingRevision: get().mappingRevision})

@@ -118,19 +118,19 @@ feature(
                     .makeTest()
                     .rootScreen("component://mr-boss/screen/Admin.xml")
                     .renderMode("html")
-                    .render("Security/Devices", {revealDeviceId: device?.deviceId}, null)
+                    .render("Security/Devices", {revealDeviceId: device?.deviceCredentialId}, null)
             )
             const code = (String(shown.output || "").match(codePattern) || [""])[0]
             const redeemed = request("Device/redeem", {code}, null, null, "post")
             state.cookie = redeemed.setCookie.split(";")[0].replace("moqui.device=", "")
-            state.deviceId = device?.deviceId
+            state.deviceId = device?.deviceCredentialId
             login("john.doe")
             return {device}
         },
         then({device}) {
             state.display != null && state.display.displayAccount == "Y"
-            device != null && device.routeGroupId == "PEOPLE_CLOCKING" && device.displayUserId == state.display.userId
-            state.cookie.startsWith(device.deviceId + ".")
+            device != null && device.deviceRouteGroupId == "PEOPLE_CLOCKING" && device.displayUserId == state.display.userId
+            state.cookie.startsWith(device.deviceCredentialId + ".")
         }
     }
 )

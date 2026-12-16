@@ -103,10 +103,10 @@ feature("the identity operator makes a display account in Users and the access a
 
 feature("Devices shows the device and its code this once, and another organization's device only as a count", {
     when() {
-        rendered = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceId}))
+        rendered = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
         return {
             rendered,
-            again: asUser(users.access, () => invoke(S + "reveal#SharedDeviceCode", {deviceId: device.deviceId})),
+            again: asUser(users.access, () => invoke(S + "reveal#SharedDeviceCode", {deviceId: device.deviceCredentialId})),
             stored: deviceNamed("Spec plant wall")
         }
     },
@@ -143,13 +143,13 @@ feature("the code makes one browser the device, which opens nothing outside its 
         out.account = request("apps/Commons/Notifications", {}, "get", cookie)
         out.editor = request("apps/Insights/Playlists/createPlaylist", {playlistId: "SpecDevicePlaylist"}, "post", cookie)
         out.seen = deviceNamed("Spec plant wall")
-        asUser(users.access, () => page("Security/Devices/revokeDevice", {deviceId: device.deviceId}, "html"))
+        asUser(users.access, () => page("Security/Devices/revokeDevice", {deviceId: device.deviceCredentialId}, "html"))
         out.revoked = deviceNamed("Spec plant wall")
         out.next = request("apps/Insights/WallDisplay/data", {}, "get", cookie)
         return out
     },
     then({redeemed, data, admin, insightsHome, account, editor, seen, revoked, next}) {
-        String(redeemed.setCookie).includes("HttpOnly") && cookie.startsWith(device.deviceId + ".")
+        String(redeemed.setCookie).includes("HttpOnly") && cookie.startsWith(device.deviceCredentialId + ".")
         // its route group's transition is not refused it; everything else is, whatever its account may read
         // (admitted, and then decided as the display account, which holds the reader bundle alone and not the launcher's)
         !outsideRouteGroup(data) && data.errors.includes("User " + display.userId + " is not authorized")
@@ -171,20 +171,20 @@ feature("a device's record link opens Devices with it for the access administrat
             ).url || null
         const other = deviceNamed("Spec services lobby")
         return {
-            access: link(users.access, device.deviceId),
+            access: link(users.access, device.deviceCredentialId),
             // the reader holds no Security area; a BOSS user without Admin; another organization's device
-            reader: link(users.reader, device.deviceId),
-            outsider: link(outsiders.warehouseManager, device.deviceId),
-            otherOrganization: link(users.access, other?.deviceId),
+            reader: link(users.reader, device.deviceCredentialId),
+            outsider: link(outsiders.warehouseManager, device.deviceCredentialId),
+            otherOrganization: link(users.access, other?.deviceCredentialId),
             // the link's list: the one device, revoked as it is
             listed: asUser(users.access, () =>
-                invoke(S + "find#SharedDevices", {deviceId: device.deviceId, includeEnded: true})
+                invoke(S + "find#SharedDevices", {deviceId: device.deviceCredentialId, includeEnded: true})
             ).deviceList
         }
     },
     then({access, reader, outsider, otherOrganization, listed}) {
-        access == "/qapps/Admin/Security/Devices?deviceId=" + encodeURIComponent(device.deviceId)
+        access == "/qapps/Admin/Security/Devices?deviceId=" + encodeURIComponent(device.deviceCredentialId)
         reader == null && outsider == null && otherOrganization == null
-        listed.length == 1 && listed[0].deviceId == device.deviceId && listed[0].state == "revoked"
+        listed.length == 1 && listed[0].deviceId == device.deviceCredentialId && listed[0].state == "revoked"
     }
 })

@@ -49,7 +49,7 @@ function removeMade() {
             for (const schedule of ec.entity.find("moqui.report.ReportSchedule").condition("reportDefinitionId", definitionId).useCache(false).list()) {
                 const key = {screenScheduledId: schedule.screenScheduledId}
                 for (const occurrence of ec.entity.find("moqui.report.ReportOccurrence").condition(key).list())
-                    ec.entity.find("moqui.report.ReportRecipientDelivery").condition("occurrenceId", occurrence.occurrenceId).deleteAll()
+                    ec.entity.find("moqui.report.ReportRecipientDelivery").condition("reportOccurrenceId", occurrence.reportOccurrenceId).deleteAll()
                 for (const entity of ["moqui.report.ReportOccurrence", "moqui.report.ReportScheduleRecipient", "moqui.screen.ScreenScheduledLock", "moqui.report.ReportSchedule", "moqui.screen.ScreenScheduled"])
                     ec.entity.find(entity).condition(key).deleteAll()
             }
@@ -250,9 +250,9 @@ feature("a saved document an Insights author schedules for themselves is run and
         const authorId = system(() => ec.entity.find("moqui.security.UserAccount").condition("username", users.author).one().userId)
         const delivery = system(() => {
             const occurrence = ec.entity.find("moqui.report.ReportOccurrence").condition("screenScheduledId", screenScheduledId).useCache(false).one()
-            const row = occurrence ? ec.entity.find("moqui.report.ReportRecipientDelivery").condition({occurrenceId: occurrence.occurrenceId, userId: authorId})
+            const row = occurrence ? ec.entity.find("moqui.report.ReportRecipientDelivery").condition({reportOccurrenceId: occurrence.reportOccurrenceId, userId: authorId})
                 .useCache(false).one() : null
-            return {occurrence: occurrence ? occurrence.getMap() : null, deliveryId: row ? row.deliveryId : null, status: row ? row.statusId : null}
+            return {occurrence: occurrence ? occurrence.getMap() : null, deliveryId: row ? row.reportRecipientDeliveryId : null, status: row ? row.statusId : null}
         })
         // the author's own report again, rendered as themselves in a context of its own: the workbook, read back
         const report = asUser(users.author, () => ec.service.sync().name("org.moqui.report.ReportServices.get#RecipientReport")

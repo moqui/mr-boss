@@ -56,7 +56,7 @@ feature("the route's token check: a good token tells the page what to show; a ba
 feature("a link with a password: nothing without the grant, a wrong password refused, the right one opens the folder", {
     allowMessageErrors: true,
     when() {
-        const before = sys(() => ec.entity.find("moqui.resource.ResourceShare").condition("shareId", "BOSS_DEMO_LINK_PHOTOS").one().openedCount)
+        const before = sys(() => ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", "BOSS_DEMO_LINK_PHOTOS").one().openedCount)
         const noGrant = visit("files", PHOTOS, {})
         const noFile = visit("download", PHOTOS, { path: "beach.png" })
         const wrong = visit("open", PHOTOS, { password: "not it" }, "post")
@@ -67,7 +67,7 @@ feature("a link with a password: nothing without the grant, a wrong password ref
         const zip = visit("download", PHOTOS, { grantToken: grant, path: "" })
         const outside = visit("files", PHOTOS, { grantToken: grant, path: "../Documents" })
         const forged = visit("files", PHOTOS, { grantToken: grant + "x" })
-        const after = sys(() => ec.entity.find("moqui.resource.ResourceShare").condition("shareId", "BOSS_DEMO_LINK_PHOTOS").one().openedCount)
+        const after = sys(() => ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", "BOSS_DEMO_LINK_PHOTOS").one().openedCount)
         return { before, noGrant, noFile, wrong, opened, files, picture, zip, outside, forged, after }
     },
     then({ before, noGrant, noFile, wrong, opened, files, picture, zip, outside, forged, after }) {
@@ -107,11 +107,11 @@ feature("a folder link's zip is kept and sent again, replaced when the folder ch
         const shareId = "BOSS_SPEC_ZIP_" + run
         let folder = null
         sys(() => {
-            const photos = ec.entity.find("moqui.resource.ResourceShare").condition("shareId", "BOSS_DEMO_LINK_PHOTOS").one()
+            const photos = ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", "BOSS_DEMO_LINK_PHOTOS").one()
             const drive = ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", photos.driveId).one()
             folder = String(drive.rootLocation).replace(/\/+$/, "") + "/" + photos.path
             const row = ec.entity.makeValue("moqui.resource.ResourceShare")
-            row.setFields({ shareId, driveId: photos.driveId, path: photos.path, isDirectory: "Y", isLink: "Y", permissionEnumId: "RspView",
+            row.setFields({ resourceShareId: shareId, driveId: photos.driveId, path: photos.path, isDirectory: "Y", isLink: "Y", permissionEnumId: "RspView",
                 linkTokenHash: ec.user.singleUseCodeHash(token), linkLabel: "Spec zip", createdByUserId: photos.createdByUserId,
                 createdDate: ec.user.nowTimestamp }, true, null, null)
             row.create()
@@ -181,7 +181,7 @@ feature("a folder link's zip is kept and sent again, replaced when the folder ch
             ec.user.context.passRequester = null
             sys(() => {
                 for (const name of added) ec.resource.getLocationReference(`${folder}/${name}`).delete()
-                ec.entity.find("moqui.resource.ResourceShare").condition("shareId", shareId).deleteAll()
+                ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", shareId).deleteAll()
             })
         }
     },
@@ -256,7 +256,7 @@ feature("a revoked or expired link reads nothing, and the page renders its compo
         const revokedLink = sys(() => call(`${FILES}.share#Resource`, { driveId, path: "Documents/Welcome.txt", isLink: "Y" }))
         sys(() => call(`${FILES}.revoke#Share`, { shareId: revokedLink.shareId }))
         const expiredLink = sys(() => call(`${FILES}.share#Resource`, { driveId, path: "Documents/Welcome.txt", isLink: "Y" }))
-        sys(() => { const row = ec.entity.find("moqui.resource.ResourceShare").condition("shareId", expiredLink.shareId).one(); row.expireDate = new Date(Date.now() - 60000); row.update() })
+        sys(() => { const row = ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", expiredLink.shareId).one(); row.expireDate = new Date(Date.now() - 60000); row.update() })
         logout()
         const revokedToken = revokedLink.linkToken, expiredToken = expiredLink.linkToken
         const component = ec.screen.makeTest().rootScreen(page).renderMode("qvue").render("", { token: PLAN }, null)

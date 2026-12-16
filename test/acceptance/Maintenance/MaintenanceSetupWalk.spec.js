@@ -144,9 +144,9 @@ feature("maint.resources imports twelve pieces of equipment with starting meters
         // a transition: it redirects to the wizard's next step when it succeeds
         const stage = wizard("stage", {organizationPartyId: ids.organizationId, sourceText: csv})
         const staged = (stage.status == 200 || stage.status == 302) && stage.errors.length == 0
-        const key = rows("moqui.server.TransferBatch", {targetId: "equipment", userId: "BOSS_MNT_RESOURCES"}).sort((a, b) =>
-            String(b.transferId).localeCompare(String(a.transferId))
-        )[0]?.transferId
+        const key = rows("moqui.server.TransferBatch", {transferTargetId: "equipment", userId: "BOSS_MNT_RESOURCES"}).sort((a, b) =>
+            String(b.transferBatchId).localeCompare(String(a.transferBatchId))
+        )[0]?.transferBatchId
         const get = () => read(users.resources, T + "get#Transfer", {targetId: "equipment", operationKey: key})
         const validated = read(users.resources, T + "validate#Import", {
             targetId: "equipment",

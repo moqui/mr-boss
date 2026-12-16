@@ -452,7 +452,7 @@ function deviceRequest(path, cookie, parameters = {}) {
 feature("a shared device gets no Maintenance context and no record panel; a user the panels of Maintenance's hosts only", {
     when() {
         const cookie = system(() => {
-            if (!ec.entity.find("moqui.security.DeviceRouteGroup").condition("routeGroupId", kioskGroup).one()) {
+            if (!ec.entity.find("moqui.security.DeviceRouteGroup").condition("deviceRouteGroupId", kioskGroup).one()) {
                 call("create#moqui.security.ArtifactGroup", {artifactGroupId: kioskGroup, description: "Maintenance spec kiosk"})
                 call("create#moqui.security.ArtifactGroupMember", {
                     artifactGroupId: kioskGroup,
@@ -462,7 +462,7 @@ feature("a shared device gets no Maintenance context and no record panel; a user
                     inheritAuthz: "Y"
                 })
                 call("create#moqui.security.DeviceRouteGroup", {
-                    routeGroupId: kioskGroup,
+                    deviceRouteGroupId: kioskGroup,
                     description: "Maintenance spec kiosk",
                     ownerName: "Maintenance",
                     artifactGroupId: kioskGroup,

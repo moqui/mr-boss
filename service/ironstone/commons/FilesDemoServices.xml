@@ -167,9 +167,9 @@ along with this software (see the LICENSE.md file). If not, see
                     make('moqui.resource.ResourceDrive', {driveId: 'BOSS_DEMO_TEAM', driveName: 'Team', description: 'The team\'s shared files: handbook, rotas, logos',
                         driveKindEnumId: 'RdkShared', rootLocation: `${root}/shared/BOSS_DEMO_TEAM`, ownerUserId: ids.john, quotaBytes: 50 * 1048576,
                         createdDate: new Date(nowMs - 35 * day)})
-                    if (haveUser('joe')) make('moqui.resource.ResourceDriveMember', {driveMemberId: 'BOSS_DEMO_TEAM_JOE', driveId: 'BOSS_DEMO_TEAM', userId: ids.joe,
+                    if (haveUser('joe')) make('moqui.resource.ResourceDriveMember', {resourceDriveMemberId: 'BOSS_DEMO_TEAM_JOE', driveId: 'BOSS_DEMO_TEAM', userId: ids.joe,
                         permissionEnumId: 'RdpEdit', fromDate: new Date(nowMs - 35 * day)})
-                    if (haveUser('bob')) make('moqui.resource.ResourceDriveMember', {driveMemberId: 'BOSS_DEMO_TEAM_BOB', driveId: 'BOSS_DEMO_TEAM', userId: ids.bob,
+                    if (haveUser('bob')) make('moqui.resource.ResourceDriveMember', {resourceDriveMemberId: 'BOSS_DEMO_TEAM_BOB', driveId: 'BOSS_DEMO_TEAM', userId: ids.bob,
                         permissionEnumId: 'RdpView', fromDate: new Date(nowMs - 35 * day)})
                     ec.resource.makeChangeSet(`${root}/shared`).mkdir('BOSS_DEMO_TEAM').commit(null)
                     as('john', 34, () => {
@@ -190,13 +190,13 @@ along with this software (see the LICENSE.md file). If not, see
                     make('moqui.resource.ResourceDrive', {driveId: 'BOSS_DEMO_WEB', driveName: 'Website', description: 'The website\'s pages, every change a commit',
                         driveKindEnumId: 'RdkShared', rootLocation: 'git://DRIVE_BOSS_DEMO_WEB/', repositoryId: 'DRIVE_BOSS_DEMO_WEB', ownerUserId: ids.john,
                         createdDate: new Date(nowMs - 20 * day)})
-                    if (haveUser('joe')) make('moqui.resource.ResourceDriveMember', {driveMemberId: 'BOSS_DEMO_WEB_JOE', driveId: 'BOSS_DEMO_WEB', userId: ids.joe,
+                    if (haveUser('joe')) make('moqui.resource.ResourceDriveMember', {resourceDriveMemberId: 'BOSS_DEMO_WEB_JOE', driveId: 'BOSS_DEMO_WEB', userId: ids.joe,
                         permissionEnumId: 'RdpEdit', fromDate: new Date(nowMs - 20 * day)})
                     as('john', 19, () => text('BOSS_DEMO_WEB', 'README.md', '# Website\n\nThe pages of ziziwork.example, one file per page.\n', 'Start the website notes'))
                     as('joe', 8, () => text('BOSS_DEMO_WEB', 'pages/about.md', '# About us\n\nZiziwork Services helps small teams run their office.\n', 'About page draft'))
                 } else if (part === 'shares') {
                     const driveId = personalDrive()
-                    if (ec.entity.find('moqui.resource.ResourceShare').condition('shareId', 'BOSS_DEMO_LINK_PHOTOS').one() != null) return
+                    if (ec.entity.find('moqui.resource.ResourceShare').condition('resourceShareId', 'BOSS_DEMO_LINK_PHOTOS').one() != null) return
                     if (haveUser('joe')) {
                         as('john', 3, () => {
                             call(`${FILES}.share#Resource`, {driveId: driveId, path: 'Documents/Budget 2027.csv', sharedWithUserId: ids.joe, permissionEnumId: 'RspView',
@@ -206,7 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
                         as('joe', 2, () => {
                             const share = ec.entity.find('moqui.resource.ResourceShare').condition('driveId', driveId).condition('path', 'Projects/Office move')
                                     .condition('userId', ids.joe).one()
-                            if (share) call(`${FILES}.accept#Share`, {shareId: share.shareId})
+                            if (share) call(`${FILES}.accept#Share`, {shareId: share.resourceShareId})
                             const joeDrive = call(`${FILES}.ensure#PersonalDrive`).driveId
                             folder(joeDrive, '', 'Notes')
                             text(joeDrive, 'Notes/Ideas.md', '# Ideas\n\n- A shared calendar for the rooms\n- Move the printer next to the kitchen\n', 'First ideas')
@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     // the links, with tokens the demo knows (only their hashes are kept, as for any link)
                     const link = (shareId, path, isDirectory, permissionEnumId, token, label, password, expireDays, opened) =>
-                        make('moqui.resource.ResourceShare', {shareId: shareId, driveId: driveId, path: path, isDirectory: isDirectory ? 'Y' : 'N', isLink: 'Y',
+                        make('moqui.resource.ResourceShare', {resourceShareId: shareId, driveId: driveId, path: path, isDirectory: isDirectory ? 'Y' : 'N', isLink: 'Y',
                             linkTokenHash: ec.user.singleUseCodeHash(token), linkLabel: label, permissionEnumId: permissionEnumId,
                             passwordHash: password ? ec.user.hashPassword(password) : null, expireDate: expireDays ? new Date(nowMs + expireDays * day) : null,
                             openedCount: opened, lastOpenedDate: opened ? new Date(nowMs - day) : null})

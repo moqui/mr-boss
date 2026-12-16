@@ -519,7 +519,7 @@ feature(
             const T = "org.moqui.admin.DataTransferServices."
             // the employees import batches (a TransferBatch keeps no operation key; no one else stages one during the feature)
             const batches = () =>
-                system(() => ec.entity.find("moqui.server.TransferBatch").condition("targetId", "employees").count())
+                system(() => ec.entity.find("moqui.server.TransferBatch").condition("transferTargetId", "employees").count())
             const before = batches()
             for (const user of groupUsers) {
                 const target = call(user, T + "get#ImportTarget", {targetId: "employees"})

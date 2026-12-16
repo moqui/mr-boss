@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         each space's own root, not here. -->
     <moqui.resource.ResourceDrive driveId="BOSS_RECORDS" driveName="Records" driveKindEnumId="RdkRecords" rootLocation="dbresource://mantle/content"
             description="The files of records: parties, orders, requests, tasks and events, messages and more"/>
-    <moqui.resource.ResourceDriveMember driveMemberId="BOSS_RECORDS_USERS" driveId="BOSS_RECORDS" userGroupId="BOSS_USERS"
+    <moqui.resource.ResourceDriveMember resourceDriveMemberId="BOSS_RECORDS_USERS" driveId="BOSS_RECORDS" userGroupId="BOSS_USERS"
             permissionEnumId="RdpView" fromDate="1767225600000"/>
     <moqui.resource.ResourceDriveRecordFolder driveId="BOSS_RECORDS" folderPath="party" recordEntityName="mantle.party.Party" idField="partyId"
             label="People and organizations" sequenceNum="10"/>

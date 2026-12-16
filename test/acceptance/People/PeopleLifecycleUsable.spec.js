@@ -296,9 +296,9 @@ feature(
             // the wizard's transition answers with its redirect to the next step, and no error
             const staged = post("stage", {organizationPartyId: ids.organizationId, sourceText: csv})
             out.staged = staged.status === 302 && staged.errors.length === 0
-            const key = rows("moqui.server.TransferBatch", {targetId: "employees", userId: "BOSS_PPL_HR"}).sort((a, b) =>
-                String(b.transferId).localeCompare(String(a.transferId))
-            )[0]?.transferId
+            const key = rows("moqui.server.TransferBatch", {transferTargetId: "employees", userId: "BOSS_PPL_HR"}).sort((a, b) =>
+                String(b.transferBatchId).localeCompare(String(a.transferBatchId))
+            )[0]?.transferBatchId
             const get = () =>
                 asUser(users.hr, () => system(() => invoke(T + "get#Transfer", {targetId: "employees", operationKey: key})))
             const validated = asUser(users.hr, () =>

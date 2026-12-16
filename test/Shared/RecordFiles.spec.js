@@ -263,11 +263,11 @@ feature("a pre-snapshot deletion allows file-only recovery for a drive manager o
         const row = () => (call_("Files/rows", {view: "trash", driveId: "BOSS_RECORDS"}).json.fileList || []).find(r => r.trashId == trash.trashId)
         const restore = () => call_("Files/restore", {trashId: trash.trashId}, "post")
         const readerSees = !!row(), denied = restore()
-        const membership = sys(() => ec.entity.makeValue("moqui.resource.ResourceDriveMember").setAll({driveMemberId:"BOSS_TEST_TRASH_MANAGE",
+        const membership = sys(() => ec.entity.makeValue("moqui.resource.ResourceDriveMember").setAll({resourceDriveMemberId:"BOSS_TEST_TRASH_MANAGE",
             driveId:"BOSS_RECORDS", userId:ec.user.userId, permissionEnumId:"RdpManage", fromDate:new Date(0)}).create())
         let managerOffered
         try { managerOffered = row() } finally { sys(() => membership.delete()) }
-        const share = sys(() => ec.entity.makeValue("moqui.resource.ResourceShare").setAll({shareId:"BOSS_TEST_TRASH_PATH_EDIT",
+        const share = sys(() => ec.entity.makeValue("moqui.resource.ResourceShare").setAll({resourceShareId:"BOSS_TEST_TRASH_PATH_EDIT",
             driveId:"BOSS_RECORDS", userId:ec.user.userId, permissionEnumId:"RspEdit", path:file.drivePath + ".other"}).create())
         try {
             const otherShareSees = !!row()
