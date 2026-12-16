@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="salesDecideQuote">
         <actions>
             <service-call name="mantle.order.SalesApprovalServices.decide#Quote"
-                    in-map="{orderId:orderId, orderRevision:orderRevision, salesApprovalPolicyId:(salesApprovalPolicyId || null),
+                    in-map="{orderId:orderId, orderRevision:orderRevision, approvalPolicyId:(approvalPolicyId || null),
                         decision:(decision || 'approve'), reason:(reason || null), operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${decision == 'refuse' ? 'Refused' : 'Approved'}</message></if>
         </actions>

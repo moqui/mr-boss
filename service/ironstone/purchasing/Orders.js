@@ -385,18 +385,19 @@ function detail(p) {
             sentText: lib.dateText(message?.sentDate || message?.lastUpdatedStamp)
         }
     })
-    const decisionRows = rows("mantle.order.purchase.PurchaseApprovalDecision", {sourceId: orderId})
-        .filter(row => row.sourceEntityName === ORDER)
-        .sort((a, b) => lib.ms(b.decisionDate) - lib.ms(a.decisionDate))
+    // P4: the order's approval decisions (mantle.approval), each with the policy step it decided and a later revision that
+    // superseded it
+    const decisionRows = ec.resource
+        .script("component://mr-mantle/service/mantle/order/PurchaseApprovals.js")
+        .historyRows("PasOrder", orderId)
         .map(row => ({
-            decisionText: enumText(row.decisionEnumId),
-            revisionText: "Revision " + row.sourceRevision,
-            byText: userName(row.decidedByUserId),
-            dateText: lib.dateText(row.decisionDate),
-            reason: row.reason || "",
-            // P4: the policy step it decided, and a later revision that superseded it
-            stepText: row.stepSeqId && row.approvalPolicyId ? "Step " + row.stepSeqId : "",
-            supersededText: row.supersededDate ? "Superseded " + lib.dateText(row.supersededDate) : ""
+            decisionText: row.decisionText,
+            revisionText: "Revision " + row.revision,
+            byText: row.byText,
+            dateText: row.dateText,
+            reason: row.reason,
+            stepText: row.stepText,
+            supersededText: row.supersededText
         }))
     // P4: the approval's steps, who may decide the one waiting and the budget's decision (preview#PurchaseApproval), for a
     // buyer, an approver or the policy administrator; the budget is withheld from a buyer

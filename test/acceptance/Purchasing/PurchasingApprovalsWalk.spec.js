@@ -194,14 +194,15 @@ feature("a refused purchase order is Rejected, with the reason on its decision",
             orderRevision: revisionOf(orderId),
             reason: "Wrong supplier for this part"
         })
-        const decision = rows("mantle.order.purchase.PurchaseApprovalDecision", {sourceEntityName: "mantle.order.OrderHeader", sourceId: orderId})[0]
+        const approval = rows("mantle.approval.Approval", {approvalKindEnumId: "PasOrder", recordId: orderId})[0]
+        const decision = approval ? rows("mantle.approval.ApprovalDecision", {approvalId: approval.approvalId})[0] : null
         return {noReason, refused, decision, status: statusOf(orderId), waiting: !!waitingMessage(users.approve, orderId)}
     },
     then(r) {
         r.noReason.errors.includes("REASON_REQUIRED")
         r.refused.errors == ""
         r.status == "OrderRejected"
-        r.decision.decisionEnumId == "PadRefused"
+        r.decision.decisionEnumId == "AdrRefused"
         r.decision.reason == "Wrong supplier for this part"
         r.waiting == false
     }

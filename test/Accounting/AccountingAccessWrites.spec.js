@@ -404,10 +404,28 @@ feature("receivables and treasury: each AR permission refuses the other roles wh
             changeReason: "Separate finance approval"
         }
         add("invoice approve", "finance.ar", () => refusal(invoices + "change#InvoiceState", approval), "INVOICE_APPROVE")
+        // M7: an invoice whose store notice is queued in the finalizing transaction is sent once that destination is queued, so
+        // the approval leaves it finalized or sent; the approval itself is the approver's decision
+        const approvedStatus = as("finance.approve", () => lib.call(invoices + "change#InvoiceState", approval)).statusId
+        rows.push(["approved by the approver", ["InvoiceFinalized", "InvoiceSent"].includes(approvedStatus), true])
+        const approverUserId = ec.entity.find("moqui.security.UserAccount").condition("username", "finance.approve").disableAuthz().one()
+            ?.userId
+        const approvalIds = Array.from(
+            ec.entity
+                .find("mantle.approval.Approval")
+                .condition({approvalKindEnumId: "AakInvoice", recordId: invoiceId, statusId: "ApvApproved"})
+                .disableAuthz()
+                .list()
+        ).map(row => row.approvalId)
+        const decisions = approvalIds.length
+            ? Array.from(
+                  ec.entity.find("mantle.approval.ApprovalDecision").condition("approvalId", "in", approvalIds).disableAuthz().list()
+              )
+            : []
         rows.push([
-            "approved by the approver",
-            as("finance.approve", () => lib.call(invoices + "change#InvoiceState", approval)).statusId,
-            "InvoiceFinalized"
+            "the approver's decision",
+            decisions.some(row => row.decisionEnumId === "AdrApproved" && row.decidedByUserId === approverUserId),
+            true
         ])
         const capabilities = () =>
             lib.call(invoices + "get#InvoiceFinanceDetail", {...receivable, invoiceId: ids.invoiceId}).capabilities

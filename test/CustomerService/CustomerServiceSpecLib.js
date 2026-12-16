@@ -166,8 +166,34 @@ function removeOrderChange(requestId) {
             remove("moqui.security.user.NotificationMessageUser", {notificationMessageId: message.notificationMessageId})
             message.delete()
         }
+        // its approvals (the one approval model, kind OakOrderChange): their facts, decisions, steps and contributors
+        for (const approval of Array.from(
+            ec.entity
+                .find("mantle.approval.Approval")
+                .condition({
+                    approvalKindEnumId: "OakOrderChange",
+                    recordEntityName: "mantle.request.Request",
+                    recordId: requestId
+                })
+                .list()
+        )) {
+            for (const decision of Array.from(
+                ec.entity.find("mantle.approval.ApprovalDecision").condition({approvalId: approval.approvalId}).list()
+            )) {
+                remove("mantle.request.support.OrderChangeApprovalFact", {approvalDecisionId: decision.approvalDecisionId})
+                decision.delete()
+            }
+            for (const step of Array.from(
+                ec.entity.find("mantle.approval.ApprovalStep").condition({approvalId: approval.approvalId}).list()
+            )) {
+                remove("mantle.approval.ApprovalStepContributor", {approvalStepId: step.approvalStepId})
+                remove("mantle.approval.ApprovalStepAssignment", {approvalStepId: step.approvalStepId})
+                step.delete()
+            }
+            approval.delete()
+        }
+        remove("mantle.approval.ApprovalContributor", {recordEntityName: "mantle.request.Request", recordId: requestId})
         for (const entity of [
-            "mantle.request.support.OrderChangeDecision",
             "mantle.request.RequestItemOrder",
             "mantle.request.RequestCommEvent",
             "mantle.request.RequestItem",

@@ -127,8 +127,11 @@ function settings(p) {
             description: ec.l10n.localize("Who approves purchase orders and suppliers, in which steps, by amount"),
             effectiveText: ec.resource.expand("${count} steps in effect", "", {
                 count: String(
-                    rows("mantle.order.purchase.PurchaseApprovalPolicy", {organizationPartyId}).filter(row => current(row, at))
-                        .length
+                    rows("mantle.approval.ApprovalPolicy", {organizationPartyId}).filter(
+                        row => ["PasOrder", "PasAgreement", "PasRequest", "PasAward", "PasSupplier"].includes(row.approvalKindEnumId) &&
+                            row.approverRoleEnumId !== "AprFallback" &&
+                            current(row, at)
+                    ).length
                 )
             }),
             owner: ec.l10n.localize("Purchasing"),

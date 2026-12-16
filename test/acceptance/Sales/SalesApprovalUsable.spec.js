@@ -21,7 +21,7 @@ spec({
         if (ruleId)
             asService(users.admin, () =>
                 refusal("mantle.order.SalesApprovalServices.store#SalesApprovalPolicy", {
-                    salesApprovalPolicyId: ruleId,
+                    approvalPolicyId: ruleId,
                     endPolicy: "Y",
                     changeReason: "Usable test done"
                 })
@@ -50,7 +50,7 @@ feature("sales.admin publishes a discount rule for Retail's quotes through Appro
         const rules = asService(users.admin, () =>
             invoke("mantle.order.SalesApprovalServices.find#SalesApprovalPolicies", {organizationPartyId: ids.organizationId})
         ).ruleList
-        ruleId = Array.from(rules).find(rule => rule.description === "Usable " + run)?.salesApprovalPolicyId
+        ruleId = Array.from(rules).find(rule => rule.description === "Usable " + run)?.approvalPolicyId
         const screen = asUser(users.admin, () =>
             page("Settings/ApprovalPolicies", {organizationPartyId: ids.organizationId}, "html")
         )

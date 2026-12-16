@@ -82,7 +82,7 @@ feature(
                         organizationPartyId: ids.organizationId
                     }).policyRows || []
                 )
-            ).map(row => row.purchaseApprovalPolicyId)
+            ).map(row => row.approvalPolicyId)
             if (!ids.approvalPolicyIds.every(id => listed.includes(id))) problems.push(`the administrator lists ${listed}`)
             const buyerList = asUser(users.buyer, () =>
                 refusal(approvalService + "find#PurchaseApprovalPolicies", {appRoot: "Purchasing"})
@@ -103,13 +103,13 @@ feature(
             const other = asUser(users.admin, () => refusal(store, step(ids.otherOrganizationId)), false)
             if (!other.includes("RECORD_UNAVAILABLE")) problems.push(`the other organization's policy: ${other || "accepted"}`)
             const stored = asUser(users.admin, () => invoke(store, step(ids.organizationId)), false)
-            if (!stored.purchaseApprovalPolicyId) problems.push("the administrator is refused the policy")
+            if (!stored.approvalPolicyId) problems.push("the administrator is refused the policy")
             else
                 asUser(
                     users.admin,
                     () =>
                         invoke(store, {
-                            purchaseApprovalPolicyId: stored.purchaseApprovalPolicyId,
+                            approvalPolicyId: stored.approvalPolicyId,
                             endPolicy: "Y",
                             changeReason: "Access spec"
                         }),

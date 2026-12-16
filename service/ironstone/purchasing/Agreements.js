@@ -170,17 +170,16 @@ function findAgreements(p) {
 // ===== AgreementDetail =====
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 function decisionRows(agreementId) {
-    return rows("mantle.order.purchase.PurchaseApprovalDecision", {sourceEntityName: AGREEMENT, sourceId: agreementId})
-        .sort((a, b) => lib.ms(b.decisionDate) - lib.ms(a.decisionDate))
+    return ec.resource
+        .script("component://mr-mantle/service/mantle/order/PurchaseApprovals.js")
+        .historyRows("PasAgreement", agreementId)
         .map(row => ({
-            revisionText: "Revision " + row.sourceRevision,
-            decisionText: enumText(row.decisionEnumId),
-            byText: row.decidedByUserId
-                ? one("moqui.security.UserAccount", {userId: row.decidedByUserId})?.userFullName || row.decidedByUserId
-                : "",
-            dateText: lib.dateText(row.decisionDate),
-            reason: row.reason || "",
-            supersededText: row.supersededDate ? "Superseded " + lib.dateText(row.supersededDate) : ""
+            revisionText: "Revision " + row.revision,
+            decisionText: row.decisionText,
+            byText: row.byText,
+            dateText: row.dateText,
+            reason: row.reason,
+            supersededText: row.supersededText
         }))
 }
 // The approval preview of the agreement for a user who may read it (a probe: a user who may not gets none).

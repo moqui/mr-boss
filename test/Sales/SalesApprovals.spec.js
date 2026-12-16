@@ -33,7 +33,7 @@ feature("the approver's Approvals list has the asked quote with no amount in its
             refusal(approvalService + "decide#Quote", {
                 orderId,
                 orderRevision: revision(),
-                salesApprovalPolicyId: ids.approvalRules.discount,
+                approvalPolicyId: ids.approvalRules.discount,
                 reason: "Refit bundle"
             })
         )

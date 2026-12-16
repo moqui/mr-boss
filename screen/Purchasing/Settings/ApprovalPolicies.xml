@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.order.PurchaseServices.store#PurchaseApprovalPolicy"
-                    in-map="{purchaseApprovalPolicyId:purchaseApprovalPolicyId || null, organizationPartyId:organizationPartyId || null,
+                    in-map="{approvalPolicyId:approvalPolicyId || null, organizationPartyId:organizationPartyId || null,
                         sourceTypeEnumId:sourceTypeEnumId, fromAmount:fromAmount, thruAmount:thruAmount, currencyUomId:currencyUomId,
                         productCategoryId:productCategoryId, facilityId:facilityId, sequenceNum:sequenceNum,
                         approverUserId:approverUserId, approverUserGroupId:approverUserGroupId, quorum:quorum,
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="endPolicy">
         <actions>
             <service-call name="mantle.order.PurchaseServices.store#PurchaseApprovalPolicy"
-                    in-map="{purchaseApprovalPolicyId:purchaseApprovalPolicyId, endPolicy:'Y', thruDate:endDate || null,
+                    in-map="{approvalPolicyId:approvalPolicyId, endPolicy:'Y', thruDate:endDate || null,
                         changeReason:changeReason}"/>
             <message type="success">Approval step ended</message>
         </actions>
@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <drop-down>
                                             <entity-options key="${enumId}" text="${description}">
                                                 <entity-find entity-name="moqui.basic.Enumeration">
-                                                    <econdition field-name="enumTypeId" value="PurchaseApprovalSource"/>
+                                                    <econdition field-name="enumId" operator="in" from="['PasOrder', 'PasAgreement', 'PasRequest', 'PasAward', 'PasSupplier']"/>
                                                     <order-by field-name="sequenceNum"/>
                                                 </entity-find>
                                             </entity-options>
@@ -273,11 +273,11 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="actions">
                                 <default-field title="">
-                                    <container-dialog id="ChangeApprovalStep_${purchaseApprovalPolicyId}" button-text="Change"
+                                    <container-dialog id="ChangeApprovalStep_${approvalPolicyId}" button-text="Change"
                                             icon="sym_o_edit" width="640" title="Change approval step ${stepText}, ${bandText}"
                                             condition="canChange">
                                         <form-single name="ChangeApprovalPolicy" transition="storePolicy">
-                                            <field name="purchaseApprovalPolicyId" from="purchaseApprovalPolicyId">
+                                            <field name="approvalPolicyId" from="approvalPolicyId">
                                                 <default-field><hidden/></default-field></field>
                                             <field name="organizationPartyId" from="found.organizationPartyId">
                                                 <default-field><hidden/></default-field></field>
@@ -337,11 +337,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="submitButton"><default-field title="Save change"><submit/></default-field></field>
                                         </form-single>
                                     </container-dialog>
-                                    <container-dialog id="EndApprovalStep_${purchaseApprovalPolicyId}" button-text="End"
+                                    <container-dialog id="EndApprovalStep_${approvalPolicyId}" button-text="End"
                                             icon="sym_o_event_busy" width="480" title="End approval step ${stepText}, ${bandText}"
                                             condition="canChange">
                                         <form-single name="EndApprovalPolicy" transition="endPolicy">
-                                            <field name="purchaseApprovalPolicyId" from="purchaseApprovalPolicyId">
+                                            <field name="approvalPolicyId" from="approvalPolicyId">
                                                 <default-field><hidden/></default-field></field>
                                             <field name="endDate">
                                                 <default-field title="End at" tooltip="Leave empty to end now"><date-time/></default-field>
@@ -377,7 +377,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <drop-down>
                                         <entity-options key="${enumId}" text="${description}">
                                             <entity-find entity-name="moqui.basic.Enumeration">
-                                                <econdition field-name="enumTypeId" value="PurchaseApprovalSource"/>
+                                                <econdition field-name="enumId" operator="in" from="['PasOrder', 'PasAgreement', 'PasRequest', 'PasAward', 'PasSupplier']"/>
                                                 <order-by field-name="sequenceNum"/>
                                             </entity-find>
                                         </entity-options>

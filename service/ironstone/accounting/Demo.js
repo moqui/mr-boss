@@ -28,8 +28,9 @@ function createOnce(entity, key, values) {
 
 function createInvoice({draftedByUserId, ...invoice}) {
     policy.call("create#mantle.account.invoice.Invoice", invoice)
-    if (draftedByUserId) ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceOrganizations.js")
-        .restore({invoiceId: invoice.invoiceId, organizationPartyId, draftedByUserId})
+    // the demo's drafter is the invoice's creator (its ApprovalContributor), in place of the user loading the demo
+    if (draftedByUserId) ec.resource.script("component://mr-mantle/service/mantle/account/InvoiceApprovals.js")
+        .setDrafter(invoice.invoiceId, draftedByUserId)
 }
 
 function demoBill(invoiceId) {

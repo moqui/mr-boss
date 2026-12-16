@@ -329,11 +329,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="SalesApprove_${key}" button-text="Approve" icon="sym_o_check" type="default" width="480"
                                                     title="Approve ${ruleText} on quote ${orderId}" condition="canDecide">
                                                 <form-single name="SalesApproveRule" transition="salesDecideQuote"
-                                                        map="{orderId:orderId, orderRevision:quoteApproval.orderRevision, salesApprovalPolicyId:key, decision:'approve',
+                                                        map="{orderId:orderId, orderRevision:quoteApproval.orderRevision, approvalPolicyId:key, decision:'approve',
                                                             operationKey:'decide-' + ec.user.randomString(24)}">
                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
-                                                    <field name="salesApprovalPolicyId"><default-field><hidden/></default-field></field>
+                                                    <field name="approvalPolicyId"><default-field><hidden/></default-field></field>
                                                     <field name="decision"><default-field><hidden/></default-field></field>
                                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                                     <field name="reason"><default-field title="Note"><text-line size="40"/></default-field></field>
@@ -343,11 +343,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="SalesRefuse_${key}" button-text="Refuse" icon="sym_o_block" type="danger" width="480"
                                                     title="Refuse ${ruleText} on quote ${orderId}" condition="canDecide">
                                                 <form-single name="SalesRefuseRule" transition="salesDecideQuote"
-                                                        map="{orderId:orderId, orderRevision:quoteApproval.orderRevision, salesApprovalPolicyId:key, decision:'refuse',
+                                                        map="{orderId:orderId, orderRevision:quoteApproval.orderRevision, approvalPolicyId:key, decision:'refuse',
                                                             operationKey:'decide-' + ec.user.randomString(24)}">
                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
-                                                    <field name="salesApprovalPolicyId"><default-field><hidden/></default-field></field>
+                                                    <field name="approvalPolicyId"><default-field><hidden/></default-field></field>
                                                     <field name="decision"><default-field><hidden/></default-field></field>
                                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                                     <field name="reason"><default-field title="Reason"><text-line size="40"/></default-field></field>

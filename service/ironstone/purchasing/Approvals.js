@@ -6,7 +6,11 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const purchasing = ec.resource.script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
 const {find, one, rows, denied, ms} = lib
 
-const POLICY = "mantle.order.purchase.PurchaseApprovalPolicy"
+// Purchasing's rules are the one approval model's (mantle.approval.ApprovalPolicy rows of the purchase kinds), a rule's
+// category and facility its PurchaseApprovalRule
+const POLICY = "mantle.approval.ApprovalPolicy"
+const RULE = "mantle.order.purchase.PurchaseApprovalRule"
+const kinds = ["PasOrder", "PasAgreement", "PasRequest", "PasAward", "PasSupplier"]
 // the approval topics Purchasing lists (Approvals.xml); P10 adds the purchase request's and P12 the award's
 const topics = ["PurchaseOrderApproval", "PurchaseSupplierApproval", "PurchaseRequestApproval", "PurchaseAwardApproval"]
 const blank = value => value == null || String(value).trim() === ""
@@ -38,13 +42,22 @@ function findPolicies(p) {
     if (!userScope.capabilities.settings) denied("PERMISSION_DENIED", ec.l10n.localize("Purchasing settings are not available"))
     const organizationPartyId = organizationOf(userScope, p.organizationPartyId)
     const now = ms(ec.user.nowTimestamp)
-    let query = find(POLICY, {organizationPartyId})
-    if (!blank(p.sourceTypeEnumId)) query = query.condition("sourceTypeEnumId", p.sourceTypeEnumId)
-    const all = Array.from(query.orderBy("sourceTypeEnumId").orderBy("fromAmount").orderBy("sequenceNum").limit(500).list())
+    let query = find(POLICY, {organizationPartyId}).condition("approvalKindEnumId", "in", kinds)
+    if (!blank(p.sourceTypeEnumId)) query = query.condition("approvalKindEnumId", p.sourceTypeEnumId)
+    const all = Array.from(query.orderBy("approvalKindEnumId").orderBy("fromAmount").orderBy("sequenceNum").limit(500).list())
+        .filter(row => row.approverRoleEnumId !== "AprFallback")
+        .map(row => {
+            const rule = one(RULE, {approvalPolicyId: row.approvalPolicyId})
+            return Object.assign(lib.map(row), {
+                sourceTypeEnumId: row.approvalKindEnumId,
+                productCategoryId: rule?.productCategoryId || null,
+                facilityId: rule?.facilityId || null
+            })
+        })
     const effective = row => lib.active(row, now)
     const listed = p.inEffect === "N" ? all : all.filter(row => effective(row) || ms(row.fromDate) > now)
     const policyRows = listed.map(row => ({
-        purchaseApprovalPolicyId: row.purchaseApprovalPolicyId,
+        approvalPolicyId: row.approvalPolicyId,
         sourceTypeEnumId: row.sourceTypeEnumId,
         sourceText: enumText(row.sourceTypeEnumId),
         bandText: bandText(row),

@@ -42,6 +42,10 @@ function runs(parameters) {
             .map(row => [row.paymentMethodId, row.label])
     )
     const instruments = {PiAch: "ACH", PiCompanyCheck: "Check"}
+    // an approved run's total as approved (its AakPaymentRun decision), read for the page at once
+    const approvedTotals = ec.resource
+        .script("component://mr-mantle/service/mantle/account/InvoiceApprovals.js")
+        .runApprovedTotals(list)
     return Object.assign(lib.paging(page, "runs"), {
         runs: list.map(row => {
             const own = items.filter(item => item.paymentRunId === row.paymentRunId)
@@ -54,7 +58,8 @@ function runs(parameters) {
                 instrumentText: instruments[row.paymentInstrumentEnumId] || row.paymentInstrumentEnumId,
                 payDateText: row.payDate ? lib.day(row.payDate) : "",
                 dueThroughDateText: row.dueThroughDate ? lib.day(row.dueThroughDate) : "",
-                total: row.approvedTotal ?? total,
+                // an approved run's total as approved (its AakPaymentRun decision), else its bills'
+                total: approvedTotals[row.paymentRunId] ?? total,
                 billCount: own.length,
                 progressText:
                     row.statusId === "PrunExecuted"

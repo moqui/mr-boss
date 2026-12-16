@@ -455,17 +455,15 @@ feature("an approved price change is not applied here; a stale proposal names th
         const price = latestChange(orderId)
         const priceDetail = detailOf(users.agent, price.requestId)
         system(() =>
-            invoke("create#mantle.request.support.OrderChangeDecision", {
-                requestId: price.requestId,
-                sourceRevision: priceDetail.sourceRevision,
-                orderId,
-                orderRevision: priceDetail.orderRevision,
-                organizationPartyId: ids.organizationId,
-                decisionEnumId: "OcdApproved",
-                decisionDate: ec.user.nowTimestamp,
-                expireDate: new Date(Number(ec.user.nowTimestamp) + 86400000),
-                reason: "Approved by Sales"
-            })
+            ec.transaction.runRequireNew(null, "The walk's approval record failed", () =>
+                ec.resource.script("component://mr-mantle/service/mantle/approval/Approvals.js").record({
+                    approvalKindEnumId: "OakOrderChange",
+                    recordId: price.requestId,
+                    organizationPartyId: ids.organizationId,
+                    expireDate: new Date(Number(ec.user.nowTimestamp) + 86400000),
+                    reason: "Approved by Sales"
+                })
+            )
         )
         const priceApply = applyAsDesk(price.requestId)
         // a stale proposal: changed after the manager read it
