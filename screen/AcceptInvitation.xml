@@ -131,9 +131,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Set up your authenticator app"/><box-body>
                     <label text="Your access to ${summary.organizationName} needs an authenticator app (such as Google Authenticator, Authy or 1Password) each time you sign in." type="p"/>
                     <label text="On your phone, open this link to add the account, or enter the key by hand." type="p"/>
-                    <link url="${summary.factor?.qrUri}" url-type="plain" text="Add to authenticator app" link-type="anchor"/>
-                    <label text="Account: ${summary.factor?.qrLabel}" type="p"/>
-                    <label text="Key: ${summary.factor?.qrSecret}" type="p" style="text-mono"/>
+                    <section name="FactorKey" ai-opt-out="true"><widgets>
+                        <link url="${summary.factor?.qrUri}" url-type="plain" text="Add to authenticator app" link-type="anchor"/>
+                        <label text="Account: ${summary.factor?.qrLabel}" type="p"/>
+                        <label text="Key: ${summary.factor?.qrSecret}" type="p" style="text-mono"/>
+                    </widgets></section>
                     <render-mode><text type="qvt"><![CDATA[<m-form name="ConfirmFactor" id="ConfirmFactor" action="${basePath}/confirmFactor" focus-field="code" v-slot:default="formProps" :fields-initial="{code:''}">
 <div class="q-ma-sm"><m-text-line id="ConfirmFactor_code" type="text" name="code" label="Code from the app" size="10" autocomplete="one-time-code" v-model="formProps.fields.code" :fields="formProps.fields"></m-text-line></div>
 <div class="q-ma-sm"><q-btn dense unelevated no-caps type="submit" color="primary" label="Confirm"></q-btn></div></m-form>]]></text><text type="tui" template="false">[]</text></render-mode>

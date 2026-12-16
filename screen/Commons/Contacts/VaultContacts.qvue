@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     with its name, organization, email and phone, a lock and "In your vault"; a row opens the item in Commons › Vault. They are
     shown for the scopes All and My contacts only, never sent anywhere, and gone when the vault locks. No session or no open
     vault: one line, Open your vault to see your private contacts here. -->
-<template><div class="boss-vault-contacts q-mt-sm" v-if="shown">
+<template><div class="boss-vault-contacts q-mt-sm" data-ai-opt-out="section" v-if="shown">
     <div v-if="!anyOpen" class="text-caption m-muted q-px-sm">
         <q-icon name="sym_o_lock" size="xs"></q-icon> {{t('Private contacts in your vault show here while it is open.')}}
         <a href="#" class="text-primary" @click.prevent="openVault">{{t('Open your vault')}}</a>

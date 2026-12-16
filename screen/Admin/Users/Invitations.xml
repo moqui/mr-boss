@@ -109,11 +109,11 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="LinkShown" condition="acceptUrl"><widgets>
             <container-box type="warning"><box-header title="Acceptance link for ${revealed.emailAddress}"/><box-body>
                 <label type="p" text="This instance has no mail server, so the invitation was not emailed. Copy this link and pass it to ${revealed.emailAddress} yourself. It is shown only now: resend the invitation for a new one."/>
-                <render-mode>
+                <section name="LinkKept" ai-opt-out="true"><widgets><render-mode>
                     <text type="qvt"><![CDATA[<q-input class="m-invitation-link" readonly outlined dense model-value="${acceptUrl}" aria-label="Acceptance link"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="Copy the link" @click="$event.currentTarget.ownerDocument.defaultView.navigator.clipboard.writeText('${acceptUrl}').then(() => $q.notify({message: 'Copied', type: 'positive', timeout: 1200}))"><q-tooltip>Copy</q-tooltip></q-btn></template></q-input>]]></text>
                     <text type="html"><![CDATA[<p>${acceptUrl}</p>]]></text>
                     <text type="tui">${JSON.stringify({t: 'text', text: acceptUrl})}</text>
-                </render-mode>
+                </render-mode></widgets></section>
             </box-body></container-box>
         </widgets></section>
         <label type="p" style="text-warning" condition="revealRefused" text="${revealRefused}"/>
