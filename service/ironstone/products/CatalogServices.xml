@@ -229,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="uomId"/>
             <parameter name="productIdTypeEnumId"/>
             <parameter name="idValue"/>
-            <parameter name="productOtherIdentId"/>
+            <parameter name="productIdentificationId"/>
             <parameter name="productStoreId"/>
             <parameter name="parentProductId"/>
             <parameter name="partyId"/>
@@ -265,7 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="productPartyId"/>
             <parameter name="productCategoryMemberId"/>
             <parameter name="productFeatureApplId"/>
-            <parameter name="productOtherIdentId"/>
+            <parameter name="productIdentificationId"/>
             <parameter name="productUomDimensionId"/>
             <parameter name="productMeterId"/>
             <parameter name="productMaintenanceId"/>
@@ -324,7 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="uomId"/>
             <parameter name="productIdTypeEnumId"/>
             <parameter name="idValue"/>
-            <parameter name="productOtherIdentId"/>
+            <parameter name="productIdentificationId"/>
             <parameter name="productStoreId"/>
             <parameter name="parentProductId"/>
             <parameter name="partyId"/>

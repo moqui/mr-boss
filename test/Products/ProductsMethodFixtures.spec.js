@@ -1,6 +1,18 @@
 const M = "ironstone.products.MethodServices.",
     N = "mantle.product.BomServices.",
     R = "mantle.work.RoutingServices."
+// a method is released by another method approver than who wrote its draft (WakBomRelease, WakRoutingRelease): the demo's
+// catalog.method.approve, of the same organization, then the walk's user again
+function released(name, parameters) {
+    login("catalog.method.approve")
+    ec.artifactExecution.disableAuthz()
+    try {
+        return call(name, parameters)
+    } finally {
+        login("catalog.method.walk")
+        ec.artifactExecution.disableAuthz()
+    }
+}
 function as(user, fn) {
     login(user)
     ec.artifactExecution.disableAuthz()
@@ -58,7 +70,7 @@ feature("method fixtures provide approved dated methods and operation standards 
                 methodWorkCenterId: "ZIRET_WH",
                 changeReason: "Demonstration standards"
             })
-            call(M + "release#RoutingDraft", {
+            released(M + "release#RoutingDraft", {
                 productId: "DEMO_1_1",
                 workEffortId: route,
                 expectedRevision: op.expectedRevision,
@@ -77,7 +89,7 @@ feature("method fixtures provide approved dated methods and operation standards 
                 changeReason: "Sample routing selection"
             })
             const d = call(N + "get#BomDetail", {productBomId: id})
-            call(M + "release#BomDraft", {
+            released(M + "release#BomDraft", {
                 productId: "DEMO_1_1",
                 productBomId: id,
                 expectedRevision: d.expectedRevision,
@@ -93,7 +105,7 @@ feature("method fixtures provide approved dated methods and operation standards 
                 changeReason: "Second dated requirement"
             })
             const next = call(N + "get#BomDetail", {productBomId: id})
-            call(M + "release#BomDraft", {
+            released(M + "release#BomDraft", {
                 productId: "DEMO_1_1",
                 productBomId: id,
                 expectedRevision: next.expectedRevision,

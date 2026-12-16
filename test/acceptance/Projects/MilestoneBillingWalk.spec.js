@@ -142,15 +142,27 @@ feature("the estimate printed and sent for approval: the Estimate milestone wait
     },
 })
 
-feature("john.doe records the client's approval of the estimate: the Estimate is reached, the project and its order are approved", {
+feature("john.doe, who sent the estimate, may not record the client's answer; joe as a milestone approver records it: the Estimate is reached, the project and its order are approved", {
     when() {
-        const approved = post("Projects/MilestoneDetail/decideGate", { workEffortId: made.estimateId, action: "approve", comments: "Flora said yes on the phone" })
-        const request = sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffortApproval").condition("workEffortId", made.estimateId).list())[0])
-        return { approved, request, estimate: statusOf(made.estimateId), project: statusOf(PROJECT), order: one("mantle.order.OrderHeader", { orderId: made.orderId }).statusId }
+        const johnRecords = post("Projects/MilestoneDetail/decideGate", { workEffortId: made.estimateId, action: "approve", comments: "Flora said yes on the phone" })
+        // joe, given MILESTONE_APPROVE for this, records it (a second person enters the client's answer, M5)
+        sys(() => {
+            call("create#moqui.security.UserGroup", { userGroupId: "MBW_MILESTONE_RECORDER", description: "Milestone walk recorder" })
+            call("create#moqui.security.UserGroupPermission", { userGroupId: "MBW_MILESTONE_RECORDER", userPermissionId: "MILESTONE_APPROVE", fromDate: "2000-01-01 00:00:00" })
+            call("create#moqui.security.UserGroupMember", { userGroupMemberId: "MBW_MILESTONE_RECORDER_JD", userGroupId: "MBW_MILESTONE_RECORDER", userId: "ORG_ZIZI_JD", fromDate: "2000-01-01 00:00:00" })
+        })
+        let approved
+        try { approved = as("joe.developer", () => post("Projects/MilestoneDetail/decideGate", { workEffortId: made.estimateId, action: "approve", comments: "Flora said yes on the phone" })) }
+        finally { sys(() => call("delete#moqui.security.UserGroupMember", { userGroupMemberId: "MBW_MILESTONE_RECORDER_JD" })) }
+        // the estimate's gate request: an approval of the one model (kind WakMilestone), the client's decision recorded by john
+        const request = sys(() => Array.from(ec.entity.find("mantle.approval.Approval").condition({ approvalKindEnumId: "WakMilestone", recordId: made.estimateId }).list())[0])
+        const decision = request ? sys(() => ec.entity.find("mantle.approval.ApprovalDecision").condition("approvalId", request.approvalId).one()) : null
+        return { johnRecords, approved, request, decision, estimate: statusOf(made.estimateId), project: statusOf(PROJECT), order: one("mantle.order.OrderHeader", { orderId: made.orderId }).statusId }
     },
-    then({ approved, request, estimate, project, order }) {
+    then({ johnRecords, approved, request, decision, estimate, project, order }) {
+        johnRecords.errors.includes("record the answer to your own request")
         approved.errors == ""
-        request.statusId == "WeaApproved" && request.recordedFor == "Y"
+        request.statusId == "ApvApproved" && decision.recordedByUserId == "ORG_ZIZI_JD" && decision.decidedByUserId == null
         estimate == "WeComplete"
         project == "WeApproved"
         order == "OrderApproved"
@@ -282,7 +294,7 @@ feature("Delivery reached without a gate is due; Unbilled's Invoice adds it to t
         const reached = post("Projects/MilestoneDetail/changeStatus", { workEffortId: made.msDelivery, statusId: "WeComplete" })
         const due = render("apps/Projects/Billing/Unbilled", { list: "milestones", rootWorkEffortId: PROJECT })
         const invoiced = post("Billing/Unbilled/invoiceMilestone", { milestoneId: made.msDelivery, invoiceId: made.invoiceId })
-        const contentId = sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffortApproval").condition("workEffortId", made.estimateId).list())[0].workEffortContentId)
+        const contentId = sys(() => Array.from(ec.entity.find("mantle.work.effort.MilestoneApprovalFact").condition("workEffortId", made.estimateId).list())[0].workEffortContentId)
         const file = render("apps/Projects/Projects/MilestoneDetail/estimateFile", { workEffortId: made.estimateId, workEffortContentId: contentId })
         const newProjectMoney = render("apps/Projects/Projects/NewProject/Money", { workEffortId: PROJECT })
         return { reached, due, invoiced, file, newProjectMoney, invoice: one("mantle.account.invoice.Invoice", { invoiceId: made.invoiceId }) }

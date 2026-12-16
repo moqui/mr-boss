@@ -55,7 +55,6 @@ along with this software (see the LICENSE.md file). If not, see
                 const week0 = addDays(today, -((js + 6) % 7))
                 const weekDay = (week, day) => addDays(week0, week * 7 + day)
                 const at = (day, hour) => ec.l10n.parseTimestamp(day + ' ' + String(hour).padStart(2, '0') + ':00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')
-                const john = ec.entity.find('moqui.security.UserAccount').condition('username', 'john.doe').one()?.userId || null
 
                 step('Ana\'s working hours', () => {
                     const first = weekDay(-4, 0)
@@ -74,9 +73,13 @@ along with this software (see the LICENSE.md file). If not, see
                     call('create#mantle.work.effort.WorkEffortParty', {workEffortId: workEffortId, partyId: 'ORG_ZIZI_BD', roleTypeId: 'Assignee',
                         fromDate: at(weekDay(0, 0), 0), statusId: 'WeptAssigned'})
                 })
-                const allocation = (label, fields) => step(label, () => call('create#mantle.work.effort.WorkEffortAllocation', Object.assign({
-                    workEffortId: fields.rootWorkEffortId, statusId: 'WealAllocated', requestedByUserId: john, requestedDate: at(weekDay(-2, 1), 10),
-                    reviewedByUserId: fields.statusId === 'WealRequested' ? null : john, reviewedDate: fields.statusId === 'WealRequested' ? null : at(weekDay(-2, 1), 11)}, fields)))
+                // a requested one waits for its approval (the one approval model, kind WakAllocation), asked by the demo's user
+                const allocation = (label, fields) => step(label, () => {
+                    const id = call('create#mantle.work.effort.WorkEffortAllocation', Object.assign({workEffortId: fields.rootWorkEffortId,
+                        statusId: 'WealAllocated'}, fields)).workEffortAllocationId
+                    if (fields.statusId === 'WealRequested')
+                        ec.resource.script('component://mr-mantle/service/mantle/work/WorkApprovals.js').ask('WakAllocation', id, fields.comments || null)
+                })
                 allocation('Joe on IRON', {rootWorkEffortId: 'IRON', partyId: 'ORG_ZIZI_JD', roleTypeId: 'Programmer', fromDate: weekDay(0, 0), thruDate: weekDay(11, 4),
                     hoursPerWeek: 24, comments: 'The time and billing screens'})
                 allocation('Joe on ACME', {rootWorkEffortId: 'ACME', partyId: 'ORG_ZIZI_JD', roleTypeId: 'Programmer', fromDate: weekDay(-1, 0), thruDate: weekDay(6, 4),
@@ -94,10 +97,10 @@ along with this software (see the LICENSE.md file). If not, see
                 allocation('John Doe on SUPP', {rootWorkEffortId: 'SUPP', partyId: 'EX_JOHN_DOE', roleTypeId: 'ProjectManager', fromDate: weekDay(-4, 0), thruDate: weekDay(9, 4),
                     hoursPerWeek: 4})
                 allocation('The UI designer to staff on ACME', {rootWorkEffortId: 'ACME', roleTypeId: 'UiDesigner', skillTypeEnumId: 'BossSkUiDesign', fromDate: weekDay(2, 0),
-                    thruDate: weekDay(9, 4), hoursPerWeek: 20, statusId: 'WealRequested', requestedDate: at(weekDay(0, 0), 9),
+                    thruDate: weekDay(9, 4), hoursPerWeek: 20, statusId: 'WealRequested',
                     comments: 'A second designer for the portal\'s mobile pages'})
                 allocation('Bob requested on ACME', {rootWorkEffortId: 'ACME', partyId: 'ORG_ZIZI_BD', roleTypeId: 'QualityAnalyst', fromDate: weekDay(3, 0), thruDate: weekDay(8, 4),
-                    hoursPerWeek: 8, statusId: 'WealRequested', requestedDate: at(weekDay(0, 0), 10), comments: 'Testing the portal before the launch'})
+                    hoursPerWeek: 8, statusId: 'WealRequested', comments: 'Testing the portal before the launch'})
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
         ]]></script></actions>
     </service>

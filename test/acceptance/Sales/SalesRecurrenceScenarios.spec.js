@@ -12,6 +12,8 @@ const run = String(Date.now()).slice(-6)
 const dayMs = 24 * 60 * 60 * 1000
 const one = (entity, values) => ec.entity.find(entity).condition(values).disableAuthz().one()
 const header = orderId => one("mantle.order.OrderHeader", {orderId})
+// a base's recurrence (OrderRecurrence, Mantle's extension of the order, K5)
+const recurrence = orderId => one("mantle.order.OrderRecurrence", {orderId})
 const children = baseOrderId =>
     system(() => Array.from(ec.entity.find("mantle.order.OrderHeader").condition("parentOrderId", baseOrderId).list()))
 // a screen transition as the user: the render's errors
@@ -87,7 +89,7 @@ feature("an agreement keeper makes an approved order a monthly base in Recurring
         errors.length == 0
         shared.baseOrderId != null
         header(shared.baseOrderId).statusId == "OrderApproved"
-        header(shared.sourceOrderId).recurCronExpression == null
+        recurrence(shared.sourceOrderId) == null
         list.errors.length == 0
         list.output.includes("Monthly supplies " + run)
         list.output.includes("America/Denver")
@@ -100,7 +102,7 @@ feature("the job places the month's order once; a second run and a retry add non
         job()
         const retry = post(users.agreement, "Agreements/RecurringOrders/salesChangeRecurrence", {
             baseOrderId: shared.baseOrderId,
-            recurRevision: String(header(shared.baseOrderId).recurRevision ?? 1),
+            recurRevision: String(recurrence(shared.baseOrderId).recurRevision ?? 1),
             operation: "retry",
             operationKey: "retry-" + run
         })
@@ -117,14 +119,14 @@ feature("a paused base skips its month, and resuming does not make it late", {
     when() {
         // the next month due: the last order a month and a half ago
         system(() =>
-            invoke("update#mantle.order.OrderHeader", {
+            invoke("update#mantle.order.OrderRecurrence", {
                 orderId: shared.baseOrderId,
                 lastOrderedDate: new Date(Date.now() - 45 * dayMs)
             })
         )
         const paused = post(users.agreement, "Agreements/RecurringOrders/salesChangeRecurrence", {
             baseOrderId: shared.baseOrderId,
-            recurRevision: String(header(shared.baseOrderId).recurRevision ?? 1),
+            recurRevision: String(recurrence(shared.baseOrderId).recurRevision ?? 1),
             operation: "pause",
             reason: "Store closed for refit"
         })
@@ -132,7 +134,7 @@ feature("a paused base skips its month, and resuming does not make it late", {
         const whilePaused = children(shared.baseOrderId).length
         const resumed = post(users.agreement, "Agreements/RecurringOrders/salesChangeRecurrence", {
             baseOrderId: shared.baseOrderId,
-            recurRevision: String(header(shared.baseOrderId).recurRevision ?? 1),
+            recurRevision: String(recurrence(shared.baseOrderId).recurRevision ?? 1),
             operation: "resume"
         })
         job()

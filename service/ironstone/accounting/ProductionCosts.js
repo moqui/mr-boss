@@ -94,7 +94,24 @@ function rowOf(run, kind) {
         kindText: kindTexts[kind],
         kindColor: kindColors[kind],
         reviewStatusText: statusText(run.productionCostReviewStatusId) || ec.l10n.localize("Not requested"),
-        reviewDateText: lib.policy.lib.dateText(run.productionCostReviewDate),
+        // when the review was asked: its approval's (the one approval model, kind WakCostReview)
+        reviewDateText: run.productionCostReviewStatusId
+            ? lib.policy.lib.dateText(
+                  Array.from(
+                      ec.entity
+                          .find("mantle.approval.Approval")
+                          .condition({
+                              approvalKindEnumId: "WakCostReview",
+                              recordEntityName: "mantle.work.effort.WorkEffort",
+                              recordId: run.workEffortId
+                          })
+                          .orderBy("-requestedDate")
+                          .limit(1)
+                          .disableAuthz()
+                          .list()
+                  )[0]?.requestedDate
+              )
+            : "",
         accountingDate: run.productionCostAccountingDate || null,
         // the day as text: a SQL date reaches a screen as epoch millis (ACC-UI-014)
         accountingDateText: run.productionCostAccountingDate ? policy.calendarDateText(run.productionCostAccountingDate) : "",

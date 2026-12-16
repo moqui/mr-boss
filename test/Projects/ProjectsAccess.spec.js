@@ -479,7 +479,7 @@ feature("the client's own project: its lists, timeline and services hold its pro
 
 feature("a client writes only its own: its request, file, message, reply and gate are taken; the same on another's record, and every other write, refused", {
     given() {
-        made.gate = one("mantle.work.effort.WorkEffortApproval", { workEffortApprovalId: "BOSS_DEMO_ACME_AP1" })
+        made.gate = one("mantle.approval.Approval", { approvalId: "BOSS_DEMO_ACME_AP1" })
         made.milestoneStatus = one("mantle.work.effort.WorkEffort", { workEffortId: "ACME-MS-1" }).statusId
         made.requestIds = []
         made.eventIds = []
@@ -543,7 +543,8 @@ feature("a client writes only its own: its request, file, message, reply and gat
             itemStatus: one("mantle.work.effort.WorkEffort", { workEffortId: "ACME-1" }).statusId == item.statusId,
             milestones: count("mantle.work.effort.WorkEffort", { workEffortName: "Client milestone" }),
             gateRequired: one("mantle.work.effort.WorkEffortSetting", { workEffortId: "ACME-MS-1", settingTypeEnumId: "WstApprovalRequired" })?.settingValue,
-            gates: ["WeaApproved", "WeaRefused", "WeaRequested"].map((statusId) => count("mantle.work.effort.WorkEffortApproval", { workEffortId: "ACME-MS-1", statusId })),
+            gates: ["ApvApproved", "ApvRefused", "ApvPending"].map((statusId) => count("mantle.approval.Approval", { approvalKindEnumId: "WakMilestone",
+                recordId: "ACME-MS-1", statusId })),
             messages: messages() - messagesBefore,
             requests: count("mantle.request.Request", { requestName: "ZQW-REFUSED" }),
             requestStatuses: ["BOSS_DEMO_PREQ_ACME1", "BOSS_DEMO_PREQ_ACME2"].map((requestId) => one("mantle.request.Request", { requestId }).statusId),
@@ -591,7 +592,8 @@ feature("a client writes only its own: its request, file, message, reply and gat
         const replyId = taken.replied.json?.communicationEventId
         taken.replyEvent = replyId ? one("mantle.party.communication.CommunicationEvent", { communicationEventId: replyId }) : null
         taken.replyTo = replyId ? rows("mantle.party.communication.CommunicationEventParty", { communicationEventId: replyId }).map((row) => row.partyId) : []
-        taken.gate = one("mantle.work.effort.WorkEffortApproval", { workEffortApprovalId: "BOSS_DEMO_ACME_AP1" })
+        taken.gate = one("mantle.approval.Approval", { approvalId: "BOSS_DEMO_ACME_AP1" })
+        taken.gateDecision = one("mantle.approval.ApprovalDecision", { approvalId: "BOSS_DEMO_ACME_AP1" })
         taken.milestoneStatus = one("mantle.work.effort.WorkEffort", { workEffortId: "ACME-MS-1" }).statusId
         return { refused, taken }
     },
@@ -643,16 +645,20 @@ feature("a client writes only its own: its request, file, message, reply and gat
         leaksOf(taken.milestone.output, ACME_SECRETS) == []
         taken.approved.errors == ""
         !taken.approved.refused
-        taken.gate.statusId == "WeaApproved"
-        taken.gate.recordedFor == "N"
-        taken.gate.decidedByUserId == SHELDON_ID
+        // the approval is the client's own: decided by its user, recorded by no one else
+        taken.gate.statusId == "ApvApproved"
+        taken.gateDecision.recordedByUserId == null
+        taken.gateDecision.decidedByUserId == SHELDON_ID
         taken.milestoneStatus == "WeComplete"
     },
     cleanup() {
         sys(() => {
-            if (made.gate) ec.entity.find("mantle.work.effort.WorkEffortApproval").condition("workEffortApprovalId", "BOSS_DEMO_ACME_AP1").updateAll({ statusId: made.gate.statusId,
-                decidedByUserId: made.gate.decidedByUserId || null, decidedDate: made.gate.decidedDate || null, decisionComments: made.gate.decisionComments || null,
-                recordedFor: made.gate.recordedFor || null })
+            // the demo's gate request waits again: its decision gone, its status and active key as they were
+            if (made.gate) {
+                ec.entity.find("mantle.approval.ApprovalDecision").condition("approvalId", "BOSS_DEMO_ACME_AP1").deleteAll()
+                ec.entity.find("mantle.approval.Approval").condition("approvalId", "BOSS_DEMO_ACME_AP1").updateAll({ statusId: made.gate.statusId,
+                    closedDate: null, activeKey: made.gate.activeKey || null })
+            }
             if (made.milestoneStatus) ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "ACME-MS-1").updateAll({ statusId: made.milestoneStatus, actualCompletionDate: null })
             for (const requestId of made.requestIds || []) {
                 ec.entity.find("mantle.record.RecordContent").condition({recordEntityName:"mantle.request.Request",recordId:requestId}).deleteAll()
@@ -1216,11 +1222,17 @@ feature("a client approver downloads from a milestone only the estimate a live a
         const internal = file("internal", "ZQX-MILESTONE-INTERNAL our margin notes")
         // the estimate asked of Sheldon; the internal file named by a cancelled request to him, and by one to another approver
         const cancelled = file("cancelled", "ZQX-MILESTONE-CANCELLED withdrawn")
-        const approval = (id, approverPartyId, statusId, workEffortContentId) => sys(() => ec.service.sync().name("create#mantle.work.effort.WorkEffortApproval")
-            .parameters({ workEffortApprovalId: id, workEffortId: "ACME-MS-1", approverPartyId, statusId, workEffortContentId, requestedDate: ec.user.nowTimestamp }).call())
-        approval("BOSS_TEST_EST_AP", SHELDON_ID, "WeaRequested", estimate)
-        approval("BOSS_TEST_EST_AP2", SHELDON_ID, "WeaCancelled", cancelled)
-        approval("BOSS_TEST_EST_AP3", JOHN_ID, "WeaRequested", internal)
+        // a gate's request is an approval of the one model (kind WakMilestone) with its MilestoneApprovalFact
+        const approval = (id, approverPartyId, statusId, workEffortContentId) => sys(() => {
+            ec.service.sync().name("create#mantle.approval.Approval").parameters({ approvalId: id, approvalKindEnumId: "WakMilestone",
+                recordEntityName: "mantle.work.effort.WorkEffort", recordId: "ACME-MS-1", recordRevision: "gate:" + approverPartyId, statusId,
+                requestedDate: ec.user.nowTimestamp }).call()
+            ec.service.sync().name("create#mantle.work.effort.MilestoneApprovalFact").parameters({ approvalId: id, workEffortId: "ACME-MS-1",
+                approverPartyId, workEffortContentId }).call()
+        })
+        approval("BOSS_TEST_EST_AP", SHELDON_ID, "ApvPending", estimate)
+        approval("BOSS_TEST_EST_AP2", SHELDON_ID, "ApvSuperseded", cancelled)
+        approval("BOSS_TEST_EST_AP3", JOHN_ID, "ApvPending", internal)
         try {
             const get = (workEffortContentId) => hit("Projects/Projects/MilestoneDetail/estimateFile", { workEffortId: "ACME-MS-1", workEffortContentId })
             // one who manages money opens any file of the milestone, and not one filed on other work through it
@@ -1228,7 +1240,11 @@ feature("a client approver downloads from a milestone only the estimate a live a
             const money = { own: get(internal), elsewhere: get(elsewhere) }
             return { money, ...as(SHELDON, () => ({ named: get(estimate), other: get(internal), withdrawn: get(cancelled) })) }
         } finally {
-            sys(() => ec.entity.find("mantle.work.effort.WorkEffortApproval").condition("workEffortApprovalId", "in", ["BOSS_TEST_EST_AP", "BOSS_TEST_EST_AP2", "BOSS_TEST_EST_AP3"]).deleteAll())
+            sys(() => {
+                const ids = ["BOSS_TEST_EST_AP", "BOSS_TEST_EST_AP2", "BOSS_TEST_EST_AP3"]
+                ec.entity.find("mantle.work.effort.MilestoneApprovalFact").condition("approvalId", "in", ids).deleteAll()
+                ec.entity.find("mantle.approval.Approval").condition("approvalId", "in", ids).deleteAll()
+            })
         }
     },
     then({ money, named, other, withdrawn }) {

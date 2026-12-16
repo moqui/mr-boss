@@ -275,8 +275,8 @@ along with this software (see the LICENSE.md file). If not, see
                 home.counts.waitingReply = waiting
             })
             part('approvals', () => {
-                const rows = Array.from(ec.entity.find('mantle.work.effort.WorkEffortApproval').condition('approverPartyId', me).condition('statusId', 'WeaRequested')
-                        .orderBy('-requestedDate').limit(50).disableAuthz().list())
+                // the gate requests waiting for the client's own party (approvals of kind WakMilestone, their MilestoneApprovalFact)
+                const rows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkApprovals.js').milestoneRequestsAwaiting(me, 50)
                 const visible = new Set(rows.length ? Array.from(seen({workEffortIds: rows.map((row) => row.workEffortId)}).visibleWorkEffortIds || []) : [])
                 for (const row of rows) {
                     if (!visible.has(row.workEffortId)) continue

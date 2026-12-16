@@ -187,16 +187,19 @@ feature(
             const short = draft(5000)
             const boardRefused = move(users.plan, short, "WeApproved")
             const generic = move(users.plan, short, "WeComplete")
+            // the planner asks and a supervisor approves (the one approval model: who asks does not approve it)
+            const asked = act(users.plan, short, "requestStaged")
             const approved = act(users.supervise, short, "approveStaged")
             const boardReleased = move(users.plan, short, "WeApproved")
             const runs = [draft(1), draft(5000), draft(1)]
             const bulk = asService(users.plan, () =>
                 invoke(P + "batch#ProductionAction", {operationKey: key(), action: "release", workEffortIds: runs})
             )
-            return {short, boardRefused, generic, approved, boardReleased, runs, bulk}
+            return {short, boardRefused, generic, asked, approved, boardReleased, runs, bulk}
         },
-        then({short, boardRefused, generic, approved, boardReleased, runs, bulk}) {
+        then({short, boardRefused, generic, asked, approved, boardReleased, runs, bulk}) {
             boardRefused.includes("SHORTAGE")
+            asked == ""
             generic.includes("TRANSITION_INVALID")
             approved == ""
             boardReleased == ""

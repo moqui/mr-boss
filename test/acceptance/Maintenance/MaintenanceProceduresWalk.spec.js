@@ -132,7 +132,7 @@ feature("the author builds the compressor service on ProcedureDetail and asks fo
         requested.errors.length == 0
         opened(detail)
         detail.output.includes("waits for Prepare")
-        rows("mantle.work.effort.WorkEffortApproval", {workEffortId: state.procedure, statusId: "WeaRequested"}).length == 1
+        rows("mantle.approval.Approval", {approvalKindEnumId: "WakProcedure", recordId: state.procedure, statusId: "ApvPending"}).length == 1
     }
 })
 

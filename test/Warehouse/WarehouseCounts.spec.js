@@ -31,7 +31,7 @@ function call(name, parameters) {
 function post(path, parameters) {
     return page(path, parameters, "qvt").errors.join(" | ")
 }
-const counts = () => rows("mantle.product.asset.PhysicalInventory", {facilityId: "ZIRET_WH", scopeLocationSeqId: bin})
+const counts = () => rows("mantle.product.asset.PhysicalInventoryAndCount", {facilityId: "ZIRET_WH", scopeLocationSeqId: bin})
 
 spec({
     setupSpec() {
@@ -135,7 +135,7 @@ feature("a reviewer reviews the count and sees its variance; an adjuster posts i
         const review = asUser("warehouse.countreview", () =>
             page("Counts/CountReview", {physicalInventoryId: state.count}, "html")
         )
-        const reviewVersion = one("mantle.product.asset.PhysicalInventory", {physicalInventoryId: state.count}).reviewVersion
+        const reviewVersion = one("mantle.product.asset.PhysicalInventoryAndCount", {physicalInventoryId: state.count}).reviewVersion
         const counterReview = asUser("warehouse.count", () =>
             post("Counts/CountReview/reviewCount", {physicalInventoryId: state.count})
         )
@@ -153,7 +153,7 @@ feature("a reviewer reviews the count and sees its variance; an adjuster posts i
             ),
             counterVariance: asUser("warehouse.count", () => page("Reports/CountVariance", {}, "html")),
             details: rows("mantle.product.asset.AssetDetail", {assetId: "BOSS_WH_P10_A", physicalInventoryId: state.count}),
-            count: one("mantle.product.asset.PhysicalInventory", {physicalInventoryId: state.count}),
+            count: one("mantle.product.asset.PhysicalInventoryAndCount", {physicalInventoryId: state.count}),
             location: one("mantle.facility.FacilityLocation", {facilityId: "ZIRET_WH", locationSeqId: bin})
         }
     },
@@ -200,7 +200,7 @@ feature("the Due find lists the demo schedule's pick bins, and Home counts the q
 
 feature("Request a count on Assets plans a count of the selected stock; a manager adds a count schedule row", {
     when() {
-        const before = rows("mantle.product.asset.PhysicalInventory", {countSourceEnumId: "CntSrcRequest"}).length
+        const before = rows("mantle.product.asset.PhysicalInventoryAndCount", {countSourceEnumId: "CntSrcRequest"}).length
         const requested = asUser("warehouse.count", () =>
             post("Inventory/Assets/requestCount", {assetIdList: ["BOSS_WH_P10_A"], plannedDate: "2026-12-01"})
         )
@@ -208,7 +208,7 @@ feature("Request a count on Assets plans a count of the selected stock; a manage
             const message = post("Inventory/Assets/requestCount", {assetIdList: ["BOSS_WH_P10_A"]})
             return message
         })
-        const after = rows("mantle.product.asset.PhysicalInventory", {countSourceEnumId: "CntSrcRequest"}).length
+        const after = rows("mantle.product.asset.PhysicalInventoryAndCount", {countSourceEnumId: "CntSrcRequest"}).length
         const stored = asUser("warehouse.manager", () =>
             post("Settings/StockPolicies/CountSchedule/storeCountSchedule", {
                 facilityId: "BOSS_WH_EAST",
@@ -265,7 +265,7 @@ feature("a post dated in ORG_ZIZI_RETAIL's closed June 2024 is refused whole, an
         )
         asCounter(() => post("Counts/CountDetail/submitCount", {physicalInventoryId}))
         asUser("warehouse.countreview", () => post("Counts/CountReview/reviewCount", {physicalInventoryId}))
-        const before = one("mantle.product.asset.PhysicalInventory", {physicalInventoryId})
+        const before = one("mantle.product.asset.PhysicalInventoryAndCount", {physicalInventoryId})
         const reviewVersion = before.reviewVersion
         const closed = asUser("warehouse.adjust", () =>
             post("Counts/CountReview/postCount", {
@@ -276,7 +276,7 @@ feature("a post dated in ORG_ZIZI_RETAIL's closed June 2024 is refused whole, an
             })
         )
         const afterClosed = {
-            dateKept: String(one("mantle.product.asset.PhysicalInventory", {physicalInventoryId}).physicalInventoryDate) ===
+            dateKept: String(one("mantle.product.asset.PhysicalInventoryAndCount", {physicalInventoryId}).physicalInventoryDate) ===
                 String(before.physicalInventoryDate),
             line: one("mantle.product.asset.PhysicalInventoryCount", {physicalInventoryCountId: line.physicalInventoryCountId}),
             quantity: n(one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P10_A"}).quantityOnHandTotal),
@@ -289,7 +289,7 @@ feature("a post dated in ORG_ZIZI_RETAIL's closed June 2024 is refused whole, an
             closed,
             afterClosed,
             open,
-            count: one("mantle.product.asset.PhysicalInventory", {physicalInventoryId}),
+            count: one("mantle.product.asset.PhysicalInventoryAndCount", {physicalInventoryId}),
             quantity: n(one("mantle.product.asset.Asset", {assetId: "BOSS_WH_P10_A"}).quantityOnHandTotal)
         }
     },
@@ -343,12 +343,12 @@ feature("the count scan names no quantity, and an immediate posting is not a cou
 
 feature("the count quick create plans a count for the count group, and the reader and count reviewer cannot open it (P18)", {
     when() {
-        const before = rows("mantle.product.asset.PhysicalInventory", {facilityId: "ZIRET_WH", scopeLocationSeqId: "0901"})
+        const before = rows("mantle.product.asset.PhysicalInventoryAndCount", {facilityId: "ZIRET_WH", scopeLocationSeqId: "0901"})
         const counter = asUser("warehouse.count", () => page("NewCount", {}, "html"))
         const created = asUser("warehouse.count", () =>
             post("NewCount/createCount", {facilityId: "ZIRET_WH", countModeEnumId: "CntModeSpot",
                 scopeLocationSeqId: "0901"}))
-        const after = rows("mantle.product.asset.PhysicalInventory", {facilityId: "ZIRET_WH", scopeLocationSeqId: "0901"})
+        const after = rows("mantle.product.asset.PhysicalInventoryAndCount", {facilityId: "ZIRET_WH", scopeLocationSeqId: "0901"})
         return {
             counter,
             created,

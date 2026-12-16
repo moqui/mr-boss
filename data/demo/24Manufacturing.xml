@@ -136,8 +136,18 @@ along with this software (see the LICENSE.md file). If not, see
             methodMachineSetupTime="0" methodMachineRunTime="0" methodBatchQuantity="1" methodQuantityUomId="OTH_ea"
             methodWorkCenterId="BOSS_MFG_LINE_B" methodPredecessorIds="BOSS_MFG_ROUTING_A_10" methodRequiredEvidence="Test result"
             methodChangeReason="Demo routing"/>
+    <!-- its release's approval (the one approval model, kind WakRoutingRelease): the approver's release, recorded -->
+    <mantle.approval.Approval approvalId="BOSS_MFG_MRD_ROUTING_A_APR" approvalKindEnumId="WakRoutingRelease" recordEntityName="mantle.work.effort.WorkEffort"
+            recordId="BOSS_MFG_ROUTING_A" recordRevision="demo" organizationPartyId="ORG_ZIZI_RETAIL"
+            requestedByUserId="BOSS_MFG_METHOD_APPROVE" requestedByPartyId="BOSS_MFG_METHOD_APPROVE" requestedDate="2026-11-01 00:00:00"
+            justification="Demo routing released" statusId="ApvApproved" closedDate="2026-11-01 00:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MFG_MRD_ROUTING_A_APR_S1" approvalId="BOSS_MFG_MRD_ROUTING_A_APR" sequenceNum="1" ruleRevision="recorded:AdsPerson"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;recorded&quot;:true,&quot;source&quot;:&quot;AdsPerson&quot;}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MFG_MRD_ROUTING_A_APR_D1" approvalId="BOSS_MFG_MRD_ROUTING_A_APR" approvalStepId="BOSS_MFG_MRD_ROUTING_A_APR_S1"
+            organizationPartyId="ORG_ZIZI_RETAIL" sequenceNum="1" decisionEnumId="AdrApproved" decisionDate="2026-11-01 00:00:00"
+            decidedByUserId="BOSS_MFG_METHOD_APPROVE" decidedByPartyId="BOSS_MFG_METHOD_APPROVE" decisionSourceEnumId="AdsPerson" recordRevision="demo" reason="Demo routing released"/>
     <mantle.work.method.MethodReleaseDecision methodReleaseDecisionId="BOSS_MFG_MRD_ROUTING_A" methodEntityName="mantle.work.effort.WorkEffort"
-            methodId="BOSS_MFG_ROUTING_A" fromDate="2026-11-01 00:00:00" approvedDate="2026-11-01 00:00:00" approvedByUserId="BOSS_MFG_METHOD_APPROVE"
+            methodId="BOSS_MFG_ROUTING_A" fromDate="2026-11-01 00:00:00" approvalId="BOSS_MFG_MRD_ROUTING_A_APR"
             changeReason="Demo routing released" auditRefsJson="{&quot;header&quot;:{&quot;workEffortName&quot;:&quot;BOSS_MFG_AUD_R1&quot;,&quot;description&quot;:null},&quot;operations&quot;:{&quot;BOSS_MFG_ROUTING_A_10&quot;:{&quot;names&quot;:{&quot;workEffortName&quot;:&quot;BOSS_MFG_AUD_R2&quot;,&quot;description&quot;:null},&quot;resources&quot;:[]},&quot;BOSS_MFG_ROUTING_A_20&quot;:{&quot;names&quot;:{&quot;workEffortName&quot;:&quot;BOSS_MFG_AUD_R3&quot;,&quot;description&quot;:null},&quot;resources&quot;:[]}}}"/>
     <mantle.work.method.RoutingOperationStandard routingOperationStandardId="BOSS_MFG_STD_A_10"
             routingWorkEffortId="BOSS_MFG_ROUTING_A" routingOperationWorkEffortId="BOSS_MFG_ROUTING_A_10"
@@ -172,8 +182,18 @@ along with this software (see the LICENSE.md file). If not, see
             roleEnumId="BmirConsume" quantity="4" quantityUomId="OTH_ea" scrapFactor="0.05" sequenceNum="30"
             operationWorkEffortId="BOSS_MFG_ROUTING_A_20" substitutionRuleEnumId="BsrNone" state="released" removeOnRelease="N"
             fromDate="2026-11-01 00:00:00" changeReason="Demo method"/>
+    <!-- its release's approval (the one approval model, kind WakBomRelease): the approver's release, recorded -->
+    <mantle.approval.Approval approvalId="BOSS_MFG_MRD_BOM_PILOT_APR" approvalKindEnumId="WakBomRelease" recordEntityName="mantle.product.bom.ProductBom"
+            recordId="BOSS_MFG_BOM_PILOT" recordRevision="demo" organizationPartyId="ORG_ZIZI_RETAIL"
+            requestedByUserId="BOSS_MFG_METHOD_APPROVE" requestedByPartyId="BOSS_MFG_METHOD_APPROVE" requestedDate="2026-11-01 00:00:00"
+            justification="Demo method released" statusId="ApvApproved" closedDate="2026-11-01 00:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MFG_MRD_BOM_PILOT_APR_S1" approvalId="BOSS_MFG_MRD_BOM_PILOT_APR" sequenceNum="1" ruleRevision="recorded:AdsPerson"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;recorded&quot;:true,&quot;source&quot;:&quot;AdsPerson&quot;}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MFG_MRD_BOM_PILOT_APR_D1" approvalId="BOSS_MFG_MRD_BOM_PILOT_APR" approvalStepId="BOSS_MFG_MRD_BOM_PILOT_APR_S1"
+            organizationPartyId="ORG_ZIZI_RETAIL" sequenceNum="1" decisionEnumId="AdrApproved" decisionDate="2026-11-01 00:00:00"
+            decidedByUserId="BOSS_MFG_METHOD_APPROVE" decidedByPartyId="BOSS_MFG_METHOD_APPROVE" decisionSourceEnumId="AdsPerson" recordRevision="demo" reason="Demo method released"/>
     <mantle.work.method.MethodReleaseDecision methodReleaseDecisionId="BOSS_MFG_MRD_BOM_PILOT" methodEntityName="mantle.product.bom.ProductBom"
-            methodId="BOSS_MFG_BOM_PILOT" fromDate="2026-11-01 00:00:00" approvedDate="2026-11-01 00:00:00" approvedByUserId="BOSS_MFG_METHOD_APPROVE"
+            methodId="BOSS_MFG_BOM_PILOT" fromDate="2026-11-01 00:00:00" approvalId="BOSS_MFG_MRD_BOM_PILOT_APR"
             changeReason="Demo method released" auditRefsJson="{&quot;header&quot;:{&quot;bomName&quot;:&quot;BOSS_MFG_AUD_B1&quot;,&quot;baseQuantity&quot;:&quot;BOSS_MFG_AUD_B2&quot;,&quot;quantityUomId&quot;:&quot;BOSS_MFG_AUD_B3&quot;,&quot;isPhantom&quot;:&quot;BOSS_MFG_AUD_B4&quot;,&quot;routingWorkEffortId&quot;:&quot;BOSS_MFG_AUD_B5&quot;,&quot;leadTimeDays&quot;:&quot;BOSS_MFG_AUD_B6&quot;,&quot;prepareDays&quot;:&quot;BOSS_MFG_AUD_B7&quot;}}"/>
     <mantle.work.method.MethodReleaseItem methodReleaseDecisionId="BOSS_MFG_MRD_BOM_PILOT" itemSeqId="1"
             lineEntityName="mantle.product.bom.ProductBomItem" lineId="BOSS_MFG_BOM_PILOT_1" action="start" fromDate="2026-11-01 00:00:00"/>

@@ -2,7 +2,8 @@
 // acceptance walk through the screens' transitions with artifact authorization on: Customer360's Delivered items offers a
 // claim on the delivered thermostat's serial, NewCase makes it with the warranty claim template, and WarrantyAssessment shows
 // its coverage from the ship date plus the product's 12-month term with the source; a claim past its coverage is refused as
-// covered, rejected by the agent, and approved as goodwill by the manager, who is shown as the approver; the covered claim's
+// covered, rejected by the agent, and decided as goodwill by the manager, an exception the manager may not approve and the
+// administrator approves, shown as the approver; the covered claim's
 // repair is linked as an AssetMaintenance with its task, and finishing it tells the agent and leaves the case open; a
 // replacement goes through a return on the claim (P9). The rules are Mantle's SupportWarranty spec. The walk's claims are
 // closed and its return cancelled at the end; the repair stays finished on the customer's serial.
@@ -111,52 +112,97 @@ feature("a claim from Delivered items shows coverage from the ship date plus the
     }
 })
 
-feature("a claim past its coverage is refused as covered, rejected by the agent, and approved as goodwill by the manager", {
-    when() {
-        const made = lib.warrantyClaim(users.agent, {
-            requestName: "Walk: the thermostat failed after its warranty",
-            assetId: state.thermostat.assetId
-        })
-        state.claims.push(made.requestId)
-        // the claim is made thirteen months after the ship date
-        system(() =>
-            ec.service
-                .sync()
-                .name("update#mantle.request.Request")
-                .parameters({requestId: made.requestId, requestDate: new Date(plusMonths(state.shipMs, 13))})
-                .call()
-        )
-        const before = claimOf(users.agent, made.requestId)
-        const decide = (user, values) =>
-            post(
-                user,
-                "Returns/WarrantyAssessment/decideClaim",
-                Object.assign({requestId: made.requestId, claimRevision: before.claim.claimRevision, operationKey: key()}, values)
+feature(
+    "a claim past its coverage is refused as covered, rejected by the agent, and goodwill the manager asks another approver approves",
+    {
+        when() {
+            const made = lib.warrantyClaim(users.agent, {
+                requestName: "Walk: the thermostat failed after its warranty",
+                assetId: state.thermostat.assetId
+            })
+            state.claims.push(made.requestId)
+            // the claim is made thirteen months after the ship date
+            system(() =>
+                ec.service
+                    .sync()
+                    .name("update#mantle.request.Request")
+                    .parameters({requestId: made.requestId, requestDate: new Date(plusMonths(state.shipMs, 13))})
+                    .call()
             )
-        const covered = decide(users.agent, {decisionEnumId: "WdCovered"})
-        const agentGoodwill = decide(users.agent, {decisionEnumId: "WdGoodwill", reason: "A loyal customer"})
-        const rejected = decide(users.agent, {decisionEnumId: "WdRejected", reason: "The warranty ended a month ago"})
-        const afterReject = claimOf(users.agent, made.requestId)
-        const goodwill = decide(users.manager, {decisionEnumId: "WdGoodwill", reason: "A loyal customer, one-off"})
-        const after = claimOf(users.agent, made.requestId)
-        const page = html(users.agent, "Returns/WarrantyAssessment", {requestId: made.requestId})
-        return {before, covered, agentGoodwill, rejected, afterReject, goodwill, after, page}
-    },
-    then({before, covered, agentGoodwill, rejected, afterReject, goodwill, after, page}) {
-        before.coverage.covered == false
-        before.coverage.coverageEndText == coverageEnd(state.shipMs, 12)
-        covered.errors.includes("NOT_COVERED")
-        agentGoodwill.errors.includes("PERMISSION_DENIED")
-        rejected.errors == ""
-        afterReject.claim.state == "rejected"
-        goodwill.errors == ""
-        after.claim.state == "approved"
-        after.currentDecision.decisionEnumId == "WdGoodwill"
-        after.currentDecision.approverName != ""
-        page.output.includes("Goodwill")
-        page.output.includes("approved by " + after.currentDecision.approverName)
+            const before = claimOf(users.agent, made.requestId)
+            const decide = (user, values) =>
+                post(
+                    user,
+                    "Returns/WarrantyAssessment/decideClaim",
+                    Object.assign(
+                        {requestId: made.requestId, claimRevision: before.claim.claimRevision, operationKey: key()},
+                        values
+                    )
+                )
+            const covered = decide(users.agent, {decisionEnumId: "WdCovered"})
+            const agentGoodwill = decide(users.agent, {decisionEnumId: "WdGoodwill", reason: "A loyal customer"})
+            const rejected = decide(users.agent, {decisionEnumId: "WdRejected", reason: "The warranty ended a month ago"})
+            const afterReject = claimOf(users.agent, made.requestId)
+            // the manager's goodwill is an exception: another approver decides it, not the manager who asked
+            const goodwill = decide(users.manager, {decisionEnumId: "WdGoodwill", reason: "A loyal customer, one-off"})
+            const waiting = claimOf(users.agent, made.requestId)
+            const decideException = (user, values) =>
+                post(
+                    user,
+                    "Returns/WarrantyAssessment/decideException",
+                    Object.assign(
+                        {requestId: made.requestId, claimRevision: before.claim.claimRevision, decision: "approve"},
+                        values
+                    )
+                )
+            const ownException = decideException(users.manager)
+            const approvedException = decideException(users.admin)
+            const after = claimOf(users.agent, made.requestId)
+            const page = html(users.agent, "Returns/WarrantyAssessment", {requestId: made.requestId})
+            return {
+                before,
+                covered,
+                agentGoodwill,
+                rejected,
+                afterReject,
+                goodwill,
+                waiting,
+                ownException,
+                approvedException,
+                after,
+                page
+            }
+        },
+        then({
+            before,
+            covered,
+            agentGoodwill,
+            rejected,
+            afterReject,
+            goodwill,
+            waiting,
+            ownException,
+            approvedException,
+            after,
+            page
+        }) {
+            before.coverage.covered == false
+            before.coverage.coverageEndText == coverageEnd(state.shipMs, 12)
+            covered.errors.includes("NOT_COVERED")
+            agentGoodwill.errors == ""
+            rejected.errors == ""
+            afterReject.claim.state == "rejected"
+            goodwill.errors == "" && waiting.claim.state == "exceptionPending"
+            ownException.errors.includes("SELF_APPROVAL")
+            approvedException.errors == ""
+            after.claim.state == "approved"
+            after.currentDecision.decisionEnumId == "WdGoodwill"
+            after.currentDecision.approverName != ""
+            page.output.includes("Goodwill")
+            page.output.includes("approved by " + after.currentDecision.approverName)
+        }
     }
-})
+)
 
 feature("the covered claim's repair finishing tells the agent and leaves the case open; a replacement goes through a return", {
     when() {

@@ -5,6 +5,8 @@
 // the finance administrator with its change and read only for the reader. The run is this spec's: its own product, method
 // and plant, with the demo Manufacturing users and a labor event as the shop floor writes it.
 // Run: ./moq test mr-boss --spec AccountingProductionCostClose
+// a method is released by another METHOD_APPROVE holder than who wrote its draft (WakBomRelease, WakRoutingRelease)
+const methods = () => ec.resource.script("component://mr-mantle/test/work/MethodReleaseLib.js")
 const mfg = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {users, asUser, system, refusal} = mfg
 const P = "mantle.work.ProductionServices.",
@@ -160,7 +162,7 @@ spec({
                     changeReason: "Spec operation"
                 }).operationWorkEffortId
                 const routing = call(R + "get#RoutingDetail", {workEffortId: routeId})
-                call(R + "release#RoutingDraft", {
+                methods().release(R + "release#RoutingDraft", {
                     workEffortId: routeId,
                     expectedRevision: routing.expectedRevision,
                     changeReason: "Spec"
@@ -180,7 +182,7 @@ spec({
                     changeReason: "Spec line"
                 })
                 const detail = call(B + "get#BomDetail", {productBomId})
-                call(B + "release#BomDraft", {
+                methods().release(B + "release#BomDraft", {
                     productBomId,
                     expectedRevision: detail.expectedRevision,
                     changeReason: "Spec release"

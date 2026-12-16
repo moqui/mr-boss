@@ -149,8 +149,9 @@ along with this software (see the LICENSE.md file). If not, see
             vendorPartyId="ORG_ZIZI_RETAIL" facilityId="ZIRET_WH" entryDate="2026-10-01 00:00:00" currencyUomId="USD"/>
     <!-- a planned blind cycle count of the sealant's pick bin, assigned to warehouse.count (P10's count fields) -->
     <mantle.product.asset.PhysicalInventory physicalInventoryId="BOSS_WH_COUNT" organizationPartyId="ORG_ZIZI_RETAIL" statusId="PIInPlanning"
-            facilityId="ZIRET_WH" physicalInventoryDate="2026-10-15 00:00:00" comments="Cycle count of aisle 02"
-            countModeEnumId="CntModeCycle" blindIndicator="Y" assigneePartyId="BOSS_WH_COUNT"
+            facilityId="ZIRET_WH" physicalInventoryDate="2026-10-15 00:00:00" comments="Cycle count of aisle 02"/>
+    <mantle.product.asset.InventoryCount physicalInventoryId="BOSS_WH_COUNT"
+            countModeEnumId="CntModeCycle" isBlind="Y" assigneePartyId="BOSS_WH_COUNT"
             plannedDate="2026-10-15 00:00:00" countSourceEnumId="CntSrcPlanned" scopeLocationSeqId="01020301"
             scopeVersion="1"/>
 

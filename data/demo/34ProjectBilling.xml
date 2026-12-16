@@ -65,13 +65,31 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffortSetting workEffortId="ACME" settingTypeEnumId="WstBillingBasis" settingValue="Milestones"/>
     <mantle.work.effort.WorkEffortSetting workEffortId="ACME-MS-2" settingTypeEnumId="WstApprovalRequired" settingValue="Y"/>
     <mantle.work.effort.WorkEffortSetting workEffortId="ACME-MS-2" settingTypeEnumId="WstApproverParty" settingValue="ORG_ACME_SA"/>
-    <mantle.work.effort.WorkEffortApproval workEffortApprovalId="BOSS_DEMO_ACME_AP2" workEffortId="ACME-MS-2" approverPartyId="ORG_ACME_SA" statusId="WeaApproved"
-            requestedByUserId="EX_JOHN_DOE" requestedDate="2026-10-08 16:00:00" requestComments="The designs are in the shared folder."
-            decidedByUserId="EX_JOHN_DOE" decidedDate="2026-10-09 15:00:00" decisionComments="Approved on the review call." recordedFor="Y"/>
+    <!-- the gate's approval (the one approval model, kind WakMilestone): asked by Joe, the client's approval recorded by John for
+        the client's party (the one who asked never records the answer) -->
+    <mantle.approval.Approval approvalId="BOSS_DEMO_ACME_AP2" approvalKindEnumId="WakMilestone" recordEntityName="mantle.work.effort.WorkEffort"
+            recordId="ACME-MS-2" recordRevision="gate:ORG_ACME_SA" organizationPartyId="ORG_ZIZI_SERVICES"
+            requestedByUserId="ORG_ZIZI_JD" requestedByPartyId="ORG_ZIZI_JD" requestedDate="2026-10-08 16:00:00"
+            justification="The designs are in the shared folder." statusId="ApvApproved" closedDate="2026-10-09 15:00:00"/>
+    <mantle.work.effort.MilestoneApprovalFact approvalId="BOSS_DEMO_ACME_AP2" organizationPartyId="ORG_ZIZI_SERVICES" workEffortId="ACME-MS-2"
+            approverPartyId="ORG_ACME_SA"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_DEMO_ACME_AP2_S1" approvalId="BOSS_DEMO_ACME_AP2" sequenceNum="1" ruleRevision="default:AprParty"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprParty&quot;}}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_DEMO_ACME_AP2_D1" approvalId="BOSS_DEMO_ACME_AP2" approvalStepId="BOSS_DEMO_ACME_AP2_S1"
+            organizationPartyId="ORG_ZIZI_SERVICES" sequenceNum="1" approverRoleEnumId="AprParty" approverViaEnumId="AviRoute"
+            decisionEnumId="AdrApproved" decisionDate="2026-10-09 15:00:00" decidedByPartyId="ORG_ACME_SA" recordedByUserId="EX_JOHN_DOE"
+            decisionSourceEnumId="AdsPerson" recordRevision="gate:ORG_ACME_SA" reason="Approved on the review call."/>
     <mantle.work.effort.WorkEffortSetting workEffortId="ACME-MS-1" settingTypeEnumId="WstApprovalRequired" settingValue="Y"/>
     <mantle.work.effort.WorkEffortSetting workEffortId="ACME-MS-1" settingTypeEnumId="WstApproverParty" settingValue="ORG_ACME_SA"/>
-    <mantle.work.effort.WorkEffortApproval workEffortApprovalId="BOSS_DEMO_ACME_AP1" workEffortId="ACME-MS-1" approverPartyId="ORG_ACME_SA" statusId="WeaRequested"
-            requestedByUserId="EX_JOHN_DOE" requestedDate="2026-10-20 11:00:00" requestComments="The portal is on the staging site for your acceptance test."/>
+    <mantle.approval.Approval approvalId="BOSS_DEMO_ACME_AP1" approvalKindEnumId="WakMilestone" recordEntityName="mantle.work.effort.WorkEffort"
+            recordId="ACME-MS-1" recordRevision="gate:ORG_ACME_SA" organizationPartyId="ORG_ZIZI_SERVICES"
+            requestedByUserId="EX_JOHN_DOE" requestedByPartyId="EX_JOHN_DOE" requestedDate="2026-10-20 11:00:00"
+            justification="The portal is on the staging site for your acceptance test." statusId="ApvPending"
+            activeKey="db7cf3eb12702be53670bb18516b32e9a219c1795eaeb834ea1e0ca4ecab30c1"/>
+    <mantle.work.effort.MilestoneApprovalFact approvalId="BOSS_DEMO_ACME_AP1" organizationPartyId="ORG_ZIZI_SERVICES" workEffortId="ACME-MS-1"
+            approverPartyId="ORG_ACME_SA"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_DEMO_ACME_AP1_S1" approvalId="BOSS_DEMO_ACME_AP1" sequenceNum="1" ruleRevision="default:AprParty"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprParty&quot;}}"/>
     <mantle.work.effort.Deliverable deliverableId="BOSS_DEMO_DLV_DESIGNS" deliverableTypeEnumId="DlvtDesign" deliverableName="Portal designs"
             description="Sign-in, order history and invoices, desktop and phone."/>
     <mantle.work.effort.WorkEffortDeliverableProd workEffortId="ACME-MS-2" deliverableId="BOSS_DEMO_DLV_DESIGNS" sequenceNum="10"

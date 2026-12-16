@@ -4,8 +4,8 @@
          exercise catalog isolation without changing the Mantle flow fixtures. -->
     <mantle.product.Product statusId="PrdActive" amountUomId="OTH_ea" productId="BOSS_PRD_OWN" productName="Services catalog sample" productTypeEnumId="PtAsset" ownerPartyId="ORG_ZIZI_SERVICES"/>
     <mantle.product.Product productId="BOSS_PRD_OTHER" productName="Retail catalog sample" productTypeEnumId="PtAsset" ownerPartyId="ORG_ZIZI_RETAIL"/>
-    <mantle.product.ProductIdentification productId="BOSS_PRD_OWN" productIdTypeEnumId="PidtOther" idValue="BOSS-OWN-CODE"/>
-    <mantle.product.ProductIdentification productId="BOSS_PRD_OTHER" productIdTypeEnumId="PidtOther" idValue="BOSS-OTHER-CODE"/>
+    <mantle.product.ProductIdentification productIdentificationId="BOSS_PID_OWN_OTHER" productId="BOSS_PRD_OWN" productIdTypeEnumId="PidtOther" idValue="BOSS-OWN-CODE"/>
+    <mantle.product.ProductIdentification productIdentificationId="BOSS_PID_OTHER_OTHER" productId="BOSS_PRD_OTHER" productIdTypeEnumId="PidtOther" idValue="BOSS-OTHER-CODE"/>
     <mantle.product.category.ProductCategory productCategoryId="BOSS_PRD_CAT" categoryName="Services catalog" productCategoryTypeEnumId="PctCatalog" ownerPartyId="ORG_ZIZI_SERVICES"/>
 <mantle.product.Product productId="BOSS_PRD_DRAFT" productName="New catalog draft" productTypeEnumId="PtAsset" ownerPartyId="ORG_ZIZI_SERVICES" statusId="PrdDraft" amountUomId="OTH_ea"/>
 <mantle.product.Product productId="BOSS_PRD_OBSOLETE" productName="Retired catalog product" productTypeEnumId="PtAsset" ownerPartyId="ORG_ZIZI_SERVICES" statusId="PrdObsolete" amountUomId="OTH_ea"/>
@@ -76,13 +76,13 @@
         <file mimeType="text/plain" versionName="01" rootVersionName="01"><fileData>Services catalog sample: typed product documentation, separate from generic record attachments.</fileData><histories versionName="01" versionDate="1704067200000" isDiff="N"/></file>
     </moqui.resource.DbResource>
     <mantle.product.ProductContent productContentId="BOSS_CONTENT_SAMPLE" productId="BOSS_PRD_OWN" productContentTypeEnumId="PcntDescriptionLong" locale="en" description="Sample product documentation" fromDate="2000-01-01 00:00:00" contentLocation="dbresource://mantle/content/product/BOSS_PRD_OWN/content_BOSS_CONTENT_SAMPLE/description.txt"/>
-    <mantle.product.ProductIdentification productId="BOSS_PRD_PACK" productIdTypeEnumId="PidtSku" idValue="BOSS_PACK_12"/>
-    <mantle.product.ProductIdentification productId="BOSS_PRD_OWN" productIdTypeEnumId="PidtSku" idValue="BOSS_SAMPLE"/>
+    <mantle.product.ProductIdentification productIdentificationId="BOSS_PID_PACK_SKU" productId="BOSS_PRD_PACK" productIdTypeEnumId="PidtSku" idValue="BOSS_PACK_12"/>
+    <mantle.product.ProductIdentification productIdentificationId="BOSS_PID_OWN_SKU" productId="BOSS_PRD_OWN" productIdTypeEnumId="PidtSku" idValue="BOSS_SAMPLE"/>
     <!-- CatalogChecks demonstrations are ordinary legacy/incomplete catalog records, never automatic repairs. -->
     <mantle.product.Product productId="BOSS_CHK_EMPTY" ownerPartyId="ORG_ZIZI_SERVICES" productTypeEnumId="PtAsset" statusId="PrdDraft"/>
     <mantle.product.Product productId="BOSS_CHK_DUP_A" productName="Identifier review A" ownerPartyId="ORG_ZIZI_SERVICES" productTypeEnumId="PtAsset" amountUomId="OTH_ea" statusId="PrdDraft"/>
     <mantle.product.Product productId="BOSS_CHK_DUP_B" productName="Identifier review B" ownerPartyId="ORG_ZIZI_SERVICES" productTypeEnumId="PtAsset" amountUomId="OTH_ea" statusId="PrdDraft"/>
-    <mantle.product.ProductIdentification productId="BOSS_CHK_DUP_A" productIdTypeEnumId="PidtSku" idValue="LEGACY_REVIEW_CODE"/>
-    <mantle.product.ProductIdentification productId="BOSS_CHK_DUP_B" productIdTypeEnumId="PidtSku" idValue="LEGACY_REVIEW_CODE"/>
+    <mantle.product.ProductIdentification productIdentificationId="BOSS_PID_DUP_A_SKU" productId="BOSS_CHK_DUP_A" productIdTypeEnumId="PidtSku" idValue="LEGACY_REVIEW_CODE"/>
+    <mantle.product.ProductIdentification productIdentificationId="BOSS_PID_DUP_B_SKU" productId="BOSS_CHK_DUP_B" productIdTypeEnumId="PidtSku" idValue="LEGACY_REVIEW_CODE"/>
     <mantle.product.ProductDimension productId="BOSS_PRD_PACK" dimensionTypeId="QuantityIncluded" value="12" uomId="OTH_ea"/>
 </entity-facade-xml>

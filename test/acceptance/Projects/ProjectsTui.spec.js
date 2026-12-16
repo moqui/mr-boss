@@ -404,11 +404,15 @@ feature("the Timeline in the terminal: john.doe moves an item's dates, adds a de
     },
 })
 
-feature("the Team planner in the terminal: john.doe moves joe's requested allocation a week later and approves it", {
+feature("the Team planner in the terminal: john.doe moves a requested allocation of joe a week later and approves it, his organization's rule letting an approver approve their own", {
     when() {
         const made = sys(() => call("ironstone.projects.ResourceServices.save#Allocation", { workEffortId: PROJECT, partyId: "ORG_ZIZI_JD", fromDate: day(7), thruDate: day(20),
             amount: "8", unit: "h", request: "Y" }))
         const id = made.workEffortAllocationId
+        // the organization's rule of the kind (the one approval model, WakAllocation): one approver, who may be the one who asked
+        const rule = sys(() => call("create#mantle.approval.ApprovalPolicy", { organizationPartyId: ec.resource.script("component://mr-mantle/service/mantle/work/WorkApprovals.js")
+            .organizationOf("WakAllocation", id), approvalKindEnumId: "WakAllocation", sequenceNum: 1, approverRoleEnumId: "AprPermission", selfApprovalAllowed: "Y",
+            fromDate: ec.user.nowTimestamp }).approvalPolicyId)
         const twin = tui("Resources/TeamPlannerTui", { rootWorkEffortId: PROJECT })
         const millisOf = (value) => Number(String(value.getTime ? value.getTime() : value))
         const fromBefore = millisOf(sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one()).fromDate)
@@ -416,6 +420,7 @@ feature("the Team planner in the terminal: john.doe moves joe's requested alloca
         const row = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one())
         const approved = post("Resources/TeamPlannerTui/decideAllocation", { rootWorkEffortId: PROJECT, workEffortAllocationId: id, action: "approve" })
         const decided = sys(() => ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("workEffortAllocationId", id).one())
+        sys(() => call("update#mantle.approval.ApprovalPolicy", { approvalPolicyId: rule, thruDate: ec.user.nowTimestamp }))
         return { id, twin, moved, shiftedDays: Math.round((millisOf(row.fromDate) - fromBefore) / 86400000), approved, status: decided.statusId }
     },
     then({ id, twin, moved, shiftedDays, approved, status }) {

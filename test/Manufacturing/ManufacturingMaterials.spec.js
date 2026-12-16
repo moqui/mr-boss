@@ -172,6 +172,8 @@ feature("a short line's issue stays blocked after a supervisor's staged release,
     when() {
         const workEffortId = draft(5000)
         const refused = act(users.plan, workEffortId, "release")
+        // the planner asks and a supervisor approves (the one approval model: who asks does not approve it)
+        act(users.plan, workEffortId, "requestStaged")
         const approved = act(users.supervise, workEffortId, "approveStaged")
         const released = act(users.plan, workEffortId, "release")
         const shortLine = linesOf(workEffortId).find(row => Number(String(row.stagedShortQuantity ?? 0)) > 0)

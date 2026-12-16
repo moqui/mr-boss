@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, accountingDate:accountingDate || null,
                         inputFingerprint:inputFingerprint, changeReason:changeReason || null}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${posted.result.mode == 'adjustment' ? 'Cost adjustment posted' : 'Cost close posted; the work order is closed'}</message>
+                <message type="success">${posted.result.resultCode == 'REVIEW_WAITING' ? 'Review approved; the cost close waits for another approver and is posted once the review is complete' : (posted.result.mode == 'adjustment' ? 'Cost adjustment posted' : 'Cost close posted; the work order is closed')}</message>
             </if>
         </actions>
         <default-response url=".">

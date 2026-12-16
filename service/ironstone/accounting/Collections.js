@@ -291,22 +291,34 @@ function schedules(parameters) {
             dialogKey: row.invoiceScheduleId
         })
     })
-    const orders = array(
+    // the organization's recurring orders: a base read with its recurrence (OrderHeaderAndRecurrence, the order's filtered
+    // view; OrderRecurrence is Mantle's extension of the order, K5), its customer from its first part
+    const bases = array(
         policy
-            .find("mantle.order.OrderHeaderAndPart", {vendorPartyId: org})
+            .find("mantle.order.OrderHeaderAndRecurrence", {organizationPartyId: org})
             .condition("recurCronExpression", "is-not-null", null)
-            .selectField("orderId")
-            .selectField("customerPartyId")
-            .selectField("recurCronExpression")
-            .selectField("recurAutoInvoice")
-            .selectField("lastOrderedDate")
-            .selectField("grandTotal")
-            .selectField("currencyUomId")
-            .selectField("statusId")
             .orderBy("orderId")
             .limit(100)
             .list()
     )
+    const baseParts = inIds(
+        "mantle.order.OrderPart",
+        "orderId",
+        bases.map(row => row.orderId)
+    )
+    const orders = bases.map(row => ({
+        orderId: row.orderId,
+        customerPartyId:
+            baseParts
+                .filter(part => part.orderId === row.orderId)
+                .sort((a, b) => String(a.orderPartSeqId).localeCompare(String(b.orderPartSeqId)))[0]?.customerPartyId || null,
+        grandTotal: row.grandTotal,
+        currencyUomId: row.currencyUomId,
+        statusId: row.statusId,
+        recurCronExpression: row.recurCronExpression,
+        recurAutoInvoice: row.recurAutoInvoice,
+        lastOrderedDate: row.lastOrderedDate
+    }))
     const orderNames = policy.lib.partyNames(orders.map(row => row.customerPartyId))
     const clones = inIds(
         "mantle.order.OrderHeader",

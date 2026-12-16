@@ -21,23 +21,54 @@ function post(path, parameters) {
 }
 const sendRow = id => system(() => ec.entity.find(SEND).condition("campaignSendId", id).one())
 const revision = id => entityLib.ms(sendRow(id).lastUpdatedStamp)
-const decisions = id =>
+// the send's approvals (the one approval model, kind MakSend)
+const approvals = id =>
     system(() =>
         Array.from(
             ec.entity
-                .find("mantle.marketing.campaign.MarketingDecision")
-                .condition({targetKindEnumId: "MdtSend", targetId: id})
+                .find("mantle.approval.Approval")
+                .condition({approvalKindEnumId: "MakSend", recordEntityName: SEND, recordId: id})
                 .list()
         )
     )
 
+let quiet = null
 spec({
     setupSpec() {
         capture.enable()
         login("john.doe")
+        // the Retail profile's demo quiet hours (21:00 to 07:00 Chicago time) would hold the test send at those hours of a run;
+        // they are taken off for the walk and put back after it (as MarketingAutomationScenario does)
+        system(() => {
+            const profile = ec.entity
+                .find("mantle.party.MessageSendingProfile")
+                .condition("sendingProfileId", ids.retailProfileId)
+                .disableAuthz()
+                .one()
+            quiet = profile ? {quietFrom: profile.quietFrom, quietThru: profile.quietThru} : null
+            if (profile && (profile.quietFrom || profile.quietThru)) {
+                profile.set("quietFrom", null)
+                profile.set("quietThru", null)
+                profile.update()
+            }
+        })
     },
     cleanupSpec() {
         capture.reset()
+        system(() => {
+            const profile =
+                quiet &&
+                ec.entity
+                    .find("mantle.party.MessageSendingProfile")
+                    .condition("sendingProfileId", ids.retailProfileId)
+                    .disableAuthz()
+                    .one()
+            if (profile) {
+                profile.set("quietFrom", quiet.quietFrom)
+                profile.set("quietThru", quiet.quietThru)
+                profile.update()
+            }
+        })
         login("john.doe")
     }
 })
@@ -159,13 +190,13 @@ feature("the author's edit of the subject returns the send to review", {
                 variablesText: "firstName | First name | gardener"
             })
         )
-        const approval = decisions(sendId).find(row => row.decisionEnumId == "MddApproved")
+        const approval = approvals(sendId).find(row => row.closeReason?.startsWith("Revision"))
         return {edited, row: sendRow(sendId), approval}
     },
     then({edited, row, approval}) {
         edited.errors == ""
         row.statusId == "CsDraft"
-        row.sendRevision == approval.targetRevision + 1
-        approval.supersededDate != null
+        row.sendRevision == Number(approval.recordRevision) + 1
+        approval.statusId == "ApvVoided"
     }
 })

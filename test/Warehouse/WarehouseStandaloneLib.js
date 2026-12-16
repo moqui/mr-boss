@@ -276,7 +276,7 @@ function receiveToShip() {
     // a count of the pick face, through the count quick create, started
     steps.count = asUser("p18.count", () => post("NewCount/createCount", {facilityId: FACILITY,
         countModeEnumId: "CntModeSpot", scopeLocationSeqId: "PICK1"}))
-    p18.countId = Array.from(find("mantle.product.asset.PhysicalInventory", {facilityId: FACILITY})
+    p18.countId = Array.from(find("mantle.product.asset.PhysicalInventoryAndCount", {facilityId: FACILITY})
         .orderBy("-physicalInventoryId").limit(1).list())[0]?.physicalInventoryId
     steps.startCount = asUser("p18.count", () => post("Counts/CountDetail/startCount", {physicalInventoryId: p18.countId}))
     // bulk stock to refill the pick face from (a fixture receipt), so the pick face shows below its minimum

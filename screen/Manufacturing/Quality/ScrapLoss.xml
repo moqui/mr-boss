@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, productionLossId:productionLossId,
                         decision:decision || 'approve',
                         reason:reason || null}"/>
-            <script>if (!ec.message.hasError()) ec.message.addMessage(decided.result?.resultCode == 'REFUSED' ? ec.l10n.localize('Loss refused') : ec.l10n.localize('Loss approved'), 'success')</script>
+            <script>if (!ec.message.hasError()) ec.message.addMessage(decided.result?.resultCode == 'REFUSED' ? ec.l10n.localize('Loss refused') : decided.result?.resultCode == 'WAITING' ? ec.l10n.localize('Approved; it waits for another approver') : ec.l10n.localize('Loss approved'), 'success')</script>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

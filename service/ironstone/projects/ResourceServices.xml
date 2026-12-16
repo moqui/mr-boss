@@ -131,7 +131,8 @@ edit = null
 
     <service verb="save" noun="Allocation">
         <description>AllocationForm (design-projects.md §9): a new allocation (no workEffortAllocationId; mantle.work.ResourceServices
-            create#Allocation: allocated at once by an approver unless request is Y, else requested) or a change to one (update#Allocation),
+            create#Allocation: requested, allocated at once only by an approver whose organization's rule allows self-approval and
+            when request is not Y) or a change to one (update#Allocation),
             the amount as hours a week (unit h) or a percent of capacity (unit pct).</description>
         <in-parameters>
             <parameter name="workEffortAllocationId"/>

@@ -125,42 +125,37 @@ along with this software (see the LICENSE.md file). If not, see
             statusId="MKTG_CAMP_INPROGRESS"
             costUomId="USD" budgetedCost="12000" estimatedCost="10000" actualCost="0" campaignRevision="1" createdByUserId="BOSS_MKT_AUTHOR"
             isActive="Y"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_01" marketingCampaignId="BOSS_MKT_CMP_SPRING" partyId="ORG_ZIZI_RETAIL"
-            roleTypeId="MarketingOrganization" fromDate="2026-10-15 09:00:00"/>
     <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_02" marketingCampaignId="BOSS_MKT_CMP_SPRING" partyId="BOSS_MKT_AUTHOR"
             roleTypeId="MarketingCampaignManager" fromDate="2026-10-15 09:00:00"/>
     <mantle.party.PartyRole partyId="BOSS_MKT_AUTHOR" roleTypeId="MarketingCampaignManager"/>
-    <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_SPRING_REQ" targetKindEnumId="MdtCampaign"
-            targetId="BOSS_MKT_CMP_SPRING" targetRevision="1" organizationPartyId="ORG_ZIZI_RETAIL" decisionEnumId="MddRequested"
-            marketingPolicyId="BOSS_MKT_POLICY_RETAIL" policyFromDate="2026-01-01 00:00:00" decisionDate="2026-10-20 10:00:00"
-            decidedByUserId="BOSS_MKT_AUTHOR" decidedByPartyId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_SPRING_OK" targetKindEnumId="MdtCampaign"
-            targetId="BOSS_MKT_CMP_SPRING" targetRevision="1" organizationPartyId="ORG_ZIZI_RETAIL" decisionEnumId="MddApproved"
-            requestDecisionId="BOSS_MKT_DEC_SPRING_REQ" selfApproval="N" marketingPolicyId="BOSS_MKT_POLICY_RETAIL"
-            policyFromDate="2026-01-01 00:00:00" decisionDate="2026-10-21 15:00:00" decidedByUserId="BOSS_MKT_APPROVER"
-            decidedByPartyId="BOSS_MKT_APPROVER" reason="Within the season's budget"/>
+    <!-- its approval (the one approval model, kind MakCampaign): asked by the author, approved by the approver at revision 1 -->
+    <mantle.approval.Approval approvalId="BOSS_MKT_DEC_SPRING_REQ" approvalKindEnumId="MakCampaign" recordEntityName="mantle.marketing.campaign.MarketingCampaign"
+            recordId="BOSS_MKT_CMP_SPRING" recordRevision="1" organizationPartyId="ORG_ZIZI_RETAIL"
+            requestedByUserId="BOSS_MKT_AUTHOR" requestedByPartyId="BOSS_MKT_AUTHOR" requestedDate="2026-10-20 10:00:00"
+            statusId="ApvApproved" closedDate="2026-10-21 15:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MKT_DEC_SPRING_REQ_S1" approvalId="BOSS_MKT_DEC_SPRING_REQ" sequenceNum="1" ruleRevision="default:AprPermission"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprPermission&quot;},&quot;contributorsSplit&quot;:true}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MKT_DEC_SPRING_OK" approvalId="BOSS_MKT_DEC_SPRING_REQ" approvalStepId="BOSS_MKT_DEC_SPRING_REQ_S1"
+            organizationPartyId="ORG_ZIZI_RETAIL" sequenceNum="1" approverRoleEnumId="AprPermission" approverViaEnumId="AviRoute"
+            decisionEnumId="AdrApproved" decisionDate="2026-10-21 15:00:00" decidedByUserId="BOSS_MKT_APPROVER"
+            decidedByPartyId="BOSS_MKT_APPROVER" decisionSourceEnumId="AdsPerson" recordRevision="1"
+            reason="Within the season's budget"/>
     <mantle.marketing.campaign.MarketingCampaign marketingCampaignId="BOSS_MKT_CMP_SPRING_EVENT" campaignName="Spring launch evening"
             parentCampaignId="BOSS_MKT_CMP_SPRING" organizationPartyId="ORG_ZIZI_RETAIL" statusId="MKTG_CAMP_PLANNED"
             costUomId="USD" budgetedCost="2000" campaignRevision="1"
             createdByUserId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_03" marketingCampaignId="BOSS_MKT_CMP_SPRING_EVENT" partyId="ORG_ZIZI_RETAIL"
-            roleTypeId="MarketingOrganization" fromDate="2026-10-25 09:00:00"/>
     <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_04" marketingCampaignId="BOSS_MKT_CMP_SPRING_EVENT" partyId="BOSS_MKT_AUTHOR"
             roleTypeId="MarketingCampaignManager" fromDate="2026-10-25 09:00:00"/>
     <mantle.marketing.campaign.MarketingCampaign marketingCampaignId="BOSS_MKT_CMP_HOLIDAY" campaignName="Holiday gift guide"
             campaignSummary="The holiday gift guide and its sends" organizationPartyId="ORG_ZIZI_RETAIL" statusId="MKTG_CAMP_PLANNED"
             costUomId="USD" budgetedCost="8000" campaignRevision="1"
             createdByUserId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_05" marketingCampaignId="BOSS_MKT_CMP_HOLIDAY" partyId="ORG_ZIZI_RETAIL"
-            roleTypeId="MarketingOrganization" fromDate="2026-11-05 09:00:00"/>
     <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_06" marketingCampaignId="BOSS_MKT_CMP_HOLIDAY" partyId="BOSS_MKT_AUTHOR"
             roleTypeId="MarketingCampaignManager" fromDate="2026-11-05 09:00:00"/>
     <!-- Services' campaign, its own author's, for the isolation scenarios -->
     <mantle.marketing.campaign.MarketingCampaign marketingCampaignId="BOSS_MKT_CMP_SERVICES" campaignName="Service plan renewals"
             organizationPartyId="ORG_ZIZI_SERVICES" statusId="MKTG_CAMP_PLANNED"
             costUomId="USD" budgetedCost="3000" campaignRevision="1" createdByUserId="BOSS_MKT_AUTHOR2"/>
-    <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_07" marketingCampaignId="BOSS_MKT_CMP_SERVICES" partyId="ORG_ZIZI_SERVICES"
-            roleTypeId="MarketingOrganization" fromDate="2026-11-05 09:00:00"/>
     <mantle.marketing.campaign.MarketingCampaignParty marketingCampaignPartyId="BOSS_MCP_08" marketingCampaignId="BOSS_MKT_CMP_SERVICES" partyId="BOSS_MKT_AUTHOR2"
             roleTypeId="MarketingCampaignManager" fromDate="2026-11-05 09:00:00"/>
     <mantle.party.PartyRole partyId="BOSS_MKT_AUTHOR2" roleTypeId="MarketingCampaignManager"/>
@@ -405,15 +400,18 @@ along with this software (see the LICENSE.md file). If not, see
             preparedRevision="1" partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM"
             destinationKey="maya.lindqvist@zizi-customers.example" channelEnumId="MdcEmail" selectedDate="2026-11-04 10:00:00" tracked="N"
             executionKey="demoNovMayaExecution01" statusId="CrsSelected"/>
-    <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_NOV_REQ" targetKindEnumId="MdtSend"
-            targetId="BOSS_MKT_SEND_NOV" targetRevision="1" organizationPartyId="ORG_ZIZI_RETAIL" decisionEnumId="MddRequested"
-            recipientCount="1" marketingPolicyId="BOSS_MKT_POLICY_RETAIL" policyFromDate="2026-01-01 00:00:00"
-            decisionDate="2026-11-04 10:30:00" decidedByUserId="BOSS_MKT_AUTHOR" decidedByPartyId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_NOV_OK" targetKindEnumId="MdtSend"
-            targetId="BOSS_MKT_SEND_NOV" targetRevision="1" organizationPartyId="ORG_ZIZI_RETAIL" decisionEnumId="MddApproved"
-            requestDecisionId="BOSS_MKT_DEC_NOV_REQ" selfApproval="N" recipientCount="1" marketingPolicyId="BOSS_MKT_POLICY_RETAIL"
-            policyFromDate="2026-01-01 00:00:00" decisionDate="2026-11-05 09:00:00" decidedByUserId="BOSS_MKT_APPROVER"
-            decidedByPartyId="BOSS_MKT_APPROVER" reason="Content and audience as planned"/>
+    <!-- its approval (the one approval model, kind MakSend): asked by the author, approved by the approver at revision 1 -->
+    <mantle.approval.Approval approvalId="BOSS_MKT_DEC_NOV_REQ" approvalKindEnumId="MakSend" recordEntityName="mantle.marketing.campaign.CampaignSend"
+            recordId="BOSS_MKT_SEND_NOV" recordRevision="1" organizationPartyId="ORG_ZIZI_RETAIL"
+            requestedByUserId="BOSS_MKT_AUTHOR" requestedByPartyId="BOSS_MKT_AUTHOR" requestedDate="2026-11-04 10:30:00"
+            statusId="ApvApproved" closedDate="2026-11-05 09:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MKT_DEC_NOV_REQ_S1" approvalId="BOSS_MKT_DEC_NOV_REQ" sequenceNum="1" ruleRevision="default:AprPermission"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprPermission&quot;},&quot;contributorsSplit&quot;:true}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MKT_DEC_NOV_OK" approvalId="BOSS_MKT_DEC_NOV_REQ" approvalStepId="BOSS_MKT_DEC_NOV_REQ_S1"
+            organizationPartyId="ORG_ZIZI_RETAIL" sequenceNum="1" approverRoleEnumId="AprPermission" approverViaEnumId="AviRoute"
+            decisionEnumId="AdrApproved" decisionDate="2026-11-05 09:00:00" decidedByUserId="BOSS_MKT_APPROVER"
+            decidedByPartyId="BOSS_MKT_APPROVER" decisionSourceEnumId="AdsPerson" recordRevision="1"
+            reason="Content and audience as planned"/>
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_DEC" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Garden newsletter, December" channelEnumId="MdcEmail"
             contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS"
@@ -433,15 +431,18 @@ along with this software (see the LICENSE.md file). If not, see
             preparedRevision="1" partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM"
             destinationKey="maya.lindqvist@zizi-customers.example" channelEnumId="MdcEmail" selectedDate="2026-11-11 10:00:00" tracked="N"
             executionKey="demoDecMayaExecution01" statusId="CrsSelected"/>
-    <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_DEC_REQ" targetKindEnumId="MdtSend"
-            targetId="BOSS_MKT_SEND_DEC" targetRevision="1" organizationPartyId="ORG_ZIZI_RETAIL" decisionEnumId="MddRequested"
-            recipientCount="1" marketingPolicyId="BOSS_MKT_POLICY_RETAIL" policyFromDate="2026-01-01 00:00:00"
-            decisionDate="2026-11-11 10:30:00" decidedByUserId="BOSS_MKT_AUTHOR" decidedByPartyId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_DEC_OK" targetKindEnumId="MdtSend"
-            targetId="BOSS_MKT_SEND_DEC" targetRevision="1" organizationPartyId="ORG_ZIZI_RETAIL" decisionEnumId="MddApproved"
-            requestDecisionId="BOSS_MKT_DEC_DEC_REQ" selfApproval="N" recipientCount="1" marketingPolicyId="BOSS_MKT_POLICY_RETAIL"
-            policyFromDate="2026-01-01 00:00:00" decisionDate="2026-11-12 09:00:00" decidedByUserId="BOSS_MKT_APPROVER"
-            decidedByPartyId="BOSS_MKT_APPROVER" reason="For the first of December"/>
+    <!-- its approval (the one approval model, kind MakSend): asked by the author, approved by the approver at revision 1 -->
+    <mantle.approval.Approval approvalId="BOSS_MKT_DEC_DEC_REQ" approvalKindEnumId="MakSend" recordEntityName="mantle.marketing.campaign.CampaignSend"
+            recordId="BOSS_MKT_SEND_DEC" recordRevision="1" organizationPartyId="ORG_ZIZI_RETAIL"
+            requestedByUserId="BOSS_MKT_AUTHOR" requestedByPartyId="BOSS_MKT_AUTHOR" requestedDate="2026-11-11 10:30:00"
+            statusId="ApvApproved" closedDate="2026-11-12 09:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MKT_DEC_DEC_REQ_S1" approvalId="BOSS_MKT_DEC_DEC_REQ" sequenceNum="1" ruleRevision="default:AprPermission"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprPermission&quot;},&quot;contributorsSplit&quot;:true}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MKT_DEC_DEC_OK" approvalId="BOSS_MKT_DEC_DEC_REQ" approvalStepId="BOSS_MKT_DEC_DEC_REQ_S1"
+            organizationPartyId="ORG_ZIZI_RETAIL" sequenceNum="1" approverRoleEnumId="AprPermission" approverViaEnumId="AviRoute"
+            decisionEnumId="AdrApproved" decisionDate="2026-11-12 09:00:00" decidedByUserId="BOSS_MKT_APPROVER"
+            decidedByPartyId="BOSS_MKT_APPROVER" decisionSourceEnumId="AdsPerson" recordRevision="1"
+            reason="For the first of December"/>
     <!-- Marketing follow-up 6 (§4 Nov 15, the user's call): the campaigns' windows and the December send's schedule are relative to the
         load, so the running campaign holds today, the sends and the calendar's projected collection (30 days back, 180 ahead) hold them
         on any day; the rows above name no date and ironstone.marketing.DemoServices.load#CampaignDatesDemo writes them, so a reload
@@ -477,15 +478,18 @@ along with this software (see the LICENSE.md file). If not, see
         profile): a welcome, a wait of three days and the garden tips; written by the author, approved by the approver at revision 1 and
         activated by the dispatcher on 6 November, its waits in Chicago time. Two enrollments: Maya, welcomed and now in the wait, and
         Olive, welcomed and then stopped by the audience manager at her request before the tips. The steps' content is the demo's component files. -->
-    <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_AUTO_REQ" targetKindEnumId="MdtAutomation"
-            targetId="BOSS_MKT_AUTO_WELCOME" targetRevision="1" organizationPartyId="ORG_ZIZI_RETAIL" decisionEnumId="MddRequested"
-            marketingPolicyId="BOSS_MKT_POLICY_RETAIL" policyFromDate="2026-01-01 00:00:00" decisionDate="2026-10-02 10:00:00"
-            decidedByUserId="BOSS_MKT_AUTHOR" decidedByPartyId="BOSS_MKT_AUTHOR"/>
-    <mantle.marketing.campaign.MarketingDecision marketingDecisionId="BOSS_MKT_DEC_AUTO_OK" targetKindEnumId="MdtAutomation"
-            targetId="BOSS_MKT_AUTO_WELCOME" targetRevision="1" organizationPartyId="ORG_ZIZI_RETAIL" decisionEnumId="MddApproved"
-            requestDecisionId="BOSS_MKT_DEC_AUTO_REQ" selfApproval="N" marketingPolicyId="BOSS_MKT_POLICY_RETAIL"
-            policyFromDate="2026-01-01 00:00:00" decisionDate="2026-10-03 09:00:00" decidedByUserId="BOSS_MKT_APPROVER"
-            decidedByPartyId="BOSS_MKT_APPROVER" reason="The welcome and the tips as written"/>
+    <!-- its approval (the one approval model, kind MakAutomation): asked by the author, approved by the approver at revision 1 -->
+    <mantle.approval.Approval approvalId="BOSS_MKT_DEC_AUTO_REQ" approvalKindEnumId="MakAutomation" recordEntityName="mantle.marketing.automation.MarketingAutomation"
+            recordId="BOSS_MKT_AUTO_WELCOME" recordRevision="1" organizationPartyId="ORG_ZIZI_RETAIL"
+            requestedByUserId="BOSS_MKT_AUTHOR" requestedByPartyId="BOSS_MKT_AUTHOR" requestedDate="2026-10-02 10:00:00"
+            statusId="ApvApproved" closedDate="2026-10-03 09:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MKT_DEC_AUTO_REQ_S1" approvalId="BOSS_MKT_DEC_AUTO_REQ" sequenceNum="1" ruleRevision="default:AprPermission"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprPermission&quot;},&quot;contributorsSplit&quot;:true}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MKT_DEC_AUTO_OK" approvalId="BOSS_MKT_DEC_AUTO_REQ" approvalStepId="BOSS_MKT_DEC_AUTO_REQ_S1"
+            organizationPartyId="ORG_ZIZI_RETAIL" sequenceNum="1" approverRoleEnumId="AprPermission" approverViaEnumId="AviRoute"
+            decisionEnumId="AdrApproved" decisionDate="2026-10-03 09:00:00" decidedByUserId="BOSS_MKT_APPROVER"
+            decidedByPartyId="BOSS_MKT_APPROVER" decisionSourceEnumId="AdsPerson" recordRevision="1"
+            reason="The welcome and the tips as written"/>
     <mantle.marketing.automation.MarketingAutomation marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" automationName="Garden newsletter welcome"
             description="Welcomes each new subscriber of the garden newsletter and follows up with the season's tips" channelEnumId="MdcEmail"

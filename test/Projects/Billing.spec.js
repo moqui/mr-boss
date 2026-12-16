@@ -366,6 +366,8 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
             const clientSend = as("sheldon.acme", () => sys(() => errorOf(send, request)))
             const beforeSend = one("mantle.account.invoice.Invoice", {invoiceId}).statusId
             const sendError = as(username, () => sys(() => errorOf(send, request)))
+            // the send's deliveries are attempted once it commits, in the service worker pool
+            const drained = ec.factory.waitWorkerPoolEmpty(50)
             const issued = sys(() =>
                 Array.from(
                     ec.entity
@@ -382,6 +384,7 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
                 clientSend,
                 beforeSend,
                 sendError,
+                drained,
                 message: capture.last(),
                 mailCount: capture.count(),
                 invoiceId,
@@ -414,6 +417,7 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
         clientSend,
         beforeSend,
         sendError,
+        drained,
         message,
         mailCount,
         invoiceId,
@@ -427,6 +431,7 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
         clientSend.includes("not available")
         beforeSend == "InvoiceFinalized"
         sendError == ""
+        drained == true
         afterSend == "InvoiceSent"
         hiddenState == "InvoiceFinalized"
         mailCount == 1

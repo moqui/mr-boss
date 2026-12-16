@@ -27,8 +27,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="MilestoneEstimateFile" allow-remote="false">
         <description>A file of a milestone for MilestoneDetail's estimateFile (SEC-BOS-96): for a viewer of the milestone's gate
             (mantle.work.ProjectServices.get#MilestoneApprovalAccess) who manages money (check#Money), any file of the milestone; for
-            one who does not, only a file an approval request of the milestone names that is addressed to them (approverPartyId
-            their party) and not cancelled: the estimate they decide or decided, never another file filed on the milestone. Any
+            one who does not, only a file an approval request of the milestone names that is addressed to them (its
+            MilestoneApprovalFact's approverPartyId their party) and not withdrawn: the estimate they decide or decided, never another
+            file filed on the milestone. Any
             other answers no contentLocation, never an error.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
@@ -43,9 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!gate.canView) return
                 const money = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).call()?.managesMoney
                 const me = ec.user.userAccount?.partyId || null
-                const named = !money && !!me && ec.entity.find('mantle.work.effort.WorkEffortApproval').condition({workEffortId: workEffortId,
-                        workEffortContentId: workEffortContentId, approverPartyId: me}).condition('statusId', 'not-equals', 'WeaCancelled')
-                        .disableAuthz().count() > 0
+                const named = !money && !!me && ec.resource.script('component://mr-mantle/service/mantle/work/WorkApprovals.js')
+                        .milestoneRequests(workEffortId, 200).some((row) => row.workEffortContentId === workEffortContentId
+                            && row.approverPartyId === me && row.statusId !== 'ApvSuperseded')
                 if (!money && !named) return
                 contentLocation = ec.entity.find('mantle.work.effort.WorkEffortContent').condition('workEffortContentId', workEffortContentId)
                         .condition('workEffortId', workEffortId).disableAuthz().one()?.contentLocation || null
@@ -632,8 +633,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (milestoneIds.length) {
                 for (const row of ec.entity.find('mantle.work.effort.WorkEffortSetting').condition('workEffortId', 'in', milestoneIds).condition('settingTypeEnumId', 'WstApprovalRequired')
                         .condition('settingValue', 'Y').disableAuthz().list()) gated.add(row.workEffortId)
-                for (const row of ec.entity.find('mantle.work.effort.WorkEffortApproval').condition('workEffortId', 'in', milestoneIds).condition('statusId', 'WeaRequested')
-                        .disableAuthz().list()) awaiting.add(row.workEffortId)
+                for (const id of ec.resource.script('component://mr-mantle/service/mantle/work/WorkApprovals.js').awaitingMilestones(milestoneIds)) awaiting.add(id)
             }
             const kinds = {WetMilestone: ['milestone', 'Milestone', 'sym_o_flag', '/qapps/Projects/Projects/MilestoneDetail'], WetRelease: ['release', 'Release', 'sym_o_new_releases',
                 '/qapps/Projects/Projects/ReleaseDetail'], WetSprint: ['sprint', 'Sprint', 'sym_o_sprint', '/qapps/Projects/WorkItems/SprintDetail']}
@@ -724,9 +724,7 @@ along with this software (see the LICENSE.md file). If not, see
             const open = (row) => !['WeComplete', 'WeClosed', 'WeCancelled'].includes(row.statusId)
             // a milestone whose gate's approval was asked for and not decided (impl-projects.md P8b)
             const milestoneIds = rows.filter((row) => row.workEffortTypeEnumId === 'WetMilestone').map((row) => row.workEffortId)
-            const awaitingIds = new Set()
-            for (let i = 0; i < milestoneIds.length; i += 500) for (const row of ec.entity.find('mantle.work.effort.WorkEffortApproval').condition('workEffortId', 'in', milestoneIds.slice(i, i + 500))
-                    .condition('statusId', 'WeaRequested').disableAuthz().list()) awaitingIds.add(row.workEffortId)
+            const awaitingIds = ec.resource.script('component://mr-mantle/service/mantle/work/WorkApprovals.js').awaitingMilestones(milestoneIds)
             const inList = {upcoming: open, overdue: (row) => open(row) && row.estimatedCompletionDate != null && ec.l10n.format(String(toMillis(row.estimatedCompletionDate)), 'yyyy-MM-dd') < today,
                 awaiting: (row) => awaitingIds.has(row.workEffortId),
                 completed: (row) => ['WeComplete', 'WeClosed'].includes(row.statusId), all: () => true}
@@ -1633,15 +1631,18 @@ along with this software (see the LICENSE.md file). If not, see
                     return account ? (account.userFullName || account.username || userId) : ''
                 }
                 const when = (value) => value == null ? '' : ec.l10n.format(value, 'MMM d, yyyy h:mm a')
-                const statusText = (id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id) : ''
-                const requestRow = (row) => ({workEffortApprovalId: row.workEffortApprovalId, statusId: row.statusId, statusText: statusText(row.statusId),
-                    statusColor: {WeaRequested: 'info', WeaApproved: 'positive', WeaRefused: 'negative', WeaCancelled: 'grey-7'}[row.statusId] || 'grey-7',
+                // a gate's request is an approval of the one model (WakMilestone); a withdrawn one, or one the gate's change
+                // superseded, shows as withdrawn
+                const statusTexts = {ApvPending: L('Requested'), ApvApproved: L('Approved'), ApvRefused: L('Refused'), ApvSuperseded: L('Withdrawn'),
+                    ApvVoided: L('Withdrawn'), ApvReturned: L('Returned')}
+                const statusText = (id) => id ? (statusTexts[id] || id) : ''
+                const requestRow = (row) => ({approvalId: row.approvalId, statusId: row.statusId, statusText: statusText(row.statusId),
+                    statusColor: {ApvPending: 'info', ApvApproved: 'positive', ApvRefused: 'negative', ApvSuperseded: 'grey-7'}[row.statusId] || 'grey-7',
                     requestedText: when(row.requestedDate), requestedBy: userName(row.requestedByUserId), requestComments: row.requestComments || '',
                     decidedText: when(row.decidedDate), decidedBy: userName(row.decidedByUserId) + (row.recordedFor === 'Y' && row.decidedByUserId ? ' ' + L('(recorded for the approver)') : ''),
                     decisionComments: row.decisionComments || '', approverName: nameOf(row.approverPartyId),
                     fileContentId: row.workEffortContentId || null})
-                const requests = Array.from(ec.entity.find('mantle.work.effort.WorkEffortApproval').condition('workEffortId', workEffortId)
-                        .orderBy('-requestedDate').orderBy('-workEffortApprovalId').limit(20).list()).map(requestRow)
+                const requests = ec.resource.script('component://mr-mantle/service/mantle/work/WorkApprovals.js').milestoneRequests(workEffortId, 20).map(requestRow)
                 // who may approve: the project's managers and client contacts (current parties)
                 const roles = {ProjectManager: 'Project manager', Manager: 'Manager', ClientManager: 'Client manager', Customer: 'Client', ClientBilling: 'Client billing',
                     CustomerBillTo: 'Client bill-to'}
@@ -1692,8 +1693,8 @@ along with this software (see the LICENSE.md file). If not, see
                 extras = {required: !!gate.required, approverPartyId: gate.approverPartyId || '', approverName: gate.approverName || '', awaiting: !!gate.awaiting,
                     approved: !!gate.approved, latest: latest, requestRows: requests, isEstimate: isEstimate,
                     gateText: !gate.required ? L('No approval needed to reach it') : gate.approved ? L('Approved') : gate.awaiting ? L('Waiting for approval')
-                        : latest?.statusId === 'WeaRefused' ? L('Refused: ask again when it is fixed') : L('Needs approval to be reached'),
-                    gateColor: !gate.required ? 'grey-7' : gate.approved ? 'positive' : gate.awaiting ? 'info' : latest?.statusId === 'WeaRefused' ? 'negative' : 'warning',
+                        : latest?.statusId === 'ApvRefused' ? L('Refused: ask again when it is fixed') : L('Needs approval to be reached'),
+                    gateColor: !gate.required ? 'grey-7' : gate.approved ? 'positive' : gate.awaiting ? 'info' : latest?.statusId === 'ApvRefused' ? 'negative' : 'warning',
                     canRequest: !!gateOut.canRequest && !!gate.required && !gate.awaiting && !!gate.approverPartyId && !['WeComplete', 'WeClosed', 'WeCancelled'].includes(access.plan.statusId),
                     canDecide: !!gateOut.canDecide && !!gate.awaiting, isApprover: !!gateOut.isApprover, canSetGate: !!gateOut.canSetGate, canCancel: !!gateOut.canRequest && !!gate.awaiting,
                     approverOptions: approverOptions, managesMoney: managesMoney, shareRows: shareRows, lineOptions: lineOptions, dueCount: dueCount,

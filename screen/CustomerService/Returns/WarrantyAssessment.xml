@@ -23,8 +23,10 @@ along with this software (see the LICENSE.md file). If not, see
       lookup reads (get#WarrantyCoverage): the basis, the terms and their source, the ship date, the coverage end with its
       source and each step of the trace;
     - WarrantyDecision: the decisions at their revisions, and Decide (decide#WarrantyClaim at the claim's revision: covered,
-      partly covered, rejected, or goodwill and a coverage end set with its reason for a WARRANTY_APPROVE holder; a chargeable
-      repair's estimate and the customer's consent);
+      partly covered, rejected, or goodwill, and a coverage end set with its reason; a chargeable repair's estimate and the
+      customer's consent). Goodwill and an override covering what the lookup found ended are exceptions: each waits for another
+      holder of WARRANTY_APPROVE (Decide exception, decide#WarrantyException; the one approval model, RqkWarrantyException), the
+      assessor's own only where the organization allows it, and the repair waits for it;
     - RepairLinks: the repairs (AssetMaintenance with its WepMaintenance task) and returns linked, Add repair
       (link#WarrantyWork) and each repair's update (update#WarrantyWork: in process, completed with its result, cancelled);
       a repair finished tells the agent and leaves the case open. impl-maintenance P12 (owner contract, F57): a repair that is a
@@ -65,6 +67,18 @@ along with this software (see the LICENSE.md file). If not, see
                         operationKey:(operationKey || null)}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">Claim ${requestId} is decided</message></if>
+        </actions>
+        <default-response url="."><parameter name="requestId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <transition name="decideException">
+        <actions>
+            <service-call name="ironstone.customerservice.AccessServices.check#Record"
+                    in-map="{appRoot:appRoot, recordType:'case', recordId:requestId}"/>
+            <service-call name="mantle.request.WarrantyServices.decide#WarrantyException" out-map="decidedException"
+                    in-map="{requestId:requestId, claimRevision:(claimRevision || null), decision:decision, reason:(reason || null)}"/>
+            <if condition="!ec.message.hasError()">
+                <message type="success">The exception of claim ${requestId} is ${decision == 'refuse' ? 'refused' : 'approved'}</message></if>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
@@ -156,14 +170,14 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="salesQuoteList" from="claimOut?.salesQuotes || []"/>
         <set field="can" from="claimOut?.actions || {}"/>
         <set field="traceList" from="coverage?.trace || []"/>
-        <set field="stateColors" from="{needsEvidence: 'warning', assessment: 'info', approved: 'positive', rejected: 'negative',
-                followUp: 'warning', closed: 'grey-7'}"/>
+        <set field="stateColors" from="{needsEvidence: 'warning', assessment: 'info', exceptionPending: 'warning', approved: 'positive',
+                rejected: 'negative', followUp: 'warning', closed: 'grey-7'}"/>
         <set field="caseLink" from="sharedLinks?.['Cases/CaseDetail']"/>
         <set field="claimsLink" from="sharedLinks?.['Returns/WarrantyClaims']"/>
         <set field="orderLink" from="sharedLinks?.['Orders/OrderDetail']"/>
         <set field="returnLink" from="sharedLinks?.['Returns/ReturnDetail']"/>
         <set field="primary" from="!claim ? null : !claim.isClaim || claim.state == 'needsEvidence' ? 'evidence'
-                : claim.state == 'assessment' &amp;&amp; can.decide ? 'decide' : can.linkWork &amp;&amp; !repairList.some(row =&gt; row.open) ? 'repair' : null"/>
+                : claim.state == 'assessment' &amp;&amp; can.decide ? 'decide' : can.decideException ? 'exception' : can.linkWork &amp;&amp; !repairList.some(row =&gt; row.open) ? 'repair' : null"/>
         <set field="evidenceValue" from="claim ? {requestId:requestId, claimRevision:claim.claimRevision, assetId:claim.assetId || '',
                 productId:claim.productId || '', quantity:claim.quantity ?? 1, faultText:claim.faultText || '', orderId:claim.orderId || '',
                 invoiceId:claim.invoiceId || '', agreementId:claim.agreementId || '', operationKey:'claim-' + ec.user.randomString(24)} : null"/>
@@ -176,6 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                 chargeEstimate:current.chargeEstimate, chargeCurrencyUomId:current.chargeCurrencyUomId, customerConsentRef:'',
                 operationKey:'consent-' + ec.user.randomString(24)} : null"/>
         <set field="needsConsent" from="!!(current &amp;&amp; current.chargeText &amp;&amp; !current.customerConsentRef)"/>
+        <set field="exceptionValue" from="claim ? {requestId:requestId, claimRevision:claim.claimRevision, decision:'approve', reason:''} : null"/>
         <set field="repairValue" from="claim ? {requestId:requestId, comments:'', dueDate:'', assigneePartyId:'',
                 operationKey:'repair-' + ec.user.randomString(24)} : null"/>
     </actions>
@@ -287,19 +302,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="claimRevision"><default-field><hidden/></default-field></field>
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
                                 <field name="decisionEnumId">
-                                    <conditional-field title="Decision" condition="can.approve">
+                                    <default-field title="Decision" tooltip="Goodwill waits for another approver's approval">
                                         <radio>
                                             <option key="WdCovered" text="Covered"/>
                                             <option key="WdPartial" text="Partly covered"/>
                                             <option key="WdRejected" text="Rejected"/>
                                             <option key="WdGoodwill" text="Goodwill"/>
-                                        </radio>
-                                    </conditional-field>
-                                    <default-field title="Decision">
-                                        <radio>
-                                            <option key="WdCovered" text="Covered"/>
-                                            <option key="WdPartial" text="Partly covered"/>
-                                            <option key="WdRejected" text="Rejected"/>
                                         </radio>
                                     </default-field>
                                 </field>
@@ -308,17 +316,13 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="termsText"><default-field title="Terms"><text-line size="60"/></default-field></field>
                                 <field name="overrideCoverageEndDate">
-                                    <conditional-field title="Set the coverage end" condition="can.approve"
-                                            tooltip="A manual override of the lookup's end, with its reason">
+                                    <default-field title="Set the coverage end"
+                                            tooltip="A manual override of the lookup's end, with its reason; covering what the lookup found ended waits for another approver">
                                         <date-time type="date"/>
-                                    </conditional-field>
-                                    <default-field><hidden/></default-field>
+                                    </default-field>
                                 </field>
                                 <field name="overrideReason">
-                                    <conditional-field title="Why the coverage end is set" condition="can.approve">
-                                        <text-line size="60"/>
-                                    </conditional-field>
-                                    <default-field><hidden/></default-field>
+                                    <default-field title="Why the coverage end is set"><text-line size="60"/></default-field>
                                 </field>
                                 <field name="chargeEstimate">
                                     <default-field title="Charge estimate" tooltip="A chargeable repair (partly covered or rejected)">
@@ -356,6 +360,28 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-ref name="nextDueDate"/>
                                     <field-ref name="submitButton"/>
                                 </field-layout>
+                            </form-single>
+                        </container-dialog>
+                        <container-dialog id="ClaimException" button-text="Decide exception" icon="sym_o_verified"
+                                type="${primary == 'exception' ? 'primary' : 'default'}" title="Exception of claim ${requestId}" width="560"
+                                condition="can.decideException">
+                            <form-single name="WarrantyException" transition="decideException" map="exceptionValue">
+                                <field name="requestId"><default-field><hidden/></default-field></field>
+                                <field name="claimRevision"><default-field><hidden/></default-field></field>
+                                <field name="exceptionText">
+                                    <default-field title="Asked"><display text="${current?.decisionText || ''}${current?.overrideReason ? ' · ' + current.overrideReason : ''}${current?.reason ? ' · ' + current.reason : ''}"/></default-field>
+                                </field>
+                                <field name="decision">
+                                    <default-field title="Decision">
+                                        <radio><option key="approve" text="Approve"/><option key="refuse" text="Refuse"/></radio>
+                                    </default-field>
+                                </field>
+                                <field name="reason">
+                                    <default-field title="Reason" tooltip="Required to refuse"><text-area rows="3" cols="60"/></default-field>
+                                </field>
+                                <field name="submitButton">
+                                    <default-field title="Decide"><submit confirmation="Decide the exception of claim ${requestId}?"/></default-field>
+                                </field>
                             </form-single>
                         </container-dialog>
                         <container-dialog id="ClaimRepair" button-text="Add repair" icon="sym_o_build"
@@ -459,7 +485,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="Decision"><display/></default-field>
                                     </field>
                                     <field name="decidedByName">
-                                        <default-field title="By"><display text="${decidedByName}${approverName ? ' (approved by ' + approverName + ')' : ''}"/></default-field>
+                                        <default-field title="By"><display text="${decidedByName}${approverName ? ' (approved by ' + approverName + ')' : exceptionStateText ? ' (' + exceptionStateText.toLowerCase() + ')' : ''}"/></default-field>
                                     </field>
                                     <field name="decidedText"><default-field title="When"><display/></default-field></field>
                                     <field name="coverageEndText">

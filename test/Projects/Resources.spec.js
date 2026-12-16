@@ -274,7 +274,7 @@ feature("Allocations' find by dates is [from, thru): a range whose last day is t
     },
 })
 
-feature("NewProject's Team step allocates a member", {
+feature("NewProject's Team step adds a member and asks for their allocation", {
     when() {
         const started = sys(() => call("ironstone.projects.ProjectServices.create#NewProject", { workEffortName: "Resource draft", workEffortId: "RDR",
             estimatedStartDate: "2027-05-03 09:00:00", estimatedCompletionDate: "2027-05-28 17:00:00" }))
@@ -289,7 +289,8 @@ feature("NewProject's Team step allocates a member", {
         added.errors == ""
         rows.length == 1
         rows[0].partyId == "ORG_ZIZI_BD"
-        rows[0].statusId == "WealAllocated"
+        // an approver's own allocation waits for another approver (WakAllocation: no self-approval by default)
+        rows[0].statusId == "WealRequested"
         Number(String(rows[0].hoursPerWeek)) == 12
         step.output.includes("Allocations · 1")
     },

@@ -231,7 +231,7 @@ feature(
                 "mantle.humanres.rate.RateAmount": ["rateAmount"],
                 "mantle.humanres.rate.PayGradeSalary": ["amount", "minAmount", "maxAmount"],
                 "mantle.humanres.employment.EmploymentBenefit": ["cost"],
-                "mantle.humanres.employment.EmploymentChange": ["salaryAmount"],
+                "mantle.humanres.employment.EmploymentChangePay": ["salaryAmount"],
                 "mantle.humanres.recruitment.EmploymentOffer": ["payAmount"],
                 "mantle.humanres.payroll.PayrollAssignment": ["inputValues"],
                 "mantle.humanres.payroll.PayrollComponentTerm": ["amount"],

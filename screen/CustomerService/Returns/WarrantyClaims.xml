@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="claimListPageRangeLow" from="found?.claimListPageRangeLow"/>
         <set field="claimListPageRangeHigh" from="found?.claimListPageRangeHigh"/>
         <set field="assessmentUrl" from="sharedLinks['Returns/WarrantyAssessment']"/>
-        <set field="stateColors" from="{needsEvidence: 'warning', assessment: 'info', approved: 'positive', rejected: 'negative',
+        <set field="stateColors" from="{needsEvidence: 'warning', assessment: 'info', exceptionPending: 'warning', approved: 'positive', rejected: 'negative',
                 followUp: 'warning', closed: 'grey-7'}"/>
         <set field="findValues" from="{customerPartyId:customerPartyId || '', productId:productId || '', serialNumber:serialNumber || '',
                 orderId:orderId || '', state:state || '', requestDate_period:requestDate_period || '',
@@ -115,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <drop-down allow-empty="true">
                                         <option key="needsEvidence" text="Needs evidence"/>
                                         <option key="assessment" text="Assessment"/>
+                                        <option key="exceptionPending" text="Exception waiting for an approver"/>
                                         <option key="approved" text="Approved repair or replacement"/>
                                         <option key="rejected" text="Rejected"/>
                                         <option key="followUp" text="Customer follow-up"/>

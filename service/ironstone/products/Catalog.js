@@ -147,8 +147,10 @@ function run(op, parameters) {
                 productCategoryId: row.productCategoryId,
                 categoryName: record(row.productCategoryId, "read", P + "category.ProductCategory").categoryName
             }))
-        result.identifierRows = list(P + "ProductIdentification", {productId: p.productId}).map(withDates)
-        result.otherIdentifierRows = list(P + "ProductOtherIdentification", {productId: p.productId}).map(withDates)
+        // the product's own identifiers (isOther empty) and its other ones, one entity (K2)
+        const identifications = list(P + "ProductIdentification", {productId: p.productId})
+        result.identifierRows = identifications.filter(row => row.isOther !== "Y").map(withDates)
+        result.otherIdentifierRows = identifications.filter(row => row.isOther === "Y").map(withDates)
         result.legacyDimensionRows = list(P + "ProductDimension", {productId: p.productId}).map(withDates)
         result.variantRows = list(P + "ProductAssoc", {productId: p.productId, productAssocTypeEnumId: "PatVariant"})
             .filter(current)
@@ -320,7 +322,7 @@ function run(op, parameters) {
             }
         }
         if (p.copyIdentifiers === true || p.copyIdentifiers === "Y") {
-            for (const row of list(P + "ProductIdentification", {productId: p.baseProductId})) {
+            for (const row of list(P + "ProductIdentification", {productId: p.baseProductId}).filter(row => row.isOther !== "Y")) {
                 if (!["PidtSku", "PidtOther"].includes(row.productIdTypeEnumId)) {
                     warnings.push("Assign a new " + row.productIdTypeEnumId + " separately")
                     continue
@@ -334,7 +336,7 @@ function run(op, parameters) {
             }
         }
         if (p.copyIdentifiers === true || p.copyIdentifiers === "Y") {
-            for (const row of list(P + "ProductOtherIdentification", {productId: p.baseProductId})) {
+            for (const row of list(P + "ProductIdentification", {productId: p.baseProductId, isOther: "Y"})) {
                 if (!["PidtSku", "PidtOther", "PidtUrlSlug"].includes(row.productIdTypeEnumId)) {
                     warnings.push("Assign a new " + row.productIdTypeEnumId + " separately")
                     continue
@@ -345,7 +347,7 @@ function run(op, parameters) {
                     productIdTypeEnumId: row.productIdTypeEnumId,
                     productStoreId: row.productStoreId,
                     marketSegmentId: row.marketSegmentId,
-                    idValue: id + "-" + row.productOtherIdentId
+                    idValue: id + "-" + row.productIdentificationId
                 })
             }
         }
@@ -441,7 +443,7 @@ function run(op, parameters) {
         const identifierNeedle = String(p.text || (searchUnavailable ? p.keyword : "") || "").toLowerCase()
         const identifierIds = new Set()
         if (identifierNeedle)
-            for (const entity of [P + "ProductIdentification", P + "ProductOtherIdentification"])
+            for (const entity of [P + "ProductIdentification"])
                 for (const row of ec.entity
                     .find(entity)
                     .condition(cf.makeCondition("idValue", "like", "%" + identifierNeedle + "%").ignoreCase())
@@ -535,9 +537,7 @@ function run(op, parameters) {
         let identified = null
         if (p.idValue) {
             identified = new Set(
-                list(P + "ProductIdentification", {idValue: p.idValue})
-                    .concat(list(P + "ProductOtherIdentification", {idValue: p.idValue}))
-                    .map(row => row.productId)
+                list(P + "ProductIdentification", {idValue: p.idValue}).map(row => row.productId)
             )
         }
         const variantIds =

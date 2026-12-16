@@ -434,9 +434,9 @@ function recordOf(userScope, kind, recordId, p = {}) {
                 detail: product.pseudoId || ""
             }
     } else if (kind === "count") {
-        const inventory = one("mantle.product.asset.PhysicalInventory", {physicalInventoryId: recordId})
-        // a count has a count mode (P10): a scrap's PhysicalInventory (P6, WH-SCRAP), an adjustment's and Mantle's immediate
-        // postings are not counts
+        // a count has a count mode, on its InventoryCount (P10; Mantle's extension, K5): a scrap's PhysicalInventory (P6,
+        // WH-SCRAP), an adjustment's and Mantle's immediate postings have none and are not counts
+        const inventory = one("mantle.product.asset.PhysicalInventoryAndCount", {physicalInventoryId: recordId})
         const count = inventory?.scrapIndicator === "Y" || !inventory?.countModeEnumId ? null : inventory
         const facility = facilityById(count?.facilityId)
         found = answer(count, facility ? [facility] : [], recordId, statusText(count?.statusId))
@@ -544,7 +544,7 @@ const searchFinds = {
     lotNumber: ["mantle.product.asset.Lot", "lotId", [], ["lotId", "lotNumber"], "record"],
     container: ["mantle.product.asset.Container", "containerId", ["facilityId"], ["containerId", "serialNumber"]],
     return: ["mantle.order.return.ReturnHeader", "returnId", ["facilityId"], ["returnId"]],
-    count: ["mantle.product.asset.PhysicalInventory", "physicalInventoryId", ["facilityId"], ["physicalInventoryId"]],
+    count: ["mantle.product.asset.PhysicalInventoryAndCount", "physicalInventoryId", ["facilityId"], ["physicalInventoryId"]],
     // P11: picklists by id or name; each row checked by recordOf (a load, a facility of the user's)
     load: ["mantle.work.effort.WorkEffort", "workEffortId", ["facilityId"], ["workEffortId", "workEffortName"]],
     inspection: ["mantle.product.quality.QualityInspection", "qualityInspectionId", ["facilityId"], ["qualityInspectionId"]]

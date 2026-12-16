@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.ProductionServices.transition#ProductionOrder" out-map="moved"
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, action:lifecycleAction,
                         expectedRevision:expectedRevision, reason:reason || null, reasonCode:reasonCode || null,
-                        reexplode:reexplode == 'true'}"/>
+                        reexplode:reexplode == 'true', requestedByUserId:requestedByUserId || null}"/>
             <script><![CDATA[
                 if (!ec.message.hasError()) {
                     const result = moved.result || {}
@@ -40,7 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
                         HELD: 'Work order ${workEffortId} held', RESUMED: 'Work order ${workEffortId} resumed',
                         CANCELLED: 'Work order ${workEffortId} cancelled',
                         REQUESTED: 'Work order ${workEffortId} sent to the supervisors for a staged release',
-                        APPROVED: 'Work order ${workEffortId} approved for a staged release'}
+                        APPROVED: 'Work order ${workEffortId} approved for a staged release',
+                        REVIEWED: 'Approved; the staged release of work order ${workEffortId} waits for another approver'}
                     const template = templates[result.resultCode]
                     ec.message.addMessage(ec.resource.expand(template || 'Work order ${workEffortId} ${resultCode}', '', {workEffortId: workEffortId, resultCode: result.resultCode}), 'success')
                 }
@@ -90,6 +91,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="reason" hide="!actionRow.reasonRequired &amp;&amp; actionRow.action != 'requestStaged'">
                                     <default-field title="${actionRow.reasonRequired ? 'Note (a reason or a note is required)' : 'Note'}">
                                         <text-line/>
+                                    </default-field>
+                                </field>
+                                <!-- a supervisor's staged release with no request waiting names the planner who asked (R40) -->
+                                <field name="requestedByUserId" hide="!(actionRow.askers || []).length">
+                                    <default-field title="Asked by" tooltip="The planner who asked for it; empty when it is your own">
+                                        <drop-down allow-empty="true">
+                                            <list-options list="actionRow.askers || []" key="${value}" text="${label}"/>
+                                        </drop-down>
                                     </default-field>
                                 </field>
                                 <field name="submit">

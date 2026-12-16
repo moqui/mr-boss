@@ -14,8 +14,9 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- NewProject step 2, ProjectTeamStep (design-projects.md §4 NewProject): who works on the project, a person and a project role
     each (Add member; a template's members came with it), with End on a row; with hours a week, from and thru the member is also
-    allocated on it (mantle.work.ResourceServices.create#Allocation through ironstone.projects.ResourceServices.save#Allocation: allocated at
-    once for a Projects manager, else requested; impl-projects.md P7), and the project's allocations are listed below. Next goes on. -->
+    allocated on it (mantle.work.ResourceServices.create#Allocation through ironstone.projects.ResourceServices.save#Allocation: requested,
+    for another approver to decide, and allocated at once only where the organization's rule lets an approver approve their own
+    (the one approval model, kind WakAllocation); impl-projects.md P7), and the project's allocations are listed below. Next goes on. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Team" default-menu-index="2" menu-image="sym_o_groups" menu-image-type="icon">
 

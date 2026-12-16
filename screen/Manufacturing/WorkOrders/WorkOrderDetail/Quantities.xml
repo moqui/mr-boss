@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                         productionLossId:productionLossId || null,
                         productionQuantityEventId:productionQuantityEventId || null, decision:decision || 'approve',
                         reason:reason || null}"/>
-            <script>if (!ec.message.hasError()) ec.message.addMessage(decided.result?.resultCode == 'REFUSED' ? ec.l10n.localize('Refused') : ec.l10n.localize('Approved'), 'success')</script>
+            <script>if (!ec.message.hasError()) ec.message.addMessage(decided.result?.resultCode == 'REFUSED' ? ec.l10n.localize('Refused') : decided.result?.resultCode == 'WAITING' ? ec.l10n.localize('Approved; it waits for another approver') : ec.l10n.localize('Approved'), 'success')</script>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>

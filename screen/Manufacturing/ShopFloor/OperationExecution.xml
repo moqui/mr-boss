@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'supervise'}"/>
             <service-call name="mantle.work.ProductionServices.override#ProductionOperationStart"
                     in-map="{operationKey:operationKey, operationWorkEffortId:operationWorkEffortId, reason:reason,
-                        acknowledgment:acknowledgment == 'true'}"/>
+                        acknowledgment:acknowledgment == 'true', requestedByUserId:requestedByUserId || null}"/>
             <if condition="!ec.message.hasError()"><message type="success">Start checks overridden</message></if>
         </actions>
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
@@ -170,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="op" from="detail.operation || {}"/>
         <set field="runInfo" from="detail.run || {}"/>
         <set field="can" from="detail.can || {}"/>
+        <set field="overrideAskers" from="detail.overrideAskers || []"/>
         <set field="timer" from="detail.timer || null"/>
         <set field="figures" from="detail.quantities || {}"/>
         <set field="timerHere" from="!!timer &amp;&amp; timer.here"/>
@@ -369,12 +370,17 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="OverrideDialog" condition="can.override" type="warning"
                                     button-text="Override start checks" icon="sym_o_admin_panel_settings"
                                     title="Override the start checks of ${op.operationName}" width="560">
-                                <label text="The operation may start without the required skills; with the acknowledgment waived, without the instructions read. The reason is recorded."
+                                <label text="The operation may start without the required skills; with the acknowledgment waived, without the instructions read. The reason and who asked for it are recorded."
                                         type="p" style="text-caption"/>
                                 <form-single name="OverrideForm" transition="overrideStart" map="overrideValues">
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                     <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
                                     <field name="reason"><default-field title="Reason" required="true"><text-line/></default-field></field>
+                                    <field name="requestedByUserId">
+                                        <default-field title="Asked by" tooltip="Who asked for the override; empty when it is your own, which the production settings may not allow">
+                                            <drop-down allow-empty="true"><list-options list="overrideAskers" key="${value}" text="${label}"/></drop-down>
+                                        </default-field>
+                                    </field>
                                     <field name="acknowledgment">
                                         <default-field title="Instructions"><check><option key="true" text="Also waive the instruction acknowledgment"/></check></default-field>
                                     </field>

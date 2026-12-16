@@ -188,7 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
             statusFlowId="WorkEffortProcedure" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" workEffortName="Air compressor AC-200 service"
             description="Quarterly service of an AC-200 air compressor"/>
     <mantle.work.effort.WorkEffortProcessPolicy workEffortId="BOSS_MNT_PROC_COMP" fromDate="2026-01-02 08:00:00" processPolicyEnumId="WppMaintenanceProcedure"
-            guardsExecution="Y" lastAuthorUserId="BOSS_MNT_AUTHOR" lastAuthoredDate="2026-01-04 08:00:00" effectiveFromDate="2026-01-05 08:00:00" approvedByUserId="BOSS_MNT_APPROVER" approvedDate="2026-01-05 08:00:00" maintenanceTypeEnumId="MntTpPreventive" applicableProductId="BOSS_MNT_COMP_MODEL"/>
+            guardsExecution="Y" effectiveFromDate="2026-01-05 08:00:00" maintenanceTypeEnumId="MntTpPreventive" applicableProductId="BOSS_MNT_COMP_MODEL"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_COMP_PREP" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_COMP" rootWorkEffortId="BOSS_MNT_PROC_COMP" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="10"
             workEffortName="Prepare"/>
@@ -215,13 +215,24 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffortAssoc workEffortAssocId="BOSS_62_ASSOC_1" workEffortId="BOSS_MNT_PROC_COMP_OIL" toWorkEffortId="BOSS_MNT_PROC_COMP_PREP" workEffortAssocTypeEnumId="WeatDependsOn" fromDate="2026-01-02 08:00:00"/>
     <mantle.work.effort.WorkEffortProduct workEffortId="BOSS_MNT_PROC_COMP_FILTER" productId="BOSS_MNT_PART_FILTER" workEffortProductId="BOSS_62_WEP_1" fromDate="2026-01-02 08:00:00"
             typeEnumId="WeptConsume" estimatedQuantity="1"/>
-    <mantle.work.effort.WorkEffortApproval workEffortApprovalId="BOSS_MNT_PROC_COMP_A1" workEffortId="BOSS_MNT_PROC_COMP" statusId="WeaApproved"
-            requestedByUserId="BOSS_MNT_AUTHOR" requestedDate="2026-01-04 08:00:00" decidedByUserId="BOSS_MNT_APPROVER" decidedDate="2026-01-05 08:00:00"/>
+    <mantle.approval.ApprovalContributor recordEntityName="mantle.work.effort.WorkEffort" recordId="BOSS_MNT_PROC_COMP" userId="BOSS_MNT_AUTHOR"
+            partyId="BOSS_MNT_AUTHOR" isCreator="Y" firstDate="2026-01-02 08:00:00" lastDate="2026-01-04 08:00:00"/>
+    <!-- its approval (the one approval model, kind WakProcedure): asked by its author, approved by the approver -->
+    <mantle.approval.Approval approvalId="BOSS_MNT_PROC_COMP_A1" approvalKindEnumId="WakProcedure" recordEntityName="mantle.work.effort.WorkEffort"
+            recordId="BOSS_MNT_PROC_COMP" recordRevision="a:1767513600000" organizationPartyId="ORG_ZIZI_SERVICES"
+            requestedByUserId="BOSS_MNT_AUTHOR" requestedByPartyId="BOSS_MNT_AUTHOR" requestedDate="2026-01-04 08:00:00"
+            statusId="ApvApproved" closedDate="2026-01-05 08:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MNT_PROC_COMP_A1_S1" approvalId="BOSS_MNT_PROC_COMP_A1" sequenceNum="1" ruleRevision="default:AprPermission"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprPermission&quot;},&quot;contributorsSplit&quot;:false}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MNT_PROC_COMP_A1_D1" approvalId="BOSS_MNT_PROC_COMP_A1" approvalStepId="BOSS_MNT_PROC_COMP_A1_S1"
+            organizationPartyId="ORG_ZIZI_SERVICES" sequenceNum="1" approverRoleEnumId="AprPermission" approverViaEnumId="AviRoute"
+            decisionEnumId="AdrApproved" decisionDate="2026-01-05 08:00:00" decidedByUserId="BOSS_MNT_APPROVER"
+            decidedByPartyId="BOSS_MNT_APPROVER" decisionSourceEnumId="AdsPerson" recordRevision="a:1767513600000"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_ROOM" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeApproved"
             statusFlowId="WorkEffortProcedure" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" workEffortName="Room inspection"
             description="Monthly inspection of a meeting or mechanical room"/>
     <mantle.work.effort.WorkEffortProcessPolicy workEffortId="BOSS_MNT_PROC_ROOM" fromDate="2026-01-02 08:00:00" processPolicyEnumId="WppMaintenanceProcedure"
-            guardsExecution="Y" lastAuthorUserId="BOSS_MNT_AUTHOR" lastAuthoredDate="2026-01-04 08:00:00" effectiveFromDate="2026-01-05 08:00:00" approvedByUserId="BOSS_MNT_APPROVER" approvedDate="2026-01-05 08:00:00" maintenanceTypeEnumId="MntTpInspection" applicableFacilityTypeEnumId="FcTpRoom"/>
+            guardsExecution="Y" effectiveFromDate="2026-01-05 08:00:00" maintenanceTypeEnumId="MntTpInspection" applicableFacilityTypeEnumId="FcTpRoom"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_ROOM_CEIL" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_ROOM" rootWorkEffortId="BOSS_MNT_PROC_ROOM" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="10"
             workEffortName="Ceiling, lights and projector" estimatedWorkTime="0.25"/>
@@ -234,13 +245,26 @@ along with this software (see the LICENSE.md file). If not, see
             parentWorkEffortId="BOSS_MNT_PROC_ROOM" rootWorkEffortId="BOSS_MNT_PROC_ROOM" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="30"
             workEffortName="Room temperature" estimatedWorkTime="0.1"/>
     <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_ROOM_TEMP_STEP" workEffortId="BOSS_MNT_PROC_ROOM_TEMP" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrReading" measurementTypeId="Temperature" measurementUomId="TEMP_C" minimumValue="18" maximumValue="24" evidenceRequired="N" commentRequired="N" waiverAllowed="Y"/>
-    <mantle.work.effort.WorkEffortApproval workEffortApprovalId="BOSS_MNT_PROC_ROOM_A1" workEffortId="BOSS_MNT_PROC_ROOM" statusId="WeaApproved"
-            requestedByUserId="BOSS_MNT_AUTHOR" requestedDate="2026-01-04 08:00:00" decidedByUserId="BOSS_MNT_APPROVER" decidedDate="2026-01-05 08:00:00"/>
+    <mantle.approval.ApprovalContributor recordEntityName="mantle.work.effort.WorkEffort" recordId="BOSS_MNT_PROC_ROOM" userId="BOSS_MNT_AUTHOR"
+            partyId="BOSS_MNT_AUTHOR" isCreator="Y" firstDate="2026-01-02 08:00:00" lastDate="2026-01-04 08:00:00"/>
+    <!-- its approval (the one approval model, kind WakProcedure): asked by its author, approved by the approver -->
+    <mantle.approval.Approval approvalId="BOSS_MNT_PROC_ROOM_A1" approvalKindEnumId="WakProcedure" recordEntityName="mantle.work.effort.WorkEffort"
+            recordId="BOSS_MNT_PROC_ROOM" recordRevision="a:1767513600000" organizationPartyId="ORG_ZIZI_SERVICES"
+            requestedByUserId="BOSS_MNT_AUTHOR" requestedByPartyId="BOSS_MNT_AUTHOR" requestedDate="2026-01-04 08:00:00"
+            statusId="ApvApproved" closedDate="2026-01-05 08:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MNT_PROC_ROOM_A1_S1" approvalId="BOSS_MNT_PROC_ROOM_A1" sequenceNum="1" ruleRevision="default:AprPermission"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprPermission&quot;},&quot;contributorsSplit&quot;:false}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MNT_PROC_ROOM_A1_D1" approvalId="BOSS_MNT_PROC_ROOM_A1" approvalStepId="BOSS_MNT_PROC_ROOM_A1_S1"
+            organizationPartyId="ORG_ZIZI_SERVICES" sequenceNum="1" approverRoleEnumId="AprPermission" approverViaEnumId="AviRoute"
+            decisionEnumId="AdrApproved" decisionDate="2026-01-05 08:00:00" decidedByUserId="BOSS_MNT_APPROVER"
+            decidedByPartyId="BOSS_MNT_APPROVER" decisionSourceEnumId="AdsPerson" recordRevision="a:1767513600000"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_VAN" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             statusFlowId="WorkEffortProcedure" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" workEffortName="Van pre-trip check"
             description="Before each trip in the service van"/>
     <mantle.work.effort.WorkEffortProcessPolicy workEffortId="BOSS_MNT_PROC_VAN" fromDate="2026-01-02 08:00:00" processPolicyEnumId="WppMaintenanceProcedure"
-            guardsExecution="Y" lastAuthorUserId="BOSS_MNT_AUTHOR" lastAuthoredDate="2026-01-04 08:00:00"/>
+            guardsExecution="Y"/>
+    <mantle.approval.ApprovalContributor recordEntityName="mantle.work.effort.WorkEffort" recordId="BOSS_MNT_PROC_VAN" userId="BOSS_MNT_AUTHOR"
+            partyId="BOSS_MNT_AUTHOR" isCreator="Y" firstDate="2026-01-02 08:00:00" lastDate="2026-01-04 08:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_VAN_TYRES" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_VAN" rootWorkEffortId="BOSS_MNT_PROC_VAN" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="10"
             workEffortName="Tyres and lights" estimatedWorkTime="0.25"/>
@@ -249,13 +273,24 @@ along with this software (see the LICENSE.md file). If not, see
             statusFlowId="WorkEffortProcedure" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" workEffortName="Compressor checklist (old)"
             description="Replaced by the AC-200 service"/>
     <mantle.work.effort.WorkEffortProcessPolicy workEffortId="BOSS_MNT_PROC_OLD" fromDate="2026-01-02 08:00:00" processPolicyEnumId="WppMaintenanceProcedure"
-            guardsExecution="Y" lastAuthorUserId="BOSS_MNT_AUTHOR" lastAuthoredDate="2026-01-04 08:00:00" effectiveFromDate="2026-01-05 08:00:00" approvedByUserId="BOSS_MNT_APPROVER" approvedDate="2026-01-05 08:00:00" effectiveThruDate="2026-06-01 08:00:00" maintenanceTypeEnumId="MntTpPreventive" applicableProductId="BOSS_MNT_COMP_MODEL"/>
+            guardsExecution="Y" effectiveFromDate="2026-01-05 08:00:00" effectiveThruDate="2026-06-01 08:00:00" maintenanceTypeEnumId="MntTpPreventive" applicableProductId="BOSS_MNT_COMP_MODEL"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MNT_PROC_OLD_CHECK" workEffortTypeEnumId="WetTask" purposeEnumId="WepMaintenance" isTemplate="Y" statusId="WeInPlanning"
             parentWorkEffortId="BOSS_MNT_PROC_OLD" rootWorkEffortId="BOSS_MNT_PROC_OLD" ownerPartyId="ORG_ZIZI_SERVICES" timeUomId="TF_hr" sequenceNum="10"
             workEffortName="Look the compressor over" estimatedWorkTime="0.5"/>
     <mantle.work.effort.WorkEffortStepPolicy workEffortStepPolicyId="BOSS_MNT_PROC_OLD_CHECK_STEP" workEffortId="BOSS_MNT_PROC_OLD_CHECK" fromDate="2026-01-02 08:00:00" isRequired="Y" responseKindEnumId="WsrCheckOff" evidenceRequired="N" commentRequired="N" waiverAllowed="N"/>
-    <mantle.work.effort.WorkEffortApproval workEffortApprovalId="BOSS_MNT_PROC_OLD_A1" workEffortId="BOSS_MNT_PROC_OLD" statusId="WeaApproved"
-            requestedByUserId="BOSS_MNT_AUTHOR" requestedDate="2026-01-04 08:00:00" decidedByUserId="BOSS_MNT_APPROVER" decidedDate="2026-01-05 08:00:00"/>
+    <mantle.approval.ApprovalContributor recordEntityName="mantle.work.effort.WorkEffort" recordId="BOSS_MNT_PROC_OLD" userId="BOSS_MNT_AUTHOR"
+            partyId="BOSS_MNT_AUTHOR" isCreator="Y" firstDate="2026-01-02 08:00:00" lastDate="2026-01-04 08:00:00"/>
+    <!-- its approval (the one approval model, kind WakProcedure): asked by its author, approved by the approver -->
+    <mantle.approval.Approval approvalId="BOSS_MNT_PROC_OLD_A1" approvalKindEnumId="WakProcedure" recordEntityName="mantle.work.effort.WorkEffort"
+            recordId="BOSS_MNT_PROC_OLD" recordRevision="a:1767513600000" organizationPartyId="ORG_ZIZI_SERVICES"
+            requestedByUserId="BOSS_MNT_AUTHOR" requestedByPartyId="BOSS_MNT_AUTHOR" requestedDate="2026-01-04 08:00:00"
+            statusId="ApvApproved" closedDate="2026-01-05 08:00:00"/>
+    <mantle.approval.ApprovalStep approvalStepId="BOSS_MNT_PROC_OLD_A1_S1" approvalId="BOSS_MNT_PROC_OLD_A1" sequenceNum="1" ruleRevision="default:AprPermission"
+            quorum="1" selfApprovalAllowed="N" separateApprover="N" requirementsJson="{&quot;version&quot;:1,&quot;basis&quot;:&quot;default&quot;,&quot;isDefault&quot;:true,&quot;rule&quot;:{&quot;approverRoleEnumId&quot;:&quot;AprPermission&quot;},&quot;contributorsSplit&quot;:false}"/>
+    <mantle.approval.ApprovalDecision approvalDecisionId="BOSS_MNT_PROC_OLD_A1_D1" approvalId="BOSS_MNT_PROC_OLD_A1" approvalStepId="BOSS_MNT_PROC_OLD_A1_S1"
+            organizationPartyId="ORG_ZIZI_SERVICES" sequenceNum="1" approverRoleEnumId="AprPermission" approverViaEnumId="AviRoute"
+            decisionEnumId="AdrApproved" decisionDate="2026-01-05 08:00:00" decidedByUserId="BOSS_MNT_APPROVER"
+            decidedByPartyId="BOSS_MNT_APPROVER" decisionSourceEnumId="AdsPerson" recordRevision="a:1767513600000"/>
     <mantle.product.maintenance.ProductMaintenance productMaintenanceId="BOSS_MNT_COMP_SERVICE" templateWorkEffortId="BOSS_MNT_PROC_COMP"/>
     <!-- P7: a follow-up task of the air handler's work order (an ordinary Commons task, maint.tech's, linked to the root by Caused By),
         which Maintenance's WorkItemDetail shows with its work order. The checklist itself is worked on work made of the AC-200

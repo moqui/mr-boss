@@ -56,6 +56,10 @@ spec({
             call("update#mantle.work.effort.WorkEffort", { workEffortId: PROJECT, statusId: "WeInProgress", ownerPartyId: "ORG_ZIZI_SERVICES" })
             for (const [partyId, roleTypeId] of [["EX_JOHN_DOE", "ProjectManager"], ["ORG_ZIZI_JD", "Programmer"]])
                 call("create#mantle.work.effort.WorkEffortParty", { workEffortId: PROJECT, partyId, roleTypeId, fromDate: "2026-10-01 00:00:00", statusId: "WeptAssigned" })
+            // the walk's organization lets an approver allocate their own (a rule of the one approval model, kind WakAllocation): by
+            // default another approver decides an allocation its approver asked for
+            made.rule = call("create#mantle.approval.ApprovalPolicy", { organizationPartyId: "ORG_ZIZI_SERVICES", approvalKindEnumId: "WakAllocation",
+                sequenceNum: 1, approverRoleEnumId: "AprPermission", selfApprovalAllowed: "Y", fromDate: ec.user.nowTimestamp }).approvalPolicyId
         })
     },
     cleanupSpec() {
@@ -63,6 +67,7 @@ spec({
             const project = ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", PROJECT).one()
             if (project) { project.statusId = "WeCancelled"; project.update() }
             for (const row of ec.entity.find("mantle.work.effort.WorkEffortAllocation").condition("rootWorkEffortId", PROJECT).list()) { row.statusId = "WealCancelled"; row.update() }
+            if (made.rule) call("update#mantle.approval.ApprovalPolicy", { approvalPolicyId: made.rule, thruDate: ec.user.nowTimestamp })
         })
     },
 })
@@ -111,6 +116,7 @@ feature("the staffing dialog ranks Joe Developer first: he knows Rust and has th
         candidates[0].rateText != null
         staffed.errors == ""
         rows[0].partyId == "ORG_ZIZI_JD"
+        // john asked for it, and the organization's rule lets him decide it
         rows[0].statusId == "WealAllocated"
     },
 })
