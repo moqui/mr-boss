@@ -56,8 +56,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
     <!-- a folder drive as a zip download, named by the drive (the export is under a name of its own in runtime://tmp/drive-export,
-        which clean#DriveTempFiles removes after a day) -->
-    <transition name="exportZip" method="get">
+        which clean#DriveTempFiles removes after a day). It writes that copy, so it is a POST, never a GET a link or another site
+        could start (Big-Reviews1 A2-4) -->
+    <transition name="exportZip">
         <actions><script><![CDATA[
             // only those the Export and archive section is shown to: the drive's managers, not of a personal or records drive. The
             // framework lets a git drive's viewer export what a clone gives them, but the export writes a copy on the server (DC-UI-041)
@@ -242,7 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="DriveActions" condition="canManage &amp;&amp; !isPersonal"><widgets>
                     <container-box><box-header title="Export and archive"/><box-body>
                         <container style="row q-gutter-sm">
-                            <link url="exportZip" link-type="anchor-button" text="Download as zip" icon="sym_o_download" parameter-map="{driveId:driveId}"
+                            <link url="exportZip" link-type="hidden-form-link" text="Download as zip" icon="sym_o_download" parameter-map="{driveId:driveId}"
                                     condition="drive.storage == 'folder'"/>
                             <link url="exportGit" link-type="hidden-form-link" text="Export the repository" icon="sym_o_archive" parameter-map="{driveId:driveId}"
                                     condition="drive.storage == 'git-db' || drive.storage == 'git-local'"/>

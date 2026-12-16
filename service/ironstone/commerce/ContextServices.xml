@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="webBase" from="shared.webBase"/>
         </actions>
     </service>
-    <service verb="setup" noun="StoreScope" allow-remote="false">
+    <service verb="setup" noun="StoreScope" allow-remote="false" read-only="true">
         <description>Puts a store-limited staff member's stores (their current StoreStaff ProductStoreParty rows) in the user
             context as commerceStoreIds for the COMMERCE_STORE entity filter set on Commerce's authorizations (F50), as
             setup#ClientProjectInfo does for the client filters; called per render from the Commerce root's always-actions.

@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the selected rows (or the proposal's products) to PublishProducts' preview, with the action -->
-    <transition name="reviewPublication">
+    <transition name="reviewPublication" read-only="true">
         <actions>
             <set field="productIds" from="(Array.isArray(productIds) ? productIds : String(productIds || '').split(',')).filter(Boolean).join(',')"/>
         </actions>

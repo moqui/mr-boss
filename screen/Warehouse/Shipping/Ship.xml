@@ -32,8 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="shipShipment" location="component://mr-boss/template/WarehouseShipParts.xml"/>
     <transition-include name="printLabels" location="component://mr-boss/template/WarehouseShipParts.xml"/>
     <transition-include name="reprintLabel" location="component://mr-boss/template/WarehouseShipParts.xml"/>
-    <!-- a package's label PDF, for its preview -->
-    <transition name="labelPdf">
+    <!-- a package's label PDF, for its preview: a read, which its View links open -->
+    <transition name="labelPdf" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.ShippingServices.get#LabelDocument" out-map="document"
                     in-map="{shipmentId:shipmentId, shipmentPackageSeqId:shipmentPackageSeqId, returnLabel:returnLabel || 'N',

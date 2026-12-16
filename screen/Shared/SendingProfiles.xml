@@ -145,7 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="profile">
                     <box-header title="Readiness of ${profile?.profileName}"/>
                     <box-toolbar>
-                        <link url="checkProfile" text="Check again" link-type="anchor-button" icon="sym_o_refresh"
+                        <link url="checkProfile" text="Check again" link-type="hidden-form-link" icon="sym_o_refresh"
                                 parameter-map="{sendingProfileId:sendingProfileId}"/>
                     </box-toolbar>
                     <box-body-nopad>
