@@ -173,7 +173,10 @@ feature("an access administrator of one organization gives no every-organization
         Object.assign(result, {admin})
         system(() => {
             find("moqui.security.UserGroupMember", {userGroupId: "BOSS_PEOPLE_ADMIN", userId: ids.retailUserId}).deleteAll()
-            if (admin.invited?.invitationId) find("mantle.party.UserInvitation", {userInvitationId: admin.invited.invitationId}).deleteAll()
+            if (admin.invited?.invitationId) {
+                find("mantle.party.UserInvitationGroup", {userInvitationId: admin.invited.invitationId}).deleteAll()
+                find("mantle.party.UserInvitation", {userInvitationId: admin.invited.invitationId}).deleteAll()
+            }
             find("moqui.security.UserGroupMember", {userGroupId: "BOSS_PEOPLE_READ", userId: "BOSS_ADM_ACCESS"}).deleteAll()
             find("moqui.security.UserGroupMember", {userGroupId: "BOSS_PEOPLE_ADMIN", userId: "BOSS_ADM_ACCESS"}).deleteAll()
             find("moqui.security.UserGroupMember", {userGroupId: "BOSS_SALES_ADMIN", userId: ids.retailUserId}).deleteAll()

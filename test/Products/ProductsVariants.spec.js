@@ -229,10 +229,12 @@ feature("large selections use a durable manifest, resume in bounded chunks and b
                     V + "start#VariantBatch",
                     Object.assign({}, p, {operationKey: "B4_RUN", selectedFeatureSets: [p.selectedFeatureSets[0]]})
                 ),
-                first = invoke(V + "run#VariantBatch", {operationKey: "B4_RUN", limit: 1}),
-                second = invoke(V + "run#VariantBatch", {operationKey: "B4_RUN", limit: 100}),
-                third = invoke(V + "run#VariantBatch", {operationKey: "B4_RUN", limit: 100}),
-                done = invoke(V + "run#VariantBatch", {operationKey: "B4_RUN"})
+                // the batch's handle is the key of the receipt it extends (M6, #45), not the caller's key
+                handle = queued.operationKey,
+                first = invoke(V + "run#VariantBatch", {operationKey: handle, limit: 1}),
+                second = invoke(V + "run#VariantBatch", {operationKey: handle, limit: 100}),
+                third = invoke(V + "run#VariantBatch", {operationKey: handle, limit: 100}),
+                done = invoke(V + "run#VariantBatch", {operationKey: handle})
             return {interactive, queued, again, changed, first, second, third, done}
         })
     },
@@ -240,6 +242,8 @@ feature("large selections use a durable manifest, resume in bounded chunks and b
         interactive.error.includes("durable batch")
         queued.error == ""
         queued.pendingCount == 4
+        queued.operationKey.startsWith("@scoped:")
+        again.operationKey == queued.operationKey
         again.pendingCount == 4
         changed.error.includes("bound")
         first.pendingCount == 3
@@ -255,15 +259,15 @@ feature("a changed batch input fails each affected item without losing its manif
         as("john.doe", () => source("B4_CHANGE"))
         return as("catalog.edit", () => {
             const before = call(V + "preview#VariantProducts", {productId: "B4_CHANGE"})
-            call(V + "start#VariantBatch", {
+            const {operationKey} = call(V + "start#VariantBatch", {
                 productId: "B4_CHANGE",
                 operationKey: "B4_CHANGE_RUN",
                 previewRevision: before.previewRevision,
                 selectedFeatureSets: before.rows.map(r => r.productFeatureIds)
             })
-            const first = call(V + "run#VariantBatch", {operationKey: "B4_CHANGE_RUN", limit: 1})
+            const first = call(V + "run#VariantBatch", {operationKey, limit: 1})
             call(C + "store#Product", {productId: "B4_CHANGE", productName: "Changed after partial batch"})
-            const rest = call(V + "run#VariantBatch", {operationKey: "B4_CHANGE_RUN", limit: 100})
+            const rest = call(V + "run#VariantBatch", {operationKey, limit: 100})
             return {first, rest}
         })
     },
@@ -295,7 +299,8 @@ feature("blank optional XML form fields retain the previewed copy policy", {
     then(out) {
         out.error == ""
         out.createdCount == 1
-        out.operationKey == "B4_XML_RUN"
+        // the batch's handle, the key of the receipt the caller's key made (M6, #45)
+        out.operationKey.startsWith("@scoped:")
     }
 })
 

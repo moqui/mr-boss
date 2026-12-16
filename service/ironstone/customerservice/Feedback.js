@@ -119,6 +119,8 @@ const teamsOf = organizationPartyId =>
         .sort((a, b) => a.label.localeCompare(b.label))
 function policyView(row) {
     if (!row) return null
+    // the policy's queues are FeedbackDeliveryPolicyQueue rows (D2), shown and edited as a comma separated list
+    const requestCategoryIds = feedback.policyQueueIds(row).join(",")
     const names = (ids, name) =>
         String(ids || "")
             .split(",")
@@ -130,9 +132,9 @@ function policyView(row) {
         formId: row.formId,
         formText: one(FORM, {formId: row.formId})?.description || row.formId,
         requestTypeEnumIds: row.requestTypeEnumIds || "",
-        requestCategoryIds: row.requestCategoryIds || "",
+        requestCategoryIds,
         typesText: names(row.requestTypeEnumIds, enumText) || L("Every type"),
-        queuesText: names(row.requestCategoryIds, cs.queueName) || L("Every queue"),
+        queuesText: names(requestCategoryIds, cs.queueName) || L("Every queue"),
         delayMinutes: row.delayMinutes,
         frequencyEnumId: row.frequencyEnumId,
         frequencyText: enumText(row.frequencyEnumId),

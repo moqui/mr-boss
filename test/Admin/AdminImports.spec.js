@@ -307,8 +307,21 @@ feature("a bulk invite with a password column is refused, and its accepted rows 
         out.key = key
         // who reads it: the data operator of the same organization lacks the identity permission its target asks of a reader
         out.dataRead = asUser(users.data, () => invoke(T + "get#Transfer", {targetId: "staffInvitations", operationKey: key}))
-        out.one = rows(INVITATION, {emailAddress: email("one")})
-        out.two = rows(INVITATION, {emailAddress: email("two")})
+        // with the proposal's bundles (UserInvitationGroup rows, in order)
+        const withGroups = row => ({
+            ...row,
+            bundleGroupIds: system(() =>
+                Array.from(
+                    find("mantle.party.UserInvitationGroup", {userInvitationId: row.userInvitationId})
+                        .orderBy("sequenceNum")
+                        .list()
+                )
+                    .map(group => group.userGroupId)
+                    .join(",")
+            )
+        })
+        out.one = rows(INVITATION, {emailAddress: email("one")}).map(withGroups)
+        out.two = rows(INVITATION, {emailAddress: email("two")}).map(withGroups)
         return out
     },
     then(out) {

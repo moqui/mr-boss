@@ -111,7 +111,7 @@ module.exports = {
             const owner=this.begin('queue'),operationKey='variants-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),params=Object.assign(this.selectedParameters(),{operationKey});
             try{
                 const out=await this.request('queue',params,true,owner.path);if(!this.current(owner))return;
-                this.operationKey=operationKey;this.showResults(out);this.summary+=' · Operation '+operationKey;
+                this.operationKey=out.operationKey||operationKey;this.showResults(out);this.summary+=' · Operation '+this.operationKey;
             }catch(e){if(this.current(owner))this.error=String(e.message||e)}finally{if(this.current(owner))this.busy=false}
         },
         async readBatch(page){

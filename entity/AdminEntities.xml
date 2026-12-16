@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             date-period field names its range by the field's &lt;base&gt;_from and &lt;base&gt;_thru, which get the same days
             as fromDate and thruDate (thru inclusive)</description></field>
         <field name="sourceReference" type="text-medium"><description>The owner's service or dataset that answers it</description></field>
-        <field name="metricIds" type="text-medium"><description>The registered metrics it shows (comma separated)</description></field>
+        <field name="metricIds" type="text-long"><description>The registered metrics it shows (comma separated)</description></field>
         <field name="catalogueService" type="text-medium"><description>The owner's catalogue service, called as the viewer, which
             decides whether the viewer reads the entry; empty: the route's screen authorization decides</description></field>
         <field name="catalogueKey" type="text-medium"><description>The report's id in the catalogue service's answer (its
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <field name="title" type="text-medium"/>
         <field name="description" type="text-long"/>
         <field name="serviceName" type="text-medium"><description>The registered domain report service that computes it</description></field>
-        <field name="datasetIds" type="text-medium"><description>The admitted datasets that carry it (comma separated)</description></field>
+        <field name="datasetIds" type="text-long"><description>The admitted datasets that carry it (comma separated)</description></field>
         <field name="catalogEntryId" type="id-long"><description>The owner's report that shows it, if any</description></field>
         <field name="grain" type="text-medium"><description>The record it counts or sums (order part, clock, asset)</description></field>
         <field name="recordKey" type="text-medium"/>

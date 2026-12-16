@@ -14,13 +14,6 @@ const {find, one, rows, denied, ms} = lib
 const RULE = "mantle.request.support.ServiceAssignmentRule"
 const dayText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
 const stampText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy HH:mm"))
-const listOf = value =>
-    value == null
-        ? []
-        : String(value)
-              .split(",")
-              .map(s => s.trim())
-              .filter(Boolean)
 const nowMs = () => Number(ms(ec.user.nowTimestamp))
 
 // The organizations whose settings the user works on (as Configuration.js: those Mantle's saves take), and the one chosen.
@@ -78,7 +71,7 @@ function findRules(p) {
                 .currentQueues()
                 .find(queue => queue.requestCategoryId === row.requestCategoryId)?.responsibleTeamPartyId
             const teamPartyId = row.eligibleTeamPartyId || queueTeam || null
-            const only = listOf(row.eligiblePartyIds)
+            const only = mantle.eligibleOf(row)
             return {
                 assignmentRuleId: row.assignmentRuleId,
                 organizationPartyId,

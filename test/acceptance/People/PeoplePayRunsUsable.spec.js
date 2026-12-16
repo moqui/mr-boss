@@ -143,23 +143,24 @@ spec({
                 ["ines", prefix + "_SAL"],
                 ["leon", prefix + "_SAL"],
                 ["rafael", prefix + "_HOUR"],
-                ["tomas", prefix + "_HOUR", {electedComponentIds: state.piece}]
-            ])
-                call(
-                    "create#mantle.humanres.payroll.PayrollAssignment",
-                    Object.assign(
-                        {
-                            partyRelationshipId: emp[who],
-                            partyId: party[who],
-                            organizationPartyId: ids.organizationId,
-                            payrollStructureId: structureId,
-                            payrollGroupId: state.group,
-                            isPrimary: "Y",
-                            fromDate: "2026-12-01 00:00:00"
-                        },
-                        extra || {}
-                    )
-                )
+                ["tomas", prefix + "_HOUR", state.piece]
+            ]) {
+                const created = call("create#mantle.humanres.payroll.PayrollAssignment", {
+                    partyRelationshipId: emp[who],
+                    partyId: party[who],
+                    organizationPartyId: ids.organizationId,
+                    payrollStructureId: structureId,
+                    payrollGroupId: state.group,
+                    isPrimary: "Y",
+                    fromDate: "2026-12-01 00:00:00"
+                })
+                // the elected piece component is a PayrollAssignmentComponent row (D2)
+                if (extra)
+                    call("create#mantle.humanres.payroll.PayrollAssignmentComponent", {
+                        payrollAssignmentId: created.payrollAssignmentId,
+                        payrollComponentId: extra
+                    })
+            }
             // Leon has no salary in December: one another walk gave him (PeoplePayAssignmentsUsable's first salary, from its run's
             // day) ends when December starts, as a whole run makes it before this walk
             const december = "2026-12-01 00:00:00"

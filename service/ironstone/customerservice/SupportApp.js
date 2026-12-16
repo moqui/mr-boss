@@ -109,9 +109,16 @@ function supportMountSettings(p) {
         organizationPartyId,
         setting: setting
             ? {
-                  queueIds: list(setting.queueIds),
+                  // the setting's queues and spaces are SupportAppQueue and SupportAppWikiSpace rows (D2)
+                  queueIds: Array.from(
+                      find("mantle.request.support.SupportAppQueue", {supportAppSettingId: setting.supportAppSettingId})
+                          .orderBy("sequenceNum")
+                          .list()
+                  ).map(row => row.requestCategoryId),
                   typeEnumIds: list(setting.typeEnumIds),
-                  wikiSpaceIds: list(setting.wikiSpaceIds),
+                  wikiSpaceIds: rows("mantle.request.support.SupportAppWikiSpace", {
+                      supportAppSettingId: setting.supportAppSettingId
+                  }).map(row => row.wikiSpaceId),
                   fromText: lib.dateText(setting.fromDate)
               }
             : null,

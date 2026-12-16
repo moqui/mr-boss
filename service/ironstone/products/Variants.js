@@ -13,6 +13,7 @@ const call = (n, p = {}, fresh = false) => {
 }
 const lib = ec.resource.script("component://mr-boss/service/ironstone/products/ProductsLib.js"),
     {find, one, rows, ms} = lib
+const mantle = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const current = (r, at = ms(ec.user.nowTimestamp)) =>
     (ms(r.fromDate) == null || ms(r.fromDate) <= at) && (ms(r.thruDate) == null || ms(r.thruDate) > at)
 const now = r => current(r)
@@ -140,7 +141,7 @@ function generate(p) {
     if (p.operationKey) {
         let out = call(V + "start#VariantBatch", p, true)
         for (let i = 0; i < 10 && out.pendingCount; i++)
-            out = call(V + "run#VariantBatch", {operationKey: p.operationKey, limit: 100}, true)
+            out = call(V + "run#VariantBatch", {operationKey: out.operationKey, limit: 100}, true)
         return out
     }
     return call(
@@ -192,7 +193,9 @@ function getBatch(p) {
 function startBatch(p) {
     const s = scope(p),
         sets = selected(p)
-    if (!/^[A-Za-z0-9_.-]{1,40}$/.test(p.operationKey || ""))
+    // a page that already holds the batch's handle queues it again: the same batch, never a second
+    const handle = String(p.operationKey || "").startsWith("@scoped:")
+    if (!handle && !/^[A-Za-z0-9_.-]{1,40}$/.test(p.operationKey || ""))
         throw new Error(ec.l10n.localize("Provide an operation key with 1–40 letters, numbers, dots, dashes or underscores"))
     const fresh = call(M + "preview#VariantProducts", Object.assign({}, s.args, {pageSize: 1}))
     if (!p.previewRevision || fresh.previewRevision !== p.previewRevision)
@@ -202,14 +205,28 @@ function startBatch(p) {
     find(P + "Product", {productId: p.productId})
         .forUpdate(true)
         .one()
-    const old = one(P + "ProductCatalogOperation", {operationKey: p.operationKey})
-    if (old) {
-        operation(p, "catalogEdit")
-        if (old.requestJson !== requestJson) throw new Error(ec.l10n.localize("Operation key is already bound to another selection"))
+    if (handle) {
+        if (operation(p, "catalogEdit").requestJson !== requestJson)
+            throw new Error(ec.l10n.localize("Operation key is already bound to another selection"))
         return getBatch(p)
     }
+    // the batch extends the receipt of the caller's key (M6, #45), whose scoped key is the handle the later steps name: a
+    // retry of the same selection answers the batch, another selection under the key is refused
+    let claimed
+    try {
+        claimed = mantle.claimBatch("variants", p.operationKey, null, requestJson)
+    } catch (e) {
+        if (mantle.reasonCode(e) === "OPERATION_KEY_CONFLICT")
+            throw new Error(ec.l10n.localize("Operation key is already bound to another selection"))
+        throw e
+    }
+    const operationKey = claimed.operationKey
+    if (claimed.duplicate) {
+        operation({operationKey}, "catalogEdit")
+        return getBatch({operationKey})
+    }
     call("create#" + P + "ProductCatalogOperation", {
-        operationKey: p.operationKey,
+        operationKey,
         operationType: "variants",
         productId: p.productId,
         ownerPartyId: s.b.ownerPartyId,
@@ -219,12 +236,12 @@ function startBatch(p) {
     })
     for (let i = 0; i < sets.length; i++)
         call("create#" + P + "ProductCatalogOperationItem", {
-            operationKey: p.operationKey,
+            operationKey,
             itemSeqId: i,
             itemKey: JSON.stringify(sets[i]),
             requestJson: JSON.stringify(sets[i])
         })
-    return getBatch(p)
+    return getBatch({operationKey})
 }
 function runItem(p) {
     const op = operation(p, "catalogEdit"),

@@ -148,7 +148,7 @@ feature("label resource navigation names unavailable artifacts and actor refusal
             unrendered = resource("download"), deniedPrint = resource("printable", "catalog.edit")
         // A local byte fixture isolates resource response handling from the PDF renderer.
         as("john.doe", () => {
-            const location = "dbresource://mantle/labels/" + prepared.operationKey + "/artifact-fixture.txt"
+            const location = "dbresource://mantle/labels/" + prepared.operationKey.replace(/^@scoped:/, "") + "/artifact-fixture.txt"
             ec.resource.getLocationReference(location).putText("Authorized label artifact fixture bytes")
             call("update#mantle.product.ProductCatalogOperation", {
                 operationKey: prepared.operationKey, state: "rendered", outputContentLocation: location

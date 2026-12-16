@@ -68,7 +68,12 @@ feature("with no mail server InviteStaff's link is shown once on Invitations, as
         sent.errors.length == 0 && invitationId
         const row = system(() => ec.entity.find("mantle.party.UserInvitation").condition("userInvitationId", invitationId).one())
         // BOSS_USERS always comes with the proposal
-        row.bundleGroupIds == "BOSS_USERS,BOSS_PURCHASING" && row.linkShownDate != null && row.mailSent == "N"
+        const bundles = system(() =>
+            Array.from(
+                ec.entity.find("mantle.party.UserInvitationGroup").condition("userInvitationId", invitationId).orderBy("sequenceNum").list()
+            ).map(group => group.userGroupId)
+        )
+        bundles.join(",") == "BOSS_USERS,BOSS_PURCHASING" && row.linkShownDate != null && row.mailSent == "N"
         shown.status == 200 && shown.errors.length == 0
         token = (shown.output.match(/\/i\/([A-Za-z0-9_-]{43})/) || [])[1]
         token && shown.output.includes("m-invitation-link") && shown.output.includes("Copy the link")
