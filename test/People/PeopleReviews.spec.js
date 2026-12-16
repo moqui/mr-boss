@@ -228,15 +228,24 @@ feature("Goals of Tomas's review as Hannah: his goal, never a task, and back to 
         const release = asUser(users.employee, () =>
             page("Performance/ReviewRelease", {performanceReviewId: state.reviewId}, "html-print")
         )
+        // a page released before the escapes wrote a brace as a reference keeps the {{ }} of what a person wrote: in the qvt
+        // page (a Vue template) the stored page is v-pre, so it is not an expression there
+        system(() => {
+            const location = ec.entity.find("mantle.humanres.ability.PerformanceReview").condition("performanceReviewId", state.reviewId)
+                .one().releaseHtmlLocation
+            const stored = ec.resource.getLocationReference(location)
+            stored.putText(String(stored.getText()).replace(/(<\/body>|$)/, "<p>Released before {{7*191}}</p>$1"))
+        })
+        const releaseQvt = asUser(users.employee, () => page("Performance/ReviewRelease", {performanceReviewId: state.reviewId}))
         // Employee360's reviews: Tomas's reviews as each reads them, the state and the released result
         const byPerson = user =>
             asUser(user, () => system(() => invoke(R + "find#Reviews", {partyId: ids.employeePartyId}))).reviews.filter(
                 row => row.performanceReviewId == state.reviewId
             )
         const person = {own: byPerson(users.employee), reviewer: byPerson(users.manager), hr: byPerson(users.hr)}
-        return {goals, reviewHrefs, release, person, chatter}
+        return {goals, reviewHrefs, release, releaseQvt, person, chatter}
     },
-    then({goals, reviewHrefs, release, person, chatter}) {
+    then({goals, reviewHrefs, release, releaseQvt, person, chatter}) {
         chatter.visible && chatter.typeLabel == "Goal" && chatter.title == "Spec goal: run a till audit"
         person.own.length == 1 && person.own[0].resultText == "Fulfills expectations" && person.own[0].statusText == "Released"
         person.reviewer.length == 1 && person.reviewer[0].resultText == "Fulfills expectations"
@@ -253,5 +262,7 @@ feature("Goals of Tomas's review as Hannah: his goal, never a task, and back to 
         release.output.includes("Review of") && release.output.includes("Tomas Lindqvist")
         release.output.includes("Steady and kind with customers") && release.output.includes("Fulfills expectations")
         !release.output.includes(NOTE)
+        releaseQvt.errors.length == 0
+        /<div class="m-print-document" v-pre>[\s\S]*Released before \{\{7\*191\}\}/.test(releaseQvt.output)
     }
 })

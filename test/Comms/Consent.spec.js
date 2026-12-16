@@ -306,3 +306,31 @@ feature("the contact record's Consent tab: the state and the changes for a conta
         news == "CLPT_ACCEPTED"
     },
 })
+
+feature("a list's name with {{ }} is text in the registry's chips, not an expression of the qvt page", {
+    when() {
+        // a list name is chosen by marketing staff, or by a site owner for a forum category
+        sys(() => {
+            ec.service.sync().name("create#mantle.marketing.contact.ContactList").parameters({ contactListId: "BOSS_SPEC_LIST_BRACES",
+                contactListTypeEnumId: "MARKETING", contactListName: "Spec {{7*191}} list", ownerPartyId: "ORG_ZIZI_RETAIL",
+                contactMechTypeEnumId: "CmtEmailAddress", isPublic: "N" }).call()
+            ec.service.sync().name("create#mantle.marketing.contact.ContactListParty").parameters({ contactListPartyId: "BOSS_SPEC_CLP_BRACES",
+                contactListId: "BOSS_SPEC_LIST_BRACES", partyId: ALEX, fromDate: ec.user.nowTimestamp, statusId: "CLPT_ACCEPTED",
+                preferredContactMechId: ALEX + "_EM" }).call()
+        })
+        try {
+            return { shown: list({ contactListId: "BOSS_SPEC_LIST_BRACES" }) }
+        } finally {
+            sys(() => {
+                ec.entity.find("mantle.marketing.contact.ContactListParty").condition("contactListPartyId", "BOSS_SPEC_CLP_BRACES").deleteAll()
+                ec.entity.find("mantle.marketing.contact.ContactList").condition("contactListId", "BOSS_SPEC_LIST_BRACES").deleteAll()
+            })
+        }
+    },
+    then({ shown }) {
+        shown.errors == ""
+        listsOf(shown.output, ALEX).includes("Spec &#123;&#123;7*191}} list")
+        // the name as it is stands only in the filter's options, a string literal of a bound attribute, never interpolated
+        shown.output.split("{{7*191}}").length == shown.output.split("'label':'Spec {{7*191}} list'").length
+    },
+})

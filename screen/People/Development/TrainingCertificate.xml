@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="Certificate" condition="printBody">
             <widgets>
                 <render-mode>
-                    <text type="html,html-print,qvt"><![CDATA[<div class="m-print-document">${printBody}</div>]]></text>
+                    <text type="html,html-print,qvt"><![CDATA[<div class="m-print-document" v-pre>${printBody}</div>]]></text>
                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: "Training certificate " + personTrainingId + ": print it from the browser"})}]]></text>
                 </render-mode>
             </widgets>

@@ -157,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (exportCsv) { csvText = out.csvText || ''; fileName = out.fileName || 'consents.csv'; return }
             const enumText = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description ?? id) : ''
             const statusText = (id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description ?? id) : ''
-            const enc = (value) => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+            const enc = (value) => WebUtilities.encodeHtml(value)
             const chip = (label, color, tooltip) => '<q-chip dense square class="m-tonal ' + color + ' q-ml-none q-mr-xs">' + enc(label)
                     + (tooltip ? '<q-tooltip>' + enc(tooltip) + '</q-tooltip>' : '') + '</q-chip>'
             const listColor = (list) => list.subscribed ? 'text-positive' : list.statusId === 'CLPT_UNSUBS_PENDING' || list.statusId === 'CLPT_PENDING' ? 'text-warning' : 'text-grey-7'
@@ -237,7 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
             const enumText = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description ?? id) : ''
             const statusText = (id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description ?? id) : ''
             const when = (value) => value ? ec.l10n.format(value, 'yyyy-MM-dd HH:mm') : ''
-            const enc = (value) => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+            const enc = (value) => WebUtilities.encodeHtml(value)
             const chip = (label, color, tooltip) => '<q-chip dense square class="m-tonal ' + color + ' q-ml-none q-mr-xs">' + enc(label)
                     + (tooltip ? '<q-tooltip>' + enc(tooltip) + '</q-tooltip>' : '') + '</q-chip>'
             const consentLabel = (consent) => enumText(consent.purposeEnumId) + ': ' + statusText(consent.statusId)

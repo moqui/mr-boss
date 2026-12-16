@@ -322,7 +322,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <render-mode>
                                 <text type="qvt"><![CDATA[<m-constitution-view :doc="${WebUtilities.encodeHtml(JSON.stringify(view))}"${isGlobal ? '' : ' organization-party-id="' + WebUtilities.encodeHtml(scope) + '"'}></m-constitution-view>]]></text>
                                 <text type="tui"><![CDATA[${JSON.stringify({t: 'text', id: 'ConstitutionText', style: 'pre', text: (cons.provenance ? cons.provenance + '\n\n' : '') + readingText})}]]></text>
-                                <text type="html,html-print,text"><![CDATA[<pre>${WebUtilities.encodeHtml((cons.provenance ? cons.provenance + '\n\n' : '') + readingText)}</pre>]]></text>
+                                <text type="html,html-print"><![CDATA[<pre>${WebUtilities.encodeHtml((cons.provenance ? cons.provenance + '\n\n' : '') + readingText)}</pre>]]></text>
+                                <text type="text"><![CDATA[${(cons.provenance ? cons.provenance + '\n\n' : '') + readingText}]]></text>
                             </render-mode>
                         </widgets></section>
                     </box-body>

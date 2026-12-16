@@ -75,9 +75,10 @@ along with this software (see the LICENSE.md file). If not, see
                 result.detailText = (details[result.entityType] || []).filter((name) => result.attributes[name] != null)
                         .map((name) => dateFields.includes(name) ? ec.l10n.format(result.attributes[name], 'dd MMM yyyy') : String(result.attributes[name]))
                         .join(' · ')
-                // the snippet text is not HTML escaped; only its <em> marks are kept as HTML
-                result.snippetHtml = result.snippet ? sri.encodeHtml(result.snippet)
-                        .replace(/&lt;em&gt;/g, '<em>').replace(/&lt;\/em&gt;/g, '</em>') : ''
+                // the snippet is HTML already: a highlight fragment (its text escaped around the <em> marks) or a forum post's
+                // cleaned text with its tags dropped; in the qvt page (a Vue template) its braces are references, as the
+                // escape writes them, so {{ }} in it is text
+                result.snippetHtml = result.snippet ? String(result.snippet).replaceAll('{', '&#123;') : ''
             }
         ]]></script>
     </actions>

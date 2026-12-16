@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="Release" condition="printBody" ai-opt-out="true">
             <widgets>
                 <render-mode>
-                    <text type="html,html-print,qvt"><![CDATA[<div class="m-print-document">${printBody}</div>]]></text>
+                    <text type="html,html-print,qvt"><![CDATA[<div class="m-print-document" v-pre>${printBody}</div>]]></text>
                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: "Released review " + performanceReviewId + ": print it from the browser"})}]]></text>
                 </render-mode>
             </widgets>

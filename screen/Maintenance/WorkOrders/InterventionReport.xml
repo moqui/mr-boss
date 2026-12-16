@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
                 <render-mode>
-                    <text type="html,html-print,qvt"><![CDATA[<div class="m-print-document">${printBody}</div>]]></text>
+                    <text type="html,html-print,qvt"><![CDATA[<div class="m-print-document" v-pre>${printBody}</div>]]></text>
                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: "Intervention report of work order " + workEffortId + ": print it from the browser"})}]]></text>
                 </render-mode>
             </widgets>
