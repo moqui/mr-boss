@@ -608,7 +608,7 @@ along with this software (see the LICENSE.md file). If not, see
             const vis = visibleInfo || ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const managed = new Set(Array.from(vis.managedProjectIds || []))
             const members = new Set(Array.from(vis.memberProjectIds || []))
-            const projectsManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+            const projectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             const toMillis = (value) => {
                 if (value == null || value === '') return null
                 if (typeof value === 'number') return value
@@ -1307,7 +1307,7 @@ along with this software (see the LICENSE.md file). If not, see
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const members = new Set(Array.from(vis.memberProjectIds || []))
             const managed = new Set(Array.from(vis.managedProjectIds || []))
-            const projectsManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+            const projectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             const mayUpdate = (projectId) => !!vis.allProjects || projectsManager || members.has(projectId) || managed.has(projectId)
             // the holidays of the organizations of the projects drawn (WepHoliday days), a year back and two ahead
             const holidays = (projectIds) => {

@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
             fixedProjectId = projectFixed ? ec.context.get('projectTabId') : null
             if (projectFixed) rootWorkEffortId = null
             const L = (text) => ec.l10n.localize(text)
-            const isManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+            const isManager = ec.user.hasPermission('PROJECT_MANAGE')
             // a client contact (impl-projects.md P10b): its requests to follow and raise, no triage
             clientView = !!clientUser
             const lists = clientView ? [['all', 'All', 'sym_o_select_all'], ['mine', 'Mine', 'sym_o_edit_note'], ['progress', 'In progress', 'sym_o_pending'],

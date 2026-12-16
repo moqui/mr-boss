@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the types the project offers (its own, else the organization's; Settings, Work item types)
             typeOptions = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: defaultProjectId || null}).call()?.offeredList || [])
             defaultTypeId = typeOptions.some((type) => type.enumId === 'WepTask') ? 'WepTask' : (typeOptions[0]?.enumId || 'WepTask')
-            isProjectsManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+            isProjectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             // time: the work item of the screen context (a task or a project), else the first of mine and recent
             timeItemOptions = Array.from(ec.service.sync().name('ironstone.projects.TimeServices.search#TimeItems').call()?.optionList || [])
             defaultTimeItem = ''

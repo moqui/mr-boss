@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="All reports" default-menu-include="false" server-static="qvt">
     <actions><script><![CDATA[
-        isManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+        isManager = ec.user.hasPermission('PROJECT_MANAGE')
     ]]></script></actions>
     <widgets>
         <label type="h5" text="Reports" style="q-mt-none q-mb-sm"/>
