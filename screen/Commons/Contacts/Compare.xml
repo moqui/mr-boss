@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             keepPartyId = keepOptions.length ? keepOptions[0].key : null
             canMerge = !!pair.canMerge
             reason = pair.reason || ''
-            isContactAdmin = ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN')
+            isContactAdmin = ec.user.hasPermission('CONTACT_ADMIN')
             canDismiss = returnTo === 'duplicates' && isContactAdmin && !left.access.isPersonal && !right.access.isPersonal
             // a contact that is also a user shows the user's photo
             const userIds = {}

@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             const userId = ec.user.userId || null
             visible = false; isPersonal = false; isMine = false; isSelf = false; isDisabled = false; canEdit = false; canDelete = false
             isSalesEditor = false; canEditIdentity = false
-            isContactAdmin = !!userId && (ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN'))
+            isContactAdmin = !!userId && ec.user.hasPermission('CONTACT_ADMIN')
             const found = ec.entity.find('mantle.party.PartyDetail').condition('partyId', partyId).one()
             if (found != null && (!found.privateOwnerUserId || found.privateOwnerUserId === userId)) {
                 visible = true
@@ -1592,7 +1592,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (draft.status === 'done') { result = draft.result; return }
             if (draft.status === 'running') { running = true; return }
             const options = draft.options || {}
-            if (options.asPersonal === false && !(ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN'))) {
+            if (options.asPersonal === false && !ec.user.hasPermission('CONTACT_ADMIN')) {
                 ec.message.addError(L('Only contact admins import into the directory')); return }
             const inBackground = background != null ? !!background : Number(draft.rowCount || 0) > 100
             if (!inBackground) {

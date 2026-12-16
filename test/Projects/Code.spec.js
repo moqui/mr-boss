@@ -481,3 +481,45 @@ feature("the hosting offer: Mantle's, and the pages of Projects › Code for a r
         restWrite == "mantle.smithy.SmithyGitServices.check#RestWrite"
     },
 })
+
+// Big-Reviews1 2.2: a mirror, and a repository's fetch, are GIT_REPOSITORY_ADMIN's (the framework's permission, which ADMIN holds
+// by seed), not the ADMIN group's: a Projects manager holding it passes the check, one without it is refused
+feature("a mirror is made and fetched by a holder of GIT_REPOSITORY_ADMIN, not by the ADMIN group alone; a Projects manager without it is refused", {
+    allowMessageErrors: true,
+    when() {
+        sys(() => {
+            if (!ec.entity.find("moqui.security.UserGroup").condition("userGroupId", "BT_GIT_ADMINS").count()) {
+                call("create#moqui.security.UserGroup", { userGroupId: "BT_GIT_ADMINS", description: "Spec repository administrators" })
+                call("create#moqui.security.UserGroupPermission", { userGroupId: "BT_GIT_ADMINS", userPermissionId: "GIT_REPOSITORY_ADMIN", fromDate: new Date(0) })
+            }
+            for (const [first, username, groups] of [["Mira", "code.mirror", ["BOSS_USERS", "BOSS_PROJECT_MANAGER", "BT_GIT_ADMINS"]],
+                    ["Nemo", "code.nomirror", ["BOSS_USERS", "BOSS_PROJECT_MANAGER"]]]) {
+                if (ec.entity.find("moqui.security.UserAccount").condition("username", username).count()) continue
+                const partyId = call("mantle.party.PartyServices.create#Person", { firstName: first, lastName: "Mirror" }).partyId
+                call("create#mantle.party.PartyRelationship", { relationshipTypeEnumId: "PrtEmployee", fromPartyId: partyId, fromRoleTypeId: "Employee",
+                    toPartyId: "ORG_ZIZI_SERVICES", toRoleTypeId: "OrgEmployer", fromDate: new Date(0) })
+                const userId = call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, emailAddress: `${username}@example.com`, username,
+                    newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }).userId
+                for (const userGroupId of groups) call("create#moqui.security.UserGroupMember", { userGroupId, userId, fromDate: new Date(0) })
+            }
+        })
+        const asUser = (username) => {
+            login(username, "moqui1!!")
+            try {
+                let mirror = ""
+                try { sys(() => call("ironstone.projects.CodeServices.create#Mirror", { repositoryId: "bt mirror", remoteUrl: "https://git.example.com/x.git" })) }
+                catch (e) { mirror = String(e.message) }
+                mirror += ec.message.errorsString
+                ec.message.clearErrors()
+                return { mirror, fetch: post("Code/RepositoryDetail/Settings/fetchNow", { repositoryId: "bt-no-mirror" }).errors }
+            } finally { login("john.doe") }
+        }
+        return { holder: asUser("code.mirror"), other: asUser("code.nomirror") }
+    },
+    then({ holder, other }) {
+        holder.mirror.includes("A repository ID has letters")
+        !holder.fetch.includes("Only administrators fetch a mirror")
+        other.mirror.includes("Only administrators make mirrors")
+        other.fetch.includes("Only administrators fetch a mirror")
+    },
+})

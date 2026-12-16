@@ -88,7 +88,8 @@ along with this software (see the LICENSE.md file). If not, see
             // a client contact (PROJECT_CLIENT; impl-projects.md P10b): views a repository its project shares (check#GitRepositoryAuthz)
             // and nothing more, whatever its groups: no rights to change, no storage, mirror or administration fields, no SSH
             isClient = ec.user.hasPermission('PROJECT_CLIENT')
-            isAdmin = !isClient && ec.user.isInGroup('ADMIN')
+            // the repository's administration (mirror, storage): GIT_REPOSITORY_ADMIN (ADMIN's by seed), as Mantle's has() reads it
+            isAdmin = !isClient && ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
             if (!repositoryId) return
             ec.message.pushErrors()
             try {
@@ -253,7 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="repositoryId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const content = contentRepository === 'Y' || contentRepository === true
-            const isAdmin = ec.user.isInGroup('ADMIN')
+            const isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
             // a URL only, checked before anything is made: the import runs with authorization disabled, where a git://
             // source (another repository) or a directory of the server would be taken without a check of the caller
             // (plans/archive/Security-Review.md SEC-GIT-01); import#GitRepository holds a URL to https and public addresses itself
@@ -335,7 +336,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            if (!ec.user.isInGroup('ADMIN')) { ec.message.addError(ec.l10n.localize('Only administrators make mirrors')); return }
+            if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) { ec.message.addError(ec.l10n.localize('Only administrators make mirrors')); return }
             if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(repositoryId) || repositoryId.endsWith('.git')) {
                 ec.message.addError(ec.l10n.localize("A repository ID has letters, digits, '_', '.' and '-', and does not end in .git")); return }
             if (ec.entity.find('moqui.resource.GitRepository').condition('repositoryId', repositoryId).one() != null) {

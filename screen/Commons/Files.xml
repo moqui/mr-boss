@@ -414,7 +414,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- administrators: fetch a mirror now -->
     <transition name="fetchMirror">
         <actions><script><![CDATA[
-            if (!ec.user.isInGroup('ADMIN')) ec.message.addError(ec.l10n.localize('Only an administrator fetches a mirror'))
+            if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only an administrator fetches a mirror'))
             const access = ec.message.hasError() ? null : ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess').parameter('driveId', driveId || '').call()
             if (access && (!access.drive || access.level < 1 || !access.drive.repositoryId)) ec.message.addError(ec.l10n.localize('Drive not found'))
             if (!ec.message.hasError()) ec.service.sync().name('org.moqui.git.GitServices.fetch#GitRepository').parameter('repositoryId', access.drive.repositoryId).call()

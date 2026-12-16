@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="organizationPartyIds" type="List"/>
         </out-parameters>
         <actions><script><![CDATA[
-            isContactAdmin = !!ec.user.userId && (ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN'))
+            isContactAdmin = !!ec.user.userId && ec.user.hasPermission('CONTACT_ADMIN')
             organizationPartyIds = null
             isConsentAdmin = isContactAdmin
             if (!isContactAdmin && ec.user.userId && ec.user.hasPermission('MARKETING_CONSENT_EDIT') && ec.user.hasPermission('MARKETING_AUDIENCE_VIEW')) {
