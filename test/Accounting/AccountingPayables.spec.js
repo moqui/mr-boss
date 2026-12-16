@@ -264,7 +264,10 @@ feature("the portal demo: ORG_ZIZI_RETAIL's Billing, Supplier and Support site, 
         return {
             mounts: list("mantle.public.PublicSiteApp", {siteId: "ZIZI_PORTAL"}).map(m => m.app + ":" + (m.targetId || "")),
             invoice,
-            gateway: list("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId: "ORG_ZIZI_CORP"})[0],
+            // the corporation's invoice payment gateway, its AccountingPolicy's (R42)
+            gateway: ec.resource
+                .script("component://mr-mantle/service/mantle/ledger/OrganizationPolicies.js")
+                .accounting("ORG_ZIZI_CORP"),
             links: links.map(c => c.scopes),
             payer: grants("ZIZI_PORTAL_PAYER"),
             supplier: grants("ZIZI_PORTAL_SUPPLIER"),

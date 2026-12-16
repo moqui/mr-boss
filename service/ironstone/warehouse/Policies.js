@@ -28,6 +28,7 @@ const fieldLabels = {
     backorderEnumId: "Short quantity",
     blindCount: "Blind counts",
     autoPrint: "Print documents automatically",
+    kitCostFromComponents: "Kit cost from its components",
     reservationOrderEnumId: "Reservation order",
     reservationAutoEnumId: "Reserve automatically",
     lotRequired: "Lot required",
@@ -60,7 +61,9 @@ const operationFields = [
     "overShipmentPercent",
     "backorderEnumId",
     "blindCount",
-    "autoPrint"
+    "autoPrint",
+    // moved from Accounting's preferences (R42)
+    "kitCostFromComponents"
 ]
 const reservationFields = ["reservationOrderEnumId", "reservationAutoEnumId"]
 const trackingFields = [

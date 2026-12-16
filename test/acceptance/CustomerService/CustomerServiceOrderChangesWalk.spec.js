@@ -318,7 +318,10 @@ feature(
             }
             // an order packed while the company finalizes its sales invoices at ship (D3), as finance administration sets it
             const orderId = walkOrder(ids.companyCustomerId, 3)
-            const preference = one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId: "ORG_ZIZI_CORP"})
+            // the corporation's Sales defaults (R42), which Retail's orders take where their own leave the switch unset
+            const before = ec.resource
+                .script("component://mr-mantle/service/mantle/order/SalesApprovals.js")
+                .policyOf("ORG_ZIZI_CORP")?.salesInvoiceFinalizedAtShip
             const shipment = system(() => {
                 const made = invoke("mantle.shipment.ShipmentServices.create#OrderPartShipment", {orderId, orderPartSeqId: "01"})
                 invoke("mantle.shipment.ShipmentServices.pack#ShipmentProduct", {
@@ -327,16 +330,19 @@ feature(
                     productId: ids.filterProductId,
                     quantity: 3
                 })
-                invoke("update#mantle.ledger.config.PartyAcctgPreference", {
+                invoke("mantle.ledger.LedgerServices.store#OrganizationSwitches", {
                     organizationPartyId: "ORG_ZIZI_CORP",
-                    salesInvoiceFinalizedAtShip: "Y"
+                    settings: {salesInvoiceFinalizedAtShip: "Y"},
+                    changeReason: "Customer Service order changes walk"
                 })
                 try {
                     invoke("mantle.shipment.ShipmentServices.pack#Shipment", {shipmentId: made.shipmentId})
                 } finally {
-                    invoke("update#mantle.ledger.config.PartyAcctgPreference", {
+                    // as it was: empty clears the switch, so the corporation's defaults leave it unset again
+                    invoke("mantle.ledger.LedgerServices.store#OrganizationSwitches", {
                         organizationPartyId: "ORG_ZIZI_CORP",
-                        salesInvoiceFinalizedAtShip: preference.salesInvoiceFinalizedAtShip || "N"
+                        settings: {salesInvoiceFinalizedAtShip: before || ""},
+                        changeReason: "Customer Service order changes walk done"
                     })
                 }
                 return made

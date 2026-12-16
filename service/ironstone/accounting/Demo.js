@@ -14,8 +14,14 @@ const policy = ec.resource.script("component://mr-mantle/service/mantle/ledger/A
 const organizationPartyId = "BOSS_ACCT_ORG"
 
 function createOnce(entity, key, values) {
-    if (policy.one(entity, key)) return
     const fields = Object.assign({}, key, values)
+    // a row of the six posting match tables through their one writer, which keeps one row per combination (K2)
+    const configStore = ec.resource.script("component://mr-mantle/service/mantle/ledger/LedgerConfigStore.js")
+    if (configStore.tableOf(entity)) {
+        configStore.create(entity, fields, {keep: true})
+        return
+    }
+    if (policy.one(entity, key)) return
     if (entity === "mantle.account.invoice.Invoice") createInvoice(fields)
     else policy.call("create#" + entity, fields)
 }
@@ -145,12 +151,23 @@ function journalEntries(currency) {
     }
 }
 
+// The organization's switches set as finance administration sets them (store#Preferences with the page's revision: the dated ones
+// are its AccountingPolicy, R42), when one differs.
+function storeSwitches(org, settings, changeReason) {
+    const current = policy.call("mantle.ledger.SetupServices.get#Preferences", {organizationPartyId: org})
+    if (Object.entries(settings).every(([field, value]) => String(current.settings[field] ?? "") === String(value ?? ""))) return
+    policy.call("mantle.ledger.SetupServices.store#Preferences", {
+        organizationPartyId: org,
+        settings,
+        changeReason,
+        lastUpdatedStamp: current.settings.lastUpdatedStamp
+    })
+}
 function configuration() {
-    policy.call("update#mantle.ledger.config.PartyAcctgPreference", {
+    policy.call("mantle.ledger.LedgerServices.store#OrganizationSwitches", {
         organizationPartyId,
-        postingGuardEnabled: "Y",
-        requiredLedgerDimensionsEnabled: "Y",
-        forwardIssuanceRepostEnabled: "Y"
+        settings: {postingGuardEnabled: "Y", requiredLedgerDimensionsEnabled: "Y", forwardIssuanceRepostEnabled: "Y"},
+        changeReason: "Accounting demo controls"
     })
     createOnce("mantle.ledger.account.GlAccountOrganization", {organizationPartyId, glAccountId: "258300000"}, {fromDate: 0})
     for (const isPayable of ["Y", "N"])
@@ -861,14 +878,8 @@ function supplierBill(currency, invoiceId, referenceNumber, amount) {
 }
 function payables(currency) {
     // receipts bill themselves only for self-billing suppliers, set as finance administration sets it
-    const preference = policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId})
-    if (preference && preference.receiptInvoiceSelfBilledOnly !== "Y")
-        policy.call("mantle.ledger.SetupServices.store#Preferences", {
-            organizationPartyId,
-            settings: {receiptInvoiceSelfBilledOnly: "Y"},
-            changeReason: "Accounting demo: self-billing receipts only",
-            lastUpdatedStamp: preference.lastUpdatedStamp
-        })
+    if (policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId}))
+        storeSwitches(organizationPartyId, {receiptInvoiceSelfBilledOnly: "Y"}, "Accounting demo: self-billing receipts only")
     createOnce("mantle.party.Party", {partyId: supplierPartyId}, {partyTypeEnumId: "PtyOrganization"})
     createOnce("mantle.party.Organization", {partyId: supplierPartyId}, {organizationName: "Accounting Demo Supplier"})
     createOnce("mantle.party.PartyRole", {partyId: supplierPartyId, roleTypeId: "Supplier"}, {})
@@ -1056,24 +1067,19 @@ function banking(currency) {
 // Base-currency posting (P20): the organization's rate provider is the European Central Bank, so Currencies offers Fetch
 // rates; nothing is fetched while loading.
 function rateProvider() {
-    const preference = policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId})
-    if (preference && !preference.rateProviderServiceName)
-        policy.call("mantle.ledger.SetupServices.store#Preferences", {
+    if (
+        policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId}) &&
+        !policy.accountingPolicy(organizationPartyId).rateProviderServiceName
+    )
+        storeSwitches(
             organizationPartyId,
-            settings: {rateProviderServiceName: "mantle.ledger.CurrencyServices.get#EcbRates"},
-            changeReason: "Accounting demo: exchange rate provider",
-            lastUpdatedStamp: preference.lastUpdatedStamp
-        })
+            {rateProviderServiceName: "mantle.ledger.CurrencyServices.get#EcbRates"},
+            "Accounting demo: exchange rate provider"
+        )
 }
 function periodClose(currency) {
-    const preference = policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId})
-    if (preference && preference.projectCostPostingEnabled !== "Y")
-        policy.call("mantle.ledger.SetupServices.store#Preferences", {
-            organizationPartyId,
-            settings: {projectCostPostingEnabled: "Y"},
-            changeReason: "Accounting demo: project cost posting",
-            lastUpdatedStamp: preference.lastUpdatedStamp
-        })
+    if (policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId}))
+        storeSwitches(organizationPartyId, {projectCostPostingEnabled: "Y"}, "Accounting demo: project cost posting")
     const [year, month] = ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd").split("-").map(Number)
     const day = date =>
         [date.getUTCFullYear(), String(date.getUTCMonth() + 1).padStart(2, "0"), String(date.getUTCDate()).padStart(2, "0")].join(
@@ -1238,13 +1244,7 @@ function taxSetup() {
             description: "Utah combined sales tax"
         }
     )
-    if (policy.preference(organizationPartyId).taxGatewayConfigId !== "LOCAL")
-        policy.call("mantle.ledger.SetupServices.store#Preferences", {
-            organizationPartyId,
-            settings: {taxGatewayConfigId: "LOCAL"},
-            changeReason: "Accounting demo sales tax",
-            lastUpdatedStamp: policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId})?.lastUpdatedStamp
-        })
+    storeSwitches(organizationPartyId, {taxGatewayConfigId: "LOCAL"}, "Accounting demo sales tax")
 }
 function taxDocuments(currency) {
     taxSetup()
@@ -1447,14 +1447,8 @@ function matching(currency) {
 function valuation(currency) {
     // the general cost of goods sold account the organization's inventory issue mapping names (from DefaultSettings)
     createOnce("mantle.ledger.account.GlAccountOrganization", {organizationPartyId, glAccountId: "512000000"}, {fromDate: 0})
-    const preference = policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId})
-    if (preference && preference.inventoryRevaluationEnabled !== "Y")
-        policy.call("mantle.ledger.SetupServices.store#Preferences", {
-            organizationPartyId,
-            settings: {inventoryRevaluationEnabled: "Y"},
-            changeReason: "Accounting demo: inventory revaluation",
-            lastUpdatedStamp: preference.lastUpdatedStamp
-        })
+    if (policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId}))
+        storeSwitches(organizationPartyId, {inventoryRevaluationEnabled: "Y"}, "Accounting demo: inventory revaluation")
     for (const [varianceReasonEnumId, glAccountId] of [
         ["InVrScrap", "527000000"],
         ["InVrExpired", "525000000"]
@@ -1700,13 +1694,12 @@ function portal() {
         ec.logger.warn("Portal demo: ORG_ZIZI_CORP has no accounting preferences; the Billing demo's gateway is not set")
     else if (!corpPreference.errorGlJournalId)
         ec.logger.warn("Portal demo: ORG_ZIZI_CORP has no error journal; the Billing demo's gateway is not set")
-    else if (corpPreference.invoicePayGatewayConfigId !== "ZIZI_PORTAL_HOSTED")
-        policy.call("mantle.ledger.SetupServices.store#Preferences", {
-            organizationPartyId: "ORG_ZIZI_CORP",
-            settings: {invoicePayGatewayConfigId: "ZIZI_PORTAL_HOSTED", errorGlJournalId: corpPreference.errorGlJournalId},
-            changeReason: "Billing demo pays through the hosted test gateway",
-            lastUpdatedStamp: corpPreference.lastUpdatedStamp
-        })
+    else
+        storeSwitches(
+            "ORG_ZIZI_CORP",
+            {invoicePayGatewayConfigId: "ZIZI_PORTAL_HOSTED", errorGlJournalId: corpPreference.errorGlJournalId},
+            "Billing demo pays through the hosted test gateway"
+        )
     // an issued invoice to JoeDist and an approved purchase order from ZiddlemanInc, through Mantle's services
     const existingInvoice = policy.rows("mantle.account.invoice.Invoice", {
         fromPartyId: org,
@@ -1942,14 +1935,15 @@ function supplierAdvance(currency) {
 // ship, set as finance administration sets them; a sale to Acme of three supplies, shipped and paid, and its return of
 // two, approved with one received: Settle credits that one (ReturnDetail).
 function returns(currency) {
-    const preference = policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId})
-    if (preference && (preference.returnSettlementRequired !== "Y" || preference.salesInvoiceFinalizedAtShip !== "Y"))
-        policy.call("mantle.ledger.SetupServices.store#Preferences", {
+    if (policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId})) {
+        storeSwitches(organizationPartyId, {returnSettlementRequired: "Y"}, "Accounting demo: returns settled by finance")
+        // the invoice finalized at ship is the organization's Sales defaults (R42)
+        policy.call("mantle.ledger.LedgerServices.store#OrganizationSwitches", {
             organizationPartyId,
-            settings: {returnSettlementRequired: "Y", salesInvoiceFinalizedAtShip: "Y"},
-            changeReason: "Accounting demo: returns settled by finance, invoices finalized at ship",
-            lastUpdatedStamp: preference.lastUpdatedStamp
+            settings: {salesInvoiceFinalizedAtShip: "Y"},
+            changeReason: "Accounting demo: invoices finalized at ship"
         })
+    }
     const orderId = "BOSS_ACCT_SO_RETURN"
     const facilityId = "BOSS_ACCT_WH"
     const customerPartyId = "ORG_ACME"

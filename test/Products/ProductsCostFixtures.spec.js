@@ -38,12 +38,14 @@ feature("dated cost demonstration approvals store their PDF through the owner se
                 delete defaults.lastUpdatedStamp
                 call(
                     "create#" + entity,
-                    Object.assign({}, defaults, {
-                        organizationPartyId: "ORG_ZIZI_SERVICES",
-                        realTimeGlSummary: "N",
-                        inventoryRevaluationEnabled: "Y"
-                    })
+                    Object.assign({}, defaults, {organizationPartyId: "ORG_ZIZI_SERVICES", realTimeGlSummary: "N"})
                 )
+                // inventory revaluation, the organization's AccountingPolicy's (R42)
+                call("mantle.ledger.LedgerServices.store#OrganizationSwitches", {
+                    organizationPartyId: "ORG_ZIZI_SERVICES",
+                    settings: {inventoryRevaluationEnabled: "Y"},
+                    changeReason: "Cost demonstration revaluation"
+                })
             }
             call("mantle.party.TimeServices.getOrCreate#TimePeriod", {
                 partyId: "ORG_ZIZI_SERVICES",

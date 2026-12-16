@@ -258,11 +258,16 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== end of Sales P5 ===== -->
 
     <!-- ===== Sales P7 (design-sales §5; impl-sales P7, F72): quote drafts, pricing and the storeless seller's tax ===== -->
-    <!-- Ziziwork Sales, the storeless seller: its own accounting preference naming Mantle's LOCAL gateway (X1), with what it took from
-        Ziziwork Industries' before (the commercial revision and kit costs, BossCustomerServiceDemoData and BossWarehouseDemoData), its
-        Utah nexus and rate (6.1 %, shipping taxed), and Fabrikam Industrial's Utah address -->
-    <mantle.ledger.config.PartyAcctgPreference organizationPartyId="ORG_ZIZI_SALES" baseCurrencyUomId="USD" taxGatewayConfigId="LOCAL"
-            salesCommercialRevisionOnly="Y" kitCostFromComponents="Y"/>
+    <!-- Ziziwork Sales, the storeless seller: its own accounting preference, its accounting policy naming Mantle's LOCAL gateway (X1),
+        the kit costs it took from Ziziwork Industries' before (BossWarehouseDemoData) as its operation policy and the commercial
+        revision as its Sales defaults (below; R42), its Utah nexus and rate (6.1 %, shipping taxed), and Fabrikam Industrial's Utah
+        address -->
+    <mantle.ledger.config.PartyAcctgPreference organizationPartyId="ORG_ZIZI_SALES" baseCurrencyUomId="USD"/>
+    <mantle.ledger.config.AccountingPolicy accountingPolicyId="BOSS_SAL_ACCTG_POLICY" organizationPartyId="ORG_ZIZI_SALES"
+            fromDate="2026-01-01 00:00:00" taxGatewayConfigId="LOCAL" changeReason="Storeless orders are taxed through the local gateway"/>
+    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_SAL_WH_OPERATION" organizationPartyId="ORG_ZIZI_SALES" policyType="operation"
+            facilityId="_NA_" productId="_NA_" fromDate="2026-01-01 00:00:00" kitCostFromComponents="Y"
+            changeReason="Kits assembled at pack are received at their components' cost"/>
     <mantle.other.tax.TaxAuthority taxAuthorityId="BOSS_SAL_TAX_UT" taxAuthorityTypeEnumId="TatState" taxAuthGeoId="USA_UT"
             description="Utah"/>
     <mantle.other.tax.TaxAuthorityParty taxAuthorityPartyId="BOSS_SAL_TAX_SALES" taxAuthorityId="BOSS_SAL_TAX_UT" partyId="ORG_ZIZI_SALES" fromDate="2026-01-01 00:00:00"
@@ -401,7 +406,8 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="2026-11-01 00:00:00" quoteValidityDays="30" intakeRetentionDays="60" defaultFacilityId="ZIRET_WH"
             changeReason="Retail's Sales defaults" createdByUserId="BOSS_SAL_ADMIN"/>
     <mantle.sales.policy.SalesPolicy salesPolicyId="BOSS_SAL_POLICY_SALES" organizationPartyId="ORG_ZIZI_SALES"
-            fromDate="2026-11-01 00:00:00" defaultFacilityId="BOSS_SAL_WH" changeReason="Orders ship from the Salt Lake City warehouse"
+            fromDate="2026-11-01 00:00:00" defaultFacilityId="BOSS_SAL_WH" salesCommercialRevisionOnly="Y"
+            changeReason="Orders ship from the Salt Lake City warehouse"
             createdByUserId="BOSS_SAL_ADMIN"/>
     <!-- Retail's quote rules: a discount of 5 % or more under the calculated price (the Wingtip draft's entered refit price is one) and
         a free line, each decided by a sales approver (BOSS_SALES_APPROVE) other than the quote's author. Ziziwork Sales sets none, so a

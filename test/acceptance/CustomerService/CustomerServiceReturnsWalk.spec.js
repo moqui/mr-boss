@@ -42,21 +42,16 @@ spec({
     setupSpec() {
         login("john.doe")
         system(() => {
-            // Retail settles its returns through settle#Return for the walk (restored in cleanupSpec)
-            const preference = ec.entity
-                .find("mantle.ledger.config.PartyAcctgPreference")
-                .condition("organizationPartyId", ids.organizationId)
-                .one()
-            state.flagBefore = preference?.returnSettlementRequired || "N"
-            // Retail inherits its preferences from Corporate: a row made here is removed in cleanupSpec, so Retail inherits
-            // again (the walks after this one, Purchasing's, read its currency and Corporate's flags through it)
-            state.preferenceMade = !preference
+            // Retail settles its returns through settle#Return for the walk (restored in cleanupSpec): its AccountingPolicy's
+            // switch (R42), its own or the one it inherits from Corporate
+            state.flagBefore = ec.resource
+                .script("component://mr-mantle/service/mantle/ledger/OrganizationPolicies.js")
+                .accounting(ids.organizationId).returnSettlementRequired
             if (state.flagBefore !== "Y")
-                invoke("mantle.ledger.SetupServices.store#Preferences", {
+                invoke("mantle.ledger.LedgerServices.store#OrganizationSwitches", {
                     organizationPartyId: ids.organizationId,
                     settings: {returnSettlementRequired: "Y"},
-                    changeReason: "Customer Service returns walk",
-                    lastUpdatedStamp: preference?.lastUpdatedStamp || null
+                    changeReason: "Customer Service returns walk"
                 })
             // a delivered sale of three filters to Joe Q Public
             const order = invoke("mantle.order.OrderServices.create#Order", {
@@ -105,21 +100,11 @@ spec({
             ec.message.clearErrors()
         }
         step("Retail's returnSettlementRequired", () => {
-            if (state.preferenceMade) {
-                invoke("delete#mantle.ledger.config.PartyAcctgPreference", {organizationPartyId: ids.organizationId})
-                return
-            }
             if (!state.flagBefore || state.flagBefore === "Y") return
-            const preference = ec.entity
-                .find("mantle.ledger.config.PartyAcctgPreference")
-                .condition("organizationPartyId", ids.organizationId)
-                .one()
-            if ((preference?.returnSettlementRequired || "N") === state.flagBefore) return
-            invoke("mantle.ledger.SetupServices.store#Preferences", {
+            invoke("mantle.ledger.LedgerServices.store#OrganizationSwitches", {
                 organizationPartyId: ids.organizationId,
                 settings: {returnSettlementRequired: state.flagBefore},
-                changeReason: "Customer Service returns walk done",
-                lastUpdatedStamp: preference?.lastUpdatedStamp || null
+                changeReason: "Customer Service returns walk done"
             })
         })
         // the walk's returns that have no effect yet (a received or credited one stays, refused quietly)

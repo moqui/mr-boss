@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Sales › Settings › SalesDefaults (design-sales §9 SalesDefaults; style-guide §3.9 Settings; impl-sales P9): an organization's
     Sales defaults in effect (mantle.order.SalesApprovalServices.get#SalesPolicy), published as a dated successor with its reason
     (store#SalesPolicy; Preview answers the changes and saves nothing), the scheduled and earlier versions, and the commercial
-    revision a quote's issue binds (store#SalesCommercialRevision, X2, F9). The defaults shown are those Sales reads today: a new
+    revision a quote's issue binds (store#SalesCommercialRevision, X2, F9), and the order confirmation at placement and the shipment
+    invoice finalized at ship (moved from the accounting preferences, R42; empty takes the parent organization's). The defaults shown are those Sales reads today: a new
     quote's validity and default team, and the unverified intake retention; P10 adds whether an acceptance needs the customer's
     purchase order and the reminder days (the daily reminder job sends none while they are empty); the templates and the stored
     text locations are set through store#SalesPolicy; P13 adds the acceptance threshold of a currency (above it a customer's
@@ -45,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                         defaultTeamPartyId:(defaultTeamPartyId ?? ''), defaultFacilityId:(defaultFacilityId ?? ''), quoteValidityDays:(quoteValidityDays ?? ''),
                         intakeRetentionDays:(intakeRetentionDays ?? ''), responsePoRequired:(responsePoRequired ?? ''),
                         reminderDays:(reminderDays ?? ''), rfqAcknowledge:(rfqAcknowledge ?? ''), acceptanceThresholds:(acceptanceThresholds ?? null),
+                        orderConfirmationOnPlace:(orderConfirmationOnPlace ?? ''), salesInvoiceFinalizedAtShip:(salesInvoiceFinalizedAtShip ?? ''),
                         changeReason:(changeReason || null), previewOnly:(previewOnly == 'Y' ? 'Y' : null)}"/>
             <if condition="!ec.message.hasError()">
                 <set field="changeText" from="(stored.changes || []).map(change =&gt; ec.l10n.localize(change.field) + ': '
@@ -86,7 +88,8 @@ along with this software (see the LICENSE.md file). If not, see
                 defaultTeamPartyId: policy?.defaultTeamPartyId || null, defaultFacilityId: policy?.defaultFacilityId || null, quoteValidityDays: policy?.quoteValidityDays ?? null,
                 intakeRetentionDays: policy?.intakeRetentionDays ?? null, responsePoRequired: policy?.responsePoRequired || 'N',
                 reminderDays: policy?.reminderDays ?? null, rfqAcknowledge: policy?.rfqAcknowledge || 'N', thresholdCurrencyUomId: policy?.thresholds?.[0]?.currencyUomId || 'USD',
-                thresholdAmount: policy?.thresholds?.[0]?.thresholdAmount ?? null}"/>
+                thresholdAmount: policy?.thresholds?.[0]?.thresholdAmount ?? null,
+                orderConfirmationOnPlace: policy?.orderConfirmationOnPlace || '', salesInvoiceFinalizedAtShip: policy?.salesInvoiceFinalizedAtShip || ''}"/>
         <set field="revisionValues" from="{organizationPartyId: organizationPartyId, commercialRevisionOnly: found?.commercialRevisionOnly ? 'N' : 'Y'}"/>
         <set field="policyRows" from="policy ? [['Default team', policy.teamName || 'None: the author\'s only team, else none'],
                 ['Orders ship from', policy.facilityName || 'None: a quote or order names no facility until one is chosen on it'],
@@ -96,6 +99,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ['Quote reminder', policy.reminderDays ? policy.reminderDays + ' days after it is sent' : 'None'],
                 ['Requests for quote by mail', policy.rfqAcknowledge == 'Y' ? 'Acknowledged to the sender' : 'Not acknowledged'],
                 ['Online acceptance needs sign-in above', (policy.thresholds || []).map(t =&gt; t.thresholdText).join(', ') || 'None: a quote link accepts any amount'],
+                ['Order confirmations', policy.orderConfirmationOnPlace == 'Y' ? 'Stored at placement' : policy.orderConfirmationOnPlace == 'N' ? 'Stored when sent' : 'As the parent organization, else stored when sent'],
+                ['Shipment invoices', policy.salesInvoiceFinalizedAtShip == 'Y' ? 'Finalized at ship' : policy.salesInvoiceFinalizedAtShip == 'N' ? 'Finalized at pack' : 'As the parent organization, else finalized at pack'],
                 ['In effect', policy.fromText + (policy.thruText ? ' until ' + policy.thruText : '')],
                 ['Published by', [policy.changedByName, policy.changeReason].filter(Boolean).join(' · ')]]
                 .filter(pair =&gt; pair[1]).map(pair =&gt; ({label: ec.l10n.localize(pair[0]), value: pair[1]})) : []"/>
@@ -154,6 +159,17 @@ along with this software (see the LICENSE.md file). If not, see
                                 <drop-down allow-empty="false"><option key="N" text="No"/><option key="Y" text="Yes"/></drop-down>
                             </default-field>
                         </field>
+                        <!-- the order switches moved from the accounting preferences (R42); empty takes the parent organization's -->
+                        <field name="orderConfirmationOnPlace">
+                            <default-field title="Order confirmations" tooltip="Stored at placement: a placed sales order's confirmation PDF is stored then; otherwise it is stored when first sent or resent, as of the placed time">
+                                <drop-down allow-empty="true"><option key="N" text="Stored when sent"/><option key="Y" text="Stored at placement"/></drop-down>
+                            </default-field>
+                        </field>
+                        <field name="salesInvoiceFinalizedAtShip">
+                            <default-field title="Shipment invoices" tooltip="Finalized at ship: the invoice made at pack stays a draft, with no payment applied, until the shipment ships">
+                                <drop-down allow-empty="true"><option key="N" text="Finalized at pack"/><option key="Y" text="Finalized at ship"/></drop-down>
+                            </default-field>
+                        </field>
                         <!-- P13: the high-value acceptance threshold of one currency (impl-sales §4) -->
                         <field name="thresholdAmount">
                             <default-field title="Online acceptance needs sign-in above" tooltip="Above it, a customer's quote link alone cannot accept: they sign in as a contact you invited. Empty: none">
@@ -176,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-row><field-ref name="responsePoRequired"/><field-ref name="reminderDays"/></field-row>
                             <field-row><field-ref name="thresholdAmount"/><field-ref name="thresholdCurrencyUomId"/></field-row>
                             <field-ref name="rfqAcknowledge"/>
+                            <field-row><field-ref name="orderConfirmationOnPlace"/><field-ref name="salesInvoiceFinalizedAtShip"/></field-row>
                             <field-ref name="changeReason"/>
                             <field-ref name="previewOnly"/>
                             <field-ref name="submitButton"/>
@@ -218,7 +235,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Commercial revision"/>
                             <box-toolbar>
                                 <container-dialog id="CommercialRevisionDialog" button-text="${found?.commercialRevisionOnly ? 'Turn off' : 'Turn on'}"
-                                        icon="sym_o_toggle_on" type="default" width="520" title="Change the commercial revision" condition="found?.commercialRevisionOwn">
+                                        icon="sym_o_toggle_on" type="default" width="520" title="Change the commercial revision">
                                     <form-single name="CommercialRevision" transition="setCommercialRevision" map="revisionValues">
                                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                         <field name="commercialRevisionOnly"><default-field><hidden/></default-field></field>
@@ -232,8 +249,6 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="On: a quote's revision moves with its commercial changes only, so storing its PDF, a file or a note leaves an issue and an approval in force."/>
                                 <label type="p" style="text-warning" condition="!found?.commercialRevisionOnly"
                                         text="Off: every change of a quote, a file or a note among them, moves its revision, so a quote cannot be issued."/>
-                                <label type="p" style="text-caption m-muted" condition="!found?.commercialRevisionOwn"
-                                        text="Set in ${found?.commercialRevisionOwnerName || 'another organization'}'s accounting preference."/>
                             </box-body>
                         </container-box>
                     </row-col>

@@ -279,7 +279,10 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.facility.FacilityBoxType facilityId="ZIRET_WH" shipmentBoxTypeId="BOSS_WH_BOX_M"/>
     <mantle.shipment.carrier.CarrierShipmentBoxType carrierPartyId="UPS" shipmentBoxTypeId="BOSS_WH_BOX_M"
             packagingTypeCode="02"/>
-    <mantle.ledger.config.PartyAcctgPreference organizationPartyId="ORG_ZIZI_CORP" kitCostFromComponents="Y"/>
+    <!-- the company's kits assembled at pack are received at their components' cost, its organizations' with it (R42) -->
+    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_OP_CORP" organizationPartyId="ORG_ZIZI_CORP" policyType="operation"
+            facilityId="_NA_" productId="_NA_" fromDate="2026-01-01 00:00:00" kitCostFromComponents="Y"
+            changeReason="Warehouse demo: kits are received at their components' cost"/>
     <mantle.product.Product productId="BOSS_WH_PACKED" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Pack demo hinge" ownerPartyId="ORG_ZIZI_RETAIL"
             amountUomId="OTH_ea"/>

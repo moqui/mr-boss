@@ -73,11 +73,14 @@ function seller(key, approvalOn) {
         host = key.toLowerCase() + ".mkrs.example.test"
     mantle.system(() => {
         mantle.organization(org, "Scenario " + key)
-        mantle.make("mantle.ledger.config.PartyAcctgPreference", {
-            organizationPartyId: org,
-            baseCurrencyUomId: "USD",
-            taxGatewayConfigId: "LOCAL"
-        })
+        mantle.make("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId: org, baseCurrencyUomId: "USD"})
+        // the tax gateway is the organization's AccountingPolicy (R42)
+        ec.service
+            .sync()
+            .name("mantle.ledger.LedgerServices.store#OrganizationSwitches")
+            .parameters({organizationPartyId: org, settings: {taxGatewayConfigId: "LOCAL"}, changeReason: "Scenario gateway"})
+            .disableAuthz()
+            .call()
         ec.service
             .sync()
             .name("mantle.party.ContactServices.store#PartyContactInfo")

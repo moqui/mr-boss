@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Accounting preferences (design-accounting §15 AccountingPreferences): an organization's base currency, fiscal year,
     default due term, error journal and the opt-in controls, and the copy of another organization's missing configuration
     with its conflict preview (mantle.ledger.SetupServices.clone#Preferences). A change to the basis of posted history is
-    refused. -->
+    refused. The controls are the organization's dated AccountingPolicy, a save publishing a successor from now (R42); the
+    order confirmations and shipment invoices are Sales defaults and the kit cost Warehouse's operation policy. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Preferences"
         default-menu-index="2"
@@ -270,26 +271,6 @@ along with this software (see the LICENSE.md file). If not, see
                             </radio>
                         </default-field>
                     </field>
-                    <field name="salesInvoiceFinalizedAtShip">
-                        <default-field title="Shipment invoices"
-                                tooltip="On: the invoice made at pack stays a draft, with no payment applied, until the
-                                    shipment ships">
-                            <radio>
-                                <option key="N" text="Finalized at pack"/>
-                                <option key="Y" text="Finalized at ship"/>
-                            </radio>
-                        </default-field>
-                    </field>
-                    <field name="kitCostFromComponents">
-                        <default-field title="Kit cost"
-                                tooltip="On: a kit assembled at pack is received at the cost of its components, so they
-                                    leave work in process and the kit's shipment posts its cost of goods sold">
-                            <radio>
-                                <option key="N" text="No cost"/>
-                                <option key="Y" text="From its components"/>
-                            </radio>
-                        </default-field>
-                    </field>
                     <field name="projectCostPostingEnabled">
                         <default-field title="Project cost"
                                 tooltip="On: approving a project timesheet posts its time at cost to project cost, from the
@@ -297,16 +278,6 @@ along with this software (see the LICENSE.md file). If not, see
                             <radio>
                                 <option key="N" text="Off"/>
                                 <option key="Y" text="On"/>
-                            </radio>
-                        </default-field>
-                    </field>
-                    <field name="orderConfirmationOnPlace">
-                        <default-field title="Order confirmations"
-                                tooltip="On: a placed sales order's confirmation PDF is stored at placement; off, it is
-                                    stored when first sent or resent, as of the placed time">
-                            <radio>
-                                <option key="N" text="Stored when sent"/>
-                                <option key="Y" text="Stored at placement"/>
                             </radio>
                         </default-field>
                     </field>
@@ -355,13 +326,8 @@ along with this software (see the LICENSE.md file). If not, see
                         </field-row>
                         <field-row>
                             <field-ref name="returnSettlementRequired"/>
-                            <field-ref name="salesInvoiceFinalizedAtShip"/>
-                        </field-row>
-                        <field-row>
-                            <field-ref name="kitCostFromComponents"/>
                             <field-ref name="projectCostPostingEnabled"/>
                         </field-row>
-                        <field-ref name="orderConfirmationOnPlace"/>
                         <field-ref name="invoicePayGatewayConfigId"/>
                         <field-ref name="changeReason"/>
                         <field-ref name="submit"/>

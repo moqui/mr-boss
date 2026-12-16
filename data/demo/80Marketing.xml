@@ -784,12 +784,14 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== end of Marketing P16 ===== -->
 
     <!-- ===== Marketing P17 (impl-marketing P17 review; §4 Nov 15, the user's call): Ziziwork Industries' accounting preference names
-        Mantle's LOCAL tax gateway, which every Ziziwork organization without one of its own inherits by its rollup (find#PartyAcctgPreference),
+        Mantle's LOCAL tax gateway, which every Ziziwork organization without an accounting policy of its own inherits by its rollup (OrganizationPolicies.js),
         so a storeless order of Retail, Services or another of them (a ticket order among them) is taxed by X1 through it. The local gateway
         taxes only where the seller or one it rolls up to has nexus and a rate (TaxAuthorityParty.isNexus), and X1 a storeless part only at
         an address: Ziziwork Sales has its own preference and Utah nexus (Sales P7), no other Ziziwork organization has a nexus, so no
         total changes until one is given (the review's note). -->
-    <mantle.ledger.config.PartyAcctgPreference organizationPartyId="ORG_ZIZI_CORP" taxGatewayConfigId="LOCAL"/>
+    <mantle.ledger.config.AccountingPolicy accountingPolicyId="BOSS_MKT_ACCTG_POLICY_CORP" organizationPartyId="ORG_ZIZI_CORP"
+            fromDate="2026-01-01 00:00:00" taxGatewayConfigId="LOCAL"
+            changeReason="Marketing demo: storeless orders are taxed through the local gateway"/>
     <!-- ===== end of Marketing P17 ===== -->
 
     <!-- ===== Marketing follow-up 1 (§4 Nov 15, the user's call): Ziziwork Retail taxed in Utah ===== -->

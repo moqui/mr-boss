@@ -182,10 +182,12 @@ along with this software (see the LICENSE.md file). If not, see
         <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_FILTER_PLUS_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="2026-09-01 00:00:00"
                 quantityOnHandDiff="20" availableToPromiseDiff="20"/>
     </mantle.product.asset.Asset>
-    <!-- Customer Service P10 (F55): Ziziwork's sales orders (Retail's among them, which inherit the company's preference) count
-        commercial changes only in their revision, so an order change proposal stays bound to the order it saw while a
-        confirmation is stored or the order is held -->
-    <mantle.ledger.config.PartyAcctgPreference organizationPartyId="ORG_ZIZI_CORP" salesCommercialRevisionOnly="Y"/>
+    <!-- Customer Service P10 (F55): Ziziwork's sales orders (Retail's among them, which inherit the company's Sales defaults where
+        their own leave it unset) count commercial changes only in their revision, so an order change proposal stays bound to the
+        order it saw while a confirmation is stored or the order is held -->
+    <mantle.sales.policy.SalesPolicy salesPolicyId="BOSS_CS_SAL_POLICY_CORP" organizationPartyId="ORG_ZIZI_CORP"
+            fromDate="2026-01-01 00:00:00" salesCommercialRevisionOnly="Y"
+            changeReason="Customer Service demo: an order's revision counts its commercial changes only"/>
     <!-- P9 (CS-RETURN-POLICY): Retail's default return policy, a year from delivery (so the demo's orders stay within it
         however old the database is), an authorization valid 14 days, the goods back to ZIRET_WH, a defect, damage or wrong
         item returned for a credit, refund or replacement, no restocking fee; and its reason rows (the customer's labels; a

@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
                         quarantineLocationSeqId:quarantineLocationSeqId, stagingLocationSeqId:stagingLocationSeqId,
                         overReceiptPercent:overReceiptPercent, overShipmentPercent:overShipmentPercent,
                         backorderEnumId:backorderEnumId, blindCount:blindCount, autoPrint:autoPrint,
-                        changeReason:changeReason}"/>
+                        kitCostFromComponents:kitCostFromComponents, changeReason:changeReason}"/>
         </actions>
         <default-response url=".">
             <parameter name="facilityId"/>
@@ -239,6 +239,15 @@ along with this software (see the LICENSE.md file). If not, see
                                 </drop-down>
                             </default-field>
                         </field>
+                        <!-- moved from Accounting's preferences (R42) -->
+                        <field name="kitCostFromComponents">
+                            <default-field title="Kit cost" tooltip="From its components: a kit assembled at pack is received at the cost of its components, so they leave work in process and the kit's shipment posts its cost of goods sold. Empty inherits">
+                                <drop-down allow-empty="true">
+                                    <option key="N" text="No cost"/>
+                                    <option key="Y" text="From its components"/>
+                                </drop-down>
+                            </default-field>
+                        </field>
                         <field name="effectiveFromDate">
                             <default-field title="Effective from" tooltip="Leave empty to start a new period now or retain the date on a correction">
                                 <date-time/>
@@ -273,6 +282,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-ref name="blindCount"/>
                                 <field-ref name="autoPrint"/>
                             </field-row>
+                            <field-ref name="kitCostFromComponents"/>
                             <field-row>
                                 <field-ref name="correct"/>
                                 <field-ref name="effectiveFromDate"/>

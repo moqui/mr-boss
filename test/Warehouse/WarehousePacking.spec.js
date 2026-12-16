@@ -120,12 +120,10 @@ feature("the packing slip, the package contents and the inserts print, and Zizi'
             slip: lib.page("Shipping/PackingSlip", {shipmentId: "BOSS_WH_SHIP_PACK"}, "html"),
             contents: lib.page("Shipping/PackingSlip", {shipmentId: "BOSS_WH_SHIP_PACK", document: "contents"}, "html"),
             foreign: lib.page("Shipping/PackingSlip", {shipmentId: ids.otherShipmentId}, "html"),
-            kitCost: ec.service
-                .sync()
-                .name("mantle.ledger.LedgerServices.find#PartyAcctgPreference")
-                .parameters({organizationPartyId: "ORG_ZIZI_RETAIL"})
-                .disableAuthz()
-                .call().partyAcctgPreference?.kitCostFromComponents
+            // Retail's kit cost, its operation policy's, else the company's it inherits (R42)
+            kitCost: ec.resource.script("component://mr-mantle/service/mantle/work/KitCost.js").enabled("ORG_ZIZI_RETAIL")
+                ? "Y"
+                : "N"
         }))
     },
     then({slip, contents, foreign, kitCost}) {
