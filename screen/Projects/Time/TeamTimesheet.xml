@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <actions><script><![CDATA[
         const L = (text) => ec.l10n.localize(text)
-        const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+        const enc = (text) => WebUtilities.encodeHtml(text)
         const n = (value) => ec.l10n.format(Math.round(Number(String(value || 0)) * 100) / 100, '#,##0.##')
         const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }
         const params = {}

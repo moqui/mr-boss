@@ -157,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
         recordFound = !!out.detail
         if (!recordFound) return
         const L = (text) => ec.l10n.localize(text)
-        const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u0022/g, '&quot;').replace(/\u0027/g, '&#39;')
+        const enc = (text) => WebUtilities.encodeHtml(text)
         milestone = out.detail
         canUpdate = !!milestone.canUpdate
         const states = [['all', 'All', 'sym_o_select_all', milestone.rowList.length], ['notStarted', 'Not started', 'sym_o_radio_button_unchecked', milestone.rowList.filter((row) => row.state === 'notStarted').length],

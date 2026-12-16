@@ -129,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             if (!recordFound || !headerOut.visible) return
             const L = (text) => ec.l10n.localize(text)
-            const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+            const enc = (text) => WebUtilities.encodeHtml(text)
             header = headerOut.header
             // a client contact (impl-projects.md P10b): no moves, follow, clone or print, and the hours only when the project shares them
             clientView = !!clientUser

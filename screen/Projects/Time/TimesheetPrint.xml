@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         const out = ec.service.sync().name('ironstone.projects.TimeServices.get#TimesheetDetail').parameters({timesheetId: timesheetId || '', appRoot: appRoot || null}).call() || {}
         ec.message.clearErrors()
         const L = (text) => ec.l10n.localize(text)
-        const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+        const enc = (text) => WebUtilities.encodeHtml(text)
         // this screen's print view at its own address, under People or Projects (a /qapps one is sent on to /apps)
         printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', timesheetId: timesheetId || null}).getUrlWithParams()
         const sheet = out.detail

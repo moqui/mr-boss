@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             ec.message.clearErrors()
             ec.message.popErrors()
         }
-        const enc = text => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+        const enc = (text) => WebUtilities.encodeHtml(text)
         const L = text => enc(ec.l10n.localize(text))
         printHtml = !found ? '<p>' + L('This employment change is not available') + '</p>'
             : found.issued ? '<p>' + L('This letter is issued: open it as it was stored, from the employee record') + '</p>'

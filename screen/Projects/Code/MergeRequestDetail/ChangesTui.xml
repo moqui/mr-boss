@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         canComment = !!changes.canComment && !clientUser
         // a post's body is html (a public conversation's): its text, for the terminal
         const plain = (html) => String(html || '').replace(/<\/(p|div|li|pre|h[1-6]|blockquote|tr)>|<br\s*\/{0,1}>/gi, '\n').replace(/<[^>]*>/g, '')
-            .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/gi, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/gi, "'").replace(/&#123;/g, '{').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
             .replace(/\n{3,}/g, '\n\n').trim()
         threadList = Array.from(changes.threadList || []).map((thread) => ({communicationEventId: thread.communicationEventId, filePath: thread.path,
             where: thread.path + ':' + (thread.newLine ?? thread.oldLine ?? ''), resolved: !!thread.resolved,

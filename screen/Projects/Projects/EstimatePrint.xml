@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
                 depth: depth ? Number(depth) : 2}).call() || {}
             const refused = ec.message.hasError() ? ec.message.getErrorsString() : ''
             ec.message.clearErrors()
-            const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+            const enc = (text) => WebUtilities.encodeHtml(text)
             printHtml = out.estimateHtml || ('<p>' + enc(refused || ec.l10n.localize('The estimate is not available')) + '</p>')
             // this screen's print view at its own address (a /qapps one is sent on to /apps)
             printUrl = sri.buildUrl('.').addParameters({renderMode: 'html-print', workEffortId: workEffortId || null, depth: depth || null}).getUrlWithParams()

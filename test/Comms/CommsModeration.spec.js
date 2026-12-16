@@ -168,7 +168,8 @@ feature("a public member's first post in a bound category waits in the queue", {
                 siteId,
                 contactListId: categoryId,
                 title: 'First question here',
-                body: '<p>How do I reset it?</p>',
+                // a member's text with {{ }}, which a qvt page (a Vue template) would run as an expression
+                body: '<p>How do I reset it? {{7*191}}</p>',
                 operationId: op(),
             }),
         )
@@ -249,7 +250,7 @@ feature(
             page.output.includes(dates.queued)
             queue.find(row => row.reviewId === reviewId).createdAtText === dates.queued
             Number.isFinite(Number(queue.find(row => row.reviewId === reviewId).createdDate))
-            !detail.broken && detail.output.includes('How do I reset it?')
+            !detail.broken && detail.output.includes('How do I reset it? &#123;&#123;7*191}}') && !detail.output.includes('{{7*191}}')
             detail.output.includes('Review timestamp check')
             detail.output.includes(dates.noted)
             review.noteList[0].createdAtText === dates.noted

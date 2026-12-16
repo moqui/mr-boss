@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             if (!recordFound) return
             const L = (text) => ec.l10n.localize(text)
-            const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+            const enc = (text) => WebUtilities.encodeHtml(text)
             const out = ec.service.sync().name('ironstone.projects.CodeServices.get#MergeRequestDetail').parameters({mergeRequestId: mergeRequestId, parts: 'reviewerOptions'}).call() || {}
             ec.message.clearErrors()
             headerFound = !!out.found

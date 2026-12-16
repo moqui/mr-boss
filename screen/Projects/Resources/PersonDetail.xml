@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         captionText = Array.from(new Set(orgs)).join(', ')
         const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
         canRequest = !!ec.user.userId && (ec.user.isInGroup('ADMIN') || ec.user.hasPermission('ALLOCATION_APPROVE') || Array.from(vis.managedProjectIds || []).length > 0)
-        const enc = (value) => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u0022/g, '&quot;')
+        const enc = (value) => WebUtilities.encodeHtml(value)
         avatarHtml = '<m-avatar name="' + enc(person.name) + '"' + (person.userId ? ' user-id="' + enc(person.userId) + '"' : '')
                 + ' size="40px" class="q-mr-md"></m-avatar>'
         // People P2: the employee record, for a viewer People's scope admits

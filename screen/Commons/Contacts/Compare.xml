@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.commons.ContactServices.get#ComparePair" in-map="{partyId:partyId, otherPartyId:otherPartyId}" out-map="pair"/>
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+            const enc = (text) => WebUtilities.encodeHtml(text)
             pairFound = !ec.message.hasError() && pair?.left != null && pair?.right != null
             if (!pairFound) { compareError = ec.message.getErrorsString() || L('These contacts are not available'); ec.message.clearErrors(); return }
             left = pair.left
@@ -96,12 +96,12 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Compare and merge" style="q-mt-none q-mb-sm" condition="returnTo != 'duplicates'"/>
             <container style="row q-col-gutter-sm q-mb-sm">
                 <container style="col-12 col-sm-6">
-                    <render-mode><text type="qvt"><![CDATA[<q-card flat bordered class="q-pa-sm row items-center no-wrap">${leftCardHtml}<q-space></q-space>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(leftCardHtml ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()})}]]></text></render-mode>
+                    <render-mode><text type="qvt"><![CDATA[<q-card flat bordered class="q-pa-sm row items-center no-wrap">${leftCardHtml}<q-space></q-space>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(leftCardHtml ?? "").replace(/<[^>]*>/g, " ").replace(/&#123;/g, "{").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()})}]]></text></render-mode>
                     <link url="../ContactDetail" link-type="anchor" text="Open" parameter-map="{partyId:left.partyId}"/>
                     <render-mode><text type="qvt"><![CDATA[</q-card>]]></text><text type="tui" template="false">[]</text></render-mode>
                 </container>
                 <container style="col-12 col-sm-6">
-                    <render-mode><text type="qvt"><![CDATA[<q-card flat bordered class="q-pa-sm row items-center no-wrap">${rightCardHtml}<q-space></q-space>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(rightCardHtml ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()})}]]></text></render-mode>
+                    <render-mode><text type="qvt"><![CDATA[<q-card flat bordered class="q-pa-sm row items-center no-wrap">${rightCardHtml}<q-space></q-space>]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(rightCardHtml ?? "").replace(/<[^>]*>/g, " ").replace(/&#123;/g, "{").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()})}]]></text></render-mode>
                     <link url="../ContactDetail" link-type="anchor" text="Open" parameter-map="{partyId:right.partyId}"/>
                     <render-mode><text type="qvt"><![CDATA[</q-card>]]></text><text type="tui" template="false">[]</text></render-mode>
                 </container>

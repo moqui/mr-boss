@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
             commitFound = !!detail.found
             if (!commitFound) return
             const L = (text) => ec.l10n.localize(text)
-            const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+            const enc = (text) => WebUtilities.encodeHtml(text)
             commit = detail.commit
             fileList = Array.from(detail.fileList || [])
             diffList = Array.from(detail.diffList || [])

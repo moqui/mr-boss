@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
             timer = home.timer || null
             timerShown = !!timer
             if (timer) {
-                const enc = (value) => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u0022/g, '&quot;')
+                const enc = (value) => WebUtilities.encodeHtml(value)
                 timerTitle = (timer.workEffortId ? timer.workEffortId + ' ' : '') + (timer.workEffortName || L('No work item'))
                 timerCaption = [timer.projectName, L('since') + ' ' + timer.startedText, timer.comments].filter((part) => part).join(' · ')
                 timerElapsedHtml = '<m-elapsed from="' + enc(timer.fromDate) + '" class="text-h6 text-mono"></m-elapsed>'

@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         printed page itself, so the number is in no redirect, session or saved message; a refusal is a page saying why -->
     <transition name="print" method="post">
         <actions><script><![CDATA[
-            const enc = text => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+            const enc = (text) => WebUtilities.encodeHtml(text)
             const L = text => enc(ec.l10n.localize(text))
             let printed = null
             let refusal = ''

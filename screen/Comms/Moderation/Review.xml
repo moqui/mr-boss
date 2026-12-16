@@ -56,8 +56,9 @@ along with this software (see the LICENSE.md file). If not, see
                     noteList = Array.from(out.noteList || [])
                 } else ec.message.clearErrors()
             }
-            postHtml = post?.body || ''
-            postText = String(postHtml).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+            // the post's safe HTML in a qvt page, a Vue template: its braces as references, so {{ }} in it is text
+            postHtml = String(post?.body || '').replaceAll('{', '&#123;')
+            postText = String(post?.body || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
         ]]></script>
     </actions>
     <widgets>

@@ -495,7 +495,7 @@ along with this software (see the LICENSE.md file). If not, see
             tab = tabKeys.includes(tab) ? tab : 'overview'
             if (!recordFound) return
             const L = (text) => ec.l10n.localize(text)
-            const enc = (text) => String(text == null ? '' : text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+            const enc = (text) => WebUtilities.encodeHtml(text)
             request = detail.request
             // a support case (impl-customer-service P2, F8, F64): its Complete and Cancel belong to Customer Service; a user
             // without SUPPORT_CASE_EDIT sees neither here and is sent to CaseDetail, one with it moves through Mantle
