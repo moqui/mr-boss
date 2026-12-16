@@ -157,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
         <fields fieldSeqId="05" fieldPath="sendingProfileId"/>
         <fields fieldSeqId="06" fieldPath="stateEnumId"/>
         <fields fieldSeqId="07" fieldPath="receiptEnumId"/>
-        <fields fieldSeqId="08" fieldPath="attempts"/>
+        <fields fieldSeqId="08" fieldPath="attemptCount"/>
         <fields fieldSeqId="09" fieldPath="createdDate"/>
         <fields fieldSeqId="10" fieldPath="sentDate"/>
         <fields fieldSeqId="11" fieldPath="receiptDate"/>

@@ -97,7 +97,9 @@ feature("an AR user creates, finalizes and sends an invoice without a store", {
         page.text().includes("49.00")
         page.getByRole("button", {name: "Finalize invoice", exact: true}).click()
         confirmAction(page)
-        page.waitFor(() => document.querySelector(".m-record-status")?.innerText.includes("Finalized"))
+        // the finalize queues the store's notice to the billing address with it, so the invoice is sent at once
+        // (Mantle's outbound ledger, plans/Data-Model-Review.md M7)
+        page.waitFor(() => /Finalized|Sent/.test(document.querySelector(".m-record-status")?.innerText || ""))
         const recipient = "accounting.customer@example.test"
         sendInvoice(page, recipient + ",bad-address")
         page.text().includes("Invalid recipient address")

@@ -4,8 +4,6 @@ const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting
 const {policy, array, money} = lib
 const plainRows = lib.rows
 const nativeInvoice = "mantle.account.InvoiceServices."
-const emailStatus = statusId =>
-    ({ES_SENT: ec.l10n.localize("Sent"), ES_READY: ec.l10n.localize("Queued for delivery"), ES_SCHEDULED: ec.l10n.localize("Queued for delivery")})[statusId] || ec.l10n.localize("Failed")
 // The color of an invoice status chip (style guide §5.2): draft grey, in progress primary, sent info, paid positive,
 // ended negative.
 const statusColors = {
@@ -22,6 +20,20 @@ const statusColors = {
     InvoiceWriteOff: "negative"
 }
 const statusColor = statusId => statusColors[statusId] || "grey-7"
+// The invoice's deliveries from Mantle's ledger (find#InvoiceDeliveries, the invoice's own read authority); none when it is not
+// readable.
+function deliveriesOf(invoiceId, organizationPartyId) {
+    if (!invoiceId) return []
+    try {
+        return array(
+            policy.probe("mantle.account.InvoiceDeliveryServices.find#InvoiceDeliveries", {invoiceId, organizationPartyId})
+                .deliveryList
+        )
+    } catch (error) {
+        if (refused(error)) return []
+        throw error
+    }
+}
 
 // A user without the view permission is refused; a record that does not exist or is not visible is only not found.
 const refused = error => String(error.message).includes("PERMISSION_DENIED")
@@ -71,12 +83,15 @@ function invoiceContext(parameters) {
         attachmentDiscoveryIncomplete: !!output.attachmentDiscoveryIncomplete,
         canAttach: !!output.attachmentDiscoveryIncomplete || plainRows(output.contentRows).some(row => row.attachable),
         history: plainRows(output.auditRows),
-        deliveryRecipients: plainRows(output.deliveryRows).map(row => ({
-            recipient: row.toAddresses,
-            createdDateText: row.sentDateText,
-            statusDescription: emailStatus(row.statusId),
-            errorMessage: row.statusId === "ES_SENT" || row.statusId === "ES_READY" ? "" : "Not sent",
-            sentFilesText: issuedFiles.map(file => file.contentLocation.split("/").pop()).join(", ")
+        // each destination's own outcome on the outbound ledger (plans/Data-Model-Review.md M7): queued, sent, failed, or
+        // uncertain and waiting for review; the files are the issued ones each send attaches
+        deliveryRecipients: deliveriesOf(invoice.invoiceId, organizationPartyId).map(row => ({
+            recipient: row.toAddress,
+            createdDateText: policy.dateText(row.sentDate || row.lastAttemptDate || row.createdDate),
+            statusDescription:
+                ec.l10n.localize(row.stateText) + (row.receiptText ? " · " + ec.l10n.localize(row.receiptText) : ""),
+            errorMessage: row.lastError || "",
+            sentFilesText: row.kind === "Invoice" ? issuedFiles.map(file => file.contentLocation.split("/").pop()).join(", ") : ""
         })),
         budgets: plainRows(output.budgetRows),
         budgetAvailable: !!output.budgetAvailable,
