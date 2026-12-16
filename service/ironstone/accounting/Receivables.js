@@ -83,7 +83,7 @@ function invoiceContext(parameters) {
         attachmentDiscoveryIncomplete: !!output.attachmentDiscoveryIncomplete,
         canAttach: !!output.attachmentDiscoveryIncomplete || plainRows(output.contentRows).some(row => row.attachable),
         history: plainRows(output.auditRows),
-        // each destination's own outcome on the outbound ledger (plans/Data-Model-Review.md M7): queued, sent, failed, or
+        // each destination's own outcome on the outbound ledger (plans/archive/Data-Model-Review.md M7): queued, sent, failed, or
         // uncertain and waiting for review; the files are the issued ones each send attaches
         deliveryRecipients: deliveriesOf(invoice.invoiceId, organizationPartyId).map(row => ({
             recipient: row.toAddress,

@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     ReadinessProvider, RefreshOperation and SettingsEntry, which each owner seeds in its own setup data and
     org.moqui.admin.ReadinessServices reads. Insights P4 has its records (ReportCatalogEntry, MetricRegistration); Admin P6 the
     lifecycle participants after them. The words the code owns (an owner app, a purpose, an aggregation, a unit policy, a
-    resource kind) are *Code fields and a descriptor's version is descriptorRevision (mr-moqui plans/Data-Model-Review.md #31);
+    resource kind) are *Code fields and a descriptor's version is descriptorRevision (mr-moqui plans/archive/Data-Model-Review.md #31);
     the registry services answer them by their former names (Registry.js registered, Lifecycle.js participants). -->
 <entities xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-entity-definition.xsd">
     <!-- Insights' registries (impl-insights §4, P4; design-insights §6.1, §6.2): the report catalog and the metric registrations

@@ -465,7 +465,7 @@ order changes (P17)"); ReturnDetail calls them after the Accounting access check
   shown are every refund of the return's credit memos. A reader sees the return and why
   nothing may be settled; a return of a side the user may not read is not available.
 - **Preferences.** AccountingPreferences sets Return settlement (`returnSettlementRequired`, the AccountingPolicy's);
-  Shipment invoices (`salesInvoiceFinalizedAtShip`) is a Sales default (SalesDefaults; plans/Data-Model-Review.md R42).
+  Shipment invoices (`salesInvoiceFinalizedAtShip`) is a Sales default (SalesDefaults; plans/archive/Data-Model-Review.md R42).
 - **Demo.** BOSS_ACCT_ORG has both on; BOSS_ACCT_SO_RETURN sold three supplies to Acme, shipped and paid by check, and
   BOSS_ACCT_RETURN returns two of them for credit, approved with one received, waiting for Settle.
 
