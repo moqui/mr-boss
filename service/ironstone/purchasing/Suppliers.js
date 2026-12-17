@@ -180,7 +180,7 @@ function findSuppliers(p) {
                 buyerPartyId: buyer?.fromPartyId || null,
                 buyerName: buyer ? partyName(buyer.fromPartyId) : "",
                 categoryText: categories.get(row.partyId)?.text || "",
-                emailText: contactValue(row.partyId, "CmtEmailAddress")
+                emailText: emailOf(row.partyId)
             },
             profileDisplay(profile, at)
         )
@@ -188,19 +188,9 @@ function findSuppliers(p) {
     delete paged.rows
     return Object.assign(paged, {organizationPartyId, organizationName: partyName(organizationPartyId)})
 }
-// The supplier's primary contact value of a kind (an email), else its first.
-function contactValue(partyId, contactMechTypeEnumId) {
-    const at = ms(ec.user.nowTimestamp)
-    const mechs = rows("mantle.party.contact.PartyContactMech", {partyId}).filter(row => current(row, at))
-    const ordered = mechs.sort(
-        (a, b) => (b.contactMechPurposeId === "EmailPrimary") - (a.contactMechPurposeId === "EmailPrimary")
-    )
-    for (const row of ordered) {
-        const mech = one("mantle.party.contact.ContactMech", {contactMechId: row.contactMechId})
-        if (mech?.contactMechTypeEnumId === contactMechTypeEnumId) return mech.infoString || ""
-    }
-    return ""
-}
+// The supplier's primary email, else its newest current one (Mantle get#PrimaryEmailAddress; Big-Reviews1 3.7).
+const emailOf = partyId =>
+    lib.call("mantle.party.ContactServices.get#PrimaryEmailAddress", {partyId, anyPurpose: true}).emailAddress || ""
 
 // get#SupplierContext: Supplier360's Purchasing context of a supplier in scope: its contact (as Products' supplier detail),
 // the organization's profile in effect and its rows newest first (history), the buyer in effect and the buyers before, the

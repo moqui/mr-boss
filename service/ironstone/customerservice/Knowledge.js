@@ -199,14 +199,9 @@ function prepareSend(p) {
             .join("&")
     return {send: {composeUrl, url: link.url, title: link.title, to: to || null}}
 }
-// A party's current email address, the primary one first.
-function emailOf(partyId) {
-    const mechs = rows("mantle.party.contact.PartyContactMechInfo", {partyId, contactMechTypeEnumId: "CmtEmailAddress"}).filter(
-        row => lib.active(row)
-    )
-    mechs.sort((a, b) => (b.contactMechPurposeId === "EmailPrimary") - (a.contactMechPurposeId === "EmailPrimary"))
-    return mechs[0]?.infoString || null
-}
+// A party's current email address, the primary one first (Mantle get#PrimaryEmailAddress; Big-Reviews1 3.7).
+const emailOf = partyId =>
+    lib.call("mantle.party.ContactServices.get#PrimaryEmailAddress", {partyId, anyPurpose: true}).emailAddress || null
 
 // ===== find#ArticleFeedback =====
 // The feedback on the articles of the user's organizations (design ArticleFeedback FeedbackFind, FeedbackList): by space,
