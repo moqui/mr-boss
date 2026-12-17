@@ -1146,12 +1146,31 @@ choiceSources.customerAssets = (userScope, term, selected, p) => {
             .list()
     ).map(row => row.orderId)
     if (!orderIds.length) return []
-    // the term on the asset's serial and lot and the issuance's order, in the find
+    // the term on the asset's serial and lot, the issuance's order and the product's name (of the first 200 products by
+    // that name), in the find
+    const factory = ec.entity.conditionFactory
+    const named = term
+        ? Array.from(
+              find("mantle.product.Product")
+                  .condition(termCondition(term, ["productName"]))
+                  .selectField("productId")
+                  .limit(200)
+                  .list()
+          ).map(row => row.productId)
+        : []
+    const matching = term
+        ? factory.makeCondition(
+              [termCondition(term, ["serialNumber", "lotId", "orderId"])].concat(
+                  named.length ? [factory.makeCondition("productId", "in", named)] : []
+              ),
+              "or"
+          )
+        : null
     const issued = Array.from(
         find("mantle.product.issuance.AssetAndIssuance")
             .condition("orderId", "in", orderIds)
             .condition("assetId", "is-not-null", null)
-            .condition(termCondition(term, ["serialNumber", "lotId", "orderId"]))
+            .condition(matching)
             .orderBy("-issuedDate")
             .limit(200)
             .list()
