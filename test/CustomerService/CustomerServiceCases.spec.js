@@ -474,9 +474,22 @@ feature("Log as note files an Assist answer on the agent's case, and not on anot
                             .one()?.body
                 )
             )
-        const own = post(ids.thermostatCaseId, "Assist: the thermostat was replaced, waiting for the customer")
+        // a case of its own: a note on a demo case would change what later specs count on it (CaseToArticle's notes)
+        const ownCaseId = asUser(
+            users.agent,
+            () =>
+                invoke("mantle.request.SupportCaseServices.create#Case", {
+                    organizationPartyId: ids.organizationId,
+                    customerPartyId: ids.customerId,
+                    requestTypeEnumId: "RqtSupport",
+                    requestCategoryId: ids.supportQueueId,
+                    requestName: "Log as note regression"
+                }).requestId,
+            false
+        )
+        const own = post(ownCaseId, "Assist: the thermostat was replaced, waiting for the customer")
         const other = post(ids.otherCaseId, "Assist: not theirs")
-        return {own, other, ownNotes: notes(ids.thermostatCaseId), otherNotes: notes(ids.otherCaseId)}
+        return {own, other, ownNotes: notes(ownCaseId), otherNotes: notes(ids.otherCaseId)}
     },
     then({own, other, ownNotes, otherNotes}) {
         own.errors == ""
