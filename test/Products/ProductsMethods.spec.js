@@ -139,9 +139,13 @@ feature("routing resource summaries distinguish current drafts from retained rel
         !reader.releasedOperationRows[0].resourcesText.includes("FOREIGN_RESOURCE_LABEL_SENTINEL")
     }
 })
+// each screen once in qvt, and RoutingDetail, with its own tui template and the reader's html, in those modes too; the other
+// screens' html and tui renders are the acceptance ProductsMethodScreens
 const paths = ["BOM", "BOM/BillOfMaterialsExplosion", "BOM/BillOfMaterialsCompare", "BOM/WhereUsed", "BOM/RoutingDetail"]
 feature("Manufacturing owned #path renders in Products without a Manufacturing launcher in #mode", {
-    where: paths.flatMap(path => ["qvt", "html", "tui"].map(mode => ({path, mode}))),
+    where: paths
+        .map(path => ({path, mode: "qvt"}))
+        .concat(["html", "tui"].map(mode => ({path: "BOM/RoutingDetail", mode}))),
     expect({path, mode}) {
         const result = as(path === "BOM/RoutingDetail" && mode === "html" ? "catalog.method.read" : "catalog.method.walk", () => {
             const c = call(M + "get#MethodContext", {productId: "DEMO_1_1"})
