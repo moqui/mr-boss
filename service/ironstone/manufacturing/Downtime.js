@@ -16,8 +16,7 @@ const DOWNTIME = "mantle.work.production.ProductionDowntime",
     REQUEST = "mantle.request.Request"
 const base = "/qapps/Manufacturing/"
 
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+const {statusText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // the record of a kind the user may work with, else null (a record outside the scope is left out, not shown)
 function visible(userScope, kind, recordId) {
     try {

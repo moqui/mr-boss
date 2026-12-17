@@ -20,8 +20,7 @@ const OPPORTUNITY = "mantle.sales.opportunity.SalesOpportunity"
 const INTAKE = "mantle.sales.opportunity.SalesLeadIntake"
 const detailPath = "/qapps/Sales/Pipeline/OpportunityDetail?salesOpportunityId="
 const callRecordLimit = 20
-const blank = value => value == null || String(value).trim() === ""
-const text = value => (blank(value) ? null : String(value).trim())
+const {blank, textOrNull: text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = value => ec.l10n.localize(value)
 const urlOf = salesOpportunityId => detailPath + encodeURIComponent(salesOpportunityId)
 

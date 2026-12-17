@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveIdentity">
         <actions>
             <script><![CDATA[
-                const text = value => String(value ?? '').trim()
+                const {text} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
                 const draft = Object.assign({}, hireDraft, {
                     organizationPartyId: text(organizationPartyId) || null,
                     partyId: text(partyId) || null,

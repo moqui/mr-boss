@@ -9,7 +9,7 @@
 // second relationship is made. A failure is noted on the change (PeopleServices.note#AccessRequestFailure) and logged by
 // employment; it never undoes the hire or the change, and the request is made again by its key.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
-const text = value => String(value ?? "").trim()
+const {text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const defaultProposal = ["BOSS_USERS", "BOSS_PEOPLE_SELF"]
 const refused = (reasonCode, reason) => ({applied: false, reasonCode, reason, operationId: null, statusId: null, retried: false})
 

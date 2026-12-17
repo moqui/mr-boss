@@ -58,7 +58,7 @@ const choiceNames = [
     "organizationPartyId"
 ]
 const fieldChoices = ["measureField", "groupBy", "groupBy2", "filterField"]
-const text = value => String(value ?? "").trim()
+const {text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 function reader() {
     const userScope = insights.required()

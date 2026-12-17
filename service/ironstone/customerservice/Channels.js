@@ -14,7 +14,7 @@ const {find, one, rows, denied, ms} = lib
 
 const ROUTE = "mantle.request.support.ServiceRoute"
 const L = text => ec.l10n.localize(text)
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const stampText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy HH:mm"))
 const dayText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
 const enumOptions = enumTypeId =>

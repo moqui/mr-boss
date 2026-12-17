@@ -15,9 +15,7 @@ const ruleLimit = 500
 // the rules read to find those below minimum, before the list's cap (Big-Reviews1 3.5)
 const belowScanLimit = 5000
 const idChunk = 500
-const blank = value => value == null || String(value).trim() === ""
-const yes = value => value === true || value === "true" || value === "Y"
-const dec = value => toDecimal(value == null || value === "" ? 0 : value)
+const {blank, yes, dec} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const text = value => (value == null ? null : String(dec(value).toNumber()))
 
 // The internal organizations of the user's scope (every internal organization for the administrator with none active).

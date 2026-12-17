@@ -162,7 +162,7 @@ function required(userScope = scope()) {
 const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
 const hasRole = (partyId, roleTypeId) => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId})
 const isInternal = partyId => hasRole(partyId, "OrgInternal")
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
+const {enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // A picker's term in its find, before the limit: any of the fields contains it, ignoring case (no condition without a term)
 const termCondition = (term, fields) => {
     const factory = ec.entity.conditionFactory
@@ -173,7 +173,6 @@ const termCondition = (term, fields) => {
           )
         : null
 }
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const queueName = requestCategoryId =>
     requestCategoryId ? one("mantle.request.RequestCategory", {requestCategoryId})?.description || requestCategoryId : ""
 const queueOwner = requestCategoryId =>

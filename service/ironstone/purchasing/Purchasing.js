@@ -160,9 +160,9 @@ const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userSc
 const ownsSupplier = (userScope, party) => party.ownerPartyId === "_NA_" || owns(userScope, party.ownerPartyId)
 const hasRole = (partyId, roleTypeId) => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId})
 const isInternal = partyId => hasRole(partyId, "OrgInternal")
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 // an order's, a quote's, a request's and an RFQ's status in Purchasing's words (mr-mantle StatusLabels.js)
 const statusLabels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const {statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // a party's name, another user's personal contact by its ID (EntityLib partyName)
 const partyName = partyId => lib.partyName(partyId)
 // The internal organizations a buying record may name: the user's (null for every one).

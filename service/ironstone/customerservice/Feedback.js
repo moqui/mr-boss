@@ -28,7 +28,7 @@ const LIST_LIMIT = 200
 const answeredStates = ["FinResponded"]
 const deliveredStates = ["FinSent", "FinResponded", "FinExpired"]
 
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = words => ec.l10n.localize(words)
 const nowMs = () => Number(ms(ec.user.nowTimestamp))
 const dateText = value => (value == null ? "" : ec.l10n.format(new Date(Number(ms(value))), "d MMM yyyy"))

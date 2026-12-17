@@ -3,26 +3,12 @@
 const CATALOG = "ironstone.products.CatalogServices."
 
 // Entity reads: every Products script checks access itself, before any value reaches a response.
-function find(entityName, conditions) {
-    return ec.entity
-        .find(entityName)
-        .condition(conditions || {})
-        .disableAuthz()
-}
-function one(entityName, conditions) {
-    return find(entityName, conditions).one()
-}
-function rows(entityName, conditions) {
-    return Array.from(find(entityName, conditions).list())
-}
+const {find, one, rows, map} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // The rows whose field is one of the values, in one query.
 function rowsIn(entityName, fieldName, values, conditions) {
     const distinct = [...new Set((values || []).filter(value => value != null && value !== ""))]
     if (!distinct.length) return []
     return Array.from(find(entityName, conditions).condition(fieldName, "in", distinct).list())
-}
-function map(row) {
-    return row?.getMap ? row.getMap() : Object.assign({}, row || {})
 }
 
 // Dates: a timestamp, epoch milliseconds or a date string, as milliseconds; and as text in the user's time zone.

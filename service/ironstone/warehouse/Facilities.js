@@ -17,15 +17,13 @@ const capacityUomTypes = ["UT_VOLUME_DRY_MEAS", "UT_VOLUME_LIQ_MEAS", "UT_WEIGHT
 const scheduleDays = 14
 
 const factory = () => ec.entity.conditionFactory
-const blank = value => value == null || String(value).trim() === ""
+const {blank, statusText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // a LIKE pattern of the text matched literally, ignoring case
 const like = (field, text) =>
     factory()
         .makeCondition(field, "like", "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%")
         .ignoreCase()
 const anyOf = conditions => (conditions.length === 1 ? conditions[0] : factory().makeCondition(conditions, "or"))
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
 const now = () => ms(ec.user.nowTimestamp)
 const isClosed = location => location.thruDate != null && ms(location.thruDate) <= now()

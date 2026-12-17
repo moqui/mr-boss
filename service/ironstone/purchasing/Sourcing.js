@@ -54,10 +54,8 @@ const quoteColors = {OrderRequested: "warning", OrderProposed: "primary", OrderR
 const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const rfqText = statusId => statusLabels.statusLabel(statusId, "purchaseRfq")
 const quoteText = (statusId, context) => statusLabels.statusLabel(statusId, "supplierQuote", context)
-const blank = value => value == null || String(value).trim() === ""
-const dec = value => toDecimal(value == null || value === "" ? 0 : value)
+const {blank, dec, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const uomText = uomId => (uomId ? one("moqui.basic.Uom", {uomId})?.abbreviation || uomId : "")
 const now = () => Number(ec.user.nowTimestamp)
 // Whether the user sees quoted prices and amounts: a buyer, an approver, a supplier-price reader or a finance reader.

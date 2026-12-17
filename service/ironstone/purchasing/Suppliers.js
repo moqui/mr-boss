@@ -10,13 +10,11 @@ const policy = ec.resource.script("component://mr-mantle/service/mantle/order/Pu
 const {find, one, rows, ms, denied} = lib
 
 const PROFILE = "mantle.party.supplier.SupplierProfile"
-const blank = value => value == null || String(value).trim() === ""
+const {blank, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const current = (row, at) => (ms(row.fromDate) ?? -Infinity) <= at && (ms(row.thruDate) ?? Infinity) > at
 const statusColors = {SupaPending: "warning", SupaApproved: "positive", SupaRejected: "negative", SupaSuspended: "negative"}
 // a party's name, another user's personal contact by its ID (EntityLib partyName)
 const partyName = partyId => lib.partyName(partyId)
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 
 // The buying organization of a read: the given one if it is the user's, else the active one, else the user's first.
 function organizationOf(userScope, organizationPartyId) {

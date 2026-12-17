@@ -9,7 +9,7 @@ const configuration = ec.resource.script("component://mr-boss/service/ironstone/
 const mantleTemplates = ec.resource.script("component://mr-mantle/service/mantle/request/CaseTemplates.js")
 const {one, rows} = lib
 
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // The organization's service queues now (a category it owns with a current ServiceQueue row), with the template each uses.
 function serviceQueues(organizationPartyId) {
     const categories = new Map(

@@ -17,7 +17,7 @@ const statusColors = {AstAvailable: "positive", AstOnHold: "warning", AstQuarant
 const choiceLimit = 50
 const cf = () => ec.entity.conditionFactory
 const number = value => (value == null || value === "" ? null : Number(String(value)))
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 // today at a facility, in its zone (null facilityId: the instance's default)
 const todayText = facilityId => warehouse.facilityToday(facilityId)

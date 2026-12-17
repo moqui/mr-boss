@@ -17,14 +17,12 @@ const openOperationStatuses = ["WeApproved", "WeInProgress", "WeOnHold"]
 const calendarCenterLimit = 50
 
 const factory = () => ec.entity.conditionFactory
-const blank = value => value == null || String(value).trim() === ""
+const {blank, statusText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const like = (field, text) =>
     factory()
         .makeCondition(field, "like", "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%")
         .ignoreCase()
 const anyOf = conditions => (conditions.length === 1 ? conditions[0] : factory().makeCondition(conditions, "or"))
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
 const nowMs = () => ms(ec.user.nowTimestamp)
 const notEnded = () =>

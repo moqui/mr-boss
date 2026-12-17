@@ -13,7 +13,7 @@ const access = "org.moqui.admin.AccessServices."
 // the framework's bound (get#GrantReview), answered here as a reason the screen shows
 const maxReviewGroups = 60
 
-const text = value => String(value ?? "").trim()
+const {text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const call = (name, parameters) => ec.service.sync().name(name).parameters(parameters).call() || {}
 // A comma separated or repeated parameter as its distinct values.
 const listOf = value =>

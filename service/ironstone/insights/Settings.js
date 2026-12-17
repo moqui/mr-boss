@@ -32,8 +32,7 @@ const classType = "InsightsDatasetClass"
 const dayMinutes = 24 * 60
 const names = Object.keys(insights.settingTypes)
 
-const text = value => String(value ?? "").trim()
-const blank = value => value == null || text(value) === ""
+const {text, blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const enumOptions = enumTypeId =>
     rows("moqui.basic.Enumeration", {enumTypeId})
         .sort((a, b) => Number(a.sequenceNum ?? 99) - Number(b.sequenceNum ?? 99))

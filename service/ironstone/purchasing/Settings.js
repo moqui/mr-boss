@@ -9,10 +9,9 @@ const policy = ec.resource.script("component://mr-mantle/service/mantle/order/Pu
 const sharedContext = ec.resource.script("component://mr-boss/service/ironstone/products/SharedContext.js")
 const {find, one, rows, ms, call, denied} = lib
 
-const blank = value => value == null || String(value).trim() === ""
+const {blank, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const current = lib.active
 const yesNo = value => (value === "Y" ? "Yes" : value === "N" ? "No" : "")
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const number = value => (value == null ? "" : String(Number(String(value))))
 // a party's name, another user's personal contact by its ID (EntityLib partyName)
 const partyName = partyId => lib.partyName(partyId)

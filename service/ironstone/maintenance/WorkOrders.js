@@ -19,8 +19,7 @@ const statusColors = {
     WeCancelled: "negative"
 }
 const openStatuses = ["WeInPlanning", "WeApproved", "WeInProgress", "WeOnHold"]
-const text = value => (value == null || String(value).trim() === "" ? null : String(value).trim())
-const flag = value => value === true || value === "true" || value === "Y"
+const {textOrNull: text, yes: flag} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // ===== find#WorkOrderRows =====
 // The saved finds of design §3 WorkOrders, each a set of Mantle's filters: my work, my team's, unassigned, overdue, blocked,

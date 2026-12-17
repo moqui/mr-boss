@@ -18,7 +18,7 @@ const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/ot
 const P = "mantle.order.ReturnPolicyServices."
 const HEADER = "mantle.order.return.ReturnHeader"
 const openStatuses = ["ReturnCreated", "ReturnRequested"]
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const dec = value => toDecimal(value ?? 0)
 const qty = value => (dec(value).compare(0) === 0 ? "0" : ec.l10n.format(dec(value), "#,##0.###"))
 const L = text => ec.l10n.localize(text)

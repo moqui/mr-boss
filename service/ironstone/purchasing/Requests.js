@@ -34,8 +34,7 @@ const statusColors = {
     ReqCompleted: "positive",
     ReqCancelled: "grey-8"
 }
-const blank = value => value == null || String(value).trim() === ""
-const dec = value => toDecimal(value == null || value === "" ? 0 : value)
+const {blank, dec} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const zero = () => toDecimal(0)
 const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
 // a purchase request's status in Purchasing's words, in its list and history (mr-mantle StatusLabels.js purchaseRequest): a

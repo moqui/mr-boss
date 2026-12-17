@@ -91,7 +91,7 @@ const reasonTexts = {
     AVAILABLE_ELSEWHERE: "Not available, while other stock of the product is"
 }
 
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
+const {enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const enumOptions = enumTypeId =>
     Array.from(find("moqui.basic.Enumeration", {enumTypeId}).orderBy("sequenceNum,description").list()).map(row => ({
         value: row.enumId,

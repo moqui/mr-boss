@@ -40,7 +40,7 @@ const statusColors = {
     InvoiceCancelled: "grey-8"
 }
 const resultColors = {ImrMatched: "positive", ImrPartial: "warning", ImrException: "negative"}
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const dec = value => toDecimal(value ?? 0)
 const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
 const money = (value, currencyUomId) =>

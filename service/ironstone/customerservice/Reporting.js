@@ -39,7 +39,7 @@ const groupCap = 200
 const withheld = "Withheld"
 const openStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
 const closedReturnStatuses = ["ReturnCompleted", "ReturnCancelled"]
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const dec = value => toDecimal(value ?? 0)
 const L = text => ec.l10n.localize(text)
 const now = () => Number(ms(ec.user.nowTimestamp))

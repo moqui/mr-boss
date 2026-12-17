@@ -32,14 +32,12 @@ const statusColors = {
     AgmStClosed: "grey-8",
     AgmStCancelled: "grey-8"
 }
-const blank = value => value == null || String(value).trim() === ""
+const {blank, quantityText, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const dec = value => toDecimal(value ?? 0)
 const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId)
-const quantityText = value => (value == null || value === "" ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
 const amountsVisible = can => !!(can.buy || can.approve || can.orderApprove || can.supplierPriceRead || can.financialRead)
 const internalIds = () => rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 function buyersFor(userScope, organizationPartyId) {
     if (blank(organizationPartyId)) return userScope.ownerIds || internalIds()
     if (!purchasing.owns(userScope, organizationPartyId)) denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
@@ -167,7 +165,6 @@ function findAgreements(p) {
 }
 
 // ===== AgreementDetail =====
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 function decisionRows(agreementId) {
     return ec.resource
         .script("component://mr-mantle/service/mantle/order/PurchaseApprovals.js")

@@ -47,9 +47,7 @@ const statusColors = {
     OrderCancelled: "grey-8",
     OrderRejected: "negative"
 }
-const blank = value => value == null || String(value).trim() === ""
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
+const {blank, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const quantityText = value => (value == null ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
 const dec = value => toDecimal(value ?? 0)
 const sumBy = (list, key, value) => {

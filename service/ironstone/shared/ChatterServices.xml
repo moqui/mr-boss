@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = ec.user.userAccount?.partyId || null
             const current = (entity, conditions) => partyId && ec.entity.find(entity).condition(conditions)
                     .conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).disableAuthz().count() > 0
-            const one = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz().one()
+            const {one} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const projectManager = (workEffortId) => !!workEffortId && current('mantle.work.effort.WorkEffortParty',
                     {workEffortId: workEffortId, partyId: partyId, roleTypeId: 'ProjectManager'})
             if (entityName === 'mantle.request.Request') {

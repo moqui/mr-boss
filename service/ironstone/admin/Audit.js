@@ -24,7 +24,7 @@ const pageSize = 50
 const exportRows = 1000
 // the accounts whose lines a scoped reader reads; past it nothing is matched (a filter of more values is not built)
 const maxUsers = 5000
-const text = value => String(value ?? "").trim()
+const {text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const lineText = (value, maxLength = 255) =>
     text(value)
         .replace(/[\u0000-\u001f\u007f]+/g, " ")

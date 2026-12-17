@@ -22,8 +22,7 @@ const contracts = {
     transfer: [["fromUserId", "toUserId"], ["transferred"]],
     pause: [["userId"], ["pausedCount"]]
 }
-const text = value => String(value ?? "").trim()
-const refused = (reasonCode, reason, extra = {}) => Object.assign({applied: false, reasonCode, reason}, extra)
+const {text, refusal: refused} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // the access each permission this file asks for gives, in words: a refusal never names the permission's id
 const permissionWords = {
     ADMIN_IDENTITY_VIEW: "Needs access to view identities, which an administrator can grant.",

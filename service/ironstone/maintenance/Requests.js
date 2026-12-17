@@ -15,7 +15,7 @@ const statusColors = {
 }
 const base = "/qapps/Maintenance/"
 const link = (path, parameter, id) => (id ? base + path + "?" + parameter + "=" + encodeURIComponent(id) : null)
-const text = value => (value == null || String(value).trim() === "" ? null : String(value).trim())
+const {textOrNull: text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // A row of find#MaintenanceRequests with its color and links (the request, its target and its work order under Maintenance).
 function shape(row) {

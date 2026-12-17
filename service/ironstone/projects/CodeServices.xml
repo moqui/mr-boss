@@ -825,7 +825,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="message"/>
         </out-parameters>
         <actions><script><![CDATA[
-            const yes = (value) => value === 'Y' || value === true || value === 'true'
+            const {yes} = ec.resource.script('component://framework/service/org/moqui/ScriptLib.js')
             const reviewers = reviewerUserIds == null ? [] : (Array.isArray(reviewerUserIds) ? reviewerUserIds : (typeof reviewerUserIds === 'object' && reviewerUserIds.length != null
                     ? Array.from(reviewerUserIds) : String(reviewerUserIds).split(','))).map((id) => String(id).trim()).filter((id) => id)
             const out = ec.service.sync().name('org.moqui.git.GitReviewServices.create#MergeRequest').parameters({repositoryId, sourceRef, targetRef: targetRef || null,

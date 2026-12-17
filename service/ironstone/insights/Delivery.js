@@ -28,7 +28,7 @@ const periods = [
     {value: "now-90d", label: ec.l10n.localize("The last 90 days")}
 ]
 
-const text = value => String(value ?? "").trim()
+const {text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const idList = value =>
     (Array.isArray(value)
         ? value

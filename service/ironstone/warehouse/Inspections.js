@@ -21,7 +21,7 @@ const statusColors = {
     QtPublished: "positive",
     QtRetired: "grey"
 }
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const scopeOf = () => warehouse.required(warehouse.scope())
 const like = (field, term) =>
     ec.entity.conditionFactory.makeCondition(field, "like", "%" + term.replace(/[\\%_]/g, c => "\\" + c) + "%").ignoreCase()

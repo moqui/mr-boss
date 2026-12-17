@@ -10,8 +10,7 @@ const {find, one, call, denied, ms} = lib
 const WORK = "mantle.work.effort.WorkEffort"
 const base = "/qapps/Manufacturing/"
 const openStatuses = ["WeApproved", "WeInProgress", "WeOnHold"]
-const blank = value => value == null || String(value).trim() === ""
-const yes = value => value === true || value === "true" || value === "Y"
+const {blank, yes} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const operationUrl = id => base + "ShopFloor/OperationExecution?operationWorkEffortId=" + encodeURIComponent(id)
 const shopFloorCapable = can => !!(can.operate || can.supervise || can.productionRead)
 

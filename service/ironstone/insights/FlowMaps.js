@@ -37,7 +37,7 @@ const limits = {lanes: 12, steps: 100, title: 80, description: 1000, next: 8, pa
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/
 const pagePattern = /^[A-Za-z0-9_.:-]{1,60}$/
 const blank = value => value == null || value === ""
-const truthy = value => value === true || value === "true" || value === "Y"
+const {yes: truthy} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // ===== access =====
 function viewer() {

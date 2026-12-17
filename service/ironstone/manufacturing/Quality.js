@@ -22,7 +22,7 @@ const statusColors = {
     QtRetired: "grey"
 }
 const stateColors = {required: "grey-8", pending: "warning", failed: "negative", passed: "positive"}
-const blank = value => value == null || String(value).trim() === ""
+const {blank, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const like = (field, term) =>
     ec.entity.conditionFactory.makeCondition(field, "like", "%" + term.replace(/[\\%_]/g, c => "\\" + c) + "%").ignoreCase()
 const anyOf = conditions => ec.entity.conditionFactory.makeCondition(conditions, "or")
@@ -30,7 +30,6 @@ const scopeOf = () => manufacturing.required(manufacturing.scope())
 const qualityCapable = can => !!(can.inspect || can.qualityVerify || can.qualityDispose || can.qualityTemplateEdit)
 const base = "/qapps/Manufacturing/"
 const inspectionUrl = id => base + "Quality/QualityInspection?qualityInspectionId=" + encodeURIComponent(id)
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const opName = workEffortId => {
     const op = workEffortId ? one("mantle.work.effort.WorkEffort", {workEffortId}) : null
     return op ? op.workEffortName || op.workEffortId : ""

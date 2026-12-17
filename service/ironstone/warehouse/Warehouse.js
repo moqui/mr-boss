@@ -148,9 +148,7 @@ function facilityIds(userScope) {
 function facilityName(facility) {
     return facility ? facility.facilityName || facility.facilityId : ""
 }
-function statusText(statusId) {
-    return statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : ""
-}
+const {statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // The selected facility: the user's preference when it is one of their facilities, else their only facility, else none.
 // The preference never widens the scope.

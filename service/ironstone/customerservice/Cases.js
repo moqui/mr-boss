@@ -16,7 +16,7 @@ const openStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitin
 const dayMs = 86400000
 const recentDays = 90
 const factory = () => ec.entity.conditionFactory
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const listOf = value =>
     value == null
         ? []

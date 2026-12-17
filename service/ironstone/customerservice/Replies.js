@@ -19,8 +19,7 @@ const BLOCK = "moqui.basic.email.EmailTextBlock",
     ACTION = "mantle.request.support.SavedReplyAction"
 const teamGroupPrefix = "SVT_",
     organizationGroupPrefix = "SVO_"
-const blank = value => value == null || String(value).trim() === ""
-const text = value => (blank(value) ? null : String(value).trim())
+const {blank, textOrNull: text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = value => ec.l10n.localize(value)
 const listOf = value =>
     value == null

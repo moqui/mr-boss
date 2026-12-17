@@ -44,11 +44,10 @@ const inspectionColors = {
     QiDisposed: "positive",
     QiCancelled: "grey"
 }
-const blank = value => value == null || String(value).trim() === ""
+const {blank, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const dec = value => toDecimal(value ?? 0)
 const qty = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 function namesOf(entity, field, nameField, values) {
     const ids = unique(values)
     if (!ids.length) return {}

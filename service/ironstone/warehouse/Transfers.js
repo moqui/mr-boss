@@ -41,9 +41,7 @@ function namesOf(entity, field, nameField, values) {
         Array.from(find(entity).condition(field, "in", ids).list()).map(row => [row[field], row[nameField] || row[field]])
     )
 }
-function statusText(statusId) {
-    return statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : ""
-}
+const {statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // the start of today at a facility, in its zone (null facilityId: the instance's default)
 function startOfToday(facilityId) {
     return warehouse.facilityDayStart(warehouse.facilityToday(facilityId), facilityId)

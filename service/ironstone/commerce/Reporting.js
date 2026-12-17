@@ -35,7 +35,7 @@ const intervals = {
     q: {period: "quarter", label: "Quarter", previous: "the quarter before"},
     y: {period: "year", label: "Year", previous: "the year before"}
 }
-const blank = value => value == null || String(value).trim() === ""
+const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = text => ec.l10n.localize(text)
 const unique = list => Array.from(new Set(list.filter(Boolean)))
 const now = () => Number(ms(ec.user.nowTimestamp))

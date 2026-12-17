@@ -11,8 +11,7 @@ const customers = ec.resource.script("component://mr-boss/service/ironstone/cust
 const apps = ec.resource.script("component://mr-mantle/service/mantle/public/PublicApps.js")
 const {find, one, rows, call, denied} = lib
 
-const blank = value => value == null || String(value).trim() === ""
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
+const {blank, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // The contact's own email addresses (current, of the email type).
 function emailsOf(partyId) {
     const out = []

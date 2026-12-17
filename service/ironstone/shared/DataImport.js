@@ -11,7 +11,7 @@
 // reads an import there). Any other root is refused.
 const L = text => ec.l10n.localize(text)
 const T = "org.moqui.admin.DataTransferServices."
-const text = value => String(value ?? "").trim()
+const {text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 function call(name, parameters = {}) {
     const out = ec.service.sync().name(name).parameters(parameters).call() || {}
     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())

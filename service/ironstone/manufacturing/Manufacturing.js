@@ -92,12 +92,10 @@ function required(userScope = scope()) {
 const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
 const inScope = (userScope, facility) => !!facility && owns(userScope, facility.ownerPartyId)
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
-const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 // a work order's and an operation's status in Manufacturing's words (mr-mantle StatusLabels.js)
 const statusLabels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
-const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const facilityById = facilityId => (facilityId ? one("mantle.facility.Facility", {facilityId}) : null)
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
+const {likeText, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // A Facility find limited to the user's organizations.
 function facilityFind(userScope) {
