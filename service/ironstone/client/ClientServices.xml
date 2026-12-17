@@ -306,13 +306,17 @@ along with this software (see the LICENSE.md file). If not, see
                 let due = 0
                 const ids = Object.keys(ec.service.sync().name('ironstone.projects.BillingServices.get#ClientInvoices').call()?.invoiceMap || {})
                 if (ec.message.hasError()) return
-                if (ids.length) for (const row of ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', 'in', ids)
-                        .condition('statusId', 'in', ['InvoiceSent', 'InvoiceAcked']).orderBy('dueDate').limit(50).list()) {
+                const sent = ids.length ? Array.from(ec.entity.find('mantle.account.invoice.Invoice').condition('invoiceId', 'in', ids)
+                        .condition('statusId', 'in', ['InvoiceSent', 'InvoiceAcked']).orderBy('dueDate').limit(50).list()) : []
+                // overdue as Mantle has it (Aging.overdueNow): from the day after the due day in the organization's zone, or by an
+                // earlier instalment or its invoice day
+                const overdue = ec.resource.script('component://mr-mantle/service/mantle/ledger/Aging.js').overdueNow(sent)
+                for (const row of sent) {
                     const unpaid = Number(String(row.unpaidTotal ?? row.invoiceTotal ?? 0))
                     if (!(unpaid > 0)) continue
                     due++
                     if (home.invoiceList.length < 6) home.invoiceList.push({invoiceId: row.invoiceId, description: row.description || '',
-                        dueText: row.dueDate ? fmt(row.dueDate) : '', overdue: row.dueDate != null && Number(String(row.dueDate)) < nowMillis,
+                        dueText: row.dueDate ? fmt(row.dueDate) : '', overdue: !!overdue[row.invoiceId],
                         unpaidText: ec.l10n.formatCurrency(unpaid, row.currencyUomId || 'USD'),
                         url: '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(row.invoiceId)})
                 }

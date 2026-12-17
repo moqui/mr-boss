@@ -360,7 +360,7 @@ along with this software (see the LICENSE.md file). If not, see
         <description>Invoices (design-projects.md §10 Invoices): the invoices of the projects the user sees (get#InvoiceProjects), for one
             who manages money; for a client (clientView) its own sent invoices only (get#ClientInvoices), whatever money it manages,
             with the chips Sent, Overdue, Paid and All. Chips with counts: Drafts (In-Process, or a worker's Incoming and Received), To send (approved, Finalized),
-            Sent (Sent, Acknowledged), Overdue (approved or sent, unpaid, past due), Paid, Worker invoices, All (cancelled ones too). The
+            Sent (Sent, Acknowledged), Overdue (approved or sent, unpaid, past due from the day after its due day or by an earlier instalment), Paid, Worker invoices, All (cancelled ones too). The
             find: project, client, kind, status, and an invoice date period. Each row: the invoice, its kind, projects, from, to, date,
             due, total, unpaid and the status chip, newest first.</description>
         <in-parameters>
@@ -404,9 +404,11 @@ along with this software (see the LICENSE.md file). If not, see
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             const invoiceDays = ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js')
                 .invoiceCalendarDays(invoices.map(inv => inv.invoiceId))
-            const nowMillis = Number(String(ec.user.nowTimestamp))
             const millis = (value) => value == null ? null : Number(String(value))
             const unpaidOf = (inv) => toDecimal(inv.unpaidTotal ?? inv.invoiceTotal ?? 0)
+            // overdue as Mantle has it (Aging.overdueNow): from the day after the due day in the organization's zone, or by an earlier instalment
+            const overdueIds = ec.resource.script('component://mr-mantle/service/mantle/ledger/Aging.js').overdueNow(invoices.filter((inv) =>
+                    ['InvoiceFinalized', 'InvoiceSent', 'InvoiceAcked', 'InvoiceApproved'].includes(inv.statusId) && unpaidOf(inv).compare(0) > 0))
             const listOf = (inv, kind) => {
                 const status = inv.statusId
                 const keys = ['all']
@@ -415,8 +417,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (status === 'InvoiceFinalized') keys.push('toSend')
                 if (['InvoiceSent', 'InvoiceAcked'].includes(status)) keys.push('sent')
                 if (['InvoicePmtRecvd', 'InvoicePmtSent'].includes(status)) keys.push('paid')
-                if (['InvoiceFinalized', 'InvoiceSent', 'InvoiceAcked', 'InvoiceApproved'].includes(status) && millis(inv.dueDate) != null
-                        && millis(inv.dueDate) < nowMillis && unpaidOf(inv).compare(0) > 0) keys.push('overdue')
+                if (overdueIds[inv.invoiceId]) keys.push('overdue')
                 return keys
             }
             const names = {}
@@ -594,8 +595,9 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 const total = toDecimal(inv.invoiceTotal ?? 0)
                 const unpaid = toDecimal(inv.unpaidTotal ?? inv.invoiceTotal ?? 0)
-                const overdue = ['InvoiceFinalized', 'InvoiceSent', 'InvoiceAcked'].includes(status) && inv.dueDate != null
-                        && Number(String(inv.dueDate)) < Number(String(ec.user.nowTimestamp)) && unpaid.compare(0) > 0
+                // overdue as Mantle has it (Aging.overdueNow): from the day after the due day, or by an earlier instalment
+                const overdue = ['InvoiceFinalized', 'InvoiceSent', 'InvoiceAcked'].includes(status) && unpaid.compare(0) > 0
+                        && !!ec.resource.script('component://mr-mantle/service/mantle/ledger/Aging.js').overdueNow([inv])[invoiceId]
                 const term = inv.settlementTermId ? ec.entity.find('mantle.account.invoice.SettlementTerm').condition('settlementTermId', inv.settlementTermId).useCache(true).one() : null
                 const firstProject = projects[0]?.workEffortId
                 const timeDetail = firstProject ? (ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: firstProject}).call()?.settings?.WstTimeDetail !== 'N') : true

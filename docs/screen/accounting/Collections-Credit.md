@@ -7,7 +7,9 @@ tab.
 ### Collections
 
 Collections lists the organization's overdue customers, most overdue first: the overdue amount, the oldest due day,
-disputed invoices, the last contact, the next action, the collector and the promise. Find by customer, collector,
+disputed invoices, the last contact, the next action, the collector and the promise. An invoice paid in instalments is
+overdue by an instalment past due, for what is left of it, as the payment reminders count it, and an invoice with no
+due date from the day after its invoice day. A customer another user keeps as a private contact is listed under its ID. Find by customer, collector,
 how long overdue (1–30, 31–60, 61–90 or over 90 days), with disputed invoices, and promise state.
 
 - **Record contact** records a call, email or other contact with its outcome: Reached the customer, No answer, Left a
