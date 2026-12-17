@@ -124,14 +124,20 @@ function work(scope) {
         rows.push({
             title: found.title || ec.l10n.localize(title),
             count: found.count ?? null,
-            countText: found.unavailable ? ec.l10n.localize("Unavailable") : found.count == null ? "" : String(found.count),
+            // a count from a read that could not check everything is marked as at least that many
+            countText: found.unavailable
+                ? ec.l10n.localize("Unavailable")
+                : found.count == null
+                  ? ""
+                  : String(found.count) + (found.incomplete ? "+" : ""),
             path,
             linkParameters: found.parameters || parameters
         })
     }
-    const bills = queue => ({
-        count: probe("mantle.account.InvoiceServices.find#Payables", {organizationPartyId: org, queue, pageSize: 1}).recordsCount
-    })
+    const bills = queue => {
+        const found = probe("mantle.account.InvoiceServices.find#Payables", {organizationPartyId: org, queue, pageSize: 1})
+        return {count: found.recordsCount, incomplete: !!found.incomplete}
+    }
     if (c.approve)
         source("Bills awaiting approval", links["Payables/Bills"], {organizationPartyId: org, queue: "review"}, () => bills("review"))
     if (c.apRead || c.holdRelease)
