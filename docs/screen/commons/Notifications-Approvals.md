@@ -13,7 +13,9 @@ your own notifications only.
 
 The header button opens the side panel's Notifications tab, with a toggle between the two inboxes, the chips of
 reasons and apps, **Approvals waiting**, **Unread** and **Earlier** (those of the last 7 days you have read). Mark all
-read and the notification settings are there too; **Open in Commons** opens the full list.
+read and the notification settings are there too; **Open in Commons** opens the full list. A reminder of a task or
+event has **Snooze** on its row: 10 minutes, 1 hour or tomorrow at the same time. It marks the reminder read, and the
+reminder comes again when the time is up.
 
 ### The full list
 

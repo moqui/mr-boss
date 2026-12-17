@@ -71,6 +71,8 @@ feature("the Notifications tab lists the approval waiting, the unread and the ea
         // an update is not in the Notifications inbox
         !output.includes("added the meeting room calendar")
         output.includes("Notification settings")
+        // the reminder's row offers its snooze (Easy-Wins C2-4)
+        output.includes("sym_o_snooze")
     },
 })
 
@@ -460,5 +462,69 @@ feature("the topics the apps send are declared under them, with the digest by de
         noDigest == []
         noEmail == []
         stillPrivateUndeclared == []
+    }
+})
+
+feature("a reminder snoozes from the panel, only the user's own", {
+    allowMessageErrors: true,
+    when() {
+        const partyId = sys(() => ec.entity.find("moqui.security.UserAccount").condition("userId", "EX_JOHN_DOE").one()).partyId
+        const notice = (id, userId) => {
+            call("store#moqui.security.user.NotificationMessage", {
+                notificationMessageId: id,
+                topic: "WorkEffortReminder",
+                reasonEnumId: "NrReminder",
+                appName: "Commons",
+                titleText: "Reminder: snooze check",
+                sentDate: ec.user.nowTimestamp,
+                recordEntityName: "mantle.work.effort.WorkEffort",
+                recordId: "BOSS_DEMO_TODAY_DUE",
+                messageJson: '{"workEffortId": "BOSS_DEMO_TODAY_DUE", "reminderSeqId": "BT1"}'
+            })
+            call("store#moqui.security.user.NotificationMessageUser", {
+                notificationMessageId: id,
+                userId: userId,
+                sentDate: ec.user.nowTimestamp
+            })
+        }
+        sys(() => {
+            call("store#mantle.work.effort.WorkEffortReminder", {
+                workEffortId: "BOSS_DEMO_TODAY_DUE",
+                partyId: partyId,
+                reminderSeqId: "BT1",
+                offsetMinutes: 0,
+                methodEnumId: "WermNotification",
+                sentDate: ec.user.nowTimestamp,
+                snoozedThruDate: null
+            })
+            notice("BOSS_TEST_NM_SNOOZE", "EX_JOHN_DOE")
+            notice("BOSS_TEST_NM_SNOOZE_OTHER", "ORG_ZIZI_JD")
+        })
+        const other = post("Panel/Notifications/snooze", {notificationMessageId: "BOSS_TEST_NM_SNOOZE_OTHER", snoozeMinutes: 60})
+        const afterOther = sys(() =>
+            ec.entity
+                .find("mantle.work.effort.WorkEffortReminder")
+                .condition({workEffortId: "BOSS_DEMO_TODAY_DUE", partyId, reminderSeqId: "BT1"})
+                .one()
+        ).snoozedThruDate
+        const before = Date.now()
+        const own = post("Panel/Notifications/snooze", {notificationMessageId: "BOSS_TEST_NM_SNOOZE", snoozeMinutes: 60})
+        const thru = sys(() =>
+            ec.entity
+                .find("mantle.work.effort.WorkEffortReminder")
+                .condition({workEffortId: "BOSS_DEMO_TODAY_DUE", partyId, reminderSeqId: "BT1"})
+                .one()
+        ).snoozedThruDate
+        const thruMs = thru == null ? 0 : /^-?\d+$/.test(String(thru)) ? Number(String(thru)) : Date.parse(String(thru))
+        return {other, afterOther, own, minutes: Math.round((thruMs - before) / 60000), viewed: viewedOf("BOSS_TEST_NM_SNOOZE")}
+    },
+    then({other, afterOther, own, minutes, viewed}) {
+        other.status == 400
+        other.text.includes("not found")
+        afterOther == null
+        own.errors == ""
+        own.json.messageInfos[0].message.startsWith("Snoozed until")
+        minutes == 60
+        viewed != null
     }
 })
