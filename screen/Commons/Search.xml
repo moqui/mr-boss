@@ -79,16 +79,24 @@ along with this software (see the LICENSE.md file). If not, see
             // each hit opens its record's screen in an app the user has (the palette's rule, get#SearchResultLink), else it is
             // its title alone; a task the user may not name is no hit, and not counted in the total or its type's count
             let hiddenTasks = 0
+            const hiddenCategories = {}
             results = Array.from(results).filter((result) => {
                 const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call() || {}
                 result.url = link.url || null
-                if (link.hidden) hiddenTasks++
+                if (link.hidden) {
+                    hiddenTasks++
+                    if (result.category != null) hiddenCategories[result.category] = (hiddenCategories[result.category] || 0) + 1
+                }
                 return !link.hidden
             })
             if (hiddenTasks) {
                 total = Math.max(0, total - hiddenTasks)
                 typeFacets = Array.from(typeFacets).map((facet) => facet.value === 'MantleTask'
                         ? Object.assign({}, facet, {count: Math.max(0, facet.count - hiddenTasks)}) : facet).filter((facet) => facet.count > 0)
+                // nor in a category's count, which would tell a hidden task is there
+                categoryFacets = Array.from(categoryFacets).map((facet) => hiddenCategories[facet.value]
+                        ? Object.assign({}, facet, {count: Math.max(0, facet.count - hiddenCategories[facet.value])}) : facet)
+                        .filter((facet) => facet.count > 0)
             }
             // more contacts' staff notes matched the words than the party results took in
             noteMatchesTruncated = !!searchOut?.noteMatchesTruncated
