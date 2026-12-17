@@ -32,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="invoiceDate_pdate"/>
     <parameter name="invoiceDate_from"/>
     <parameter name="invoiceDate_thru"/>
+    <parameter name="pageIndex"/>
 
     <actions>
         <script><![CDATA[
@@ -50,11 +51,18 @@ along with this software (see the LICENSE.md file). If not, see
                 if (ctx('invoiceDate_thru')) dateThru = new Date(Number(String(ec.l10n.parseTimestamp(ctx('invoiceDate_thru').substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) + 86400000)
             }
             const out = ec.service.sync().name('ironstone.projects.BillingServices.find#InvoiceRows').parameters({list: list || 'all', rootWorkEffortId: rootWorkEffortId || null,
-                clientPartyId: clientPartyId || null, kind: clientView ? null : (kind || null), fromDate: dateFrom, thruDate: dateThru}).call() || {}
+                clientPartyId: clientPartyId || null, kind: clientView ? null : (kind || null), fromDate: dateFrom, thruDate: dateThru,
+                pageIndex: ctx('pageIndex') || 0, pageSize: ctx('pageSize'), pageNoLimit: ctx('pageNoLimit') === 'true'}).call() || {}
             ec.message.clearErrors()
             list = out.list || 'all'
+            // a page of the invoices, with the page keys of the list shown (Big-Reviews1 4.8)
             invoiceRows = Array.from(out.rowList || [])
-            invoiceRowsCount = invoiceRows.length
+            invoiceRowsCount = out.rowListCount || 0
+            invoiceRowsPageIndex = out.rowListPageIndex || 0
+            invoiceRowsPageSize = out.rowListPageSize || 20
+            invoiceRowsPageMaxIndex = out.rowListPageMaxIndex || 0
+            invoiceRowsPageRangeLow = out.rowListPageRangeLow || 0
+            invoiceRowsPageRangeHigh = out.rowListPageRangeHigh || 0
             const counts = out.counts || {}
             projectOptions = Array.from(out.projectOptions || [])
             clientOptions = Array.from(out.clientOptions || [])
@@ -103,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <container-box><box-header title="${listLabel} · ${invoiceRowsCount}"/><box-body-nopad>
-                <form-list name="ProjectInvoiceList" list="invoiceRows" skip-form="true" paginate="false" header-dialog="true" select-columns="true" show-csv-button="true">
+                <form-list name="ProjectInvoiceList" list="invoiceRows" skip-form="true" paginate="true" header-dialog="true" select-columns="true" show-csv-button="true">
                     <!-- the find (the list's dialog) -->
                     <field name="list"><header-field><hidden/></header-field></field>
                     <field name="rootWorkEffortId"><header-field title="Project">

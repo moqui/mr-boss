@@ -72,6 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
             isApprover = !!out.isApprover
             allocationRows = Array.from(out.rowList || [])
             allocationRowsCount = allocationRows.length
+            // a list cut at the service's limit says so (Big-Reviews1 4.8)
+            allocationsCapped = !!out.capped
+            allocationLimit = out.rowLimit || 0
             const counts = out.counts || {}
             const lists = [['requested', 'Requested', 'sym_o_approval'], ['unstaffed', 'Unstaffed', 'sym_o_person_search'], ['mine', 'Mine', 'sym_o_person'],
                 ['allocated', 'Allocated', 'sym_o_event_available'], ['all', 'All', 'sym_o_select_all']]
@@ -120,7 +123,9 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="q-mb-xs"><link url="." link-type="anchor" text="Clear filters" parameter-map="{list:list}"/></container>
         </widgets></section>
 
-        <container-box><box-header title="${listLabel} · ${allocationRowsCount}"/><box-body-nopad>
+        <container-box><box-header title="${listLabel} · ${allocationRowsCount}${allocationsCapped ? '+' : ''}"/><box-body-nopad>
+            <label text="Showing the first ${allocationLimit} allocations by their first day; narrow the find to see the rest." type="p"
+                    style="text-warning q-pa-sm q-mb-none" condition="allocationsCapped"/>
             <form-list name="AllocationList" list="allocationRows" skip-form="true" paginate="false" header-dialog="true" select-columns="true" show-csv-button="true">
                 <row-selection id-field="rowKey" parameter="selectedIds" list-mode="true">
                     <action><form-single name="BulkApprove" transition="bulkAction">

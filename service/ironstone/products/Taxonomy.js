@@ -364,8 +364,20 @@ function listMasters(p) {
         )
         result = result.filter(row => ids.has(row.productFeatureId))
     }
+    // a page of them, the rows of the page alone decorated (a group's counts of its features and categories); pageNoLimit (an
+    // export) is every row (Big-Reviews1 4.8)
+    result.sort((a, b) => String(a.description).localeCompare(String(b.description)))
+    const count = result.length
+    const shown = String(p.pageNoLimit) === "true" ? {rows: result, pageIndex: 0, pageSize: Math.max(1, count)} : lib.page(result, p)
+    const pageMaxIndex = Math.max(0, Math.ceil(count / shown.pageSize) - 1)
     return {
-        rows: result
+        count,
+        rowsPageIndex: shown.pageIndex,
+        rowsPageSize: shown.pageSize,
+        rowsPageMaxIndex: pageMaxIndex,
+        rowsPageRangeLow: shown.rows.length ? shown.pageIndex * shown.pageSize + 1 : 0,
+        rowsPageRangeHigh: shown.pageIndex * shown.pageSize + shown.rows.length,
+        rows: shown.rows
             .map(row =>
                 Object.assign(
                     data(row),
@@ -382,8 +394,6 @@ function listMasters(p) {
                         : {}
                 )
             )
-            .sort((a, b) => String(a.description).localeCompare(String(b.description))),
-        count: result.length
     }
 }
 function detail(p) {

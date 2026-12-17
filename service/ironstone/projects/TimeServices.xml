@@ -496,17 +496,25 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="find" noun="TimesheetRows">
         <description>Timesheets' rows (mantle.work.TimesheetServices.find#Timesheets) with their texts and links (the mount's,
             appRoot: get#TimeLinks), the counts of the chips, and the people of the find (those of the rows). With no list, an
-            approver (a week waiting, or TIMESHEET_APPROVE) opens on To approve, anyone else on Mine.</description>
+            approver (a week waiting, or TIMESHEET_APPROVE) opens on To approve, anyone else on Mine. A page of the rows (pageIndex,
+            pageSize, 20 by default) with Mantle's page keys of rowList, or with pageNoLimit (an export) the first 1,000; capped says
+            Mantle read its most timesheets (Big-Reviews1 4.8).</description>
         <in-parameters>
             <parameter name="list"/>
             <parameter name="partyId"/>
             <parameter name="weekDate"/>
             <parameter name="appRoot"/>
+            <parameter name="pageIndex" type="Integer" default="0"/>
+            <parameter name="pageSize" type="Integer" default="20"/>
+            <parameter name="pageNoLimit" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters>
             <parameter name="rowList" type="List"/>
             <parameter name="counts" type="Map"/>
             <parameter name="list"/>
+            <parameter name="page" type="Map"/>
+            <parameter name="capped" type="Boolean"/>
+            <parameter name="sheetLimit" type="Integer"/>
         </out-parameters>
         <actions><script><![CDATA[
             const me = ec.user.userAccount?.partyId || null
@@ -518,9 +526,13 @@ along with this software (see the LICENSE.md file). If not, see
                 list = Array.from(waiting).length || ec.user.hasPermission('TIMESHEET_APPROVE') ? 'toApprove' : 'mine'
             }
             const out = ec.service.sync().name('mantle.work.TimesheetServices.find#Timesheets').parameters({list: list, partyId: partyId || null,
-                weekDate: weekDate || null}).call() || {}
+                weekDate: weekDate || null, pageIndex: pageNoLimit ? 0 : pageIndex, pageSize: pageNoLimit ? 1000 : pageSize}).call() || {}
             if (ec.message.hasError()) return
             counts = out.counts || {}
+            page = {count: out.rowListCount || 0, pageIndex: out.rowListPageIndex || 0, pageSize: out.rowListPageSize || 20,
+                pageMaxIndex: out.rowListPageMaxIndex || 0, pageRangeLow: out.rowListPageRangeLow || 0, pageRangeHigh: out.rowListPageRangeHigh || 0}
+            capped = !!out.capped
+            sheetLimit = out.sheetLimit || 0
             const L = (text) => ec.l10n.localize(text)
             const n = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.##')
             const colors = {TmshInProcess: 'grey-8', TmshCompleted: 'info', TmshApproved: 'positive'}

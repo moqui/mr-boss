@@ -258,7 +258,7 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
         <description>Allocations' rows (design-projects.md §9 Allocations) over mantle.work.ResourceServices.find#Allocations: the list
             (requested, the default for one who approves; unstaffed; mine, the default for others; allocated; all), the find (project,
             person, and the allocations overlapping the range from fromDate to thruDate), each row with its texts, status color and links;
-            counts of each list.</description>
+            counts of each list. At most rowLimit (500) rows, by first day; capped says the list has more (Big-Reviews1 4.8).</description>
         <in-parameters>
             <parameter name="list"/>
             <parameter name="rootWorkEffortId"/>
@@ -272,8 +272,11 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
             <parameter name="rowList" type="List"/>
             <parameter name="counts" type="Map"/>
             <parameter name="isApprover" type="Boolean"/>
+            <parameter name="capped" type="Boolean"/>
+            <parameter name="rowLimit" type="Integer"/>
         </out-parameters>
         <actions><script><![CDATA[
+            rowLimit = 500
             isApprover = !!ec.user.userId && ec.user.hasPermission('ALLOCATION_APPROVE')
             if (!['requested', 'unstaffed', 'mine', 'allocated', 'all'].includes(list)) list = isApprover ? 'requested' : 'mine'
             // Mantle's find takes days, thru inclusive: the day of the range's start, and the day before its end
@@ -281,9 +284,12 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
             const fromDay = fromDate == null ? null : ec.l10n.format(fromDate, 'yyyy-MM-dd')
             const thruDay = thruDate == null ? null : ec.l10n.format(new Date(millis(thruDate) - 1), 'yyyy-MM-dd')
             const out = ec.service.sync().name('mantle.work.ResourceServices.find#Allocations').parameters({list: list, rootWorkEffortId: rootWorkEffortId || null,
-                partyId: partyId || null, fromDate: fromDay, thruDate: thruDay}).call() || {}
+                partyId: partyId || null, fromDate: fromDay, thruDate: thruDay, limit: rowLimit}).call() || {}
             counts = out.counts || {}
-            rowList = ec.service.sync().name('ironstone.projects.ResourceServices.decorate#AllocationRows').parameters({rowList: Array.from(out.rowList || [])}).call()?.rowList || []
+            const rows = Array.from(out.rowList || [])
+            // the list's count is of every row it has, so a list cut at the limit says so
+            capped = Number(counts[list] || 0) > rows.length
+            rowList = ec.service.sync().name('ironstone.projects.ResourceServices.decorate#AllocationRows').parameters({rowList: rows}).call()?.rowList || []
         ]]></script></actions>
     </service>
     <service verb="decorate" noun="AllocationRows" allow-remote="false">

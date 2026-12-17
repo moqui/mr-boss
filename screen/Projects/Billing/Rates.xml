@@ -91,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!purposes.some((entry) => entry[0] === purpose)) purpose = purposes.length ? purposes[0][0] : 'RaprClient'
             managesMoney = !!rateAccess.worker
             rateRows = []
+            ratesCapped = false
             if (!managesMoney) return
             const out = ec.service.sync().name('ironstone.projects.BillingServices.find#RateRows').parameters({ratePurposeEnumId: purpose, rootWorkEffortId: rootWorkEffortId || null,
                 partyId: partyId || null, workTypeEnumId: workTypeEnumId || null, rateTypeEnumId: rateTypeEnumId || null, effectiveOn: effectiveOn || null,
@@ -102,6 +103,9 @@ along with this software (see the LICENSE.md file). If not, see
             workerPay = purpose === 'RaprVendor'
             if (workerPay) rateRows = rateRows.map((row) => Object.assign({}, row, {payAmountText: row.amountText}))
             rateRowsCount = rateRows.length
+            // a list cut at the service's limit says so (Big-Reviews1 4.8)
+            ratesCapped = !!out.capped
+            rateLimit = out.rateLimit || 0
             const counts = out.counts || {}
             const options = ec.service.sync().name('ironstone.projects.BillingServices.get#RateOptions').call() || {}
             projectOptions = Array.from(options.projectOptions || [])
@@ -245,7 +249,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="q-mb-xs"><link url="." link-type="anchor" text="Clear filters" parameter-map="clearParams"/></container>
             </widgets></section>
 
-            <container-box><box-header title="${purposeLabel} · ${rateRowsCount}"/><box-body-nopad>
+            <container-box><box-header title="${purposeLabel} · ${rateRowsCount}${ratesCapped ? '+' : ''}"/><box-body-nopad>
+                <label text="Showing the first ${rateLimit} rates; narrow the find to see the rest." type="p" style="text-warning q-pa-sm q-mb-none"
+                        condition="ratesCapped"/>
                 <form-list name="RateList" list="rateRows" skip-form="true" paginate="false" header-dialog="true" select-columns="true" show-csv-button="true">
                     <!-- the find (the list's dialog) -->
                     <field name="purpose"><header-field><hidden/></header-field></field>

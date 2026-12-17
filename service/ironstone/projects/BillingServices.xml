@@ -362,7 +362,8 @@ along with this software (see the LICENSE.md file). If not, see
             with the chips Sent, Overdue, Paid and All. Chips with counts: Drafts (In-Process, or a worker's Incoming and Received), To send (approved, Finalized),
             Sent (Sent, Acknowledged), Overdue (approved or sent, unpaid, past due from the day after its due day or by an earlier instalment), Paid, Worker invoices, All (cancelled ones too). The
             find: project, client, kind, status, and an invoice date period. Each row: the invoice, its kind, projects, from, to, date,
-            due, total, unpaid and the status chip, newest first.</description>
+            due, total, unpaid and the status chip, newest first. A page of the rows (pageIndex, pageSize, 20 by default and at most
+            100) with the page keys of rowList; pageNoLimit (an export) answers every row (Big-Reviews1 4.8).</description>
         <in-parameters>
             <parameter name="list" default-value="all"/>
             <parameter name="rootWorkEffortId"/>
@@ -370,9 +371,18 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="kind"/>
             <parameter name="fromDate" type="Timestamp"/>
             <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="pageIndex" type="Integer" default="0"/>
+            <parameter name="pageSize" type="Integer" default="20"/>
+            <parameter name="pageNoLimit" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters>
             <parameter name="rowList" type="List"/>
+            <parameter name="rowListCount" type="Integer"/>
+            <parameter name="rowListPageIndex" type="Integer"/>
+            <parameter name="rowListPageSize" type="Integer"/>
+            <parameter name="rowListPageMaxIndex" type="Integer"/>
+            <parameter name="rowListPageRangeLow" type="Integer"/>
+            <parameter name="rowListPageRangeHigh" type="Integer"/>
             <parameter name="counts" type="Map"/>
             <parameter name="list"/>
             <parameter name="projectOptions" type="List"/>
@@ -380,7 +390,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="clientView" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
-            rowList = []; counts = {}; projectOptions = []; clientOptions = []
+            rowList = []; rowListCount = 0; counts = {}; projectOptions = []; clientOptions = []
             // a client (impl-projects.md P10b): its own sent invoices (get#ClientInvoices), read only, with the chips Sent, Overdue, Paid, All
             clientView = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
             const lists = clientView ? ['sent', 'overdue', 'paid', 'all'] : ['drafts', 'toSend', 'sent', 'overdue', 'paid', 'worker', 'all']
@@ -474,6 +484,15 @@ along with this software (see the LICENSE.md file). If not, see
                     statusColor: overdue ? 'negative' : (colors[inv.statusId] || 'grey-8'), description: inv.description || ''})
             }
             rowList.sort((a, b) => (b.invoiceDate ?? 0) - (a.invoiceDate ?? 0) || String(b.invoiceId).localeCompare(String(a.invoiceId)))
+            // a page of the rows, or every row for an export
+            rowListCount = rowList.length
+            const size = pageNoLimit ? Math.max(1, rowListCount) : Math.max(1, Math.min(100, Number(pageSize) || 20))
+            rowListPageMaxIndex = Math.max(0, Math.ceil(rowListCount / size) - 1)
+            rowListPageIndex = Math.max(0, Math.min(rowListPageMaxIndex, Number(pageIndex) || 0))
+            rowListPageSize = size
+            rowList = rowList.slice(rowListPageIndex * size, (rowListPageIndex + 1) * size)
+            rowListPageRangeLow = rowList.length ? rowListPageIndex * size + 1 : 0
+            rowListPageRangeHigh = rowListPageIndex * size + rowList.length
             clientOptions = Object.keys(clients).filter((id) => id).map((id) => ({key: id, text: clients[id]})).sort((a, b) => a.text.localeCompare(b.text))
             projectOptions = Object.keys(projects).map((id) => ({key: id, text: projects[id]})).sort((a, b) => a.text.localeCompare(b.text))
         ]]></script></actions>
@@ -813,7 +832,9 @@ along with this software (see the LICENSE.md file). If not, see
             PAYROLL_VIEW (else amountText says payroll sets it), and changed (canChange) only with PAYROLL_EDIT; a costing rate is
             never changed here. A client or worker rate of no project is an organization's (SEC-BOS-101): listed only for a user of
             that organization, or shared by every organization (no organization), which an administrator of every project
-            (allProjects) alone changes; an employee's pay rate stays payroll's. counts: the rows of each list the user reads.</description>
+            (allProjects) alone changes; an employee's pay rate stays payroll's. counts: the rows of each list the user reads.
+            At most rateLimit (5,000) rates are read, newest first within each project, person and work type; capped says more
+            matched, so the list and its counts are of those read (Big-Reviews1 4.8).</description>
         <in-parameters>
             <parameter name="ratePurposeEnumId" default-value="RaprClient"/>
             <parameter name="rootWorkEffortId"/>
@@ -827,6 +848,8 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters>
             <parameter name="rowList" type="List"/>
             <parameter name="counts" type="Map"/>
+            <parameter name="capped" type="Boolean"/>
+            <parameter name="rateLimit" type="Integer"/>
         </out-parameters>
         <actions><script><![CDATA[
             rowList = []; counts = {}
@@ -861,11 +884,15 @@ along with this software (see the LICENSE.md file). If not, see
             if (emplPositionClassId) conds.push(cf.makeCondition('emplPositionClassId', 'equals', emplPositionClassId))
             if (rateTypeEnumId) conds.push(cf.makeCondition('rateTypeEnumId', 'equals', rateTypeEnumId))
             const rows = []
+            rateLimit = 5000
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
+                // one more than the limit, so a cut list says so
                 for (const rate of ec.entity.find('mantle.humanres.rate.RateAmount').condition(cf.makeCondition(conds, 'and')).orderBy('workEffortId').orderBy('partyId')
-                        .orderBy('workTypeEnumId').orderBy('-fromDate').limit(5000).list()) rows.push(rate)
+                        .orderBy('workTypeEnumId').orderBy('-fromDate').limit(rateLimit + 1).list()) rows.push(rate)
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
+            capped = rows.length > rateLimit
+            if (capped) rows.length = rateLimit
             const enumText = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : ''
             // the labor costing rates the user reads: the shared ones and those of their organizations (mantle.humanres.RateServices
             // find#CostingRates' scope; an organization's row of another organization is left out)
