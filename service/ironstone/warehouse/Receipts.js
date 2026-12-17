@@ -81,15 +81,24 @@ function receiptQuery(userScope, p) {
     return query
 }
 // Each receipt's expected, accepted, rejected and due quantity and its orders, from its sources and receipts in two queries.
+// The due is each product's own (expected less handled, none below zero) added up, so more of one product received does
+// not hide another still due.
 function progressOf(shipmentIds) {
-    const progress = new Map(shipmentIds.map(id => [id, {expected: 0, accepted: 0, rejected: 0, orderIds: new Set()}]))
+    const progress = new Map(
+        shipmentIds.map(id => [id, {expected: 0, accepted: 0, rejected: 0, due: 0, orderIds: new Set(), products: new Map()}])
+    )
     if (!shipmentIds.length) return progress
+    const product = (row, productId) => {
+        if (!row.products.has(productId)) row.products.set(productId, {expected: 0, handled: 0})
+        return row.products.get(productId)
+    }
     for (const source of Array.from(
         find("mantle.shipment.ShipmentItemSource").condition("shipmentId", "in", shipmentIds).list()
     )) {
         if (source.statusId === "SisCancelled") continue
         const row = progress.get(source.shipmentId)
         row.expected += number(source.quantity)
+        product(row, source.productId).expected += number(source.quantity)
         if (source.orderId) row.orderIds.add(source.orderId)
         if (source.returnId) row.orderIds.add(source.returnId)
     }
@@ -99,14 +108,17 @@ function progressOf(shipmentIds) {
         const row = progress.get(receipt.shipmentId)
         row.accepted += number(receipt.quantityAccepted)
         row.rejected += number(receipt.quantityRejected)
+        product(row, receipt.productId).handled += number(receipt.quantityAccepted) + number(receipt.quantityRejected)
     }
+    for (const row of progress.values())
+        for (const line of row.products.values()) row.due += Math.max(0, line.expected - line.handled)
     return progress
 }
 function receiptRow(shipment, progress, names, statuses, facilityNames) {
     const expectedDay = shipment.estimatedArrivalDate
         ? warehouse.facilityDay(shipment.estimatedArrivalDate, shipment.destinationFacilityId)
         : ""
-    const due = Math.max(0, progress.expected - progress.accepted - progress.rejected)
+    const due = progress.due
     const open = openStatuses.includes(shipment.statusId)
     return {
         shipmentId: shipment.shipmentId,

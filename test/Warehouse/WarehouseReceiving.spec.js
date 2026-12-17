@@ -229,6 +229,42 @@ feature("Finish closes the remainder with a reason and delivers the receipt; the
     }
 })
 
+feature("Receipts' due counts each product's shortage: more of one product received does not hide another still due", {
+    when() {
+        const shortOrderId = withAuthzOff(() =>
+            purchaseOrder([
+                [productId, 2],
+                ["BOSS_WH_SERIAL", 2]
+            ])
+        )
+        const parameters = {sourceType: "purchase", orderPart: shortOrderId + ":01", facilityId: "ZIRET_WH"}
+        const made = asUser("warehouse.receive", () =>
+            post("Receiving/Receipts/ensureReceipt", Object.assign({operationKey: key()}, parameters))
+        )
+        const shipmentId = receiptOf(shortOrderId)
+        // four of the two expected rejected beyond any tolerance (a rejection needs no asset), none of the serial item
+        withAuthzOff(() =>
+            call("create#mantle.product.receipt.AssetReceipt", {
+                shipmentId,
+                productId,
+                quantityAccepted: 0,
+                quantityRejected: 4,
+                rejectionReasonEnumId: "ArjDamaged",
+                receivedDate: ec.user.nowTimestamp
+            })
+        )
+        const found = asUser("warehouse.read", () =>
+            invoke("ironstone.warehouse.ReceiptServices.get#Receipts", {facilityId: "ZIRET_WH", text: shipmentId})
+        )
+        return {made, row: Array.from(found.receiptRows || []).find(row => row.shipmentId === shipmentId)}
+    },
+    then({made, row}) {
+        made == ""
+        row.expectedQuantity == 4
+        row.rejectedQuantity == 4
+        row.dueQuantity == 2
+    }
+})
 feature("Supplier360 in Warehouse shows the supplier's receipts and rejections with no prices; Handheld mounts Receive", {
     when() {
         return asUser("warehouse.receive", () => ({
