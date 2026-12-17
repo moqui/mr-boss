@@ -1,0 +1,15 @@
+{
+  "cacheHit": 0.646,
+  "invented": 0,
+  "passAt1": 1.0,
+  "profile": "replay",
+  "runs": 1,
+  "tasks": {
+    "calendar/find-a-free-hour-for-three-people": {
+      "passAt1": 1.0,
+      "tokens": 15388
+    }
+  },
+  "tokens": 15388,
+  "wrongCalls": 0.0
+}

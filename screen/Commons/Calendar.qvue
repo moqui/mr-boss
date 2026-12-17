@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     Marketing/Calendar.xml: its campaign windows, scheduled sends, automation milestones and publication dates (kinds campaign, send,
     automation and publication, read only, each opening its record) beside the events Marketing offers, the one kind a drag moves. -->
 <template><div class="boss-calendar">
-    <m-screen-context record-entity="mantle.work.effort.WorkEffort" :record-id="contextRecordId" :title="contextTitle"></m-screen-context>
+    <m-screen-context record-entity="mantle.work.effort.WorkEffort" :record-id="contextRecordId" :title="contextTitle" :state="contextState"></m-screen-context>
 
     <template v-if="!subActive">
     <div class="row no-wrap items-start">
@@ -870,6 +870,12 @@ module.exports = {
             return out;
         },
         contextRecordId() { return this.pop.open && this.pop.event ? this.pop.event.workEffortId : (this.project && this.project.workEffortId ? this.project.workEffortId : ''); },
+        // what an agent is told of the calendar with each message: the days and the view shown, and the event opened
+        contextState() {
+            if (this.subActive) return {};
+            const event = this.pop.open ? this.pop.event : null;
+            return { view: this.shownView, from: this.range ? this.range.start : '', to: this.range ? this.range.end : '', eventId: event ? event.workEffortId : '', instanceStart: event && event.isRecurring ? event.instanceStart || '' : '' };
+        },
         contextTitle() { return this.pop.open && this.pop.event ? this.pop.event.name : (this.project ? this.project.workEffortName + ' · ' : '') + (this.resource ? this.resource.title + ' · ' : '') + this.t('Calendar') + (this.rangeTitle ? ': ' + this.rangeTitle : ''); },
         // a project's or the work centers' calendar: no rail, no search, no menu of the user's calendars
         fixedView() { return !!(this.project || this.resource); },

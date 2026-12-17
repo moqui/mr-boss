@@ -121,13 +121,15 @@ along with this software (see the LICENSE.md file). If not, see
             party the user may reach (SEC-BOS-88: Mantle's PartyReach.js visibleParties, the rule add#Attendees' finds keep and
             the staff reach rule): any other is "not found" and nothing is made.</description>
         <in-parameters>
-            <parameter name="workEffortName" required="true"/>
+            <parameter name="invite" type="Boolean" default="true"><description>false leaves the invitations to the caller, who has
+                more to say in them (create#QuickEvent: the place, the room, the repeat)</description></parameter>
+            <parameter name="workEffortName" required="true" allow-html="any"/>
             <parameter name="estimatedStartDate" type="Timestamp" required="true"/>
             <parameter name="estimatedCompletionDate" type="Timestamp"/>
             <parameter name="allDay"><description>Y for an all-day event (allDayStart and allDayEnd)</description></parameter>
             <parameter name="calendarId"/>
             <parameter name="attendeePartyIds" type="List"><parameter name="partyId"/></parameter>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="recordEntity"/>
             <parameter name="recordId"/>
         </in-parameters>
@@ -182,13 +184,15 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.PaletteServices.get#RecordLink" out-map="linkOut" in-map="{docType:'MantleEvent', id:workEffortId}"/>
             <set field="url" from="linkOut.url"/>
             <script><![CDATA[
-                // the invitations stand alone: one that fails is logged, the event stays
-                if (attendees.length) {
+                // the invitations stand alone: one that fails is logged, the event stays, and the message says who got none
+                let notInvited = []
+                if (invite && attendees.length) {
                     ec.message.pushErrors()
                     try {
-                        ec.service.sync().name('mantle.work.EventServices.send#EventInvitations').parameters({workEffortId: workEffortId,
+                        const sent = ec.service.sync().name('mantle.work.EventServices.send#EventInvitations').parameters({workEffortId: workEffortId,
                             partyIdList: attendees, eventUrl: url}).call()
                         if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+                        notInvited = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js').notInvited(sent?.skippedList)
                     } catch (err) {
                         ec.logger.warn(`Event ${workEffortId}: the invitations were not sent: ${err && err.message ? err.message : err}`)
                     } finally {
@@ -196,7 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
                         ec.message.popErrors()
                     }
                 }
-                message = ec.resource.expand('Event created: ${workEffortName}', '', {workEffortName: workEffortName})
+                message = [ec.resource.expand('Event created: ${workEffortName}', '', {workEffortName: workEffortName}), ...notInvited].join(' · ')
             ]]></script>
         </actions>
     </service>

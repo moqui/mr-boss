@@ -40,17 +40,17 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.projects.PlanningServices.get#ProjectCalendarEvents').parameters({rootWorkEffortId: ec.context.get('projectTabId') || workEffortId || '',
-                start: start || '', end: end || ''}).call() || {}
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {eventList: out.eventList || [], failedSources: out.failedSources || [], skippedCalendarIdList: []})
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.project.events({start, end})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : out)
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
     <transition name="eventSummary" method="get" read-only="true">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#EventSummary').parameters({workEffortId: eventWorkEffortId || ec.context.get('workEffortId') || '',
-                instanceStart: instanceStart || null}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() || !out.visible ? {visible: false} : {visible: true, event: out.event})
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const event = places.project.summary(eventWorkEffortId || ec.context.get('workEffortId'), instanceStart)
+            ec.web.sendJsonResponse(event ? {visible: true, event} : {visible: false})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -64,15 +64,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a new meeting of the project's team, linked to the project -->
     <transition name="createEvent">
         <actions><script><![CDATA[
-            const projectId = ec.context.get('projectTabId') || ''
-            ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: projectId, need: 'update'}).call()
-            if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
-            const out = ec.service.sync().name('ironstone.commons.CalendarServices.create#QuickEvent').parameters({workEffortName: workEffortName || '',
-                start: start || '', end: end || null, allDay: allDay || 'N', calendarId: calendarId || null, facilityId: facilityId || null,
-                attendeePartyIds: attendeePartyIds || null, repeat: repeat || null, reminderMinutes: reminderMinutes ?? null, location: location || null,
-                description: description || null}).call() || {}
-            if (!ec.message.hasError()) ec.service.sync().name('mantle.work.WorkEffortServices.link#WorkEffortRecord').parameters({workEffortId: out.workEffortId,
-                recordEntityName: 'mantle.work.effort.WorkEffort', recordId: projectId}).call()
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.project.create({workEffortName, start, end, allDay, calendarId, facilityId,
+                attendeePartyIds, repeat, reminderMinutes, location, description})
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : Object.assign({workEffortId: out.workEffortId, url: out.url, messageInfos: [{type: 'success',
                 message: out.message, link: out.url, linkText: ec.l10n.localize('Open')}].concat((out.warningList || []).map((text) => ({type: 'warning', message: text})))},
                 andOpen === 'Y' && out.url ? {screenUrl: out.url} : {}))
@@ -89,13 +83,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: out.message}]})
                 return
             }
-            ec.service.sync().name('ironstone.commons.CalendarServices.get#EventAccessInfo').parameters({workEffortId: id, need: 'edit'}).call()
-            if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
-            const theScope = scope || 'all'
-            const out = ec.service.sync().name('mantle.work.EventServices.update#EventOccurrence').parameters({workEffortId: id,
-                instanceStart: instanceStart || null, scope: theScope, start: start || null, end: end || null, allDay: allDay || null,
-                notify: notify || 'N', eventUrl: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(id),
-                allowConflicts: allowConflicts === 'Y' || allowConflicts === 'true'}).call()
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.project.move({workEffortId: id, instanceStart, scope, start, end, allDay, notify, allowConflicts})
             if (ec.message.hasError()) { ec.web.sendJsonResponse({bookingClash: / is booked then: /.test(ec.message.getErrorsString())}); return }
             ec.web.sendJsonResponse({targetWorkEffortId: out.targetWorkEffortId, messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>
@@ -115,12 +104,24 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="respond">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.commons.CalendarServices.respond#Invitation').parameters({workEffortId: ec.context.get('eventWorkEffortId') || '',
-                response: response || '', message: message || null}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.resultMessage}]})
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.project.respond({workEffortId: ec.context.get('eventWorkEffortId'), response, message})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.resultMessage}]
+                .concat(out.warning ? [{type: 'warning', message: out.warning}] : [])})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+
+    <!-- what an agent does here, as on Commons' calendar (CalendarTools.js) -->
+    <agent-skill><![CDATA[
+        The calendar of one project: its meetings, milestones, releases, sprints and work items by due day. A new event is a meeting linked to the project.
+        Only events move here; a milestone or a work item has its day on the screen it names. Times are by the user's clock, in the zone that each answer names.
+        One of a repeating event is named by its eventId and its instanceStart.
+    ]]></agent-skill>
+    <agent-tool-include name="calendar_read" location="component://mr-boss/screen/Commons/Calendar.xml"/>
+    <agent-tool-include name="event_create" location="component://mr-boss/screen/Commons/Calendar.xml"/>
+    <agent-tool-include name="event_move" location="component://mr-boss/screen/Commons/Calendar.xml"/>
+    <agent-tool-include name="event_respond" location="component://mr-boss/screen/Commons/Calendar.xml"/>
 
     <widgets>
         <render-mode>
