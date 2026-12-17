@@ -14,6 +14,7 @@ const choiceLimit = 30
 const ruleLimit = 500
 // the rules read to find those below minimum, before the list's cap (Big-Reviews1 3.5)
 const belowScanLimit = 5000
+const idChunk = 500
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const blank = value => value == null || String(value).trim() === ""
 const yes = value => value === true || value === "true" || value === "Y"
@@ -162,14 +163,13 @@ function findRules(p) {
     const scanLimit = belowOnly ? belowScanLimit : ruleLimit
     const ruleRows = Array.from(query.orderBy("facilityId").orderBy("productId").limit(scanLimit).list())
     const productIds = Array.from(new Set(ruleRows.map(row => row.productId)))
-    const products = new Map(
-        productIds.length
-            ? Array.from(find("mantle.product.Product").condition("productId", "in", productIds).list()).map(row => [
-                  row.productId,
-                  row
-              ])
-            : []
-    )
+    // read 500 ids a query: a database may refuse a longer IN list (Oracle takes 1,000)
+    const products = new Map()
+    for (let start = 0; start < productIds.length; start += idChunk)
+        for (const row of find("mantle.product.Product")
+            .condition("productId", "in", productIds.slice(start, start + idChunk))
+            .list())
+            products.set(row.productId, row)
     // the facility owner's available to promise, which decides below minimum, and its stock on hand (Mantle's
     // get#ReorderStates, as Warehouse reads them; Big-Reviews1 3.5)
     const stateRows = ruleRows.length
