@@ -17,6 +17,7 @@ const marketingAccess = ec.resource.script("component://mr-mantle/service/mantle
 const segments = () => ec.resource.script("component://mr-mantle/service/mantle/marketing/MarketingSegments.js")
 const {find, one, denied} = lib
 const access = lib.access
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
 const rootLocation = "component://mr-boss/screen/Marketing.xml"
 const areaLocation = area => "component://mr-boss/screen/Marketing/" + area + ".xml"
@@ -66,47 +67,14 @@ const areaReads = {
 }
 
 // ===== scope =====
-// The user's screen authorizations, read directly (as Sales.js): screenAuthz reads the groups' rows once, and screenGrants picks
-// a screen's from them (ALWAYS over DENY over ALLOW).
-function screenAuthz(groupIds) {
-    return Array.from(
-        find("moqui.security.ArtifactAuthzCheckView")
-            .condition("userGroupId", "in", groupIds)
-            .condition("artifactTypeEnumId", "AT_XML_SCREEN")
-            .condition("authzActionEnumId", "in", ["AUTHZA_ALL", "AUTHZA_VIEW"])
-            .list()
-    )
-}
-function screenGrants(location, authzRows) {
-    const grants = authzRows.filter(row =>
-        row.nameIsPattern === "Y" ? new RegExp("^(?:" + row.artifactName + ")$").test(location) : row.artifactName === location
-    )
-    const always = grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALWAYS")
-    const allowed = always.length
-        ? always
-        : grants.some(row => row.authzTypeEnumId === "AUTHZT_DENY")
-          ? []
-          : grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALLOW")
-    return {found: grants.length > 0, allowed, always: always.length > 0}
-}
-function rootGrants() {
-    const none = {read: false, authzRows: []}
-    if (!ec.user.userId || ec.user.hasPermission("PROJECT_CLIENT")) return none
-    if (access.systemAdmin()) return {read: true, authzRows: [], systemAdmin: true}
-    const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-    if (!groupIds.length) return none
-    const authzRows = screenAuthz(groupIds)
-    const root = screenGrants(rootLocation, authzRows)
-    return {read: root.allowed.length > 0, rootAlways: root.always, authzRows}
-}
-// An area's grant: the root's ALWAYS (the Marketing administrator's, ADMIN's) passes every area below it; otherwise the area's own
-// rows decide when it has any, else the root's.
-function areaGrant(grants, area) {
-    if (!grants.read) return false
-    if (grants.systemAdmin || grants.rootAlways) return true
-    const found = screenGrants(areaLocation(area), grants.authzRows)
-    return found.found ? found.allowed.length > 0 : true
-}
+// The user's screen authorizations and their grants of the root and its areas, BOSS's one app access check (shared/AppAccess.js,
+// Big-Reviews1 2.4): read directly so an inherited or disabled authorization cannot widen them, always-allow over deny over
+// allow as the framework decides, and a grant the framework does not count for the user (turned off for agents) opening nothing.
+// An area's grant: the root's always-allow (the Marketing administrator's, ADMIN's) passes every area below it; otherwise the
+// area's own rows decide when it has any, else the root's.
+const {screenAuthz, screenGrants} = appAccess
+const rootGrants = () => appAccess.rootGrants(rootLocation)
+const areaGrant = (grants, area) => appAccess.areaGrant(grants, areaLocation(area))
 
 // The scope of the current user: the root grant, Mantle's marketing scope and the areas. Without the root grant nothing of
 // Mantle's scope is read.

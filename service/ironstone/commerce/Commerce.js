@@ -17,6 +17,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const words = () => ec.resource.script("component://mr-mantle/service/mantle/public/PublicWords.js")
 const {find, one, rows, denied, call} = lib
 const access = lib.access
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
 const rootLocation = "component://mr-boss/screen/Commerce.xml"
 const areaLocation = area => "component://mr-boss/screen/Commerce/" + area + ".xml"
@@ -61,30 +62,12 @@ const areas = {
 }
 
 // ===== scope =====
-// The user's authorizations on a Commerce screen, read directly so disabled or inherited artifact authorization cannot
-// widen them (as CustomerService.js): screenAuthz reads the groups' screen authorizations once, and screenGrants picks a
-// screen's from them (ALWAYS over DENY over ALLOW).
-function screenAuthz(groupIds) {
-    return Array.from(
-        find("moqui.security.ArtifactAuthzCheckView")
-            .condition("userGroupId", "in", groupIds)
-            .condition("artifactTypeEnumId", "AT_XML_SCREEN")
-            .condition("authzActionEnumId", "in", ["AUTHZA_ALL", "AUTHZA_VIEW"])
-            .list()
-    )
-}
-function screenGrants(location, authzRows) {
-    const grants = authzRows.filter(row =>
-        row.nameIsPattern === "Y" ? new RegExp("^(?:" + row.artifactName + ")$").test(location) : row.artifactName === location
-    )
-    const always = grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALWAYS")
-    const allowed = always.length
-        ? always
-        : grants.some(row => row.authzTypeEnumId === "AUTHZT_DENY")
-          ? []
-          : grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALLOW")
-    return {found: grants.length > 0, allowed}
-}
+// The user's screen authorizations and their grants of the root and its areas, BOSS's one app access check (shared/AppAccess.js,
+// Big-Reviews1 2.4): read directly so an inherited or disabled authorization cannot widen them, always-allow over deny over
+// allow as the framework decides (an always-allow on the root passes every area below it), and a grant the framework does not
+// count for the user (turned off for agents) opening nothing. An area's own rows decide when it has any, else the root's.
+const {screenAuthz, screenGrants} = appAccess
+const areaGrant = (grants, area) => appAccess.areaGrant(grants, areaLocation(area))
 // Only a system administrator, or an authorization whose filter sets name MANTLE_ACTIVE_ORG (the administrator group's) held
 // with COMMERCE_ALL_ORGANIZATIONS (Mantle's store scope widens on it, so the choices here are never stores Mantle refuses;
 // P6 review, F-P6-3), reaches every organization (the active one when there is one); any other grant is limited to the
@@ -92,26 +75,12 @@ function screenGrants(location, authzRows) {
 // deployment that gives the root and not the read opens nothing. A Projects client contact (PROJECT_CLIENT) never opens Commerce, and a PASS public
 // account holds no BOSS group.
 function rootGrants() {
-    const none = {read: false, unrestricted: false, authzRows: []}
-    if (!ec.user.userId || ec.user.hasPermission("PROJECT_CLIENT")) return none
-    if (access.systemAdmin()) return {read: true, unrestricted: true, authzRows: [], systemAdmin: true}
-    const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-    if (!groupIds.length) return none
-    const authzRows = screenAuthz(groupIds)
-    const root = screenGrants(rootLocation, authzRows)
-    if (!root.allowed.length || !access.has(capabilityPermissions.view)) return none
-    const activeOrg = authzId =>
-        rows("moqui.security.ArtifactAuthzFilter", {artifactAuthzId: authzId}).some(
-            row => row.entityFilterSetId === "MANTLE_ACTIVE_ORG"
-        )
-    const unrestricted = root.allowed.some(row => activeOrg(row.artifactAuthzId)) && access.has("COMMERCE_ALL_ORGANIZATIONS")
-    return {read: true, unrestricted, authzRows}
-}
-function areaGrant(grants, area) {
-    if (!grants.read) return false
-    if (grants.systemAdmin) return true
-    const found = screenGrants(areaLocation(area), grants.authzRows)
-    return found.found ? found.allowed.length > 0 : true
+    const grants = appAccess.rootGrants(rootLocation)
+    if (grants.systemAdmin) return Object.assign(grants, {unrestricted: true})
+    if (!grants.read || !access.has(capabilityPermissions.view))
+        return Object.assign(grants, {read: false, rootAlways: false, unrestricted: false, authzRows: []})
+    const unrestricted = appAccess.activeOrganizationRows(grants.allowed).length > 0 && access.has("COMMERCE_ALL_ORGANIZATIONS")
+    return Object.assign(grants, {unrestricted})
 }
 // The stores of the user's current StoreStaff rows (§4), or null when there are none and the user works every store of
 // their organizations. A system administrator is never limited.
@@ -748,23 +717,9 @@ const ownerScreens = {
     paymentMethods: {path: "Accounting/Settings/PaymentMethods", url: "/qapps/Accounting/Settings/PaymentMethods"},
     taxAuthorities: {path: "Accounting/Tax/TaxAuthorities", url: "/qapps/Accounting/Tax/TaxAuthorities"}
 }
-// Whether the user may open a screen: its app root allowed to one of their groups, and each level below it allowed where a
-// group's authorization names it (ALWAYS over DENY over ALLOW), read directly as screenGrants does; a system administrator
-// opens every one; a Projects client contact none.
-function mayOpenScreen(path) {
-    if (!ec.user.userId || ec.user.hasPermission("PROJECT_CLIENT")) return false
-    if (access.systemAdmin()) return true
-    const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-    if (!groupIds.length) return false
-    const authzRows = screenAuthz(groupIds)
-    const parts = path.split("/")
-    for (let depth = 1; depth <= parts.length; depth++) {
-        const found = screenGrants("component://mr-boss/screen/" + parts.slice(0, depth).join("/") + ".xml", authzRows)
-        if (depth === 1 && !found.allowed.length) return false
-        if (depth > 1 && found.found && !found.allowed.length) return false
-    }
-    return true
-}
+// Whether the user may open a screen path, as the framework checks the path (shared/AppAccess.js mayOpen): a system administrator
+// opens every one, a Projects client contact none.
+const mayOpenScreen = path => appAccess.mayOpen(path)
 // ownerLinks: the owners' screens the user may open, each its address (with the organization when given), else null.
 function ownerLinks(p) {
     required()

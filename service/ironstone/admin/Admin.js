@@ -17,6 +17,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const {find, one, rows, denied, call} = lib
 const access = lib.access
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
 const rootLocation = "component://mr-boss/screen/Admin.xml"
 // the settings index, which BOSS_USERS may open without the Admin root (impl-admin F46): a non-inheritable ALLOW on it alone
@@ -95,88 +96,24 @@ const areas = {
 }
 
 // ===== scope =====
-// The user's authorizations on screens, read directly so disabled or inherited artifact authorization cannot widen them (as
-// Commerce.js): screenAuthz reads the groups' screen authorizations once, and screenGrants picks a screen's from them (ALWAYS
-// over DENY over ALLOW).
-function screenAuthz(groupIds) {
-    return Array.from(
-        find("moqui.security.ArtifactAuthzCheckView")
-            .condition("userGroupId", "in", groupIds)
-            .condition("artifactTypeEnumId", "AT_XML_SCREEN")
-            .condition("authzActionEnumId", "in", ["AUTHZA_ALL", "AUTHZA_VIEW"])
-            .list()
-    )
-}
-function screenGrants(location, authzRows) {
-    const grants = authzRows.filter(row =>
-        row.nameIsPattern === "Y" ? new RegExp("^(?:" + row.artifactName + ")$").test(location) : row.artifactName === location
-    )
-    const always = grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALWAYS")
-    const allowed = always.length
-        ? always
-        : grants.some(row => row.authzTypeEnumId === "AUTHZT_DENY")
-          ? []
-          : grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALLOW")
-    return {found: grants.length > 0, allowed}
-}
-// Whether a path of screens opens to the user's own groups, as the framework decides a screen path (authz.rs is_permitted):
-// an ALWAYS on a screen opens it and, inheritable, every screen below; a DENY refuses its screen and any ALLOW below it; the
-// last screen needs an ALLOW or ALWAYS of its own, or one inherited from the screen above it.
-function pathOpens(locations, authzRows) {
-    let inherited = null
-    let denied = false
-    for (const [index, location] of locations.entries()) {
-        const last = index === locations.length - 1
-        if (inherited?.inheritable && inherited.type === "AUTHZT_ALWAYS") return true
-        const grants = authzRows.filter(row =>
-            row.nameIsPattern === "Y"
-                ? new RegExp("^(?:" + row.artifactName + ")$").test(location)
-                : row.artifactName === location
-        )
-        const own =
-            grants.find(row => row.authzTypeEnumId === "AUTHZT_ALWAYS") ||
-            grants.find(row => row.authzTypeEnumId === "AUTHZT_DENY") ||
-            (denied ? null : grants.find(row => row.authzTypeEnumId === "AUTHZT_ALLOW"))
-        if (own) {
-            if (own.authzTypeEnumId === "AUTHZT_DENY") denied = true
-            if (last) return own.authzTypeEnumId !== "AUTHZT_DENY"
-            inherited = {type: own.authzTypeEnumId, inheritable: own.inheritAuthz === "Y"}
-        } else if (last) {
-            return !!inherited?.inheritable && inherited.type !== "AUTHZT_DENY"
-        } else if (!inherited?.inheritable) {
-            inherited = null
-        }
-    }
-    return false
-}
+// The user's screen authorizations and their grants of the root and its areas, BOSS's one app access check (shared/AppAccess.js,
+// Big-Reviews1 2.4): read directly so an inherited or disabled authorization cannot widen them, always-allow over deny over
+// allow as the framework decides (an always-allow on the root passes every area below it), and a grant the framework does not
+// count for the user (turned off for agents) opening nothing. An area's own rows decide when it has any, else the root's.
+const {screenAuthz, screenGrants} = appAccess
+const areaGrant = (grants, area) => appAccess.areaGrant(grants, areaLocation(area))
 
 // Only a system administrator, or an authorization whose filter sets name MANTLE_ACTIVE_ORG with ADMIN_ALL_ORGANIZATIONS,
 // administers every organization (the active one when there is one); any other grant is limited to the user's organizations,
 // so a grant set up without filters fails closed. A Projects client contact (PROJECT_CLIENT) never opens Admin, and a PASS
 // public account holds no BOSS group.
 function rootGrants() {
-    const none = {read: false, unrestricted: false, authzRows: []}
-    if (!ec.user.userId || ec.user.hasPermission("PROJECT_CLIENT")) return none
-    if (access.systemAdmin()) return {read: true, unrestricted: true, authzRows: [], systemAdmin: true}
-    const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-    if (!groupIds.length) return none
-    const authzRows = screenAuthz(groupIds)
-    const root = screenGrants(rootLocation, authzRows)
-    if (!root.allowed.length) return Object.assign(none, {authzRows})
-    const activeOrg = authzId =>
-        rows("moqui.security.ArtifactAuthzFilter", {artifactAuthzId: authzId}).some(
-            row => row.entityFilterSetId === "MANTLE_ACTIVE_ORG"
-        )
+    const grants = appAccess.rootGrants(rootLocation)
+    if (!grants.read || grants.systemAdmin) return Object.assign(grants, {unrestricted: grants.systemAdmin})
     // every organization only with ADMIN_ALL_ORGANIZATIONS too (seeded on ADMIN), as Accounting's and Commerce's; else the user's own
     // organizations, the active one when one is (SEC-BAP-86)
-    const unrestricted = root.allowed.some(row => activeOrg(row.artifactAuthzId)) && access.has("ADMIN_ALL_ORGANIZATIONS")
-    return {read: true, unrestricted, authzRows}
-}
-function areaGrant(grants, area) {
-    if (!grants.read) return false
-    if (grants.systemAdmin) return true
-    const found = screenGrants(areaLocation(area), grants.authzRows)
-    return found.found ? found.allowed.length > 0 : true
+    const unrestricted = appAccess.activeOrganizationRows(grants.allowed).length > 0 && access.has("ADMIN_ALL_ORGANIZATIONS")
+    return Object.assign(grants, {unrestricted})
 }
 // A framework app the user's own groups open (System, Tools, Dashboards), by its own grant only: an Admin grant never
 // opens it (impl-admin F2).
@@ -202,11 +139,7 @@ function destinationOpens(grants, path) {
         .replace(/^\/+|\/+$/g, "")
     const app = appRoutes.find(([prefix]) => route === prefix || route.startsWith(prefix + "/"))
     if (app) return appGrant(grants, app[1])
-    const parts = route.split("/")
-    return pathOpens(
-        parts.map((_, index) => "component://mr-boss/screen/" + parts.slice(0, index + 1).join("/") + ".xml"),
-        grants.authzRows || []
-    )
+    return appAccess.mayOpen(route, grants.authzRows || [])
 }
 // A BOSS user without Admin to whom the settings index alone is granted (impl-admin F46): its own ALLOW on SettingsHome.
 function settingsIndexOnly(userScope) {

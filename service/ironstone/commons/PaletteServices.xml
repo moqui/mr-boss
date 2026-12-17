@@ -374,18 +374,12 @@ along with this software (see the LICENSE.md file). If not, see
                 icon = 'sym_o_rate_review'
                 return
             }
-            // whether the user may open IronStone Projects: an authorization of the user's groups on its root, with no deny (People
-            // P10: or on another screen, People's time area)
-            const mayOpenProjects = (root = 'component://mr-boss/screen/Projects.xml') => {
+            // whether the user may open IronStone Projects (People P10: or People's time area): BOSS's one app access check, on the
+            // user's own grants (shared/AppAccess.js mayOpen, a path under mr-boss's screens)
+            const mayOpenProjects = (path = 'Projects') => {
                 if (!ec.user.userId) return false
                 try {
-                    const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-                    const rows = Array.from(ec.entity.find('moqui.security.ArtifactAuthzCheckView').condition('userGroupId', 'in', groupIds)
-                            .condition('artifactTypeEnumId', 'AT_XML_SCREEN').condition('authzActionEnumId', 'in', ['AUTHZA_ALL', 'AUTHZA_VIEW'])
-                            .disableAuthz().list()).filter((row) => row.nameIsPattern === 'Y' ? new RegExp(`^(?:${row.artifactName})$`).test(root)
-                                    : row.artifactName === root)
-                    return rows.some((row) => row.authzTypeEnumId === 'AUTHZT_ALLOW' || row.authzTypeEnumId === 'AUTHZT_ALWAYS')
-                            && !rows.some((row) => row.authzTypeEnumId === 'AUTHZT_DENY')
+                    return ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen(path)
                 } catch (err) {
                     ec.logger.error(`Record link of ${type || recordEntityName} ${id}: the Projects authorization of user ${ec.user.userId} was not read: ${err}`)
                     return false
@@ -395,7 +389,7 @@ along with this software (see the LICENSE.md file). If not, see
             // People's time area for a People user or a self-service employee (impl-people P10: the same screen mounted there)
             if (!type && recordEntityName === 'mantle.work.time.Timesheet') {
                 url = mayOpenProjects() ? '/qapps/Projects/Time/TimesheetDetail?timesheetId=' + q
-                        : mayOpenProjects('component://mr-boss/screen/People.xml') || mayOpenProjects('component://mr-boss/screen/People/Time.xml')
+                        : mayOpenProjects('People') || mayOpenProjects('People/Time')
                         ? '/qapps/People/Time/TimesheetDetail?timesheetId=' + q : null
                 icon = 'sym_o_schedule'
                 return
@@ -405,7 +399,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (type === 'MantleTimesheetWeek') {
                 const week = '/Time/MyTime?weekDate=' + q
                 url = mayOpenProjects() ? '/qapps/Projects' + week
-                        : mayOpenProjects('component://mr-boss/screen/People.xml') || mayOpenProjects('component://mr-boss/screen/People/Time.xml')
+                        : mayOpenProjects('People') || mayOpenProjects('People/Time')
                         ? '/qapps/People' + week : null
                 icon = 'sym_o_schedule'
                 return

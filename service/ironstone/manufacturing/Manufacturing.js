@@ -10,6 +10,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const {find, one, rows, denied, call} = lib
 const access = lib.access
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
 const rootLocation = "component://mr-boss/screen/Manufacturing.xml"
 // the user preference of the selected plant; it never widens the scope
@@ -47,50 +48,20 @@ const capabilityPermissions = {
 }
 
 // ===== scope =====
-// The user's authorizations on the Manufacturing root, read directly so disabled or inherited artifact authorization cannot
+// The user's authorizations on the Manufacturing root (BOSS's one app access check, shared/AppAccess.js), read directly so disabled or
+// inherited artifact authorization cannot
 // widen them: whether they may open Manufacturing and whether they work in every plant. Only a system administrator, or an
 // authorization whose filter sets name MANTLE_ACTIVE_ORG and have no Facility filter, held with FACILITY_ALL_ORGANIZATIONS, reaches every
 // plant; any other grant is limited to the user's organizations (MANTLE_USER_ORG's ownerPartyId in filterOrgIds), so a
 // grant set up without filters fails closed. As Warehouse.js's rootGrants.
 function rootGrants() {
-    if (!ec.user.userId || ec.user.hasPermission("PROJECT_CLIENT")) return {read: false, unrestricted: false}
-    if (access.systemAdmin()) return {read: true, unrestricted: true}
-    const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-    if (!groupIds.length) return {read: false, unrestricted: false}
-    const grants = Array.from(
-        find("moqui.security.ArtifactAuthzCheckView")
-            .condition("userGroupId", "in", groupIds)
-            .condition("artifactTypeEnumId", "AT_XML_SCREEN")
-            .condition("authzActionEnumId", "in", ["AUTHZA_ALL", "AUTHZA_VIEW"])
-            .list()
-    ).filter(row =>
-        row.nameIsPattern === "Y"
-            ? new RegExp("^(?:" + row.artifactName + ")$").test(rootLocation)
-            : row.artifactName === rootLocation
-    )
-    const always = grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALWAYS")
-    const allowed = always.length
-        ? always
-        : grants.some(row => row.authzTypeEnumId === "AUTHZT_DENY")
-          ? []
-          : grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALLOW")
-    if (!allowed.length) return {read: false, unrestricted: false}
-    const everyPlant = authzId => {
-        const setIds = rows("moqui.security.ArtifactAuthzFilter", {artifactAuthzId: authzId}).map(row => row.entityFilterSetId)
-        return (
-            setIds.includes("MANTLE_ACTIVE_ORG") &&
-            find("moqui.security.EntityFilter")
-                .condition("entityFilterSetId", "in", setIds)
-                .condition("entityName", "mantle.facility.Facility")
-                .count() === 0
-        )
-    }
+    const grants = appAccess.rootGrants(rootLocation)
+    if (grants.systemAdmin) return {read: true, unrestricted: true}
+    if (!grants.read) return {read: false, unrestricted: false}
     // every plant only with FACILITY_ALL_ORGANIZATIONS too (Mantle's every-organization facility permission,
     // ADMIN's alone), as Commerce's COMMERCE_ALL_ORGANIZATIONS; else the user's own organizations (SEC-BAP-86)
-    return {
-        read: true,
-        unrestricted: allowed.some(row => everyPlant(row.artifactAuthzId)) && access.has("FACILITY_ALL_ORGANIZATIONS")
-    }
+    const everyPlant = appAccess.activeOrganizationRows(grants.allowed, {withoutFilterOn: "mantle.facility.Facility"})
+    return {read: true, unrestricted: everyPlant.length > 0 && access.has("FACILITY_ALL_ORGANIZATIONS")}
 }
 
 // The scope of the current user: their organizations (the owners of the runs, methods, routings and facilities they may work

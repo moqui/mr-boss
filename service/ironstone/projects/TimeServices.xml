@@ -39,22 +39,13 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The links of the time screens under the mount (appRoot People or Projects, else Projects; links only, never
             authority): timeBase, the mount's time screens (/qapps/People/Time or /qapps/Projects/Time); recordBase, Projects'
             root for a work item's or a project's link, null for a user who does not open Projects (their own grants on its root,
-            read directly as the Commons record links read them, so a grant inherited from the calling screen does not count).</description>
+            BOSS's one app access check, shared/AppAccess.js, so a grant inherited from the calling screen does not count).</description>
         <in-parameters><parameter name="appRoot"/></in-parameters>
         <out-parameters><parameter name="timeBase"/><parameter name="recordBase"/></out-parameters>
         <actions><script><![CDATA[
             timeBase = '/qapps/' + (appRoot === 'People' ? 'People' : 'Projects') + '/Time'
             recordBase = null
-            if (!ec.user.userId) return
-            const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-            if (!groupIds.length) return
-            const root = 'component://mr-boss/screen/Projects.xml'
-            const rows = Array.from(ec.entity.find('moqui.security.ArtifactAuthzCheckView').condition('userGroupId', 'in', groupIds)
-                    .condition('artifactTypeEnumId', 'AT_XML_SCREEN').condition('authzActionEnumId', 'in', ['AUTHZA_ALL', 'AUTHZA_VIEW'])
-                    .disableAuthz().list()).filter((row) => row.nameIsPattern === 'Y' ? new RegExp(`^(?:${row.artifactName})$`).test(root) : row.artifactName === root)
-            const opens = rows.some((row) => row.authzTypeEnumId === 'AUTHZT_ALWAYS')
-                    || (rows.some((row) => row.authzTypeEnumId === 'AUTHZT_ALLOW') && !rows.some((row) => row.authzTypeEnumId === 'AUTHZT_DENY'))
-            if (opens) recordBase = '/qapps/Projects'
+            if (ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Projects')) recordBase = '/qapps/Projects'
         ]]></script></actions>
     </service>
 

@@ -43,26 +43,9 @@ const paths = [
     "Translations",
     "Units/Labels"
 ]
-// Read the user's root grants directly: inherited screen authorization and disabled authz cannot grant another launcher.
-function mayOpen(app) {
-    if (!ec.user.userId || ec.user.hasPermission("PROJECT_CLIENT")) return false
-    if (ec.user.isInGroup("ADMIN")) return true
-    const root = "component://mr-boss/screen/" + app + ".xml",
-        groups = Array.from(ec.user.getUserGroupIdSet() || [])
-    const grants = Array.from(
-        ec.entity
-            .find("moqui.security.ArtifactAuthzCheckView")
-            .condition("userGroupId", "in", groups)
-            .condition("artifactTypeEnumId", "AT_XML_SCREEN")
-            .condition("authzActionEnumId", "in", ["AUTHZA_ALL", "AUTHZA_VIEW"])
-            .disableAuthz()
-            .list()
-    ).filter(r => (r.nameIsPattern === "Y" ? new RegExp("^(?:" + r.artifactName + ")$").test(root) : r.artifactName === root))
-    return (
-        grants.some(r => ["AUTHZT_ALLOW", "AUTHZT_ALWAYS"].includes(r.authzTypeEnumId)) &&
-        !grants.some(r => r.authzTypeEnumId === "AUTHZT_DENY")
-    )
-}
+// Whether the user opens an app (its root): BOSS's one app access check (shared/AppAccess.js), read directly so inherited screen
+// authorization and disabled authz cannot grant another launcher, and an always-allow winning over a deny as the framework decides.
+const mayOpen = app => ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js").mayOpen(app)
 // Warehouse's mounts (impl-warehouse P4: Inventory/Product360 and Inventory/Availability): a Warehouse user who reads the
 // catalog (PRODUCT_CATALOG_VIEW) sees the physical tabs, master read only, the stock policy by its Warehouse permissions,
 // and stock in their Warehouse facilities only (ironstone.warehouse.AccessServices' scope, facilityIds).

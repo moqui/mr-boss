@@ -12,6 +12,7 @@ const recordTags = ec.resource.script("component://mr-mantle/service/mantle/reco
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const {find, one, rows, denied, call} = lib
 const access = lib.access
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
 const rootLocation = "component://mr-boss/screen/CustomerService.xml"
 const areaLocation = area => "component://mr-boss/screen/CustomerService/" + area + ".xml"
@@ -56,30 +57,12 @@ const areas = {
 }
 
 // ===== scope =====
-// The user's authorizations on a Customer Service screen, read directly so disabled or inherited artifact authorization
-// cannot widen them (as Purchasing.js): screenAuthz reads the groups' screen authorizations once, and screenGrants picks a
-// screen's from them (ALWAYS over DENY over ALLOW).
-function screenAuthz(groupIds) {
-    return Array.from(
-        find("moqui.security.ArtifactAuthzCheckView")
-            .condition("userGroupId", "in", groupIds)
-            .condition("artifactTypeEnumId", "AT_XML_SCREEN")
-            .condition("authzActionEnumId", "in", ["AUTHZA_ALL", "AUTHZA_VIEW"])
-            .list()
-    )
-}
-function screenGrants(location, authzRows) {
-    const grants = authzRows.filter(row =>
-        row.nameIsPattern === "Y" ? new RegExp("^(?:" + row.artifactName + ")$").test(location) : row.artifactName === location
-    )
-    const always = grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALWAYS")
-    const allowed = always.length
-        ? always
-        : grants.some(row => row.authzTypeEnumId === "AUTHZT_DENY")
-          ? []
-          : grants.filter(row => row.authzTypeEnumId === "AUTHZT_ALLOW")
-    return {found: grants.length > 0, allowed}
-}
+// The user's screen authorizations and their grants of the root and its areas, BOSS's one app access check (shared/AppAccess.js,
+// Big-Reviews1 2.4): read directly so an inherited or disabled authorization cannot widen them, always-allow over deny over
+// allow as the framework decides (an always-allow on the root passes every area below it), and a grant the framework does not
+// count for the user (turned off for agents) opening nothing. An area's own rows decide when it has any, else the root's.
+const {screenAuthz, screenGrants} = appAccess
+const areaGrant = (grants, area) => appAccess.areaGrant(grants, areaLocation(area))
 // Only a system administrator, or Customer Service's administrator holding SUPPORT_ALL_ORGANIZATIONS (seeded on ADMIN), reaches
 // every organization (the active one when there is one). An authorization whose filter
 // sets name MANTLE_ACTIVE_ORG (the administrator group's) makes the user Customer Service's administrator, in their own
@@ -87,27 +70,12 @@ function screenGrants(location, authzRows) {
 // organizations, so a grant set up without filters fails closed. A Projects client contact (PROJECT_CLIENT) never opens
 // Customer Service.
 function rootGrants() {
-    const none = {read: false, unrestricted: false, administrator: false, authzRows: []}
-    if (!ec.user.userId || ec.user.hasPermission("PROJECT_CLIENT")) return none
-    if (access.systemAdmin()) return {read: true, unrestricted: true, administrator: true, authzRows: [], systemAdmin: true}
-    const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-    if (!groupIds.length) return none
-    const authzRows = screenAuthz(groupIds)
-    const root = screenGrants(rootLocation, authzRows)
-    if (!root.allowed.length) return none
-    const activeOrg = authzId =>
-        rows("moqui.security.ArtifactAuthzFilter", {artifactAuthzId: authzId}).some(
-            row => row.entityFilterSetId === "MANTLE_ACTIVE_ORG"
-        )
-    const administrator = root.allowed.some(row => activeOrg(row.artifactAuthzId))
+    const grants = appAccess.rootGrants(rootLocation)
+    if (grants.systemAdmin) return Object.assign(grants, {unrestricted: true, administrator: true})
+    if (!grants.read) return Object.assign(grants, {unrestricted: false, administrator: false, authzRows: []})
+    const administrator = appAccess.activeOrganizationRows(grants.allowed).length > 0
     // every organization only with SUPPORT_ALL_ORGANIZATIONS too (seeded on ADMIN), as Accounting's and Commerce's
-    return {read: true, unrestricted: administrator && access.has("SUPPORT_ALL_ORGANIZATIONS"), administrator, authzRows}
-}
-function areaGrant(grants, area) {
-    if (!grants.read) return false
-    if (grants.systemAdmin) return true
-    const found = screenGrants(areaLocation(area), grants.authzRows)
-    return found.found ? found.allowed.length > 0 : true
+    return Object.assign(grants, {unrestricted: administrator && access.has("SUPPORT_ALL_ORGANIZATIONS"), administrator})
 }
 
 // The scope of the current user: their service organizations (the vendors of the sales orders and the owners of the
