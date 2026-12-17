@@ -43,13 +43,10 @@ function currentPeriod(organizationPartyId, timePeriodTypeId) {
     }).timePeriodList
     return lib.array(found)[0] || null
 }
-// Receivables or payables open today in the base currency (run#Aging): the total, and what is past due.
+// Receivables or payables open on the organization's today in the base currency (run#Aging with no day): the total, and
+// what is past due.
 function openAmounts(org, invoiceType, currencyUomId) {
-    const out = probe("mantle.ledger.LedgerReportServices.run#Aging", {
-        organizationPartyId: org,
-        asOfDate: lib.today(),
-        invoiceType
-    })
+    const out = probe("mantle.ledger.LedgerReportServices.run#Aging", {organizationPartyId: org, invoiceType})
     if (!out.complete) throw new Error(out.incompleteReason || "the aging could not read every open invoice")
     const total = lib.array(out.totals).find(row => row.currencyUomId === currencyUomId)
     const due = toDecimal(total?.total ?? 0)

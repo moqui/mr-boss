@@ -44,10 +44,11 @@ feature("the collections, credit and recurring screens render in #mode", {
                   ]
                 : []),
             ["finance.admin", "Settings/CollectionPolicies", {}, "A friendly reminder"],
-            ["finance.read", "Reports/Aging", {}, "Granite Peak Supply"]
+            // the aging of the organization's today for a reader whose day is already its next one (Big-Reviews1 1.12)
+            ["finance.read", "Reports/Aging", {}, "Granite Peak Supply", true]
         ]
-        const rows = pages.map(([user, path, parameters, text]) =>
-            lib().asUser(user, () => {
+        const rows = pages.map(([user, path, parameters, text, east]) =>
+            lib()[east ? "asUserEast" : "asUser"](user, () => {
                 const page = lib().page(path, parameters, mode)
                 // Make draft now names the period its confirmation shows (ACC-UI-032)
                 const period = path != "Receivables/RecurringInvoices" || page.output.includes("occurrenceDate")

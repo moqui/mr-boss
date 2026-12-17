@@ -29,7 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
         <set field="invoiceType" from="invoiceType == 'payable' ? 'payable' : 'receivable'"/>
-        <set field="asOfDate" from="asOfDate || ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')"/>
+        <!-- no day given is the organization's today, which run#Aging answers (the user's today can be the organization's next
+            day, which it refuses) -->
         <set field="report" from="null"/>
         <if condition="organizationPartyId">
             <service-call name="mantle.ledger.LedgerReportServices.run#Aging" out-map="report"
@@ -37,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
                         periodDays:periodDays, partyId:partyId}"/>
         </if>
         <set field="labels" from="report?.bucketLabels || []"/>
-        <set field="options" from="{organizationPartyId:organizationPartyId, asOfDate:asOfDate, invoiceType:invoiceType,
-                periodDays:report?.periodDays || periodDays || 30}"/>
+        <set field="options" from="{organizationPartyId:organizationPartyId, asOfDate:report?.asOfDate || asOfDate,
+                invoiceType:invoiceType, periodDays:report?.periodDays || periodDays || 30}"/>
         <set field="agingRows" from="Array.from(report?.agingRows || []).map((row) =&gt; Object.assign({}, row,
                 {partyParameters: Object.assign({}, options, {partyId: row.partyId})}))"/>
         <set field="detailPath"
