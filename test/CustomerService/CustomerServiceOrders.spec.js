@@ -408,15 +408,35 @@ feature(
             const invoice = user => asUser(user, () => invoke(orders + "get#InvoiceDetail", {invoiceId: state.invoiceId}).detail)
             const customer = user =>
                 asUser(user, () => invoke(customers + "get#Customer360", {customerPartyId: ids.customerId}).customerDetail)
+            // an acknowledged invoice of the same seller and customer, which a copy may be sent of (Big-Reviews1 3.4: the issued set)
+            const acked = system(() => {
+                const source = ec.entity.find("mantle.account.invoice.Invoice").condition("invoiceId", state.invoiceId).one()
+                const invoiceId = "BOSS_CS_SPEC_ACKED_INV"
+                invoke("create#mantle.account.invoice.Invoice", {
+                    invoiceId,
+                    invoiceTypeEnumId: "InvoiceSales",
+                    fromPartyId: source.fromPartyId,
+                    toPartyId: source.toPartyId,
+                    statusId: "InvoiceFinalized",
+                    invoiceDate: ec.user.nowTimestamp,
+                    currencyUomId: source.currencyUomId
+                })
+                for (const statusId of ["InvoiceSent", "InvoiceAcked"]) {
+                    const {lastUpdatedStamp} = ec.entity.find("mantle.account.invoice.Invoice").condition("invoiceId", invoiceId).one()
+                    invoke("update#mantle.account.invoice.Invoice", {invoiceId, statusId, lastUpdatedStamp})
+                }
+                return invoiceId
+            })
             return {
                 agentInvoice: invoice(users.agent),
                 arInvoice: invoice(users.returnsReceivables),
+                ackedInvoice: asUser(users.returnsReceivables, () => invoke(orders + "get#InvoiceDetail", {invoiceId: acked}).detail),
                 agentCustomer: customer(users.agent),
                 readerCustomer: customer(users.read),
                 readerOrder: asUser(users.read, () => invoke(orders + "get#OrderDetail", {orderId: ids.deliveredOrderId}).detail)
             }
         },
-        then({agentInvoice, arInvoice, agentCustomer, readerCustomer, readerOrder}) {
+        then({agentInvoice, arInvoice, ackedInvoice, agentCustomer, readerCustomer, readerOrder}) {
             agentInvoice.moneyRead == false
             agentInvoice.invoice.totalText == "Withheld"
             agentInvoice.lineRows.every(row => row.amountText == "Withheld")
@@ -425,6 +445,7 @@ feature(
             arInvoice.moneyRead == true
             arInvoice.invoice.totalText != "Withheld"
             arInvoice.canSendCopy == true
+            ackedInvoice.invoice.statusId == "InvoiceAcked" && ackedInvoice.canSendCopy == true
             agentCustomer.credit.read == true
             readerCustomer.credit.read == false
             readerCustomer.credit.rows == []

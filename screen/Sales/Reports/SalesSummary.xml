@@ -13,9 +13,9 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Sales › Reports › Sales summary (design-sales §8 SalesSummary; impl-sales P1 as ported, rebuilt in P19, F77, F81): one organization
-    of the user's sales scope and one currency (its base currency by default), never two added together, over Mantle's guarded summaries
-    (SalesReportServices: get#SalesOrderSummary by placed date, get#SalesInvoiceSummary by invoice date, issued invoices, not cash
-    collected; get#SalesTopProduct and get#InvoicesByCustomerClass for the same organization and currency), each answering a holder of
+    of the user's sales scope and one currency (its base currency by default, else the currency of most of its orders), never two added
+    together, over Mantle's guarded summaries (SalesReportServices: get#SalesOrderSummary by placed date, get#SalesInvoiceSummary by
+    invoice date, issued or written-off invoices, not cash collected; get#SalesTopProduct and get#InvoicesByCustomerClass for the same organization and currency), each answering a holder of
     SALES_REPORT_VIEW for the organizations of their sales scope with costs withheld without PRODUCT_COST_VIEW. Its drop-downs are Sales'
     choices (the organization, its stores, accounts and products); the basis of each figure is named beside it. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -33,7 +33,25 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.ledger.LedgerServices.find#PartyAcctgPreference" in-map="{organizationPartyId:organizationPartyId}"
                     out-map="acctgPreference" transaction="force-new" ignore-error="true"/>
             <script>ec.message.clearErrors()</script>
-            <set field="currencyUomId" from="acctgPreference?.partyAcctgPreference?.baseCurrencyUomId || 'USD'"/>
+            <set field="currencyUomId" from="acctgPreference?.partyAcctgPreference?.baseCurrencyUomId || null"/>
+            <!-- Big-Reviews1 3.4: no base currency, then the currency of most of the organization's orders in these periods (Mantle's
+                summary names the currencies it found, the one with the most sales first), or of its invoices, never an assumed one -->
+            <if condition="!currencyUomId">
+                <service-call name="mantle.sales.SalesReportServices.get#SalesOrderSummary" out-map="currencyFound" transaction="force-new"
+                        ignore-error="true" in-map="{interval:(interval||'w'), intervalCount:intervalCount, thruDate:thruDate,
+                            vendorPartyIds:[organizationPartyId]}"/>
+                <script>ec.message.clearErrors()</script>
+                <set field="currencyUomId" from="Array.from(currencyFound?.currencyUomIds ?? [])[0] ?? null"/>
+                <!-- no orders: the currency of most of its invoices, so no invoice line of another currency is added in -->
+                <if condition="!currencyUomId">
+                    <service-call name="mantle.sales.SalesReportServices.get#SalesInvoiceSummary" out-map="currencyFound" transaction="force-new"
+                            ignore-error="true" in-map="{interval:(interval||'w'), intervalCount:intervalCount, thruDate:thruDate,
+                                fromPartyIds:[organizationPartyId]}"/>
+                    <script>ec.message.clearErrors()</script>
+                    <set field="currencyUomId" from="Array.from(currencyFound?.currencyUomIds ?? [])[0] ?? null"/>
+                </if>
+                <set field="currencyOfOrders" from="!!currencyUomId"/>
+            </if>
         </if>
         <set field="vendorPartyIds" from="organizationPartyId ? [organizationPartyId] : ['_NA_']"/>
         <set field="currencyUomIds" from="currencyUomId ? [currencyUomId] : []"/>
@@ -259,7 +277,9 @@ along with this software (see the LICENSE.md file). If not, see
         <container>
             <label text="Sales Summary for ${intervalCount||13} ${{d:'Days', w:'Weeks', M:'Months', q:'Quarters', y:'Years'}[interval||'w']}${thruDate ? ' thru ' + ec.l10n.format(thruDate, 'dd MMM yyyy') : ''}${maPeriods ? ' with ' + maPeriods + ' Period MA' : ''}" type="h3"/>
             <label text="${organizationLabel} · ${currencyUomId || ''}" condition="organizationPartyId" type="h5"/>
-            <label text="Orders by placed date (placed, approved, shipped and completed; no draft, quote, template or recurring base); invoices by invoice date (issued, not cash collected). Amounts in ${currencyUomId || 'one currency'} only."
+            <label text="${organizationLabel} has no base currency in its accounting preferences: amounts are in ${currencyUomId}, the currency of most of its orders (or, with none, of its invoices)."
+                    condition="currencyOfOrders" type="p" style="text-warning"/>
+            <label text="Orders by placed date (placed, approved, shipped and completed; no draft, quote, template or recurring base); invoices by invoice date (issued or written off, not cash collected). Amounts in ${currencyUomId || 'one currency'} only."
                     type="p" style="text-caption m-muted"/>
             <label text="Stores: ${selectedProductStoreList.map((it) => it.productStoreId + ': ' + it.storeName).join(', ')}" condition="(selectedProductStoreList?.length > 0)" type="h5"/>
             <label text="Customer Classes: ${selectedClassificationList.map((it) => it.description).join(', ')}" condition="(selectedClassificationList?.length > 0)" type="h5"/>
