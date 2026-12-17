@@ -153,6 +153,34 @@ feature("bulk category applies a fixed ID selection independently and reports a 
         results.find(row => row.status === "error").productId == "BOSS_PRD_OTHER"
     }
 })
+feature("bulk Apply keeps the Through date, and End existing row ends the current row and adds none to a product without it", {
+    when() {
+        return as("catalog.edit", () => {
+            const [withIt, without] = ["PRD_P2_BULK_A", "PRD_P2_BULK_B"].map(id => product(id).productId)
+            const bulk = (productIds, p) =>
+                invoke(C + "bulk#Products", {productIds, kind: "category", productCategoryId: "BOSS_PRD_CAT", ...p})
+            const rows = productId =>
+                ec.entity
+                    .find("mantle.product.category.ProductCategoryMember")
+                    .condition({productId, productCategoryId: "BOSS_PRD_CAT"})
+                    .list()
+            const thru = Date.now() + 86400000
+            const applied = bulk([withIt], {operation: "store", thruDate: thru})
+            const bounded = rows(withIt)
+            const ended = bulk([withIt, without], {operation: "expire"})
+            return {thru, applied, bounded, ended, after: rows(withIt), added: rows(without)}
+        })
+    },
+    then({thru, applied, bounded, ended, after, added}) {
+        applied.successCount == 1
+        Number(bounded[0].thruDate) == thru
+        ended.successCount == 1
+        ended.results.find(row => row.status === "error").productId == "PRD_P2_BULK_B"
+        after.length == 1
+        Number(after[0].thruDate) <= Date.now()
+        added.length == 0
+    }
+})
 feature("a bulk change from the list reports its outcome as messages that survive the redirect", {
     when() {
         login("catalog.edit")
