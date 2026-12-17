@@ -18,7 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     dated PartyRelationship; a manager of the team or the administrator). Working hours (P4): each team's weekly hours on its
     schedule calendar, which its queues' case clocks count on, kept from a date through Commons'
     ironstone.commons.CalendarServices.store#WorkingHours (Mantle's mantle.work.CalendarServices.store#WorkingHours checks the
-    team's manager or WORKING_HOURS_EDIT). P5, TeamParticipation: each member's participation (whether assignment rules give
+    team's manager or WORKING_HOURS_EDIT), with the People holiday calendar the team's clocks stop on (Big-Reviews1 3.8,
+    mantle.work.CalendarServices.store#CalendarHolidays; none, their organization's holidays only). P5, TeamParticipation: each member's participation (whether assignment rules give
     them cases, the most open cases, a substitute, the calendar of their hours), effective-dated beside the membership, over
     ironstone.customerservice.AssignmentServices.get#TeamParticipation and kept through save#ServiceTeamMember (participation),
     which also keeps the team's user group (its saved replies' audience) in step with its members. -->
@@ -54,6 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
                         workEnd:(workEnd ? String(workEnd).trim().replace(/^(\d{1,2}:\d{2}):\d{2}(\.\d+)?$/, '$1') : null),
                         timeZone:(timeZone || null),
                         fromDate:(fromDate || ec.user.nowTimestamp)}"/>
+            <service-call name="mantle.work.CalendarServices.store#CalendarHolidays"
+                    in-map="{partyId:teamPartyId, holidayCategoryId:(holidayCategoryId || '')}"/>
             <message type="success">Saved the team's working hours</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
@@ -106,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                     {organizationPartyId: teamsOut?.organizationPartyId, canChange: team.canChange})
         </script>
         <set field="cfgOrganizations" from="teamsOut?.organizations || []"/>
+        <set field="holidayCalendarOptions" from="teamsOut?.holidayCalendarOptions || []"/>
         <set field="cfgOrganizationPartyId" from="teamsOut?.organizationPartyId"/>
         <set field="can" from="customerService.capabilities"/>
     </actions>
@@ -143,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="${team.teamName} · ${team.memberCount} members"/>
                             <box-toolbar>
                                 <container-dialog id="TeamHours_${team.teamPartyId}" button-text="Working hours" icon="sym_o_schedule"
-                                        width="560" title="Working hours of ${team.teamName}" condition="team.canChange">
+                                        width="560" title="Working hours and holidays of ${team.teamName}" condition="team.canChange">
                                     <form-single name="TeamHoursForm" transition="saveHours"
                                             map="Object.assign({organizationPartyId:cfgOrganizationPartyId}, team.hoursValues)">
                                         <field name="teamPartyId"><default-field><hidden/></default-field></field>
@@ -160,6 +164,11 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="workStart"><default-field title="Work starts"><date-time type="time" format="HH:mm"/></default-field></field>
                                         <field name="workEnd"><default-field title="Work ends"><date-time type="time" format="HH:mm"/></default-field></field>
                                         <field name="timeZone"><default-field title="Time zone" tooltip="An IANA name such as America/Chicago"><text-line size="24"/></default-field></field>
+                                        <field name="holidayCategoryId">
+                                            <default-field title="Holidays" tooltip="A People holiday calendar the team's case clocks stop on, beside the organization's holidays; empty: the organization's only">
+                                                <drop-down allow-empty="true"><list-options list="holidayCalendarOptions" key="${value}" text="${label}"/></drop-down>
+                                            </default-field>
+                                        </field>
                                         <field name="fromDate">
                                             <default-field title="From" tooltip="Empty: now; the days before keep their hours">
                                                 <date-time type="timestamp"/>
@@ -170,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field-ref name="workDays"/>
                                             <field-row><field-ref name="workStart"/><field-ref name="workEnd"/></field-row>
                                             <field-row><field-ref name="timeZone"/><field-ref name="fromDate"/></field-row>
+                                            <field-ref name="holidayCategoryId"/>
                                             <field-ref name="submitButton"/>
                                         </field-layout>
                                     </form-single>

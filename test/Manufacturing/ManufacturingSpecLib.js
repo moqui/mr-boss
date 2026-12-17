@@ -137,7 +137,9 @@ function routeFixtures() {
         // P4: the production policy (the organization's default) and the reason codes
         Settings: {text: "Show policy"},
         "Settings/ProductionSettings": {text: "Show policy"},
-        "Settings/ReasonCodes": {text: "Show reasons"}
+        "Settings/ReasonCodes": {text: "Show reasons"},
+        // Big-Reviews1 3.8: the People holiday calendar each work calendar follows
+        "Settings/WorkCalendars": {text: "Work calendars"}
     }
     // P3: the Work centers area (Centers by default) on Retail's demo lines and robot, the calendar (a .qvue: its component)
     // and its terminal twin, and the shared facility and equipment screens with the Manufacturing context and FacilityDetail's

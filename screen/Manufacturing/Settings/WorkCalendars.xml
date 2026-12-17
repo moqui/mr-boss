@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Work calendars (Big-Reviews1 3.8, Q12): the calendars a work center keeps its hours on, each with its working hours, its
+    centers and the People holiday calendar its production clock stops on beside the organization's own holidays
+    (ironstone.manufacturing.WorkCenterServices.get#WorkCalendars). Holidays sets it or clears it through Mantle's
+    mantle.work.CalendarServices.store#CalendarHolidays, which an editor of the calendar or a holder of WORKING_HOURS_EDIT may
+    use. A calendar that names none stops on the organization's holidays only. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Work calendars" default-menu-index="3">
+    <transition name="storeHolidays">
+        <actions>
+            <service-call name="mantle.work.CalendarServices.store#CalendarHolidays"
+                    in-map="{calendarId:calendarId, holidayCategoryId:(holidayCategoryId || '')}"/>
+            <message type="success">Saved the holidays of ${calendarName || 'the calendar'}</message>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <actions>
+        <service-call name="ironstone.manufacturing.WorkCenterServices.get#WorkCalendars" out-map="found"
+                transaction="force-new" ignore-error="true"/>
+        <script>ec.message.clearErrors()</script>
+        <set field="calendarList" from="found?.calendarList || []"/>
+    </actions>
+    <widgets>
+        <container-box>
+            <box-header title="Work calendars"/>
+            <box-body-nopad>
+                <label type="p" style="q-px-sm q-pt-sm text-caption m-muted q-mb-none"
+                        text="A work center's production clock stops on its organization's holidays, and on those of the People holiday calendar its calendar follows."/>
+                <form-list name="WorkCalendars" list="calendarList" skip-form="true" paginate="false">
+                    <field name="calendarName"><default-field title="Calendar"><display/></default-field></field>
+                    <field name="hoursText"><default-field title="Working hours"><display/></default-field></field>
+                    <field name="centersText"><default-field title="Work centers"><display/></default-field></field>
+                    <field name="holidayCalendarName"><default-field title="Holidays"><display/></default-field></field>
+                    <field name="actions">
+                        <default-field title="">
+                            <container-dialog id="Holidays_${calendarId}" button-text="Holidays" icon="sym_o_event_busy" width="480"
+                                    title="Holidays of ${calendarName}" disable-condition="!canChange"
+                                    disable-message="Needs edit on this calendar, or working hours administration.">
+                                <form-single name="HolidaysForm" transition="storeHolidays"
+                                        map="{calendarId:calendarId, calendarName:calendarName, holidayCategoryId:holidayCategoryId}">
+                                    <field name="calendarId"><default-field><hidden/></default-field></field>
+                                    <field name="calendarName"><default-field><hidden/></default-field></field>
+                                    <field name="holidayCategoryId">
+                                        <default-field title="Holidays" tooltip="A People holiday calendar the clock stops on, beside the organization's holidays; empty: the organization's only">
+                                            <drop-down allow-empty="true"><list-options list="holidayOptions" key="${value}" text="${label}"/></drop-down>
+                                        </default-field>
+                                    </field>
+                                    <field name="submitButton"><default-field title="Save holidays"><submit/></default-field></field>
+                                </form-single>
+                            </container-dialog>
+                        </default-field>
+                    </field>
+                    <columns type="mobile">
+                        <column><field-ref name="calendarName"/><field-ref name="centersText"/></column>
+                        <column><field-ref name="holidayCalendarName"/><field-ref name="actions"/></column>
+                    </columns>
+                </form-list>
+                <label type="p" style="q-pa-sm m-muted q-mb-none" condition="!calendarList.length"
+                        text="No work calendar yet. Make a resource calendar in Commons with its working hours, then choose it for a work center."/>
+            </box-body-nopad>
+        </container-box>
+    </widgets>
+</screen>

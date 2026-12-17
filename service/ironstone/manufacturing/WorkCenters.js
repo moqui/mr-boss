@@ -5,6 +5,8 @@
 // ProductionPlanningServices, which the screens call after the access check, and which check their permissions again. No
 // cost, rate or book value is read here.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
+// People's holidays (Mantle's Schedules.js holidaysFor), for the resource calendar
+const peopleSchedules = () => ec.resource.script("component://mr-mantle/service/mantle/humanres/Schedules.js")
 const {find, one, rows, ms, dateText, denied} = lib
 const manufacturing = ec.resource.script("component://mr-boss/service/ironstone/manufacturing/Manufacturing.js")
 
@@ -347,8 +349,9 @@ function equipment(p) {
 // ===== get#ResourceCalendarEvents =====
 // The ResourceCalendar's items from start to end (days, yyyy-MM-dd in the user's zone), as Commons Calendar.qvue takes them,
 // for the work centers at the plant (the selected one, else every one of the user's, up to 50): each center's work hours
-// (WetAvailable work efforts of its calendar, recurring ones expanded) and the holidays of its calendar and of the plant's
-// organization (WepHoliday), and the released operations at the centers by their estimated dates. Read only: nothing is
+// (WetAvailable work efforts of its calendar, recurring ones expanded) and the holidays of its calendar, of the People holiday
+// calendar its calendar follows (Calendar.holidayCategoryId, Big-Reviews1 3.8) and of the plant's organization (WepHoliday),
+// and the released operations at the centers by their estimated dates. Read only: nothing is
 // movable or editable here (schedule changes are ProductionSchedule's). Each part on its own: one that fails is logged and
 // named in failedSources.
 function calendarEvents(p) {
@@ -401,6 +404,24 @@ function calendarEvents(p) {
         attempt("calendar of " + facilityName(center), () => {
             const workCenter = one("mantle.work.production.WorkCenter", {facilityId: center.facilityId})
             if (!workCenter?.calendarId) return
+            // the People holiday calendar the center's calendar follows, as its production clock stops on (BusinessTime.js)
+            const holidayCategoryId = one("mantle.work.calendar.Calendar", {calendarId: workCenter.calendarId})?.holidayCategoryId
+            if (holidayCategoryId) {
+                const days = []
+                for (let day = String(p.start); day < String(p.end); day = addDay(day)) days.push(day)
+                const named = peopleSchedules().holidaysFor({holidayCategoryIds: [holidayCategoryId], days})
+                for (const [day, name] of Object.entries(named))
+                    eventList.push({
+                        kind: "holiday",
+                        key: "holiday|" + center.facilityId + "|" + holidayCategoryId + "|" + day,
+                        workEffortId: null,
+                        title: name + " · " + facilityName(center),
+                        start: day,
+                        end: addDay(day),
+                        allDay: true,
+                        canEdit: false
+                    })
+            }
             const ids = rows("mantle.work.calendar.CalendarWorkEffort", {calendarId: workCenter.calendarId}).map(
                 row => row.workEffortId
             )
@@ -507,7 +528,60 @@ function calendarEvents(p) {
     return {eventList, failedSources, centerCount: centers.length}
 }
 
-const operations = {facilityDetail, equipmentList, equipment, calendarEvents}
+// ===== get#WorkCalendars (Big-Reviews1 3.8) =====
+// The work calendars of the user's organizations (resource and shared calendars, as a work center chooses them, up to 200), each
+// with its working hours, the work centers on it, the People holiday calendar it follows and whether the user may change that
+// (an editor of the calendar, or WORKING_HOURS_EDIT; mantle.work.CalendarServices.store#CalendarHolidays checks again); and the
+// holiday calendars each may follow (shared, or of the calendar's organization).
+function workCalendars() {
+    const userScope = manufacturing.required()
+    let query = find("mantle.work.calendar.Calendar")
+        .condition("calendarKindEnumId", "in", ["CalkResource", "CalkShared"])
+        .orderBy("calendarName")
+        .limit(200)
+    if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", userScope.ownerIds)
+    const calendars = Array.from(query.list())
+    const ids = calendars.map(row => row.calendarId)
+    const centersOf = new Map()
+    if (ids.length)
+        for (const center of Array.from(find("mantle.work.production.WorkCenter").condition("calendarId", "in", ids).list())) {
+            const facility = one("mantle.facility.Facility", {facilityId: center.facilityId})
+            if (!facility || !manufacturing.owns(userScope, facility.ownerPartyId)) continue
+            if (!centersOf.has(center.calendarId)) centersOf.set(center.calendarId, [])
+            centersOf.get(center.calendarId).push(facilityName(facility))
+        }
+    const access = ids.length
+        ? lib.call("mantle.work.CalendarServices.check#CalendarAccess", {calendarIdList: ids}).permissionMap || {}
+        : {}
+    const mayEditHours = ec.user.hasPermission("WORKING_HOURS_EDIT")
+    const holidayCalendars = Array.from(
+        find("mantle.work.effort.WorkEffortCategory", {categoryTypeEnumId: "WcatHoliday"}).orderBy("description").list()
+    )
+    const names = new Map(holidayCalendars.map(row => [row.workEffortCategoryId, row.description || row.workEffortCategoryId]))
+    const options = holidayCalendars
+        .filter(row => !row.ownerPartyId || manufacturing.owns(userScope, row.ownerPartyId))
+        .map(row => ({
+            value: row.workEffortCategoryId,
+            label: row.description || row.workEffortCategoryId,
+            ownerPartyId: row.ownerPartyId || null
+        }))
+    const calendarList = calendars.map(row => {
+        const hours = lib.call("mantle.work.CalendarServices.get#WorkingHours", {calendarId: row.calendarId})
+        return {
+            calendarId: row.calendarId,
+            calendarName: row.calendarName || row.calendarId,
+            hoursText: hours.configured ? hours.text : "No working hours: around the clock",
+            centersText: (centersOf.get(row.calendarId) || []).sort().join(", "),
+            holidayCategoryId: row.holidayCategoryId || "",
+            holidayCalendarName: row.holidayCategoryId ? names.get(row.holidayCategoryId) || row.holidayCategoryId : "",
+            holidayOptions: options.filter(option => !option.ownerPartyId || option.ownerPartyId === row.ownerPartyId),
+            canChange: mayEditHours || ["CalpEdit", "CalpManage"].includes(access[row.calendarId])
+        }
+    })
+    return {calendarList}
+}
+
+const operations = {facilityDetail, equipmentList, equipment, calendarEvents, workCalendars}
 ;({
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Manufacturing work center operation " + op)
