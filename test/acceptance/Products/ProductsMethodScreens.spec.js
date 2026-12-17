@@ -1,6 +1,7 @@
-// The Manufacturing-owned method screens Products mounts (Product360's BOM, its explosion, comparison and where used), each in
-// html and tui as a Products user without a Manufacturing launcher (ProductsMethodFixtures' catalog.method.walk). Their one qvt
-// render, and RoutingDetail's in every mode with its reader's rule, are the regression ProductsMethods.
+// The Manufacturing-owned method screens Products mounts (Product360's BOM, its explosion, comparison and where used) in html,
+// and all but BOM in tui, as a Products user without a Manufacturing launcher (ProductsMethodFixtures' catalog.method.walk).
+// Their qvt renders, BOM's tui render (its own template) and RoutingDetail's in every mode with its reader's rule are the
+// regression ProductsMethods.
 // Run: ./moq accept mr-boss --spec ProductsMethodScreens
 const M = "ironstone.products.MethodServices."
 function as(user, fn) {
@@ -22,7 +23,9 @@ spec({
 })
 const paths = ["BOM", "BOM/BillOfMaterialsExplosion", "BOM/BillOfMaterialsCompare", "BOM/WhereUsed"]
 feature("Manufacturing owned #path renders in Products without a Manufacturing launcher in #mode", {
-    where: paths.flatMap(path => ["html", "tui"].map(mode => ({path, mode}))),
+    where: paths
+        .map(path => ({path, mode: "html"}))
+        .concat(paths.filter(path => path !== "BOM").map(path => ({path, mode: "tui"}))),
     expect({path, mode}) {
         const result = as("catalog.method.walk", () => {
             const c = call(M + "get#MethodContext", {productId: "DEMO_1_1"})

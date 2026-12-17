@@ -1,6 +1,7 @@
-// The Products cost screens (standard costs, the roll-up, the cost history and Product360's Costs tab), each in html and tui with
-// ProductsCostFixtures' approved estimate, as a cost estimator with no other app's launcher. Their one qvt render is the
-// regression ProductsCosts.
+// The Products cost screens (standard costs, the roll-up, the cost history and Product360's Costs tab) in html, and the roll-up
+// and the Costs tab in tui, with ProductsCostFixtures' approved estimate, as a cost estimator with no other app's launcher.
+// Their qvt renders, and the tui renders of the standard costs and the cost history (their own templates), are the regression
+// ProductsCosts.
 // Run: ./moq accept mr-boss --spec ProductsCostScreens
 function as(user, fn) {
     login(user)
@@ -20,9 +21,9 @@ spec({
     }
 })
 feature("cost #path renders in #mode with an approved estimate and no other-app launcher", {
-    where: ["Prices/StandardCosts", "Prices/CostRollup", "Prices/CostHistory", "Products/Product360/Costs"].flatMap(path =>
-        ["html", "tui"].map(mode => ({path, mode}))
-    ),
+    where: ["Prices/StandardCosts", "Prices/CostRollup", "Prices/CostHistory", "Products/Product360/Costs"]
+        .map(path => ({path, mode: "html"}))
+        .concat(["Prices/CostRollup", "Products/Product360/Costs"].map(path => ({path, mode: "tui"}))),
     expect({path, mode}) {
         const r = as("catalog.cost.estimate", () =>
             ec.screen
