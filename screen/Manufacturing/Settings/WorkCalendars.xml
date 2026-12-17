@@ -16,13 +16,14 @@ along with this software (see the LICENSE.md file). If not, see
     centers and the People holiday calendar its production clock stops on beside the organization's own holidays
     (ironstone.manufacturing.WorkCenterServices.get#WorkCalendars). Holidays sets it or clears it through Mantle's
     mantle.work.CalendarServices.store#CalendarHolidays, which an editor of the calendar or a holder of WORKING_HOURS_EDIT may
-    use. A calendar that names none stops on the organization's holidays only. -->
+    use; a post that leaves holidayCategoryId out keeps it, an empty one clears it. A calendar that names none stops on the
+    organization's holidays only. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work calendars" default-menu-index="3">
     <transition name="storeHolidays">
         <actions>
             <service-call name="mantle.work.CalendarServices.store#CalendarHolidays"
-                    in-map="{calendarId:calendarId, holidayCategoryId:(holidayCategoryId || '')}"/>
+                    in-map="holidayCategoryId == null ? {calendarId:calendarId} : {calendarId:calendarId, holidayCategoryId:holidayCategoryId}"/>
             <message type="success">Saved the holidays of ${calendarName || 'the calendar'}</message>
         </actions>
         <default-response url="."/>
