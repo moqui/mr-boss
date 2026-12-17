@@ -146,9 +146,13 @@ feature(
             const reader = asUser(users.reader, () => system(() => invoke(A + "get#MyClock", {})))
             // the app bar's "clocked in" chip (Big-Reviews1 6.3, A1-7): his own while he is in, gone when he is out; none for the
             // reader, who does not clock
-            const chip = user => asUser(user, () => system(() => invoke("ironstone.people.ContextServices.get#ClockIndicator", {})))
-            const wasIn = asUser(users.employee, () => system(() => invoke(A + "get#MyClock", {}))).employments.some(row => row.clockedIn)
-            const punch = direction => asUser(users.employee, () => system(() => invoke(A + "record#Punch", {directionEnumId: direction})))
+            const chip = user =>
+                asUser(user, () => system(() => invoke("ironstone.people.ContextServices.get#ClockIndicator", {})))
+            const wasIn = asUser(users.employee, () => system(() => invoke(A + "get#MyClock", {}))).employments.some(
+                row => row.clockedIn
+            )
+            const punch = direction =>
+                asUser(users.employee, () => system(() => invoke(A + "record#Punch", {directionEnumId: direction})))
             if (wasIn) punch("AtdOut")
             punch("AtdIn")
             const inChip = chip(users.employee)

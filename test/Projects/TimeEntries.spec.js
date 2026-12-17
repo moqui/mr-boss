@@ -544,7 +544,8 @@ feature("the Today source gives joe's running timer and his week to submit; Stop
         !panel.broken && panel.output.includes("Stop the timer")
         stopped.messageInfos[0].message.includes("Timer stopped")
         timerAfter == null
-        indicator.indicators.map(chip => [chip.key, chip.label, chip.url]) == [["projectsTimer", "1:30", "/qapps/Projects/Time/MyTime"]]
+        indicator.indicators.map(chip => [chip.key, chip.label, chip.url]) ==
+            [["projectsTimer", "1:30", "/qapps/Projects/Time/MyTime"]]
         // its start as the Today row writes it, in the user's zone
         indicator.indicators[0].title == "Timer running on Ledger rows since " + timer.timeText.replace("Running since ", "")
         indicator.refreshOn == [{topicPrefix: "MantleTimer"}]

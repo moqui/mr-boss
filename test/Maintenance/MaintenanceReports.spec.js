@@ -126,7 +126,11 @@ feature("Work status's and the Reports landing's one render each, as the supervi
             page("Reports/Overview", {lastStandalone: "true", reportDate_from: "2026-08-01", reportDate_thru: "2026-10-31"})
         )
         // the operations dashboard (Big-Reviews1 6.9, D-2): the supervisor reads its datasets; the technician none, so nothing
-        const techPanels = asUser(users.tech, () => system(() => invoke("ironstone.shared.ReportEmbedServices.get#EmbeddablePanels", {definitionId: "boss-maintenance-operations"})))
+        const techPanels = asUser(users.tech, () =>
+            system(() =>
+                invoke("ironstone.shared.ReportEmbedServices.get#EmbeddablePanels", {definitionId: "boss-maintenance-operations"})
+            )
+        )
         return {status, overview, techPanels}
     },
     then({status, overview, techPanels}) {

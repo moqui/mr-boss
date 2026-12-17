@@ -197,7 +197,11 @@ feature("the Reports screens render for the manager", {
             promotions: page("Reports/PromotionUse", {productStoreId: ids.storeId, periodDate: day}),
             // the store operations dashboard (Big-Reviews1 6.9, D-2): the manager reads three of its panels, not the orders one,
             // whose mantle-sales-orders dataset is Insights'
-            panels: system(() => invoke("ironstone.shared.ReportEmbedServices.get#EmbeddablePanels", {definitionId: "boss-commerce-store-operations"}))
+            panels: system(() =>
+                invoke("ironstone.shared.ReportEmbedServices.get#EmbeddablePanels", {
+                    definitionId: "boss-commerce-store-operations"
+                })
+            )
         }))
     },
     then({home, sales, recovery, promotions, panels}) {

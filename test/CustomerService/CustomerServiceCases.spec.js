@@ -468,7 +468,8 @@ feature("Log as note files an Assist answer on the agent's case, and not on anot
             system(() =>
                 Array.from(ec.entity.find("mantle.request.RequestCommEvent").condition("requestId", requestId).list()).map(
                     row =>
-                        ec.entity.find("mantle.party.communication.CommunicationEvent")
+                        ec.entity
+                            .find("mantle.party.communication.CommunicationEvent")
                             .condition("communicationEventId", row.communicationEventId)
                             .one()?.body
                 )
