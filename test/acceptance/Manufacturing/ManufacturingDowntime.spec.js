@@ -7,7 +7,7 @@
 // check their own permissions (F53). The rules of the stops (the maintenance and request made, the one outage a second
 // fault links, closing, correction, approval) are mr-mantle's ProductionDowntime spec. Refusals and the other organization
 // are ManufacturingAccess's P11 section.
-// Run: ./moq test mr-boss --spec ManufacturingDowntime
+// Run: ./moq accept mr-boss --spec ManufacturingDowntime
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const access = "ironstone.manufacturing.AccessServices."

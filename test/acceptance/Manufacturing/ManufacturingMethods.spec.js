@@ -4,7 +4,7 @@
 // with a published instruction; a BOM of DEMO_1_1 consuming at the second operation; the engineer's release refused and
 // requested, the approver's release from Approvals; released lines kept and a change staged as a draft; where used with the
 // kit read only; a CSV import of two versions with one bad unit; and the pages that show them.
-// Run: ./moq test mr-boss --spec ManufacturingMethods
+// Run: ./moq accept mr-boss --spec ManufacturingMethods
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const access = "ironstone.manufacturing.AccessServices.",

@@ -6,7 +6,7 @@
 // Planning area's InventoryAvailability shows held stock by status apart; Home counts the open, late and short work orders.
 // The screens and their transitions run as the demo users with artifact authorization enabled; the setup's verbs as the
 // screens run them (artifact authorization off, F-P3-2).
-// Run: ./moq test mr-boss --spec ManufacturingMaterials
+// Run: ./moq accept mr-boss --spec ManufacturingMaterials
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib
 const P = "mantle.work.ProductionServices."
