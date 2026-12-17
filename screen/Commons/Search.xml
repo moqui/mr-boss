@@ -16,7 +16,9 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Search" default-menu-include="false">
     <!-- One search box over the authorized Mantle documents (mantle.search.UniversalSearchServices.search#Universal), and the
         files of the drives the user may open by name, tag and the text in them (PDFs, spreadsheets and text files:
-        ironstone.commons.DriveServices.find#FileRows over FileServices.find#Resources) on the first page, without a type filter. -->
+        ironstone.commons.DriveServices.find#FileRows over FileServices.find#Resources) on the first page, without a type filter.
+        Each hit opens its record's screen in an app (ironstone.commons.PaletteServices.get#SearchResultLink, as the palette's
+        Records), or is its title alone where no app has one. -->
 
     <parameter name="q"/><parameter name="entityType"/><parameter name="mode"/><parameter name="pageIndex"/>
 
@@ -27,7 +29,10 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!term || term.length &lt; 2"><script>ec.web.sendJsonResponse([])</script><return/></if>
             <service-call name="mantle.search.UniversalSearchServices.search#Universal" out-map="suggestOut"
                     in-map="{q:term, mode:'autocomplete', limit:10, highlight:false, indexName:searchIndexName, linkSet:searchLinkSets}"/>
-            <script>ec.web.sendJsonResponse((suggestOut.results || []).map((result) => ({value: result.title, label: result.entityTypeName + ': ' + result.title})))</script>
+            <!-- a task the user may not name is no suggestion, as it is no hit (get#SearchResultLink) -->
+            <script>ec.web.sendJsonResponse(Array.from(suggestOut.results || []).filter((result) => !ec.service.sync()
+                    .name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call()?.hidden)
+                    .map((result) => ({value: result.title, label: result.entityTypeName + ': ' + result.title})))</script>
         </actions>
         <default-response type="none"/>
     </transition>
@@ -71,6 +76,30 @@ along with this software (see the LICENSE.md file). If not, see
                 MantleShipment: ['status', 'entryDate', 'estimatedShipDate'], MantleAsset: ['status', 'productId', 'quantityOnHandTotal'],
                 MantleCommunicationEvent: ['entryDate', 'fromPartyId', 'toPartyId'], MantleWikiPage: ['wikiSpaceId']}
             const dateFields = ['placedDate', 'invoiceDate', 'entryDate', 'estimatedShipDate']
+            // each hit opens its record's screen in an app the user has (the palette's rule, get#SearchResultLink), else it is
+            // its title alone; a task the user may not name is no hit, and not counted in the total or its type's count
+            let hiddenTasks = 0
+            const hiddenCategories = {}
+            results = Array.from(results).filter((result) => {
+                const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call() || {}
+                result.url = link.url || null
+                if (link.hidden) {
+                    hiddenTasks++
+                    if (result.category != null) hiddenCategories[result.category] = (hiddenCategories[result.category] || 0) + 1
+                }
+                return !link.hidden
+            })
+            if (hiddenTasks) {
+                total = Math.max(0, total - hiddenTasks)
+                typeFacets = Array.from(typeFacets).map((facet) => facet.value === 'MantleTask'
+                        ? Object.assign({}, facet, {count: Math.max(0, facet.count - hiddenTasks)}) : facet).filter((facet) => facet.count > 0)
+                // nor in a category's count, which would tell a hidden task is there
+                categoryFacets = Array.from(categoryFacets).map((facet) => hiddenCategories[facet.value]
+                        ? Object.assign({}, facet, {count: Math.max(0, facet.count - hiddenCategories[facet.value])}) : facet)
+                        .filter((facet) => facet.count > 0)
+            }
+            // more contacts' staff notes matched the words than the party results took in
+            noteMatchesTruncated = !!searchOut?.noteMatchesTruncated
             for (const result of results) {
                 result.detailText = (details[result.entityType] || []).filter((name) => result.attributes[name] != null)
                         .map((name) => dateFields.includes(name) ? ec.l10n.format(result.attributes[name], 'dd MMM yyyy') : String(result.attributes[name]))
@@ -110,6 +139,8 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="ResultsSection" condition="q || entityType"><widgets>
             <container style="q-my-sm">
                 <label text="${total} results" type="strong"/>
+                <label text=" · More contacts' notes matched than are listed; add words to narrow the search" type="span"
+                        style="text-grey-8" condition="noteMatchesTruncated"/>
                 <section-iterate name="TypeFacets" list="typeFacets" entry="facet"><widgets>
                     <link url="." text="${facet.label} (${facet.count})" link-type="anchor" btn-type="${facet.value == entityType ? 'primary' : 'default'}"
                             parameter-map="{q:q, entityType:(facet.value == entityType ? '' : facet.value), mode:mode}"/>

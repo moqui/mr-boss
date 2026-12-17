@@ -302,54 +302,19 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
     <service verb="bulk" noun="Products">
+        <description>The product list's bulk category or feature change, each product in a transaction of its own with its
+            result: operation store (Apply, the default) gives each the category or feature through Mantle's
+            ensure#CatalogAssignment, a new row ending at thruDate; expire (End existing row) ends the one in effect at
+            thruDate (now when empty) through end#CatalogAssignment, and a product without one fails.</description>
         <in-parameters>
             <parameter name="appRoot"/>
             <parameter name="productIds" type="Object" required="true"/>
             <parameter name="kind" required="true"/>
             <parameter name="operation"/>
-            <parameter name="toProductId"/>
-            <parameter name="productAssocTypeEnumId"/>
-            <parameter name="fromDate" type="Timestamp"/>
-            <parameter name="thruDate" type="Timestamp"/>
-            <parameter name="sequenceNum" type="Long"/>
-            <parameter name="reason"/>
-            <parameter name="quantity" type="BigDecimal"/>
-            <parameter name="scrapFactor" type="BigDecimal"/>
-            <parameter name="instruction"/>
-            <parameter name="routingWorkEffortId"/>
-            <parameter name="productUomDimensionId"/>
-            <parameter name="uomDimensionTypeId"/>
-            <parameter name="marketSegmentId"/>
-            <parameter name="value" type="BigDecimal"/>
-            <parameter name="uomId"/>
-            <parameter name="productIdTypeEnumId"/>
-            <parameter name="idValue"/>
-            <parameter name="productIdentificationId"/>
-            <parameter name="productStoreId"/>
-            <parameter name="parentProductId"/>
-            <parameter name="partyId"/>
-            <parameter name="roleTypeId"/>
-            <parameter name="comments"/>
-            <parameter name="otherPartyItemName"/>
-            <parameter name="otherPartyItemId"/>
             <parameter name="productCategoryId"/>
             <parameter name="productFeatureId"/>
             <parameter name="applTypeEnumId"/>
-            <parameter name="amount" type="BigDecimal"/>
-            <parameter name="recurringAmount" type="BigDecimal"/>
-            <parameter name="featureProductId"/>
-            <parameter name="productMeterId"/>
-            <parameter name="productMeterTypeId"/>
-            <parameter name="meterUomId"/>
-            <parameter name="meterName"/>
-            <parameter name="productMaintenanceId"/>
-            <parameter name="maintenanceTypeEnumId"/>
-            <parameter name="description"/>
-            <parameter name="templateWorkEffortId"/>
-            <parameter name="intervalQuantity" type="BigDecimal"/>
-            <parameter name="intervalProductMeterId"/>
-            <parameter name="intervalUomId"/>
-            <parameter name="repeatCount" type="Long"/>
+            <parameter name="thruDate" type="Timestamp"/>
         </in-parameters>
         <out-parameters>
             <parameter name="results" type="List"/>

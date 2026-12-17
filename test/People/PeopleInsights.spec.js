@@ -385,9 +385,20 @@ feature("Reports' one render and its CSV as HR, and Preferences' one render as t
             return String(result.output || "")
         })
         const preferences = asUser(users.admin, () => page("Settings/Preferences", {organizationPartyId: ids.organizationId}))
-        return {reports, csv, preferences, lastDay, nextDay}
+        // the workforce dashboard on Reports (Big-Reviews1 6.9, D-2): HR reads none of its datasets, so no panel and no "Not
+        // available"; the People insights holder reads all four
+        const workforce = user =>
+            asUser(user, () =>
+                system(() =>
+                    invoke("ironstone.shared.ReportEmbedServices.get#EmbeddablePanels", {definitionId: "boss-people-workforce"})
+                )
+            )
+        return {reports, csv, preferences, lastDay, nextDay, hrPanels: workforce(users.hr), analystPanels: workforce(analyst)}
     },
-    then({reports, csv, preferences, lastDay, nextDay}) {
+    then({reports, csv, preferences, lastDay, nextDay, hrPanels, analystPanels}) {
+        hrPanels.panelIds == []
+        analystPanels.panelIds == ["employments", "joins", "leaveTaken", "qualifications"]
+        !reports.output.includes("Not available") && !reports.output.includes("Employments in effect by employer")
         reports.errors == []
         reports.output.includes("Headcount and turnover")
         reports.output.includes("Turnover is exits over the average headcount")

@@ -512,6 +512,8 @@ feature("the Today source gives joe's running timer and his week to submit; Stop
         const weeks = group.items.filter(item => item.kind === "timesheet")
         const week = weeks.find(item => String(item.url || "").includes("weekDate=2027-01-11")) || weeks[0] || {}
         const panel = as("joe.developer", () => render("apps/Commons/Panel/Today", {}))
+        // the app bar's timer chip (Big-Reviews1 6.3, A1-7): an hour and a half run, to My time; none once stopped
+        const indicator = as("joe.developer", () => sys(() => call("ironstone.projects.TimeServices.get#TimerIndicator", {})))
         const stopped = as("joe.developer", () => {
             const str = ec.screen
                 .makeTest()
@@ -528,10 +530,12 @@ feature("the Today source gives joe's running timer and his week to submit; Stop
             week,
             panel,
             stopped,
-            timerAfter: as("joe.developer", () => sys(() => call("mantle.work.TimesheetServices.get#Timer", {}).timer))
+            timerAfter: as("joe.developer", () => sys(() => call("mantle.work.TimesheetServices.get#Timer", {}).timer)),
+            indicator,
+            indicatorAfter: as("joe.developer", () => sys(() => call("ironstone.projects.TimeServices.get#TimerIndicator", {})))
         }
     },
-    then({group, timer, week, panel, stopped, timerAfter}) {
+    then({group, timer, week, panel, stopped, timerAfter, indicator, indicatorAfter}) {
         timer.title.includes("TEW-1") && timer.canStopTimer == true && timer.timeText.includes("Running since")
         week.url.includes("/Projects/Time/MyTime?weekDate=2027-01-11")
         week.title.includes("Submit your week")
@@ -540,6 +544,12 @@ feature("the Today source gives joe's running timer and his week to submit; Stop
         !panel.broken && panel.output.includes("Stop the timer")
         stopped.messageInfos[0].message.includes("Timer stopped")
         timerAfter == null
+        indicator.indicators.map(chip => [chip.key, chip.label, chip.url]) ==
+            [["projectsTimer", "1:30", "/qapps/Projects/Time/MyTime"]]
+        // its start as the Today row writes it, in the user's zone
+        indicator.indicators[0].title == "Timer running on Ledger rows since " + timer.timeText.replace("Running since ", "")
+        indicator.refreshOn == [{topicPrefix: "MantleTimer"}]
+        indicatorAfter.indicators == []
     }
 })
 

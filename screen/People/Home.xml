@@ -209,5 +209,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
             </widgets>
         </section>
+        <!-- the records the user last opened in the app, each listed while its screen still shows it to the user (Big-Reviews1 6.9,
+            Easy-Wins A1-3; the framework's home widget, docs/ui/Qvt-Client.md) -->
+        <recent-records app="People" screen-root="component://mr-boss/screen/People.xml" title="Recent" limit="5"/>
     </widgets>
 </screen>

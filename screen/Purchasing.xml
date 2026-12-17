@@ -79,9 +79,21 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P16: a supplier's response from the PASS Supplier app (a quote, an acknowledgement, a drop-ship delivery report),
             for the buyers of its organization to review (Mantle's PurchaseSupplierResponse) -->
         <notification-topic topic="PurchaseSupplierResponse"/>
+        <!-- Big-Reviews1 6.2 (Joins D-9): the purchase approvals (mantle.approval kinds PasOrder and PasAgreement, PasRequest,
+            PasAward, PasSupplier), declared so that an approver can choose email or the digest for them -->
+        <notification-topic topic="PurchaseOrderApproval"/>
+        <notification-topic topic="PurchaseRequestApproval"/>
+        <notification-topic topic="PurchaseAwardApproval"/>
+        <notification-topic topic="PurchaseSupplierApproval"/>
         <keymap scope="purchasing">
             <key keys="g b" label="Purchasing home" screen="Purchasing/Home"/>
         </keymap>
+        <!-- Big-Reviews1 6.3 (Easy-Wins B-2): Assist's chip for the purchasing-place-order skill -->
+        <assist-prompt label="Check this order" text="Check this purchase order before it is placed, and say where its approval stands"
+                screen="Purchasing/Orders/OrderDetail" entity="mantle.order.OrderHeader" sequence="60"/>
+        <!-- Big-Reviews1 6.3 (Easy-Wins D-10): a supplier's open purchase orders in Comms' ring bar and call when the supplier or one of
+            its contacts rings (Comms' own provider answers the contacts) -->
+        <call-context name="boss.purchasing" service="ironstone.purchasing.OrderServices.get#CallContext"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="purchasing-panel" type="popup"/></widgets>

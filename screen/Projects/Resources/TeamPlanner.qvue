@@ -257,7 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
 </div></template>
 
 <script>
-const t = (text) => (moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text);
+const t = (text) => moqui.t(text);
 // days are yyyy-MM-dd text, counted as UTC days so the browser's own zone never counts
 const dayNum = (text) => Math.floor(Date.parse(String(text).slice(0, 10) + 'T00:00:00Z') / 86400000);
 const dayText = (num) => new Date(num * 86400000).toISOString().slice(0, 10);

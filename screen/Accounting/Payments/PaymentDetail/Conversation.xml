@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- PaymentDetail's Conversation tab (Big-Reviews1 6.4, Joins A1-1): the payment's messages, notes and activity log, as an
+    invoice's Conversation tab has them. The panel finds the payment under the user's filters, and an internal note on a payment
+    between two of our organizations is its writer's organization's (Big-Reviews1 2.6). It reads the payment when the client
+    loads the tab alone. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Conversation"
+        default-menu-index="8"
+        server-static="qvt">
+    <parameter name="organizationPartyId"/>
+    <parameter name="recordId"/>
+    <parameter name="paymentId"/>
+    <actions>
+        <!-- PaymentDetail's actions read the payment when it renders with the tab -->
+        <if condition="financePayment == null">
+            <service-call name="ironstone.accounting.PaymentScreenServices.get#PaymentContext"
+                    in-map="context"
+                    out-map="context"
+                    transaction="force-new"
+                    ignore-error="true"/>
+        </if>
+    </actions>
+    <widgets>
+        <section-include name="PaymentNotAvailable" location="component://mr-boss/template/AccountingPayments.xml"/>
+        <section name="PaymentConversation" condition="recordFound">
+            <widgets>
+                <label text="Conversation" type="h6"/>
+                <chatter id="AccountingPaymentConversation"
+                        record-entity="mantle.account.payment.Payment"
+                        record-id="${paymentId}"
+                        default-tab="log"/>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

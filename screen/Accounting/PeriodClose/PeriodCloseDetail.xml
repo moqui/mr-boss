@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     period as the primary action while nothing blocks it and Reopen period under More once closed; the checklist of
     mantle.ledger.CloseServices.get#Checklist, each row with its count and its items, each item linked to the screen that
     resolves it; the period's reports; and the close history. close#Period and reopen#Period check FISCAL_CLOSE and
-    FISCAL_REOPEN and run the checklist again under the period's lock. -->
+    FISCAL_REOPEN and run the checklist again under the period's lock. An open fiscal year has Close year (close#Year, each
+    open period in it through close#Period). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Close period"
@@ -28,6 +29,21 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.ledger.CloseServices.close#Period"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, changeReason:changeReason,
                         operationKey:operationKey}"/>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- Big-Reviews1 6.5 (Joins C1-4): a fiscal year closed in one action, mantle close#Year: each open month and quarter in
+        it in order, then the year, each through close#Period (FISCAL_CLOSE, its checklist, its close run) with the one reason;
+        it stops at the first refusal, which it reports as a warning, and the periods closed before it stay closed -->
+    <transition name="closeYear" begin-transaction="false">
+        <actions>
+            <service-call name="mantle.ledger.CloseServices.close#Year" out-map="closedYear"
+                    in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, changeReason:changeReason,
+                        operationKey:operationKey}"/>
+            <if condition="closedYear?.complete">
+                <message type="success">Closed ${closedYear.closedCount} periods of the year</message>
+            </if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -73,6 +89,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="reportParameters" from="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId}"/>
         <set field="closeKey" from="ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js')
                 .operationKey('close')"/>
+        <set field="yearCloseKey" from="period.timePeriodTypeId == 'FiscalYear' &amp;&amp; !isClosed
+                ? ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js').operationKey('yearclose') : null"/>
         <!-- the printed record, its evidence (design-accounting §17): this screen in html-print -->
         <set field="printScreen" value="PeriodClose/PeriodCloseDetail"/>
         <set field="printOptions" from="{timePeriodId:timePeriodId, organizationPartyId:organizationPartyId}"/>
@@ -160,6 +178,47 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="submit">
                                         <default-field title="">
                                             <submit text="Close period" confirmation="Close ${periodTitle}?"/>
+                                        </default-field>
+                                    </field>
+                                </form-single>
+                            </container-dialog>
+                            <!-- Big-Reviews1 6.5 (Joins C1-4): Close year, for an open fiscal year -->
+                            <container-dialog id="CloseYearDialog"
+                                    button-text="Close year"
+                                    title="Close ${periodTitle} and its open periods"
+                                    width="640"
+                                    type="default"
+                                    condition="period.timePeriodTypeId == 'FiscalYear' &amp;&amp; !isClosed"
+                                    disable-condition="!accounting.capabilities.fiscalClose"
+                                    disable-message="A year is closed by a holder of period close authority">
+                                <label text="Closes each open month and quarter of ${periodTitle} in order, then the year with its closing
+                                    entries, each with its own checklist. A period that does not pass its checklist stops the close
+                                    there; the periods closed before it stay closed."
+                                        type="p"/>
+                                <form-single name="CloseYear" transition="closeYear">
+                                    <field name="organizationPartyId" from="organizationPartyId">
+                                        <default-field>
+                                            <hidden/>
+                                        </default-field>
+                                    </field>
+                                    <field name="timePeriodId" from="timePeriodId">
+                                        <default-field>
+                                            <hidden/>
+                                        </default-field>
+                                    </field>
+                                    <field name="operationKey" from="yearCloseKey">
+                                        <default-field>
+                                            <hidden/>
+                                        </default-field>
+                                    </field>
+                                    <field name="changeReason">
+                                        <default-field title="Reason" required="true">
+                                            <text-line/>
+                                        </default-field>
+                                    </field>
+                                    <field name="submit">
+                                        <default-field title="">
+                                            <submit text="Close year" confirmation="Close ${periodTitle} and every open period in it?"/>
                                         </default-field>
                                     </field>
                                 </form-single>

@@ -43,13 +43,10 @@ function currentPeriod(organizationPartyId, timePeriodTypeId) {
     }).timePeriodList
     return lib.array(found)[0] || null
 }
-// Receivables or payables open today in the base currency (run#Aging): the total, and what is past due.
+// Receivables or payables open on the organization's today in the base currency (run#Aging with no day): the total, and
+// what is past due.
 function openAmounts(org, invoiceType, currencyUomId) {
-    const out = probe("mantle.ledger.LedgerReportServices.run#Aging", {
-        organizationPartyId: org,
-        asOfDate: lib.today(),
-        invoiceType
-    })
+    const out = probe("mantle.ledger.LedgerReportServices.run#Aging", {organizationPartyId: org, invoiceType})
     if (!out.complete) throw new Error(out.incompleteReason || "the aging could not read every open invoice")
     const total = lib.array(out.totals).find(row => row.currencyUomId === currencyUomId)
     const due = toDecimal(total?.total ?? 0)
@@ -127,14 +124,20 @@ function work(scope) {
         rows.push({
             title: found.title || ec.l10n.localize(title),
             count: found.count ?? null,
-            countText: found.unavailable ? ec.l10n.localize("Unavailable") : found.count == null ? "" : String(found.count),
+            // a count from a read that could not check everything is marked as at least that many
+            countText: found.unavailable
+                ? ec.l10n.localize("Unavailable")
+                : found.count == null
+                  ? ""
+                  : String(found.count) + (found.incomplete ? "+" : ""),
             path,
             linkParameters: found.parameters || parameters
         })
     }
-    const bills = queue => ({
-        count: probe("mantle.account.InvoiceServices.find#Payables", {organizationPartyId: org, queue, pageSize: 1}).recordsCount
-    })
+    const bills = queue => {
+        const found = probe("mantle.account.InvoiceServices.find#Payables", {organizationPartyId: org, queue, pageSize: 1})
+        return {count: found.recordsCount, incomplete: !!found.incomplete}
+    }
     if (c.approve)
         source("Bills awaiting approval", links["Payables/Bills"], {organizationPartyId: org, queue: "review"}, () => bills("review"))
     if (c.apRead || c.holdRelease)

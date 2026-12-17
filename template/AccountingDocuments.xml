@@ -336,5 +336,49 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
             </widgets>
         </section>
+        <!-- Big-Reviews1 6.5 (Joins C1-5): an invoice's or a bill's due schedule on its Overview (InvoiceDetail and BillDetail),
+            read only: each portion's due date and amount and its discount, open or not today, from mantle
+            InvoiceServices.get#InvoiceDueSchedule, which reads the invoice under the user's own read (its side's view
+            permission or ACCOUNTING_VIEW) and the book given. Shown when the terms split the amount or offer a discount; one
+            portion without a discount is the Due date above. -->
+        <section name="DueSchedule">
+            <actions>
+                <service-call name="mantle.account.InvoiceServices.get#InvoiceDueSchedule" out-map="dueSchedule"
+                        in-map="{invoiceId:receivable.invoiceId, organizationPartyId:organizationPartyId}" transaction="force-new"
+                        ignore-error="true"/>
+                <script>ec.message.clearErrors()</script>
+                <set field="scheduleRows" from="Array.from(dueSchedule?.scheduleRows || []).map((row) =&gt; Object.assign({}, row,
+                        {currencyUomId:receivable.currencyUomId, discountText:row.discountAmount ? (row.discountOpen ? 'Open' : 'Lapsed') : ''}))"/>
+                <set field="showSchedule" from="scheduleRows.length &gt; 1 || scheduleRows.some((row) =&gt; row.discountAmount)"/>
+            </actions>
+            <widgets>
+                <section name="DueScheduleShown" condition="showSchedule">
+                    <widgets>
+                        <container-box>
+                            <box-header title="Due schedule · ${scheduleRows.length}"/>
+                            <box-body-nopad>
+                                <form-list name="InvoiceDueSchedule" list="scheduleRows" skip-form="true" paginate="false">
+                                    <field name="dueDateText"><default-field title="Due"><display/></default-field></field>
+                                    <field name="amount" align="right">
+                                        <default-field title="Amount"><display currency-unit-field="currencyUomId"/></default-field>
+                                    </field>
+                                    <field name="discountAmount" align="right">
+                                        <default-field title="Discount"><display currency-unit-field="currencyUomId"/></default-field>
+                                    </field>
+                                    <field name="discountDateText"><default-field title="Discount until"><display/></default-field></field>
+                                    <field name="discountText"><default-field title="Discount state"><display/></default-field></field>
+                                    <columns type="mobile">
+                                        <column><field-ref name="dueDateText"/><field-ref name="discountDateText"/></column>
+                                        <column><field-ref name="amount"/><field-ref name="discountAmount"/></column>
+                                    </columns>
+                                </form-list>
+                                <label type="p" style="m-muted q-pa-sm q-mb-none" condition="dueSchedule?.discountDateText"
+                                        text="A discount of ${ec.l10n.formatCurrency(dueSchedule.discountAvailable, receivable.currencyUomId)} is open until ${dueSchedule.discountDateText}."/>
+                            </box-body-nopad>
+                        </container-box>
+                    </widgets>
+                </section>
+            </widgets>
+        </section>
     </widgets>
 </screen>

@@ -365,9 +365,11 @@ along with this software (see the LICENSE.md file). If not, see
             const row = ec.entity.find('moqui.security.user.NotificationMessageByUser').condition('userId', ec.user.userId)
                     .condition('notificationMessageId', notificationMessageId).disableAuthz().one()
             if (row == null) { ec.message.addError(ec.resource.expand('Notification ${notificationMessageId} not found', '', {notificationMessageId: notificationMessageId})); return }
-            titleText = row.titleText
             let message = null
             try { message = row.messageJson ? JSON.parse(row.messageJson) : null } catch (err) { message = null }
+            const asRead = {titleText: row.titleText, message: message}
+            ec.resource.script('component://framework/service/org/moqui/chat/ChatExpiry.js').execute('agentNotices', {noticeList: [asRead]})
+            titleText = asRead.titleText
             const decorated = ec.service.sync().name('ironstone.commons.CommonsServices.decorate#Notifications').parameters({notificationList: [{
                 notificationMessageId: row.notificationMessageId, topic: row.topic, recordEntityName: row.recordEntityName, recordId: row.recordId,
                 linkText: row.linkText, message: message, sentDate: row.sentDate, viewedDate: row.viewedDate}]}).call()
@@ -418,6 +420,34 @@ along with this software (see the LICENSE.md file). If not, see
                     .map((id) => String(id).trim()).filter((id) => id)
             viewedCount = ids.length ? (ec.service.sync().name('org.moqui.ui.NotificationServices.mark#NotificationsViewed')
                     .parameters({notificationMessageIdList: ids}).call()?.viewedCount || 0) : 0
+        ]]></script></actions>
+    </service>
+    <service verb="snooze" noun="Notification">
+        <description>Snooze a reminder notification of the current user (topic WorkEffortReminder; Easy-Wins C2-4): holds back
+            the user's own reminder of its task or event (mantle.work.EventServices.snooze#Reminder, which finds only the user's
+            party's reminders) for snoozeMinutes, then marks the notification read; the reminder job sends it again when the
+            snooze ends.</description>
+        <in-parameters>
+            <parameter name="notificationMessageId" required="true"/>
+            <parameter name="snoozeMinutes" type="Integer" default="10"/>
+        </in-parameters>
+        <out-parameters><parameter name="snoozedThruDate" type="Timestamp"/></out-parameters>
+        <actions><script><![CDATA[
+            const row = ec.entity.find('moqui.security.user.NotificationMessageByUser').condition('userId', ec.user.userId)
+                    .condition('notificationMessageId', notificationMessageId).disableAuthz().one()
+            if (row == null || row.topic !== 'WorkEffortReminder') {
+                ec.message.addError(ec.resource.expand('Reminder ${notificationMessageId} not found', '', {notificationMessageId: notificationMessageId}))
+                return
+            }
+            let message = null
+            try { message = row.messageJson ? JSON.parse(row.messageJson) : null } catch (err) { message = null }
+            const workEffortId = message?.workEffortId || (row.recordEntityName === 'mantle.work.effort.WorkEffort' ? row.recordId : null)
+            if (!workEffortId) { ec.message.addError(ec.l10n.localize('This reminder names no task or event')); return }
+            const out = ec.service.sync().name('mantle.work.EventServices.snooze#Reminder').parameters({workEffortId: workEffortId,
+                reminderSeqId: message?.reminderSeqId || null, snoozeMinutes: snoozeMinutes}).call()
+            if (ec.message.hasError()) return
+            snoozedThruDate = out?.snoozedThruDate
+            ec.service.sync().name('org.moqui.ui.NotificationServices.mark#NotificationsViewed').parameters({notificationMessageId: notificationMessageId}).call()
         ]]></script></actions>
     </service>
     <service verb="approve" noun="Notifications">

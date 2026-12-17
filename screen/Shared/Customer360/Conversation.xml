@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Customer360's Conversation tab, in the Sales and Customer Service contexts (Big-Reviews1 6.4, Joins A1-1; on the model of
+    Supplier360's): the chatter of the customer party, which the panel finds under the user's filters (get#RecordLinkInfo). Sales'
+    root serves the panel only for an account of the user's sales scope or a contact of one (Sales.xml, check#Record contact).
+    Commerce and Marketing show the customer on one page, with the panels on it (template/CommerceCustomer360.xml,
+    template/MarketingCustomer360.xml). -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Conversation" default-menu-index="7">
+    <parameter name="customerPartyId"/>
+    <condition><expression>appRoot == 'Sales' || appRoot == 'CustomerService'</expression></condition>
+    <widgets>
+        <section name="CustomerConversationTab" condition="customerFound">
+            <widgets>
+                <chatter id="CustomerChatter" record-entity="mantle.party.Party" record-id="${customerPartyId}"/>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

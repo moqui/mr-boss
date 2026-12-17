@@ -7,7 +7,9 @@ This covers Payables > Bills, a bill's own screen, Expense posting and Approvals
 
 The tabs across the top of Bills are queues: Incoming (uploaded or created, not yet sent for approval), Awaiting
 approval, Held, Approved, Due, Overdue, Credits and All. Due lists the approved bills still unpaid that fall due within
-the next 7 days, and the overdue ones too; Overdue lists only those past their due date. Held lists each open hold with
+the next 7 days, and the overdue ones too; Overdue lists only the overdue ones: from the day after the due day in the
+organization's time zone, or earlier when an instalment of the bill's due schedule is past due; a bill with no due date
+is overdue from the day after its invoice day. Held lists each open hold with
 its bill, supplier, reason, who placed it and whether a release was asked for.
 
 Upload bill takes the supplier, the supplier's bill number, the bill date, the amount, an optional purchase order and

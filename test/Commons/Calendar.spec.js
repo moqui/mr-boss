@@ -695,3 +695,29 @@ feature("Joe Developer may not see john.doe's family birthday, nor change his ev
         respond.errors.includes("not available")
     },
 })
+
+// Big-Reviews1 6.7 (Joins C2-2): the projected calendars in the rail are those whose owner admits the user, each its own
+// app's check (People's shifts and absence, Maintenance's work, Marketing's campaigns), on by default for My shifts, My
+// interviews and My work orders; their events come read only, and a user the owner does not admit asks for them in vain
+feature("the rail lists the projected calendars the user's apps admit them to; their events come read only, and none to a user not admitted", {
+    when() {
+        const projected = (username) => as(username, () => {
+            const setup = get("calendarSetup")
+            const events = get("calendarEvents", { start: addDays(D, -30), end: addDays(D, 60), calendarIds: "", projectionIds: "MarketingCampaigns" })
+            return { list: setup.json.projectionList || [], events: (events.json.eventList || []).filter((row) => row.kind === "projection") }
+        })
+        return { john: projected("john.doe"), employee: projected("people.employee"), tech: projected("maint.tech"), joe: projected("joe.developer") }
+    },
+    then({ john, employee, tech, joe }) {
+        john.list.map((row) => row.projectionId).includes("MarketingCampaigns")
+        john.list.find((row) => row.projectionId === "PeopleMyShifts").shown
+        !john.list.find((row) => row.projectionId === "MarketingCampaigns").shown
+        john.events.length > 0
+        john.events.every((row) => row.projectionId === "MarketingCampaigns" && row.canEdit === false && !row.url && row.start && row.end)
+        employee.list.map((row) => row.projectionId).sort().join(",") == "PeopleMyShifts,PeopleTeamAbsence"
+        employee.events.length == 0
+        tech.list.map((row) => row.projectionId).join(",") == "MaintenanceMyWork"
+        joe.list.length == 0
+        joe.events.length == 0
+    },
+})

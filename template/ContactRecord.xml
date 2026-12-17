@@ -388,13 +388,14 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                         </container>
                     </container>
+                    <!-- a box, as the merged banner below, so the terminal shows it too -->
                     <section name="PersonalBanner" condition="isPersonal"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<q-banner dense rounded class="m-tonal text-info q-mb-sm" data-banner="personal"><template v-slot:avatar><q-icon name="sym_o_lock" size="sm"></q-icon></template>]]></text></render-mode>
-                        <label type="span" text="${personalBanner}"/>
-                        <section name="LinkHint" condition="access.isMine"><widgets>
-                            <label type="span" text=" · Link it to a directory party to share it with your organization." style="m-muted"/>
-                        </widgets></section>
-                        <render-mode><text type="qvt"><![CDATA[</q-banner>]]></text></render-mode>
+                        <container-box type="info"><box-body>
+                            <label type="span" text="${personalBanner}"/>
+                            <section name="LinkHint" condition="access.isMine"><widgets>
+                                <label type="span" text=" · Link it to a directory party to share it with your organization." style="m-muted"/>
+                            </widgets></section>
+                        </box-body></container-box>
                     </widgets></section>
                     <section name="MergedBanner" condition="access.isDisabled"><widgets>
                         <container-box type="warning"><box-body>

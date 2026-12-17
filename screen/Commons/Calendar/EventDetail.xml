@@ -70,7 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="respond">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.respond#Invitation" out-map="answerOut" in-map="{workEffortId:workEffortId, response:response, message:message}"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answerOut.resultMessage, 'success')</script></if>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answerOut.resultMessage, 'success')
+                if (answerOut.warning) ec.message.addMessage(answerOut.warning, 'warning')</script></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab"/></default-response>
         <error-response url="."/>

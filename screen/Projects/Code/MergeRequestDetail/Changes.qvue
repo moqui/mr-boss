@@ -221,7 +221,7 @@ module.exports = {
         return {
             loading: false, notFound: false, changes: null, seq: 0, contextSeq: 0, disposed: false, purifyReady: false,
             layout: 'unified', viewed: {}, collapsed: {}, expanded: {}, hoverKey: null, focusKey: null,
-            composer: { key: null, path: null, oldLine: null, newLine: null, lineText: '', body: '' }, replyTo: null, replyBody: '', busy: false,
+            composer: { key: null, path: null, oldLine: null, newLine: null, lineText: '', body: '' }, replyTo: null, replyBody: '', replyKey: null, busy: false,
             review: { open: false, decision: 'comment', note: '', busy: false }, selectedPath: null, reviewAsked: false
         };
     },
@@ -330,7 +330,7 @@ module.exports = {
         }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         context() { return { key: this.contextKey, seq: this.contextSeq, path: this.screenPath, mergeRequestId: this.mergeRequestId }; },
         isCurrent(context) { return !this.disposed && context.key === this.contextKey && context.seq === this.contextSeq; },
         request(name, params, method, context) {
@@ -398,10 +398,12 @@ module.exports = {
         // a post's body: html the server cleaned (Mantle, then CodeServices, which also takes its images out); cleaned here
         // once more, and shown only once the cleaner is loaded (purifyReady)
         cleanBody(html) { return window.DOMPurify.sanitize(String(html || ''), { FORBID_TAGS: ['img', 'picture', 'source', 'video', 'audio', 'style', 'form', 'input', 'button', 'textarea', 'select'], FORBID_ATTR: ['style'] }); },
+        // a draft's key: sent again (a retry), the comment is answered by its first post, not posted twice
+        draftKey() { return 'mrc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); },
         startComment(file, line) {
             this.replyTo = null;
             this.composer = { key: line.tag === 'delete' ? 'o' + line.oldNo : 'n' + line.newNo, path: file.path, oldLine: line.tag === 'delete' ? line.oldNo : null,
-                newLine: line.tag === 'delete' ? null : line.newNo, lineText: String(line.text || '').substring(0, 255), body: '' };
+                newLine: line.tag === 'delete' ? null : line.newNo, lineText: String(line.text || '').substring(0, 255), body: '', operationKey: this.draftKey() };
             this.$nextTick(() => { const el = document.getElementById('boss-mr-comment'); if (el && el.focus) el.focus(); });
         },
         sendComment() {
@@ -412,11 +414,13 @@ module.exports = {
             const snapshot = Object.assign({}, draft);
             this.busy = true;
             this.post('comment', { body, path: snapshot.path, oldLine: snapshot.oldLine == null ? '' : snapshot.oldLine,
-                newLine: snapshot.newLine == null ? '' : snapshot.newLine, lineText: snapshot.lineText }, context).then((json) => {
+                newLine: snapshot.newLine == null ? '' : snapshot.newLine, lineText: snapshot.lineText, operationKey: snapshot.operationKey }, context).then((json) => {
                 if (!this.isCurrent(context)) return;
                 this.busy = false;
                 if (!json.communicationEventId) return;
-                if (this.composer === draft && Object.keys(snapshot).every((key) => this.composer[key] === snapshot[key]))
+                // posted: the draft's key is spent, so text typed meanwhile and sent next is a comment of its own
+                if (this.composer === draft) draft.operationKey = this.draftKey();
+                if (this.composer === draft && Object.keys(snapshot).every((key) => key === 'operationKey' || this.composer[key] === snapshot[key]))
                     this.composer = { key: null, path: null, oldLine: null, newLine: null, lineText: '', body: '' };
                 this.load();
             }, () => { if (this.isCurrent(context)) this.busy = false; });
@@ -425,6 +429,7 @@ module.exports = {
             this.composer.key = null;
             this.replyTo = thread.communicationEventId;
             this.replyBody = '';
+            this.replyKey = this.draftKey();
             this.$nextTick(() => { const el = document.getElementById('boss-mr-reply-' + thread.communicationEventId); if (el && el.focus) el.focus(); });
         },
         sendReply(thread) {
@@ -434,10 +439,12 @@ module.exports = {
             const replyTo = this.replyTo;
             const snapshot = this.replyBody;
             this.busy = true;
-            this.post('comment', { body, parentCommEventId: thread.communicationEventId }, context).then((json) => {
+            this.post('comment', { body, parentCommEventId: thread.communicationEventId, operationKey: this.replyKey }, context).then((json) => {
                 if (!this.isCurrent(context)) return;
                 this.busy = false;
                 if (!json.communicationEventId) return;
+                // posted: the reply's key is spent, so text typed meanwhile and sent next is a reply of its own
+                if (this.replyTo === replyTo) this.replyKey = this.draftKey();
                 if (this.replyTo === replyTo && this.replyBody === snapshot) { this.replyTo = null; this.replyBody = ''; }
                 this.load();
             }, () => { if (this.isCurrent(context)) this.busy = false; });

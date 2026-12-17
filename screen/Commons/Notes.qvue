@@ -262,7 +262,7 @@ module.exports = {
         }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         url(name) { return this.screenPath + '/' + name; },
         request(name, params, method) {
             return moqui.request(this.url(name), { method: method || 'GET', params: params || {} }).then((result) => {

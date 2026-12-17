@@ -227,6 +227,8 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- P21: the campaign calendar -->
             <key keys="g k" label="Campaign calendar" screen="Marketing/Calendar"/>
         </keymap>
+        <!-- Big-Reviews1 6.2 (Joins D-9): a landing page to review (kind MakPage) -->
+        <notification-topic topic="MarketingPageReview"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="marketing-panel" type="popup"/></widgets>

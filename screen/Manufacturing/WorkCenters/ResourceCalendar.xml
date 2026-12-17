@@ -39,10 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.manufacturing.WorkCenterServices.get#ResourceCalendarEvents').parameters({
-                plantId: ec.context.get('manufacturing')?.plantId || null, start: start || '', end: end || ''}).call() || {}
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {eventList: out.eventList || [], failedSources: out.failedSources || [],
-                skippedCalendarIdList: []})
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.workCenters.events({start, end})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : out)
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -51,6 +50,12 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script>ec.web.sendJsonResponse({visible: false})</script></actions>
         <default-response type="none"/>
     </transition>
+
+    <!-- what an agent does here, as on Commons' calendar (CalendarTools.js) -->
+    <agent-skill><![CDATA[
+        The hours, holidays and planned operations of the work centers. Nothing is changed here: the production schedule does that. Times are by the user's clock, in the zone that each answer names.
+    ]]></agent-skill>
+    <agent-tool-include name="calendar_read" location="component://mr-boss/screen/Commons/Calendar.xml"/>
 
     <widgets>
         <render-mode>

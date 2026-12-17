@@ -1,22 +1,16 @@
-// Manufacturing's subcontracting (impl-manufacturing P14 "Usable when", design-manufacturing §7 SubcontractOperations and
-// SubcontractDetail), through the Subcontracting screens and the shared SupplyPlanning with the Manufacturing context: the
-// planner requests outside processing for an operation of a released work order; the buyer (Purchasing's buyer group) converts
-// it through the Planning mount's convertSuggestions into a draft service purchase order line; the demo places the order
-// until Purchasing does; a run planner without the buyer's grant sees no purchase price on the screens, the buyer does;
-// Supplier360, OrderDetail and ShipmentDetail show the subcontract with the Manufacturing context; the demo operation's agreement is
-// on its purchase order, and SubcontractDetail of an operation on a purchase line with no agreement names the order. The conversion's lines
-// and links, the planner's refusal, a second conversion, the prices by reader, the dispatch, output receipt, acceptance,
-// accrual and bill match are Mantle's ProductionSubcontract spec; SupplyPlanning's other renders are ManufacturingPlanning's. The
-// run is this spec's (setupSpec), of the demo's released method.
+// Manufacturing's subcontracting (impl-manufacturing P14; design-manufacturing §7 SubcontractDetail), the checks of its fixed
+// findings on the demo's ordered subcontract (demo/44Warehouse.xml BOSS_WH_SUB on BOSS_WH_SUB_PO): a buyer saves the price
+// basis, and the planner's custody facility and lead time the post also carries stay as they were (da9ca546);
+// SubcontractDetail of an operation on a purchase line with no agreement names the order (168e0651). P14's "usable when" is
+// the acceptance ManufacturingSubcontractingUsable; the rules are mr-mantle's ProductionSubcontract.
 // Run: ./moq test mr-boss --spec ManufacturingSubcontracting
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
-const {ids, users, asUser, system, refusal, invoke, page} = lib
-const P = "mantle.work.ProductionServices.",
-    S = "mantle.product.SupplyPlanningServices."
-const state = {}
-const find = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz()
-const rowsOf = (entity, conditions) => Array.from(find(entity, conditions).list())
-const html = (path, parameters) => page(path, parameters, "html")
+const {ids, users, asUser, system, invoke, page} = lib
+const P = "mantle.work.ProductionServices."
+const SUBCONTRACT = "mantle.work.production.ProductionSubcontract",
+    WORK = "mantle.work.effort.WorkEffort"
+const days = value => (value == null ? null : toDecimal(value).toNumber())
+const one = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz().one()
 // a transition as its form posts it, as the user with artifact authorization on: its error messages, "" when it succeeds
 function post(user, path, parameters) {
     return asUser(user, () => {
@@ -31,33 +25,6 @@ function post(user, path, parameters) {
 }
 
 spec({
-    stepwise: true,
-    setupSpec() {
-        // a released work order of the demo method of DEMO_1_1 with its operations, and a current plan of Retail's plant
-        asUser(
-            users.plan,
-            () => {
-                const created = invoke(P + "create#ProductionOrder", {
-                    operationKey: "spec-p14-run-" + Date.now(),
-                    organizationPartyId: "ORG_ZIZI_RETAIL",
-                    productId: ids.productId,
-                    productBomId: ids.methodId,
-                    quantity: 2,
-                    facilityId: ids.plantId,
-                    workEffortName: "Spec subcontracted assemblies"
-                })
-                const released = invoke(P + "release#ProductionOrder", {
-                    operationKey: "spec-p14-release-" + Date.now(),
-                    workEffortId: created.workEffortId
-                })
-                state.runId = created.workEffortId
-                state.operationId = released.result.operationWorkEffortIds[0]
-                state.otherOperationId = released.result.operationWorkEffortIds[1]
-                state.plan = invoke(S + "run#SupplyPlan", {facilityIds: [ids.plantId], productIds: [ids.serviceProductId]})
-            },
-            false
-        )
-    },
     cleanupSpec() {
         ec.message.clearErrors()
         login("john.doe")
@@ -65,207 +32,105 @@ spec({
     }
 })
 
-feature("the planner requests outside processing from SubcontractOperations; a reader cannot", {
+feature("a buyer saves the price basis of an ordered subcontract; the planner's custody facility and lead time stay", {
     when() {
-        const parameters = {
-            operationKey: "spec-p14-request",
-            operationWorkEffortId: state.operationId,
-            productId: ids.serviceProductId,
-            quantity: 2,
-            supplierPartyId: ids.supplierId,
-            vendorFacilityId: ids.vendorFacilityId
-        }
-        // the mount's record check (the service's own refusal is Mantle's ProductionSubcontract)
-        const readerCheck = asUser(users.read, () =>
-            refusal("ironstone.manufacturing.AccessServices.check#Record", {
-                recordType: "operation",
-                recordId: state.operationId,
-                capability: "plan"
-            })
-        )
-        const requested = asUser(users.plan, () => page("Subcontracting/SubcontractOperations/requestService", parameters))
-        const subcontract = system(
-            () => rowsOf("mantle.work.production.ProductionSubcontract", {operationWorkEffortId: state.operationId})[0]
-        )
-        const list = asUser(users.plan, () => html("Subcontracting/SubcontractOperations"))
-        const detail = asUser(users.plan, () => html("Subcontracting/SubcontractDetail", {workEffortId: state.operationId}))
-        return {readerCheck, requested, subcontract, list, detail}
-    },
-    then({readerCheck, requested, subcontract, list, detail}) {
-        readerCheck.includes("PERMISSION_DENIED")
-        requested.errors.length == 0
-        subcontract.statusId == "PscRequested"
-        subcontract.supplierPartyId == ids.supplierId
-        subcontract.vendorFacilityId == ids.vendorFacilityId
-        list.errors.length == 0
-        list.output.includes("Spec subcontracted assemblies") || list.output.includes(state.runId)
-        detail.errors.length == 0
-        detail.output.includes("Requested")
-        detail.output.includes("Filter coating service")
-        !detail.output.includes("Request outside processing")
-    }
-})
-
-feature("a buyer converts it through the Planning mount's convertSuggestions to a draft service PO line; the scheduler may not", {
-    when() {
-        const subcontract = system(
-            () => rowsOf("mantle.work.production.ProductionSubcontract", {operationWorkEffortId: state.operationId})[0]
-        )
-        const suggestion = system(
-            () =>
-                rowsOf("mantle.request.requirement.PlanningSuggestion", {
-                    planningRunId: state.plan.planningRunId,
-                    requirementId: subcontract.requirementId
-                })[0]
-        )
-        const parameters = {plantId: ids.plantId, planningSuggestionIdList: [suggestion.planningSuggestionId]}
-        // a second render of SupplyPlanning: only this plan has an outside-processing suggestion, the buyer's to convert
-        const buyerPlan = asUser(users.buyer, () => page("Planning/SupplyPlanning", {plantId: ids.plantId}))
-        const plannerPlan = asUser(users.plan, () => page("Planning/SupplyPlanning", {plantId: ids.plantId}))
-        // the buyer passes the mount's plan-or-buy check, which the scheduler (who reads the plan) does not
-        const scheduler = post(
-            users.schedule,
-            "Planning/SupplyPlanning/convertSuggestions",
-            Object.assign({operationKey: "spec-p14-scheduler"}, parameters)
-        )
-        const first = post(
-            users.buyer,
-            "Planning/SupplyPlanning/convertSuggestions",
-            Object.assign({operationKey: "spec-p14-first"}, parameters)
-        )
-        const links = system(() => rowsOf("mantle.order.OrderItemWorkEffort", {workEffortId: state.operationId}))
-        state.orderId = links[0]?.orderId
-        state.orderItemSeqId = links[0]?.orderItemSeqId
-        return {buyerPlan, plannerPlan, scheduler, first, links}
-    },
-    then({buyerPlan, plannerPlan, scheduler, first, links}) {
-        buyerPlan.errors.length == 0
-        buyerPlan.output.includes("Make draft purchase order lines")
-        // Recalculate is shown disabled with the reason, no dialog
-        !buyerPlan.output.includes('id="RecalculatePlanDialog"')
-        buyerPlan.output.includes("Recalculate: Needs")
-        !plannerPlan.output.includes("Make draft purchase order lines")
-        scheduler.includes("PRODUCTION_PLAN or PURCHASE_ORDER_EDIT is required")
-        first == ""
-        links.length == 1
-    }
-})
-
-feature("a run planner without the buyer grant sees no purchase price on the screens; the buyer does", {
-    when() {
-        const order = username => asUser(username, () => html("Subcontracting/OrderDetail", {orderId: state.orderId}))
-        return {
-            // the planner reads the run without the buyer grant; the reader has no Subcontracting area
-            readerOrder: order(users.plan),
-            buyerOrder: order(users.buyer),
-            readerDetail: asUser(users.plan, () => html("Subcontracting/SubcontractDetail", {workEffortId: state.operationId})),
-            buyerDetail: asUser(users.buyer, () => html("Subcontracting/SubcontractDetail", {workEffortId: state.operationId}))
-        }
-    },
-    then({readerOrder, buyerOrder, readerDetail, buyerDetail}) {
-        readerOrder.errors.length == 0
-        readerOrder.output.includes("Spec subcontracted assemblies") || readerOrder.output.includes(state.runId)
-        !readerOrder.output.includes("$3.00")
-        buyerOrder.output.includes("$3.00")
-        readerDetail.errors.length == 0
-        !readerDetail.output.includes("$3.00")
-        buyerDetail.output.includes("$3.00")
-        buyerDetail.output.includes("Draft purchase order")
-    }
-})
-
-feature("a buyer can save the price basis of an ordered subcontract with a planner's custody facility", {
-    when() {
-        const agreement = find("mantle.work.production.ProductionSubcontract", {operationWorkEffortId: state.operationId}).one()
-        const errors = post(users.buyer, "Subcontracting/SubcontractDetail/storeSubcontract", {
-            workEffortId: state.operationId,
-            productionSubcontractId: agreement.productionSubcontractId,
-            expectedRevision: agreement.revision,
-            operationKey: "spec-p14-buyer-price-basis",
-            canEditAgreement: "N",
-            canEditPrice: "Y",
+        const agreement = one(SUBCONTRACT, {operationWorkEffortId: ids.operationId})
+        const before = {
+            priceBasisNote: agreement.priceBasisNote,
+            lastChangedByUserId: agreement.lastChangedByUserId,
             vendorFacilityId: agreement.vendorFacilityId,
-            priceBasisNote: "Per coated unit"
-        })
-        const saved = find("mantle.work.production.ProductionSubcontract", {operationWorkEffortId: state.operationId}).one()
-        return {errors, saved}
-    },
-    then({errors, saved}) {
-        errors == ""
-        saved.priceBasisNote == "Per coated unit"
-        saved.vendorFacilityId == ids.vendorFacilityId
-    }
-})
-
-feature("the demo places the draft order for the buyer, not for the planner", {
-    when() {
-        const D = "ironstone.manufacturing.DemoServices.place#SubcontractOrder"
-        const planner = asUser(users.plan, () => refusal(D, {orderId: state.orderId}))
-        const buyer = asUser(users.buyer, () => refusal(D, {orderId: state.orderId}))
-        const twice = asUser(users.buyer, () => refusal(D, {orderId: state.orderId}))
-        return {planner, buyer, twice, header: system(() => find("mantle.order.OrderHeader", {orderId: state.orderId}).one())}
-    },
-    then({planner, buyer, twice, header}) {
-        planner.includes("PERMISSION_DENIED")
-        buyer == ""
-        twice.includes("ORDER_NOT_DRAFT")
-        header.statusId == "OrderPlaced"
-    }
-})
-
-feature("Supplier360, OrderDetail and ShipmentDetail show the demo subcontract with the Manufacturing context", {
-    when() {
-        return {
-            supplier: asUser(users.plan, () =>
-                html("Subcontracting/Supplier360/SubcontractOrders", {vendorPartyId: ids.supplierId})
-            ),
-            order: asUser(users.plan, () => html("Subcontracting/OrderDetail", {orderId: ids.serviceOrderId})),
-            shipment: asUser(users.plan, () => html("Subcontracting/ShipmentDetail", {shipmentId: ids.dispatchId})),
-            other: asUser(users.services, () => html("Subcontracting/SubcontractDetail", {workEffortId: ids.operationId})),
-            instructions: asUser(users.plan, () =>
-                html("Subcontracting/SubcontractInstructions", {workEffortId: ids.operationId, kind: "dispatch"})
+            leadTimeDays: agreement.leadTimeDays
+        }
+        try {
+            // the buyer's post carries the planner's fields too, another facility and lead time among them: the transition
+            // passes them on only for a planner (template/ManufacturingSubcontractParts.xml storeSubcontract), so a buyer's
+            // save neither changes them nor is refused for them
+            const errors = post(users.buyer, "Subcontracting/SubcontractDetail/storeSubcontract", {
+                workEffortId: ids.operationId,
+                productionSubcontractId: agreement.productionSubcontractId,
+                expectedRevision: agreement.revision,
+                operationKey: "spec-p14-buyer-price-basis-" + Date.now(),
+                canEditAgreement: "N",
+                canEditPrice: "Y",
+                vendorFacilityId: ids.plantId,
+                leadTimeDays: "9",
+                changeReason: "Buyer's price basis",
+                priceBasisNote: "Per coated unit"
+            })
+            const saved = one(SUBCONTRACT, {operationWorkEffortId: ids.operationId})
+            return {
+                errors,
+                note: saved.priceBasisNote,
+                vendorFacilityId: saved.vendorFacilityId,
+                leadTimeDays: days(saved.leadTimeDays),
+                leadTimeBefore: days(before.leadTimeDays)
+            }
+        } finally {
+            system(() =>
+                invoke(
+                    "update#" + SUBCONTRACT,
+                    Object.assign({productionSubcontractId: agreement.productionSubcontractId}, before)
+                )
             )
         }
     },
-    then({supplier, order, shipment, other, instructions}) {
-        supplier.errors.length == 0
-        supplier.output.includes("Coating at Ziddleman")
-        order.errors.length == 0
-        order.output.includes("Coating at Ziddleman")
-        shipment.errors.length == 0
-        shipment.output.includes("Sent to the supplier")
-        // the other organization's reader opens no Subcontracting, and sees nothing of the operation
-        !other.output.includes("Coating at Ziddleman")
-        instructions.errors.length == 0
-        instructions.output.includes("Dispatch instructions")
-        instructions.output.includes("remain the property of")
+    then({errors, note, vendorFacilityId, leadTimeDays, leadTimeBefore}) {
+        errors == ""
+        note == "Per coated unit"
+        vendorFacilityId == ids.vendorFacilityId
+        leadTimeDays == leadTimeBefore
     }
 })
 
-feature("the demo operation's agreement is on its order; an operation on a purchase line with no agreement names the order", {
+feature("SubcontractDetail of an operation on a purchase line with no agreement names the order", {
     when() {
-        // the service as the planner, its own checks deciding (below the screen's grant)
-        const demo = asUser(users.plan, () =>
-            system(() => invoke("mantle.work.ProductionServices.get#SubcontractStatus", {operationWorkEffortId: ids.operationId}))
+        // an operation of a released run of the demo method, with no agreement, linked to the demo's purchase line
+        const run = asUser(
+            users.plan,
+            () => {
+                const created = invoke(P + "create#ProductionOrder", {
+                    operationKey: "spec-p14-unagreed-" + Date.now(),
+                    organizationPartyId: "ORG_ZIZI_RETAIL",
+                    productId: ids.productId,
+                    productBomId: ids.methodId,
+                    quantity: 1,
+                    facilityId: ids.plantId,
+                    workEffortName: "Spec unagreed operation"
+                })
+                const released = invoke(P + "release#ProductionOrder", {
+                    operationKey: "spec-p14-unagreed-release-" + Date.now(),
+                    workEffortId: created.workEffortId
+                })
+                return {runId: created.workEffortId, operationId: released.result.operationWorkEffortIds[0]}
+            },
+            false
         )
-        // the spec's service line linked to the run's second operation too, which has no agreement of its own
-        system(() =>
-            ec.service
-                .sync()
-                .name("create#mantle.order.OrderItemWorkEffort")
-                .parameters({orderId: state.orderId, orderItemSeqId: state.orderItemSeqId, workEffortId: state.otherOperationId})
-                .call()
-        )
-        const detail = asUser(users.plan, () =>
-            html("Subcontracting/SubcontractDetail", {workEffortId: state.otherOperationId})
-        )
-        return {demo, detail}
+        const link = {orderId: ids.serviceOrderId, orderItemSeqId: "01", workEffortId: run.operationId}
+        system(() => invoke("create#mantle.order.OrderItemWorkEffort", link))
+        try {
+            return asUser(users.plan, () => page("Subcontracting/SubcontractDetail", {workEffortId: run.operationId}, "html"))
+        } finally {
+            system(() => invoke("delete#mantle.order.OrderItemWorkEffort", link))
+            // the run cancelled, so no released run of the spec's is left at the plant
+            asUser(
+                users.supervise,
+                () =>
+                    invoke(P + "transition#ProductionOrder", {
+                        operationKey: "spec-p14-unagreed-cancel-" + Date.now(),
+                        workEffortId: run.runId,
+                        action: "cancel",
+                        reason: "Spec run",
+                        expectedRevision: Number(one(WORK, {workEffortId: run.runId}).productionRevision || 0)
+                    }),
+                false
+            )
+        }
     },
-    then({demo, detail}) {
-        demo.subcontract.productionSubcontractId == "BOSS_WH_SUB"
-        demo.subcontract.orderId == ids.serviceOrderId
+    then(detail) {
         detail.errors.length == 0
-        detail.output.includes("No outside-processing agreement is recorded for this operation; it is on purchase order " + state.orderId)
+        detail.output.includes(
+            "No outside-processing agreement is recorded for this operation; it is on purchase order " + ids.serviceOrderId
+        )
         !detail.output.includes("No outside processing has been asked")
     }
 })

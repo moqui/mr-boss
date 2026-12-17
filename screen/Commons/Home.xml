@@ -62,7 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
             const groups = Array.from(today.groups || [])
             const items = []
             for (const group of groups) for (const item of Array.from(group.items || [])) items.push(item)
-            stripItems = items.slice(0, 8)
+            // the terminal's card text: the time, and the record or where it is from
+            stripItems = items.slice(0, 8).map((item) => Object.assign({}, item, {stripText: [item.timeText, item.recordCaption || item.source || item.kindLabel].filter((part) => part).join(' · ')}))
             stripMore = Math.max(0, items.length - 8)
             const counts = today.counts || {}
             dueTodayCount = (taskCountsOut.counts || {}).today || 0
@@ -169,53 +170,81 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box type="info"><box-header title="Get started"/><box-toolbar>
                 <link url="setSetup" link-type="hidden-form-link" text="Dismiss all" parameter-map="{item:'all', state:'dismissed'}"/>
             </box-toolbar><box-body-nopad>
-                <render-mode><text type="qvt"><![CDATA[<q-list separator>]]></text><text type="tui" template="false">[]</text></render-mode>
-                <section-iterate name="SetupItems" list="setupItems" entry="entry"><widgets>
-                    <render-mode><text type="qvt"><![CDATA[<q-item><q-item-section avatar><q-icon name="${entry.icon}" color="info"></q-icon></q-item-section><q-item-section><q-item-label>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <section name="SetupLink" condition="entry.url"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<m-link href="${entry.url}">]]></text><text type="tui" template="false">[]</text></render-mode>
-                        <label type="span" text="${entry.label}" style="text-weight-medium"/>
-                        <render-mode><text type="qvt"><![CDATA[</m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    </widgets><fail-widgets>
-                        <label type="span" text="${entry.label}" style="text-weight-medium"/>
-                    </fail-widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[</q-item-label><q-item-label caption>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="${entry.description}"/>
-                    <render-mode><text type="qvt"><![CDATA[</q-item-label></q-item-section><q-item-section side><div class="row no-wrap items-center q-gutter-xs">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <link url="setSetup" link-type="hidden-form-link" text="Done" icon="sym_o_check" parameter-map="{item:entry.item, state:'done'}"/>
-                    <link url="setSetup" link-type="hidden-form-link" text="Dismiss" btn-type="secondary" parameter-map="{item:entry.item, state:'dismissed'}"/>
-                    <render-mode><text type="qvt"><![CDATA[</div></q-item-section></q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
-                </widgets></section-iterate>
-                <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
+                <!-- in the terminal a list: a row an item, its label opening its screen, Done and Dismiss on F10 -->
+                <section name="SetupItemsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                    <form-list name="SetupItemList" list="setupItems" skip-form="true" skip-header="true" paginate="false" row-open-field="label">
+                        <field name="label"><conditional-field condition="url" title="Item"><link url="${url}" url-type="plain" link-type="anchor" text="${label}"/></conditional-field>
+                            <default-field title="Item"><display/></default-field></field>
+                        <field name="description"><default-field title="Description"><display/></default-field></field>
+                        <field name="actions"><default-field title="">
+                            <link url="setSetup" link-type="hidden-form-link" text="Done" parameter-map="{item:item, state:'done'}"/>
+                            <link url="setSetup" link-type="hidden-form-link" text="Dismiss" parameter-map="{item:item, state:'dismissed'}"/>
+                        </default-field></field>
+                    </form-list>
+                </widgets><fail-widgets>
+                    <render-mode><text type="qvt"><![CDATA[<q-list separator>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <section-iterate name="SetupItems" list="setupItems" entry="entry"><widgets>
+                        <render-mode><text type="qvt"><![CDATA[<q-item><q-item-section avatar><q-icon name="${entry.icon}" color="info"></q-icon></q-item-section><q-item-section><q-item-label>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <section name="SetupLink" condition="entry.url"><widgets>
+                            <render-mode><text type="qvt"><![CDATA[<m-link href="${entry.url}">]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <label type="span" text="${entry.label}" style="text-weight-medium"/>
+                            <render-mode><text type="qvt"><![CDATA[</m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        </widgets><fail-widgets>
+                            <label type="span" text="${entry.label}" style="text-weight-medium"/>
+                        </fail-widgets></section>
+                        <render-mode><text type="qvt"><![CDATA[</q-item-label><q-item-label caption>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="${entry.description}"/>
+                        <render-mode><text type="qvt"><![CDATA[</q-item-label></q-item-section><q-item-section side><div class="row no-wrap items-center q-gutter-xs">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <link url="setSetup" link-type="hidden-form-link" text="Done" icon="sym_o_check" parameter-map="{item:entry.item, state:'done'}"/>
+                        <link url="setSetup" link-type="hidden-form-link" text="Dismiss" btn-type="secondary" parameter-map="{item:entry.item, state:'dismissed'}"/>
+                        <render-mode><text type="qvt"><![CDATA[</div></q-item-section></q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    </widgets></section-iterate>
+                    <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
+                </fail-widgets></section>
             </box-body-nopad></container-box>
         </widgets></section>
 
         <!-- the Today strip: the panel's items, across on a wide screen -->
         <container-box><box-header title="Today"/><box-toolbar>
-            <render-mode><text type="qvt"><![CDATA[<q-btn v-if="$root.openTray" flat dense no-caps color="primary" icon="sym_o_today" @click="$root.openTray('today')">]]></text><text type="tui" template="false">[]</text></render-mode>
-            <label type="span" text="Open Today"/>
-            <render-mode><text type="qvt"><![CDATA[</q-btn>]]></text><text type="tui" template="false">[]</text></render-mode>
+            <!-- the browser opens the tray's tab, the terminal the Today screen -->
+            <section name="OpenTodayTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                <link url="../Panel/Today" link-type="anchor" text="Open Today"/>
+            </widgets><fail-widgets>
+                <render-mode><text type="qvt"><![CDATA[<q-btn v-if="$root.openTray" flat dense no-caps color="primary" icon="sym_o_today" @click="$root.openTray('today')">]]></text><text type="tui" template="false">[]</text></render-mode>
+                <label type="span" text="Open Today"/>
+                <render-mode><text type="qvt"><![CDATA[</q-btn>]]></text><text type="tui" template="false">[]</text></render-mode>
+            </fail-widgets></section>
         </box-toolbar><box-body>
             <section name="StripEmpty" condition="!(stripItems &amp;&amp; stripItems.length)"><widgets>
                 <label type="p" text="Nothing due today" style="m-muted q-mb-none"/>
             </widgets></section>
-            <container style="row q-col-gutter-sm">
-                <section-iterate name="StripItems" list="stripItems" entry="item"><widgets>
-                    <render-mode><text type="qvt"><![CDATA[<div class="col-12 col-sm-6 col-md-3"><q-card flat bordered class="q-pa-sm full-height">
-                        <div class="row no-wrap items-start"><q-icon name="${item.icon}" color="${item.overdue ? 'warning' : 'primary'}" size="sm" class="q-mr-sm"></q-icon><div class="col">
-                        <div class="ellipsis-2-lines">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <section name="StripLink" condition="item.url"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<m-link href="${item.urlAttr}">]]></text><text type="tui" template="false">[]</text></render-mode>
-                        <label type="span" text="${item.title}"/>
-                        <render-mode><text type="qvt"><![CDATA[</m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    </widgets><fail-widgets><label type="span" text="${item.title}"/></fail-widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[</div><div class="text-caption ellipsis">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="${item.timeText}" style="${item.overdue ? 'text-warning' : 'm-muted'}"/>
-                    <render-mode><text type="qvt"><![CDATA[</div><div class="text-caption ellipsis m-muted">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="${item.recordCaption || item.source || item.kindLabel}"/>
-                    <render-mode><text type="qvt"><![CDATA[</div></div></div></q-card></div>]]></text><text type="tui" template="false">[]</text></render-mode>
-                </widgets></section-iterate>
-            </container>
+            <!-- in the terminal the items as cards of a dashboard, each its title (opening it), its time and its record -->
+            <section name="StripTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                <dashboard min-width="200">
+                    <section-iterate name="StripCards" list="stripItems" entry="item"><widgets>
+                        <nav-card title="${item.title}" text="${item.stripText}" link="${item.url}" condition="item.url"/>
+                        <nav-card title="${item.title}" text="${item.stripText}" condition="!item.url"/>
+                    </widgets></section-iterate>
+                </dashboard>
+            </widgets><fail-widgets>
+                <container style="row q-col-gutter-sm">
+                    <section-iterate name="StripItems" list="stripItems" entry="item"><widgets>
+                        <render-mode><text type="qvt"><![CDATA[<div class="col-12 col-sm-6 col-md-3"><q-card flat bordered class="q-pa-sm full-height">
+                            <div class="row no-wrap items-start"><q-icon name="${item.icon}" color="${item.overdue ? 'warning' : 'primary'}" size="sm" class="q-mr-sm"></q-icon><div class="col">
+                            <div class="ellipsis-2-lines">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <section name="StripLink" condition="item.url"><widgets>
+                            <render-mode><text type="qvt"><![CDATA[<m-link href="${item.urlAttr}">]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <label type="span" text="${item.title}"/>
+                            <render-mode><text type="qvt"><![CDATA[</m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        </widgets><fail-widgets><label type="span" text="${item.title}"/></fail-widgets></section>
+                        <render-mode><text type="qvt"><![CDATA[</div><div class="text-caption ellipsis">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="${item.timeText}" style="${item.overdue ? 'text-warning' : 'm-muted'}"/>
+                        <render-mode><text type="qvt"><![CDATA[</div><div class="text-caption ellipsis m-muted">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="${item.recordCaption || item.source || item.kindLabel}"/>
+                        <render-mode><text type="qvt"><![CDATA[</div></div></div></q-card></div>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    </widgets></section-iterate>
+                </container>
+            </fail-widgets></section>
             <section name="StripMore" condition="stripMore &gt; 0"><widgets>
                 <label type="div" text="${stripMore} more in Today" style="text-caption m-muted q-mt-sm"/>
             </widgets></section>
@@ -303,22 +332,27 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets></section>
                 <!-- shortcuts: the shell's quick-create kinds -->
                 <container-box><box-header title="Shortcuts"/><box-body>
-                    <render-mode><text type="qvt"><![CDATA[<div class="column q-gutter-sm items-start">
-                        <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_task_alt" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'task'))">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="New task"/>
-                    <render-mode><text type="qvt"><![CDATA[</q-btn>
-                        <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_event" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'event'))">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="New event"/>
-                    <render-mode><text type="qvt"><![CDATA[</q-btn>
-                        <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_sticky_note_2" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'note'))">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="New note"/>
-                    <render-mode><text type="qvt"><![CDATA[</q-btn>
-                        <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_person" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'contact'))">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="New contact"/>
-                    <render-mode><text type="qvt"><![CDATA[</q-btn>
-                        <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_mail" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'email'))">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="Compose email"/>
-                    <render-mode><text type="qvt"><![CDATA[</q-btn></div>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <!-- the terminal has the shell's quick create as its + key -->
+                    <section name="ShortcutsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                        <label type="p" text="Press + for a new task, event, note, contact or email." style="m-muted"/>
+                    </widgets><fail-widgets>
+                        <render-mode><text type="qvt"><![CDATA[<div class="column q-gutter-sm items-start">
+                            <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_task_alt" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'task'))">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="New task"/>
+                        <render-mode><text type="qvt"><![CDATA[</q-btn>
+                            <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_event" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'event'))">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="New event"/>
+                        <render-mode><text type="qvt"><![CDATA[</q-btn>
+                            <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_sticky_note_2" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'note'))">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="New note"/>
+                        <render-mode><text type="qvt"><![CDATA[</q-btn>
+                            <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_person" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'contact'))">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="New contact"/>
+                        <render-mode><text type="qvt"><![CDATA[</q-btn>
+                            <q-btn unelevated dense no-caps class="m-btn-tonal" icon="sym_o_mail" @click="$root.openQuickCreate && $root.openQuickCreate(($root.quickCreateItems || []).find((kind) => kind.kind === 'email'))">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="Compose email"/>
+                        <render-mode><text type="qvt"><![CDATA[</q-btn></div>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    </fail-widgets></section>
                 </box-body></container-box>
 
                 <!-- M9: recent pages, to Knowledge (a note to Notes) -->

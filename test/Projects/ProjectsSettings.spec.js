@@ -125,20 +125,25 @@ feature("a move of the Development flow added and removed, and a status's color 
         const page = render("apps/Projects/Settings/Workflows", { statusFlowId: "WorkEffortDevelopment" })
         const removed = post("Settings/Workflows/storeTransition", { statusFlowId: "WorkEffortDevelopment", statusId: "WeInTesting", toStatusId: "WeOnHold", remove: "Y" })
         const gone = one("moqui.basic.StatusFlowTransition", { statusFlowId: "WorkEffortDevelopment", statusId: "WeInTesting", toStatusId: "WeOnHold" }) == null
+        // remove is a flag: true removes as Y does
+        post("Settings/Workflows/storeTransition", { statusFlowId: "WorkEffortDevelopment", statusId: "WeInTesting", toStatusId: "WeOnHold", transitionName: "Park" })
+        post("Settings/Workflows/storeTransition", { statusFlowId: "WorkEffortDevelopment", statusId: "WeInTesting", toStatusId: "WeOnHold", remove: true })
+        const goneByFlag = one("moqui.basic.StatusFlowTransition", { statusFlowId: "WorkEffortDevelopment", statusId: "WeInTesting", toStatusId: "WeOnHold" }) == null
         const notWork = post("Settings/Workflows/storeTransition", { statusFlowId: "Default", statusId: "OrderOpen", toStatusId: "OrderApproved" })
         const before = one("moqui.basic.StatusItem", { statusId: "WeInTesting" })
         const colored = post("Settings/Workflows/updateStatus", { statusId: "WeInTesting", statusColor: "info" })
         const color = one("moqui.basic.StatusItem", { statusId: "WeInTesting" }).statusColor
         post("Settings/Workflows/updateStatus", { statusId: "WeInTesting", statusColor: before.statusColor || "" })
-        return { added, row, page, removed, gone, notWork, colored, color, back: one("moqui.basic.StatusItem", { statusId: "WeInTesting" }).statusColor ?? null,
+        return { added, row, page, removed, gone, goneByFlag, notWork, colored, color, back: one("moqui.basic.StatusItem", { statusId: "WeInTesting" }).statusColor ?? null,
             was: before.statusColor ?? null }
     },
-    then({ added, row, page, removed, gone, notWork, colored, color, back, was }) {
+    then({ added, row, page, removed, gone, goneByFlag, notWork, colored, color, back, was }) {
         added.errors == ""
         row.transitionName == "Park"
         page.output.includes("Park")
         removed.errors == ""
         gone
+        goneByFlag
         notWork.errors.includes("work statuses")
         colored.errors == ""
         color == "info"

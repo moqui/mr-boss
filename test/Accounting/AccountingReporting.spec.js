@@ -257,6 +257,19 @@ feature("Home shows the money cards and the work waiting for the user", {
     }
 })
 
+// Big-Reviews1 1.12: the aging Home reads is the organization's today, not the user's
+feature("Home reads receivables and payables due for a user whose day is already the organization's next one", {
+    when() {
+        return helper().asUserEast("finance.admin", () =>
+            helper().call("ironstone.accounting.HomeServices.get#Summary", {organizationPartyId: org})
+        )
+    },
+    then({summary}) {
+        summary.arDue != null
+        summary.apDue != null
+    }
+})
+
 feature("the cash flow's net change in cash is the change of the cash accounts (F336)", {
     when() {
         const fixtures = ec.resource.script("component://mr-mantle/test/ledger/AccountingReceivablesFixtures.js")

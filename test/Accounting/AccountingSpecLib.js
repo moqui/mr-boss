@@ -18,6 +18,38 @@ const ids = {
     closeBankPaymentMethodId: "BOSS_ACCT_CLOSE_BANK"
 }
 
+// As asUser, for a user east of the organization (Pacific/Kiritimati, UTC+14) at noon UTC, when the user's day is already
+// the organization's next one for an organization west of UTC+12 (Big-Reviews1 1.12): the account's zone for the run,
+// the clock pinned in it.
+function asUserEast(username, action) {
+    const account = () => ec.entity.find("moqui.security.UserAccount").condition("username", username).disableAuthz().one()
+    const zone = account().timeZone
+    const setZone = timeZone => {
+        const disabled = ec.artifactExecution.disableAuthz()
+        try {
+            const row = account()
+            row.set("timeZone", timeZone)
+            row.update()
+        } finally {
+            if (!disabled) ec.artifactExecution.enableAuthz()
+        }
+    }
+    const noon = Math.floor(Number(ec.user.nowTimestamp) / 86400000) * 86400000 + 12 * 3600000
+    setZone("Pacific/Kiritimati")
+    try {
+        return asUser(username, () => {
+            ec.user.setEffectiveTime(noon)
+            try {
+                return action()
+            } finally {
+                ec.user.setEffectiveTime(null)
+            }
+        })
+    } finally {
+        setZone(zone ?? null)
+    }
+}
+
 function selectOrganization(organizationPartyId) {
     ec.user.setPreference("ACTIVE_ORGANIZATION", organizationPartyId || null)
     ec.service.sync().name("mantle.party.PartyServices.setup#UserOrganizationInfo").disableAuthz().throwOnError(true).call()
@@ -164,7 +196,8 @@ const billTabs = [
     ["Budget", "Budget details"],
     ["GeneralLedger", "General ledger"],
     ["Files", "Files"],
-    ["History", "History"]
+    ["History", "History"],
+    ["Conversation", "Conversation"]
 ]
 const supplierTabs = [
     ["Bills", "Bills"],
@@ -178,7 +211,8 @@ const paymentTabs = [
     ["Refunds", "Linked refunds"],
     ["GeneralLedger", "Payment ledger"],
     ["Files", "Payment files and issued documents"],
-    ["History", "Payment history"]
+    ["History", "Payment history"],
+    ["Conversation", "Conversation"]
 ]
 
 // The customer's statements, so the statement routes render real content rather than an empty selection.
@@ -385,6 +419,7 @@ function routeFixtures() {
 ;({
     ids,
     asUser,
+    asUserEast,
     demoRunId,
     selectOrganization,
     call,

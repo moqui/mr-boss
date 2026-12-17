@@ -242,8 +242,8 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
         </authz>
     </artifactGroups>
-    <moqui.security.user.NotificationTopic topic="ProductPriceChanged" inboxEnumId="NinUpdates" description="Catalog price changes" titleTemplate="Price changed for ${productName}" showAlert="N" persistOnSend="Y" receiveNotifications="Y" emailNotifications="N" isPrivate="Y" typeString="info"/>
-    <moqui.security.user.NotificationTopic topic="ProductPriceExpiring" inboxEnumId="NinNotifications" description="Expiring catalog prices" titleTemplate="Price for ${productName} expires ${thruDate}" showAlert="N" persistOnSend="Y" receiveNotifications="Y" emailNotifications="N" isPrivate="Y" typeString="warning"/>
+    <moqui.security.user.NotificationTopic topic="ProductPriceChanged" inboxEnumId="NinUpdates" description="Catalog price changes" titleTemplate="Price changed for ${productName}" showAlert="N" persistOnSend="Y" receiveNotifications="Y" emailNotifications="N" isPrivate="Y" emailTemplateId="NOTIFICATION" typeString="info"/>
+    <moqui.security.user.NotificationTopic topic="ProductPriceExpiring" digestDefault="Y" inboxEnumId="NinNotifications" description="Expiring catalog prices" titleTemplate="Price for ${productName} expires ${thruDate}" showAlert="N" persistOnSend="Y" receiveNotifications="Y" emailNotifications="N" isPrivate="Y" emailTemplateId="NOTIFICATION" typeString="warning"/>
     <moqui.service.job.ServiceJob jobName="send_ExpiringProductPrices" serviceName="ironstone.products.PriceNoticeServices.send#ExpiringPriceNotices" description="Notify authorized pricing staff about prices ending in 30 days" cronExpression="0 0 6 * * ?" paused="N"/>
     <artifactGroups artifactGroupId="BOSS_PRODUCTS_LISTS" description="Shared price-list and explanation capabilities">
         <artifacts artifactName="component://mr-boss/screen/Shared/PriceLists.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>

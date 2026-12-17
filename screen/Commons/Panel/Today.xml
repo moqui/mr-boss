@@ -103,9 +103,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="div" text="${dayLabel}" style="text-caption m-muted"/>
             </container>
             <section name="ApprovalsLine" condition="approvalCount &gt; 0"><widgets>
-                <render-mode><text type="qvt"><![CDATA[<q-btn flat dense no-caps color="info" icon="sym_o_how_to_reg" @click="$root.openTray && $root.openTray('notifications')">]]></text><text type="tui" template="false">[]</text></render-mode>
-                <label type="span" text="${approvalsText}"/>
-                <render-mode><text type="qvt"><![CDATA[</q-btn>]]></text><text type="tui" template="false">[]</text></render-mode>
+                <!-- in the terminal a link to the Notifications screen, as the browser's button opens its tab -->
+                <section name="ApprovalsLink" condition="sri.getRenderMode() === 'tui'"><widgets>
+                    <link url="../Notifications" link-type="anchor" text="${approvalsText}"/>
+                </widgets><fail-widgets>
+                    <render-mode><text type="qvt"><![CDATA[<q-btn flat dense no-caps color="info" icon="sym_o_how_to_reg" @click="$root.openTray && $root.openTray('notifications')">]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <label type="span" text="${approvalsText}"/>
+                    <render-mode><text type="qvt"><![CDATA[</q-btn>]]></text><text type="tui" template="false">[]</text></render-mode>
+                </fail-widgets></section>
             </widgets></section>
         </container>
 
@@ -132,62 +137,88 @@ along with this software (see the LICENSE.md file). If not, see
                         <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="${group.warning ? 'warning' : 'primary'}"${group.warning ? ' text-color="dark"' : ''}>${group.items.length}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(group.items.length))}}]]></text></render-mode>
                     </widgets></section>
                 </container>
-                <render-mode><text type="qvt"><![CDATA[<q-list dense bordered class="rounded-borders">]]></text><text type="tui" template="false">[]</text></render-mode>
-                <section name="GroupEmpty" condition="!(group.items &amp;&amp; group.items.length)"><widgets>
-                    <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm"><q-item-section avatar><q-icon name="sym_o_check_circle" color="positive" size="xs"></q-icon></q-item-section><q-item-section>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="Nothing more due today" style="m-muted"/>
-                    <render-mode><text type="qvt"><![CDATA[</q-item-section></q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
-                </widgets></section>
-                <section-iterate name="TodayItems" list="group.items" entry="item"><widgets>
-                    <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm m-today-item">
-                        <q-item-section avatar style="min-width: 28px;"><q-icon name="${item.icon}" color="${item.overdue ? 'warning' : 'primary'}" size="xs"></q-icon><q-tooltip>${item.kindLabel}</q-tooltip></q-item-section>
-                        <q-item-section><q-item-label lines="2">]]></text><text type="tui" template="false"><![CDATA[[]]]></text></render-mode>
-                    <section name="ItemTitleLink" condition="item.url"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<m-link href="${item.urlAttr}">]]></text><text type="tui" template="false">[]</text></render-mode>
-                        <label type="span" text="${item.title}"/>
-                        <render-mode><text type="qvt"><![CDATA[</m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    </widgets><fail-widgets>
-                        <label type="span" text="${item.title}"/>
-                    </fail-widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[</q-item-label><q-item-label caption lines="2">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="${item.timeText}" style="${item.overdue ? 'text-warning' : ''}"/>
-                    <section name="ItemRecord" condition="item.recordCaption"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<span class="q-mx-xs">&#183;</span>]]></text><text type="tui" template="false">[]</text></render-mode>
-                        <section name="ItemRecordLink" condition="item.recordUrl"><widgets>
-                            <render-mode><text type="qvt"><![CDATA[<m-link href="${item.recordUrlAttr}">]]></text><text type="tui" template="false">[]</text></render-mode>
-                            <label type="span" text="${item.recordCaption}"/>
+                <!-- in the terminal a list: a row an item, its title opening it (Enter), its actions on F10 -->
+                <section name="TodayItemsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                    <label type="p" text="Nothing more due today" style="m-muted" condition="!(group.items &amp;&amp; group.items.length)"/>
+                    <form-list name="TodayItemList" list="group.items" skip-form="true" skip-header="true" paginate="false" row-open-field="title">
+                        <field name="title"><conditional-field condition="url" title="Item"><link url="${url}" url-type="plain" link-type="anchor" text="${title}"/></conditional-field>
+                            <default-field title="Item"><display/></default-field></field>
+                        <field name="timeText"><default-field title="When"><display/></default-field></field>
+                        <field name="recordCaption"><conditional-field condition="recordUrl" title="Record"><link url="${recordUrl}" url-type="plain" link-type="anchor" text="${recordCaption}"/></conditional-field>
+                            <default-field title="Record"><display/></default-field></field>
+                        <field name="assigneeText"><default-field title="With"><display/></default-field></field>
+                        <field name="actions"><default-field title="">
+                            <link url="markDone" link-type="hidden-form-link" text="Done" condition="canComplete" parameter-map="{workEffortId:workEffortId}"/>
+                            <link url="stopTimer" link-type="hidden-form-link" text="Stop the timer" condition="canStopTimer" parameter-map="{timeEntryId:timeEntryId}"/>
+                            <link url="snooze" link-type="hidden-form-link" text="Snooze to tomorrow 9:00" condition="canSnooze" parameter-map="{workEffortId:workEffortId}"/>
+                            <container-dialog id="RescheduleRowDialog" button-text="Reschedule" title="Reschedule" condition="canReschedule">
+                                <form-single name="RescheduleRowForm" transition="reschedule">
+                                    <field name="workEffortId"><default-field><hidden/></default-field></field>
+                                    <field name="estimatedCompletionDate" from="dueDateText"><default-field title="New due date">
+                                        <date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+                                    <field name="submitButton"><default-field title="Reschedule"><submit/></default-field></field>
+                                </form-single>
+                            </container-dialog>
+                        </default-field></field>
+                    </form-list>
+                </widgets><fail-widgets>
+                    <render-mode><text type="qvt"><![CDATA[<q-list dense bordered class="rounded-borders">]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <section name="GroupEmpty" condition="!(group.items &amp;&amp; group.items.length)"><widgets>
+                        <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm"><q-item-section avatar><q-icon name="sym_o_check_circle" color="positive" size="xs"></q-icon></q-item-section><q-item-section>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="Nothing more due today" style="m-muted"/>
+                        <render-mode><text type="qvt"><![CDATA[</q-item-section></q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    </widgets></section>
+                    <section-iterate name="TodayItems" list="group.items" entry="item"><widgets>
+                        <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm m-today-item">
+                            <q-item-section avatar style="min-width: 28px;"><q-icon name="${item.icon}" color="${item.overdue ? 'warning' : 'primary'}" size="xs"></q-icon><q-tooltip>${item.kindLabel}</q-tooltip></q-item-section>
+                            <q-item-section><q-item-label lines="2">]]></text><text type="tui" template="false"><![CDATA[[]]]></text></render-mode>
+                        <section name="ItemTitleLink" condition="item.url"><widgets>
+                            <render-mode><text type="qvt"><![CDATA[<m-link href="${item.urlAttr}">]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <label type="span" text="${item.title}"/>
                             <render-mode><text type="qvt"><![CDATA[</m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
                         </widgets><fail-widgets>
-                            <label type="span" text="${item.recordCaption}"/>
+                            <label type="span" text="${item.title}"/>
                         </fail-widgets></section>
-                    </widgets></section>
-                    <section name="ItemAssignees" condition="item.assigneeText"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<span class="q-mx-xs">&#183;</span>]]></text><text type="tui" template="false">[]</text></render-mode>
-                        <label type="span" text="${item.assigneeText}"/>
-                    </widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[</q-item-label></q-item-section>
-                        <q-item-section side class="q-pl-none"><div class="row no-wrap items-center">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <link url="markDone" link-type="hidden-form-link" icon="sym_o_check" text="" tooltip="Complete ${item.title}" condition="item.canComplete"
-                            parameter-map="{workEffortId:item.workEffortId}"/>
-                    <link url="stopTimer" link-type="hidden-form-link" icon="sym_o_stop_circle" text="" tooltip="Stop the timer for ${item.title}" condition="item.canStopTimer"
-                            parameter-map="{timeEntryId:item.timeEntryId}"/>
-                    <link url="snooze" link-type="hidden-form-link" icon="sym_o_snooze" text="" tooltip="Snooze ${item.title} to tomorrow 9:00" condition="item.canSnooze"
-                            parameter-map="{workEffortId:item.workEffortId}"/>
-                    <section name="ItemReschedule" condition="item.canReschedule"><widgets>
-                        <container-dialog id="RescheduleDialog" button-text="" icon="sym_o_event_repeat" button-style="m-btn-flat" width="360"
-                                title="Reschedule" tooltip="Reschedule ${item.title}">
-                            <label type="p" text="${item.title}" style="text-body2"/>
-                            <form-single name="RescheduleForm" transition="reschedule" background-reload-id="m-tray-today">
-                                <field name="workEffortId" from="item.workEffortId"><default-field><hidden/></default-field></field>
-                                <field name="estimatedCompletionDate" from="item.dueDateText"><default-field title="New due date">
-                                    <date-time type="date" format="yyyy-MM-dd"/></default-field></field>
-                                <field name="submitButton"><default-field title="Reschedule"><submit/></default-field></field>
-                            </form-single>
-                        </container-dialog>
-                    </widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[</div></q-item-section></q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
-                </widgets></section-iterate>
-                <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <render-mode><text type="qvt"><![CDATA[</q-item-label><q-item-label caption lines="2">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="${item.timeText}" style="${item.overdue ? 'text-warning' : ''}"/>
+                        <section name="ItemRecord" condition="item.recordCaption"><widgets>
+                            <render-mode><text type="qvt"><![CDATA[<span class="q-mx-xs">&#183;</span>]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <section name="ItemRecordLink" condition="item.recordUrl"><widgets>
+                                <render-mode><text type="qvt"><![CDATA[<m-link href="${item.recordUrlAttr}">]]></text><text type="tui" template="false">[]</text></render-mode>
+                                <label type="span" text="${item.recordCaption}"/>
+                                <render-mode><text type="qvt"><![CDATA[</m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
+                            </widgets><fail-widgets>
+                                <label type="span" text="${item.recordCaption}"/>
+                            </fail-widgets></section>
+                        </widgets></section>
+                        <section name="ItemAssignees" condition="item.assigneeText"><widgets>
+                            <render-mode><text type="qvt"><![CDATA[<span class="q-mx-xs">&#183;</span>]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <label type="span" text="${item.assigneeText}"/>
+                        </widgets></section>
+                        <render-mode><text type="qvt"><![CDATA[</q-item-label></q-item-section>
+                            <q-item-section side class="q-pl-none"><div class="row no-wrap items-center">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <link url="markDone" link-type="hidden-form-link" icon="sym_o_check" text="" tooltip="Complete ${item.title}" condition="item.canComplete"
+                                parameter-map="{workEffortId:item.workEffortId}"/>
+                        <link url="stopTimer" link-type="hidden-form-link" icon="sym_o_stop_circle" text="" tooltip="Stop the timer for ${item.title}" condition="item.canStopTimer"
+                                parameter-map="{timeEntryId:item.timeEntryId}"/>
+                        <link url="snooze" link-type="hidden-form-link" icon="sym_o_snooze" text="" tooltip="Snooze ${item.title} to tomorrow 9:00" condition="item.canSnooze"
+                                parameter-map="{workEffortId:item.workEffortId}"/>
+                        <section name="ItemReschedule" condition="item.canReschedule"><widgets>
+                            <container-dialog id="RescheduleDialog" button-text="" icon="sym_o_event_repeat" button-style="m-btn-flat" width="360"
+                                    title="Reschedule" tooltip="Reschedule ${item.title}">
+                                <label type="p" text="${item.title}" style="text-body2"/>
+                                <form-single name="RescheduleForm" transition="reschedule" background-reload-id="m-tray-today">
+                                    <field name="workEffortId" from="item.workEffortId"><default-field><hidden/></default-field></field>
+                                    <field name="estimatedCompletionDate" from="item.dueDateText"><default-field title="New due date">
+                                        <date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+                                    <field name="submitButton"><default-field title="Reschedule"><submit/></default-field></field>
+                                </form-single>
+                            </container-dialog>
+                        </widgets></section>
+                        <render-mode><text type="qvt"><![CDATA[</div></q-item-section></q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    </widgets></section-iterate>
+                    <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
+                </fail-widgets></section>
             </widgets></section>
 
             <!-- the quick-add line under Due today: a task due today for the user, on the record given -->
@@ -211,12 +242,15 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
         </widgets></section-iterate>
 
-        <!-- an activity on the record of the canvas's screen context, when the + menu offers the activity kind for it -->
-        <render-mode><text type="qvt"><![CDATA[<div v-if="$root.screenRecord && $root.quickCreateItems && $root.quickCreateItems.some((kind) => kind.kind === 'activity')">
-            <q-btn flat dense no-caps color="primary" icon="sym_o_pending_actions" class="q-mt-xs"
-                    @click="$root.openQuickCreate($root.quickCreateItems.find((kind) => kind.kind === 'activity'))">]]></text><text type="tui" template="false">[]</text></render-mode>
-        <label type="span" text="Add activity on this record"/>
-        <render-mode><text type="qvt"><![CDATA[</q-btn></div>]]></text><text type="tui" template="false">[]</text></render-mode>
+        <!-- an activity on the record of the canvas's screen context, when the + menu offers the activity kind for it; the
+        terminal's + offers it with its screen's record, so it is the browser's alone -->
+        <section name="AddActivity" condition="sri.getRenderMode() !== 'tui'"><widgets>
+            <render-mode><text type="qvt"><![CDATA[<div v-if="$root.screenRecord && $root.quickCreateItems && $root.quickCreateItems.some((kind) => kind.kind === 'activity')">
+                <q-btn flat dense no-caps color="primary" icon="sym_o_pending_actions" class="q-mt-xs"
+                        @click="$root.openQuickCreate($root.quickCreateItems.find((kind) => kind.kind === 'activity'))">]]></text><text type="tui" template="false">[]</text></render-mode>
+            <label type="span" text="Add activity on this record"/>
+            <render-mode><text type="qvt"><![CDATA[</q-btn></div>]]></text><text type="tui" template="false">[]</text></render-mode>
+        </widgets></section>
 
         <container style="row q-mt-md">
             <link url="../../Home" link-type="anchor" text="Open in Commons"/>

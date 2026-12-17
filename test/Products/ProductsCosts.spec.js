@@ -60,13 +60,12 @@ feature("the cost workspace separates cost, pricing, method and GL authority", {
         foreign.error.includes("not available")
     }
 })
+// each screen once in qvt, and in tui the standard costs and the cost history, whose screens (Shared/StandardCosts.xml,
+// Shared/CostHistory.xml) have tui templates of their own; the other html and tui renders are the acceptance ProductsCostScreens
 feature("cost #path renders in #mode with an approved estimate and no other-app launcher", {
-    where: [
-        "Prices/StandardCosts",
-        "Prices/CostRollup",
-        "Prices/CostHistory",
-        "Products/Product360/Costs"
-    ].flatMap(path => ["qvt", "html", "tui"].map(mode => ({path, mode}))),
+    where: ["Prices/StandardCosts", "Prices/CostRollup", "Prices/CostHistory", "Products/Product360/Costs"]
+        .map(path => ({path, mode: "qvt"}))
+        .concat(["Prices/StandardCosts", "Prices/CostHistory"].map(path => ({path, mode: "tui"}))),
     expect({path, mode}) {
         const r = as("catalog.cost.estimate", () =>
             ec.screen

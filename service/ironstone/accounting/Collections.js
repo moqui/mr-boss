@@ -5,22 +5,20 @@
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
-const OPEN_INVOICE_STATUSES = ["InvoiceFinalized", "InvoiceSent", "InvoiceAcked"]
-const GROUP_LIMIT = 1000
-// days of the organization's books: today and a day's start in its zone, a timestamp's day there
-const today = org => policy.todayOf(org)
-const startOf = (day, org) => policy.dayStartOf(day, org)
-const dayNumber = day => {
-    const [year, month, date] = String(day).split("-").map(Number)
-    return Date.UTC(year, month - 1, date) / 86400000
-}
+const OPEN_INVOICE_STATUSES = ec.resource.script("component://mr-mantle/service/mantle/ledger/InvoiceBalances.js").openStatuses
+// a timestamp's day in the organization's zone
 const stampDay = (value, org) => (value == null || value === "" ? "" : policy.lib.bookDay(null, value, org))
 const calendarDay = value => (value == null || value === "" ? "" : policy.calendarDateText(value))
 const inIds = (entity, field, ids, conditions = {}) =>
     ids.length ? array(policy.find(entity, conditions).condition(field, "in", ids).list()) : []
 const readsReceivables = scope => ["arRead", "reportRead", "admin", "systemAdmin"].some(name => scope.capabilities[name])
-const bucketLabels = {current: ec.l10n.localize("Not yet due"), d30: ec.l10n.localize("1–30 days"), d60: ec.l10n.localize("31–60 days"), d90: ec.l10n.localize("61–90 days"), over: ec.l10n.localize("Over 90 days")}
-const bucketOf = days => (days <= 0 ? "current" : days <= 30 ? "d30" : days <= 60 ? "d60" : days <= 90 ? "d90" : "over")
+const bucketLabels = {
+    current: ec.l10n.localize("Not yet due"),
+    d30: ec.l10n.localize("1–30 days"),
+    d60: ec.l10n.localize("31–60 days"),
+    d90: ec.l10n.localize("61–90 days"),
+    over: ec.l10n.localize("Over 90 days")
+}
 const promiseColors = {open: "primary", kept: "positive", broken: "negative", cancelled: "grey-7"}
 
 function receivableScope(parameters) {
@@ -29,126 +27,47 @@ function receivableScope(parameters) {
     return Object.assign(scope, {organizationPartyId: policy.organization(parameters).organizationPartyId})
 }
 
-// The overdue customers of the organization, each with its amount, oldest due day, disputes, last contact, next action
-// and collector, and its latest promise; filtered by customer, collector, bucket, dispute and promise state, a page at a
-// time. More overdue customers than one list reads are named (incomplete).
+// The overdue customers of the organization, a page at a time (Mantle's find#CollectionWork, which ages them as dunning and
+// the credit check do and filters by customer, collector, bucket, dispute and promise state), shaped for the screen.
 function work(parameters) {
     const scope = receivableScope(parameters)
     const org = scope.organizationPartyId
-    let query = policy
-        .find("mantle.account.invoice.CollectionOverdueSummary", {organizationPartyId: org, direction: "receivable"})
-        .condition("statusId", "in", OPEN_INVOICE_STATUSES)
-        .condition("unpaidTotal", "greater", toDecimal(0))
-        .condition("dueDate", "less", startOf(today(org), org))
-    // People P27 review (AC-23): a receivable from a person a pay run made is a reader of payroll's (its payrollOrigin mark)
-    const payrollHidden = ec.resource.script("component://mr-mantle/service/mantle/account/PayrollOrigin.js").invoiceCondition()
-    if (payrollHidden) query = query.condition(payrollHidden)
-    if (parameters.customerPartyId) query = query.condition("toPartyId", parameters.customerPartyId)
-    const groups = array(
-        query
-            .selectField("toPartyId")
-            .selectField("currencyUomId")
-            .selectField("overdueTotal")
-            .selectField("oldestDueDate")
-            .selectField("invoiceCount")
-            .limit(GROUP_LIMIT + 1)
-            .list()
-    )
-    const incomplete = groups.length > GROUP_LIMIT
-    const list = groups.slice(0, GROUP_LIMIT)
-    const customerIds = [...new Set(list.map(row => row.toPartyId))]
-    const names = policy.lib.partyNames(customerIds)
-    const disputed = {}
-    for (const row of inIds("mantle.account.invoice.InvoiceAndOrganization", "toPartyId", customerIds, {
-        fromPartyId: org, organizationPartyId: org, direction: "receivable"
-    }).filter(
-        row => row.disputedDate && OPEN_INVOICE_STATUSES.includes(row.statusId)
-    ))
-        disputed[row.toPartyId] = (disputed[row.toPartyId] || 0) + 1
-    const links = inIds("mantle.account.invoice.CollectionActivity", "customerPartyId", customerIds, {organizationPartyId: org})
-    const efforts = {}
-    const effortIds = links.map(row => row.workEffortId)
-    for (let start = 0; start < effortIds.length; start += 500)
-        for (const row of inIds("mantle.work.effort.WorkEffort", "workEffortId", effortIds.slice(start, start + 500)))
-            efforts[row.workEffortId] = row
-    const assignees = {}
-    for (let start = 0; start < effortIds.length; start += 500)
-        for (const row of inIds("mantle.work.effort.WorkEffortParty", "workEffortId", effortIds.slice(start, start + 500), {
-            roleTypeId: "Assignee"
-        }))
-            assignees[row.workEffortId] = row.partyId
-    const collectorNames = policy.lib.partyNames(Object.values(assignees))
-    const promiseRows = ec.resource
-        .script("component://mr-mantle/service/mantle/account/Collections.js")
-        .promiseStates(
-            inIds("mantle.account.invoice.CollectionPromise", "customerPartyId", customerIds, {organizationPartyId: org})
-        )
-    const now = today(org)
-    let rows = list
-        .filter(row => names[row.toPartyId])
-        .map(row => {
-            const customerPartyId = row.toPartyId
-            const mine = links.filter(link => link.customerPartyId === customerPartyId && efforts[link.workEffortId])
-            const done = mine
-                .filter(link => ["WeComplete", "WeClosed"].includes(efforts[link.workEffortId].statusId))
-                .map(link => efforts[link.workEffortId])
-                .sort((a, b) => policy.ms(b.actualCompletionDate) - policy.ms(a.actualCompletionDate))
-            const open = mine
-                .filter(link => !["WeComplete", "WeClosed", "WeCancelled"].includes(efforts[link.workEffortId].statusId))
-                .map(link => efforts[link.workEffortId])
-                .sort((a, b) => policy.ms(a.estimatedCompletionDate) - policy.ms(b.estimatedCompletionDate))
-            const next = open[0] || null
-            const collectorPartyId = next ? assignees[next.workEffortId] || null : null
-            const promise = promiseRows
-                .filter(promise => promise.customerPartyId === customerPartyId && promise.currencyUomId === row.currencyUomId)
-                .sort((a, b) => policy.ms(b.createdDate) - policy.ms(a.createdDate))[0]
-            const oldest = stampDay(row.oldestDueDate, org)
-            const daysOverdue = oldest ? dayNumber(now) - dayNumber(oldest) : 0
-            const bucket = bucketOf(daysOverdue)
-            return {
-                customerPartyId,
-                customerName: names[customerPartyId],
-                currencyUomId: row.currencyUomId,
-                overdueTotal: row.overdueTotal,
-                invoiceCount: row.invoiceCount,
-                oldestDueDateText: oldest,
-                daysOverdue,
-                bucket,
-                bucketText: bucketLabels[bucket],
-                disputedCount: disputed[customerPartyId] || 0,
-                lastContactText: done.length ? policy.dateText(done[0].actualCompletionDate) : "",
-                nextActionText: next ? next.workEffortName + " · " + stampDay(next.estimatedCompletionDate, org) : "",
-                nextActionOverdue: !!next && stampDay(next.estimatedCompletionDate, org) < now,
-                collectorPartyId,
-                collectorName: collectorNames[collectorPartyId] || "",
-                promiseState: promise?.state || "none",
-                promiseText: promise
-                    ? promise.stateText + " · " + money(promise.amount, promise.currencyUomId) + " by " + promise.promisedDateText
-                    : "",
-                promiseColor: promiseColors[promise?.state] || "grey-7",
-                customerParameters: {organizationPartyId: org, customerPartyId},
-                dialogKey: customerPartyId + "_" + row.currencyUomId
-            }
+    const found = policy.call("mantle.account.CollectionServices.find#CollectionWork", {
+        organizationPartyId: org,
+        customerPartyId: parameters.customerPartyId || null,
+        collectorPartyId: parameters.collectorPartyId || null,
+        bucket: parameters.bucket || null,
+        disputed: parameters.disputed || null,
+        promiseState: parameters.promiseState || null,
+        pageIndex: parameters.pageIndex,
+        pageSize: parameters.pageSize
+    })
+    const workRows = array(found.workRows).map(row => {
+        const promise = row.promise
+        return Object.assign({}, row, {
+            bucketText: bucketLabels[row.bucket],
+            lastContactText: row.lastContactDate ? policy.dateText(row.lastContactDate) : "",
+            nextActionText: row.nextActionName ? row.nextActionName + " · " + (row.nextActionDueDay || "") : "",
+            promiseState: promise?.state || "none",
+            promiseText: promise
+                ? promise.stateText + " · " + money(promise.amount, promise.currencyUomId) + " by " + promise.promisedDateText
+                : "",
+            promiseColor: promiseColors[promise?.state] || "grey-7",
+            customerParameters: {organizationPartyId: org, customerPartyId: row.customerPartyId},
+            dialogKey: row.customerPartyId + "_" + row.currencyUomId
         })
-    if (parameters.collectorPartyId) rows = rows.filter(row => row.collectorPartyId === parameters.collectorPartyId)
-    if (parameters.bucket) rows = rows.filter(row => row.bucket === parameters.bucket)
-    if (parameters.disputed === "Y") rows = rows.filter(row => row.disputedCount > 0)
-    if (parameters.promiseState) rows = rows.filter(row => row.promiseState === parameters.promiseState)
-    rows.sort((a, b) => b.daysOverdue - a.daysOverdue || toDecimal(b.overdueTotal).compare(a.overdueTotal))
-    const pageSize = Math.min(100, Math.max(1, Number(parameters.pageSize) || 20))
-    const pageMaxIndex = Math.max(0, Math.ceil(rows.length / pageSize) - 1)
-    const pageIndex = Math.min(pageMaxIndex, Math.max(0, Number(parameters.pageIndex) || 0))
+    })
     const page = {
-        recordCount: rows.length,
-        pageSize,
-        pageIndex,
-        pageMaxIndex,
-        pageRangeLow: rows.length ? pageIndex * pageSize + 1 : 0,
-        pageRangeHigh: Math.min(rows.length, (pageIndex + 1) * pageSize)
+        recordCount: found.workRowsCount,
+        pageSize: found.workRowsPageSize,
+        pageIndex: found.workRowsPageIndex,
+        pageMaxIndex: found.workRowsPageMaxIndex,
+        pageRangeLow: found.workRowsPageRangeLow,
+        pageRangeHigh: found.workRowsPageRangeHigh
     }
     return Object.assign(lib.paging(page, "workRows"), {
-        workRows: rows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),
-        incomplete,
+        workRows,
+        incomplete: !!found.incomplete,
         workCapabilities: {canEdit: !!(scope.capabilities.arEdit || scope.capabilities.admin)}
     })
 }

@@ -243,3 +243,47 @@ feature("PlanSchedule makes a schedule of the facilities no other names, and ope
         removed.errors == [] && gone == null
     }
 })
+
+feature("Purchasing and Warehouse read a rule's stock alike: available to promise of the facility owner, on hand beside it", {
+    when() {
+        // Big-Reviews1 3.5: 12 on hand of which 8 reserved, 5 in quarantine and another owner's 20, against a minimum of 10
+        const productId = "BOSS_PUR_SPEC_LOW"
+        lib.replenishmentFixture({productId, productName: "Spec low part"})
+        system(() => {
+            call("create#mantle.facility.ProductFacility", {productId, facilityId: ids.facilityId, minimumStock: 10})
+            for (const [ownerPartyId, statusId, onHand, available] of [
+                [ids.organizationId, "AstAvailable", 12, 4],
+                [ids.organizationId, "AstQuarantine", 5, 5],
+                [ids.sharedSupplierId, "AstAvailable", 20, 20]
+            ])
+                call("create#mantle.product.asset.Asset", {
+                    productId,
+                    facilityId: ids.facilityId,
+                    ownerPartyId,
+                    assetTypeEnumId: "AstTpInventory",
+                    statusId,
+                    hasQuantity: "Y",
+                    quantityOnHandTotal: onHand,
+                    availableToPromiseTotal: available
+                })
+        })
+        const rules = asUser(users.planner, () =>
+            invoke("ironstone.purchasing.ReplenishmentServices.find#ReorderRules", {productId, belowMinimum: "Y"})
+        )
+        const levels = asUser("warehouse.read", () =>
+            invoke("ironstone.warehouse.InventoryServices.get#ProductStock", {productId, part: "replenishment"})
+        )
+        return {
+            rule: (rules.ruleList || [])[0] || {},
+            level: (levels.levelRows || []).find(row => row.facilityId === ids.facilityId) || {}
+        }
+    },
+    then({rule, level}) {
+        rule.stateText == "Below minimum"
+        rule.availableQuantity == "4"
+        rule.quantityOnHand == "17"
+        level.levelText == "Below minimum"
+        level.availableToPromise == 4
+        level.quantityOnHand == 17
+    }
+})

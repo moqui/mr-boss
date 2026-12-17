@@ -29,34 +29,36 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Reads ========== -->
 
-    <!-- the rail and the defaults: calendars, preferences, time zone, today, the rooms of the quick event -->
+    <!-- the rail and the defaults: calendars, the projected calendars the user's apps admit them to (Big-Reviews1 6.7),
+        preferences, time zone, today, the rooms of the quick event -->
     <transition name="calendarSetup" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarSetup').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {calendarList: out.calendarList, defaultCalendarId: out.defaultCalendarId,
                 defaults: out.defaults, timeZone: out.timeZone, todayText: out.todayText, nowText: out.nowText, me: out.me,
                 secondTimeZone: out.secondTimeZone, secondTimeZoneLabel: out.secondTimeZoneLabel,
-                roomOptions: out.roomOptions, failedSources: out.failedSources})
+                roomOptions: out.roomOptions, projectionList: out.projectionList, failedSources: out.failedSources})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- the events from start to end (days): calendarIds shown, hiddenCalendarIds off, showDeclined, showTasks -->
+    <!-- the events from start to end (days): calendarIds shown, hiddenCalendarIds off, showDeclined, showTasks, and the
+        projected calendars of projectionIds (each its owner's for the user, read only) -->
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarEvents').parameters({start: start, end: end,
-                calendarIds: calendarIds || '', hiddenCalendarIds: hiddenCalendarIds || '', showDeclined: showDeclined === 'Y' || showDeclined === 'true',
-                showTasks: showTasks === 'Y' || showTasks === 'true'}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {eventList: out.eventList, skippedCalendarIdList: out.skippedCalendarIdList,
-                failedSources: out.failedSources})
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.commons.events({start, end, calendarIds, hiddenCalendarIds,
+                showDeclined: showDeclined === 'Y' || showDeclined === 'true', showTasks: showTasks === 'Y' || showTasks === 'true',
+                projectionIds: projectionIds || ''})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : out)
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
     <!-- the event popover -->
     <transition name="eventSummary" method="get" read-only="true">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#EventSummary').parameters({workEffortId: workEffortId || '',
-                instanceStart: instanceStart || null}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() || !out.visible ? {visible: false} : {visible: true, event: out.event})
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const event = places.commons.summary(workEffortId, instanceStart)
+            ec.web.sendJsonResponse(event ? {visible: true, event} : {visible: false})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -79,25 +81,14 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Find a time: free slots for people and a room (mantle.work.EventServices.get#FreeBusy) -->
     <transition name="findTime" method="get" read-only="true">
         <actions><script><![CDATA[
-            const L = (text) => ec.l10n.localize(text)
-            const ids = String(partyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
-            const me = ec.user.userAccount?.partyId
-            if (me && !ids.includes(me)) ids.unshift(me)
-            const day = /^\d{4}-\d{2}-\d{2}$/.test(String(fromDay || '')) ? String(fromDay) : ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
-            const days = Math.min(14, Math.max(1, Number(dayCount) || 5))
-            const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
-            const fromMs = Number(String(ec.l10n.parseTimestamp(day + ' 00:00:00.000', pattern)))
-            const [y, m, d] = day.split('-').map(Number)
-            const lastDay = new Date(Date.UTC(y, m - 1, d + days)).toISOString().substring(0, 10)
-            const thruMs = Number(String(ec.l10n.parseTimestamp(lastDay + ' 00:00:00.000', pattern)))
-            const out = ec.service.sync().name('mantle.work.EventServices.get#FreeBusy').parameters({partyIdList: ids, facilityIdList: facilityId ? [facilityId] : [],
-                fromDate: new Date(fromMs), thruDate: new Date(thruMs), workingHoursOnly: workingHoursOnly !== 'N',
-                durationMinutes: Math.max(15, Number(durationMinutes) || 60), slotMinutes: 30, suggestionLimit: 12}).call()
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const found = places.freeTimes({partyIds: String(partyIds || '').split(',').map((id) => id.trim()).filter((id) => id),
+                fromDay, dayCount, durationMinutes, facilityId, workingHoursOnly: workingHoursOnly !== 'N'})
             if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
             const fmt = (value, format) => ec.l10n.format(value, format)
-            ec.web.sendJsonResponse({slotList: Array.from(out.suggestedSlotList || []).map((slot) => ({start: fmt(slot.fromDate, 'yyyy-MM-dd HH:mm'),
+            ec.web.sendJsonResponse({slotList: found.slots.map((slot) => ({start: fmt(slot.fromDate, 'yyyy-MM-dd HH:mm'),
                 end: fmt(slot.thruDate, 'yyyy-MM-dd HH:mm'), text: fmt(slot.fromDate, 'EEE, MMM d · h:mm a') + ' – ' + fmt(slot.thruDate, 'h:mm a')})),
-                partyIds: ids, note: Array.from(out.suggestedSlotList || []).length ? null : L('No time when everyone is free in those days')})
+                partyIds: found.partyIds, note: found.slots.length ? null : ec.l10n.localize('No time when everyone is free in those days')})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -106,10 +97,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="createEvent">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.commons.CalendarServices.create#QuickEvent').parameters({workEffortName: workEffortName || '',
-                start: start || '', end: end || null, allDay: allDay || 'N', calendarId: calendarId || null, facilityId: facilityId || null,
-                attendeePartyIds: attendeePartyIds || null, repeat: repeat || null, reminderMinutes: reminderMinutes ?? null, location: location || null,
-                description: description || null}).call()
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.commons.create({workEffortName, start, end, allDay, calendarId, facilityId,
+                attendeePartyIds, repeat, reminderMinutes, location, description})
             // More options (andOpen Y): the new event's screen opens
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : Object.assign({workEffortId: out.workEffortId, url: out.url, messageInfos: [{type: 'success',
                 message: out.message, link: out.url, linkText: ec.l10n.localize('Open')}].concat((out.warningList || []).map((text) => ({type: 'warning', message: text})))},
@@ -121,16 +111,8 @@ along with this software (see the LICENSE.md file). If not, see
         equipment is refused and answered with bookingClash, and the calendar offers to keep the change anyway (allowConflicts Y) -->
     <transition name="moveEvent">
         <actions><script><![CDATA[
-            const id = workEffortId || ''
-            ec.service.sync().name('ironstone.commons.CalendarServices.get#EventAccessInfo').parameters({workEffortId: id, need: 'edit'}).call()
-            if (ec.message.hasError()) { ec.web.sendJsonResponse({}); return }
-            const theScope = scope || 'all'
-            // the notifications open the event: an instance changed on its own by the series and the instance's start
-            const eventUrl = '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(id)
-                    + (instanceStart && theScope !== 'all' ? '&instanceStart=' + encodeURIComponent(instanceStart) : '')
-            const out = ec.service.sync().name('mantle.work.EventServices.update#EventOccurrence').parameters({workEffortId: id,
-                instanceStart: instanceStart || null, scope: theScope, start: start || null, end: end || null, allDay: allDay || null,
-                notify: notify || 'N', eventUrl: eventUrl, allowConflicts: allowConflicts === 'Y' || allowConflicts === 'true'}).call()
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.commons.move({workEffortId, instanceStart, scope, start, end, allDay, notify, allowConflicts})
             if (ec.message.hasError()) { ec.web.sendJsonResponse({bookingClash: / is booked then: /.test(ec.message.getErrorsString())}); return }
             const clashes = Array.from(out.conflictList || [])
             ec.web.sendJsonResponse({targetWorkEffortId: out.targetWorkEffortId, messageInfos: [{type: 'success', message: out.message}].concat(clashes.length
@@ -153,16 +135,17 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="respond">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('ironstone.commons.CalendarServices.respond#Invitation').parameters({workEffortId: workEffortId || '',
-                response: response || '', message: message || null}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.resultMessage}]})
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            const out = places.commons.respond({workEffortId, response, message})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.resultMessage}]
+                .concat(out.warning ? [{type: 'warning', message: out.warning}] : [])})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
     <transition name="saveRailState">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.CalendarServices.save#CalendarRailState').parameters({hiddenCalendarIds: hiddenCalendarIds ?? null,
-                showTasks: showTasks ?? null, showDeclined: showDeclined ?? null}).call()
+                showTasks: showTasks ?? null, showDeclined: showDeclined ?? null, projectionIds: projectionIds ?? null}).call()
             ec.web.sendJsonResponse({})
         ]]></script></actions>
         <default-response type="none"/>
@@ -176,6 +159,82 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+
+    <!-- ========== What an agent does here (docs/ai/Assist.md "Calendars"), by the same functions. The other screens over
+        Calendar.qvue include the tools that their own transitions can serve ========== -->
+    <agent-skill><![CDATA[
+        A calendar. The state has the days and the view shown, and the event opened. Times are by the user's clock, in the zone that each answer names: say the zone when
+        people are in others. Before you invite people look for an hour they all have (calendar_free). One of a repeating event is named by its
+        eventId and its instanceStart. What is Busy is someone else's: say no more of it than that.
+    ]]></agent-skill>
+    <agent-tool name="calendar_read" title="Read the calendar" authz-action="view">
+        <description>The events shown from a day to a day, or one event whole by eventId: its people, their answers, its rooms.</description>
+        <in-parameters>
+            <parameter name="from"><description>yyyy-MM-dd; the day shown</description></parameter>
+            <parameter name="to"><description>The last day; a week</description></parameter>
+            <parameter name="search"><description>Words of a title or place</description></parameter>
+            <parameter name="eventId"/>
+            <parameter name="instanceStart"/>
+            <parameter name="page" type="Integer"/>
+        </in-parameters>
+        <actions><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').read(context)</script></actions>
+    </agent-tool>
+    <agent-tool name="calendar_free" title="Find a free hour" authz-action="view">
+        <description>The first times at which the user and all of these people are free, and a room.</description>
+        <in-parameters>
+            <parameter name="people" type="List"><description>Names or party ids</description><parameter name="person"/></parameter>
+            <parameter name="from"><description>The first day; today</description></parameter>
+            <parameter name="days" type="Integer"><description>1 to 14; 5</description></parameter>
+            <parameter name="minutes" type="Integer"><description>60</description></parameter>
+            <parameter name="room"><description>Name or id</description></parameter>
+            <parameter name="anyHour" type="Boolean"><description>Also outside working hours</description></parameter>
+        </in-parameters>
+        <actions><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').free(context)</script></actions>
+    </agent-tool>
+    <agent-tool name="event_create" title="Make an event" authz-action="create">
+        <description>Makes an event and invites its people at once.</description>
+        <in-parameters>
+            <parameter name="title" required="true" allow-html="any"/>
+            <parameter name="start" required="true"><description>yyyy-MM-dd HH:mm, or a day for all day</description></parameter>
+            <parameter name="end"><description>An hour later; all day: the last day</description></parameter>
+            <parameter name="zone"><description>The zone of start and end, when not the user's</description></parameter>
+            <parameter name="people" type="List"><description>Names or party ids</description><parameter name="person"/></parameter>
+            <parameter name="room"><description>Name or id of a meeting room</description></parameter>
+            <parameter name="where"><description>Any other place, a link</description></parameter>
+            <parameter name="description" allow-html="any"/>
+            <parameter name="calendar"><description>Name or id; the user's own</description></parameter>
+            <parameter name="repeat"><description>daily, weekdays, weekly, monthly, yearly</description></parameter>
+            <parameter name="reminderMinutes" type="Integer"/>
+        </in-parameters>
+        <preview><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').previewCreate(context)</script></preview>
+        <actions><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').create(context)</script></actions>
+    </agent-tool>
+    <agent-tool name="event_move" title="Move an event" authz-action="update">
+        <description>Gives an event another time, and tells its people when the user is its organizer.</description>
+        <in-parameters>
+            <parameter name="eventId" required="true"/>
+            <parameter name="instanceStart"/>
+            <parameter name="scope"><description>Of a repeating one: this, following, all</description></parameter>
+            <parameter name="start"/>
+            <parameter name="end"><description>As long as before</description></parameter>
+            <parameter name="zone"/>
+            <parameter name="allDay" type="Boolean"><description>To change its kind</description></parameter>
+            <parameter name="tell" type="Boolean"><description>false tells nobody</description></parameter>
+            <parameter name="allowClash" type="Boolean"><description>Keep its room though another event has it</description></parameter>
+        </in-parameters>
+        <preview><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').previewMove(context)</script></preview>
+        <actions><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').move(context)</script></actions>
+    </agent-tool>
+    <agent-tool name="event_respond" title="Answer an invitation" authz-action="update">
+        <description>The user's answer; the organizer is told.</description>
+        <in-parameters>
+            <parameter name="eventId" required="true"/>
+            <parameter name="answer" required="true"><description>yes, maybe, no</description></parameter>
+            <parameter name="message" allow-html="any"/>
+        </in-parameters>
+        <preview><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').previewRespond(context)</script></preview>
+        <actions><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').respond(context)</script></actions>
+    </agent-tool>
 
     <widgets>
         <render-mode>

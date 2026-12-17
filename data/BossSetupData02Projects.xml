@@ -363,18 +363,18 @@ along with this software (see the LICENSE.md file). If not, see
         (a TimesheetMissing week with no timesheet too). The link is the resolver's /apps path: a browser's GET of it runs the
         transition and redirects to the screen under /qapps (a GET of a /qapps path loads the shell); the tray resolves it itself
         (CommonsServices.decorate#Notifications). -->
-    <moqui.security.user.NotificationTopic topic="TimesheetApproval"
+    <moqui.security.user.NotificationTopic topic="TimesheetApproval" digestDefault="Y"
             linkTemplate="/apps/Commons/openRecord?recordEntityName=mantle.work.time.Timesheet&amp;id=${timesheetId}"/>
     <moqui.security.user.NotificationTopic topic="TimesheetReturned" linkTemplate="/apps/Commons/openRecord?docType=MantleTimesheetWeek&amp;id=${weekStart}"/>
     <moqui.security.user.NotificationTopic topic="TimesheetApproved" linkTemplate="/apps/Commons/openRecord?docType=MantleTimesheetWeek&amp;id=${weekStart}"/>
-    <moqui.security.user.NotificationTopic topic="TimesheetMissing" linkTemplate="/apps/Commons/openRecord?docType=MantleTimesheetWeek&amp;id=${weekStart}"/>
+    <moqui.security.user.NotificationTopic topic="TimesheetMissing" digestDefault="Y" linkTemplate="/apps/Commons/openRecord?docType=MantleTimesheetWeek&amp;id=${weekStart}"/>
     <!-- and of the allocation topics (mantle.work.ResourceServices, impl-projects.md P7): the request opens Allocations' Requested list,
         the decision the team planner on the allocation's project -->
-    <moqui.security.user.NotificationTopic topic="AllocationRequest" linkTemplate="/qapps/Projects/Resources/Allocations?list=requested"/>
+    <moqui.security.user.NotificationTopic topic="AllocationRequest" digestDefault="Y" linkTemplate="/qapps/Projects/Resources/Allocations?list=requested"/>
     <moqui.security.user.NotificationTopic topic="AllocationDecision" linkTemplate="/qapps/Projects/Resources/TeamPlanner?rootWorkEffortId=${rootWorkEffortId}"/>
     <!-- and of the milestone gate topics (mantle.work.ProjectServices request#, approve#, refuse#MilestoneApproval, impl-projects.md P8b):
         both open the milestone -->
-    <moqui.security.user.NotificationTopic topic="MilestoneApproval" linkTemplate="/qapps/Projects/Projects/MilestoneDetail?workEffortId=${workEffortId}"/>
+    <moqui.security.user.NotificationTopic topic="MilestoneApproval" digestDefault="Y" linkTemplate="/qapps/Projects/Projects/MilestoneDetail?workEffortId=${workEffortId}"/>
     <moqui.security.user.NotificationTopic topic="MilestoneDecision" linkTemplate="/qapps/Projects/Projects/MilestoneDetail?workEffortId=${workEffortId}"/>
     <!-- the saved finds of WorkItems every Projects user has beside their own (design-projects.md §5 WorkItems; Blocked waits for the
         dependency find of impl-projects.md P4) -->

@@ -43,10 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="queue" type="String"/>
             <parameter name="queueTabs" type="List"/>
             <parameter name="billCapabilities" type="Map"/>
+            <parameter name="incomplete" type="Boolean"><description>The Overdue or Due queue could not check every open bill
+                for an instalment or an invoice day (Mantle's find#Payables)</description></parameter>
         </out-parameters>
         <actions>
             <set field="module" value="component://mr-boss/service/ironstone/accounting/Payables.js"/>
             <set field="screenContext" from="ec.resource.script(module).execute('bills', context)"/>
+            <set field="incomplete" from="!!screenContext.incomplete"/>
             <set field="records" from="screenContext.records"/>
             <set field="recordsCount" from="screenContext.recordsCount"/>
             <set field="recordsPageIndex" from="screenContext.recordsPageIndex"/>

@@ -71,10 +71,12 @@ feature("the Notifications tab lists the approval waiting, the unread and the ea
         // an update is not in the Notifications inbox
         !output.includes("added the meeting room calendar")
         output.includes("Notification settings")
+        // the reminder's row offers its snooze (Easy-Wins C2-4)
+        output.includes("sym_o_snooze")
     },
 })
 
-// the terminal's rows (the titles' tui twins, ACC-UI-040; DC-UI-042): in the tray's panel and in the center (an app's Approvals
+// the terminal's rows (the titles' tui twins, ACC-UI-040; DC-UI-042; the panel's lists, R:C2-3): in the tray's panel and in the center (an app's Approvals
 // mounts it), a title is a post to openRead, which reads the row and opens its record; the center's is its rows' open link,
 // which Enter posts (row-open-field), and the panel's (a link of its own there) reads the row as the center's does
 feature("in the terminal a notification's and an approval's title reads it and opens its record, in the panel and the center", {
@@ -85,14 +87,19 @@ feature("in the terminal a notification's and an approval's title reads it and o
         const titles = (path, parameters) => {
             const str = ec.screen.makeTest().rootScreen(commons).renderMode("tui").render(path, Object.assign({ lastStandalone: "-2" }, parameters), null)
             const output = String(str.output || "")
-            const links = walk(JSON.parse(output)).filter((node) => node.t === "link")
+            const nodes = walk(JSON.parse(output))
+            const links = nodes.filter((node) => node.t === "link")
             const linkOf = (text) => links.find((node) => String(node.text || "").startsWith(text)) || {}
             ec.message.clearErrors()
             return {
                 status: str.status, broken: /Error rendering|Exception in render/.test(output),
                 mention: linkOf("Joe Developer mentioned you on Request BOSS_DEMO_REQUEST"),
                 approval: linkOf("Approve the shared calendar subscription"),
-                posts: links.filter((node) => String(node.url || "").includes("openNotification")).length
+                posts: links.filter((node) => String(node.url || "").includes("openNotification")).length,
+                // the panel's approvals and notifications are lists in the terminal (R:C2-3), a row's decisions and Mark read on it
+                lists: nodes.filter((node) => node.t === "formList").map((node) => node.name),
+                approve: links.filter((node) => node.text === "Approve" && String(node.url || "").includes("/approve")).length,
+                markRead: links.filter((node) => node.text === "Mark read" && String(node.url || "").includes("/markRead")).length
             }
         }
         const mention = sys(() =>
@@ -123,6 +130,10 @@ feature("in the terminal a notification's and an approval's title reads it and o
         panel.approval.url.includes("/openRead")
         panel.approval.method == "post"
         panel.posts == 0
+        panel.lists.includes("ApprovalTuiList")
+        panel.lists.includes("NotificationTuiList")
+        panel.approve == 1
+        panel.markRead > 0
         center.status == 200
         !center.broken
         center.mention.url.includes("/Notifications/openRead")
@@ -320,4 +331,209 @@ feature("Refuse with a reason in the center notes the decision and its reason", 
         refused.errors == ""
         notes.some((body) => body == "Refused: Shared calendar subscription for the team (Not this year)")
     },
+})
+
+// Big-Reviews1 6.2 (Joins D-9, A2-04, A2-03): a private topic is listed in Settings › Notifications only when an app root declares
+// it, so each topic an approval kind or a BOSS service sends is declared under its app; the topics that ask for a decision, and
+// those of work overdue or due soon, are in the daily digest by default (Q17); and the topics that had no email form have one.
+// Read from the app roots' files and the seeded topics: no render.
+const apps = [
+    "Accounting",
+    "Admin",
+    "Commerce",
+    "Commons",
+    "Comms",
+    "CustomerService",
+    "Insights",
+    "Maintenance",
+    "Manufacturing",
+    "Marketing",
+    "People",
+    "Products",
+    "Projects",
+    "Purchasing",
+    "Sales",
+    "Warehouse"
+]
+// the topics this pass declared, each under the app that sends it
+const declaredUnder = {
+    Accounting: ["BillApproval", "BillHoldRelease", "BudgetOverride", "PaymentRunApproval", "PaymentValidation"],
+    Purchasing: ["PurchaseOrderApproval", "PurchaseRequestApproval", "PurchaseAwardApproval", "PurchaseSupplierApproval"],
+    Projects: ["MilestoneApproval", "MilestoneDecision"],
+    Marketing: ["MarketingPageReview"],
+    Sales: ["OrderHighPriority"],
+    People: ["PeoplePayrollConfigApproval", "PeopleKioskBadgeDisabled", "PeopleKioskRefusals"],
+    Commons: ["PeopleMyKioskBadgeDisabled"],
+    Admin: ["IdentityOperatorRequest", "PeopleKioskRefusals"],
+    Products: ["CatalogImportResult"],
+    Insights: ["InsightsBusinessAlert"],
+    CustomerService: ["WarrantyExceptionApproval"]
+}
+// in the digest by default besides the approval kinds' topics: the other decisions, and work overdue or due soon
+const digestTopics = [
+    "AllocationRequest",
+    "MilestoneApproval",
+    "PaymentValidation",
+    "TimesheetApproval",
+    "WorkProcessApproval",
+    "BillApproval",
+    "BillHoldRelease",
+    "PaymentRunApproval",
+    "BudgetOverride",
+    "BomRelease",
+    "RoutingRelease",
+    "CreditHoldRelease",
+    "MaintenanceDue",
+    "PurchaseLateReceipt",
+    "WarehouseCountsDue",
+    "TimesheetMissing",
+    "QualificationExpiring",
+    "ProductPriceExpiring",
+    "SupportCaseSlaWarning",
+    "SupportCaseSlaBreach"
+]
+// given an email form by this pass (NewMail and the never-sent ProcessTimePeriodPay are left without, and the Insights alert,
+// whose rule has an email channel of its own)
+const emailTopics = [
+    "BillApproval",
+    "BillHoldRelease",
+    "BomRelease",
+    "BudgetOverride",
+    "CreditHoldRelease",
+    "IdentityOperatorRequest",
+    "PaymentRunApproval",
+    "PaymentValidation",
+    "ProductionAmendment",
+    "ProductionCostReview",
+    "ProductionLossApproval",
+    "ProductionOverproduction",
+    "ProductionQualityBlock",
+    "ProductionRelease",
+    "ProductionScheduleChange",
+    "ProductionScheduleOverride",
+    "ProductionShortage",
+    "ProductionStagedRelease",
+    "ProductionSubstitution",
+    "PurchaseLateReceipt",
+    "PurchaseMatchException",
+    "PurchaseSupplierResponse",
+    "QualityInspectionDecision",
+    "RecurringInvoiceFailed",
+    "RoutingRelease",
+    "WarehouseCountsDue",
+    "WarehouseReceiptException",
+    "WarehouseShortPick",
+    "CatalogImportResult",
+    "ProductPriceChanged",
+    "ProductPriceExpiring"
+]
+
+feature("the topics the apps send are declared under them, with the digest by default for decisions and work due", {
+    when() {
+        const declared = {}
+        for (const app of apps) {
+            const text = String(ec.resource.getLocationText(`component://mr-boss/screen/${app}.xml`, false)).replace(
+                /<!--[\s\S]*?-->/g,
+                ""
+            )
+            declared[app] = Array.from(text.matchAll(/<notification-topic\s+topic="([^"]+)"/g)).map(match => match[1])
+        }
+        const all = new Set(Object.values(declared).flat())
+        const topics = new Map(
+            sys(() => Array.from(ec.entity.find("moqui.security.user.NotificationTopic").list())).map(row => [row.topic, row])
+        )
+        const kindTopics = Array.from(
+            new Set(
+                sys(() => Array.from(ec.entity.find("mantle.approval.ApprovalKind").list()))
+                    .map(row => row.topic)
+                    .filter(topic => topic)
+            )
+        )
+        return {
+            unknown: Array.from(all).filter(topic => !topics.has(topic)),
+            kindsUndeclared: kindTopics.filter(topic => !all.has(topic)),
+            misplaced: Object.entries(declaredUnder).flatMap(([app, list]) =>
+                list.filter(topic => !declared[app].includes(topic)).map(topic => `${app}:${topic}`)
+            ),
+            noDigest: kindTopics.concat(digestTopics).filter(topic => topics.get(topic)?.digestDefault !== "Y"),
+            kindCount: kindTopics.length,
+            noEmail: emailTopics.filter(topic => !topics.get(topic)?.emailTemplateId),
+            stillPrivateUndeclared: Object.values(declaredUnder)
+                .flat()
+                .filter(topic => topics.get(topic)?.isPrivate === "Y" && !all.has(topic))
+        }
+    },
+    then({unknown, kindsUndeclared, misplaced, noDigest, kindCount, noEmail, stillPrivateUndeclared}) {
+        unknown == []
+        kindsUndeclared == []
+        misplaced == []
+        kindCount >= 25
+        noDigest == []
+        noEmail == []
+        stillPrivateUndeclared == []
+    }
+})
+
+feature("a reminder snoozes from the panel, only the user's own", {
+    allowMessageErrors: true,
+    when() {
+        const partyId = sys(() => ec.entity.find("moqui.security.UserAccount").condition("userId", "EX_JOHN_DOE").one()).partyId
+        const notice = (id, userId) => {
+            call("store#moqui.security.user.NotificationMessage", {
+                notificationMessageId: id,
+                topic: "WorkEffortReminder",
+                reasonEnumId: "NrReminder",
+                appName: "Commons",
+                titleText: "Reminder: snooze check",
+                sentDate: ec.user.nowTimestamp,
+                recordEntityName: "mantle.work.effort.WorkEffort",
+                recordId: "BOSS_DEMO_TODAY_DUE",
+                messageJson: '{"workEffortId": "BOSS_DEMO_TODAY_DUE", "reminderSeqId": "BT1"}'
+            })
+            call("store#moqui.security.user.NotificationMessageUser", {
+                notificationMessageId: id,
+                userId: userId,
+                sentDate: ec.user.nowTimestamp
+            })
+        }
+        sys(() => {
+            call("store#mantle.work.effort.WorkEffortReminder", {
+                workEffortId: "BOSS_DEMO_TODAY_DUE",
+                partyId: partyId,
+                reminderSeqId: "BT1",
+                offsetMinutes: 0,
+                methodEnumId: "WermNotification",
+                sentDate: ec.user.nowTimestamp,
+                snoozedThruDate: null
+            })
+            notice("BOSS_TEST_NM_SNOOZE", "EX_JOHN_DOE")
+            notice("BOSS_TEST_NM_SNOOZE_OTHER", "ORG_ZIZI_JD")
+        })
+        const other = post("Panel/Notifications/snooze", {notificationMessageId: "BOSS_TEST_NM_SNOOZE_OTHER", snoozeMinutes: 60})
+        const afterOther = sys(() =>
+            ec.entity
+                .find("mantle.work.effort.WorkEffortReminder")
+                .condition({workEffortId: "BOSS_DEMO_TODAY_DUE", partyId, reminderSeqId: "BT1"})
+                .one()
+        ).snoozedThruDate
+        const before = Date.now()
+        const own = post("Panel/Notifications/snooze", {notificationMessageId: "BOSS_TEST_NM_SNOOZE", snoozeMinutes: 60})
+        const thru = sys(() =>
+            ec.entity
+                .find("mantle.work.effort.WorkEffortReminder")
+                .condition({workEffortId: "BOSS_DEMO_TODAY_DUE", partyId, reminderSeqId: "BT1"})
+                .one()
+        ).snoozedThruDate
+        const thruMs = thru == null ? 0 : /^-?\d+$/.test(String(thru)) ? Number(String(thru)) : Date.parse(String(thru))
+        return {other, afterOther, own, minutes: Math.round((thruMs - before) / 60000), viewed: viewedOf("BOSS_TEST_NM_SNOOZE")}
+    },
+    then({other, afterOther, own, minutes, viewed}) {
+        other.status == 400
+        other.text.includes("not found")
+        afterOther == null
+        own.errors == ""
+        own.json.messageInfos[0].message.startsWith("Snoozed until")
+        minutes == 60
+        viewed != null
+    }
 })

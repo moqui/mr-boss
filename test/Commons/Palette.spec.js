@@ -85,3 +85,50 @@ feature("the record links' search offers a record by its id only to a user who m
         john.length == 2
     },
 })
+
+// Commons Search links each hit to its record's screen in an app (get#SearchResultLink, the palette's rule), and a hit with no
+// such screen is its title alone: never the raw entity editor of the search's own links (Big-Reviews1 6.1)
+feature("Commons Search opens a hit's record in its app and links no hit to the raw entity editor", {
+    when() {
+        const search = ec.screen.makeTest().rootScreen(webroot).renderMode("html").render("apps/Commons/Search", { q: "Ziziwork" }, null)
+        ec.message.clearErrors()
+        const output = String(search.output || "")
+        return { status: search.status, output }
+    },
+    then({ status, output }) {
+        status == 200
+        !output.includes("Error rendering")
+        // the retail warehouse opens under Warehouse, and no hit opens Tools' entity editor
+        output.includes('href="/qapps/Warehouse/Locations/FacilityDetail?facilityId=ZIRET_WH"')
+        !output.includes("AutoEditMaster")
+    },
+})
+
+// the search box's suggestions name a task only to a user who may see it (HiddenItems.js mayName), as the palette and the
+// results do: a task of a confidential project of Joe Developer's organization, with no party of his, is in his organization's
+// search and not his to name
+feature("Commons Search suggests a task's title only to a user who may see it", {
+    when() {
+        sys(() => {
+            call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_PAL_QUIET_PRJ", workEffortTypeEnumId: "WetProject",
+                workEffortName: "Palette closed project", ownerPartyId: "ORG_ZIZI_SERVICES", statusId: "WeInPlanning", visibilityEnumId: "WevConfidential" })
+            call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_PAL_QUIET", workEffortTypeEnumId: "WetTask",
+                workEffortName: "Palette quiet task", ownerPartyId: "ORG_ZIZI_SERVICES", statusId: "WeInPlanning",
+                rootWorkEffortId: "BOSS_TEST_PAL_QUIET_PRJ", parentWorkEffortId: "BOSS_TEST_PAL_QUIET_PRJ" })
+            // its search document now, rather than when the data feed's worker indexes it
+            ec.search.indexDocuments(ec.entity.getDataDocuments("MantleTask", { workEffortId: "BOSS_TEST_PAL_QUIET" }))
+        })
+        const suggest = () => {
+            const str = ec.screen.makeTest().rootScreen(commons).render("Search/suggest", { term: "Palette quiet" }, null)
+            ec.message.clearErrors()
+            let json = null
+            try { json = JSON.parse(str.output) } catch (err) { json = null }
+            return (Array.isArray(json) ? json : []).map((row) => row.value)
+        }
+        return { joe: as("joe.developer", suggest), john: suggest() }
+    },
+    then({ joe, john }) {
+        joe == []
+        john == ["Palette quiet task"]
+    },
+})

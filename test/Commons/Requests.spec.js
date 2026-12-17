@@ -140,6 +140,8 @@ feature("the list renders in qvt with the chips and counts, the find, the status
         shown.output.includes("Keep as a draft")
         !shown.output.includes("Reset the guest wifi password")
         closed.errors == "Raised: 'zz' is not a valid date"
+        // a report error keeps the find below its box (Big-Reviews1 4.7)
+        closed.output.includes("requestDate_from")
     },
 })
 

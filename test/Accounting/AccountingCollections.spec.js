@@ -44,10 +44,11 @@ feature("the collections, credit and recurring screens render in #mode", {
                   ]
                 : []),
             ["finance.admin", "Settings/CollectionPolicies", {}, "A friendly reminder"],
-            ["finance.read", "Reports/Aging", {}, "Granite Peak Supply"]
+            // the aging of the organization's today for a reader whose day is already its next one (Big-Reviews1 1.12)
+            ["finance.read", "Reports/Aging", {}, "Granite Peak Supply", true]
         ]
-        const rows = pages.map(([user, path, parameters, text]) =>
-            lib().asUser(user, () => {
+        const rows = pages.map(([user, path, parameters, text, east]) =>
+            lib()[east ? "asUserEast" : "asUser"](user, () => {
                 const page = lib().page(path, parameters, mode)
                 // Make draft now names the period its confirmation shows (ACC-UI-032)
                 const period = path != "Receivables/RecurringInvoices" || page.output.includes("occurrenceDate")
@@ -69,6 +70,33 @@ feature("the collections, credit and recurring screens render in #mode", {
         }
         readCollections.includes("Granite Peak Supply")
         !readCollections.includes("Record contact")
+    }
+})
+
+// Big-Reviews1 3.1: the work list is Mantle's find#CollectionWork (its instalment rule is Mantle's AccountingCollections)
+feature("the work list names Granite Peak's overdue, next action and collector, and finds it by collector, not another bucket", {
+    when() {
+        const work = p =>
+            lib().asUser("finance.ar", () =>
+                lib().call("ironstone.accounting.CollectionServices.find#Work", Object.assign({organizationPartyId: org}, p))
+            )
+        const granite = rows => rows.workRows.find(row => row.customerPartyId == "BOSS_ACCT_COLLECT")
+        return {
+            all: granite(work({})),
+            collector: granite(work({collectorPartyId: "BOSS_ACCT_AR"})),
+            later: granite(work({bucket: "d60"}))
+        }
+    },
+    then({all, collector, later}) {
+        all.overdueTotal.eq(380)
+        all.invoiceCount == 2
+        all.daysOverdue == 20
+        all.bucketText == "1–30 days"
+        all.disputedCount == 1
+        all.collectorPartyId == "BOSS_ACCT_AR"
+        all.nextActionText.startsWith("Call Granite Peak about the installation invoice · ")
+        collector != null
+        later == null
     }
 })
 

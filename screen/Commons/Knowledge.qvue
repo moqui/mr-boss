@@ -797,7 +797,7 @@ module.exports = {
         'history.open'(open) { if (!open) { this.diff.open = false; this.history.review = null; } }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         url(name) { return this.screenPath + '/' + name; },
         // in a project's Docs tab every request names the project (ProjectDetail's parameter, which fixes the space)
         withProject(params) {
