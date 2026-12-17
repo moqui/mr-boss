@@ -322,7 +322,7 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
                 need: 'view'}).call() || {}
             if (ec.message.hasError()) return
             canStaff = !!access.canChange
-            ratesShown = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).disableAuthz().call()?.managesMoney
+            ratesShown = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const rows = Array.from(ec.service.sync().name('mantle.work.ResourceServices.find#Allocations').parameters({list: 'all', rootWorkEffortId: access.allocation.rootWorkEffortId,
                 withCounts: false}).call()?.rowList || []).filter((row) => row.workEffortAllocationId === workEffortAllocationId)
             allocation = ec.service.sync().name('ironstone.projects.ResourceServices.decorate#AllocationRows').parameters({rowList: rows}).call()?.rowList?.[0] || access.allocation

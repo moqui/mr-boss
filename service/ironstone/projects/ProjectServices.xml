@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             rowList = []; rowCount = 0; pageMaxIndex = 0; pageRangeLow = 0; pageRangeHigh = 0; counts = {}
             for (const key of lists) counts[key] = 0
             // the money rule (check#Money), not a group: a custom group with TIME_ENTRY_RATE sees it here as in a project
-            withMoney = !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).disableAuthz().call()?.managesMoney
+            withMoney = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const cf = ec.entity.conditionFactory
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const all = !!vis.allProjects
@@ -398,7 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
             const ended = ['WeClosed', 'WeCancelled'].includes(project.statusId)
             // impl-projects.md P8a: the billable time not invoiced, for a manager of the project who manages money
             let unbilledText = ''
-            if (access.canManage && !!ec.service.sync().name('mantle.work.ProjectBillingServices.check#Money').parameters({need: 'none'}).disableAuthz().call()?.managesMoney) {
+            if (access.canManage && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()) {
                 ec.message.pushErrors()
                 try {
                     const unbilled = Array.from(ec.service.sync().name('mantle.work.ProjectServices.get#UnbilledSummary').parameters({workEffortId: workEffortId}).call()?.projectList || [])[0]
