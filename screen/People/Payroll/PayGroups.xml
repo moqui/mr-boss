@@ -84,12 +84,12 @@ along with this software (see the LICENSE.md file). If not, see
             canEdit = !!found?.canEdit
             groupRows = Array.from(found?.groups || []).map(row => Object.assign({}, row, {readinessState: row.readiness?.state,
                 readinessText: row.readiness?.message}))
-            groupsCount = found?.groupsCount || 0
-            groupsPageIndex = found?.groupsPageIndex || 0
-            groupsPageSize = found?.groupsPageSize || 20
-            groupsPageMaxIndex = found?.groupsPageMaxIndex || 0
-            groupsPageRangeLow = found?.groupsPageRangeLow || 0
-            groupsPageRangeHigh = found?.groupsPageRangeHigh || 0
+            groupRowsCount = found?.groupsCount || 0
+            groupRowsPageIndex = found?.groupsPageIndex || 0
+            groupRowsPageSize = found?.groupsPageSize || 20
+            groupRowsPageMaxIndex = found?.groupsPageMaxIndex || 0
+            groupRowsPageRangeLow = found?.groupsPageRangeLow || 0
+            groupRowsPageRangeHigh = found?.groupsPageRangeHigh || 0
             group = opened?.group || null
             periods = Array.from(opened?.periods || [])
             nextPeriods = Array.from(previewed?.periods || [])

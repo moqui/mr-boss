@@ -42,16 +42,16 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <service-call name="mantle.humanres.PayrollRunServices.find#Runs" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{payrollGroupId:(payrollGroupId || null), statusId:(statusId || null), show:(show || null), pageIndex:(pageIndex || 0)}"/>
+                in-map="{payrollGroupId:(payrollGroupId || null), statusId:(statusId || null), show:(show || null), pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
         <script><![CDATA[
             ec.message.clearErrors()
             runRows = Array.from(found?.runs || [])
-            runsCount = found?.runsCount || 0
-            runsPageIndex = found?.runsPageIndex || 0
-            runsPageSize = found?.runsPageSize || 20
-            runsPageMaxIndex = found?.runsPageMaxIndex || 0
-            runsPageRangeLow = found?.runsPageRangeLow || 0
-            runsPageRangeHigh = found?.runsPageRangeHigh || 0
+            runRowsCount = found?.runsCount || 0
+            runRowsPageIndex = found?.runsPageIndex || 0
+            runRowsPageSize = found?.runsPageSize || 20
+            runRowsPageMaxIndex = found?.runsPageMaxIndex || 0
+            runRowsPageRangeLow = found?.runsPageRangeLow || 0
+            runRowsPageRangeHigh = found?.runsPageRangeHigh || 0
             canCreate = !!found?.canCreate
             stateColors = {PrnDraft: 'grey-8', PrnCalculating: 'primary', PrnReview: 'orange-9', PrnApproved: 'positive', PrnFinalizing: 'primary',
                 PrnFinalized: 'positive', PrnCancelled: 'grey-8', returned: 'negative', stale: 'negative'}

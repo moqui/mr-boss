@@ -32,16 +32,16 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.PayrollResultServices.find#Payslips" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{payrollGroupId:(payrollGroupId || null), timePeriodId:(timePeriodId || null), payrollRunId:(payrollRunId || null),
-                    statusId:(statusId || null), runKindEnumId:(runKindEnumId || null), show:(show || null), pageIndex:(pageIndex || 0)}"/>
+                    statusId:(statusId || null), runKindEnumId:(runKindEnumId || null), show:(show || null), pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
         <script><![CDATA[
             ec.message.clearErrors()
             slipRows = Array.from(found?.payslips || [])
-            payslipsCount = found?.payslipsCount || 0
-            payslipsPageIndex = found?.payslipsPageIndex || 0
-            payslipsPageSize = found?.payslipsPageSize || 20
-            payslipsPageMaxIndex = found?.payslipsPageMaxIndex || 0
-            payslipsPageRangeLow = found?.payslipsPageRangeLow || 0
-            payslipsPageRangeHigh = found?.payslipsPageRangeHigh || 0
+            slipRowsCount = found?.payslipsCount || 0
+            slipRowsPageIndex = found?.payslipsPageIndex || 0
+            slipRowsPageSize = found?.payslipsPageSize || 20
+            slipRowsPageMaxIndex = found?.payslipsPageMaxIndex || 0
+            slipRowsPageRangeLow = found?.payslipsPageRangeLow || 0
+            slipRowsPageRangeHigh = found?.payslipsPageRangeHigh || 0
             stateColors = {preview: 'primary', withdrawn: 'grey-8', final: 'orange-9', issued: 'positive', historical: 'grey-8'}
             findValues = {payrollGroupId: payrollGroupId || null, timePeriodId: timePeriodId || null, statusId: statusId || null,
                 runKindEnumId: runKindEnumId || null, show: show || null}

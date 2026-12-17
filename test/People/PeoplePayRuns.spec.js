@@ -1,7 +1,7 @@
 // People's pay run screens (impl-people P25; design-people §8 PayRuns, PayRunDetail): the payroll operator's one html render of
 // PayRunDetail's Calculate and review with Ines opened (her lines with their explanations, the progress, Leon in error with his
-// reason, Calculate offered), the payroll approver's one html render of PayRuns (the run, its errors, no New pay run for the
-// approver), and People's Today: the payroll exceptions are the payroll operator's alone. Mantle's rules (each employee in its own
+// reason, Calculate offered, a page of one of the two people with the page bar to the next), the payroll approver's one html
+// render of PayRuns (the run, its page bar, its errors, no New pay run for the approver), and People's Today: the payroll exceptions are the payroll operator's alone. Mantle's rules (each employee in its own
 // unit, the split, the approval, consumed inputs) are Mantle's PayRuns; the access case (creating a run payroll's, HR refused with
 // the same parameters, Services' group missing to Retail's payroll, the screens) is PeoplePayrollAccess's. The usable-when walk is the
 // acceptance PeoplePayRunsUsable. Run: ./moq test mr-boss --spec PeoplePayRuns
@@ -121,11 +121,18 @@ feature(
     {
         when() {
             const rendered = asUser(users.payroll, () =>
-                page("Payroll/PayRunDetail", {payrollRunId: state.runId, step: "review", partyRelationshipId: inesEmp}, "html")
+                page(
+                    "Payroll/PayRunDetail",
+                    {payrollRunId: state.runId, step: "review", partyRelationshipId: inesEmp, pageSize: 1, pageIndex: 1},
+                    "html"
+                )
             )
             const out = rendered.output
             const problems = []
             for (const text of [
+                // the second page of one of the run's two people, Leon's, and the page bar back to the first (Big-Reviews1 1.10)
+                'class="pagination"',
+                "pageIndex=0",
                 "Pay run Spec salaried staff",
                 "Calculate and review",
                 "Spec monthly salary",
@@ -166,6 +173,8 @@ feature("PayRuns' one html render as the payroll approver, and payroll exception
             status: rendered.status,
             errors: rendered.errors,
             listsRun: rendered.output.includes("Spec salaried staff"),
+            // the page bar reads the keys of the list shown (Big-Reviews1 1.10)
+            pageBar: rendered.output.includes('class="pagination"'),
             runHref: rendered.output.match(/href="([^"]*PayRunDetail[^"]*)"/)?.[1],
             // shown disabled with the access it needs, not offered
             offersNew: rendered.output.includes("New pay run") && !rendered.output.includes('aria-label="New pay run: Needs'),
@@ -173,10 +182,11 @@ feature("PayRuns' one html render as the payroll approver, and payroll exception
             approverToday: today(users.payApprover)
         }
     },
-    then({status, errors, listsRun, runHref, offersNew, payrollToday, approverToday}) {
+    then({status, errors, listsRun, pageBar, runHref, offersNew, payrollToday, approverToday}) {
         status == 200
         errors.length == 0
         listsRun
+        pageBar
         runHref.startsWith("/apps/People/Payroll/PayRunDetail?") || runHref.startsWith("/qapps/People/Payroll/PayRunDetail?")
         runHref.includes("payrollRunId=" + state.runId)
         !offersNew
