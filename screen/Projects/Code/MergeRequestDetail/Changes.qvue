@@ -418,7 +418,9 @@ module.exports = {
                 if (!this.isCurrent(context)) return;
                 this.busy = false;
                 if (!json.communicationEventId) return;
-                if (this.composer === draft && Object.keys(snapshot).every((key) => this.composer[key] === snapshot[key]))
+                // posted: the draft's key is spent, so text typed meanwhile and sent next is a comment of its own
+                if (this.composer === draft) draft.operationKey = this.draftKey();
+                if (this.composer === draft && Object.keys(snapshot).every((key) => key === 'operationKey' || this.composer[key] === snapshot[key]))
                     this.composer = { key: null, path: null, oldLine: null, newLine: null, lineText: '', body: '' };
                 this.load();
             }, () => { if (this.isCurrent(context)) this.busy = false; });
@@ -441,6 +443,8 @@ module.exports = {
                 if (!this.isCurrent(context)) return;
                 this.busy = false;
                 if (!json.communicationEventId) return;
+                // posted: the reply's key is spent, so text typed meanwhile and sent next is a reply of its own
+                if (this.replyTo === replyTo) this.replyKey = this.draftKey();
                 if (this.replyTo === replyTo && this.replyBody === snapshot) { this.replyTo = null; this.replyBody = ''; }
                 this.load();
             }, () => { if (this.isCurrent(context)) this.busy = false; });
