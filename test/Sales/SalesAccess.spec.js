@@ -184,6 +184,50 @@ feature("an always-allow on the Sales root wins over a deny everywhere; a grant 
     }
 })
 
+// The records AppAccess reads its filter sets from are those the framework counts (5C follow-up of Big-Reviews1 2.4): in a session
+// narrowed for agents the allow and always-allow records of a withheld artifact group are left out, a deny kept
+// (ec.user.withheldArtifactGroupIds, which here answers as a narrowed session's would), and a record with an authorization
+// service, whose answer the rows do not give, opens nothing of its own.
+feature("AppAccess leaves out a withheld group's grants, keeps its denies, and takes no record with an authorization service", {
+    when() {
+        return asUser("sales.spec.alwaysdeny", () => {
+            const access = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
+            const types = () =>
+                access
+                    .screenAuthz(Array.from(ec.user.getUserGroupIdSet()))
+                    .filter(row => row.artifactName === salesRoot && row.artifactAuthzId.startsWith(alwaysAndDeny))
+                    .map(row => row.authzTypeEnumId)
+                    .sort()
+            const whole = types()
+            const own = ec.user.withheldArtifactGroupIds
+            ec.user.withheldArtifactGroupIds = () => ["BOSS_SALES"]
+            let narrowed
+            try {
+                narrowed = types()
+            } finally {
+                ec.user.withheldArtifactGroupIds = own
+            }
+            const row = (artifactAuthzId, authzServiceName) => ({
+                artifactAuthzId,
+                artifactName: salesRoot,
+                nameIsPattern: "N",
+                inheritAuthz: "Y",
+                authzTypeEnumId: "AUTHZT_ALWAYS",
+                authzServiceName
+            })
+            const allowed = access
+                .screenGrants(salesRoot, [row("WITH_SERVICE", "spec.Spec.check#Authz"), row("PLAIN", null)])
+                .allowed.map(granted => granted.artifactAuthzId)
+            return {whole, narrowed, allowed}
+        })
+    },
+    then({whole, narrowed, allowed}) {
+        whole.join() == "AUTHZT_ALWAYS,AUTHZT_DENY"
+        narrowed.join() == "AUTHZT_DENY"
+        allowed.join() == "PLAIN"
+    }
+})
+
 feature("the Sales menu and keys follow the groups; the launcher shows Sales to its users only", {
     when() {
         const problems = []

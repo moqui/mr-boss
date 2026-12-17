@@ -6,11 +6,11 @@
 // The records are read directly, since an app needs what the framework's answer does not give: the tri-state of an area (no
 // record of its own, so the root decides; or a deny) and the records that open it (their artifactAuthzId, whose filter sets say
 // whether the user works in every organization). Each answer is decided as the framework decides a screen (authz.rs decide):
-// always-allow over deny over allow (Q16). A grant opens only when the framework counts it for the user too
-// (ec.artifactExecution.isPermittedOwn, asked with authorization required): so a grant of an artifact group the user turned off
-// for agents (docs/ai/Assist.md; the framework drops its allow and always-allow records in a narrowed session), or one whose
-// authorization service answers deny, opens nothing, failing closed. Not exact: when two records open the same screen and the
-// framework counts only one, the records the app reads its filter sets from may still hold the other.
+// always-allow over deny over allow (Q16). The records are those the framework counts: in a session narrowed for agents
+// (docs/ai/Assist.md) the allow and always-allow records of an artifact group the user turned off are left out, a deny kept
+// (ec.user.withheldArtifactGroupIds), and a record with an authorization service, whose answer the rows do not give, opens
+// nothing of its own. A grant opens only when the framework counts it for the user too (ec.artifactExecution.isPermittedOwn,
+// asked with authorization required), failing closed.
 //
 // A system administrator (ADMIN, whose every-organization reach this session holds: Access.js systemAdmin, so not one a narrow
 // credential or what they turned off for agents takes it from, Q7) opens everything; a Projects client contact
@@ -26,16 +26,18 @@ const ALLOW = "AUTHZT_ALLOW"
 // a BOSS screen by its path under the screen directory ("Sales", "Admin/Settings/SettingsHome")
 const bossScreen = path => "component://mr-boss/screen/" + path + ".xml"
 
-// The user's screen authorizations of their groups, read once per answer.
+// The user's screen authorizations of their groups, read once per answer, without the allow and always-allow records of an
+// artifact group they turned off for agents in this session (a deny stays), as the framework reads them.
 function screenAuthz(groupIds) {
     if (!groupIds.length) return []
+    const withheld = new Set(ec.user.withheldArtifactGroupIds() || [])
     return Array.from(
         find("moqui.security.ArtifactAuthzCheckView")
             .condition("userGroupId", "in", groupIds)
             .condition("artifactTypeEnumId", SCREEN)
             .condition("authzActionEnumId", "in", ["AUTHZA_ALL", "AUTHZA_VIEW"])
             .list()
-    )
+    ).filter(row => row.authzTypeEnumId === DENY || !withheld.has(row.artifactGroupId))
 }
 const userGroupIds = () => Array.from(ec.user.getUserGroupIdSet() || [])
 // Whether a record names the screen. A pattern that does not compile is logged and its record skipped, except a deny, which
@@ -59,18 +61,21 @@ const shut = path => !ec.user.userId || (!/^Projects(\/|\.xml$|$)/.test(String(p
 const bossPath = location => String(location).replace(/^component:\/\/mr-boss\/screen\//, "")
 
 // A screen's own records among authzRows: found (any names it: the tri-state's "no record, the root decides" when none), allowed
-// (the records that open it: its always-allows, else its allows when no deny is there; none when the framework does not count
-// them for the user) and always (an always-allow opens it). inheritableOnly leaves out a grant that opens only its own frame.
+// (the records that open it: its always-allows, else its allows when no deny is there, none with an authorization service,
+// whose answer the rows do not give; none when the framework does not count them for the user) and always (an always-allow
+// opens it). inheritableOnly leaves out a grant that opens only its own frame.
 function screenGrants(location, authzRows, {inheritableOnly = false} = {}) {
     const grants = authzRows.filter(row => names(row, location) && (!inheritableOnly || row.inheritAuthz === "Y"))
     const always = grants.filter(row => row.authzTypeEnumId === ALWAYS)
-    let allowed = always.length
-        ? always
-        : grants.some(row => row.authzTypeEnumId === DENY)
-          ? []
-          : grants.filter(row => row.authzTypeEnumId === ALLOW)
+    let allowed = (
+        always.length
+            ? always
+            : grants.some(row => row.authzTypeEnumId === DENY)
+              ? []
+              : grants.filter(row => row.authzTypeEnumId === ALLOW)
+    ).filter(row => !row.authzServiceName)
     if (allowed.length && !held(location)) allowed = []
-    return {found: grants.length > 0, allowed, always: allowed.length > 0 && always.length > 0}
+    return {found: grants.length > 0, allowed, always: allowed.some(row => row.authzTypeEnumId === ALWAYS)}
 }
 
 // The user's grant of an app root: read (the root opens), systemAdmin, rootAlways (an inheritable always-allow on the root,
