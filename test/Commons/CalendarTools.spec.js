@@ -31,6 +31,11 @@ spec({
     },
     cleanup() { login("john.doe") },
     cleanupSpec() {
+        // what the features made goes from the calendars and frees its rooms, for the specs after this one
+        sys(() => {
+            const made = ec.entity.find("mantle.work.effort.WorkEffort").condition("ownerPartyId", "EX_JOHN_DOE").condition("workEffortName", "like", "CT %").list()
+            for (const event of made) event.set("statusId", "WeCancelled").update()
+        })
         sys(() => ec.entity.find("mantle.work.effort.WorkEffortParty").condition({ workEffortId: "BOSS_DEMO_EV_PLANNING", partyId: "EX_JOHN_DOE" }).deleteAll())
         loadDemo()
     },
@@ -96,7 +101,7 @@ feature("an hour is found when three people are free, and one whose name fits se
             several: tool("calendar_free", { people: ["Developer"] }).refused, nobody: tool("calendar_free", { people: ["Nemo Nowhere"] }).refused, room: tool("calendar_free", { people, room: "Ballroom" }).refused }
     },
     then({ free, clash, several, nobody, room }) {
-        free.people.map((person) => person.name || "you").join() == "you,Joe Developer,Bob Developer"
+        !free.notKnown && free.people.map((person) => person.name || "you").join() == "you,Joe Developer,Bob Developer"
         free.free.length == 12 && !clash
         free.free[0].when.endsWith("(US/Central)") && free.free[0].elsewhere[0].zone == "US/Eastern"
         several.includes("Joe Developer") && several.includes("ask which")
@@ -107,18 +112,20 @@ feature("an hour is found when three people are free, and one whose name fits se
 
 feature("an event is told before it is made, with who is invited and how, and its invitation has the place and the room", {
     when() {
-        const start = day(9) + " 15:00", make = { title: 'Budget "talk"', start, people: ["Joe Developer"], room: "Maple", where: "Second floor", description: "Bring numbers" }
+        const start = day(9) + " 15:00", make = { title: 'CT budget "talk" <3', start, people: ["Joe Developer"], room: "Maple", where: "Second floor", description: "Bring numbers" }
         const text = told("event_create", make), again = told("event_create", make), before = notices("ORG_ZIZI_JD", "EventInvitation").length
         const made = tool("event_create", make), sent = notices("ORG_ZIZI_JD", "EventInvitation")
         const pending = sys(() => call("mantle.work.EventServices.get#InvitationDigest", { workEffortId: made.eventId })).pendingPartyIdList
-        const taken = told("event_create", { ...make, start: day(9) + " 15:30" }), clash = told("event_create", { title: "Other", start: day(9) + " 15:30", people: ["Joe Developer"] })
+        const taken = told("event_create", { ...make, start: day(9) + " 15:30" }), clash = told("event_create", { title: "CT other", start: day(9) + " 15:30", people: ["Joe Developer"] })
         return { text, again, made, count: sent.length - before, notice: sent.find((one) => one.workEffortId === made.eventId), pending: Array.from(pending), taken, clash }
     },
     then({ text, again, made, count, notice, pending, taken, clash }) {
         text == again
-        text.startsWith('Makes the event "Budget \\"talk\\"", ') && / 3:00 PM to 4:00 PM C[SD]T \(US\/Central\)\./.test(text)
+        text.startsWith('Makes the event "CT budget \\"talk\\" <3", ') && / 3:00 PM to 4:00 PM C[SD]T \(US\/Central\)\./.test(text)
         text.includes('Invited at once by a notice in the app: "Joe Developer" (ORG_ZIZI_JD).') && text.includes('Room: "Maple meeting room" is booked.') && text.includes('Place: "Second floor".')
-        text.includes('For "Joe Developer" that is ') && text.includes("4:00 PM to 5:00 PM E") && text.includes('Description: "Bring numbers"')
+        text.includes('For "Joe Developer" that is ') && text.includes("4:00 PM to 5:00 PM E") && text.endsWith("Description:\n> Bring numbers")
+        // who is told comes right after the time
+        text.split("\n")[1].startsWith("Invited at once by a notice")
         made.eventId && made.invited.join() == "Joe Developer" && count == 1
         notice.whereText == "Second floor, Maple meeting room" && pending.length == 0
         taken.includes('"Maple meeting room" is not free then')
@@ -143,7 +150,7 @@ feature("a time in another zone is the user's own hour; one that the clocks leav
 
 feature("one of a repeating event is moved alone, or all of them by its move; what is not the user's to move is not", {
     when() {
-        const made = tool("event_create", { title: "Standup", start: `${year}-01-04 10:00`, people: ["Joe Developer"], repeat: "weekly" })
+        const made = tool("event_create", { title: "CT standup", start: `${year}-01-04 10:00`, people: ["Joe Developer"], repeat: "weekly" })
         const eventId = made.eventId, at = addDays(`${year}-01-04`, 70), move = (more) => ({ eventId, instanceStart: at + " 10:00", start: addDays(at, 1) + " 15:00", ...more })
         const refused = { scope: told("event_move", move({})), instance: told("event_move", { ...move({ scope: "this" }), instanceStart: addDays(at, 1) + " 10:00" }), none: told("event_move", { eventId, scope: "all", start: at + " 15:00" }),
             same: told("event_move", { eventId, instanceStart: at + " 10:00", scope: "this", start: at + " 10:00" }), theirs: told("event_move", { eventId: "BOSS_DEMO_EV_PLANNING", start: day(5) + " 10:00" }) }
@@ -168,13 +175,13 @@ feature("one of a repeating event is moved alone, or all of them by its move; wh
 
 feature("an invitation is answered once its card is approved, and the organizer is told by name", {
     when() {
-        const answer = { eventId: "BOSS_DEMO_EV_PLANNING", answer: "maybe", message: "I may be \"late\"" }
+        const answer = { eventId: "BOSS_DEMO_EV_PLANNING", answer: "maybe", message: "I may be \"late\" <3" }
         const text = told("event_respond", answer), before = notices("ORG_ZIZI_JD", "EventInvitationResponse").length
         const out = tool("event_respond", answer), sent = notices("ORG_ZIZI_JD", "EventInvitationResponse")
         return { text, out, count: sent.length - before, own: told("event_respond", { eventId: "BOSS_DEMO_EV_SYNC", answer: "yes" }), odd: told("event_respond", { ...answer, answer: "sure" }) }
     },
     then({ text, out, count, own, odd }) {
-        text.startsWith('Says maybe to "Release planning", ') && text.includes('The organizer is told by a notice in the app: "Joe Developer" (ORG_ZIZI_JD).') && text.includes('"I may be \\"late\\""')
+        text.startsWith('Says maybe to "Release planning", ') && text.includes('The organizer is told by a notice in the app: "Joe Developer" (ORG_ZIZI_JD).') && text.includes('\n> I may be "late" <3\n') || text.endsWith('\n> I may be "late" <3')
         out.answered == "maybe" && count == 1
         own.includes("is the organizer") && odd.includes("yes, maybe or no")
     },
@@ -182,7 +189,7 @@ feature("an invitation is answered once its card is approved, and the organizer 
 
 feature("a project's new meeting is linked to it, and a campaign calendar moves its own events alone", {
     when() {
-        const at = "/apps/Projects/Projects/ProjectDetail/Plan/Calendar?workEffortId=IRON", make = { title: "Plan the week", start: day(8) + " 09:00" }
+        const at = "/apps/Projects/Projects/ProjectDetail/Plan/Calendar?workEffortId=IRON", make = { title: "CT plan the week", start: day(8) + " 09:00" }
         const text = tool("event_create", make, { preview: true }, at), made = tool("event_create", make, {}, at)
         const read = tool("calendar_read", { from: day(8), to: day(8) }, {}, at)
         // the project's own days are no events: they move on their screens
@@ -193,5 +200,86 @@ feature("a project's new meeting is linked to it, and a campaign calendar moves 
         text.includes("It is linked to this project") && text.includes("Nobody is invited.")
         made.eventId && there && linked == 1
         campaign.includes("The calendar refused this: ")
+    },
+})
+
+feature("people outside are told apart: whom no email can reach, whose time is not known, and more than a card can show", {
+    when() {
+        const made = sys(() => ["CT_ADA", "CT_BEA"].map((partyId, i) => {
+            if (!ec.entity.find("mantle.party.Party").condition({ partyId }).one()) {
+                call("mantle.party.PartyServices.create#Person", { partyId, firstName: ["Ada", "Bea"][i], lastName: "Outside" })
+                if (i === 0) call("mantle.party.ContactServices.create#EmailAddress", { partyId, emailAddress: "ada@outside.example.com", contactMechPurposeId: "EmailPrimary" })
+            }
+            return partyId
+        }))
+        const free = tool("calendar_free", { people: [...made, "Joe Developer"], from: day(1), days: 14 })
+        const event = { title: "CT outside", start: day(12) + " 11:00", people: [...made, "Joe Developer"] }
+        const text = told("event_create", event), out = tool("event_create", event)
+        // a sender with no email address reaches nobody outside, and the card says so first
+        const account = () => ec.entity.find("moqui.security.UserAccount").condition("userId", ec.user.userId).one(), address = sys(() => account().emailAddress)
+        const purposes = sys(() => ec.entity.find("mantle.party.contact.PartyContactMech").condition({ partyId: "EX_JOHN_DOE", contactMechPurposeId: "EmailPrimary", thruDate: null }).list())
+        let silent, answer
+        try {
+            sys(() => { purposes.forEach((row) => row.set("thruDate", new Date(Date.now() - 1000)).update()); account().set("emailAddress", null).update() })
+            login("john.doe")
+            silent = told("event_create", { ...event, people: [made[0]] })
+            answer = tool("event_create", { ...event, title: "CT silent", people: [made[0]] })
+        } finally {
+            sys(() => { purposes.forEach((row) => ec.entity.find("mantle.party.contact.PartyContactMech").condition(row.getPrimaryKeys()).one().set("thruDate", null).update()); account().set("emailAddress", address).update() })
+            login("john.doe")
+        }
+        // an invitation of someone who has no user and no address: the answer is kept, and nobody hears of it
+        const theirs = sys(() => {
+            const { workEffortId } = call("mantle.work.EventServices.create#Event", { workEffortName: "CT of Bea", ownerPartyId: made[1], estimatedStartDate: new Date(Date.now() + 5 * 86400000), estimatedCompletionDate: new Date(Date.now() + 5 * 86400000 + 3600000) })
+            call("mantle.work.WorkEffortServices.add#WorkEffortParty", { workEffortId, partyId: "EX_JOHN_DOE", roleTypeId: "Assignee", statusId: "WeptOffered" })
+            return workEffortId
+        })
+        const unheard = told("event_respond", { eventId: theirs, answer: "no" }), said = tool("event_respond", { eventId: theirs, answer: "no" })
+        sys(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", theirs).one().set("statusId", "WeCancelled").update())
+        const people = told("event_create", { title: "CT long", start: day(12) + " 11:00", description: "x".repeat(3900) })
+        return { free, text, out, silent, answer, people, unheard, said }
+    },
+    then({ free, text, out, silent, answer, people, unheard, said }) {
+        free.notKnown.map((person) => person.name) == ["Ada Outside", "Bea Outside"] && free.people.map((person) => person.name || "you") == ["you", "Joe Developer"]
+        text.includes('Invited at once by email: "Ada Outside" (ada@outside.example.com).') && text.includes('Not told, as they have no user and no email address: "Bea Outside".')
+        text.includes("names everyone on the event, with their email addresses") && text.includes('Whether they are free is not known: "Ada Outside" and "Bea Outside".')
+        out.invited.slice().sort() == ["Ada Outside", "Joe Developer"] && out.warnings[0].includes("Not invited: Bea Outside (no user account and no email address)")
+        silent.includes("No email can be sent") && !silent.includes("Invited at once")
+        answer.invited == [] && answer.warnings[0].includes("no email address of the organizer to send from")
+        unheard.includes('Not told, as they have no user and no email address: "Bea Outside".') && !unheard.includes("The organizer is told")
+        said.answered == "no" && said.warning.includes("The organizer was not told: no user and no email address of the organizer")
+        people.includes("more than its card can show whole")
+    },
+})
+
+feature("all of a series is told and moved by its rule, also from one that was changed on its own, and by the clock of its zone", {
+    when() {
+        const first = `${year}-01-04`, at = (weeks, time) => addDays(first, 7 * weeks) + " " + time
+        const made = tool("event_create", { title: "CT series", start: at(0, "10:00"), people: ["Joe Developer"], repeat: "weekly" }), eventId = made.eventId
+        const own = tool("event_move", { eventId, instanceStart: at(2, "10:00"), scope: "this", start: at(2, "16:00"), tell: false }).eventId
+        // Bob comes to that one alone
+        sys(() => call("mantle.work.WorkEffortServices.add#WorkEffortParty", { workEffortId: own, partyId: "ORG_ZIZI_BD", roleTypeId: "Assignee", statusId: "WeptOffered" }))
+        const move = { eventId: own, scope: "all", start: at(2, "11:30") }, text = told("event_move", move)
+        const following = told("event_move", { eventId, instanceStart: at(0, "10:00"), scope: "following", start: at(0, "11:30") })
+        const moved = tool("event_move", move), row = (id) => sys(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", id).one())
+        const split = tool("event_move", { eventId, instanceStart: at(5, "11:30"), scope: "following", start: at(5, "12:00") }).eventId
+        const links = sys(() => ec.entity.find("moqui.security.user.NotificationMessage").condition({ topic: "EventInvitation", recordId: split }).list().map((one) => one.linkText))
+        const wall = (value, zone) => ec.l10n.format(value, "yyyy-MM-dd HH:mm", null, zone || "US/Central")
+        // a series of Berlin's, whose clocks change two weeks after Chicago's
+        const berlin = tool("event_create", { title: "CT Berlin", start: `${year}-01-05 03:00`, repeat: "weekly" }).eventId
+        sys(() => ec.entity.find("mantle.work.effort.WorkEffortRecurrence").condition("workEffortId", berlin).one().set("timeZone", "Europe/Berlin").update())
+        const zoned = told("event_move", { eventId: berlin, instanceStart: `${year}-01-05 03:00`, scope: "all", start: `${year}-01-05 18:00` })
+        return { at0: at(0, "11:30"), at2: at(2, "16:00"), text, following, moved, own: wall(row(own).estimatedStartDate), series: wall(row(eventId).estimatedStartDate), zoned, split, links }
+    },
+    then({ at0, at2, text, following, moved, own, series, zoned, split, links }) {
+        // the notice opens the series that the move made, not the instance of the one that ended
+        links.length == 1 && links[0].endsWith("workEffortId=" + split)
+        text.includes(" 10:00 AM to 11:00 AM C") && text.includes(" 11:30 AM to 12:30 PM C") && /goes from \w+ 10:00 AM to \w+ 11:30 AM\./.test(text)
+        text.includes('"Joe Developer"') && !text.includes("Bob Developer")
+        text.includes("was changed on its own and stays as it is") && text.includes(" 4:00 PM to 5:00 PM C")
+        !following.includes("old series ends")
+        moved.told == 1 && own == at2 && series == at0
+        /goes from \w+ 10:00 AM to \w+ 1:00 AM by the clock of Europe\/Berlin, which the series goes by, 1 day later\./.test(zoned)
+        zoned.includes("By the user's clock that is ") && /6:00 PM, from [^,]+, \w+ \d+, \d+ on \w+ 7:00 PM, from [^,]+, \w+ \d+, \d+ on \w+ 6:00 PM/.test(zoned)
     },
 })

@@ -32,6 +32,15 @@ function summary(workEffortId, instanceStart) {
     return !ec.message.hasError() && out.visible ? out.event : null
 }
 
+// send#EventInvitations' skippedList in words, a text for each reason: who of an event's people got no invitation, and why
+function notInvited(skippedList) {
+    const byReason = new Map()
+    for (const {partyId, reason} of list(skippedList)) byReason.set(reason, [...(byReason.get(reason) || []), partyId])
+    return [...byReason].map(([reason, partyIds]) => ec.resource.expand('Not invited: ${names} (${reason})', '', {reason: ec.l10n.localize(reason),
+        names: ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', partyIds).list()
+            .map((detail) => detail.organizationName || [detail.firstName, detail.lastName].filter(Boolean).join(' ') || detail.partyId).join(', ')}))
+}
+
 // Find a time: the hours in which the people (the user too) and the room are free, at most 12, from a day on.
 function freeTimes({partyIds, fromDay, dayCount, durationMinutes, facilityId, workingHoursOnly}) {
     const ids = list(partyIds), me = ec.user.userAccount?.partyId
@@ -144,4 +153,4 @@ const here = () => {
     return at.startsWith(SCREENS) ? places[at.slice(SCREENS.length)] || null : null
 }
 
-;({commons, project, marketing, workCenters, team, interviews, here, freeTimes, eventUrl, projectAccess})
+;({commons, project, marketing, workCenters, team, interviews, here, freeTimes, notInvited, eventUrl, projectAccess})

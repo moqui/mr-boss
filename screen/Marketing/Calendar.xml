@@ -88,7 +88,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.marketing.respond({workEffortId, response, message})
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.resultMessage}]})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.resultMessage}]
+                .concat(out.warning ? [{type: 'warning', message: out.warning}] : [])})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

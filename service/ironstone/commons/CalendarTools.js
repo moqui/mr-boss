@@ -33,6 +33,15 @@ const call = (name, parameters) => held(() => ec.service.sync().name(name).param
 const placeHere = () => { const place = places.here(); if (!place) throw refused('This screen has no calendar'); return place }
 const me = () => ec.user.userAccount?.partyId || null
 
+// A card's text whole: an approval shows at most 4,000 characters of it, and what its user cannot see is not asked for. Who is
+// told and how comes first in it, what people typed last.
+const CARD = 3800
+function card(lines) {
+    const text = lines.join('\n')
+    if (text.length > CARD) throw refused(`This is more than its card can show whole (${text.length} characters of ${CARD}): shorten the text, or ask fewer people at a time`)
+    return text
+}
+
 // ===== time =====
 const WALL = 'yyyy-MM-dd HH:mm', HOUR = 3600000
 const zoneName = () => ec.user.timeZone || zones.defaultZone()
@@ -126,23 +135,27 @@ function peopleOf(texts) {
 }
 const usersAmong = (partyIds) => new Set(partyIds.length ? ec.entity.find('moqui.security.UserAccount').condition('partyId', 'in', partyIds).selectField('partyId').disableAuthz().list().map((row) => row.partyId) : [])
 const addressOf = (partyId) => call('mantle.party.ContactServices.get#PrimaryEmailAddress', {partyId}).emailAddress || null
-// Who is told of an event, as send#EventInvitations tells them: one with a user by a notice in the app, any other by email. Those
-// outside come first and each with the address, as far as the user may see it.
-function toldWords(people, what) {
+// Who is told of an event, as send#EventInvitations tells them: one with a user by a notice in the app, any other by email from
+// `from`. Those outside come first, each with the address as far as the user may see it, and those who cannot be told are named.
+function toldWords(people, what, from) {
     const users = usersAmong(people.map((person) => person.partyId))
     const outside = people.filter((person) => !users.has(person.partyId)), inside = people.filter((person) => users.has(person.partyId))
     const visible = new Set(outside.length ? reach.visibleParties(outside.map((person) => person.partyId), true) : [])
-    const lines = [], mailed = [], none = []
+    const lines = [], mailed = [], none = [], how = (parts) => parts.length > 1 ? `, ${parts.length} people` : ''
     for (const person of outside) {
         const address = addressOf(person.partyId)
-        if (!address) none.push(quoted(person.name, 60))
-        else mailed.push(`${quoted(person.name, 60)} (${visible.has(person.partyId) ? plain(address, 100) : 'an address that you may not see'})`)
+        if (!address) none.push(quoted(person.name, 40))
+        else mailed.push(`${quoted(person.name, 40)} (${visible.has(person.partyId) ? plain(address, 70) : 'an address that you may not see'})`)
     }
-    if (mailed.length) lines.push(`${what} by email: ${some(mailed, 50)}.`)
-    if (inside.length) lines.push(`${what} by a notice in the app: ${some(inside.map((person) => `${quoted(person.name, 60)} (${idOf(person.partyId)})`), 30)}.`)
-    if (none.length) lines.push(`Not told, as they have no user and no email address: ${some(none, 20)}.`)
-    return lines
+    const cannot = mailed.length && !from
+    if (mailed.length && from) lines.push(`${what} by email${how(mailed)}: ${some(mailed, 20)}.`)
+    if (inside.length) lines.push(`${what} by a notice in the app${how(inside)}: ${some(inside.map((person) => `${quoted(person.name, 40)} (${idOf(person.partyId)})`), 15)}.`)
+    if (cannot) lines.push(`No email can be sent, as there is no email address of the sender, so they hear nothing${how(mailed)}: ${some(mailed, 20)}.`)
+    if (none.length) lines.push(`Not told, as they have no user and no email address${how(none)}: ${some(none, 15)}.`)
+    if (mailed.length && from && people.length > 1) lines.push('The calendar file in an email names everyone on the event, with their email addresses.')
+    return {lines, mails: !cannot && mailed.length > 0}
 }
+const sender = (organizerId) => (organizerId && addressOf(organizerId)) || ec.user.userAccount?.emailAddress || null
 
 // ===== who is busy =====
 const BUSY_PEOPLE = 30
@@ -153,13 +166,14 @@ function busyWords(people, span, exclude) {
     const asked = [...(me() ? [{partyId: me(), name: null}] : []), ...people].slice(0, BUSY_PEOPLE)
     if (!asked.length) return []
     const rows = list(call(EVENTS + 'get#FreeBusy', {partyIdList: asked.map((person) => person.partyId), fromDate: new Date(span.startMs), thruDate: new Date(span.endMs), excludeWorkEffortId: exclude || null}).freeBusyList)
-    const byParty = new Map(rows.map((row) => [row.partyId, list(row.busyList)])), busy = [], unread = []
+    const byParty = new Map(rows.map((row) => [row.partyId, list(row.busyList)])), busy = [], unread = [], users = usersAmong(asked.map((person) => person.partyId))
     for (const person of asked) {
         const name = person.name === null ? 'you' : quoted(person.name, 60), times = byParty.get(person.partyId)
-        if (!times) unread.push(name)
+        // of one without a user nothing is kept here but what others invite them to
+        if (!times || !times.length && !users.has(person.partyId)) unread.push(name)
         else if (times.length) busy.push(`${name} (${busyWord[['busy', 'away', 'tentative'].find((status) => times.some((one) => one.status === status))] || 'busy'})`)
     }
-    return [...(busy.length ? [`Busy at that time: ${joined(busy)}.`] : []), ...(unread.length ? [`Whether they are free is not known: ${joined(unread)}.`] : []),
+    return [...(busy.length ? [`Busy at that time: ${some(busy, 10)}.`] : []), ...(unread.length ? [`Whether they are free is not known: ${some(unread, 10)}.`] : []),
         ...(people.length >= BUSY_PEOPLE ? [`Only the first ${BUSY_PEOPLE} were looked at.`] : [])]
 }
 
@@ -263,8 +277,9 @@ function free(p) {
     if (me() && !read.has(me())) unread.push('the user')
     if (room && !read.has(room.value)) unread.push(plain(room.label, 80))
     if (unread.length) throw refused(`Whether they are free could not be read: ${joined(unread.map((name) => quoted(name, 60)))}`)
+    const users = usersAmong(people.map((person) => person.partyId)), unknown = people.filter((person) => !users.has(person.partyId))
     const spans = found.slots.map((slot) => ({startMs: Number(String(slot.fromDate)), endMs: Number(String(slot.thruDate))}))
-    return {zone: zoneName(), people: [{you: true}, ...people], ...(room ? {room: {facilityId: room.value, name: plain(room.label, 80)}} : {}), from: found.fromDay, to: plusDays(found.fromDay, found.days - 1), minutes,
+    return {zone: zoneName(), people: [{you: true}, ...people.filter((person) => users.has(person.partyId))], ...(unknown.length ? {notKnown: unknown, about: 'These have no user here, so their own calendars are not looked at: say so, and that they are to be asked.'} : {}), ...(room ? {room: {facilityId: room.value, name: plain(room.label, 80)}} : {}), from: found.fromDay, to: plusDays(found.fromDay, found.days - 1), minutes,
         hours: anyHour ? 'any hour' : `within the working hours each has set, else 9:00 to 17:00 of weekdays in ${zoneName()}`,
         free: spans.map((span) => {
             const others = Object.entries(elsewhere(people, span)).map(([zone, at]) => ({zone, when: at.when, for: at.names}))
@@ -275,6 +290,7 @@ function free(p) {
 
 // ===== event_create =====
 const SHOWN = 'The open calendar shows this when it reads its events again: page with go opens the screen of the event'
+const plainLines = (text) => String(text).replace(/\r\n?/g, '\n').trim()
 const REPEATS = {daily: 'every day', weekdays: 'every weekday', weekly: 'every week', monthly: 'every month', yearly: 'every year'}
 // What a call makes, checked: its time, its people, its calendar, its room.
 function planNew(p) {
@@ -294,31 +310,32 @@ function planNew(p) {
     const reminder = given(p.reminderMinutes) ? Number(p.reminderMinutes) : given(setup.defaults?.defaultReminder) ? Number(setup.defaults.defaultReminder) : null
     if (reminder !== null && !(reminder >= 0 && reminder <= 43200)) throw refused('reminderMinutes is 0 to 43200')
     return {place, title, span, second: setup.secondTimeZone, people: peopleOf(p.people), calendar, reminder, room: given(p.room) ? pick(list(setup.roomOptions), p.room, 'room') : null, repeat: given(p.repeat) ? p.repeat : null,
-        where: given(p.where) ? String(p.where).trim() : null, description: given(p.description) ? String(p.description) : null}
+        where: given(p.where) ? String(p.where).trim() : null, description: given(p.description) ? plainLines(p.description) : null}
 }
 const calendarWords = (calendar) => !calendar ? 'In a calendar of your own, which is made with it.'
     : `In the calendar ${quoted(calendar.calendarName, 60)}` + (calendar.group === 'shared' ? `, which others see too.` : Number(calendar.shareCount) > 0 ? `, which you share with others.` : '.') + (calendar.hasPublishLink ? ' Its public link shows it to anyone who has the link.' : '')
 function previewCreate(p) {
     const made = planNew(p), {span, people} = made
-    const lines = [`Makes the event ${quoted(made.title, 255)}, ${inZone(span)}${made.repeat ? `, and again ${REPEATS[made.repeat]} with no end` : ''}.`, ...pastWords(span), ...elsewhereWords(people, span, made.second), calendarWords(made.calendar)]
+    const told = toldWords(people, 'Invited at once', sender(me()))
+    const lines = [`Makes the event ${quoted(made.title, 255)}, ${inZone(span)}${made.repeat ? `, and again ${REPEATS[made.repeat]} with no end` : ''}.`,
+        ...(people.length ? [...told.lines, `They get its title, its time and its place${made.description && told.mails ? '; an email has the description too' : ''}.`] : ['Nobody is invited.']),
+        ...pastWords(span), ...elsewhereWords(people, span, made.second), calendarWords(made.calendar)]
     if (made.place === places.project) {
         held(() => places.projectAccess('update'))
         lines.push('It is linked to this project, and those on the project see it.')
     }
-    if (made.where) lines.push(`Place: ${quoted(made.where, 255)}.`)
     if (made.room) lines.push(`Room: ${roomFor(made.room, span)}${made.repeat ? ' (looked at for the first one)' : ''}.`)
-    if (made.description) lines.push(`Description: ${quoted(made.description, 1000)}`)
-    if (people.length) lines.push(...toldWords(people, 'Invited at once'), `They get its title, its time and its place${made.description ? '; an email has the description too' : ''}.`)
-    else lines.push('Nobody is invited.')
     lines.push(...busyWords(people, span))
     if (made.reminder !== null) lines.push(`You are reminded ${made.reminder ? count(made.reminder, 'minute') + ' before' : 'as it starts'}.`)
-    return lines.join('\n')
+    if (made.where) lines.push(`Place: ${quoted(made.where, 255)}.`)
+    if (made.description) lines.push('Description:', ...made.description.split('\n').map((line) => '> ' + plain(line, CARD)))
+    return card(lines)
 }
 function create(p) {
     const made = planNew(p)
     const out = held(() => made.place.create({workEffortName: made.title, ...wallSpan(made.span), calendarId: made.calendar?.calendarId || null, facilityId: made.room?.value || null,
         attendeePartyIds: made.people.map((person) => person.partyId), repeat: made.repeat, reminderMinutes: made.reminder, location: made.where, description: made.description, allOrNone: true}))
-    return {eventId: out.workEffortId, when: inZone(made.span), ...(made.repeat ? {instanceStart: wallSpan(made.span).start} : {}), invited: made.people.map((person) => person.name), said: plain(out.message, 300),
+    return {eventId: out.workEffortId, when: inZone(made.span), ...(made.repeat ? {instanceStart: wallSpan(made.span).start} : {}), invited: made.people.filter((person) => list(out.invitedPartyIdList).includes(person.partyId)).map((person) => person.name), said: plain(out.message, 300),
         ...(list(out.warningList).length ? {warnings: list(out.warningList).map((text) => plain(text, 300))} : {}), screen: screenOf(places.eventUrl(out.workEffortId)), hint: SHOWN}
 }
 
@@ -347,15 +364,27 @@ function planMove(p) {
         throw refused(managedBy ? `This event is kept by another app and changed there: ${quoted(managedBy, 120)}` : MAY_NOT)
     }
     if (event.cancelled) throw refused('This event is cancelled')
-    const was = factsSpan(event), recurring = !!event.isRecurring, scope = recurring ? p.scope : 'all'
+    const recurring = !!event.isRecurring, scope = recurring ? p.scope : 'all'
+    // all of a series, or from one on, moves by its rule and tells its people: one changed on its own is not of them
+    if (recurring && event.isInstance && SCOPES[scope] && scope !== 'this') {
+        const series = held(() => place.summary(event.seriesId, event.instanceStart))
+        if (!series) throw refused(NO_EVENT)
+        if (!series.canEdit) throw refused(MAY_NOT)
+        return planSeries(p, {place, event: series, scope, apart: factsSpan(event)})
+    }
+    return planSeries(p, {place, event, scope, apart: null})
+}
+// The new time of `event` with `scope`; `apart` is when the one that the call names is, which was changed on its own and stays.
+function planSeries(p, {place, event, scope, apart}) {
+    const was = factsSpan(event), recurring = !!event.isRecurring
     if (!was) throw refused('This event has no time yet: it is set on the event\'s own screen')
     let keyMs = null
     if (recurring) {
         if (!SCOPES[scope]) throw refused(`It repeats (${quoted(event.recurrenceText || 'by a rule', 100)}): ask the user whether this one, this and the following, or all are meant, and give scope this, following or all`)
-        if (!event.isInstance && !given(p.instanceStart)) throw refused('It repeats: give the instanceStart of the one meant, as calendar_read gives it')
+        if (!event.isInstance && !apart && !given(p.instanceStart)) throw refused('It repeats: give the instanceStart of the one meant, as calendar_read gives it')
         keyMs = event.allDay && !/:/.test(String(event.instanceStart)) ? dayStart(dayOf(event.instanceStart, 'instanceStart')) : pointOf(event.instanceStart, 'instanceStart').ms
         if (!keyMs) throw refused('instanceStart is the start as calendar_read gives it')
-        if (!event.isInstance) checkInstance(event, keyMs)
+        if (!event.isInstance && !apart) checkInstance(event, keyMs)
     }
     if (!given(p.start) && !given(p.end)) throw refused('Give a new start, a new end, or both')
     const zone = zoneOf(p.zone), start = given(p.start) ? pointOf(p.start, 'start', zone) : was.first ? {day: was.first} : {ms: was.startMs}, end = given(p.end) ? pointOf(p.end, 'end', zone) : null
@@ -371,7 +400,7 @@ function planMove(p) {
     if (JSON.stringify(span) === JSON.stringify(was) && (scope === 'this' || !recurring || keyMs === spanStart(span))) throw refused('It is at that time already')
     const people = list(event.attendees).filter((person) => !person.isOrganizer && !person.isMe).map((person) => ({partyId: person.partyId, name: plain(person.name, 80)}))
     if (p.tell === true && !event.isOrganizer && people.length) throw refused('Only the organizer tells the people of an event: leave tell out')
-    return {place, event, was, span, scope, recurring, keyMs, people, tell: event.isOrganizer && people.length > 0 && p.tell !== false}
+    return {place, event, was, span, scope, recurring, keyMs, people, apart, tell: event.isOrganizer && people.length > 0 && p.tell !== false}
 }
 // the rooms and equipment of the event at its new time: an outage is refused, a clash too unless the user keeps it
 function bookingWords({event, span}, allowClash) {
@@ -383,30 +412,49 @@ function bookingWords({event, span}, allowClash) {
     const asked = list(out.bookingList).filter((one) => /Requested$/.test(String(one.statusId || ''))).map((one) => quoted(one.resourceName, 60))
     return [...(names.length ? [`${joined(names)} ${names.length === 1 ? 'is' : 'are'} booked by another event then too, and kept for both.`] : []), ...(asked.length ? [`${joined(asked)} ${asked.length === 1 ? 'is' : 'are'} asked for again: the approvers get a notice.`] : [])]
 }
-const ruleWords = (ms, whole) => format(ms, whole ? 'EEEE' : 'EEEE h:mm a')
+// How each one of a series moves, by the clock its rule goes by, and the user's own for those to come where it is another. The
+// days of an all-day series are the user's, as they see them.
+function seriesWords({event, was, span, scope, keyMs}) {
+    const clock = event.timeZone || zoneName(), from = was.first ? zoneName() : clock, to = span.first ? zoneName() : clock
+    const wall = (ms, zone) => Date.parse(format(ms, 'yyyy-MM-dd', zone) + 'T' + format(ms, 'HH:mm', zone) + ':00Z')
+    const at = (ms, zone, whole) => format(ms, whole ? 'EEEE' : 'EEEE h:mm a', zone), start = spanStart(span), shift = wall(start, to) - wall(keyMs, from)
+    const days = Math.floor(wall(start, to) / 86400000) - Math.floor(wall(keyMs, from) / 86400000)
+    const theirs = clock !== zoneName() && (!was.first || !span.first) && (at(keyMs, from) !== at(keyMs) || at(start, to) !== at(start))
+    const lines = [`${scope === 'all' ? 'Every one' : 'Each from this one on'} goes from ${at(keyMs, from, !!was.first)} to ${at(start, to, !!span.first)}${theirs ? ` by the clock of ${clock}, which the series goes by` : ''}${days ? `, ${count(Math.abs(days), 'day')} ${days > 0 ? 'later' : 'earlier'}` : ''}.`]
+    if (clock === zoneName() || span.first) return lines
+    // the clocks of the two places change on other days
+    const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', event.seriesId).one()
+    const next = list(call(EVENTS + 'get#EventInstances', {workEffortList: [row.getMap()], rangeStart: new Date(keyMs), rangeEnd: new Date(keyMs + 366 * 86400000)}).instanceList)
+        .filter((one) => one.workEffortId === event.seriesId).slice(0, 400).map((one) => parse(new Date(wall(Number(one.start), from) + shift).toISOString().slice(0, 16).replace('T', ' '), to))
+    const changes = [], seen = () => changes.length ? changes[changes.length - 1].time : at(start)
+    for (const ms of next) if (at(ms).replace(/^\w+ /, '') !== seen().replace(/^\w+ /, '')) changes.push({time: at(ms), day: dayWords(format(ms, 'yyyy-MM-dd'))})
+    if (theirs || changes.length) lines.push(`By the user's clock that is ${at(start)}${changes.slice(0, 3).map((one) => `, from ${one.day} on ${one.time}`).join('')}${changes.length > 3 ? ', and so on' : ''}.`)
+    return lines
+}
 function previewMove(p) {
-    const made = planMove(p), {event, was, span, scope, recurring, people} = made
+    const made = planMove(p), {event, was, span, scope, recurring, people, apart} = made
     const lines = [`Moves the event ${quoted(event.name, 120)}${recurring ? ` (it repeats: ${quoted(event.recurrenceText || 'by a rule', 100)}), ${SCOPES[scope]}` : ''}:`, `from ${inZone(was)}`, `to ${inZone(span)}.`]
-    if (recurring && scope !== 'this') {
-        const days = daysBetween(format(made.keyMs, 'yyyy-MM-dd'), format(spanStart(span), 'yyyy-MM-dd'))
-        lines.push(`${scope === 'all' ? 'Every one' : 'Each from this one on'} goes from ${ruleWords(made.keyMs, !!was.first)} to ${ruleWords(spanStart(span), !!span.first)}${days ? `, ${count(Math.abs(days), 'day')} ${days > 0 ? 'later' : 'earlier'}` : ''}.`)
-        const changed = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('seriesWorkEffortId', event.seriesId).count()
-        if (changed) lines.push('Those that were changed on their own stay at their own time.')
-    }
-    lines.push(...pastWords(span), ...elsewhereWords(people, span, setupOf().secondTimeZone))
-    if (!event.isOrganizer) lines.push(`It is the event of ${quoted(event.organizer?.name || 'another', 80)}, which you may change as an editor of its calendar.`)
-    lines.push(...bookingWords(made, p.allowClash))
-    if (made.tell) lines.push(...toldWords(people, 'Told of the new time'), ...(scope === 'following' ? ['Those told by email get one more, that the old series ends.'] : []))
-    else if (people.length) lines.push(`Nobody is told: ${some(people.map((person) => quoted(person.name, 60)), 10)} ${people.length === 1 ? 'is' : 'are'} on it${event.isOrganizer ? '' : ', and neither is its organizer'}.`)
+    if (made.tell) {
+        const told = toldWords(people, 'Told of the new time', sender(event.organizer?.partyId))
+        lines.push(...told.lines)
+        if (scope === 'following' && told.mails && made.keyMs > spanStart(factsSpan(held(() => made.place.summary(event.seriesId, null))))) lines.push('Those told by email get one more, that the old series ends.')
+    } else if (people.length) lines.push(`Nobody is told: ${some(people.map((person) => quoted(person.name, 40)), 10)} ${people.length === 1 ? 'is' : 'are'} on it${event.isOrganizer ? '' : ', and neither is its organizer'}.`)
     else lines.push('Nobody else is on it.')
-    lines.push(...busyWords(people, span, event.seriesId))
-    return lines.join('\n')
+    if (!event.isOrganizer) lines.push(`It is the event of ${quoted(event.organizer?.name || 'another', 80)}, which you may change as an editor of its calendar.`)
+    if (recurring && scope !== 'this') {
+        lines.push(...seriesWords(made))
+        if (apart) lines.push(`The one you named was changed on its own and stays as it is, ${inZone(apart)}.`)
+        const changed = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('seriesWorkEffortId', event.seriesId).count()
+        if (changed > (apart ? 1 : 0)) lines.push('Those that were changed on their own stay at their own time.')
+    }
+    lines.push(...pastWords(span), ...elsewhereWords(people, span, setupOf().secondTimeZone), ...bookingWords(made, p.allowClash), ...busyWords(people, span, event.seriesId))
+    return card(lines)
 }
 function moveEvent(p) {
     const made = planMove(p), {event, span, scope, recurring} = made
     const out = held(() => made.place.move({workEffortId: event.workEffortId, instanceStart: recurring && !event.isInstance ? event.instanceStart : null, scope, ...wallSpan(span), notify: made.tell ? 'Y' : 'N', allowConflicts: !!p.allowClash}))
     const clashes = [...new Set(list(out.conflictList).map((clash) => plain(clash.resourceName, 80)))]
-    return {eventId: out.targetWorkEffortId, when: inZone(span), ...(recurring ? {moved: SCOPES[scope], ...(scope !== 'this' ? {instanceStart: wallSpan(span).start} : {})} : {}), told: Number(out.notifiedCount) || 0, ...(clashes.length ? {bookedTwice: clashes} : {}),
+    return {eventId: out.targetWorkEffortId, when: inZone(span), ...(recurring ? {moved: SCOPES[scope], ...(scope !== 'this' ? {instanceStart: wallSpan(span).start} : {})} : {}), told: list(out.toldPartyIdList).length, ...(list(out.skippedList).length ? {notTold: list(out.skippedList).map((one) => ({name: made.people.find((person) => person.partyId === one.partyId)?.name || idOf(one.partyId), why: plain(one.reason, 200)}))} : {}), ...(clashes.length ? {bookedTwice: clashes} : {}),
         screen: screenOf(places.eventUrl(out.targetWorkEffortId)), hint: SHOWN}
 }
 
@@ -428,15 +476,15 @@ function previewRespond(p) {
     const {event, message} = planResponse(p), span = factsSpan(event), organizer = event.organizer
     const lines = [`${RESPONSES[p.answer][1]} to ${quoted(event.name, 120)}, ${span ? inZone(span) : 'with no time yet'}${event.isRecurring && !event.isInstance ? `, and to every other one of it (${quoted(event.recurrenceText || 'it repeats', 100)})` : ''}.`,
         `The answer so far: ${ANSWER[event.myStatusId] || 'not answered'}.`]
-    if (organizer) lines.push(...toldWords([{partyId: organizer.partyId, name: plain(organizer.name, 80)}], 'The organizer is told'))
-    if (message) lines.push(`With this message, which the others on the event may read too: ${quoted(message, 2000)}`)
-    if (p.answer !== 'no' && span) lines.push(...busyWords([], span, event.seriesId))
-    return lines.join('\n')
+    if (organizer) lines.push(...toldWords([{partyId: organizer.partyId, name: plain(organizer.name, 80)}], 'The organizer is told', addressOf(me())).lines)
+    if (message) lines.push('With this message, which the others on the event may read too:', ...plainLines(message).split('\n').map((line) => '> ' + plain(line, 2000)))
+    if (p.answer !== 'no' && span) lines.splice(2, 0, ...busyWords([], span, event.seriesId))
+    return card(lines)
 }
 function respond(p) {
     const {place, event, message} = planResponse(p)
     const out = held(() => place.respond({workEffortId: event.workEffortId, response: RESPONSES[p.answer][0], message}))
-    return {eventId: event.workEffortId, answered: p.answer, said: plain(out.resultMessage, 200)}
+    return {eventId: event.workEffortId, answered: p.answer, said: plain(out.resultMessage, 200), ...(given(out.warning) ? {warning: plain(out.warning, 300)} : {})}
 }
 
 ;({read, free, previewCreate, create, previewMove, move: moveEvent, previewRespond, respond})

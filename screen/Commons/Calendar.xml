@@ -134,7 +134,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.commons.respond({workEffortId, response, message})
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.resultMessage}]})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.resultMessage}]
+                .concat(out.warning ? [{type: 'warning', message: out.warning}] : [])})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -190,14 +191,14 @@ along with this software (see the LICENSE.md file). If not, see
     <agent-tool name="event_create" title="Make an event" authz-action="create">
         <description>Makes an event and invites its people at once.</description>
         <in-parameters>
-            <parameter name="title" required="true"/>
+            <parameter name="title" required="true" allow-html="any"/>
             <parameter name="start" required="true"><description>yyyy-MM-dd HH:mm, or a day for all day</description></parameter>
             <parameter name="end"><description>An hour later; all day: the last day</description></parameter>
             <parameter name="zone"><description>The zone of start and end, when not the user's</description></parameter>
             <parameter name="people" type="List"><description>Names or party ids</description><parameter name="person"/></parameter>
             <parameter name="room"><description>Name or id of a meeting room</description></parameter>
             <parameter name="where"><description>Any other place, a link</description></parameter>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="calendar"><description>Name or id; the user's own</description></parameter>
             <parameter name="repeat"><description>daily, weekdays, weekly, monthly, yearly</description></parameter>
             <parameter name="reminderMinutes" type="Integer"/>
@@ -226,7 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="eventId" required="true"/>
             <parameter name="answer" required="true"><description>yes, maybe, no</description></parameter>
-            <parameter name="message"/>
+            <parameter name="message" allow-html="any"/>
         </in-parameters>
         <preview><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').previewRespond(context)</script></preview>
         <actions><script>return ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarTools.js').respond(context)</script></actions>
