@@ -1146,15 +1146,27 @@ choiceSources.customerAssets = (userScope, term, selected, p) => {
             .list()
     ).map(row => row.orderId)
     if (!orderIds.length) return []
-    // the term on the asset's serial and lot, the issuance's order and the product's name (of the first 200 products by
-    // that name), in the find
+    // the term on the asset's serial and lot, the issuance's order and the product's name, in the find; the names are
+    // matched among the products issued to the customer, so no other product's name crowds them out
     const factory = ec.entity.conditionFactory
-    const named = term
+    const issuedProducts = term
+        ? Array.from(
+              find("mantle.product.issuance.AssetAndIssuance")
+                  .condition("orderId", "in", orderIds)
+                  .condition("assetId", "is-not-null", null)
+                  .selectField("productId")
+                  .distinct(true)
+                  .list()
+          )
+              .map(row => row.productId)
+              .filter(id => id)
+        : []
+    const named = issuedProducts.length
         ? Array.from(
               find("mantle.product.Product")
+                  .condition("productId", "in", issuedProducts)
                   .condition(termCondition(term, ["productName"]))
                   .selectField("productId")
-                  .limit(200)
                   .list()
           ).map(row => row.productId)
         : []
