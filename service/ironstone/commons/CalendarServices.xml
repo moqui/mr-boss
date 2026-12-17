@@ -220,7 +220,8 @@ along with this software (see the LICENSE.md file). If not, see
             shifts, absences, interviews, maintenance and campaigns an app computes) whose owner admits the user, each its own
             app's check (mantle CalendarDavServices.get#ProjectionObjects checkOnly), with whether it is on (the user's choice,
             else on for My shifts, My interviews and My work orders). A part that fails is logged and named in
-            failedSources.</description>
+            failedSources. ensureDefault false only reads: no default is made.</description>
+        <in-parameters><parameter name="ensureDefault" type="Boolean" default="true"/></in-parameters>
         <out-parameters>
             <parameter name="calendarList" type="List"/>
             <parameter name="projectionList" type="List"/>
@@ -273,7 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
             })
             secondTimeZoneLabel = secondTimeZone ? zones.zoneLabel(secondTimeZone) : null
             attempt('calendars', () => {
-                const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').call()
+                const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').parameters({ensureDefault}).call()
                 if (ec.message.hasError()) return
                 defaultCalendarId = out?.defaultCalendarId || null
                 for (const calendar of Array.from(out?.calendarList || [])) {
@@ -598,7 +599,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return new Date(toMillis(value)).toISOString().substring(0, 10)
             }
             const addDays = (text, days) => { const [y, m, d] = text.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + days)).toISOString().substring(0, 10) }
-            const dayLabel = (text) => ec.l10n.format(ec.l10n.parseDate(text, 'yyyy-MM-dd'), 'EEE, MMM d, yyyy')
+            const dayLabel = (text) => ec.l10n.format(text, 'EEE, MMM d, yyyy')
             const nameOf = (detail) => detail ? (detail.organizationName || [detail.firstName, detail.lastName].filter((part) => part).join(' ') || detail.partyId) : null
             const statusInfo = {WeptAssigned: ['Accepted', 'positive'], WeptTentative: ['Maybe', 'warning'], WeptDeclined: ['Declined', 'negative'],
                 WeptOffered: ['Not answered', 'grey-7'], WeptUnassigned: ['Removed', 'grey-7']}
@@ -802,12 +803,12 @@ along with this software (see the LICENSE.md file). If not, see
                 } else if (parts.BYMONTHDAY) head += ' ' + L('on day') + ' ' + parts.BYMONTHDAY
                 else if (startDay) head += ' ' + L('on day') + ' ' + Number(startDay.substring(8, 10))
             } else if (parts.FREQ === 'YEARLY' && startDay) {
-                head += ' ' + L('on') + ' ' + ec.l10n.format(ec.l10n.parseDate(startDay, 'yyyy-MM-dd'), 'MMM d')
+                head += ' ' + L('on') + ' ' + ec.l10n.format(startDay, 'MMM d')
             }
             if (parts.COUNT) head += ', ' + parts.COUNT + ' ' + L(Number(parts.COUNT) === 1 ? 'time' : 'times')
             else if (parts.UNTIL) {
-                const until = /^(\d{4})(\d{2})(\d{2})/.exec(parts.UNTIL)
-                if (until) head += ' ' + L('until') + ' ' + ec.l10n.format(ec.l10n.parseDate(`${until[1]}-${until[2]}-${until[3]}`, 'yyyy-MM-dd'), 'MMM d, yyyy')
+                const until = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js').untilDay(parts.UNTIL, startText)
+                if (until) head += ' ' + L('until') + ' ' + ec.l10n.format(until, 'MMM d, yyyy')
             }
             text = head
         ]]></script></actions>
@@ -881,8 +882,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="parse" noun="RRule">
         <description>The recurrence editor's fields of an RRULE (make#RRule's inputs): freq, interval, byDay, monthlyBy, ends,
             untilDate (yyyy-MM-dd in the user's time zone) and count; custom true when the rule has parts the editor does not
-            show (it is then kept as it is unless changed).</description>
-        <in-parameters><parameter name="rrule"/></in-parameters>
+            show (it is then kept as it is unless changed). untilDate is the last day the event may start on, with startText its
+            start as describe#RRule has it.</description>
+        <in-parameters><parameter name="rrule"/><parameter name="startText"/></in-parameters>
         <out-parameters><parameter name="fields" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             fields = {freq: 'NONE', interval: '1', byDay: [], monthlyBy: 'day', ends: 'never', untilDate: '', count: '', custom: false}
@@ -897,12 +899,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (parts.COUNT) { fields.ends = 'count'; fields.count = parts.COUNT }
             else if (parts.UNTIL) {
                 fields.ends = 'until'
-                const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?/.exec(parts.UNTIL)
-                if (match) {
-                    if (match[4] && match[7]) fields.untilDate = ec.l10n.format(String(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]),
-                            Number(match[4]), Number(match[5]), Number(match[6]))), 'yyyy-MM-dd')
-                    else fields.untilDate = `${match[1]}-${match[2]}-${match[3]}`
-                }
+                fields.untilDate = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js').untilDay(parts.UNTIL, startText) || ''
             }
             const known = ['FREQ', 'INTERVAL', 'BYDAY', 'BYMONTHDAY', 'COUNT', 'UNTIL', 'WKST']
             fields.custom = fields.freq === 'NONE' || Object.keys(parts).some((key) => !known.includes(key))
@@ -916,11 +913,13 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The calendar's quick event (a click or a drag on the grid): ironstone.commons.QuickCreateServices.create#Event (in
             calendarId, the user's default calendar by default; attendees invited) from start to end (yyyy-MM-dd HH:mm in the user's
             time zone; days for an all-day event, end the last day), then a repeat preset (none, daily, weekdays, weekly, monthly,
-            yearly: store#EventRecurrence), the user's reminder (reminderMinutes before; store#WorkEffortReminders) and a meeting
-            room (book#Resource: by its policy booked or requested). A room or reminder that fails is a warning and the event
-            stays.</description>
+            yearly: store#EventRecurrence), the user's reminder (reminderMinutes before; store#WorkEffortReminders), a meeting
+            room (book#Resource: by its policy booked or requested) and last the invitations, so they tell the place, the room and
+            the repeat. A room, a reminder or an invitation that fails is a warning, which says who was not invited and why, and the
+            event stays (invitedPartyIdList are those who were); with allOrNone a room or
+            reminder that fails is an error, and nobody is invited.</description>
         <in-parameters>
-            <parameter name="workEffortName" required="true"/>
+            <parameter name="workEffortName" required="true" allow-html="any"/>
             <parameter name="start" required="true"/>
             <parameter name="end"/>
             <parameter name="allDay"/>
@@ -930,17 +929,20 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="repeat"/>
             <parameter name="reminderMinutes"/>
             <parameter name="location"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
+            <parameter name="allOrNone" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters>
             <parameter name="workEffortId"/>
             <parameter name="url"/>
             <parameter name="message"/>
+            <parameter name="invitedPartyIdList" type="List"/>
             <parameter name="warningList" type="List"/>
         </out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             warningList = []
+            invitedPartyIdList = []
             const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
             const isAllDay = allDay === 'Y' || allDay === 'true' || allDay === true
             const wall = (text) => {
@@ -960,9 +962,10 @@ along with this software (see the LICENSE.md file). If not, see
             // an end before the start is refused by create#Event
             if (endMs == null) endMs = isAllDay ? startMs : startMs + 3600000
             const ids = attendeePartyIds == null ? [] : (Array.isArray(attendeePartyIds) ? attendeePartyIds : String(attendeePartyIds).split(','))
+            const attendees = Array.from(new Set(ids.map((id) => String(id).trim()).filter((id) => id && id !== ec.user.userAccount?.partyId)))
             const created = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Event').parameters({workEffortName: name,
                 estimatedStartDate: new Date(startMs), estimatedCompletionDate: new Date(endMs), allDay: isAllDay ? 'Y' : 'N',
-                calendarId: calendarId || null, attendeePartyIds: ids.map((id) => String(id).trim()).filter((id) => id), description: description || null}).call()
+                calendarId: calendarId || null, attendeePartyIds: attendees, description: description || null, invite: false}).call()
             if (ec.message.hasError()) return
             workEffortId = created.workEffortId
             url = created.url
@@ -985,14 +988,24 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.logger.warn(`Event ${workEffortId}: ${label} not done: ${reason}`)
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
-            if (reminderMinutes != null && String(reminderMinutes).trim() !== '') soft(L('Reminder'), () => {
+            const part = allOrNone ? (label, run) => run() : soft
+            if (reminderMinutes != null && String(reminderMinutes).trim() !== '') part(L('Reminder'), () => {
                 ec.service.sync().name('mantle.work.EventServices.store#WorkEffortReminders').parameters({workEffortId: workEffortId,
                     reminderList: [{offsetMinutes: Number(reminderMinutes), methodEnumId: 'WermNotification'}]}).call()
             })
             let roomText = ''
-            if (facilityId) soft(L('Meeting room'), () => {
+            if (ec.message.hasError()) return
+            if (facilityId) part(L('Meeting room'), () => {
                 const booked = ec.service.sync().name('mantle.work.EventServices.book#Resource').parameters({workEffortId: workEffortId, facilityId: facilityId}).call()
                 if (!ec.message.hasError() && booked?.requiresApproval) roomText = ' · ' + L('the room waits for approval')
+            })
+            if (ec.message.hasError()) return
+            if (attendees.length) soft(L('Invitations'), () => {
+                const sent = ec.service.sync().name('mantle.work.EventServices.send#EventInvitations').parameters({workEffortId: workEffortId,
+                    partyIdList: attendees, eventUrl: url}).call()
+                if (ec.message.hasError()) return
+                invitedPartyIdList = Array.from(sent?.sentPartyIdList || [])
+                warningList.push(...ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js').notInvited(sent?.skippedList))
             })
             message = ec.resource.expand('Event created: ${name}', '', {name: name}) + roomText
         ]]></script></actions>
@@ -1004,9 +1017,10 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="response" required="true"/>
-            <parameter name="message"/>
+            <parameter name="message" allow-html="any"/>
         </in-parameters>
-        <out-parameters><parameter name="statusId"/><parameter name="resultMessage"/></out-parameters>
+        <out-parameters><parameter name="statusId"/><parameter name="resultMessage"/>
+            <parameter name="warning"><description>The organizer was not told, and why</description></parameter></out-parameters>
         <actions>
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'view'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
@@ -1015,6 +1029,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <set field="statusId" from="answer.statusId"/>
             <set field="resultMessage" from="ec.l10n.localize({accept: 'You accepted', tentative: 'You answered maybe', decline: 'You declined'}[String(response).toLowerCase()] || 'Answer saved')"/>
+            <set field="warning" from="answer.notToldReason ? ec.resource.expand('The organizer was not told: ${reason}', '', {reason: ec.l10n.localize(answer.notToldReason)}) : null"/>
         </actions>
     </service>
 
@@ -1072,7 +1087,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const dayText = allDay ? String(row.allDayStart).substring(0, 10) : (startMs != null ? ec.l10n.format(String(startMs), 'yyyy-MM-dd') : null)
                 const sortMs = startMs != null ? startMs : (dayText ? Number(String(ec.l10n.parseTimestamp(dayText + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) : 0)
                 return {workEffortId: row.workEffortId, name: row.workEffortName || '(no title)', location: row.location || null, dayText: dayText,
-                    whenText: allDay ? ec.l10n.format(ec.l10n.parseDate(dayText, 'yyyy-MM-dd'), 'EEE, MMM d, yyyy') : (startMs != null ? ec.l10n.format(String(startMs), 'EEE, MMM d, yyyy h:mm a') : ''),
+                    whenText: allDay ? ec.l10n.format(dayText, 'EEE, MMM d, yyyy') : (startMs != null ? ec.l10n.format(String(startMs), 'EEE, MMM d, yyyy h:mm a') : ''),
                     recurring: recurring.has(row.workEffortId), upcoming: sortMs >= nowMs - 86400000 || recurring.has(row.workEffortId), sortMs: sortMs,
                     url: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(row.workEffortId)}
             })

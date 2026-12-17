@@ -194,6 +194,36 @@ feature("a Sales administrator reads a saved document's range as a panel over th
     },
 })
 
+// Assist's tools on a sheet are the framework screen's (its SheetTools spec has their rules): under Insights they read and edit
+// under the user's profile and organization, in the room the user's own page has open, which stays theirs.
+feature("Assist reads and edits a sheet under the user's sales profile, in the room their page has open", {
+    when() {
+        const {definitionId} = saveOrders("Insights Assist orders")
+        const opened = ask(users.author, "calcOpen", {profileId: "sales", definitionId}, "post").json
+        const tools = asUser(users.author, () => {
+            const page = "/apps/Insights/CalcGrid"
+            const read = agentTool(page, "sheet_read", {documentId: definitionId, range: "Summary!A1:B2"})
+            const told = ec.service.sync().name("moqui.tools.AssistToolServices.get#SheetReaders").parameters({documentId: read.roomId}).disableAuthz().call()
+            const edit = {roomId: read.roomId, seq: read.seq, cells: [{range: "Summary!C2", formula: "=B2*2"}]}
+            return {read, readers: told.readers, preview: agentTool(page, "sheet_edit", edit, {preview: true}), made: agentTool(page, "sheet_edit", edit)}
+        })
+        const after = ask(users.author, "calcCells", {profileId: "sales", roomId: opened.roomId, sheet: 1, row: 2, column: 3}).json
+        ask(users.author, "calcClose", {roomId: opened.roomId}, "post")
+        return {opened, tools, after}
+    },
+    then({opened, tools, after}) {
+        tools.read.roomId === opened.roomId
+        tools.read.cells[2].join() === "2,Placed,=COUNTA(OrderHeaderAndPart[orderId]) → 1"
+        tools.readers === "only you"
+        tools.preview.includes('Types Summary!C2 with "=B2*2"') && tools.preview.includes('comes to "2"')
+        tools.made.cells[0].texts[0][0] === "2"
+        !after.errors && after.texts[0].text === "2"
+    },
+    cleanup() {
+        removeMade()
+    },
+})
+
 // The panel editor offers the dataset calcgrid's parameters with their choices, each read by the viewer's own grant of
 // its service (mr-moqui plans/archive/IronCalc-DB2.md CG4.1): the documents through list#Definitions
 // (BOSS_INS_REPORT_READ) and the access profiles the viewer holds through get#CalcProfiles (BOSS_INS_CALC_DATASET), so

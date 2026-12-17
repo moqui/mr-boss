@@ -365,9 +365,11 @@ along with this software (see the LICENSE.md file). If not, see
             const row = ec.entity.find('moqui.security.user.NotificationMessageByUser').condition('userId', ec.user.userId)
                     .condition('notificationMessageId', notificationMessageId).disableAuthz().one()
             if (row == null) { ec.message.addError(ec.resource.expand('Notification ${notificationMessageId} not found', '', {notificationMessageId: notificationMessageId})); return }
-            titleText = row.titleText
             let message = null
             try { message = row.messageJson ? JSON.parse(row.messageJson) : null } catch (err) { message = null }
+            const asRead = {titleText: row.titleText, message: message}
+            ec.resource.script('component://framework/service/org/moqui/chat/ChatExpiry.js').execute('agentNotices', {noticeList: [asRead]})
+            titleText = asRead.titleText
             const decorated = ec.service.sync().name('ironstone.commons.CommonsServices.decorate#Notifications').parameters({notificationList: [{
                 notificationMessageId: row.notificationMessageId, topic: row.topic, recordEntityName: row.recordEntityName, recordId: row.recordId,
                 linkText: row.linkText, message: message, sentDate: row.sentDate, viewedDate: row.viewedDate}]}).call()

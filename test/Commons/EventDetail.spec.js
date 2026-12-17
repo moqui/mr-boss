@@ -214,6 +214,70 @@ feature("the repeat editor: weekly on Monday and Wednesday until a day, then fiv
     },
 })
 
+feature("a series that repeats until a day, moved to a later hour, another zone and all day and back, still ends on that day when its repeat is saved as shown", {
+    when() {
+        const id = quickEvent("BOSS_TEST until", day(1) + " 10:00", day(1) + " 10:30"), own = ec.user.timeZone
+        detailPost("saveRecurrence", { workEffortId: id, freq: "DAILY", ends: "until", untilDate: day(5) })
+        const ruleOf = () => one("mantle.work.effort.WorkEffortRecurrence", { workEffortId: id }).rrule
+        const first = ruleOf()
+        // the repeat form as the event's page shows it, saved with nothing changed
+        const saveAsShown = () => {
+            const { freq, interval, byDay, monthlyBy, ends, untilDate, count } = detail(id).recurrence
+            const saved = detailPost("saveRecurrence", { workEffortId: id, freq, interval, byDay: Array.from(byDay || []), monthlyBy, ends, untilDate, count })
+            const starts = sys(() => call("mantle.work.EventServices.get#EventInstances", { workEffortList: [one("mantle.work.effort.WorkEffort", { workEffortId: id }).getMap()],
+                rangeStart: new Date(Number(ec.user.nowTimestamp) - 86400000), rangeEnd: new Date(Number(ec.user.nowTimestamp) + 12 * 86400000) })).instanceList
+            return [saved.errors, untilDate, starts.length, /until (.*)$/.exec(detail(id).event.recurrenceText)[1]]
+        }
+        const move = (instanceStart, startDate, startTime, endTime) => detailPost("saveOverview", { workEffortId: id, instanceStart, scope: "all", allDay: startTime ? "N" : "Y",
+            startDate, startTime, endDate: startDate, endTime }).errors
+        const steps = [move(day(1) + " 10:00", day(1), "11:00", "11:30"), saveAsShown(), ruleOf() === first,
+            move(day(1) + " 11:00", day(1)), saveAsShown().concat(detail(id).event.whenText.includes(ec.l10n.format(day(1), "EEE, MMM d, yyyy"))), move(day(1), day(1), "10:00", "10:30"), saveAsShown(), ruleOf() === first]
+        // seen from Berlin the last day ends on the next morning, and 10:00 there is another hour here
+        let away
+        try {
+            ec.user.setTimeZone("Europe/Berlin")
+            const seen = userText(one("mantle.work.effort.WorkEffort", { workEffortId: id }).estimatedStartDate)
+            away = [saveAsShown(), move(seen, seen.substring(0, 10), "10:00", "10:30"), saveAsShown()]
+        } finally { ec.user.setTimeZone(own) }
+        return { steps, away, last: ec.l10n.format(day(5), "MMM d, yyyy"),
+            yearly: sys(() => call("ironstone.commons.CalendarServices.describe#RRule", { rrule: "FREQ=YEARLY", startText: "2027-03-04 10:00" })).text }
+    },
+    then({ steps, away, last, yearly }) {
+        steps[0] == ""
+        steps[1] == ["", day(5), 5, last]
+        steps[2]
+        steps[3] == ""
+        steps[4] == ["", day(5), 5, last, true]
+        steps[5] == ""
+        steps[6] == ["", day(5), 5, last]
+        steps[7]
+        away[0] == ["", day(5), 5, last]
+        away[1] == ""
+        away[2] == ["", day(5), 5, last]
+        yearly == "Yearly on Mar 4"
+    },
+})
+
+feature("a title and a description with a less-than sign are saved from the event's page and shown as text", {
+    when() {
+        const id = quickEvent("BOSS_TEST fridays", day(4) + " 15:00", day(4) + " 15:30", { description: "Under < 5 minutes" })
+        const made = one("mantle.work.effort.WorkEffort", { workEffortId: id }) || {}
+        const saved = detailPost("saveOverview", { workEffortId: id, scope: "all", workEffortName: "BOSS_TEST We <3 <b>Fridays</b>", description: "Over > 1 and < 5 <img src=x>" })
+        detailPost("addAttendees", { workEffortId: id, partyIds: "ORG_ZIZI_JD", optional: "N", sendNow: "Y" })
+        // the places that show it: the event's page, and the notice of the invited on their Notifications page and panel
+        const pages = [render("apps/Commons/Calendar/EventDetail", { workEffortId: id })].concat(as("joe.developer", () => ["Notifications", "Panel/Notifications"]
+            .map((name) => render("apps/Commons/" + name, {}))))
+        return { made, saved, row: one("mantle.work.effort.WorkEffort", { workEffortId: id }), shown: pages.map(({ output, broken }) => [broken, output.includes("Fridays"), /<b>Fridays|<img src=x/.test(output)]) }
+    },
+    then({ made, saved, row, shown }) {
+        made.description == "Under < 5 minutes"
+        saved.errors == ""
+        row.workEffortName == "BOSS_TEST We <3 <b>Fridays</b>"
+        row.description == "Over > 1 and < 5 <img src=x>"
+        shown == [[false, true, false], [false, true, false], [false, true, false]]
+    },
+})
+
 feature("attendees: Joe invited at once by notification, an outside address made a personal contact and emailed, optional, removed", {
     when() {
         made.meeting = quickEvent("BOSS_TEST detail meeting", day(3) + " 15:00", day(3) + " 16:00")

@@ -40,14 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
-            const out = ec.service.sync().name('mantle.humanres.RecruitingServices.find#Interviews').parameters({start: start || '', end: end || ''}).call() || {}
-            const failed = ec.message.hasError()
-            ec.message.clearErrors()
-            const eventDetail = sri.buildUrl('EventDetail').path + '?workEffortId='
-            const applicant = sri.buildUrl('../ApplicantDetail').path + '?employmentApplicationId='
-            const eventList = failed ? [] : Array.from(out.eventList || []).map(event => Object.assign({}, event, {url: event.attends
-                ? eventDetail + encodeURIComponent(event.workEffortId) : applicant + encodeURIComponent(event.employmentApplicationId)}))
-            ec.web.sendJsonResponse({eventList, failedSources: failed ? ['interviews'] : [], skippedCalendarIdList: []})
+            const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
+            ec.web.sendJsonResponse(places.interviews.events({start, end}))
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -61,6 +55,12 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Commons' event screen for an interview the user attends: its own access check (an attendee or the organizer) decides -->
         <subscreens-item name="EventDetail" location="component://mr-boss/screen/Commons/Calendar/EventDetail.xml" menu-include="false"/>
     </subscreens>
+
+    <!-- what an agent does here, as on Commons' calendar (CalendarTools.js) -->
+    <agent-skill><![CDATA[
+        The interviews of the user and of those they recruit for. Nothing is changed here: an application's own screen schedules them. Times are by the user's clock, in the zone that each answer names.
+    ]]></agent-skill>
+    <agent-tool-include name="calendar_read" location="component://mr-boss/screen/Commons/Calendar.xml"/>
 
     <widgets>
         <render-mode>

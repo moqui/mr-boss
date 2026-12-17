@@ -63,6 +63,14 @@ its own time zone (shown in its caption), across daylight-saving changes; people
 approver waits for the approval; the others are booked at once. A booking's **Cancel the booking** frees it. Calendar >
 Rooms and equipment shows the schedules of the rooms and equipment and books them.
 
+### With Assist
+
+Assist works this calendar with you: ask what is on, when three people and a room are free for an hour, or to make,
+move or answer an event. It shows you first what it would do, at what time, in which zone, and who is told of it and how;
+nothing is made or sent until you approve that. Of events that you see only as busy it knows no more than you do. On a
+repeating event it asks whether you mean one, this and the following, or all. The open calendar shows a change when
+it reads its events again (another day or view, or the page loaded anew).
+
 ### Who may change an event
 
 The organizer and the editors of a calendar that holds the event change it, book for it and send its invitations.
