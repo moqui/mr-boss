@@ -321,3 +321,144 @@ feature("Refuse with a reason in the center notes the decision and its reason", 
         notes.some((body) => body == "Refused: Shared calendar subscription for the team (Not this year)")
     },
 })
+
+// Big-Reviews1 6.2 (Joins D-9, A2-04, A2-03): a private topic is listed in Settings › Notifications only when an app root declares
+// it, so each topic an approval kind or a BOSS service sends is declared under its app; the topics that ask for a decision, and
+// those of work overdue or due soon, are in the daily digest by default (Q17); and the topics that had no email form have one.
+// Read from the app roots' files and the seeded topics: no render.
+const apps = [
+    "Accounting",
+    "Admin",
+    "Commerce",
+    "Commons",
+    "Comms",
+    "CustomerService",
+    "Insights",
+    "Maintenance",
+    "Manufacturing",
+    "Marketing",
+    "People",
+    "Products",
+    "Projects",
+    "Purchasing",
+    "Sales",
+    "Warehouse"
+]
+// the topics this pass declared, each under the app that sends it
+const declaredUnder = {
+    Accounting: ["BillApproval", "BillHoldRelease", "BudgetOverride", "PaymentRunApproval", "PaymentValidation"],
+    Purchasing: ["PurchaseOrderApproval", "PurchaseRequestApproval", "PurchaseAwardApproval", "PurchaseSupplierApproval"],
+    Projects: ["MilestoneApproval", "MilestoneDecision"],
+    Marketing: ["MarketingPageReview"],
+    Sales: ["OrderHighPriority"],
+    People: ["PeoplePayrollConfigApproval", "PeopleKioskBadgeDisabled", "PeopleKioskRefusals"],
+    Commons: ["PeopleMyKioskBadgeDisabled"],
+    Admin: ["IdentityOperatorRequest", "PeopleKioskRefusals"],
+    Products: ["CatalogImportResult"],
+    Insights: ["InsightsBusinessAlert"],
+    CustomerService: ["WarrantyExceptionApproval"]
+}
+// in the digest by default besides the approval kinds' topics: the other decisions, and work overdue or due soon
+const digestTopics = [
+    "AllocationRequest",
+    "MilestoneApproval",
+    "PaymentValidation",
+    "TimesheetApproval",
+    "WorkProcessApproval",
+    "BillApproval",
+    "BillHoldRelease",
+    "PaymentRunApproval",
+    "BudgetOverride",
+    "BomRelease",
+    "RoutingRelease",
+    "CreditHoldRelease",
+    "MaintenanceDue",
+    "PurchaseLateReceipt",
+    "WarehouseCountsDue",
+    "TimesheetMissing",
+    "QualificationExpiring",
+    "ProductPriceExpiring",
+    "SupportCaseSlaWarning",
+    "SupportCaseSlaBreach"
+]
+// given an email form by this pass (NewMail and the never-sent ProcessTimePeriodPay are left without, and the Insights alert,
+// whose rule has an email channel of its own)
+const emailTopics = [
+    "BillApproval",
+    "BillHoldRelease",
+    "BomRelease",
+    "BudgetOverride",
+    "CreditHoldRelease",
+    "IdentityOperatorRequest",
+    "PaymentRunApproval",
+    "PaymentValidation",
+    "ProductionAmendment",
+    "ProductionCostReview",
+    "ProductionLossApproval",
+    "ProductionOverproduction",
+    "ProductionQualityBlock",
+    "ProductionRelease",
+    "ProductionScheduleChange",
+    "ProductionScheduleOverride",
+    "ProductionShortage",
+    "ProductionStagedRelease",
+    "ProductionSubstitution",
+    "PurchaseLateReceipt",
+    "PurchaseMatchException",
+    "PurchaseSupplierResponse",
+    "QualityInspectionDecision",
+    "RecurringInvoiceFailed",
+    "RoutingRelease",
+    "WarehouseCountsDue",
+    "WarehouseReceiptException",
+    "WarehouseShortPick",
+    "CatalogImportResult",
+    "ProductPriceChanged",
+    "ProductPriceExpiring"
+]
+
+feature("the topics the apps send are declared under them, with the digest by default for decisions and work due", {
+    when() {
+        const declared = {}
+        for (const app of apps) {
+            const text = String(ec.resource.getLocationText(`component://mr-boss/screen/${app}.xml`, false)).replace(
+                /<!--[\s\S]*?-->/g,
+                ""
+            )
+            declared[app] = Array.from(text.matchAll(/<notification-topic\s+topic="([^"]+)"/g)).map(match => match[1])
+        }
+        const all = new Set(Object.values(declared).flat())
+        const topics = new Map(
+            sys(() => Array.from(ec.entity.find("moqui.security.user.NotificationTopic").list())).map(row => [row.topic, row])
+        )
+        const kindTopics = Array.from(
+            new Set(
+                sys(() => Array.from(ec.entity.find("mantle.approval.ApprovalKind").list()))
+                    .map(row => row.topic)
+                    .filter(topic => topic)
+            )
+        )
+        return {
+            unknown: Array.from(all).filter(topic => !topics.has(topic)),
+            kindsUndeclared: kindTopics.filter(topic => !all.has(topic)),
+            misplaced: Object.entries(declaredUnder).flatMap(([app, list]) =>
+                list.filter(topic => !declared[app].includes(topic)).map(topic => `${app}:${topic}`)
+            ),
+            noDigest: kindTopics.concat(digestTopics).filter(topic => topics.get(topic)?.digestDefault !== "Y"),
+            kindCount: kindTopics.length,
+            noEmail: emailTopics.filter(topic => !topics.get(topic)?.emailTemplateId),
+            stillPrivateUndeclared: Object.values(declaredUnder)
+                .flat()
+                .filter(topic => topics.get(topic)?.isPrivate === "Y" && !all.has(topic))
+        }
+    },
+    then({unknown, kindsUndeclared, misplaced, noDigest, kindCount, noEmail, stillPrivateUndeclared}) {
+        unknown == []
+        kindsUndeclared == []
+        misplaced == []
+        kindCount >= 25
+        noDigest == []
+        noEmail == []
+        stillPrivateUndeclared == []
+    }
+})

@@ -65,7 +65,11 @@ the full list. Who may decide is each app's rule, by role.
 
 - **In app**: it comes to your inbox.
 - **Email**: it is also sent by email, where the topic has an email form ("No email" where it has not).
-- **Daily digest**: it is included in one email a day of what you have not read and no email has carried yet.
+- **Daily digest**: it is included in one email a day of what you have not read and no email has carried yet. It is
+  on until you turn it off for the requests that wait on a decision (approvals, a bill or payment run to approve, a
+  hold or a release to decide) and for work overdue or due soon (maintenance due, late purchase receipts, counts due,
+  missing timesheets, qualifications and prices expiring, a case's service level). It adds to the notice in the app
+  and leaves it there.
 
 **Save** on the row keeps that topic's choice. **Send the digest at** sets the hour of the digest, in your own time
 zone.
