@@ -281,7 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
             const me = vis.userPartyId || null
             const members = new Set(Array.from(vis.memberProjectIds || []))
             const managed = new Set(Array.from(vis.managedProjectIds || []))
-            const projectsManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER')
+            const projectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             const ids = tasks.map((task) => task.workEffortId)
             const toMillis = (value) => {
                 if (value == null || value === '') return null
@@ -434,7 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
             let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', 'WetProject')
                     .condition('statusId', 'not-in', ['WeClosed', 'WeCancelled'])
             if (!vis.allProjects) {
-                const ids = Array.from(memberOnly && !ec.user.isInGroup('BOSS_PROJECT_MANAGER') ? (vis.memberProjectIds || []) : (vis.visibleProjectIds || []))
+                const ids = Array.from(memberOnly && !ec.user.hasPermission('PROJECT_MANAGE') ? (vis.memberProjectIds || []) : (vis.visibleProjectIds || []))
                 if (!ids.length) return
                 find = find.condition('workEffortId', 'in', ids)
             }
@@ -560,7 +560,7 @@ along with this software (see the LICENSE.md file). If not, see
             const project = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', root).one()
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const may = !!vis.allProjects || Array.from(vis.memberProjectIds || []).includes(root)
-                    || (Array.from(vis.visibleProjectIds || []).includes(root) && ec.user.isInGroup('BOSS_PROJECT_MANAGER'))
+                    || (Array.from(vis.visibleProjectIds || []).includes(root) && ec.user.hasPermission('PROJECT_MANAGE'))
             if (project == null || project.workEffortTypeEnumId !== 'WetProject' || !may) {
                 ec.message.addError(ec.resource.expand('You may not add work items to project ${root}', '', {root}))
                 return

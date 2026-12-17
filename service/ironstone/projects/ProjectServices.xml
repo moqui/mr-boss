@@ -73,7 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (!lists.includes(list)) list = 'active'
             rowList = []; rowCount = 0; pageMaxIndex = 0; pageRangeLow = 0; pageRangeHigh = 0; counts = {}
             for (const key of lists) counts[key] = 0
-            withMoney = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+            // the money rule (check#Money), not a group: a custom group with TIME_ENTRY_RATE sees it here as in a project
+            withMoney = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const cf = ec.entity.conditionFactory
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const all = !!vis.allProjects
@@ -397,7 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
             const ended = ['WeClosed', 'WeCancelled'].includes(project.statusId)
             // impl-projects.md P8a: the billable time not invoiced, for a manager of the project who manages money
             let unbilledText = ''
-            if (access.canManage && (ec.user.isInGroup('ADMIN') || ec.user.hasPermission('TIME_ENTRY_RATE'))) {
+            if (access.canManage && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()) {
                 ec.message.pushErrors()
                 try {
                     const unbilled = Array.from(ec.service.sync().name('mantle.work.ProjectServices.get#UnbilledSummary').parameters({workEffortId: workEffortId}).call()?.projectList || [])[0]
@@ -895,7 +896,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="templateId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            if (!ec.user.isInGroup('BOSS_PROJECT_MANAGER') && !ec.user.isInGroup('ADMIN')) { ec.message.addError(ec.l10n.localize('Only project managers make templates')); return }
+            if (!ec.user.hasPermission('PROJECT_MANAGE')) { ec.message.addError(ec.l10n.localize('Only project managers make templates')); return }
             if (baseWorkEffortId) {
                 ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: baseWorkEffortId}).call()
                 if (ec.message.hasError()) return
@@ -961,7 +962,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="projectId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            if (!ec.user.isInGroup('BOSS_PROJECT_MANAGER') && !ec.user.isInGroup('ADMIN')) {
+            if (!ec.user.hasPermission('PROJECT_MANAGE')) {
                 ec.message.addError(ec.l10n.localize('Only project managers make projects'))
                 return
             }
@@ -1221,7 +1222,7 @@ along with this software (see the LICENSE.md file). If not, see
             impl-projects.md P7). The charts (P9) come with their phase.</description>
         <out-parameters><parameter name="home" type="Map"/></out-parameters>
         <actions><script><![CDATA[
-            const managers = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+            const managers = ec.user.hasPermission('PROJECT_MANAGE')
             home = {isManager: managers, counts: {}, atRiskProjectIds: [], workItemList: [], activityList: [], projectList: [], reviewList: [], hosting: false,
                 firstRun: false, failedParts: [], timer: null, approvalList: [], myWorkProgress: null}
             const part = (name, run) => {
@@ -1320,7 +1321,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="check" noun="SettingsManager" allow-remote="false">
         <description>A Projects settings change is for the Projects managers and ADMIN; others get an error.</description>
         <actions><script><![CDATA[
-            if (!ec.user.isInGroup('BOSS_PROJECT_MANAGER') && !ec.user.isInGroup('ADMIN')) ec.message.addError(ec.l10n.localize('Only project managers change the Projects settings'))
+            if (!ec.user.hasPermission('PROJECT_MANAGE')) ec.message.addError(ec.l10n.localize('Only project managers change the Projects settings'))
         ]]></script></actions>
     </service>
 

@@ -463,7 +463,7 @@ along with this software (see the LICENSE.md file). If not, see
             // Projects' rule (WorkItemServices quickAdd#WorkItem): a member, or a Projects manager of a project the user sees
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const may = !!vis.allProjects || Array.from(vis.memberProjectIds || []).includes(rootWorkEffortId)
-                    || (Array.from(vis.visibleProjectIds || []).includes(rootWorkEffortId) && ec.user.isInGroup('BOSS_PROJECT_MANAGER'))
+                    || (Array.from(vis.visibleProjectIds || []).includes(rootWorkEffortId) && ec.user.hasPermission('PROJECT_MANAGE'))
             if (!may) {
                 ec.message.addError(ec.resource.expand('You may not add tasks to or take them out of project ${name}', '',
                         {name: project.workEffortName || rootWorkEffortId}))
@@ -504,7 +504,7 @@ along with this software (see the LICENSE.md file). If not, see
             // the find filters by any of them; adding and moving offer only those check#Project lets the user put tasks in (SEC-BOS-110)
             findProjectList = projectList
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            const manager = ec.user.isInGroup('BOSS_PROJECT_MANAGER')
+            const manager = ec.user.hasPermission('PROJECT_MANAGE')
             projectList = projectList.filter((option) => !!vis.allProjects || Array.from(vis.memberProjectIds || []).includes(option.key)
                     || (manager && Array.from(vis.visibleProjectIds || []).includes(option.key)))
         ]]></script></actions>

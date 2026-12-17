@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         custom group given Maintenance in Admin, which the BOSS_MAINTENANCE deny rows do not reach, opens only what its
         permissions give -->
     <always-actions>
-        <script>if(!(maintenance.capabilities.settingsEdit || maintenance.capabilities.plan || maintenance.capabilities.supervise))throw new Error(ec.l10n.localize('PERMISSION_DENIED: Maintenance settings are the Maintenance administrator\'s'))</script>
+        <script>ec.resource.script('component://mr-boss/service/ironstone/maintenance/Maintenance.js').guard('settingsArea', maintenance)</script>
     </always-actions>
     <subscreens default-item="SettingsHome" always-use-full-path="true">
         <!-- P8 review: a planner or supervisor opens Settings for Teams alone (its permission gate, F346; BOSS_MNT_TEAMS), so lands there -->

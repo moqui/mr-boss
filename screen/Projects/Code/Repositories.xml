@@ -61,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             const lists = clientUser ? [['all', 'Shared with you', 'sym_o_folder_shared']]
                     : [['mine', 'Mine', 'sym_o_person'], ['all', 'All', 'sym_o_select_all'], ['mirrors', 'Mirrors', 'sym_o_sync'], ['archived', 'Archived', 'sym_o_archive']]
             if (!lists.some((entry) => entry[0] === list)) list = lists[0][0]
-            isAdmin = ec.user.isInGroup('ADMIN')
-            isProjectsManager = isAdmin || ec.user.isInGroup('BOSS_PROJECT_MANAGER')
+            isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
+            isProjectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             repositoryRows = []; repositoryRowsCount = 0; repositoryRowsPageIndex = 0; repositoryRowsPageSize = 25; repositoryRowsPageMaxIndex = 0
             repositoryRowsPageRangeLow = 0; repositoryRowsPageRangeHigh = 0; listChips = []; projectOptions = []; linkOptions = []
             if (!codeHosting) return

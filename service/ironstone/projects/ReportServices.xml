@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             projectOptions = []; programOptions = []; clientOptions = []; managerOptions = []; personOptions = []; workTypeOptions = []; typeOptions = []
-            managesMoney = !!ec.user.userId && (ec.user.isInGroup('ADMIN') || ec.user.hasPermission('TIME_ENTRY_RATE'))
+            managesMoney = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const byLabel = (a, b) => String(a.label).localeCompare(String(b.label))
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const visible = Array.from(vis.visibleProjectIds || [])

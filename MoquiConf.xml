@@ -50,6 +50,12 @@
             <privileged-group name="BOSS_ADMIN_ACCESS"/>
             <privileged-group name="BOSS_ADMIN_BACKUP"/>
             <privileged-group name="BOSS_ADMIN_ADMIN"/>
+            <!-- the apps' every-organization reach (data/BossSetupAllOrganizationsData.xml), each ADMIN's alone by seed, sealed as
+                Mantle's are (SEC-BOS-84): only a holder grants one, and a narrow credential's floor withholds it -->
+            <sealed-permission name="ADMIN_ALL_ORGANIZATIONS"/>
+            <sealed-permission name="INSIGHTS_ALL_ORGANIZATIONS"/>
+            <sealed-permission name="PURCHASING_ALL_ORGANIZATIONS"/>
+            <sealed-permission name="SUPPORT_ALL_ORGANIZATIONS"/>
         </authz>
     </user-facade>
     <screen-facade>

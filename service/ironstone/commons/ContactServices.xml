@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             const userId = ec.user.userId || null
             visible = false; isPersonal = false; isMine = false; isSelf = false; isDisabled = false; canEdit = false; canDelete = false
             isSalesEditor = false; canEditIdentity = false
-            isContactAdmin = !!userId && (ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN'))
+            isContactAdmin = !!userId && ec.user.hasPermission('CONTACT_ADMIN')
             const found = ec.entity.find('mantle.party.PartyDetail').condition('partyId', partyId).one()
             if (found != null && (!found.privateOwnerUserId || found.privateOwnerUserId === userId)) {
                 visible = true
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (canEdit && !isPersonal && ec.entity.find('mantle.party.PartyRole').condition({partyId: partyId, roleTypeId: 'OrgInternal'})
                         .disableAuthz().count() > 0) {
                     const access = ec.resource.script('component://mr-mantle/service/mantle/product/ProductAccess.js')
-                    canEdit = access.has('ADMIN_SETTINGS_MANAGE') && (access.systemAdmin() || Array.from(ec.service.sync()
+                    canEdit = access.has('ADMIN_SETTINGS_MANAGE') && (access.has('ADMIN_ALL_ORGANIZATIONS') || Array.from(ec.service.sync()
                             .name('mantle.party.PartyServices.get#PartyOrganizationInfo').disableAuthz().call()?.userOrgIds || []).includes(partyId))
                 }
                 // Sales (owner contract, F98): an account editor changes the identity and channels alone (canEditIdentity) of a
@@ -641,9 +641,11 @@ along with this software (see the LICENSE.md file). If not, see
                     const pos = empl?.emplPositionId ? ec.entity.find('mantle.humanres.position.EmplPosition').condition('emplPositionId', empl.emplPositionId).one() : null
                     if (pos?.description) position = pos.description
                 }
-                const managerRel = Array.from(ec.entity.find('mantle.party.PartyRelationship').condition('toPartyId', partyId)
-                        .condition('relationshipTypeEnumId', 'PrtManager').condition(current).orderBy('-fromDate').list())
-                        .map((candidate) => visibleParty(candidate.fromPartyId)).find((other) => other != null)
+                // the first visible line manager of the card's employment (Mantle's PeopleServices.get#LineManagers at its employer),
+                // not a PrtManager row alone
+                const managerRel = Array.from(ec.service.sync().name('mantle.humanres.PeopleServices.get#LineManagers')
+                        .parameters({partyId, organizationPartyId: rel ? rel.toPartyId : null}).disableAuthz().call()?.managerPartyIdList || [])
+                        .map((managerPartyId) => visibleParty(managerPartyId)).find((other) => other != null)
                 const org = rel ? visibleParty(rel.toPartyId) : null
                 employeeCard = {organizationPartyId: org ? org.partyId : null, organizationName: org ? nameOf(org) : null, position: position,
                     managerPartyId: managerRel ? managerRel.partyId : null, managerName: managerRel ? nameOf(managerRel) : null,
@@ -1592,7 +1594,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (draft.status === 'done') { result = draft.result; return }
             if (draft.status === 'running') { running = true; return }
             const options = draft.options || {}
-            if (options.asPersonal === false && !(ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN'))) {
+            if (options.asPersonal === false && !ec.user.hasPermission('CONTACT_ADMIN')) {
                 ec.message.addError(L('Only contact admins import into the directory')); return }
             const inBackground = background != null ? !!background : Number(draft.rowCount || 0) > 100
             if (!inBackground) {

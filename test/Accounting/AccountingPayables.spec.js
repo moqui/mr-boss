@@ -75,11 +75,27 @@ feature("a reader sees the bills and a bill without its actions; AP sees Upload 
     }
 })
 
+// The class of a call's refusal (ec.message.errorClass of the errors it left): unauthorized is a 403, a fault a 500.
+function refusalClass(service, parameters) {
+    ec.message.pushErrors()
+    try {
+        ec.service.sync().name(service).parameters(parameters).disableAuthz().requireNewTransaction(true).call()
+        return ec.message.errorClass()
+    } catch (error) {
+        return ec.message.errorClass(error)
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+
 feature("an AR user cannot read the bills queue, the bill exceptions or a supplier", {
     when() {
         const parameters = {organizationPartyId: org}
         return lib().asUser("finance.ar", () => ({
             bills: lib().refusal("ironstone.accounting.PayableScreenServices.find#Bills", parameters),
+            // a 403, not the 500 of a fault (Big-Reviews1 2.5)
+            exceptionsClass: refusalClass("ironstone.accounting.MatchServices.find#BillExceptions", parameters),
             exceptions: lib().refusal("ironstone.accounting.MatchServices.find#BillExceptions", parameters),
             supplier: lib().refusal("mantle.party.SupplierServices.get#SupplierFinance", {
                 organizationPartyId: org,
@@ -90,8 +106,9 @@ feature("an AR user cannot read the bills queue, the bill exceptions or a suppli
             )
         }))
     },
-    then({bills, exceptions, supplier, positive}) {
+    then({bills, exceptionsClass, exceptions, supplier, positive}) {
         bills.includes("PERMISSION_DENIED")
+        exceptionsClass == "unauthorized"
         exceptions.includes("PERMISSION_DENIED")
         supplier.includes("PERMISSION_DENIED")
         positive.exceptions.some(row => row.invoiceId == "BOSS_ACCT_BILL_HELD" && row.reasonText == "Supplier dispute")

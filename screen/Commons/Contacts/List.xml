@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
             hasMore = !!out.hasMore
             shownCount = rows.length
             filtered = !!(findText || findLetter || findGroupId)
-            isContactAdmin = ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN')
+            isContactAdmin = ec.user.hasPermission('CONTACT_ADMIN')
 
             // side by side the first row fills the main pane; stacked, no selection shows the list alone
             recordPartyId = partyId || (rows.length ? rows[0].partyId : null)

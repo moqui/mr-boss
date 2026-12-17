@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="saveMirror">
         <actions><script><![CDATA[
-            if (!ec.user.isInGroup('ADMIN')) { ec.message.addError(ec.l10n.localize('Only administrators change a mirror')); return }
+            if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) { ec.message.addError(ec.l10n.localize('Only administrators change a mirror')); return }
             const row = ec.entity.find('moqui.resource.GitRepository').condition('repositoryId', repositoryId).one()
             if (row == null || row.repositoryKind !== 'remote') { ec.message.addError(ec.l10n.localize('Not a mirror')); return }
             if (!/^(https?|ssh|file):\/\//.test(String(remoteUrl || '').trim())) { ec.message.addError(ec.l10n.localize('A mirror URL is https, ssh or file')); return }
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="fetchNow">
         <actions>
-            <script>if (!ec.user.isInGroup('ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators fetch a mirror'))</script>
+            <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators fetch a mirror'))</script>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.git.GitServices.fetch#GitRepository" in-map="{repositoryId:repositoryId}"/></if>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.l10n.localize('Fetched'), 'success')</script></if>
@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="collect">
         <actions>
-            <script>if (!ec.user.isInGroup('ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators collect a repository'))</script>
+            <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators collect a repository'))</script>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.git.GitServices.gc#GitRepositories" out-map="gcOut" in-map="{repositoryId:repositoryId, dryRun:(dryRun == 'Y')}"/>
                 <script>const result = Array.from(gcOut?.results || [])[0] || {}
@@ -150,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="checkStorage">
         <actions>
-            <script>if (!ec.user.isInGroup('ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators check a repository'))</script>
+            <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators check a repository'))</script>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.git.GitServices.fsck#GitRepository" out-map="fsckOut" in-map="{repositoryId:repositoryId}"/>
                 <script>if (!ec.message.hasError()) ec.message.addMessage(Array.from(fsckOut?.errors || []).length ? Array.from(fsckOut.errors).join('; ')
@@ -162,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="exportRepository">
         <actions>
-            <script>if (!ec.user.isInGroup('ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators export a repository'))</script>
+            <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators export a repository'))</script>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.git.GitServices.export#GitRepository" out-map="exportOut" in-map="{repositoryId:repositoryId, targetPath:(targetPath || null)}"/>
                 <script>if (!ec.message.hasError()) ec.message.addMessage(ec.resource.expand('Exported to ${path} (${count} objects)', '', {path: exportOut.exportPath, count: exportOut.objectCount || 0}), 'success')</script>
@@ -173,7 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="importRepository">
         <actions>
-            <script>if (!ec.user.isInGroup('ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators import into a repository'))</script>
+            <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators import into a repository'))</script>
             <if condition="!ec.message.hasError()">
                 <service-call name="org.moqui.git.GitServices.import#GitRepository" out-map="importOut" in-map="{repositoryId:repositoryId, source:(source || null)}"/>
                 <script>if (!ec.message.hasError()) ec.message.addMessage(ec.resource.expand('Imported: ${count} objects', '', {count: importOut.objectCount || 0}), 'success')</script>

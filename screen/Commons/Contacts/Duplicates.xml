@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="runScan">
         <actions><script><![CDATA[
-            if (!(ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN'))) {
+            if (!ec.user.hasPermission('CONTACT_ADMIN')) {
                 ec.message.addError(ec.l10n.localize('Only contact admins review duplicates')); return }
             ec.service.sync().name('mantle.party.DuplicateServices.check#AllPartyDuplicates').call()
             if (ec.message.hasError()) return
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <set field="isContactAdmin" from="ec.user.hasPermission('CONTACT_ADMIN') || ec.user.isInGroup('BOSS_CONTACT_ADMIN') || ec.user.isInGroup('ADMIN')"/>
+        <set field="isContactAdmin" from="ec.user.hasPermission('CONTACT_ADMIN')"/>
         <if condition="isContactAdmin">
             <service-call name="ironstone.commons.ContactServices.get#DuplicatePairs" in-map="{reason:reason}" out-map="dupOut"/>
             <service-call name="mantle.party.ContactBookServices.get#UserContactBooks" out-map="booksOut"/>

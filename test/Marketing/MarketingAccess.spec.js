@@ -529,7 +529,18 @@ feature(
             const approvals = {
                 approver: screenRefusal(users.approver, "Campaigns/Approvals"),
                 author: screenRefusal(users.author, "Campaigns/Approvals"),
-                admin: screenRefusal(users.admin, "Campaigns/Approvals")
+                admin: screenRefusal(users.admin, "Campaigns/Approvals"),
+                // the screen's own check, as the administrator: a screen test's render answers no status for a refusal
+                adminCheck: asUser(users.admin, () => {
+                    try {
+                        ec.resource
+                            .script("component://mr-boss/service/ironstone/marketing/Marketing.js")
+                            .guard("approvals", invoke(context, {}))
+                        return {}
+                    } catch (error) {
+                        return {message: String(error.message), errorClass: ec.message.errorClass(error)}
+                    }
+                })
             }
             // P5: AudiencePreview for an author past the Audiences area's deny, the area's other screens still refused; a reader neither
             const preview = {
@@ -610,6 +621,9 @@ feature(
             approvals.approver == ""
             unauthorized(approvals.author) || approvals.author.includes("PERMISSION_DENIED")
             approvals.admin.includes("PERMISSION_DENIED")
+            // the screen's own check refuses (its text) with a 403 (unauthorized), not the 500 of a fault (Big-Reviews1 2.5)
+            approvals.admin.includes(approvals.adminCheck.message)
+            approvals.adminCheck.errorClass == "unauthorized"
             preview.author == ""
             unauthorized(preview.authorLists)
             unauthorized(preview.reader)

@@ -3,6 +3,7 @@
 // bank accounts); this adds the screen's labels, colors, links and the operation key of the execute form.
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 const statusColors = {PrunDraft: "grey-7", PrunApproved: "primary", PrunExecuted: "positive", PrunCancelled: "negative"}
 const resultColors = {PrrPaid: "positive", PrrSent: "primary", PrrFailed: "negative", PrrReturned: "warning"}
 const readsRuns = scope => ["apRead", "paymentRead", "reportRead", "admin", "systemAdmin"].some(name => scope.capabilities[name])
@@ -10,7 +11,7 @@ const readsRuns = scope => ["apRead", "paymentRead", "reportRead", "admin", "sys
 // A page of the organization's runs, newest first, each with its bank account (masked), dates, total and progress.
 function runs(parameters) {
     const scope = lib.access(parameters)
-    if (!readsRuns(scope)) throw new Error(ec.l10n.localize("PERMISSION_DENIED: Payables or payment read authority is required"))
+    if (!readsRuns(scope)) appAccess.denied("PERMISSION_DENIED: Payables or payment read authority is required")
     const organizationPartyId = policy.organization(parameters).organizationPartyId
     const query = () => {
         let found = policy.find("mantle.account.payment.PaymentRun", {organizationPartyId})

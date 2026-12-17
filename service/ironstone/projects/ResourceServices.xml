@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const dayOf = (value) => { if (value == null || value === '') return ''; const text = String(value); return /^-?\d+$/.test(text) ? new Date(Number(text)).toISOString().slice(0, 10) : text.slice(0, 10) }
 edit = null
-            const isApprover = !!ec.user.userId && (ec.user.isInGroup('ADMIN') || ec.user.hasPermission('ALLOCATION_APPROVE'))
+            const isApprover = !!ec.user.userId && ec.user.hasPermission('ALLOCATION_APPROVE')
             const options = ec.service.sync().name('ironstone.projects.ResourceServices.get#AllocationRoleOptions').call() || {}
             let values = {workEffortAllocationId: '', allocWorkEffortId: workEffortId || '', partyId: partyId || '', allocRoleTypeId: '', allocSkillTypeEnumId: '',
                 allocFromDate: '', allocThruDate: '', amount: '8', unit: 'h', comments: '', request: 'N'}
@@ -274,7 +274,7 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
             <parameter name="isApprover" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
-            isApprover = !!ec.user.userId && (ec.user.isInGroup('ADMIN') || ec.user.hasPermission('ALLOCATION_APPROVE'))
+            isApprover = !!ec.user.userId && ec.user.hasPermission('ALLOCATION_APPROVE')
             if (!['requested', 'unstaffed', 'mine', 'allocated', 'all'].includes(list)) list = isApprover ? 'requested' : 'mine'
             // Mantle's find takes days, thru inclusive: the day of the range's start, and the day before its end
             const millis = (value) => value instanceof Date ? value.getTime() : Number(String(value))
@@ -322,7 +322,7 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
                 need: 'view'}).call() || {}
             if (ec.message.hasError()) return
             canStaff = !!access.canChange
-            ratesShown = ec.user.isInGroup('ADMIN') || ec.user.hasPermission('TIME_ENTRY_RATE')
+            ratesShown = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const rows = Array.from(ec.service.sync().name('mantle.work.ResourceServices.find#Allocations').parameters({list: 'all', rootWorkEffortId: access.allocation.rootWorkEffortId,
                 withCounts: false}).call()?.rowList || []).filter((row) => row.workEffortAllocationId === workEffortAllocationId)
             allocation = ec.service.sync().name('ironstone.projects.ResourceServices.decorate#AllocationRows').parameters({rowList: rows}).call()?.rowList?.[0] || access.allocation
@@ -409,7 +409,7 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
         <out-parameters><parameter name="approvalList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             approvalList = []
-            if (!ec.user.isInGroup('ADMIN') && !ec.user.hasPermission('ALLOCATION_APPROVE')) return
+            if (!ec.user.hasPermission('ALLOCATION_APPROVE')) return
             const rows = Array.from(ec.service.sync().name('mantle.work.ResourceServices.find#Allocations').parameters({list: 'requested', withCounts: false}).call()?.rowList || [])
             rows.sort((a, b) => String(a.requestedDate || '').localeCompare(String(b.requestedDate || '')))
             const L = (text) => ec.l10n.localize(text)
@@ -497,9 +497,10 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
                         const cls = position?.emplPositionClassId ? ec.entity.find('mantle.humanres.position.EmplPositionClass').condition('emplPositionClassId', position.emplPositionClassId).one() : null
                         return position?.description || cls?.title || row.emplPositionId
                     }).join(', ')
-                    for (const row of ec.entity.find('mantle.party.PartyRelationship').condition('toPartyId', partyId).condition('relationshipTypeEnumId', 'PrtManager')
-                            .conditionDate('fromDate', 'thruDate', null).list()) overview.managerList.push({partyId: row.fromPartyId, name: nameOf(row.fromPartyId),
-                                url: '/qapps/Projects/Resources/PersonDetail?partyId=' + encodeURIComponent(row.fromPartyId)})
+                    // the person's live line managers (Mantle's PeopleServices.get#LineManagers), not a PrtManager row alone
+                    for (const managerPartyId of Array.from(ec.service.sync().name('mantle.humanres.PeopleServices.get#LineManagers')
+                            .parameters({partyId}).disableAuthz().call()?.managerPartyIdList || [])) overview.managerList.push({partyId: managerPartyId, name: nameOf(managerPartyId),
+                                url: '/qapps/Projects/Resources/PersonDetail?partyId=' + encodeURIComponent(managerPartyId)})
                 })
                 part('skills', () => {
                     overview.skillList = Array.from(ec.entity.find('mantle.humanres.ability.PartySkill').condition('partyId', partyId).list()).map((row) => {

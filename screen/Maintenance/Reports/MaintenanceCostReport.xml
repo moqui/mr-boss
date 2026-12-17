@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         custom group given Maintenance in Admin, which the BOSS_MAINTENANCE deny rows do not reach, opens only what its
         permissions give -->
     <always-actions>
-        <script>if(!(maintenance.capabilities.costView))throw new Error(ec.l10n.localize('PERMISSION_DENIED: Maintenance costs are the cost reader\'s'))</script>
+        <script>ec.resource.script('component://mr-boss/service/ironstone/maintenance/Maintenance.js').guard('costs', maintenance)</script>
         <!-- the period of the sources, [from, thru) as the service takes it -->
         <set field="costRange" from="ec.resource.script('component://mr-boss/template/FindDates.js').dateRange('costDate', ec.l10n.localize('Cost date'))"/>
         <set field="options" from="{organizationPartyId:organizationPartyId || null, facilityId:facilityId || null, assetId:assetId || null,

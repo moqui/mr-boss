@@ -789,7 +789,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const canMessage = forClient ? !!ec.service.sync().name('ironstone.client.ClientServices.get#ClientRecordWrites')
                         .parameters({recordEntityName: entityName, recordId: recordId}).call()?.canMessage
                     : ec.artifactExecution.isPermitted('mantle.party.communication.CommunicationEvent', 'AT_ENTITY', 'create')
-                const isAdmin = !forClient && !!ec.user.userId && ec.user.isInGroup('ADMIN')
+                // another user's note deleted: RECORD_NOTE_ADMIN, as Mantle's delete of a note asks it
+                const isAdmin = !forClient && !!ec.user.userId && ec.user.hasPermission('RECORD_NOTE_ADMIN')
                 // the notes of this page that have replies, which are not deleted until their replies are
                 const noteIds = entries.filter((entry) => entry.communicationEventId && entry.communicationEventTypeId === 'Comment')
                         .map((entry) => entry.communicationEventId)

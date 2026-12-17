@@ -39,22 +39,13 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The links of the time screens under the mount (appRoot People or Projects, else Projects; links only, never
             authority): timeBase, the mount's time screens (/qapps/People/Time or /qapps/Projects/Time); recordBase, Projects'
             root for a work item's or a project's link, null for a user who does not open Projects (their own grants on its root,
-            read directly as the Commons record links read them, so a grant inherited from the calling screen does not count).</description>
+            BOSS's one app access check, shared/AppAccess.js, so a grant inherited from the calling screen does not count).</description>
         <in-parameters><parameter name="appRoot"/></in-parameters>
         <out-parameters><parameter name="timeBase"/><parameter name="recordBase"/></out-parameters>
         <actions><script><![CDATA[
             timeBase = '/qapps/' + (appRoot === 'People' ? 'People' : 'Projects') + '/Time'
             recordBase = null
-            if (!ec.user.userId) return
-            const groupIds = Array.from(ec.user.getUserGroupIdSet() || [])
-            if (!groupIds.length) return
-            const root = 'component://mr-boss/screen/Projects.xml'
-            const rows = Array.from(ec.entity.find('moqui.security.ArtifactAuthzCheckView').condition('userGroupId', 'in', groupIds)
-                    .condition('artifactTypeEnumId', 'AT_XML_SCREEN').condition('authzActionEnumId', 'in', ['AUTHZA_ALL', 'AUTHZA_VIEW'])
-                    .disableAuthz().list()).filter((row) => row.nameIsPattern === 'Y' ? new RegExp(`^(?:${row.artifactName})$`).test(root) : row.artifactName === root)
-            const opens = rows.some((row) => row.authzTypeEnumId === 'AUTHZT_ALWAYS')
-                    || (rows.some((row) => row.authzTypeEnumId === 'AUTHZT_ALLOW') && !rows.some((row) => row.authzTypeEnumId === 'AUTHZT_DENY'))
-            if (opens) recordBase = '/qapps/Projects'
+            if (ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Projects')) recordBase = '/qapps/Projects'
         ]]></script></actions>
     </service>
 
@@ -710,7 +701,7 @@ along with this software (see the LICENSE.md file). If not, see
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
                 const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-                const isAdmin = ec.user.isInGroup('ADMIN')
+                const isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PROJECT_ALL_ORGANIZATIONS')
                 const managed = Array.from(vis.managedProjectIds || [])
                 let keepers = []
                 if (isAdmin || managed.length) keepers = Array.from(ec.service.sync().name('mantle.work.TimesheetServices.get#TimeKeepers')
@@ -782,7 +773,7 @@ along with this software (see the LICENSE.md file). If not, see
             const lists = ['thisWeek', 'lastWeek', 'thisMonth', 'unbilled', 'noItem', 'all']
             if (!lists.includes(list)) list = 'thisWeek'
             const me = ec.user.userAccount?.partyId || null
-            const money = ec.user.hasPermission('TIME_ENTRY_RATE')
+            const money = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             // the list's period, unless the find gives one
             let from = dateFrom, thru = dateThru
             if (from == null && thru == null) {
@@ -882,7 +873,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const named = !!item && ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(item.workEffortId)
                 if (item && (named || row)) itemOptions.unshift({value: item.workEffortId, label: item.workEffortId + (named ? ' ' + (item.workEffortName || '') : '')})
             }
-            const money = ec.user.hasPermission('TIME_ENTRY_RATE')
+            const money = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const n = (value) => value == null ? '' : String(value)
             // the worker rate of an employee's time (employed on its date or now) is pay: seen with PAYROLL_VIEW, set with PAYROLL_EDIT
             const pay = row && money ? (ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess').parameters({entryList: [{key: row.timeEntryId,
@@ -916,7 +907,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
-            if (!ec.user.hasPermission('TIME_ENTRY_RATE')) { ec.message.addError(L('Only those who manage money change rates')); return }
+            if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()) { ec.message.addError(L('Only those who manage money change rates')); return }
             const row = (ec.service.sync().name('ironstone.projects.TimeServices.find#TimeEntryRows').parameters({list: 'all', timeEntryIds: [timeEntryId], pageSize: 1}).call()?.rowList || [])[0]
             if (!row) { ec.message.addError(ec.resource.expand('Time entry ${timeEntryId} is not available', '', {timeEntryId})); return }
             if (row.invoiced) { ec.message.addError(L('This entry is invoiced')); return }
@@ -963,7 +954,7 @@ along with this software (see the LICENSE.md file). If not, see
             const ids = Array.from(new Set(String(selectedIds || '').split(',').map((id) => id.trim()).filter((id) => id)))
             if (!ids.length) { ec.message.addError(L('Select the entries first')); return }
             if (!['move', 'workType', 'billable', 'rates', 'delete'].includes(action)) { ec.message.addError(L('Unknown action')); return }
-            const money = ec.user.hasPermission('TIME_ENTRY_RATE')
+            const money = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             if (action === 'rates' && !money) { ec.message.addError(L('Only those who manage money update rates')); return }
             if (action === 'move' && !value) { ec.message.addError(L('Choose the work item')); return }
             if (action === 'billable' && !['Y', 'N'].includes(value)) { ec.message.addError(L('Billable or not')); return }
@@ -1047,7 +1038,7 @@ along with this software (see the LICENSE.md file). If not, see
                         : '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(row.workEffortId)) : null,
                     label: row.workEffortId === workEffortId ? L('The project itself') : (row.workEffortId ? row.workEffortId + ' ' + row.name : row.name)})),
                 itemsCut: Array.from(totals.byItem || []).length > 15,
-                canUpdateRates: !!access.canManage && ec.user.hasPermission('TIME_ENTRY_RATE')}
+                canUpdateRates: !!access.canManage && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()}
         ]]></script></actions>
     </service>
 
@@ -1060,7 +1051,7 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'none'}).call() || {}
             if (!access.canView) { ec.message.addError(ec.resource.expand('Project ${workEffortId} is not available', '', {workEffortId})); return }
-            if (!access.canManage || !ec.user.hasPermission('TIME_ENTRY_RATE')) { ec.message.addError(L('Only a manager of the project who manages money updates its rates')); return }
+            if (!access.canManage || !ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()) { ec.message.addError(L('Only a manager of the project who manages money updates its rates')); return }
             ec.service.sync().name('mantle.work.TimeServices.resetAndGet#ProjectTimeEntryRates').parameters({rootWorkEffortId: workEffortId}).call()
             if (!ec.message.hasError()) message = L('The rates of the time not invoiced are found again')
         ]]></script></actions>
@@ -1081,7 +1072,7 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'check', app: 'projects'}).call() || {}
             if (!access.visible) return
-            const money = ec.user.hasPermission('TIME_ENTRY_RATE')
+            const money = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const n = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.##')
             const money2 = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.00')
             const fmt = (millis, pattern) => millis == null ? '' : ec.l10n.format(String(millis), pattern)

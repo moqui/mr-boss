@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
     <always-actions>
-        <script>if(!(sales.capabilities.configure))throw new Error(ec.l10n.localize('PERMISSION_DENIED: Sales settings are the Sales administrator\'s'))</script>
+        <script>ec.resource.script('component://mr-boss/service/ironstone/sales/Sales.js').guard('settings', sales)</script>
     </always-actions>
     <actions>
         <set field="organizationPartyId" from="organizationPartyId || sales.defaultOrganizationPartyId || (sales.organizationPartyIds || [])[0] || null"/>

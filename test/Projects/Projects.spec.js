@@ -158,3 +158,44 @@ feature("the bulk changes take each project on its own: a manager set, one proje
         pm == ["ORG_ZIZI_JD"]
     },
 })
+
+// Big-Reviews1 2.3: the manager rule is PROJECT_MANAGE (BOSS_PROJECT_MANAGER holds it, and ADMIN by seed), the money rule
+// Mantle's check#Money (TIME_ENTRY_RATE, never a client): a custom group granting them, not the BOSS group, changes the Projects
+// settings and sees the list's money; one with neither is refused both
+feature("a custom group with PROJECT_MANAGE and TIME_ENTRY_RATE, not BOSS_PROJECT_MANAGER, manages Projects and sees its money", {
+    allowMessageErrors: true,
+    when() {
+        sys(() => {
+            if (ec.entity.find("moqui.security.UserGroup").condition("userGroupId", "BT_PRJ_MANAGERS").count()) return
+            call("create#moqui.security.UserGroup", { userGroupId: "BT_PRJ_MANAGERS", description: "Spec project managers of a custom group" })
+            for (const userPermissionId of ["PROJECT_MANAGE", "TIME_ENTRY_RATE"])
+                call("create#moqui.security.UserGroupPermission", { userGroupId: "BT_PRJ_MANAGERS", userPermissionId, fromDate: new Date(0) })
+            for (const [first, username, groups] of [["Mona", "prj.custom", ["BOSS_USERS", "BOSS_PROJECT_TEAM", "BT_PRJ_MANAGERS"]],
+                    ["Ned", "prj.plain", ["BOSS_USERS", "BOSS_PROJECT_TEAM"]]]) {
+                const partyId = call("mantle.party.PartyServices.create#Person", { firstName: first, lastName: "Custom" }).partyId
+                call("create#mantle.party.PartyRelationship", { relationshipTypeEnumId: "PrtEmployee", fromPartyId: partyId, fromRoleTypeId: "Employee",
+                    toPartyId: "ORG_ZIZI_SERVICES", toRoleTypeId: "OrgEmployer", fromDate: new Date(0) })
+                const userId = call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, emailAddress: `${username}@example.com`, username,
+                    newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }).userId
+                for (const userGroupId of groups) call("create#moqui.security.UserGroupMember", { userGroupId, userId, fromDate: new Date(0) })
+            }
+        })
+        const reads = (username) => {
+            login(username, "moqui1!!")
+            try {
+                let settings = ""
+                try { sys(() => call("ironstone.projects.ProjectServices.check#SettingsManager", {})) } catch (e) { settings = String(e.message) }
+                settings += ec.message.errorsString
+                ec.message.clearErrors()
+                return { settings, withMoney: !!rows({}).withMoney }
+            } finally { login("john.doe") }
+        }
+        return { custom: reads("prj.custom"), plain: reads("prj.plain") }
+    },
+    then({ custom, plain }) {
+        custom.settings == ""
+        custom.withMoney === true
+        plain.settings.includes("Only project managers change the Projects settings")
+        plain.withMoney === false
+    },
+})

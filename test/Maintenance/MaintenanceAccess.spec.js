@@ -762,7 +762,18 @@ feature(
                 requests: screenRefusal(planTeam, "Requests"),
                 settingsTabs: shell(planTeam, true, "Settings", "Settings").names,
                 readerSettings: screenRefusal(readTeam, "Settings/SettingsHome"),
-                readerRequests: screenRefusal(readTeam, "Requests")
+                readerRequests: screenRefusal(readTeam, "Requests"),
+                // Settings' own check, as the reader: a screen test's render answers no status for a refusal
+                readerCheck: asUser(readTeam, () => {
+                    try {
+                        ec.resource
+                            .script("component://mr-boss/service/ironstone/maintenance/Maintenance.js")
+                            .guard("settings", invoke(context, {}))
+                        return {}
+                    } catch (error) {
+                        return {message: String(error.message), errorClass: ec.message.errorClass(error)}
+                    }
+                })
             }
         },
         then(r) {
@@ -773,6 +784,9 @@ feature(
             JSON.stringify(r.settingsTabs) == JSON.stringify(["Teams"])
             r.readerSettings.includes("PERMISSION_DENIED")
             r.readerRequests.includes("PERMISSION_DENIED")
+            // the screens' own checks refuse (their text) with a 403 (unauthorized), not the 500 of a fault (Big-Reviews1 2.5)
+            r.readerSettings.includes(r.readerCheck.message)
+            r.readerCheck.errorClass == "unauthorized"
         }
     }
 )

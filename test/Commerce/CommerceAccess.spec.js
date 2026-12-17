@@ -106,6 +106,52 @@ const order = [
 const open = ["Home", "Stores", "Merchandising", "Promotions"]
 const menuOf = extra => order.filter(name => open.includes(name) || extra.includes(name))
 
+// Big-Reviews1 2.4 (Q16): an always-allow on the Commerce root passes every area below it, the areas' denies of the root user group
+// included, as the framework's inheritance does (shared/AppAccess.js). The reader, in BOSS_COMMERCE alone, is denied Settings; with
+// a spec-local group always-allowed the root, Settings is theirs.
+feature("an always-allow on the Commerce root passes an area's deny", {
+    when() {
+        const settings = () =>
+            asUser(users.read, () => ec.resource.script("component://mr-boss/service/ironstone/commerce/Commerce.js").scope())
+                .capabilities.settings
+        const group = "COM_SPEC_ROOT_ALWAYS"
+        const userId = system(() => ec.entity.find("moqui.security.UserAccount").condition("username", users.read).one().userId)
+        const before = settings()
+        system(() => {
+            ec.service.sync().name("create#moqui.security.UserGroup").parameters({userGroupId: group}).call()
+            ec.service
+                .sync()
+                .name("create#moqui.security.ArtifactAuthz")
+                .parameters({
+                    artifactAuthzId: group,
+                    userGroupId: group,
+                    artifactGroupId: "BOSS_COMMERCE",
+                    authzTypeEnumId: "AUTHZT_ALWAYS",
+                    authzActionEnumId: "AUTHZA_ALL"
+                })
+                .call()
+            ec.service
+                .sync()
+                .name("create#moqui.security.UserGroupMember")
+                .parameters({userGroupId: group, userId, fromDate: ec.user.nowTimestamp})
+                .call()
+        })
+        try {
+            return {before, always: settings()}
+        } finally {
+            system(() => {
+                ec.entity.find("moqui.security.UserGroupMember").condition("userGroupId", group).deleteAll()
+                ec.entity.find("moqui.security.ArtifactAuthz").condition("artifactAuthzId", group).deleteAll()
+                ec.entity.find("moqui.security.UserGroup").condition("userGroupId", group).deleteAll()
+            })
+        }
+    },
+    then({before, always}) {
+        before === false
+        always === true
+    }
+})
+
 feature("the Commerce menu and providers follow the areas' groups; the launcher shows it to its users only", {
     when() {
         // the reader (no guarded area), a capability group's member (its areas) and the administrator (every area); each

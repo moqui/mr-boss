@@ -153,7 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
             finally { ec.message.clearErrors(); ec.message.popErrors() }
             const account = ec.user.userAccount
             me = {userId: ec.user.userId, name: account ? (account.userFullName || account.username) : ec.user.username,
-                isAdmin: ec.user.isInGroup('ADMIN'), notesSpaceId: ec.user.userId ? 'NOTES_' + ec.user.userId : null}
+                notesSpaceId: ec.user.userId ? 'NOTES_' + ec.user.userId : null}
         ]]></script></actions>
     </service>
 
@@ -1568,7 +1568,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             spaceList = []
             const L = (text) => ec.l10n.localize(text)
-            isAdmin = ec.user.isInGroup('ADMIN')
+            // a mirror among the storages offered: create#Space's rule
+            isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
             const scope = ec.service.sync().name('org.moqui.resource.WikiServices.get#WikiViewScope').call() || {}
             const viewIds = new Set(Array.from(scope.viewSpaceIdList || []))
             const storageText = (access) => access.storage === 'git' ? (access.repositoryKind === 'remote' ? L('Git mirror (read only)')
@@ -1612,7 +1613,7 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const kinds = {db: null, gitdb: 'db', gitlocal: 'local', mirror: 'remote'}
             if (!(storage in kinds)) { ec.message.addError(L('Choose where the space keeps its pages')); return }
-            if (storage === 'mirror' && !ec.user.isInGroup('ADMIN')) { ec.message.addError(L('Only an administrator adds a mirror')); return }
+            if (storage === 'mirror' && !ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) { ec.message.addError(L('Only an administrator adds a mirror')); return }
             const flag = (value) => value === 'Y' || value === true || value === 'true' ? 'Y' : 'N'
             const id = String(wikiSpaceId || '').trim()
             const title = String(description || '').trim()
@@ -1692,7 +1693,7 @@ along with this software (see the LICENSE.md file). If not, see
                 restrictUpdate: row.restrictUpdate === 'Y' ? 'Y' : 'N', allowAnyHtml: row.allowAnyHtml === 'Y' ? 'Y' : 'N',
                 rootPageLocation: row.rootPageLocation, storage: access.storage, repositoryId: access.repositoryId || null,
                 repositoryKind: access.repositoryKind || null, readOnly: !!access.readOnly, canAdmin: !!access.canAdmin, canUpdate: !!access.canUpdate,
-                isAdminGroup: ec.user.isInGroup('ADMIN')}
+                isAdminGroup: ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('WIKI_ANY_HTML')}
             space.storageText = space.storage === 'git' ? ec.resource.expand('Git repository ${repositoryId} (${kind})', '', {repositoryId: space.repositoryId,
                     kind: space.repositoryKind === 'remote' ? L('a read-only mirror') : space.repositoryKind === 'local' ? L('on disk') : L('in the database')})
                     : space.storage === 'db' ? L('Database files') : space.storage === 'files' ? L('Files on the server') : L('Other')
@@ -1772,7 +1773,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const wanted = allowAnyHtml === 'Y' ? 'Y' : 'N'
                 const space = ec.entity.find('moqui.resource.wiki.WikiSpace').condition('wikiSpaceId', wikiSpaceId).one()
                 if (wanted !== (space?.allowAnyHtml === 'Y' ? 'Y' : 'N')) {
-                    if (!ec.user.isInGroup('ADMIN')) { ec.message.addError(L('Only a system administrator allows any HTML')); return }
+                    if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('WIKI_ANY_HTML')) { ec.message.addError(L('Only a system administrator allows any HTML')); return }
                     fields.allowAnyHtml = wanted
                 }
             }

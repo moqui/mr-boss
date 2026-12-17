@@ -1508,7 +1508,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
             const managed = new Set(Array.from(vis.managedProjectIds || []))
-            const manager = !!vis.allProjects || ec.user.isInGroup('BOSS_PROJECT_MANAGER')
+            const manager = !!vis.allProjects || ec.user.hasPermission('PROJECT_MANAGE')
             const uoms = new Set()
             let total = toDecimal(0)
             for (const row of Array.from(out.projectList || [])) for (const share of Array.from(row.milestoneDueList || [])) {

@@ -3,6 +3,7 @@
 // authorization; this adds the screen's labels, links and paging names.
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 const plainRows = lib.rows
 const statusColors = {
     InvoiceIncoming: "grey-7",
@@ -66,7 +67,7 @@ function bills(parameters) {
 // and when, and a release asked for; private suppliers of other users left out. A page at a time.
 function exceptions(parameters) {
     const scope = lib.access(parameters)
-    if (!readsPayables(scope)) throw new Error(ec.l10n.localize("PERMISSION_DENIED: Payables read authority is required"))
+    if (!readsPayables(scope)) appAccess.denied("PERMISSION_DENIED: Payables read authority is required")
     const organizationPartyId = policy.organization(parameters).organizationPartyId
     const cf = ec.entity.conditionFactory
     // a find runs once: one for the count, one for the page

@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
             listLabel = L(lists.find((entry) => entry[0] === list)[1])
             subProjectsOn = subProjects === 'Y'
             subProjectsParams = Object.assign({list: list}, find, subProjectsOn ? {} : {subProjects: 'Y'})
-            isProjectsManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+            isProjectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             programOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').call()?.projectList || []
             const empty = {active: 'No active projects', mine: 'You are on no open project', planned: 'No projects in planning', onHold: 'No projects on hold',
                 atRisk: 'No projects at risk', completed: 'No completed projects', closed: 'No closed projects', all: 'No projects yet'}

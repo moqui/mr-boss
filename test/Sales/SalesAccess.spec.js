@@ -22,6 +22,29 @@ const refused = message => /SALES_UNAVAILABLE|is not authorized/.test(message)
 const unauthorized = message => /^40[13] |is not authorized/.test(message)
 // a spec-local user of a custom group given the Sales root in Admin, not in BOSS_SALES, holding SALES_OPPORTUNITY_EDIT alone
 const editOnly = "SAL_SPEC_EDIT_ONLY"
+// a spec-local user whose two groups hold an always-allow and a deny on the Sales root (Big-Reviews1 2.4, Q16)
+const alwaysAndDeny = "SAL_SPEC_ALWAYS_DENY"
+const salesRoot = "component://mr-boss/screen/Sales.xml"
+const specUser = (userId, username, groups) => {
+    call("create#mantle.party.Party", {partyId: userId, partyTypeEnumId: "PtyPerson"})
+    call("create#mantle.party.Person", {partyId: userId, firstName: "Sales spec", lastName: username})
+    call("create#mantle.party.PartyRelationship", {
+        relationshipTypeEnumId: "PrtAgent",
+        fromPartyId: userId,
+        toPartyId: ids.organizationId,
+        toRoleTypeId: "OrgInternal",
+        fromDate: 0
+    })
+    call("create#moqui.security.UserAccount", {
+        userId,
+        username,
+        partyId: userId,
+        currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394",
+        passwordHashType: "SHA"
+    })
+    for (const userGroupId of ["BOSS_USERS"].concat(groups))
+        call("create#moqui.security.UserGroupMember", {userId, userGroupId, fromDate: 0})
+}
 
 spec({
     setupSpec() {
@@ -40,24 +63,22 @@ spec({
                 authzTypeEnumId: "AUTHZT_ALLOW",
                 authzActionEnumId: "AUTHZA_ALL"
             })
-            call("create#mantle.party.Party", {partyId: editOnly, partyTypeEnumId: "PtyPerson"})
-            call("create#mantle.party.Person", {partyId: editOnly, firstName: "Sales spec", lastName: "Edit only"})
-            call("create#mantle.party.PartyRelationship", {
-                relationshipTypeEnumId: "PrtAgent",
-                fromPartyId: editOnly,
-                toPartyId: ids.organizationId,
-                toRoleTypeId: "OrgInternal",
-                fromDate: 0
-            })
-            call("create#moqui.security.UserAccount", {
-                userId: editOnly,
-                username: "sales.spec.editonly",
-                partyId: editOnly,
-                currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394",
-                passwordHashType: "SHA"
-            })
-            for (const userGroupId of ["BOSS_USERS", editOnly])
-                call("create#moqui.security.UserGroupMember", {userId: editOnly, userGroupId, fromDate: 0})
+            specUser(editOnly, "sales.spec.editonly", [editOnly])
+            // one group always-allowed the Sales root, another denied it
+            for (const [userGroupId, authzTypeEnumId] of [
+                [alwaysAndDeny + "_A", "AUTHZT_ALWAYS"],
+                [alwaysAndDeny + "_D", "AUTHZT_DENY"]
+            ]) {
+                call("create#moqui.security.UserGroup", {userGroupId, description: "Sales spec: " + authzTypeEnumId})
+                call("create#moqui.security.ArtifactAuthz", {
+                    artifactAuthzId: userGroupId,
+                    userGroupId,
+                    artifactGroupId: "BOSS_SALES",
+                    authzTypeEnumId,
+                    authzActionEnumId: "AUTHZA_ALL"
+                })
+            }
+            specUser(alwaysAndDeny, "sales.spec.alwaysdeny", [alwaysAndDeny + "_A", alwaysAndDeny + "_D"])
         })
     },
     cleanupSpec() {
@@ -67,9 +88,12 @@ spec({
         system(() => {
             ec.entity
                 .find("moqui.security.UserGroupMember")
-                .condition("userId", editOnly)
+                .condition("userId", "in", [editOnly, alwaysAndDeny])
                 .updateAll({thruDate: ec.user.nowTimestamp})
-            ec.entity.find("moqui.security.ArtifactAuthz").condition("artifactAuthzId", editOnly).deleteAll()
+            ec.entity
+                .find("moqui.security.ArtifactAuthz")
+                .condition("artifactAuthzId", "in", [editOnly, alwaysAndDeny + "_A", alwaysAndDeny + "_D"])
+                .deleteAll()
         })
         ec.artifactExecution.enableAuthz()
     }
@@ -114,6 +138,49 @@ feature("a Sales user gets their context; another root, another app's user, a cl
     },
     then({problems}) {
         problems.join("\n") == ""
+    }
+})
+
+// Big-Reviews1 2.4 (R:C1-3, Q16): BOSS's one app access module (service/ironstone/shared/AppAccess.js) answers as the framework
+// does: an always-allow wins over a deny, in Sales' own context and in another app's links to Sales (Products' SharedContext.js
+// mayOpen) alike; and a grant the framework does not count for the user (one they turned off for agents, or that an authorization
+// service refuses: isPermittedOwn false) opens nothing. The narrowing itself is the framework's (crates/moqui-core/src/user/
+// withhold.rs); here isPermittedOwn answers as a narrowed session's would.
+feature("an always-allow on the Sales root wins over a deny everywhere; a grant the framework does not count opens nothing", {
+    when() {
+        const opens = () => ({
+            framework: ec.artifactExecution.isPermittedOwn(salesRoot, "AT_XML_SCREEN", "AUTHZA_VIEW"),
+            context: refusal(context, {}),
+            sales: (() => {
+                try {
+                    return ec.resource.script("component://mr-boss/service/ironstone/sales/Sales.js").execute("sharedContext", {})
+                        .appRoot
+                } catch (error) {
+                    return String(error.message)
+                }
+            })(),
+            link: ec.resource.script("component://mr-boss/service/ironstone/products/SharedContext.js").mayOpen("Sales")
+        })
+        const both = asUser("sales.spec.alwaysdeny", opens)
+        const withheld = asUser("sales.spec.alwaysdeny", () => {
+            const own = ec.artifactExecution.isPermittedOwn
+            ec.artifactExecution.isPermittedOwn = (name, type, action) =>
+                name !== salesRoot && own.call(ec.artifactExecution, name, type, action)
+            try {
+                return opens()
+            } finally {
+                ec.artifactExecution.isPermittedOwn = own
+            }
+        })
+        return {both, withheld}
+    },
+    then({both, withheld}) {
+        both.framework === true
+        both.context == ""
+        both.sales == "Sales"
+        both.link === true
+        refused(withheld.sales)
+        withheld.link === false
     }
 })
 

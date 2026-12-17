@@ -265,7 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
             else if (sprintId === 'current') addSprintId = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', addProjectId || '_NA_')
                     .condition('workEffortTypeEnumId', 'WetSprint').condition('statusId', 'WeInProgress').orderBy('estimatedStartDate').list())[0]?.workEffortId || ''
             labelOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#LabelOptions').call()?.optionList || []
-            isProjectsManager = ec.user.isInGroup('BOSS_PROJECT_MANAGER') || ec.user.isInGroup('ADMIN')
+            isProjectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             const empty = {open: 'No open work items', mine: 'No open work items assigned to you', reported: 'No open work items you reported',
                 watching: 'You are not watching any open work item', unassigned: 'Every open work item has an assignee', week: 'Nothing due this week',
                 overdue: 'Nothing overdue', recent: 'Nothing changed in the last seven days', done: 'Nothing done yet', all: 'No work items'}

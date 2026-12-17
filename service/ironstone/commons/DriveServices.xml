@@ -180,7 +180,8 @@ along with this software (see the LICENSE.md file). If not, see
             recordsDriveId = null
             tagList = []
             pendingShareCount = 0
-            isAdmin = ec.user.isInGroup('ADMIN')
+            // a mirror made and fetched: GIT_REPOSITORY_ADMIN, as fetchMirror and FileServices create#Drive ask it
+            isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
             const drives = ec.service.sync().name('org.moqui.resource.FileServices.get#UserDrives').call()
             if (ec.message.hasError()) return
             personalDriveId = drives.personalDriveId
@@ -857,7 +858,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="isAdmin" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
-            isAdmin = ec.user.isInGroup('ADMIN')
+            // a mirror made and fetched: GIT_REPOSITORY_ADMIN, as fetchMirror and FileServices create#Drive ask it
+            isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
             driveList = []
             const out = ec.service.sync().name('org.moqui.resource.FileServices.get#UserDrives').parameters({includeArchived: true, includeUsage: true}).call()
             if (ec.message.hasError()) return
@@ -932,7 +934,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="ownerName"/>
         </out-parameters>
         <actions><script><![CDATA[
-            isAdmin = ec.user.isInGroup('ADMIN')
+            // a mirror made and fetched: GIT_REPOSITORY_ADMIN, as fetchMirror and FileServices create#Drive ask it
+            isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')
             memberList = []
             const access = ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess').parameter('driveId', driveId).call()
             if (!access.drive || access.level < 1) { ec.message.addError(ec.l10n.localize('Drive not found')); return }
