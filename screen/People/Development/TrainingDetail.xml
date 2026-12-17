@@ -155,12 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[training.state] || 'grey-8'}">${
-                                    WebUtilities.encodeHtml(training.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: training.stateText})}]]></text>
-                                <text type="html">${training.stateText}</text>
-                            </render-mode>
+                            <status-chip text="${training.stateText}" color="${stateColors[training.state] || 'grey-8'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -284,12 +279,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="personName"><default-field title="Person"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="Place">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${placeColors[statusEnumId] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText})}]]></text>
-                                                <text type="html">${statusText}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusText}" color="${placeColors[statusEnumId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="waitingText"><default-field title="Approval"><display text="${waitingText || decisionReason}"/></default-field></field>

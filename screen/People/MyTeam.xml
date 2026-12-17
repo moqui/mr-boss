@@ -133,12 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="workLocation"><default-field title="Work location"><display/></default-field></field>
                                     <field name="availabilityText">
                                         <default-field title="Now">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${availabilityColors[availability] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(availabilityText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: availabilityText})}]]></text>
-                                                <text type="html">${availabilityText}</text>
-                                            </render-mode>
+                                            <status-chip text="${availabilityText}"
+                                                color="${availabilityColors[availability] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="scheduleName"><default-field title="Working schedule"><display/></default-field></field>

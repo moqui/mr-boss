@@ -143,12 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[review.statusEnumId] || 'grey-8'}">${
-                                    WebUtilities.encodeHtml(review.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: review.statusText})}]]></text>
-                                <text type="html">${review.statusText}</text>
-                            </render-mode>
+                            <status-chip text="${review.statusText}" color="${stateColors[review.statusEnumId] || 'grey-8'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -373,12 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="assigneeName"><default-field title="By"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stepColors[statusEnumId] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText})}]]></text>
-                                                <text type="html">${statusText}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusText}" color="${stepColors[statusEnumId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="dueText"><default-field title="Due"><display/></default-field></field>

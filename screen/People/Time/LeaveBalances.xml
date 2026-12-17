@@ -182,12 +182,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="effectiveDateText"><default-field title="Date"><display/></default-field></field>
                                             <field name="entryTypeText">
                                                 <default-field title="Movement">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${entryColors[entryTypeEnumId] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(entryTypeText)}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: entryTypeText})}]]></text>
-                                                        <text type="html">${entryTypeText}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${entryTypeText}"
+                                                        color="${entryColors[entryTypeEnumId] || 'grey-8'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="leaveTypeText"><default-field title="Leave type"><display/></default-field></field>

@@ -293,12 +293,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Approval"/>
                             <box-body>
                                 <container style="row items-center q-gutter-sm q-mb-sm">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${approvalColors[approval.statusId] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(approval.statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: approval.statusText})}]]></text>
-                                        <text type="html">${approval.statusText}</text>
-                                    </render-mode>
+                                    <status-chip text="${approval.statusText}"
+                                        color="${approvalColors[approval.statusId] || 'grey-8'}"/>
                                     <label text="${approval.waitingText}" type="span" style="m-muted" condition="approval.waitingText"/>
                                 </container>
                                 <section name="ApprovalFactsSection" condition="approvalFacts.length">
@@ -357,12 +353,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="periodText"><default-field title="Period"><display/></default-field></field>
                                     <field name="stateText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                <text type="html">${stateText}</text>
-                                            </render-mode>
+                                            <status-chip text="${stateText}" color="${stateColors[state] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="sourceText"><default-field title="Recorded as"><display/></default-field></field>

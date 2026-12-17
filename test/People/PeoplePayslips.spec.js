@@ -152,7 +152,8 @@ spec({
 feature("PayslipDetail's one html render as the payroll operator: a preview slip explained, Correct pay, no Issue statement", {
     when() {
         const rendered = asUser(users.payroll, () => page("Payroll/PayslipDetail", {payslipId: state.hannahSlip}, "html"))
-        const out = rendered.output
+        // the state chip (status-chip) encodes its text: payroll&#39;s
+        const out = rendered.output.replace(/&#39;|&#x27;/g, "'")
         const problems = []
         for (const text of [
             "Payslip Hannah",

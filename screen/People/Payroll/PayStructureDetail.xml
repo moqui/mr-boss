@@ -176,12 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[structure.state] || 'grey-8'}">${
-                                    WebUtilities.encodeHtml(structure.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: structure.stateText})}]]></text>
-                                <text type="html">${structure.stateText}</text>
-                            </render-mode>
+                            <status-chip text="${structure.stateText}" color="${stateColors[structure.state] || 'grey-8'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -376,12 +371,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="thruDateText"><default-field title="Through"><display/></default-field></field>
                                     <field name="stateText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                <text type="html">${stateText}</text>
-                                            </render-mode>
+                                            <status-chip text="${stateText}" color="${stateColors[state] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="actions" hide="!canEdit">
@@ -507,12 +497,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="explanation"><default-field title="Explanation"><display/></default-field></field>
                                             <field name="state">
                                                 <default-field title="Check">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(state === 'ok' ? 'Computed' : errorCode)}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: state === 'ok' ? 'Computed' : errorCode})}]]></text>
-                                                        <text type="html">${state == 'ok' ? 'Computed' : errorCode}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${state === 'ok' ? 'Computed' : errorCode}"
+                                                        color="${stateColors[state] || 'grey-8'}"/>
                                                 </default-field>
                                             </field>
                                             <columns type="mobile">

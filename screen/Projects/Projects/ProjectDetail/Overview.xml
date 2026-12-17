@@ -98,8 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="workEffortName"><default-field><link url="${url}" url-type="plain" text="${workEffortName}" link-type="anchor"/></default-field></field>
                                 <field name="typeLabel"><default-field><label text="${typeLabel} · ${dueText}" type="span" style="text-caption m-muted text-no-wrap"/></default-field></field>
                                 <field name="statusLabel"><default-field>
-                                    <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(statusLabel ?? "")}}]]></text></render-mode></default-field></field>
+                                    <status-chip text="${statusLabel ?? ''}" color="${statusColor}"/></default-field></field>
                                 <field name="progress" align="right"><default-field>
                                     <render-mode><text type="qvt"><![CDATA[<div style="min-width: 80px"><span class="text-caption">${WebUtilities.encodeHtml(progressText ?? '')}</span><q-linear-progress rounded size="6px" :value="${Number(progress || 0) / 100}" color="primary" track-color="grey-3"></q-linear-progress></div>]]></text>
                                         <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(progressText ?? "")}}]]></text></render-mode></default-field></field>
@@ -130,8 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-list name="TopLevelProgress" list="topItemList" skip-form="true" paginate="false">
                                 <field name="workEffortName"><default-field title="Item"><link url="${url}" url-type="plain" text="${workEffortId} ${workEffortName}" link-type="anchor"/></default-field></field>
                                 <field name="statusLabel"><default-field title="Status">
-                                    <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(statusLabel ?? "")}}]]></text></render-mode></default-field></field>
+                                    <status-chip text="${statusLabel ?? ''}" color="${statusColor}"/></default-field></field>
                                 <field name="estimateText" align="right" hide="!breakdownHours"><default-field title="${breakdownHours ? 'Estimate' : ''}"><display/></default-field></field>
                                 <field name="usedPercent" hide="!breakdownHours"><default-field title="${breakdownHours ? 'Actual + remaining' : ''}">
                                     <render-mode><text type="qvt"><![CDATA[<div style="min-width: 110px"><span class="text-caption">${WebUtilities.encodeHtml(usedText ?? '')}</span><q-linear-progress rounded size="6px" :value="${Number(usedPercent || 0) / 100}" color="${barColor}" track-color="grey-3"></q-linear-progress></div>]]></text>

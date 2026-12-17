@@ -225,8 +225,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="../ProjectDetail/Roadmap" text="${projectName}" parameter-map="{workEffortId:rootWorkEffortId}" link-type="anchor"/>
                     </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
                 <field name="kindLabel"><default-field title="Kind">
-                    <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${kind == 'release' ? 'secondary' : kind == 'sprint' ? 'info' : 'primary'}" icon="${kindIcon}">${WebUtilities.encodeHtml(kindLabel ?? '')}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(kindLabel ?? "")}}]]></text></render-mode>
+                    <status-chip text="${kindLabel ?? ''}"
+                        color="${kind == 'release' ? 'secondary' : kind == 'sprint' ? 'info' : 'primary'}" icon="${kindIcon}"/>
                 </default-field></field>
                 <field name="startText"><default-field title="Start"><label text="${startText}" type="span" style="text-no-wrap"/></default-field></field>
                 <field name="due"><header-field title="Due"><date-period allow-empty="true"/></header-field>
@@ -243,8 +243,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </field>
                 <field name="statusId"><default-field title="Status">
                     <section name="RoadmapGateChip" condition="awaitingApproval || (gateRequired &amp;&amp; isOpen)"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<q-chip dense square icon="sym_o_approval" class="q-ma-none q-mr-xs m-tonal text-${awaitingApproval ? 'info' : 'grey-7'}">${WebUtilities.encodeHtml(awaitingApproval ? ec.l10n.localize('Awaiting approval') : ec.l10n.localize('Gate'))}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(awaitingApproval ? ec.l10n.localize("Awaiting approval") : ec.l10n.localize("Gate"))}}]]></text></render-mode>
+                        <status-chip text="${awaitingApproval ? ec.l10n.localize('Awaiting approval') : ec.l10n.localize('Gate')}"
+                            color="${awaitingApproval ? 'info' : 'grey-7'}" icon="sym_o_approval" style="q-mr-xs"/>
                     </widgets></section>
                     <section name="RoadmapStatusEdit" condition="canUpdate"><widgets>
                         <render-mode><text type="qvt"><![CDATA[<span @click.stop>]]></text><text type="tui" template="false">[]</text></render-mode>
@@ -253,8 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <editable-load transition="fieldValue" parameter-map="{planWorkEffortId:workEffortId, field:'status', workEffortId:pageWorkEffortId}"/></editable>
                         <render-mode><text type="qvt"><![CDATA[</span>]]></text><text type="tui" template="false">[]</text></render-mode>
                     </widgets><fail-widgets>
-                        <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${statusId}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(statusLabel ?? "")}}]]></text></render-mode>
+                        <status-chip text="${statusLabel ?? ''}" color="${statusColor}" status-id="${statusId}"/>
                     </fail-widgets></section>
                 </default-field></field>
                 <field name="percentDone"><default-field title="Progress">

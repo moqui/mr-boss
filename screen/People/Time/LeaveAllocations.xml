@@ -197,12 +197,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="amount" align="right"><default-field title="Amount"><display format="#,##0.##"/></default-field></field>
                                             <field name="outcomeText">
                                                 <default-field title="Outcome">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${outcomeColors[outcome] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(outcomeText)}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: outcomeText})}]]></text>
-                                                        <text type="html">${outcomeText}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${outcomeText}"
+                                                        color="${outcomeColors[outcome] || 'grey-8'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="message"><default-field title="Why"><display/></default-field></field>

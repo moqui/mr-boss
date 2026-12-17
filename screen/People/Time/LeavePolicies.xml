@@ -182,12 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="assignedCount" align="right"><default-field title="Employees"><display format="#,##0"/></default-field></field>
                                     <field name="stateText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                <text type="html">${stateText}</text>
-                                            </render-mode>
+                                            <status-chip text="${stateText}" color="${stateColors[state] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <columns type="mobile">

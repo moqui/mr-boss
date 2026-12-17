@@ -197,11 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <form-list name="RosterTuiFindings" list="shiftFindings" skip-form="true" paginate="false">
                                                     <field name="kind">
                                                         <default-field title="">
-                                                            <render-mode>
-                                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${color}">${kind}</q-chip>]]></text>
-                                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: kind})}]]></text>
-                                                                <text type="html">${kind}</text>
-                                                            </render-mode>
+                                                            <status-chip text="${kind}" color="${color}"/>
                                                         </default-field>
                                                     </field>
                                                     <field name="message"><default-field title="Finding"><display/></default-field></field>

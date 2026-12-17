@@ -164,12 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none" condition="headerCaption"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${offer.stateColor}">${
-                                    WebUtilities.encodeHtml(offer.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: offer.stateText})}]]></text>
-                                <text type="html">${offer.stateText}</text>
-                            </render-mode>
+                            <status-chip text="${offer.stateText}" color="${offer.stateColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

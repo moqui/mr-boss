@@ -201,12 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${claim.stageColor}">${
-                                    WebUtilities.encodeHtml(claim.stageText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: claim.stageText})}]]></text>
-                                <text type="html">${claim.stageText}</text>
-                            </render-mode>
+                            <status-chip text="${claim.stageText}" color="${claim.stageColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

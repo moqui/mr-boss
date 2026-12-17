@@ -116,8 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="." text="Swap" icon="sym_o_swap_horiz" link-type="anchor" parameter-map="swapParams" condition="head"/>
                     <section name="CompareSummary" condition="comparison"><widgets>
                         <label text="${summaryText}" type="span"/>
-                        <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${mergeColor}" data-mergeable="${comparison.mergeable}">${WebUtilities.encodeHtml(mergeText)}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(mergeText)}}]]></text></render-mode>
+                        <status-chip text="${mergeText}" color="${mergeColor}"/>
                     </widgets></section>
                 </container>
                 <section name="ChooseHead" condition="!head"><widgets>

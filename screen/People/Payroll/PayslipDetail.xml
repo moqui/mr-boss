@@ -119,12 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[slip.state] || 'grey-8'}">${
-                                    WebUtilities.encodeHtml(slip.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: slip.stateText})}]]></text>
-                                <text type="html">${slip.stateText}</text>
-                            </render-mode>
+                            <status-chip text="${slip.stateText}" color="${stateColors[slip.state] || 'grey-8'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

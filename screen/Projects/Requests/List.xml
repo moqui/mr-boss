@@ -453,7 +453,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <drop-down allow-empty="true" allow-multiple="true"><list-options list="ec.resource.script('component://mr-mantle/service/mantle/other/StatusLabels.js').requestStatusOptions()"
                             key="${value}" text="${label}"/></drop-down></header-field>
                     <default-field>
-                        <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${statusId}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(statusLabel ?? "")}}]]></text></render-mode>
+                        <status-chip text="${statusLabel ?? ''}" color="${statusColor}" status-id="${statusId}"/>
                     </default-field></field>
                 <field name="assigneePartyId"><header-field title="Assignee">
                         <drop-down allow-empty="true"><dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></header-field>

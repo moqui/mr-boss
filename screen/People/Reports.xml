@@ -312,13 +312,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="title"><default-field title="Qualification"><display/></default-field></field>
                             <field name="expiryText"><default-field title="Expires"><display/></default-field></field>
                             <field name="stateName"><default-field title="State">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${expired ? 'negative' : 'warning'}">${
-                                        WebUtilities.encodeHtml(stateName)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateName})}]]></text>
-                                    <text type="html">${stateName}</text>
-                                    <text type="csv">${stateName}</text>
-                                </render-mode>
+                                <status-chip text="${stateName}" color="${expired ? 'negative' : 'warning'}"/>
                             </default-field></field>
                             <columns type="mobile">
                                 <column><field-ref name="personName"/><field-ref name="title"/></column>

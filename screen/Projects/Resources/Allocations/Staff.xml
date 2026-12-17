@@ -58,8 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="${personUrl}" url-type="plain" text="${name}" link-type="anchor"/>
                     <label text="${projectsText}" type="div" style="text-caption m-muted"/></default-field></field>
                 <field name="fitText"><default-field title="Fit">
-                    <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${fitColor}">${WebUtilities.encodeHtml(fitText ?? '')}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(fitText ?? "")}}]]></text></render-mode></default-field></field>
+                    <status-chip text="${fitText ?? ''}" color="${fitColor}"/></default-field></field>
                 <field name="freeText"><default-field title="Free hours"><display/></default-field></field>
                 <field name="skillText"><default-field title="Skill and role"><display text="${[skillText, roleText].filter((one) => one).join(' · ')}"/></default-field></field>
                 <!-- PR-UI-040: the Cost and Staff columns are left out of the render for a user without the rate or staffing -->

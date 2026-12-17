@@ -368,8 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="workEffortName"><default-field title="Title">
                                 <link url="workItemDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId}" style="${state == 'done' || state == 'cancelled' ? 'm-muted' : ''}"/></default-field></field>
                             <field name="statusId"><default-field title="Status">
-                                <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${statusId}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(statusLabel ?? "")}}]]></text></render-mode></default-field></field>
+                                <status-chip text="${statusLabel ?? ''}" color="${statusColor}" status-id="${statusId}"/></default-field></field>
                             <field name="priority"><default-field title="Priority"><display text="${priorityText || ''}"/></default-field></field>
                             <field name="assigneePartyId"><default-field title="Assignees"><display text="${assigneeText || ''}"/></default-field></field>
                             <field name="dueText"><default-field title="Due"><label text="${dueText || ''}" type="span" style="text-no-wrap ${overdue ? 'text-warning' : ''}"/></default-field></field>
@@ -419,8 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body-nopad>
                             <form-list name="MilestoneRequests" list="requestRows" skip-form="true" paginate="false">
                                 <field name="statusText"><default-field title="Request">
-                                    <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${WebUtilities.encodeHtml(statusText ?? '')}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(statusText ?? "")}}]]></text></render-mode></default-field></field>
+                                    <status-chip text="${statusText ?? ''}" color="${statusColor}"/></default-field></field>
                                 <field name="requestedText"><default-field title="Asked">
                                     <label text="${requestedText}" type="div" style="text-no-wrap"/>
                                     <label text="${requestedBy}${requestComments ? ': ' + requestComments : ''}" type="div" style="text-caption m-muted"/></default-field></field>

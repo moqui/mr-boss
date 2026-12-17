@@ -224,12 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[runInfo.state] || 'grey-8'}">${
-                                    WebUtilities.encodeHtml(runInfo.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: runInfo.stateText})}]]></text>
-                                <text type="html">${runInfo.stateText}</text>
-                            </render-mode>
+                            <status-chip text="${runInfo.stateText}" color="${stateColors[runInfo.state] || 'grey-8'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -309,12 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="personName"><default-field title="Employee"><display/></default-field></field>
                                             <field name="stateText">
                                                 <default-field title="State">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                        <text type="html">${stateText}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${stateText}" color="${stateColors[state] || 'grey-8'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="message"><default-field title="Reason"><display/></default-field></field>
@@ -421,12 +411,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="stateText">
                                                 <default-field title="State">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                        <text type="html">${stateText}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${stateText}" color="${stateColors[state] || 'grey-8'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="grossText" align="right" ai-opt-out="true"><default-field title="Gross"><display/></default-field></field>

@@ -158,8 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${checkContext}" type="div" style="text-mono"/>
                                 <label text="${description}" type="div" style="text-caption m-muted" condition="description"/></default-field></field>
                             <field name="state"><default-field>
-                                <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${color}" data-check="${WebUtilities.encodeHtml(state ?? '')}">${WebUtilities.encodeHtml(label ?? '')}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(label ?? "")}}]]></text></render-mode></default-field></field>
+                                <status-chip text="${label ?? ''}" color="${color}"/></default-field></field>
                             <field name="targetUrl"><default-field>
                                 <link url="${targetUrl}" url-type="plain" text="Run" icon="sym_o_open_in_new" link-type="anchor" target-window="_blank" condition="targetUrl"/></default-field></field>
                         </form-list>

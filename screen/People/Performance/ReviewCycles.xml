@@ -220,12 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="progressText"><default-field title="Progress"><display/></default-field></field>
                             <field name="statusText">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[statusEnumId] || 'grey-8'}">${
-                                    WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText})}]]></text>
-                                        <text type="html">${statusText}</text>
-                                    </render-mode>
+                                    <status-chip text="${statusText}" color="${stateColors[statusEnumId] || 'grey-8'}"/>
                                 </default-field>
                             </field>
                             <field name="actions">

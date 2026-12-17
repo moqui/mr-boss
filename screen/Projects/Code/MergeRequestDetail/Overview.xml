@@ -138,8 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="${checkContext}${required ? ' · ' + ec.l10n.localize('required') : ''}" type="div" style="text-mono"/>
                                     <label text="${description}" type="div" style="text-caption m-muted" condition="description"/></default-field></field>
                                 <field name="label"><default-field>
-                                    <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${color}" icon="${icon}" data-check="${WebUtilities.encodeHtml(state ?? '')}">${WebUtilities.encodeHtml(label ?? '')}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(label ?? "")}}]]></text></render-mode></default-field></field>
+                                    <status-chip text="${label ?? ''}" color="${color}" icon="${icon}"/></default-field></field>
                                 <field name="targetUrl"><default-field>
                                     <link url="${targetUrl}" url-type="plain" text="Run" icon="sym_o_open_in_new" link-type="anchor" target-window="_blank" condition="targetUrl"/></default-field></field>
                             </form-list>
@@ -225,8 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <label text="${reviewNote}" type="div" style="text-caption" condition="reviewNote"/>
                                             <label text="${[whenText, atText ? ec.l10n.localize('at') + ' ' + atText : ''].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/></default-field></field>
                                         <field name="stateLabel"><default-field>
-                                            <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}" icon="${stateIcon}" data-review="${WebUtilities.encodeHtml(statusId ?? '')}">${WebUtilities.encodeHtml(stateLabel ?? '')}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(stateLabel ?? "")}}]]></text></render-mode></default-field></field>
+                                            <status-chip text="${stateLabel ?? ''}" color="${stateColor}" icon="${stateIcon}"/></default-field></field>
                                         <field name="remove" align="right"><default-field>
                                             <link url="removeReviewer" link-type="hidden-form-link" text="" icon="sym_o_person_remove" tooltip="Remove" style="m-btn-flat"
                                                     condition="canRemove &amp;&amp; mr.isOpen" confirmation="Remove ${name} as a reviewer?" parameter-map="{mergeRequestId:mergeRequestId, removeUserId:userId}"/></default-field></field>

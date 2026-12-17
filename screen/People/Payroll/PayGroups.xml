@@ -241,12 +241,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="localizationName"><default-field title="Localization"><display/></default-field></field>
                                     <field name="readinessText">
                                         <default-field title="Readiness">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${readinessColors[readinessState] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(readinessText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: readinessText})}]]></text>
-                                                <text type="html">${readinessText}</text>
-                                            </render-mode>
+                                            <status-chip text="${readinessText}"
+                                                color="${readinessColors[readinessState] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <columns type="mobile">

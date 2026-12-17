@@ -130,12 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-list name="ChangeFindings" list="findingRows" skip-form="true" paginate="false">
                                     <field name="severityText">
                                         <default-field title="">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${severityColors[severity] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(severityText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: severityText})}]]></text>
-                                                <text type="html">${severityText}</text>
-                                            </render-mode>
+                                            <status-chip text="${severityText}" color="${severityColors[severity] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="message"><default-field title="Before applying"><display/></default-field></field>

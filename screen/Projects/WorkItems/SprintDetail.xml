@@ -266,8 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="workEffortId"><default-field title="Item">
                                 <link url="workItemDetail" text="${workEffortId} ${workEffortName}" parameter-map="{workEffortId:workEffortId}" link-type="anchor"/></default-field></field>
                             <field name="changeLabel"><default-field title="Change">
-                                <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${change == 'added' ? 'warning' : 'info'}">${WebUtilities.encodeHtml(changeLabel ?? '')}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(changeLabel ?? "")}}]]></text></render-mode></default-field></field>
+                                <status-chip text="${changeLabel ?? ''}" color="${change == 'added' ? 'warning' : 'info'}"/></default-field></field>
                             <field name="sizeText" align="right"><default-field title="Size"><display/></default-field></field>
                             <field name="dateText"><default-field title="When"><display/></default-field></field>
                             <field name="byText"><default-field title="By"><display/></default-field></field>

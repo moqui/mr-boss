@@ -242,7 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <econdition field-name="statusId" operator="in" value="WeInPlanning,WeApproved,WeInProgress,WeOnHold,WeComplete,WeClosed,WeCancelled"/>
                                 <order-by field-name="sequenceNum"/></entity-find></entity-options></drop-down></header-field>
                     <default-field>
-                        <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${statusId}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(statusLabel ?? "")}}]]></text></render-mode>
+                        <status-chip text="${statusLabel ?? ''}" color="${statusColor}" status-id="${statusId}"/>
                     </default-field></field>
                 <field name="healthLabel"><header-field title="Health" show-order-by="true"/><default-field title="Health">
                     <render-mode><text type="qvt"><![CDATA[${healthLabel ? '<q-chip dense square class="q-ma-none m-tonal text-' + healthColor + '" data-health="' + WebUtilities.encodeHtml(healthEnumId ?? '') + '">' + WebUtilities.encodeHtml(healthLabel) + '</q-chip>' : '<span class="m-muted">—</span>'}]]></text>

@@ -123,12 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[schedule.state] || 'grey-8'}">${
-                                    WebUtilities.encodeHtml(schedule.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: schedule.stateText})}]]></text>
-                                <text type="html">${schedule.stateText}</text>
-                            </render-mode>
+                            <status-chip text="${schedule.stateText}" color="${stateColors[schedule.state] || 'grey-8'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -260,12 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="thruDateText"><default-field title="Through"><display/></default-field></field>
                                     <field name="stateText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                <text type="html">${stateText}</text>
-                                            </render-mode>
+                                            <status-chip text="${stateText}" color="${stateColors[state] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="actions" hide="!canEdit">
@@ -335,12 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="holidayCalendarName"><default-field title="Holiday calendar"><display text="${holidayCalendarName || 'The schedule\'s'}"/></default-field></field>
                                             <field name="stateText">
                                                 <default-field title="State">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                        <text type="html">${stateText}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${stateText}" color="${stateColors[state] || 'grey-8'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="actions" hide="!canAssign">
