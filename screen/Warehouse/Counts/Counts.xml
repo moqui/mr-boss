@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="countModeEnumId">
                         <header-field title="Mode">
                             <drop-down allow-empty="true">
-                                <dynamic-options transition="countChoices" parameter-map="{choice:'countModes'}"/>
+                                <dynamic-options transition="countChoices" parameter-map="{choice:'countModes'}" server-search="false"/>
                             </drop-down>
                         </header-field>
                         <default-field title="Mode">
@@ -226,7 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="statusId">
                         <header-field title="Status">
                             <drop-down allow-empty="true">
-                                <dynamic-options transition="countChoices" parameter-map="{choice:'countStatuses'}"/>
+                                <dynamic-options transition="countChoices" parameter-map="{choice:'countStatuses'}" server-search="false"/>
                             </drop-down>
                         </header-field>
                         <default-field title="Status">

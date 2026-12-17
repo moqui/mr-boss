@@ -293,7 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <econdition field-name="geoTypeEnumId" value="GEOT_COUNTRY"/><order-by field-name="geoName"/></entity-find>
                                 </entity-options></drop-down></default-field></field>
                             <field name="stateProvinceGeoId"><default-field title="State or province">
-                                <drop-down allow-empty="true"><dynamic-options transition="getCountryStates" value-field="geoId" label-field="label">
+                                <drop-down allow-empty="true"><dynamic-options transition="getCountryStates" value-field="geoId" label-field="label" server-search="false">
                                     <depends-on field="countryGeoId"/></dynamic-options></drop-down></default-field></field>
                             <field name="postalCode"><default-field title="Postal code"><text-line size="10"/></default-field></field>
                             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>

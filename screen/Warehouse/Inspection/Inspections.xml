@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="sourceTypeEnumId">
                 <header-field title="Source">
                     <drop-down allow-empty="true">
-                        <dynamic-options transition="inspectionChoices" parameter-map="{choice:'sourceTypes'}"/>
+                        <dynamic-options transition="inspectionChoices" parameter-map="{choice:'sourceTypes'}" server-search="false"/>
                     </drop-down>
                 </header-field>
                 <default-field title="Source">
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="statusId">
                 <header-field title="Status">
                     <drop-down allow-empty="true">
-                        <dynamic-options transition="inspectionChoices" parameter-map="{choice:'statuses'}"/>
+                        <dynamic-options transition="inspectionChoices" parameter-map="{choice:'statuses'}" server-search="false"/>
                     </drop-down>
                 </header-field>
                 <default-field title="Status">

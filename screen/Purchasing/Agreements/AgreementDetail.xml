@@ -537,7 +537,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="settlementTermId">
                                     <default-field title="Payment term">
                                         <drop-down allow-empty="true">
-                                            <dynamic-options transition="choices" min-length="0" parameter-map="{choice:'settlementTerms'}"/>
+                                            <dynamic-options transition="choices" min-length="0" parameter-map="{choice:'settlementTerms'}" server-search="false"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
@@ -545,7 +545,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <default-field title="Item" tooltip="Empty for every item">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="choices" min-length="0"
-                                                    parameter-map="{choice:'agreementItems', agreementId:agreementId}"/>
+                                                    parameter-map="{choice:'agreementItems', agreementId:agreementId}" server-search="false"/>
                                         </drop-down>
                                     </default-field>
                                 </field>

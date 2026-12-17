@@ -334,7 +334,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <drop-down><list-options list="bookOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                                             <field name="contactBookGroupIdList"><default-field title="Groups">
                                                 <drop-down allow-multiple="true" allow-empty="true">
-                                                    <dynamic-options transition="contactBookGroups" depends-optional="true"><depends-on field="contactBookId"/></dynamic-options>
+                                                    <dynamic-options transition="contactBookGroups" depends-optional="true" server-search="false"><depends-on field="contactBookId"/></dynamic-options>
                                                 </drop-down></default-field></field>
                                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                                         </form-single>
@@ -767,7 +767,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <drop-down><list-options list="bookOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                                                         <field name="contactBookGroupIdList"><default-field title="Groups">
                                                             <drop-down allow-multiple="true" allow-empty="true">
-                                                                <dynamic-options transition="contactBookGroups" depends-optional="true"><depends-on field="contactBookId"/></dynamic-options>
+                                                                <dynamic-options transition="contactBookGroups" depends-optional="true" server-search="false"><depends-on field="contactBookId"/></dynamic-options>
                                                             </drop-down></default-field></field>
                                                         <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                                                     </form-single>

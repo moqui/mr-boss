@@ -342,14 +342,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="countModeEnumId">
                         <default-field title="Mode" tooltip="A full count needs no scope: it counts the whole facility">
                             <drop-down allow-empty="false">
-                                <dynamic-options transition="countChoices" parameter-map="{choice:'countModes'}"/>
+                                <dynamic-options transition="countChoices" parameter-map="{choice:'countModes'}" server-search="false"/>
                             </drop-down>
                         </default-field>
                     </field>
                     <field name="scopeLocationTypeEnumId">
                         <default-field title="Location type">
                             <drop-down allow-empty="true">
-                                <dynamic-options transition="countChoices" parameter-map="{choice:'locationTypes'}"/>
+                                <dynamic-options transition="countChoices" parameter-map="{choice:'locationTypes'}" server-search="false"/>
                             </drop-down>
                         </default-field>
                     </field>
@@ -387,7 +387,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="scopeAbcClassEnumId">
                         <default-field title="ABC class">
                             <drop-down allow-empty="true">
-                                <dynamic-options transition="countChoices" parameter-map="{choice:'abcClasses'}"/>
+                                <dynamic-options transition="countChoices" parameter-map="{choice:'abcClasses'}" server-search="false"/>
                             </drop-down>
                         </default-field>
                     </field>

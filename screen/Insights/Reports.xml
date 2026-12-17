@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <default-field title="Fiscal period" tooltip="The organization's own fiscal periods; empty, the report's default">
                                         <drop-down allow-empty="true">
                                             <dynamic-options transition="periodChoices" min-length="0"
-                                                    parameter-map="{entryId:entryId, organizationPartyId:organizationPartyId}">
+                                                    parameter-map="{entryId:entryId, organizationPartyId:organizationPartyId}" server-search="false">
                                                 <depends-on field="organizationPartyId"/></dynamic-options>
                                         </drop-down>
                                     </default-field>

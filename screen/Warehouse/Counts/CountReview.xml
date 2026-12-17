@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="Variance reason" tooltip="Empty: found or lost by sign">
                                             <drop-down allow-empty="true">
                                                 <dynamic-options transition="countChoices"
-                                                        parameter-map="{choice:'varianceReasons'}"/>
+                                                        parameter-map="{choice:'varianceReasons'}" server-search="false"/>
                                             </drop-down>
                                         </default-field>
                                     </field>
@@ -239,7 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <default-field title="Reason" tooltip="Required to carry the variance">
                                                     <drop-down allow-empty="true">
                                                         <dynamic-options transition="countChoices"
-                                                                parameter-map="{choice:'varianceReasons'}"/>
+                                                                parameter-map="{choice:'varianceReasons'}" server-search="false"/>
                                                     </drop-down>
                                                 </default-field>
                                             </field>

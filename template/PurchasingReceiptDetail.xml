@@ -372,7 +372,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <default-field title="Rejection reason">
                                                             <drop-down allow-empty="true">
                                                                 <dynamic-options transition="purchaseReceiptChoices"
-                                                                        parameter-map="{choice:'rejectionReasons'}"/>
+                                                                        parameter-map="{choice:'rejectionReasons'}" server-search="false"/>
                                                             </drop-down>
                                                         </default-field>
                                                     </field>

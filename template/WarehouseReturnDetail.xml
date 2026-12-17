@@ -160,7 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                                 <default-field title="Reason">
                                                                     <drop-down no-current-selected-key="RrsnDefective">
                                                                         <dynamic-options transition="returnChoices"
-                                                                                parameter-map="{choice:'returnReasons'}"/>
+                                                                                parameter-map="{choice:'returnReasons'}" server-search="false"/>
                                                                     </drop-down>
                                                                 </default-field>
                                                             </field>
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                                 <default-field title="Asked for">
                                                                     <drop-down no-current-selected-key="RrspCredit">
                                                                         <dynamic-options transition="returnChoices"
-                                                                                parameter-map="{choice:'returnResponses'}"/>
+                                                                                parameter-map="{choice:'returnResponses'}" server-search="false"/>
                                                                     </drop-down>
                                                                 </default-field>
                                                             </field>
@@ -521,7 +521,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <default-field title="Rejection reason">
                                                     <drop-down allow-empty="true">
                                                         <dynamic-options transition="returnChoices"
-                                                                parameter-map="{choice:'rejectionReasons'}"/>
+                                                                parameter-map="{choice:'rejectionReasons'}" server-search="false"/>
                                                     </drop-down>
                                                 </default-field>
                                             </field>
@@ -541,7 +541,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <drop-down allow-empty="true">
                                                         <dynamic-options transition="returnChoices"
                                                                 parameter-map="{choice:'quarantineLocations',
-                                                                    facilityId:rs.facilityId}"/>
+                                                                    facilityId:rs.facilityId}" server-search="false"/>
                                                     </drop-down>
                                                 </default-field>
                                             </field>

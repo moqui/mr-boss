@@ -379,7 +379,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="value">
                                 <default-field title="Value" tooltip="For is and is not: one of the question's options">
                                     <drop-down allow-empty="true">
-                                        <dynamic-options transition="conditionValues" parameter-map="{formId:formId}">
+                                        <dynamic-options transition="conditionValues" parameter-map="{formId:formId}" server-search="false">
                                             <depends-on field="sourceFieldName"/>
                                         </dynamic-options>
                                     </drop-down>

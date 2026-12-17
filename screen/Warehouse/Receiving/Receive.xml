@@ -282,7 +282,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <drop-down allow-empty="false">
                                         <dynamic-options transition="receiptChoices" min-length="0"
                                                 parameter-map="{choice:'units', productId:line.productId,
-                                                    defaultUnitId:line.defaultUnitId}"/>
+                                                    defaultUnitId:line.defaultUnitId}" server-search="false"/>
                                     </drop-down>
                                 </default-field>
                             </field>
@@ -290,7 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="Rejection reason">
                                     <drop-down allow-empty="true">
                                         <dynamic-options transition="receiptChoices" min-length="0"
-                                                parameter-map="{choice:'rejectionReasons'}"/>
+                                                parameter-map="{choice:'rejectionReasons'}" server-search="false"/>
                                     </drop-down>
                                 </default-field>
                             </field>
@@ -554,7 +554,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="Unit">
                                 <drop-down allow-empty="true">
                                     <dynamic-options transition="receiptChoices" min-length="0"
-                                            parameter-map="{choice:'units', productId:adHocProductId}">
+                                            parameter-map="{choice:'units', productId:adHocProductId}" server-search="false">
                                         <depends-on field="adHocProductId" parameter="productId"/>
                                     </dynamic-options>
                                 </drop-down>

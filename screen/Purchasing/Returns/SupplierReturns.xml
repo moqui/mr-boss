@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="Reason">
                                 <drop-down allow-empty="false">
                                     <dynamic-options transition="choices" min-length="0"
-                                            parameter-map="{choice:'returnReasons'}"/>
+                                            parameter-map="{choice:'returnReasons'}" server-search="false"/>
                                 </drop-down>
                             </default-field>
                         </field>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <default-field title="Asked for">
                                 <drop-down allow-empty="false">
                                     <dynamic-options transition="choices" min-length="0"
-                                            parameter-map="{choice:'returnResponses'}"/>
+                                            parameter-map="{choice:'returnResponses'}" server-search="false"/>
                                 </drop-down>
                             </default-field>
                         </field>

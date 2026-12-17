@@ -321,7 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="operatorEnumId">
                                             <default-field title="Is">
                                                 <drop-down>
-                                                    <dynamic-options transition="ruleChoices" parameter-map="{choice:'operators', organizationPartyId:cfgOrganizationPartyId}">
+                                                    <dynamic-options transition="ruleChoices" parameter-map="{choice:'operators', organizationPartyId:cfgOrganizationPartyId}" server-search="false">
                                                         <depends-on field="fieldEnumId"/>
                                                     </dynamic-options>
                                                 </drop-down>
@@ -358,7 +358,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="operatorEnumId">
                                         <default-field title="Is">
                                             <drop-down>
-                                                <dynamic-options transition="ruleChoices" parameter-map="{choice:'operators', organizationPartyId:organizationPartyId}">
+                                                <dynamic-options transition="ruleChoices" parameter-map="{choice:'operators', organizationPartyId:organizationPartyId}" server-search="false">
                                                     <depends-on field="fieldEnumId"/>
                                                 </dynamic-options>
                                             </drop-down>

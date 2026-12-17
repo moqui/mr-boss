@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="scheduleKindEnumId">
                                     <default-field title="Comes due">
                                         <drop-down allow-empty="false">
-                                            <dynamic-options transition="countChoices" parameter-map="{choice:'scheduleKinds'}"/>
+                                            <dynamic-options transition="countChoices" parameter-map="{choice:'scheduleKinds'}" server-search="false"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="annualMonth">
                                     <default-field title="Month" tooltip="For a count once a year">
                                         <drop-down allow-empty="true">
-                                            <dynamic-options transition="countChoices" parameter-map="{choice:'months'}"/>
+                                            <dynamic-options transition="countChoices" parameter-map="{choice:'months'}" server-search="false"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="locationTypeEnumId">
                                     <default-field title="Location type">
                                         <drop-down allow-empty="true">
-                                            <dynamic-options transition="countChoices" parameter-map="{choice:'locationTypes'}"/>
+                                            <dynamic-options transition="countChoices" parameter-map="{choice:'locationTypes'}" server-search="false"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
@@ -135,14 +135,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="abcClassEnumId">
                                     <default-field title="ABC class" tooltip="Products, not locations">
                                         <drop-down allow-empty="true">
-                                            <dynamic-options transition="countChoices" parameter-map="{choice:'abcClasses'}"/>
+                                            <dynamic-options transition="countChoices" parameter-map="{choice:'abcClasses'}" server-search="false"/>
                                         </drop-down>
                                     </default-field>
                                 </field>
                                 <field name="countModeEnumId">
                                     <default-field title="Mode">
                                         <drop-down allow-empty="false">
-                                            <dynamic-options transition="countChoices" parameter-map="{choice:'countModes'}"/>
+                                            <dynamic-options transition="countChoices" parameter-map="{choice:'countModes'}" server-search="false"/>
                                         </drop-down>
                                     </default-field>
                                 </field>

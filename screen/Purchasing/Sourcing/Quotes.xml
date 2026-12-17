@@ -112,14 +112,14 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="currencyUomId">
                             <default-field title="Currency" tooltip="Empty: the RFQ's, else the buying policy's">
                                 <drop-down allow-empty="true">
-                                    <dynamic-options transition="choices" min-length="0" parameter-map="{choice:'currencies'}"/>
+                                    <dynamic-options transition="choices" min-length="0" parameter-map="{choice:'currencies'}" server-search="false"/>
                                 </drop-down>
                             </default-field>
                         </field>
                         <field name="salesChannelEnumId">
                             <default-field title="Received by">
                                 <drop-down allow-empty="false">
-                                    <dynamic-options transition="choices" min-length="0" parameter-map="{choice:'quoteChannels'}"/>
+                                    <dynamic-options transition="choices" min-length="0" parameter-map="{choice:'quoteChannels'}" server-search="false"/>
                                 </drop-down>
                             </default-field>
                         </field>

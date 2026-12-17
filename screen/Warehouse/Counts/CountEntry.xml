@@ -435,7 +435,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="skipReasonEnumId">
                         <default-field title="Skip because">
                             <drop-down allow-empty="true">
-                                <dynamic-options transition="countChoices" parameter-map="{choice:'skipReasons'}"/>
+                                <dynamic-options transition="countChoices" parameter-map="{choice:'skipReasons'}" server-search="false"/>
                             </drop-down>
                         </default-field>
                     </field>

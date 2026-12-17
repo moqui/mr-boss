@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <drop-down allow-empty="true"><list-options list="bookOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                     <field name="contactBookGroupIdList"><default-field title="Add every contact to the groups">
                         <drop-down allow-multiple="true" allow-empty="true">
-                            <dynamic-options transition="contactBookGroups" depends-optional="true"><depends-on field="contactBookId"/></dynamic-options>
+                            <dynamic-options transition="contactBookGroups" depends-optional="true" server-search="false"><depends-on field="contactBookId"/></dynamic-options>
                         </drop-down></default-field></field>
                     <field name="groupNames"><default-field title="New groups (comma separated)"><text-line size="30"/></default-field></field>
                     <field name="useFileGroups"><default-field title="The file's groups">
