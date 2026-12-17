@@ -178,6 +178,33 @@ feature(
             codes.payrollDecides = as(users.payroll, "decide#Publication", {payrollComponentId: retail})
             codes.hrDecides = as(users.hr, "decide#Publication", {payrollComponentId: retail})
             codes.approverDecides = as(users.payApprover, "decide#Publication", {payrollComponentId: retail})
+            // a structure and a pay group of Retail, made as data, so each list has a row for its page bar whatever other
+            // specs left in the database (the spec alone has none)
+            system(() => {
+                call("create#mantle.humanres.payroll.PayrollStructure", {
+                    payrollStructureId: "PPL_SPEC_ACC22_S",
+                    organizationPartyId: ids.organizationId,
+                    structureName: "Access spec list structure",
+                    currencyUomId: "USD",
+                    payBasisEnumId: "PpbHourly",
+                    statusId: "PtsPublished",
+                    fromDate: 0
+                })
+                call("create#mantle.humanres.payroll.PayrollGroup", {
+                    payrollGroupId: "PPL_SPEC_ACC22_G",
+                    organizationPartyId: ids.organizationId,
+                    groupName: "Access spec list group",
+                    currencyUomId: "USD",
+                    timePeriodTypeId: "PayrollMonth",
+                    firstPeriodFromDay: "2026-01-01",
+                    periodsPerYear: 12,
+                    payDateOffsetDays: 0,
+                    prorationEnumId: "PprCalendarDays",
+                    timeBasisEnumId: "PtbSchedule",
+                    liveEnabled: "N",
+                    fromDate: 0
+                })
+            })
             for (const path of ["Payroll/PayComponents", "Payroll/PayStructures", "Payroll/PayGroups"]) {
                 const opened = pagedRefusal(users.payroll, path)
                 if (opened) problems.push(`the payroll operator's ${path}: ${opened}`)
