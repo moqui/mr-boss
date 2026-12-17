@@ -79,6 +79,12 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P16: a supplier's response from the PASS Supplier app (a quote, an acknowledgement, a drop-ship delivery report),
             for the buyers of its organization to review (Mantle's PurchaseSupplierResponse) -->
         <notification-topic topic="PurchaseSupplierResponse"/>
+        <!-- Big-Reviews1 6.2 (Joins D-9): the purchase approvals (mantle.approval kinds PasOrder and PasAgreement, PasRequest,
+            PasAward, PasSupplier), declared so that an approver can choose email or the digest for them -->
+        <notification-topic topic="PurchaseOrderApproval"/>
+        <notification-topic topic="PurchaseRequestApproval"/>
+        <notification-topic topic="PurchaseAwardApproval"/>
+        <notification-topic topic="PurchaseSupplierApproval"/>
         <keymap scope="purchasing">
             <key keys="g b" label="Purchasing home" screen="Purchasing/Home"/>
         </keymap>
