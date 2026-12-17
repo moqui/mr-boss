@@ -90,6 +90,9 @@ along with this software (see the LICENSE.md file). If not, see
             <key keys="g o" label="Code" screen="Projects/Code"/>
             <key keys="g t" label="My time" screen="Projects/Time/MyTime"/>
         </keymap>
+        <!-- Big-Reviews1 6.2 (Joins D-9): a milestone's gate to approve, and its decision to the one who asked -->
+        <notification-topic topic="MilestoneApproval"/>
+        <notification-topic topic="MilestoneDecision"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="projects-panel" type="popup"/></widgets>
