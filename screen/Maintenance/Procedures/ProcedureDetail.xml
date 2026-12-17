@@ -90,12 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Waiting for approval" type="div" style="text-caption text-warning" condition="procedure.pendingApprovalId"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${statusColor}">${
-                                    WebUtilities.encodeHtml(procedure.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: procedure.statusText})}]]></text>
-                                <text type="html">${procedure.statusText}</text>
-                            </render-mode>
+                            <status-chip text="${procedure.statusText}" color="${statusColor}" size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

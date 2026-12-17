@@ -458,10 +458,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <display/>
                         </conditional-field>
                         <default-field title="State">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${({effective:'positive',published:'positive',approved:'positive',active:'positive',scheduled:'info',draft:'warning',pending:'warning',ended:'grey-7',retired:'grey-7',superseded:'grey-7'})[String(state ?? '').toLowerCase()] || 'primary'}">${WebUtilities.encodeHtml(String(state ?? ''))}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(state ?? "")})}]]></text>
-                            </render-mode>
+                            <status-chip text="${String(state ?? '')}"
+                                color="${({effective:'positive',published:'positive',approved:'positive',active:'positive',scheduled:'info',draft:'warning',pending:'warning',ended:'grey-7',retired:'grey-7',superseded:'grey-7'})[String(state ?? '').toLowerCase()] || 'primary'}"/>
                         </default-field>
                     </field>
                     <field name="rowActions" hide="['csv','xlsx'].includes(sri.getRenderMode())">

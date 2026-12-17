@@ -92,12 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="statusId">
                         <default-field title="Status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-primary">${
-                                    WebUtilities.encodeHtml(statusText ?? '')}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: statusText ??
-                                    ""})}]]></text>
-                            </render-mode>
+                            <status-chip text="${statusText ?? ''}" color="primary"/>
                         </default-field>
                     </field>
                     <columns type="mobile">
@@ -163,12 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             style="text-caption m-muted q-mb-none"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-primary">${
-                                            WebUtilities.encodeHtml(record.statusText ?? '')}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: record.statusText ?? ""})}]]></text>
-                                    </render-mode>
+                                    <status-chip text="${record.statusText ?? ''}" color="primary"/>
                                 </container>
                             </container>
                         </container>

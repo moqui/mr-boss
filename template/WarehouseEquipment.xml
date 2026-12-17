@@ -45,13 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    equipment.availabilityColor}">${equipment.availabilityText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "EquipmentAvailability",
-                                    style: "strong", text: equipment.availabilityText})}]]></text>
-                                <text type="html">${equipment.availabilityText}</text>
-                            </render-mode>
+                            <status-chip id="EquipmentAvailability" text="${equipment.availabilityText}"
+                                color="${equipment.availabilityColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

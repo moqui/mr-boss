@@ -229,13 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="activeText">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            active ? 'positive' : 'grey'}">${WebUtilities.encodeHtml(activeText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: activeText})}]]></text>
-                                        <text type="html">${activeText}</text>
-                                    </render-mode>
+                                    <status-chip text="${activeText}" color="${active ? 'positive' : 'grey'}"/>
                                 </default-field>
                             </field>
                             <field name="fromDateText">

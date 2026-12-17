@@ -135,11 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>
                     </container>
                     <container style="col-12 col-md-auto m-record-status">
-                        <render-mode>
-                            <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${WebUtilities.encodeHtml(code.state)}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "PromoCodeState", text: code.state})}]]></text>
-                            <text type="html">${code.state}</text>
-                        </render-mode>
+                        <status-chip id="PromoCodeState" text="${code.state}" color="${stateColor}"/>
                     </container>
                 </container>
                 <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

@@ -38,12 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="displayText"><default-field title="Value"><display/></default-field></field>
                                     <field name="audienceText">
                                         <default-field title="Who sees it">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${audienceColor}">${
-                                                    WebUtilities.encodeHtml(audienceText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: audienceText})}]]></text>
-                                                <text type="html">${audienceText}</text>
-                                            </render-mode>
+                                            <status-chip text="${audienceText}" color="${audienceColor}"/>
                                         </default-field>
                                     </field>
                                     <columns type="mobile">

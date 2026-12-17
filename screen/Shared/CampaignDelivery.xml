@@ -134,11 +134,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="statusText"><default-field title="Recipient"><display/></default-field></field>
                             <field name="deliveryStateText">
                                 <default-field title="Delivery">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${deliveryStateEnumId == 'MdsSent' ? 'positive' : deliveryStateEnumId == 'MdsFailed' ? 'negative' : deliveryStateEnumId == 'MdsUncertain' ? 'warning' : 'grey-7'}">${WebUtilities.encodeHtml(deliveryStateText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(deliveryStateText ?? "")})}]]></text>
-                                        <text type="html">${deliveryStateText}</text>
-                                    </render-mode>
+                                    <status-chip text="${deliveryStateText}"
+                                        color="${deliveryStateEnumId == 'MdsSent' ? 'positive' : deliveryStateEnumId == 'MdsFailed' ? 'negative' : deliveryStateEnumId == 'MdsUncertain' ? 'warning' : 'grey-7'}"/>
                                 </default-field>
                             </field>
                             <field name="attempts" align="right"><default-field title="Attempts"><display/></default-field></field>

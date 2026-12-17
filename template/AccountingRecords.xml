@@ -124,14 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             style="text-caption m-muted"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-primary">${
-                                            WebUtilities.encodeHtml(orderDetail.statusDescription)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "OrderStatus",
-                                            style: "strong", text: orderDetail.statusDescription})}]]></text>
-                                        <text type="html">${orderDetail.statusDescription}</text>
-                                        <text type="html-print">${orderDetail.statusDescription}</text>
-                                    </render-mode>
+                                    <status-chip id="OrderStatus" text="${orderDetail.statusDescription}" color="primary"/>
                                 </container>
                             </container>
                             <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -564,14 +557,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             style="text-caption m-muted"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-primary">${
-                                            WebUtilities.encodeHtml(shipmentDetail.statusDescription)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "ShipmentStatus",
-                                            style: "strong", text: shipmentDetail.statusDescription})}]]></text>
-                                        <text type="html">${shipmentDetail.statusDescription}</text>
-                                        <text type="html-print">${shipmentDetail.statusDescription}</text>
-                                    </render-mode>
+                                    <status-chip id="ShipmentStatus" text="${shipmentDetail.statusDescription}" color="primary"/>
                                 </container>
                             </container>
                             <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -751,15 +737,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             style="text-caption m-muted"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            returnDetail.statusColor}">${
-                                            WebUtilities.encodeHtml(returnDetail.statusDescription)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "ReturnStatus",
-                                            style: "strong", text: returnDetail.statusDescription})}]]></text>
-                                        <text type="html">${returnDetail.statusDescription}</text>
-                                        <text type="html-print">${returnDetail.statusDescription}</text>
-                                    </render-mode>
+                                    <status-chip id="ReturnStatus" text="${returnDetail.statusDescription}"
+                                        color="${returnDetail.statusColor}"/>
                                 </container>
                             </container>
                             <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

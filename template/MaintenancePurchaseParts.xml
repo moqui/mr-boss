@@ -84,12 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             type="div" style="text-caption m-muted"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-primary">${
-                                            WebUtilities.encodeHtml(maintenanceOrder.statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: maintenanceOrder.statusText})}]]></text>
-                                        <text type="html">${maintenanceOrder.statusText}</text>
-                                    </render-mode>
+                                    <status-chip text="${maintenanceOrder.statusText}" color="primary" size="md"/>
                                 </container>
                             </container>
                         </container>

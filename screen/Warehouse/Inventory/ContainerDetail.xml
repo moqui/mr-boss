@@ -109,14 +109,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     .filter(Boolean).join(' · ')}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    container.assetCount ? 'positive' : 'grey'}">${container.assetCount ? container.assetCount +
-                                    ' assets' : 'Empty'}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "ContainerState", style: "strong",
-                                    text: container.assetCount ? container.assetCount + ' assets' : 'Empty'})}]]></text>
-                                <text type="html">${container.assetCount ? container.assetCount + ' assets' : 'Empty'}</text>
-                            </render-mode>
+                            <status-chip id="ContainerState"
+                                text="${container.assetCount ? container.assetCount + ' assets' : 'Empty'}"
+                                color="${container.assetCount ? 'positive' : 'grey'}"/>
                         </container>
                     </container>
                 </container>
@@ -225,13 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="statusText">
                                 <default-field title="Status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            statusColor}">${WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: statusText})}]]></text>
-                                        <text type="html">${statusText}</text>
-                                    </render-mode>
+                                    <status-chip text="${statusText}" color="${statusColor}"/>
                                 </default-field>
                             </field>
                             <field name="quantityOnHand" align="right">

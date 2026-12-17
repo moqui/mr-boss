@@ -81,12 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             type="div" style="text-caption m-muted"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-primary">${
-                                            WebUtilities.encodeHtml(manufacturingOrder.statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: manufacturingOrder.statusText})}]]></text>
-                                        <text type="html">${manufacturingOrder.statusText}</text>
-                                    </render-mode>
+                                    <status-chip text="${manufacturingOrder.statusText}" color="primary" size="md"/>
                                 </container>
                             </container>
                         </container>
@@ -164,12 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             type="div" style="text-caption m-muted" condition="manufacturingShipment.vendorFacilityName"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-primary">${
-                                            WebUtilities.encodeHtml(manufacturingShipment.statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: manufacturingShipment.statusText})}]]></text>
-                                        <text type="html">${manufacturingShipment.statusText}</text>
-                                    </render-mode>
+                                    <status-chip text="${manufacturingShipment.statusText}" color="primary" size="md"/>
                                 </container>
                             </container>
                             <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

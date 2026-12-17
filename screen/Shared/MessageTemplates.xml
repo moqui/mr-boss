@@ -141,11 +141,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="effectiveText"><default-field title="In effect since"><display/></default-field></field>
                             <field name="stateText">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${WebUtilities.encodeHtml(stateText)}${hasDraft && state != 'draft' ? ' · draft' : ''}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(stateText ?? "") + (hasDraft && state != 'draft' ? ' · draft' : '')})}]]></text>
-                                        <text type="html">${stateText}</text>
-                                    </render-mode>
+                                    <status-chip
+                                        text="${(stateText ?? '') + (hasDraft &amp;&amp; state != 'draft' ? ' · draft' : '')}"
+                                        color="${stateColor}"/>
                                 </default-field>
                             </field>
                             <field name="rowActions" align="right">

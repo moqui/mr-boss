@@ -353,13 +353,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 .filter(Boolean).join(' · ')}" type="p" style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${
-                                    stateText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "PlanState", style: "strong",
-                                    text: stateText})}]]></text>
-                                <text type="html">${stateText}</text>
-                            </render-mode>
+                            <status-chip id="PlanState" text="${stateText}" color="${stateColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -635,12 +629,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="methodText">
                                                 <default-field title="Method">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                                            methodEnumId == 'PsmMake' ? 'primary' : 'grey'}">${methodText}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: methodText})}]]></text>
-                                                        <text type="html">${methodText}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${methodText}"
+                                                        color="${methodEnumId == 'PsmMake' ? 'primary' : 'grey'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="quantity" align="right">
@@ -675,12 +665,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="stateText">
                                                 <default-field title="State">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                                            stateColor}">${stateText}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                        <text type="html">${stateText}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${stateText}" color="${stateColor}"/>
                                                 </default-field>
                                             </field>
                                             <field name="noteText">

@@ -127,11 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="kindText">
                                         <default-field title="Waiting">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${kindColor}">${WebUtilities.encodeHtml(kindText || '')}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: kindText || ""})}]]></text>
-                                                <text type="html">${kindText}</text>
-                                            </render-mode>
+                                            <status-chip text="${kindText || ''}" color="${kindColor}"/>
                                         </default-field>
                                     </field>
                                     <field name="statusText">
@@ -195,12 +191,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     type="p" style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${closeInfo.closed ? 'grey-7' : previewed?.blocked ? 'warning' : 'positive'}">${
-                                    WebUtilities.encodeHtml(closeInfo.closed ? 'Cost closed' : previewed?.blocked ? 'Blocked' : hasPreview ? 'Ready to post' : 'Preview not available')}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: closeInfo.closed ? "Cost closed" : previewed?.blocked ? "Blocked" : hasPreview ? "Ready to post" : "Preview not available"})}]]></text>
-                                <text type="html">${closeInfo.closed ? 'Cost closed' : previewed?.blocked ? 'Blocked' : hasPreview ? 'Ready to post' : 'Preview not available'}</text>
-                            </render-mode>
+                            <status-chip
+                                text="${closeInfo.closed ? 'Cost closed' : previewed?.blocked ? 'Blocked' : hasPreview ? 'Ready to post' : 'Preview not available'}"
+                                color="${closeInfo.closed ? 'grey-7' : previewed?.blocked ? 'warning' : 'positive'}"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-actions row items-center q-gutter-sm">
                             <container-dialog id="PostCostClose" condition="postShown" type="primary" icon="sym_o_publish"

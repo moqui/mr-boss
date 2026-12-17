@@ -147,13 +147,8 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="state">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${success ?
-                                            'positive' : valid ? 'primary' : 'negative'}">${success ? 'Posted' : valid ? 'Ready'
-                                            : 'Not ready'}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: success ?
-                                            'Posted' : valid ? 'Ready' : 'Not ready'})}]]></text>
-                                    </render-mode>
+                                    <status-chip text="${success ? 'Posted' : valid ? 'Ready' : 'Not ready'}"
+                                        color="${success ? 'positive' : valid ? 'primary' : 'negative'}"/>
                                 </default-field>
                             </field>
                             <field name="message">

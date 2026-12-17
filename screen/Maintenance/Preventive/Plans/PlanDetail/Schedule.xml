@@ -62,12 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Due"/>
                     <box-toolbar>
-                        <render-mode>
-                            <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${due.stateColor}">${
-                                WebUtilities.encodeHtml(due.stateText || '')}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: due.stateText || ""})}]]></text>
-                            <text type="html">${due.stateText || ''}</text>
-                        </render-mode>
+                        <status-chip text="${due.stateText || ''}" color="${due.stateColor}"/>
                     </box-toolbar>
                     <box-body-nopad>
                         <form-list name="DueExplanation" list="explanationRows" skip-form="true" paginate="false">

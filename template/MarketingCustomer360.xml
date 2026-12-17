@@ -154,11 +154,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${withdrawn ? 'negative' : current ? 'positive' : 'grey-7'}">${WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusText ?? "")})}]]></text>
-                                                <text type="html">${statusText}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusText}"
+                                                color="${withdrawn ? 'negative' : current ? 'positive' : 'grey-7'}"/>
                                         </default-field>
                                     </field>
                                     <field name="sinceText"><default-field title="Since"><display/></default-field></field>
@@ -250,11 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="addressText"><default-field title="Address"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${granted ? 'positive' : 'negative'}">${WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusText ?? "")})}]]></text>
-                                                <text type="html">${statusText}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusText}" color="${granted ? 'positive' : 'negative'}"/>
                                         </default-field>
                                     </field>
                                     <field name="scopeText"><default-field title="For"><display/></default-field></field>

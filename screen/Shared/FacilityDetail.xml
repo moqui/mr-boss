@@ -180,13 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    facility.stateColor}">${facility.stateText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "FacilityState", style: "strong",
-                                    text: facility.stateText})}]]></text>
-                                <text type="html">${facility.stateText}</text>
-                            </render-mode>
+                            <status-chip id="FacilityState" text="${facility.stateText}" color="${facility.stateColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

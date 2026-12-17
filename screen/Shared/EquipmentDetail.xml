@@ -270,13 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    asset.stateColor}">${asset.stateText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "AssetState", style: "strong",
-                                    text: asset.stateText})}]]></text>
-                                <text type="html">${asset.stateText}</text>
-                            </render-mode>
+                            <status-chip id="AssetState" text="${asset.stateText}" color="${asset.stateColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -787,13 +781,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="stateText">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            stateColor}">${stateText}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: stateText})}]]></text>
-                                        <text type="html">${stateText}</text>
-                                    </render-mode>
+                                    <status-chip text="${stateText}" color="${stateColor}"/>
                                 </default-field>
                             </field>
                             <field name="acctgTransId">

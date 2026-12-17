@@ -77,13 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${factsText}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    asset.statusColor}">${WebUtilities.encodeHtml(asset.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "AssetStatus", style: "strong",
-                                    text: asset.statusText})}]]></text>
-                                <text type="html">${asset.statusText}</text>
-                            </render-mode>
+                            <status-chip id="AssetStatus" text="${asset.statusText}" color="${asset.statusColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

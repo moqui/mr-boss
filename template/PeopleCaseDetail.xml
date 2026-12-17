@@ -86,12 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="${caseCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${pc.stateColor}">${
-                                            WebUtilities.encodeHtml(pc.stateText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: pc.stateText})}]]></text>
-                                        <text type="html">${pc.stateText}</text>
-                                    </render-mode>
+                                    <status-chip text="${pc.stateText}" color="${pc.stateColor}"/>
                                 </container>
                             </container>
                             <container style="row items-center q-gutter-sm m-record-actions">

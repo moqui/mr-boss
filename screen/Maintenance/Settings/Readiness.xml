@@ -85,12 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="subject"><default-field title="Organization"><display/></default-field></field>
                             <field name="state">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${
-                                            WebUtilities.encodeHtml(state)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: state})}]]></text>
-                                        <text type="html">${state}</text>
-                                    </render-mode>
+                                    <status-chip text="${state}" color="${stateColor}"/>
                                 </default-field>
                             </field>
                             <field name="message"><default-field title="Finding"><display/></default-field></field>

@@ -272,12 +272,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="fromDateText"><default-field title="Since"><display/></default-field></field>
                                     <field name="stateText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(onLeave ? 'On leave' : stateText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: onLeave ? "On leave" : stateText})}]]></text>
-                                                <text type="html">${onLeave ? 'On leave' : stateText}</text>
-                                            </render-mode>
+                                            <status-chip text="${onLeave ? 'On leave' : stateText}"
+                                                color="${stateColors[state] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <columns type="mobile">
@@ -360,12 +356,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="requestedDateText"><default-field title="Asked"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${requestColors[statusId] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText})}]]></text>
-                                                <text type="html">${statusText}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusText}" color="${requestColors[statusId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="nextApproverText"><default-field title="Waiting for"><display/></default-field></field>
@@ -434,12 +425,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="chargedText" align="right"><default-field title="Charged"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${leaveRequestColors[statusEnumId] || 'grey-8'}">${
-                                            WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText})}]]></text>
-                                                <text type="html">${statusText}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusText}"
+                                                color="${leaveRequestColors[statusEnumId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <columns type="mobile">

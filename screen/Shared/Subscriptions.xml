@@ -180,22 +180,12 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="billingText">
                         <default-field title="Billing">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${billed ? 'grey-8' : 'warning'}">${
-                                    WebUtilities.encodeHtml(billingText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: billingText})}]]></text>
-                                <text type="html">${billingText}</text>
-                            </render-mode>
+                            <status-chip text="${billingText}" color="${billed ? 'grey-8' : 'warning'}"/>
                         </default-field>
                     </field>
                     <field name="accessText">
                         <default-field title="Access">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${hasAccess ? 'positive' : 'grey-8'}">${
-                                    WebUtilities.encodeHtml(accessText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: accessText})}]]></text>
-                                <text type="html">${accessText}</text>
-                            </render-mode>
+                            <status-chip text="${accessText}" color="${hasAccess ? 'positive' : 'grey-8'}"/>
                         </default-field>
                     </field>
                     <field name="orderId">
@@ -324,22 +314,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="nextChargeText"><default-field title="Next charge"><display text="${nextChargeText ? nextChargeText + ' · ' + amountText : '—'}"/></default-field></field>
                             <field name="billingText">
                                 <default-field title="Billing">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${actionNeeded || billingState == 'ScsPastDue' ? 'negative' : billingState == 'ScsActive' ? 'positive' : 'grey-8'}">${
-                                            WebUtilities.encodeHtml(billingText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: billingText})}]]></text>
-                                        <text type="html">${billingText}</text>
-                                    </render-mode>
+                                    <status-chip text="${billingText}"
+                                        color="${actionNeeded || billingState == 'ScsPastDue' ? 'negative' : billingState == 'ScsActive' ? 'positive' : 'grey-8'}"/>
                                 </default-field>
                             </field>
                             <field name="accessText">
                                 <default-field title="Access">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${hasAccess ? 'positive' : 'grey-8'}">${
-                                            WebUtilities.encodeHtml(accessText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: accessText})}]]></text>
-                                        <text type="html">${accessText}</text>
-                                    </render-mode>
+                                    <status-chip text="${accessText}" color="${hasAccess ? 'positive' : 'grey-8'}"/>
                                 </default-field>
                             </field>
                             <field name="outcomeText"><default-field title="Last renewal"><display/></default-field></field>

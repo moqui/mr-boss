@@ -116,13 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     type="div" style="text-caption m-muted" condition="!run.releaseDateText"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${statusColor}">${
-                                    WebUtilities.encodeHtml(run.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: run.statusText})}]]></text>
-                                <text type="html">${run.statusText}</text>
-                                <text type="html-print">${run.statusText}</text>
-                            </render-mode>
+                            <status-chip text="${run.statusText}" color="${statusColor}" size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

@@ -226,16 +226,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerFacts}" type="p" style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    inspection.statusColor}">${WebUtilities.encodeHtml(inspection.statusText)}${
-                                    inspection.resultText ? ' · ' + WebUtilities.encodeHtml(inspection.resultText) : ''
-                                    }</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "InspectionState",
-                                    style: "strong", text: inspection.statusText + (inspection.resultText ? ' · ' +
-                                    inspection.resultText : '')})}]]></text>
-                                <text type="html">${inspection.statusText}</text>
-                            </render-mode>
+                            <status-chip id="InspectionState"
+                                text="${inspection.statusText + (inspection.resultText ? ' · ' + inspection.resultText : '')}"
+                                color="${inspection.statusColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -538,13 +531,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="readingStateText">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            readingStateColor}">${WebUtilities.encodeHtml(readingStateText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: readingStateText})}]]></text>
-                                        <text type="html">${readingStateText}</text>
-                                    </render-mode>
+                                    <status-chip text="${readingStateText}" color="${readingStateColor}"/>
                                 </default-field>
                             </field>
                             <field name="record">

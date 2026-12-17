@@ -688,12 +688,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="reviewerName"><default-field title="Reviewer"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${reviewStateColors[statusEnumId] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText})}]]></text>
-                                                <text type="html">${statusText}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusText}"
+                                                color="${reviewStateColors[statusEnumId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="resultText"><default-field title="Result"><display/></default-field></field>
@@ -722,12 +718,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="reason"><default-field title="Why"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${changeColors[statusId] || 'grey-8'}">${
-                                                    WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText})}]]></text>
-                                                <text type="html">${statusText}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusText}" color="${changeColors[statusId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="waitingText"><default-field title="Waiting for"><display/></default-field></field>

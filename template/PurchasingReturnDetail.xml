@@ -128,14 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             .filter(Boolean).join(' · ')}" type="p" style="text-caption m-muted"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            rh.statusColor}">${WebUtilities.encodeHtml(rh.statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "SupplierReturnStatus",
-                                            style: "strong", text: rh.statusText})}]]></text>
-                                        <text type="html">${rh.statusText}</text>
-                                        <text type="html-print">${rh.statusText}</text>
-                                    </render-mode>
+                                    <status-chip id="SupplierReturnStatus" text="${rh.statusText}" color="${rh.statusColor}"/>
                                 </container>
                             </container>
                             <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

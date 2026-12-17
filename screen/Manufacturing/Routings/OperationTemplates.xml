@@ -216,10 +216,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${selectedTemplate.state.color}">${WebUtilities.encodeHtml(selectedTemplate.state.text)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "TemplateState", text: selectedTemplate.state.text})}]]></text>
-                            </render-mode>
+                            <status-chip id="TemplateState" text="${selectedTemplate.state.text}"
+                                color="${selectedTemplate.state.color}"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-xs m-record-actions">
                             <container-dialog id="PublishInstructionDialog" condition="canEdit &amp;&amp; !selectedTemplate.archived" type="primary"
@@ -433,12 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="stateText" from="state?.text">
                         <header-field title="State"/>
                         <default-field>
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    state.color}">${WebUtilities.encodeHtml(state.text)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: state.text})}]]></text>
-                                <text type="html">${state.text}</text>
-                            </render-mode>
+                            <status-chip text="${state.text}" color="${state.color}"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

@@ -184,12 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="dueStateText">
                         <header-field title="State"/>
                         <default-field>
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    dueStateColor}">${WebUtilities.encodeHtml(dueStateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: dueStateText})}]]></text>
-                                <text type="html">${dueStateText}</text>
-                            </render-mode>
+                            <status-chip text="${dueStateText}" color="${dueStateColor}"/>
                         </default-field>
                     </field>
                     <field name="generationText">

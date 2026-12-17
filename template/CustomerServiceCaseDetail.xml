@@ -160,12 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             style="text-caption text-warning" condition="sc.senderUnverified"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${sc.statusColor}">${
-                                            WebUtilities.encodeHtml(sc.statusLabel)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "CaseStatus", style: "strong", text: sc.statusLabel})}]]></text>
-                                        <text type="html">${sc.statusLabel}</text>
-                                    </render-mode>
+                                    <status-chip id="CaseStatus" text="${sc.statusLabel}" color="${sc.statusColor}"/>
                                     <label text="The customer sees: ${sc.customerStatusLabel}" type="div" style="text-caption m-muted"/>
                                 </container>
                             </container>
@@ -507,12 +502,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     </field>
                                                     <field name="stateText">
                                                         <default-field title="State">
-                                                            <render-mode>
-                                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${color}">${
-                                                                    WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                                <text type="html">${stateText}</text>
-                                                            </render-mode>
+                                                            <status-chip text="${stateText}" color="${color}"/>
                                                         </default-field>
                                                     </field>
                                                     <field name="startText"><default-field title="Started"><display/></default-field></field>

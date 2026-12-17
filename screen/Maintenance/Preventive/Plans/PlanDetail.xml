@@ -90,12 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Ended: ${plan.endReason}" type="div" style="text-caption m-muted" condition="plan.endReason"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${plan.statusColor}">${
-                                    WebUtilities.encodeHtml(plan.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: plan.statusText})}]]></text>
-                                <text type="html">${plan.statusText}</text>
-                            </render-mode>
+                            <status-chip text="${plan.statusText}" color="${plan.statusColor}" size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

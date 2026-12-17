@@ -45,13 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    productionEquipment.availabilityColor}">${productionEquipment.availabilityText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "ProductionEquipmentAvailability",
-                                    style: "strong", text: productionEquipment.availabilityText})}]]></text>
-                                <text type="html">${productionEquipment.availabilityText}</text>
-                            </render-mode>
+                            <status-chip id="ProductionEquipmentAvailability" text="${productionEquipment.availabilityText}"
+                                color="${productionEquipment.availabilityColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -264,13 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="statusText">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            statusColor}">${WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: statusText})}]]></text>
-                                        <text type="html">${statusText}</text>
-                                    </render-mode>
+                                    <status-chip text="${statusText}" color="${statusColor}"/>
                                 </default-field>
                             </field>
                             <field name="maintenanceText">

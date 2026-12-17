@@ -92,12 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="availabilityText">
                 <default-field title="Availability">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${availabilityColor}">${
-                            availabilityText}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: availabilityText})}]]></text>
-                        <text type="html">${availabilityText}</text>
-                    </render-mode>
+                    <status-chip text="${availabilityText}" color="${availabilityColor}"/>
                 </default-field>
             </field>
             <field name="nextServiceText">

@@ -245,13 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </header-field>
                         <default-field title="State">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    statusColor}">${WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                    text: statusText})}]]></text>
-                                <text type="html">${statusText}</text>
-                            </render-mode>
+                            <status-chip text="${statusText}" color="${statusColor}"/>
                         </default-field>
                     </field>
                     <field name="publishedDateText">
@@ -293,13 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     detail.asOfText].filter(Boolean).join(' · ')}" type="p" style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    template.statusColor}">${WebUtilities.encodeHtml(template.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "TemplateState",
-                                    style: "strong", text: template.statusText})}]]></text>
-                                <text type="html">${template.statusText}</text>
-                            </render-mode>
+                            <status-chip id="TemplateState" text="${template.statusText}" color="${template.statusColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-gutter-sm m-record-actions">

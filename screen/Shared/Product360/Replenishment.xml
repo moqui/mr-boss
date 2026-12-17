@@ -73,14 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="levelText">
                         <default-field title="Level">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    levelColor}">${WebUtilities.encodeHtml(levelText)}</q-chip>]]></text>
-                                <text
-                                        type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: levelText})}]]></text>
-                                <text type="html">${levelText}</text>
-                            </render-mode>
+                            <status-chip text="${levelText}" color="${levelColor}"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

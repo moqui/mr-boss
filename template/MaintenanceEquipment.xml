@@ -43,13 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     type="p" style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    maintenanceAsset.stateColor}">${WebUtilities.encodeHtml(maintenanceAsset.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "AssetState", style: "strong",
-                                    text: maintenanceAsset.stateText})}]]></text>
-                                <text type="html">${maintenanceAsset.stateText}</text>
-                            </render-mode>
+                            <status-chip id="AssetState" text="${maintenanceAsset.stateText}"
+                                color="${maintenanceAsset.stateColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

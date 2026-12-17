@@ -248,13 +248,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="ledgerText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                                    valuationStatusEnumId == 'PcvUnvalued' || ledgerStatusEnumId == 'PclNotPosted' ? 'warning' : 'positive'}">${
-                                                    WebUtilities.encodeHtml(valuationStatusEnumId == 'PcvUnvalued' ? valuationText : ledgerText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: valuationStatusEnumId == 'PcvUnvalued' ? valuationText : ledgerText})}]]></text>
-                                                <text type="html">${valuationStatusEnumId == 'PcvUnvalued' ? valuationText : ledgerText}</text>
-                                            </render-mode>
+                                            <status-chip
+                                                text="${valuationStatusEnumId == 'PcvUnvalued' ? valuationText : ledgerText}"
+                                                color="${valuationStatusEnumId == 'PcvUnvalued' || ledgerStatusEnumId == 'PclNotPosted' ? 'warning' : 'positive'}"/>
                                         </default-field>
                                     </field>
                                     <field name="amount" align="right" hide="!financialRead">

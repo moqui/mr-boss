@@ -62,13 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="QualityFound" condition="found">
             <widgets>
                 <container style="row items-center q-gutter-sm q-mb-md">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                            gatesFound.gateStatusColor}">${WebUtilities.encodeHtml(gatesFound.gateStatusText)}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "GateState", style: "strong",
-                            text: gatesFound.gateStatusText})}]]></text>
-                        <text type="html">${gatesFound.gateStatusText}</text>
-                    </render-mode>
+                    <status-chip id="GateState" text="${gatesFound.gateStatusText}" color="${gatesFound.gateStatusColor}"/>
                     <label text="${gatesFound.blockingText}" type="span" condition="gatesFound.blockingText"/>
                     <label text="${gatesFound.heldQuantity} held for inspection" type="span"
                             condition="gatesFound.heldQuantity &amp;&amp; gatesFound.heldQuantity != '0'"/>
@@ -92,13 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="sampleText"><default-field title="Sample"><display/></default-field></field>
                             <field name="stateText">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            stateColor}">${WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: stateText})}]]></text>
-                                        <text type="html">${stateText}</text>
-                                    </render-mode>
+                                    <status-chip text="${stateText}" color="${stateColor}"/>
                                 </default-field>
                             </field>
                             <field name="qualityInspectionId">

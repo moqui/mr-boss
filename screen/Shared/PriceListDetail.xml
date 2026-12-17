@@ -103,10 +103,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Effective policy at ${priceList.asOfDateText}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${({effective:'positive',published:'positive',scheduled:'info',draft:'warning',ended:'grey-7',retired:'grey-7'})[String(priceList.stateText ?? '').toLowerCase()] || 'primary'}">${WebUtilities.encodeHtml(String(priceList.stateText ?? ''))}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: String(priceList.stateText ?? "")})}]]></text>
-                            </render-mode>
+                            <status-chip text="${String(priceList.stateText ?? '')}"
+                                color="${({effective:'positive',published:'positive',scheduled:'info',draft:'warning',ended:'grey-7',retired:'grey-7'})[String(priceList.stateText ?? '').toLowerCase()] || 'primary'}"/>
                             <button-menu text="More" icon="more_horiz" condition="priceList.effective">
                                 <link text="Print effective list" url="effectiveOutput" icon="sym_o_print" target-window="_blank" parameter-map="printParameters"/>
                             </button-menu>

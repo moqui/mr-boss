@@ -314,13 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     style="text-caption q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    count.statusColor}">${WebUtilities.encodeHtml(count.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "CountState", style: "strong",
-                                    text: count.statusText})}]]></text>
-                                <text type="html">${count.statusText}</text>
-                            </render-mode>
+                            <status-chip id="CountState" text="${count.statusText}" color="${count.statusColor}"/>
                         </container>
                     </container>
                 </container>

@@ -150,12 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     style="text-caption text-negative" condition="workOrder.repair &amp;&amp; !workOrder.repair.allowed"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${statusColor}">${
-                                    WebUtilities.encodeHtml(workOrder.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: workOrder.statusText})}]]></text>
-                                <text type="html">${workOrder.statusText}</text>
-                            </render-mode>
+                            <status-chip text="${workOrder.statusText}" color="${statusColor}" size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

@@ -175,12 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${headerCaption}" type="div" style="text-caption m-muted"/>
                     </container>
                     <container style="m-record-status">
-                        <render-mode>
-                            <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${form.stateColor}">${
-                                WebUtilities.encodeHtml(form.stateText)}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: form.stateText})}]]></text>
-                            <text type="html">${form.stateText}</text>
-                        </render-mode>
+                        <status-chip text="${form.stateText}" color="${form.stateColor}"/>
                     </container>
                     <container style="m-record-actions">
                         <container-dialog id="PublishFeedbackForm" button-text="Publish" icon="sym_o_publish" type="primary" width="520"
