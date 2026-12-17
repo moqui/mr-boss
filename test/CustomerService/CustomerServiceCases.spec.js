@@ -450,3 +450,37 @@ feature("the service administrator can see queue creation and editing with popul
         result.output.includes("Support")
     }
 })
+
+// Big-Reviews1 6.3 (Easy-Wins B-6): Assist's Log as note on a case files an internal note through the case check, and refuses
+// another organization's case with the same parameters
+feature("Log as note files an Assist answer on the agent's case, and not on another organization's", {
+    allowMessageErrors: true,
+    when() {
+        const post = (requestId, noteText) =>
+            asUser(users.agent, () => {
+                const result = ec.screen
+                    .makeTest()
+                    .rootScreen("component://mr-boss/screen/CustomerService.xml")
+                    .render("LogNote/logNote", {entityName: "mantle.request.Request", recordId: requestId, noteText}, "post")
+                return {status: result.status, errors: Array.from(result.errorMessages || []).join(" | ")}
+            })
+        const notes = requestId =>
+            system(() =>
+                Array.from(ec.entity.find("mantle.request.RequestCommEvent").condition("requestId", requestId).list()).map(
+                    row =>
+                        ec.entity.find("mantle.party.communication.CommunicationEvent")
+                            .condition("communicationEventId", row.communicationEventId)
+                            .one()?.body
+                )
+            )
+        const own = post(ids.thermostatCaseId, "Assist: the thermostat was replaced, waiting for the customer")
+        const other = post(ids.otherCaseId, "Assist: not theirs")
+        return {own, other, ownNotes: notes(ids.thermostatCaseId), otherNotes: notes(ids.otherCaseId)}
+    },
+    then({own, other, ownNotes, otherNotes}) {
+        own.errors == ""
+        ownNotes.some(body => String(body).includes("the thermostat was replaced"))
+        other.errors.includes("RECORD_UNAVAILABLE") || other.errors.includes("not available")
+        !otherNotes.some(body => String(body).includes("not theirs"))
+    }
+})
