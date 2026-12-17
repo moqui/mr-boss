@@ -117,5 +117,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </row-col>
         </container-row>
+        <!-- the records the user last opened in the app, each listed while its screen still shows it to the user (Big-Reviews1 6.9,
+            Easy-Wins A1-3; the framework's home widget, docs/ui/Qvt-Client.md) -->
+        <recent-records app="Products" screen-root="component://mr-boss/screen/Products.xml" title="Recent" limit="5"/>
     </widgets>
 </screen>

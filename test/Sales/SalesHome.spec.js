@@ -23,6 +23,22 @@ spec({
 
 feature("Home's counters are their lists' counts, with the rep's assigned work, pipeline and funnel", {
     when() {
+        // Recent (Big-Reviews1 6.9, A1-3): a deal the rep opened, and another team's deal noted as opened, which its screen no
+        // longer shows the rep and so is not listed
+        const noted = (deal, title) =>
+            asUser(users.rep, () =>
+                system(() =>
+                    invoke("org.moqui.ui.HomeServices.note#RecentRecord", {
+                        recordEntity: "mantle.sales.opportunity.SalesOpportunity",
+                        recordId: deal,
+                        recordTitle: title,
+                        screenPath: "Sales/Pipeline/OpportunityDetail",
+                        screenParameters: {salesOpportunityId: deal}
+                    })
+                )
+            )
+        noted(deals.contoso, "Recent check: Contoso")
+        noted(deals.wingtip, "Recent check: Wingtip")
         const home = asUser(users.rep, () => page("Home"))
         // Home's counters and the Leads list's count, as the rep under Home's grant (its authorization off here)
         const counters = asUser(users.rep, () =>
@@ -59,6 +75,7 @@ feature("Home's counters are their lists' counts, with the rep's assigned work, 
         home.output.includes("New opportunity")
         // another team's deal is not the rep's
         !home.output.includes("Contoso lab pilot")
+        home.output.includes("Recent check: Wingtip") && !home.output.includes("Recent check: Contoso")
     }
 })
 
