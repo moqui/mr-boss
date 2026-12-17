@@ -497,9 +497,10 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
                         const cls = position?.emplPositionClassId ? ec.entity.find('mantle.humanres.position.EmplPositionClass').condition('emplPositionClassId', position.emplPositionClassId).one() : null
                         return position?.description || cls?.title || row.emplPositionId
                     }).join(', ')
-                    for (const row of ec.entity.find('mantle.party.PartyRelationship').condition('toPartyId', partyId).condition('relationshipTypeEnumId', 'PrtManager')
-                            .conditionDate('fromDate', 'thruDate', null).list()) overview.managerList.push({partyId: row.fromPartyId, name: nameOf(row.fromPartyId),
-                                url: '/qapps/Projects/Resources/PersonDetail?partyId=' + encodeURIComponent(row.fromPartyId)})
+                    // the person's live line managers (Mantle's PeopleServices.get#LineManagers), not a PrtManager row alone
+                    for (const managerPartyId of Array.from(ec.service.sync().name('mantle.humanres.PeopleServices.get#LineManagers')
+                            .parameters({partyId}).disableAuthz().call()?.managerPartyIdList || [])) overview.managerList.push({partyId: managerPartyId, name: nameOf(managerPartyId),
+                                url: '/qapps/Projects/Resources/PersonDetail?partyId=' + encodeURIComponent(managerPartyId)})
                 })
                 part('skills', () => {
                     overview.skillList = Array.from(ec.entity.find('mantle.humanres.ability.PartySkill').condition('partyId', partyId).list()).map((row) => {
