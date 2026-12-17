@@ -114,7 +114,9 @@ feature("the Reports tabs for a report reader; the area refused to an author; th
     when() {
         const tabs = shell(users.analyst, true, "Reports/Catalog", "Reports")
         const author = screenRefusal(users.author, "Reports/Catalog")
-        const reader = screenRefusal(users.reader, "Reports/Catalog")
+        // the reader's one render of the catalog, with the campaigns dashboard (Big-Reviews1 6.9, D-2) over the datasets it reads
+        const readerPage = asUser(users.reader, () => page("Reports/Catalog", {}, "html"))
+        const reader = readerPage.status === 200 && readerPage.errors.length === 0 ? "" : readerPage.status + " " + readerPage.errors.join(" | ")
         // Insights' catalog reads Marketing's catalogue as the user
         const catalogOf = user =>
             asUser(user, () =>
@@ -123,9 +125,11 @@ feature("the Reports tabs for a report reader; the area refused to an author; th
                     .filter(id => id.startsWith("Marketing."))
                     .sort()
             )
-        return {tabs, author, reader, analystCatalog: catalogOf(users.analyst), authorCatalog: catalogOf(users.author)}
+        return {tabs, author, reader, readerPage, analystCatalog: catalogOf(users.analyst), authorCatalog: catalogOf(users.author)}
     },
-    then({tabs, author, reader, analystCatalog, authorCatalog}) {
+    then({tabs, author, reader, readerPage, analystCatalog, authorCatalog}) {
+        readerPage.output.includes("Campaigns") && readerPage.output.includes("Deliveries by state")
+        !readerPage.output.includes("Not available")
         tabs.names == ids.reportsMenu
         author != "" && reader == ""
         analystCatalog == marketingEntries

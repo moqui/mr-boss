@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- NotificationsPanel (design-drawers-commons.md §4, as changed Oct 19; style-guide §3.14 Panel): the Notifications tab of
     the tray panel, laid out for its 400 px. The Notifications / Updates toggle with the Updates unread count, the reason and
     app chips, then Approvals waiting (Notifications only; Approve and Refuse inline, Refuse asking for a reason when the topic
-    requires one), Unread and Earlier (read in the last 7 days); Mark all read of the inbox shown and Notification settings.
+    requires one), Unread and Earlier (read in the last 7 days), a reminder with its Snooze; Mark all read of the inbox shown and
+    Notification settings.
     A row opens its link and marks it read. The user's own notifications only, through org.moqui.ui.NotificationServices
     (get#UserNotifications, mark#NotificationsViewed, approve# and refuse#NotificationMessage).
 
@@ -50,6 +51,18 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.CommonsServices.mark#NotificationsRead').parameters({notificationMessageId: notificationMessageId}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.l10n.localize('Marked read')}]})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- a reminder snoozed from its row (Easy-Wins C2-4): the user's own reminder of the task or event, sent again when the snooze ends -->
+    <transition name="snooze">
+        <parameter name="notificationMessageId" required="true"/>
+        <parameter name="snoozeMinutes"/>
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('ironstone.commons.CommonsServices.snooze#Notification')
+                    .parameters({notificationMessageId: notificationMessageId, snoozeMinutes: snoozeMinutes || 10}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success',
+                message: ec.resource.expand('Snoozed until ${when}', '', {when: ec.l10n.format(out.snoozedThruDate, 'EEE h:mm a')})}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -256,6 +269,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <render-mode><text type="qvt"><![CDATA[</q-item-label></q-item-section>]]></text><text type="tui" template="false">[]</text></render-mode>
                     <section name="MarkReadAction" condition="row.unread"><widgets>
                         <render-mode><text type="qvt"><![CDATA[<q-item-section side class="q-pl-none"><q-badge rounded color="primary" class="q-mb-xs" style="padding: 4px;"></q-badge>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <!-- a reminder snoozes from its row: 10 minutes, an hour, or to the same time tomorrow -->
+                        <section name="SnoozeAction" condition="row.topic == 'WorkEffortReminder'"><widgets>
+                            <button-menu text="" icon="sym_o_snooze" tooltip="Snooze">
+                                <link url="snooze" link-type="hidden-form-link" text="10 minutes" parameter-map="{notificationMessageId:row.notificationMessageId, snoozeMinutes:10}"/>
+                                <link url="snooze" link-type="hidden-form-link" text="1 hour" parameter-map="{notificationMessageId:row.notificationMessageId, snoozeMinutes:60}"/>
+                                <link url="snooze" link-type="hidden-form-link" text="Tomorrow" parameter-map="{notificationMessageId:row.notificationMessageId, snoozeMinutes:1440}"/>
+                            </button-menu>
+                        </widgets></section>
                         <link url="markRead" link-type="hidden-form-link" icon="sym_o_mark_email_read" text="" tooltip="Mark read"
                                 parameter-map="{notificationMessageId:row.notificationMessageId}"/>
                         <render-mode><text type="qvt"><![CDATA[</q-item-section>]]></text><text type="tui" template="false">[]</text></render-mode>

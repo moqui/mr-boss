@@ -94,6 +94,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="groupOptions" from="[{value:'organization', label:'Employer'}, {value:'department', label:'Department'}, {value:'none', label:'All together'}]"/>
         <set field="exportParameters" from="Object.assign({reportId:shownId, organizationPartyId:organizationPartyId || null,
                 thruDate:thruDate || null, groupBy:groupBy || null}, periodParameters)"/>
+        <!-- the shipped People workforce dashboard (Big-Reviews1 6.9, D-2), only its panels whose datasets the viewer reads, so a
+            reader without them sees no panel rather than "Not available": its datasets are the People insights holders'
+            (BOSS_PEOPLE_INSIGHTS) -->
+        <service-call name="ironstone.shared.ReportEmbedServices.get#EmbeddablePanels" in-map="{definitionId:'boss-people-workforce'}" out-map="embed"/>
+        <set field="dashboardPanels" from="(embed?.panelIds || []).map(id =&gt; ({panelId: id}))"/>
         <!-- last: a service is not run while the request has an error -->
         <script>if (takes.includes('fromDate')) ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(reportRange)</script>
     </actions>
@@ -375,6 +380,20 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </widgets>
                 </section>
+            </widgets>
+        </section>
+        <section name="WorkforceDashboard" condition="dashboardPanels.length">
+            <widgets>
+                <container-box>
+                    <box-header title="Workforce"/>
+                    <box-body>
+                        <section-iterate name="WorkforcePanels" list="dashboardPanels" entry="panel">
+                            <widgets>
+                                <report-embed definition-id="boss-people-workforce" panel-id="${panel.panelId}" from="now-1y" thru="now"/>
+                            </widgets>
+                        </section-iterate>
+                    </box-body>
+                </container-box>
             </widgets>
         </section>
     </widgets>

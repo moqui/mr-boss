@@ -56,6 +56,26 @@
         {"query": "I just called Dana at Wingtip, log the call", "expect": ["sales-log-call"]},
         {"query": "record my call notes on this opportunity", "page": "/qapps/Sales/Pipeline/OpportunityDetail", "expect": ["sales-log-call"]},
         {"query": "send this quote to the customer", "page": "/qapps/Sales/Orders/OrderDetail", "expect": ["sales-issue-quote"]},
-        {"query": "the customer accepted the quote, record it", "expect": ["sales-issue-quote"]}
+        {"query": "the customer accepted the quote, record it", "expect": ["sales-issue-quote"]},
+        {"query": "what is keeping November from closing", "page": "/qapps/Accounting/PeriodClose/PeriodCloseDetail", "expect": ["accounting-period-close"]},
+        {"query": "walk me through the month-end close", "expect": ["accounting-period-close"], "negatives": ["accounting-bank-reconciliation"]},
+        {"query": "why does this bank statement still have a difference", "page": "/qapps/Accounting/Banking/ReconciliationDetail", "expect": ["accounting-bank-reconciliation"]},
+        {"query": "help me reconcile the operating account for last month", "expect": ["accounting-bank-reconciliation"], "negatives": ["accounting-period-close"]},
+        {"query": "why is this bill left out of the payment run", "page": "/qapps/Accounting/Payables/PaymentRunDetail", "expect": ["accounting-payment-run"]},
+        {"query": "get the due supplier bills paid by ACH this Friday", "expect": ["accounting-payment-run"], "negatives": ["people-payslip-explain"]},
+        {"query": "what does this bill need before it can be approved", "page": "/qapps/Accounting/Payables/BillDetail", "expect": ["accounting-bill-approval"]},
+        {"query": "why is the vendor invoice from Brightline on hold", "expect": ["accounting-bill-approval"], "negatives": ["accounting-payment-run"]},
+        {"query": "receive the Brightline delivery that came in today", "expect": ["warehouse-receive"]},
+        {"query": "two cartons were damaged, how do I reject them on this receipt", "page": "/qapps/Warehouse/Receiving/Receive", "expect": ["warehouse-receive"], "negatives": ["warehouse-pick"]},
+        {"query": "what is left to pick on this picklist", "page": "/qapps/Warehouse/Picking/PicklistDetail", "expect": ["warehouse-pick"]},
+        {"query": "the bin was empty, record a short pick", "expect": ["warehouse-pick"], "negatives": ["warehouse-receive"]},
+        {"query": "check this purchase order before I place it", "page": "/qapps/Purchasing/Orders/OrderDetail", "expect": ["purchasing-place-order"]},
+        {"query": "who still has to approve PO 100045", "expect": ["purchasing-place-order"], "negatives": ["sales-issue-quote"]},
+        {"query": "why can't I release this production run", "page": "/qapps/Manufacturing/WorkOrders/WorkOrderDetail", "expect": ["manufacturing-release-work-order"], "negatives": ["maintenance-close-work-order"]},
+        {"query": "components are short, can we do a staged release", "expect": ["manufacturing-release-work-order"]},
+        {"query": "review Joe's timesheet before I approve it", "page": "/qapps/Projects/Time/TimesheetDetail", "expect": ["projects-approve-timesheet"]},
+        {"query": "which weekly timesheets are waiting for me", "expect": ["projects-approve-timesheet"], "negatives": ["people-leave-balance"]},
+        {"query": "import the new price list from this spreadsheet", "page": "/qapps/Products/ProductImport", "expect": ["products-catalog-import"]},
+        {"query": "why did 40 rows of my product import fail", "expect": ["products-catalog-import"]}
     ]
 }

@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <!-- the approval topics' links (Mantle seeds the topics with their decision services, data/10-seed/MarketingAndCommerce.xml): a campaign's
         notice opens its CampaignDetail; a send's (P8) and an automation's (P11) links join with their screens -->
-    <moqui.security.user.NotificationTopic topic="MarketingCampaignApproval"
+    <moqui.security.user.NotificationTopic topic="MarketingCampaignApproval" digestDefault="Y"
             linkTemplate="/qapps/Marketing/Campaigns/CampaignDetail?marketingCampaignId=${marketingCampaignId}"/>
     <!-- MARKETING_OWNER_CHANGE (as SALES_OWNER_CHANGE, the user's call of Nov 13 for Sales): the transfer of a departing user's campaign
         manager and contributor rows by Marketing's lifecycle participant, held by Admin's identity operator and its administrator; no
@@ -278,7 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
     <!-- a send's approval notice (Mantle seeds MarketingSendApproval with its decision services) opens its SendDetail -->
-    <moqui.security.user.NotificationTopic topic="MarketingSendApproval"
+    <moqui.security.user.NotificationTopic topic="MarketingSendApproval" digestDefault="Y"
             linkTemplate="/qapps/Marketing/Sends/SendDetail?campaignSendId=${campaignSendId}"/>
     <!-- ===== end of Marketing P8 ===== -->
 
@@ -320,7 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
     <!-- an automation's approval notice (Mantle seeds MarketingAutomationApproval with its decision services) opens its AutomationDetail -->
-    <moqui.security.user.NotificationTopic topic="MarketingAutomationApproval"
+    <moqui.security.user.NotificationTopic topic="MarketingAutomationApproval" digestDefault="Y"
             linkTemplate="/qapps/Marketing/Automations/AutomationDetail?marketingAutomationId=${marketingAutomationId}"/>
     <!-- ===== end of Marketing P11 ===== -->
 
@@ -371,7 +371,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== Marketing P15: tracking links; a landing page's optional review (impl-marketing P15, §4 Nov 14) ===== -->
     <!-- Tracking links are in the Content area, every Marketing reader's (no area group); a landing page's review notice (Mantle seeds
         MarketingPageReview with its decision services) opens its PageDetail -->
-    <moqui.security.user.NotificationTopic topic="MarketingPageReview"
+    <moqui.security.user.NotificationTopic topic="MarketingPageReview" digestDefault="Y"
             linkTemplate="/qapps/Marketing/Content/PageDetail?sitePageId=${sitePageId}"/>
     <!-- ===== end of Marketing P15 ===== -->
 

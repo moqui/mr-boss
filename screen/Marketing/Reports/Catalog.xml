@@ -28,6 +28,10 @@ along with this software (see the LICENSE.md file). If not, see
         }</script>
         <set field="catalogRefused" from="ec.message.hasError()"/>
         <script>ec.message.clearErrors()</script>
+        <!-- the shipped Marketing campaigns dashboard (Big-Reviews1 6.9, D-2), only its panels whose datasets the viewer reads, so a
+            reader without them sees no panel rather than "Not available" -->
+        <service-call name="ironstone.shared.ReportEmbedServices.get#EmbeddablePanels" in-map="{definitionId:'boss-marketing-campaigns'}" out-map="embed"/>
+        <set field="dashboardPanels" from="(embed?.panelIds || []).map(id =&gt; ({panelId: id}))"/>
         <set field="reportRows" from="Array.from(catalog?.reports || []).map(row =&gt; Object.assign({}, row,
                 {reportPath: sharedLinks[row.path] || null, linkParameters: organizationPartyId ? {organizationPartyId} : {}}))"/>
     </actions>
@@ -49,5 +53,19 @@ along with this software (see the LICENSE.md file). If not, see
                 <column><field-ref name="description"/></column>
             </columns>
         </form-list>
+        <section name="CampaignsDashboard" condition="dashboardPanels.length">
+            <widgets>
+                <container-box>
+                    <box-header title="Campaigns"/>
+                    <box-body>
+                        <section-iterate name="CampaignsPanels" list="dashboardPanels" entry="panel">
+                            <widgets>
+                                <report-embed definition-id="boss-marketing-campaigns" panel-id="${panel.panelId}" from="now-90d" thru="now"/>
+                            </widgets>
+                        </section-iterate>
+                    </box-body>
+                </container-box>
+            </widgets>
+        </section>
     </widgets>
 </screen>

@@ -169,8 +169,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="importFile">
-                                <default-field title="UTF-8 CSV file">
-                                    <file/>
+                                <default-field title="CSV, Excel or OpenDocument file">
+                                    <file accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,text/csv,text/plain,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet"/>
                                 </default-field>
                             </field>
                             <field name="sourceText">

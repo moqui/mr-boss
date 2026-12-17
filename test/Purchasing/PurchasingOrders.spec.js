@@ -5,7 +5,7 @@
 // the print) are mr-mantle's PurchaseOrders spec; the walk is the acceptance PurchasingOrdersWalk and the client
 // PurchasingOrdersWalk. Run: ./moq test mr-boss --spec PurchasingOrders
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
-const {ids, users, asUser, refusal, invoke, page} = lib
+const {ids, users, asUser, system, refusal, invoke, page} = lib
 const P = "mantle.order.PurchaseServices.",
     O = "ironstone.purchasing.OrderServices."
 const state = {}
@@ -225,3 +225,51 @@ feature("Home counts the drafts and the approved orders not sent, and a buyer's 
         work.workRows.some(row => row.documentText.includes(state.secondId) && row.nextAction.startsWith("Send to the supplier"))
     }
 })
+
+// Big-Reviews1 6.3 (Easy-Wins D-10): Purchasing's call context, when Brightline or its contact rings: the buyer is shown Retail's
+// open order from Brightline (sent, not acknowledged) and not its draft; a user of Ziziwork Services sees none of Retail's
+feature(
+    "a supplier's call shows the buyer its open purchase orders, through a contact too, and nothing to another organization",
+    {
+        when() {
+            system(() => {
+                const phone = (partyId, contactNumber) =>
+                    call("mantle.party.ContactServices.create#TelecomNumber", {
+                        partyId,
+                        countryCode: "1",
+                        areaCode: "801",
+                        contactNumber,
+                        contactMechPurposeId: "PhoneWork"
+                    })
+                phone(ids.supplierId, "777-0281")
+                call("create#mantle.party.Party", {partyId: "PUR_CALL_SPEC_CONTACT", partyTypeEnumId: "PtyPerson"})
+                call("create#mantle.party.Person", {partyId: "PUR_CALL_SPEC_CONTACT", firstName: "Bea", lastName: "Brightline"})
+                call("create#mantle.party.PartyRelationship", {
+                    relationshipTypeEnumId: "PrtContact",
+                    fromPartyId: "PUR_CALL_SPEC_CONTACT",
+                    toPartyId: ids.supplierId,
+                    fromDate: 0
+                })
+                phone("PUR_CALL_SPEC_CONTACT", "777-0282")
+            })
+            const context = (user, number) =>
+                asUser(user, () => invoke("ironstone.purchasing.OrderServices.get#CallContext", {number}).recordList || [])
+            return {
+                supplier: context(users.buyer, "+18017770281"),
+                contact: context(users.buyer, "+18017770282"),
+                other: context(users.services, "+18017770281"),
+                unknown: context(users.buyer, "+18017770289")
+            }
+        },
+        then({supplier, contact, other, unknown}) {
+            const has = (list, id) => list.some(row => row.url == "/qapps/Purchasing/Orders/OrderDetail?orderId=" + id)
+            has(supplier, ids.ackOrderId)
+            !has(supplier, ids.orderId)
+            has(contact, ids.ackOrderId)
+            !has(other, ids.ackOrderId)
+            unknown == []
+            // no amount in what the ring bar shows
+            !supplier.some(row => /\$|USD/.test(row.title + row.status))
+        }
+    }
+)

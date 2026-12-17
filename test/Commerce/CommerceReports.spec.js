@@ -194,10 +194,20 @@ feature("the Reports screens render for the manager", {
             home: page("Reports"),
             sales: page("Reports/OnlineSales", {productStoreId: ids.storeId, periodDate: day, periodCount: "1"}),
             recovery: page("Reports/CartRecovery", {productStoreId: ids.storeId, periodDate: day}),
-            promotions: page("Reports/PromotionUse", {productStoreId: ids.storeId, periodDate: day})
+            promotions: page("Reports/PromotionUse", {productStoreId: ids.storeId, periodDate: day}),
+            // the store operations dashboard (Big-Reviews1 6.9, D-2): the manager reads three of its panels, not the orders one,
+            // whose mantle-sales-orders dataset is Insights'
+            panels: system(() =>
+                invoke("ironstone.shared.ReportEmbedServices.get#EmbeddablePanels", {
+                    definitionId: "boss-commerce-store-operations"
+                })
+            )
         }))
     },
-    then({home, sales, recovery, promotions}) {
+    then({home, sales, recovery, promotions, panels}) {
+        panels.panelIds == ["checkouts", "failures", "payments"]
+        home.output.includes("Store operations") && home.output.includes("Checkouts by state and day")
+        !home.output.includes("Not available") && !home.output.includes("Orders by store and day")
         for (const rendered of [home, sales, recovery, promotions]) {
             rendered.status == 200
             rendered.errors == []

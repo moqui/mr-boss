@@ -91,6 +91,9 @@ along with this software (see the LICENSE.md file). If not, see
         <keymap scope="manufacturing">
             <key keys="g q" label="Manufacturing queue" screen="Manufacturing/Home"/>
         </keymap>
+        <!-- Big-Reviews1 6.3 (Easy-Wins B-2): Assist's chip for the manufacturing-release-work-order skill -->
+        <assist-prompt label="What blocks it?" text="What keeps this work order from its next step: release, start or complete?"
+                screen="Manufacturing/WorkOrders/WorkOrderDetail" entity="mantle.work.effort.WorkEffort" sequence="60"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="manufacturing-panel" type="popup"/></widgets>

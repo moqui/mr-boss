@@ -59,6 +59,18 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="viewLabel" from="found.viewLabel"/>
         </actions>
     </service>
+    <service verb="get" noun="CallContext" allow-remote="false" read-only="true">
+        <implements service="org.moqui.comms.ProviderInterfaces.call#Context"/>
+        <description>Purchasing's call-context provider (Purchasing.xml shell-providers, boss.purchasing; Big-Reviews1 6.3, D-10): for
+            the number ringing, the open purchase orders of the supplier it is, or of the organization a contact who rings speaks
+            for (ironstone/shared/CallerParties.js), as find#PurchaseOrders' open view answers them to the user, each with its
+            Purchasing link; at most 20. Comms' own provider answers the contacts. No amount.</description>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/purchasing/Orders.js').execute('callContext', context)"/>
+            <set field="contactList" from="found.contactList"/>
+            <set field="recordList" from="found.recordList"/>
+        </actions>
+    </service>
     <service verb="get" noun="OrderDetail" allow-remote="false">
         <description>One purchase order in the Purchasing context of Shared/OrderDetail (crosscut §3.6 Purchasing row): its
             header and status, revision, supplier and organization, open and released holds, lines with their cost centre and

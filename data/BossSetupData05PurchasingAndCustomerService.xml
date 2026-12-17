@@ -186,12 +186,12 @@ along with this software (see the LICENSE.md file). If not, see
         refuse#PurchaseSource) -->
     <!-- P13: an agreement's activation comes on the purchase order topic with the agreement as source, and opens
         AgreementDetail -->
-    <moqui.security.user.NotificationTopic topic="PurchaseOrderApproval"
+    <moqui.security.user.NotificationTopic topic="PurchaseOrderApproval" digestDefault="Y"
             linkTemplate="/qapps/Purchasing/${sourceEntityName == 'mantle.party.agreement.Agreement' ? 'Agreements/AgreementDetail?agreementId=' : 'Orders/OrderDetail?orderId='}${sourceId}"/>
-    <moqui.security.user.NotificationTopic topic="PurchaseSupplierApproval"
+    <moqui.security.user.NotificationTopic topic="PurchaseSupplierApproval" digestDefault="Y"
             linkTemplate="/qapps/Purchasing/Suppliers/Supplier360?vendorPartyId=${supplierPartyId}&amp;organizationPartyId=${organizationPartyId}"/>
     <!-- a late purchase receipt (Mantle's notify#LateReceipts, impl-purchasing P5) opens the order in Purchasing -->
-    <moqui.security.user.NotificationTopic topic="PurchaseLateReceipt"
+    <moqui.security.user.NotificationTopic topic="PurchaseLateReceipt" digestDefault="Y"
             linkTemplate="/qapps/Purchasing/Orders/OrderDetail?orderId=${orderId}"/>
     <!-- impl-purchasing P6: a bill held on its match opens Purchasing's InvoiceDetail (mr-mantle's PurchaseMatchException topic,
         sent to the buyers of the bill's organization) -->
@@ -224,7 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <!-- Purchasing P10: a purchase request's approval (Mantle's PurchaseRequestApproval topic, 15-seed-initial/Purchasing.xml)
         opens the request under Purchasing, decided there or from Approvals -->
-    <moqui.security.user.NotificationTopic topic="PurchaseRequestApproval"
+    <moqui.security.user.NotificationTopic topic="PurchaseRequestApproval" digestDefault="Y"
             linkTemplate="/qapps/Purchasing/Requests/RequestDetail?requestId=${requestId}"/>
     <!-- Purchasing P11: the shell's quick create of an RFQ (NewQuoteRequest, at the root as NewPurchaseOrder) for the buyers and
         the administrator (QuoteRequests' New RFQ follows the same grant, Purchasing.js rfqCreate); create#QuoteRequest checks
@@ -245,7 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <!-- Purchasing P12: an award of an RFQ's quotes waiting for its approval (Mantle's PurchaseAwardApproval topic,
         15-seed-initial/Purchasing.xml) opens the RFQ under Purchasing, decided from Approvals or the Commons inbox -->
-    <moqui.security.user.NotificationTopic topic="PurchaseAwardApproval"
+    <moqui.security.user.NotificationTopic topic="PurchaseAwardApproval" digestDefault="Y"
             linkTemplate="/qapps/Purchasing/Sourcing/QuoteRequestDetail?requestId=${requestId}"/>
     <!-- Customer Service areas for their capability groups only (impl-customer-service P1, design-customer-service §1), as
         Purchasing's (BOSS_PUR_<Area>): each denies the root user group BOSS_CUSTOMER_SERVICE and allows its groups, with the
@@ -480,8 +480,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Customer Service P4: the service level topics Mantle's scan sends (mantle.request.SlaServices.scan#CaseSla) open the
         case's clocks; the administrator keeps any team's working hours (WORKING_HOURS_EDIT; a team's manager keeps their own
         team's as its manager, mantle.work.CalendarServices.store#WorkingHours) -->
-    <moqui.security.user.NotificationTopic topic="SupportCaseSlaWarning" linkTemplate="/qapps/CustomerService/Cases/CaseDetail?requestId=${requestId}&amp;tab=sla"/>
-    <moqui.security.user.NotificationTopic topic="SupportCaseSlaBreach" linkTemplate="/qapps/CustomerService/Cases/CaseDetail?requestId=${requestId}&amp;tab=sla"/>
+    <moqui.security.user.NotificationTopic topic="SupportCaseSlaWarning" digestDefault="Y" linkTemplate="/qapps/CustomerService/Cases/CaseDetail?requestId=${requestId}&amp;tab=sla"/>
+    <moqui.security.user.NotificationTopic topic="SupportCaseSlaBreach" digestDefault="Y" linkTemplate="/qapps/CustomerService/Cases/CaseDetail?requestId=${requestId}&amp;tab=sla"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0446" userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" userPermissionId="WORKING_HOURS_EDIT"
             fromDate="0"/>
     <!-- Customer Service P5: a case no eligible agent could take (Mantle's assign#Case, SupportCaseUnassigned) opens the case
@@ -505,19 +505,19 @@ along with this software (see the LICENSE.md file). If not, see
         order-change branch: Sales' OrderChangeDetail for a Sales approver, change operator or reader of a commercial kind's order,
         impl-sales P14, else Customer Service's OrderChangeDetail for one who works orders there); the decision is
         mantle.order.OrderChangeServices.decide#OrderChange at the message's revision, from Notifications or the detail -->
-    <moqui.security.user.NotificationTopic topic="OrderChangeApproval"
+    <moqui.security.user.NotificationTopic topic="OrderChangeApproval" digestDefault="Y"
             linkTemplate="/apps/Commons/openRecord?recordEntityName=mantle.request.Request&amp;id=${requestId}"/>
     <!-- Customer Service P9 (impl-customer-service P9, F44): a customer return's exception waiting for a manager
         (ReturnExceptionApproval, decided in Approvals or on ReturnDetail) and a decision on a return its assignee is told of
         (ReturnDecision) open the return under Customer Service -->
-    <moqui.security.user.NotificationTopic topic="ReturnExceptionApproval" linkTemplate="/qapps/CustomerService/Returns/ReturnDetail?returnId=${returnId}"/>
+    <moqui.security.user.NotificationTopic topic="ReturnExceptionApproval" digestDefault="Y" linkTemplate="/qapps/CustomerService/Returns/ReturnDetail?returnId=${returnId}"/>
     <moqui.security.user.NotificationTopic topic="ReturnDecision" linkTemplate="/qapps/CustomerService/Returns/ReturnDetail?returnId=${returnId}"/>
     <!-- Customer Service P11 (F67): a warranty claim's repair finished (Mantle's WarrantyRepairFinished, to the claim's agent) opens
         the claim's assessment under Customer Service -->
     <moqui.security.user.NotificationTopic topic="WarrantyRepairFinished"
             linkTemplate="/qapps/CustomerService/Returns/WarrantyAssessment?requestId=${requestId}"/>
     <!-- a warranty exception to approve (Mantle's WarrantyExceptionApproval) opens the claim's assessment, where it is decided -->
-    <moqui.security.user.NotificationTopic topic="WarrantyExceptionApproval"
+    <moqui.security.user.NotificationTopic topic="WarrantyExceptionApproval" digestDefault="Y"
             linkTemplate="/qapps/CustomerService/Returns/WarrantyAssessment?requestId=${requestId}"/>
     <!-- Sales P8 review (the chargeable repair's handoff; the user's call of Nov 13, 2026): Sales made a claim's repair estimate
         (Mantle's SalesRepairQuoted, to the claim's assignee or queue) opens the claim's assessment, whose Sales quotes box shows it -->

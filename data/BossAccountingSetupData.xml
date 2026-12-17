@@ -567,22 +567,22 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
         </authz>
     </artifactGroups>
-    <moqui.security.user.NotificationTopic topic="BillApproval"
+    <moqui.security.user.NotificationTopic topic="BillApproval" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Payables/BillDetail?recordId=${invoiceId}"/>
-    <moqui.security.user.NotificationTopic topic="BillHoldRelease"
+    <moqui.security.user.NotificationTopic topic="BillHoldRelease" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Payables/BillDetail/Holds?recordId=${invoiceId}"/>
-    <moqui.security.user.NotificationTopic topic="BudgetOverride"
+    <moqui.security.user.NotificationTopic topic="BudgetOverride" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Budgets/BudgetControls?budgetCommitmentId=${budgetCommitmentId}"/>
-    <moqui.security.user.NotificationTopic topic="PaymentRunApproval"
+    <moqui.security.user.NotificationTopic topic="PaymentRunApproval" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Payables/PaymentRunDetail?paymentRunId=${paymentRunId}&amp;organizationPartyId=${organizationPartyId}"/>
-    <moqui.security.user.NotificationTopic topic="CreditHoldRelease"
+    <moqui.security.user.NotificationTopic topic="CreditHoldRelease" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Records/OrderDetail?orderId=${orderId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="RecurringInvoiceFailed"
             linkTemplate="/qapps/Accounting/Receivables/RecurringInvoices?organizationPartyId=${organizationPartyId}&amp;previewScheduleId=${invoiceScheduleId}"/>
     <!-- impl-manufacturing P15 (F69): Manufacturing's cost review opens Accounting's cost close of the run -->
-    <moqui.security.user.NotificationTopic topic="ProductionCostReview"
+    <moqui.security.user.NotificationTopic topic="ProductionCostReview" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Inventory/ProductionCostClose?workEffortId=${workEffortId}&amp;organizationPartyId=${organizationPartyId}"/>
-    <moqui.security.user.NotificationTopic topic="PaymentValidation" linkTemplate="/qapps/Accounting/Payments/PaymentDetail?paymentId=${paymentId}&amp;organizationPartyId=${organizationPartyId}"/>
+    <moqui.security.user.NotificationTopic topic="PaymentValidation" digestDefault="Y" linkTemplate="/qapps/Accounting/Payments/PaymentDetail?paymentId=${paymentId}&amp;organizationPartyId=${organizationPartyId}"/>
     <!-- mr-pass impl-shop P5 (X4, F15; design-accounting treasury): the payment operator releases an order's Payment hold
         (OrderHoldType OhtPayment: a capture that failed, or an amount or account mismatch after placement), which Commerce
         shows; Mantle seeds PAYMENT_HOLD_RELEASE with its ADMIN grant -->
