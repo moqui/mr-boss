@@ -73,7 +73,7 @@ feature("an operator reports a robot fault on line A with a maintenance request;
         return {
             downtimePage: asUser(users.operate, () => page("WorkCenters/Downtime", {facilityId: ids.lineId})),
             requestPage: asUser(users.supervise, () => page("WorkCenters/RequestDetail", {requestId: requested.requestId})),
-            // EquipmentDetail's availability (its render is ManufacturingWorkCenters')
+            // EquipmentDetail's availability (its render is ManufacturingWorkCentersUsable's)
             equipment: asUser(users.operate, () =>
                 invoke("ironstone.manufacturing.WorkCenterServices.get#Equipment", {assetId: robotId})
             )

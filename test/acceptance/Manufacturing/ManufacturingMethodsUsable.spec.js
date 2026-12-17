@@ -3,8 +3,9 @@
 // Mantle verb or the shared method screens' layer with the Manufacturing context. A routing from two operation templates, one
 // with a published instruction; a BOM of DEMO_1_1 consuming at the second operation; the engineer's release refused and
 // requested, the approver's release from Approvals; released lines kept and a change staged as a draft; where used with the
-// kit read only; a CSV import of two versions with one bad unit; and the pages that show them.
-// Run: ./moq accept mr-boss --spec ManufacturingMethods
+// kit read only; a CSV import of two versions with one bad unit; and the pages that show them. A replayed demo standard, the
+// template copy choices and New BOM's disabled reason are the regression ManufacturingMethods.
+// Run: ./moq accept mr-boss --spec ManufacturingMethodsUsable
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const access = "ironstone.manufacturing.AccessServices.",
@@ -25,29 +26,6 @@ spec({
         ec.message.clearErrors()
         login("john.doe")
         ec.artifactExecution.enableAuthz()
-    }
-})
-
-feature("replaying a demo standard preserves the routing approval and its dependency at the release boundary", {
-    when() {
-        const standard = "mantle.work.method.RoutingOperationStandard"
-        const date = system(() => {
-            const row = find(standard, {routingOperationStandardId: "BOSS_MFG_STD_A_10"})[0]
-            invoke("store#" + standard, row)
-            return row.fromDate
-        })
-        return as(users.method, () => {
-            const detail = asOfDate => invoke(R + "get#RoutingDetail", {workEffortId: ids.routingId, asOfDate})
-            return {before: detail(new Date(Number(date) - 1)), at: detail(date)}
-        })
-    },
-    then({before, at}) {
-        before.releasedOperationRows.length == 0
-        at.releasedOperationRows.length == 2
-        at.releasedOperationRows[0].routingOperationStandardId == "BOSS_MFG_STD_A_10"
-        at.releasedOperationRows[1].routingOperationStandardId == "BOSS_MFG_STD_A_20"
-        at.releasedOperationRows[1].predecessorWorkEffortIds == at.releasedOperationRows[0].workEffortId
-        at.releasedOperationRows[0].workEffortName == "Assemble"
     }
 })
 

@@ -551,7 +551,7 @@ function shopFloorFixture(prefix) {
     const revision = runId => Number(find("mantle.work.effort.WorkEffort", {workEffortId: runId}).one().productionRevision || 0)
     const templateId = ids.templateIds[0]
     const fasten = "fasten the four screws"
-    // the instruction in effect; ManufacturingMethods publishes its own on the same template, so publish again when that
+    // the instruction in effect; ManufacturingMethodsUsable publishes its own on the same template, so publish again when that
     // one is in effect
     const current = system(() =>
         Array.from(

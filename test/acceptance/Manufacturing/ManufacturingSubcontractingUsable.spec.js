@@ -8,7 +8,7 @@
 // and links, the planner's refusal, a second conversion, the prices by reader, the dispatch, output receipt, acceptance,
 // accrual and bill match are Mantle's ProductionSubcontract spec; SupplyPlanning's other renders are ManufacturingPlanning's. The
 // run is this spec's (setupSpec), of the demo's released method.
-// Run: ./moq accept mr-boss --spec ManufacturingSubcontracting
+// Run: ./moq accept mr-boss --spec ManufacturingSubcontractingUsable
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const P = "mantle.work.ProductionServices.",

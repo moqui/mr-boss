@@ -6,7 +6,7 @@
 // terminal twin previews and applies a move of run 3's Test; Reschedule on WorkOrderDetail's Operations previews a move.
 // The runs are ManufacturingSpecLib's scheduleFixture ("Schedule spec"), placed on a Monday a week or more on. Refusals
 // and the other organization are ManufacturingAccess's P12 section; the rules (an offline time's preview among them) are
-// mr-mantle's ProductionSchedule, and FacilityDetail's offline section is ManufacturingWorkCenters' but for the move it
+// mr-mantle's ProductionSchedule, and FacilityDetail's offline section is ManufacturingWorkCentersUsable's but for the move it
 // previews here; the schedule's snapshot link is the regression ManufacturingSchedule.
 // Run: ./moq accept mr-boss --spec ManufacturingScheduleUsable
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")

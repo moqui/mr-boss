@@ -5,7 +5,7 @@
 // see, through the calls the screens make after the Manufacturing access check. The Mantle calls run with artifact
 // authorization disabled, as a screen's transition inherits it: they check their own permissions. The rate's cost authority,
 // the unchanged people capacity and get#WorkCenter's rate by reader are mr-mantle's WorkCenters spec.
-// Run: ./moq accept mr-boss --spec ManufacturingWorkCenters
+// Run: ./moq accept mr-boss --spec ManufacturingWorkCentersUsable
 const lib = ec.resource.script("component://mr-boss/test/Manufacturing/ManufacturingSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const access = "ironstone.manufacturing.AccessServices."
