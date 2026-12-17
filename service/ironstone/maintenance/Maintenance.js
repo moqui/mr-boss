@@ -385,10 +385,8 @@ const enumIds = enumTypeId =>
     Array.from(find("moqui.basic.Enumeration").condition("enumTypeId", enumTypeId).selectField("enumId").list()).map(
         row => row.enumId
     )
-const partyLabel = partyId => {
-    const row = partyId ? one("mantle.party.PartyDetail", {partyId}) : null
-    return row ? row.organizationName || [row.firstName, row.lastName].filter(Boolean).join(" ") || partyId : partyId || ""
-}
+// a party's name, another user's personal contact by its ID (EntityLib partyName)
+const partyLabel = partyId => lib.partyName(partyId)
 // The organizations a warrantor or an agency may be, by name, searched in the query: an organization no user keeps private, and
 // of the internal organizations only the scope's (another organization's people and private contacts are never offered).
 function organizationPartyOptions(userScope, term, selected) {

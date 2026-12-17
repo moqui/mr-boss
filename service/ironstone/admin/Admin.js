@@ -192,14 +192,8 @@ function required(userScope = scope()) {
 const administers = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
 const isInternal = partyId => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"})
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
-function partyName(partyId) {
-    if (!partyId) return ""
-    const organization = one("mantle.party.Organization", {partyId})
-    if (organization?.organizationName) return organization.organizationName
-    const person = one("mantle.party.Person", {partyId})
-    const name = person ? [person.firstName, person.lastName].filter(Boolean).join(" ") : ""
-    return name || partyId
-}
+// a party's name, another user's personal contact by its ID (EntityLib partyName)
+const partyName = partyId => lib.partyName(partyId)
 // The internal organizations the user administers: theirs, or every one for the administrator with none active.
 function organizationIds(userScope) {
     if (userScope.ownerIds) return userScope.ownerIds

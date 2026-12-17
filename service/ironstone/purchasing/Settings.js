@@ -14,13 +14,8 @@ const current = lib.active
 const yesNo = value => (value === "Y" ? "Yes" : value === "N" ? "No" : "")
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const number = value => (value == null ? "" : String(Number(String(value))))
-function partyName(partyId) {
-    if (!partyId) return ""
-    const organization = one("mantle.party.Organization", {partyId})
-    if (organization?.organizationName) return organization.organizationName
-    const person = one("mantle.party.Person", {partyId})
-    return (person ? [person.firstName, person.lastName].filter(Boolean).join(" ") : "") || partyId
-}
+// a party's name, another user's personal contact by its ID (EntityLib partyName)
+const partyName = partyId => lib.partyName(partyId)
 function settingsScope(write = false) {
     const userScope = purchasing.required()
     if (!userScope.capabilities.settings) denied("PERMISSION_DENIED", ec.l10n.localize("Purchasing settings are not available"))

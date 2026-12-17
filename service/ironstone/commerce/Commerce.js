@@ -138,14 +138,8 @@ const hasRole = (partyId, roleTypeId) => !!partyId && !!one("mantle.party.PartyR
 const isInternal = partyId => hasRole(partyId, "OrgInternal")
 const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
-function partyName(partyId) {
-    if (!partyId) return ""
-    const organization = one("mantle.party.Organization", {partyId})
-    if (organization?.organizationName) return organization.organizationName
-    const person = one("mantle.party.Person", {partyId})
-    const name = person ? [person.firstName, person.lastName].filter(Boolean).join(" ") : ""
-    return name || partyId
-}
+// a party's name, another user's personal contact by its ID (EntityLib partyName)
+const partyName = partyId => lib.partyName(partyId)
 // The internal organizations a store may belong to: the user's (null for every one).
 function vendorIds(userScope) {
     if (userScope.ownerIds) return userScope.ownerIds
