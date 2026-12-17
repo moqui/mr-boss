@@ -215,7 +215,8 @@ function eventLine(event, hasDetails) {
     const lasts = event.allDay ? (end && plusDays(end.substring(0, 10), -1) > start.substring(0, 10) ? plusDays(end.substring(0, 10), -1) : null) : end
     const at = {weekday: start ? format(Date.parse(start.substring(0, 10) + 'T12:00:00Z'), 'EEE', 'UTC') : null, start: event.allDay ? start.substring(0, 10) : start, end: lasts, allDay: !!event.allDay}
     if (event.freeBusyOnly) return compact({title: 'Busy', busyOnly: true, ...at})
-    return compact({eventId: isEvent ? event.workEffortId : null, kind: event.kind === 'event' ? null : event.kind, title: plain(event.title, 120), ...at,
+    return compact({eventId: isEvent ? event.workEffortId : null, kind: event.kind === 'event' || event.projectionId ? null : event.kind, title: plain(event.title, 120),
+        calendar: event.projectionId ? plain(event.projectionTitle, 80) : null, ...at,
         repeats: !!event.recurring, instanceStart: isEvent && event.recurring ? event.instanceStart : null, where: given(event.location) ? plain(event.location, 120) : null,
         there: event.homeStart && event.homeZone ? `${event.homeStart}${event.homeEnd ? ' to ' + event.homeEnd : ''} in ${event.homeZone}` : null,
         yourAnswer: ANSWER[event.partyStatusId] && !event.isOrganizer ? ANSWER[event.partyStatusId] : null, yours: !!event.isOrganizer, mayChange: !!event.canEdit,
@@ -242,7 +243,7 @@ function read(p) {
     const to = given(p.to) ? dayOf(p.to, 'to') : plusDays(from, 6), days = daysBetween(from, to)
     if (days < 0 || days >= MAX_DAYS) throw refused(`to is the last day to read, from the first and at most ${MAX_DAYS} days`)
     const text = given(p.search) ? plain(p.search, 100) : null
-    const own = place.search ? setupOf() : null, calendars = own ? list(own.calendarList) : []
+    const own = place.search ? setupOf() : null, calendars = own ? list(own.calendarList) : [], projected = own ? list(own.projectionList) : []
     const ids = (shown) => calendars.filter((calendar) => !!calendar.shown === shown).map((calendar) => calendar.calendarId)
     const about = {note: NOTE, zone: zoneName(), now: format(Number(ec.user.nowTimestamp), 'EEE ' + WALL)}
     if (text && place.search) {
@@ -252,14 +253,16 @@ function read(p) {
             hint: 'Read the day of one for its times as they are now.'}
     }
     const out = held(() => place.events({start: from, end: to, calendarIds: ids(true), hiddenCalendarIds: ids(false), showDeclined: !!own?.defaults?.showDeclined,
-        showTasks: ec.context.get('showTasks') === 'Y' || !given(ec.context.get('showTasks')) && !!own?.defaults?.showTasks})) || {}
+        showTasks: ec.context.get('showTasks') === 'Y' || !given(ec.context.get('showTasks')) && !!own?.defaults?.showTasks,
+        projectionIds: projected.filter((one) => one.shown).map((one) => one.projectionId)})) || {}
     const all = list(out.eventList).filter((event) => !text || [event.title, event.location].some((part) => String(part || '').toLowerCase().includes(text.toLowerCase())))
         .sort((a, b) => String(a.start) < String(b.start) ? -1 : String(a.start) > String(b.start) ? 1 : 0)
     const page = Math.max(1, Number(p.page) || 1), shown = all.slice((page - 1) * PAGE, page * PAGE)
     const missed = [...list(out.failedSources).map((name) => plain(name, 60)), ...list(own?.failedSources).map((name) => plain(name, 60))]
     return {...about, from, to, events: shown.map((event) => eventLine(event, !!place.summary)), ...(all.length > page * PAGE ? {more: all.length - page * PAGE, nextPage: page + 1} : {}),
         ...(missed.length ? {notRead: missed, hint: 'These parts could not be read: say that the answer may lack some.'} : {}),
-        ...(own?.secondTimeZone ? {secondZone: own.secondTimeZone} : {}), ...(own && page === 1 ? {calendars: calendars.slice(0, 40).map((calendar) => compact({calendarId: calendar.calendarId, name: plain(calendar.calendarName, 80), off: !calendar.shown, busyOnly: !!calendar.freeBusyOnly, mayAdd: !!calendar.canAdd, default: calendar.calendarId === own.defaultCalendarId}))} : {})}
+        ...(own?.secondTimeZone ? {secondZone: own.secondTimeZone} : {}), ...(own && page === 1 ? {calendars: calendars.slice(0, 40).map((calendar) => compact({calendarId: calendar.calendarId, name: plain(calendar.calendarName, 80), off: !calendar.shown, busyOnly: !!calendar.freeBusyOnly, mayAdd: !!calendar.canAdd, default: calendar.calendarId === own.defaultCalendarId}))
+            .concat(projected.map((one) => compact({name: plain(one.title, 80), off: !one.shown, readOnly: true})))} : {})}
 }
 
 // ===== calendar_free =====

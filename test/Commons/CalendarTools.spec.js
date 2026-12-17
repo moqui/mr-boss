@@ -41,6 +41,21 @@ spec({
     },
 })
 
+feature("the calendars that an app computes are read when the user has them on, and named when off", {
+    when() {
+        const read = (chosen) => { ec.user.setPreference("CALENDAR_PROJECTIONS", chosen); return tool("calendar_read", { from: day(-30), to: day(31) }) }
+        const off = read(""), on = read("MarketingCampaigns"), name = (off.calendars || []).find((one) => one.readOnly)?.name
+        ec.user.setPreference("CALENDAR_PROJECTIONS", null)
+        return { off, on, name }
+    },
+    then({ off, on, name }) {
+        !!name && off.events.every((event) => !event.calendar) && off.calendars.filter((one) => one.readOnly).every((one) => one.off)
+        const made = on.events.filter((event) => event.calendar)
+        made.length > 0 && made.every((event) => event.title && event.start && !event.eventId && !event.mayChange)
+        on.calendars.some((one) => one.readOnly && !one.off && one.name === made[0].calendar)
+    },
+})
+
 feature("each calendar offers the tools its transitions serve, and reads its own days", {
     when() {
         const at = { commons: page, project: "/apps/Projects/Projects/ProjectDetail/Plan/Calendar?workEffortId=IRON", marketing: "/apps/Marketing/Calendar",
