@@ -12,6 +12,9 @@ const planningTypes = ["FcTpWarehouse", "FcTpPlant"]
 const openStates = ["PssProposed", "PssPartial"]
 const choiceLimit = 30
 const ruleLimit = 500
+// the rules read to find those below minimum, before the list's cap (Big-Reviews1 3.5)
+const belowScanLimit = 5000
+const idChunk = 500
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const blank = value => value == null || String(value).trim() === ""
 const yes = value => value === true || value === "true" || value === "Y"
@@ -130,8 +133,9 @@ function planContext(p) {
 
 // ===== reorder rules =====
 // find#ReorderRules: the reorder rules (ProductFacility rows) at the facilities of the user's organizations, filtered by
-// product, facility, a supplier with a purchase price of the product, below minimum (available stock under the minimum)
-// and snoozed, with their product and facility names, stock, method, snooze and supplier; at most 500, paged.
+// product, facility, a supplier with a purchase price of the product, below minimum (the facility owner's available to
+// promise under the minimum, Mantle's get#ReorderStates) and snoozed, with their product and facility names, stock available
+// and on hand, method, snooze and supplier; at most 500, paged, the below-minimum filter applied before that cap.
 function findRules(p) {
     const userScope = replenishmentScope()
     const factory = ec.entity.conditionFactory
@@ -154,39 +158,32 @@ function findRules(p) {
         query = query.condition("productId", "in", productIds.length ? productIds : ["_NA_"])
     }
     if (yes(p.snoozedOnly)) query = query.condition("snoozeThruDate", "greater-than", ec.user.nowTimestamp)
-    const ruleRows = Array.from(query.orderBy("facilityId").orderBy("productId").limit(ruleLimit).list())
+    // below minimum is decided by the stock, so it filters before the cap: the rules read are more than the list's
+    const belowOnly = yes(p.belowMinimum)
+    const scanLimit = belowOnly ? belowScanLimit : ruleLimit
+    const ruleRows = Array.from(query.orderBy("facilityId").orderBy("productId").limit(scanLimit).list())
     const productIds = Array.from(new Set(ruleRows.map(row => row.productId)))
-    const products = new Map(
-        productIds.length
-            ? Array.from(find("mantle.product.Product").condition("productId", "in", productIds).list()).map(row => [
-                  row.productId,
-                  row
-              ])
-            : []
-    )
-    // available stock by facility and product, in one query
-    const available = new Map()
-    if (productIds.length)
-        for (const asset of Array.from(
-            find("mantle.product.asset.Asset")
-                .condition("productId", "in", productIds)
-                .condition("facilityId", "in", Array.from(new Set(ruleRows.map(row => row.facilityId))))
-                .condition("statusId", "AstAvailable")
-                .selectField("productId,facilityId,availableToPromiseTotal")
-                .list()
-        )) {
-            const key = asset.facilityId + "|" + asset.productId
-            available.set(key, (available.get(key) || toDecimal(0)).add(dec(asset.availableToPromiseTotal)))
-        }
+    // read 500 ids a query: a database may refuse a longer IN list (Oracle takes 1,000)
+    const products = new Map()
+    for (let start = 0; start < productIds.length; start += idChunk)
+        for (const row of find("mantle.product.Product")
+            .condition("productId", "in", productIds.slice(start, start + idChunk))
+            .list())
+            products.set(row.productId, row)
+    // the facility owner's available to promise, which decides below minimum, and its stock on hand (Mantle's
+    // get#ReorderStates, as Warehouse reads them; Big-Reviews1 3.5)
+    const stateRows = ruleRows.length
+        ? Array.from(call("mantle.facility.ReorderRuleServices.get#ReorderStates", {rules: ruleRows}).stateRows || [])
+        : []
     const facilityNames = new Map(facilities.map(row => [row.facilityId, row.facilityName || row.facilityId]))
     const methods = new Map(
         rows("moqui.basic.Enumeration", {enumTypeId: "ReorderMethod"}).map(row => [row.enumId, row.description || row.enumId])
     )
     const now = lib.ms(ec.user.nowTimestamp)
-    let listed = ruleRows.map(row => {
+    let listed = ruleRows.map((row, index) => {
         const product = products.get(row.productId)
-        const stock = available.get(row.facilityId + "|" + row.productId) || toDecimal(0)
-        const below = row.minimumStock != null && stock.compare(dec(row.minimumStock)) < 0
+        const state = stateRows[index] || {}
+        const below = state.belowMinimum === true
         const snoozed = row.snoozeThruDate != null && lib.ms(row.snoozeThruDate) > now
         return {
             productId: row.productId,
@@ -200,7 +197,8 @@ function findRules(p) {
             daysToShip: row.daysToShip,
             reorderMethodEnumId: row.reorderMethodEnumId || null,
             reorderMethodText: row.reorderMethodEnumId ? methods.get(row.reorderMethodEnumId) || row.reorderMethodEnumId : "",
-            availableQuantity: text(stock),
+            availableQuantity: text(state.availableToPromise),
+            quantityOnHand: text(state.quantityOnHand),
             below,
             snoozed,
             snoozeThruDate: snoozed ? row.snoozeThruDate : null,
@@ -211,11 +209,13 @@ function findRules(p) {
             lastUpdatedStamp: row.lastUpdatedStamp
         }
     })
-    if (yes(p.belowMinimum)) listed = listed.filter(row => row.below)
+    if (belowOnly) listed = listed.filter(row => row.below)
+    const truncated = ruleRows.length >= scanLimit || listed.length > ruleLimit
+    listed = listed.slice(0, ruleLimit)
     const reorderOptions = rows("moqui.basic.Enumeration", {enumTypeId: "ReorderMethod"})
         .sort((a, b) => Number(a.sequenceNum || 0) - Number(b.sequenceNum || 0))
         .map(row => ({value: row.enumId, label: row.description || row.enumId}))
-    return Object.assign({truncated: ruleRows.length >= ruleLimit, reorderOptions}, lib.pageList(listed, p, "ruleList"))
+    return Object.assign({truncated, reorderOptions}, lib.pageList(listed, p, "ruleList"))
 }
 
 // ===== Home =====

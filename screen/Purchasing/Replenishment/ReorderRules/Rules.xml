@@ -218,7 +218,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="availableQuantity" align="right">
-                                <default-field title="Available">
+                                <default-field title="Available" tooltip="Available to promise of the facility's owner: below the minimum is below it">
+                                    <display format="#,##0.###"/>
+                                </default-field>
+                            </field>
+                            <field name="quantityOnHand" align="right">
+                                <default-field title="On hand" tooltip="The facility owner's stock on hand, held stock included">
                                     <display format="#,##0.###"/>
                                 </default-field>
                             </field>

@@ -612,17 +612,14 @@ function productScope(p) {
     checkRecord("product", p.productId)
     return listScope(p)
 }
-// the product's facility levels in the user's facilities, beside what is on hand there
+// the product's facility levels in the user's facilities, beside the facility owner's stock there: available to promise,
+// which decides below minimum, and on hand (Mantle's get#ReorderStates, as Purchasing reads them; Big-Reviews1 3.5)
 function replenishment(p) {
     const {facilityIds} = productScope(p)
     const policies = Array.from(scoped(find("mantle.facility.ProductFacility", {productId: p.productId}), facilityIds).list())
-    const onHand = new Map(
-        Array.from(
-            scoped(find("mantle.product.asset.AssetQuantitySummary", {productId: p.productId}), facilityIds)
-                .selectField("facilityId,quantityOnHandTotal")
-                .list()
-        ).map(row => [row.facilityId, number(row.quantityOnHandTotal)])
-    )
+    const stateRows = policies.length
+        ? Array.from(call("mantle.facility.ReorderRuleServices.get#ReorderStates", {rules: policies}).stateRows || [])
+        : []
     const facilities = namesOf(
         "mantle.facility.Facility",
         "facilityId",
@@ -635,8 +632,8 @@ function replenishment(p) {
         "description",
         policies.map(row => row.reorderMethodEnumId)
     )
-    const levelRows = policies.map(row => {
-        const quantity = onHand.get(row.facilityId) ?? 0
+    const levelRows = policies.map((row, index) => {
+        const state = stateRows[index] || {}
         const minimum = number(row.minimumStock)
         return {
             facilityId: row.facilityId,
@@ -646,9 +643,10 @@ function replenishment(p) {
             reorderQuantity: number(row.reorderQuantity),
             reorderMethodText: methods.get(row.reorderMethodEnumId) || "",
             daysToShip: number(row.daysToShip),
-            quantityOnHand: quantity,
-            levelText: minimum == null ? L("No minimum") : quantity < minimum ? L("Below minimum") : L("At or above minimum"),
-            levelColor: minimum == null ? "grey" : quantity < minimum ? "warning" : "positive"
+            availableToPromise: number(state.availableToPromise) ?? 0,
+            quantityOnHand: number(state.quantityOnHand) ?? 0,
+            levelText: minimum == null ? L("No minimum") : state.belowMinimum ? L("Below minimum") : L("At or above minimum"),
+            levelColor: minimum == null ? "grey" : state.belowMinimum ? "warning" : "positive"
         }
     })
     const locations = Array.from(
