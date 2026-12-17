@@ -48,6 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
         </keymap>
         <!-- Big-Reviews1 6.2 (Joins D-9): the result of a catalog import -->
         <notification-topic topic="CatalogImportResult"/>
+        <!-- Big-Reviews1 6.3 (Easy-Wins B-2): Assist's chip for the products-catalog-import skill -->
+        <assist-prompt label="Why did rows fail?" text="Group this import's failing rows by cause, and say how to fix each"
+                screen="Products/ProductImport" sequence="60"/>
     </shell-providers>
     <widgets><subscreens-panel id="products-panel" type="popup"/></widgets>
 </screen>
