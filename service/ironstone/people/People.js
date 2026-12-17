@@ -99,11 +99,8 @@ function organizationName(partyId) {
     const organization = partyId ? one("mantle.party.Organization", {partyId}) : null
     return organization?.organizationName || partyId || ""
 }
-function personName(partyId) {
-    const person = partyId ? one("mantle.party.Person", {partyId}) : null
-    const name = person ? [person.firstName, person.lastName].filter(Boolean).join(" ") : ""
-    return name || partyId || ""
-}
+// a person's name, another user's personal contact by its ID (EntityLib partyName)
+const personName = partyId => lib.partyName(partyId)
 const employerIds = userScope => Array.from(userScope.people.organizationPartyIds || [])
 const unitIds = userScope => employerIds(userScope).concat(Array.from(userScope.people.unitPartyIds || []))
 // Organizations as options, by name, searched in the query ignoring case.

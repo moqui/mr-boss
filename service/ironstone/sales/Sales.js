@@ -344,16 +344,10 @@ recordKinds.orderDocument = {
     read: (userScope, orderId) => recordKinds.quote.read(userScope, orderId) || recordKinds.order.read(userScope, orderId)
 }
 // ===== end of P11 =====
-// A party's name for a label: the organization's name or the person's.
+// A party's name for a label: the organization's name or the person's, else its pseudo ID; another user's personal contact
+// by its pseudo ID (EntityLib partyName).
 function partyLabel(party) {
-    if (!party) return ""
-    const detail = one("mantle.party.PartyDetail", {partyId: party.partyId})
-    return (
-        detail?.organizationName ||
-        [detail?.firstName, detail?.lastName].filter(Boolean).join(" ") ||
-        party.pseudoId ||
-        party.partyId
-    )
+    return party ? lib.partyName(party.partyId, {pseudoId: true}) : ""
 }
 const recordUrl = (kind, recordId, linkBase = mountRoots.Sales.linkBase) =>
     "/qapps" +
