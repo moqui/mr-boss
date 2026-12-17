@@ -1468,14 +1468,14 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="store" noun="FlowTransition">
-        <description>Adds or renames a move of a flow between WorkEffort statuses (StatusFlowTransition), or with remove Y
+        <description>Adds or renames a move of a flow between WorkEffort statuses (StatusFlowTransition), or with remove (Y or true)
             takes it out. For the Projects managers.</description>
         <in-parameters>
             <parameter name="statusFlowId" required="true"/>
             <parameter name="statusId" required="true"/>
             <parameter name="toStatusId" required="true"/>
             <parameter name="transitionName"/>
-            <parameter name="remove"/>
+            <parameter name="remove" type="Boolean"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -1488,7 +1488,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.entity.find('moqui.basic.StatusFlow').condition('statusFlowId', statusFlowId).one() == null) { ec.message.addError(ec.resource.expand('No flow ${statusFlowId}', '', {statusFlowId})); return }
             const pk = {statusFlowId: statusFlowId, statusId: statusId, toStatusId: toStatusId}
             const existing = ec.entity.find('moqui.basic.StatusFlowTransition').condition(pk).one()
-            if (remove === 'Y') {
+            if (remove) {
                 if (existing != null) existing.delete()
                 message = ec.resource.expand('${from} to ${to} taken out', '', {from: from.description, to: to.description})
                 return
