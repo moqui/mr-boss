@@ -164,6 +164,16 @@ const hasRole = (partyId, roleTypeId) => !!partyId && !!one("mantle.party.PartyR
 const isInternal = partyId => hasRole(partyId, "OrgInternal")
 const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
+// A picker's term in its find, before the limit: any of the fields contains it, ignoring case (no condition without a term)
+const termCondition = (term, fields) => {
+    const factory = ec.entity.conditionFactory
+    return term
+        ? factory.makeCondition(
+              fields.map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+              "or"
+          )
+        : null
+}
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const queueName = requestCategoryId =>
     requestCategoryId ? one("mantle.request.RequestCategory", {requestCategoryId})?.description || requestCategoryId : ""
@@ -906,6 +916,7 @@ const choiceSources = {
         for (const row of find("mantle.request.support.CaseRequest")
             .condition("requestId", "in", requestIds)
             .condition("statusId", "in", ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"])
+            .condition(termCondition(term, ["requestId", "requestName"]))
             .orderBy("-requestDate")
             .limit(choiceLimit)
             .list()) {
@@ -914,8 +925,7 @@ const choiceSources = {
             } catch (error) {
                 continue
             }
-            const label = row.requestId + " · " + (row.requestName || "")
-            if (!term || label.toLowerCase().includes(term.toLowerCase())) options.push({value: row.requestId, label})
+            options.push({value: row.requestId, label: row.requestId + " · " + (row.requestName || "")})
         }
         return options
     },
@@ -939,14 +949,13 @@ choiceSources.customerOrders = (userScope, term, selected, p) => {
     for (const row of find("mantle.order.OrderHeaderAndPart")
         .condition("customerPartyId", p.customerPartyId)
         .condition("vendorPartyId", "in", vendorIds(userScope))
+        .condition(termCondition(term, ["orderId", "orderName"]))
         .selectField("orderId,orderName")
         .distinct(true)
         .orderBy("-orderId")
         .limit(choiceLimit)
-        .list()) {
-        const label = row.orderId + (row.orderName ? " · " + row.orderName : "")
-        if (!term || label.toLowerCase().includes(term.toLowerCase())) options.push({value: row.orderId, label})
-    }
+        .list())
+        options.push({value: row.orderId, label: row.orderId + (row.orderName ? " · " + row.orderName : "")})
     return options
 }
 // P10: an order's lines for a proposed change, after the order's check: each with its product and quantities in words
@@ -1059,14 +1068,13 @@ choiceSources.returnOrders = (userScope, term, selected, p) => {
         .condition("customerPartyId", p.customerPartyId)
         .condition("vendorPartyId", "in", vendorIds(userScope))
         .condition("partStatusId", "in", ["OrderApproved", "OrderSent", "OrderCompleted"])
+        .condition(termCondition(term, ["orderId", "orderName"]))
         .selectField("orderId,orderName,placedDate")
         .orderBy("-placedDate")
         .limit(choiceLimit)
-        .list()) {
-        const label = row.orderId + (row.orderName ? " · " + row.orderName : "")
-        if ((!term || label.toLowerCase().includes(term.toLowerCase())) && !options.some(option => option.value === row.orderId))
-            options.push({value: row.orderId, label})
-    }
+        .list())
+        if (!options.some(option => option.value === row.orderId))
+            options.push({value: row.orderId, label: row.orderId + (row.orderName ? " · " + row.orderName : "")})
     return options
 }
 choiceSources.returnAssignees = (userScope, term, selected) => {
@@ -1138,10 +1146,12 @@ choiceSources.customerAssets = (userScope, term, selected, p) => {
             .list()
     ).map(row => row.orderId)
     if (!orderIds.length) return []
+    // the term on the asset's serial and lot and the issuance's order, in the find
     const issued = Array.from(
-        find("mantle.product.issuance.AssetIssuance")
+        find("mantle.product.issuance.AssetAndIssuance")
             .condition("orderId", "in", orderIds)
             .condition("assetId", "is-not-null", null)
+            .condition(termCondition(term, ["serialNumber", "lotId", "orderId"]))
             .orderBy("-issuedDate")
             .limit(200)
             .list()
@@ -1158,7 +1168,7 @@ choiceSources.customerAssets = (userScope, term, selected, p) => {
             (product?.productName || asset.productId || "") +
             " · order " +
             issuance.orderId
-        if (!term || label.toLowerCase().includes(term.toLowerCase())) options.push({value: asset.assetId, label})
+        options.push({value: asset.assetId, label})
         if (options.length >= choiceLimit) break
     }
     return options
@@ -1168,15 +1178,14 @@ choiceSources.serviceAgreements = (userScope, term, selected, p) => {
     return Array.from(
         find("mantle.party.agreement.Agreement", {agreementTypeEnumId: "AgrService", otherPartyId: p.customerPartyId})
             .condition("organizationPartyId", "in", vendorIds(userScope))
+            .condition(termCondition(term, ["agreementId", "description"]))
             .orderBy("-fromDate")
             .limit(choiceLimit)
             .list()
-    )
-        .map(row => ({
-            value: row.agreementId,
-            label: row.agreementId + (row.description ? " · " + row.description : "") + " · " + statusText(row.statusId)
-        }))
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+    ).map(row => ({
+        value: row.agreementId,
+        label: row.agreementId + (row.description ? " · " + row.description : "") + " · " + statusText(row.statusId)
+    }))
 }
 choiceSources.customerInvoices = (userScope, term, selected, p) => {
     if (!p.customerPartyId || !customerOf(userScope, p.customerPartyId)) return []
@@ -1184,12 +1193,11 @@ choiceSources.customerInvoices = (userScope, term, selected, p) => {
         find("mantle.account.invoice.InvoiceAndOrganization", {toPartyId: p.customerPartyId, direction: "receivable"})
             .condition("organizationPartyId", "in", vendorIds(userScope))
             .condition("fromPartyId", "in", vendorIds(userScope))
+            .condition(termCondition(term, ["invoiceId", "description"]))
             .orderBy("-invoiceDate")
             .limit(choiceLimit)
             .list()
-    )
-        .map(row => ({value: row.invoiceId, label: "Invoice " + row.invoiceId + " · " + statusText(row.statusId)}))
-        .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+    ).map(row => ({value: row.invoiceId, label: "Invoice " + row.invoiceId + " · " + statusText(row.statusId)}))
 }
 // P14: the queues and teams a report may be filtered by: those the user reports on (Reporting.js reportQueues; a manager's,
 // the queues of the teams they manage), of the organization chosen

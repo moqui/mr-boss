@@ -66,6 +66,16 @@ function required(userScope = scope()) {
     return userScope
 }
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
+// A picker's term in its find, before the limit: any of the fields contains it, ignoring case (no condition without a term)
+const termCondition = (term, fields) => {
+    const factory = ec.entity.conditionFactory
+    return term
+        ? factory.makeCondition(
+              fields.map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+              "or"
+          )
+        : null
+}
 function organizationName(partyId) {
     const organization = partyId ? one("mantle.party.Organization", {partyId}) : null
     return organization?.organizationName || partyId || ""
@@ -898,23 +908,15 @@ const choiceSources = {
             ? one("mantle.work.measurement.MeasurementType", {measurementTypeId: p.measurementTypeId})
             : null
         let query = find("moqui.basic.Uom")
+            .condition(termCondition(term, ["uomId", "description", "abbreviation"]))
             .orderBy("description")
-            .limit(choiceLimit * 4)
+            .limit(choiceLimit)
         if (type?.uomTypeEnumId) query = query.condition("uomTypeEnumId", type.uomTypeEnumId)
         else query = query.condition("uomTypeEnumId", "not-in", ["UT_CURRENCY_MEASURE", "UT_TIME_FREQ_MEASURE"])
-        const rows = Array.from(query.list()).filter(
-            row =>
-                !term ||
-                String(row.description || row.uomId)
-                    .toLowerCase()
-                    .includes(term.toLowerCase())
-        )
-        const options = rows
-            .slice(0, choiceLimit)
-            .map(row => ({
-                value: row.uomId,
-                label: (row.description || row.uomId) + (row.abbreviation ? " (" + row.abbreviation + ")" : "")
-            }))
+        const options = Array.from(query.list()).map(row => ({
+            value: row.uomId,
+            label: (row.description || row.uomId) + (row.abbreviation ? " (" + row.abbreviation + ")" : "")
+        }))
         return withSelected(
             options,
             selected,
@@ -1017,12 +1019,11 @@ const choiceSources = {
         const options = Array.from(
             find("mantle.facility.Facility", {ownerPartyId: organizationPartyId})
                 .condition("facilityTypeEnumId", "in", ["FcTpWarehouse", "FcTpWarehouseRoom", "FcTpRetailStore", "FcTpPlant"])
+                .condition(termCondition(term, ["facilityId", "facilityName"]))
                 .orderBy("facilityName")
                 .limit(choiceLimit * 2)
                 .list()
-        )
-            .filter(row => !term || String(row.facilityName || row.facilityId).toLowerCase().includes(term.toLowerCase()))
-            .map(row => ({value: row.facilityId, label: row.facilityName || row.facilityId}))
+        ).map(row => ({value: row.facilityId, label: row.facilityName || row.facilityId}))
         return withSelected(
             options,
             selected,
@@ -1045,16 +1046,19 @@ function chargeOptions(userScope, term, selected, p, kind) {
                     .list()
             ).map(row => row.fromPartyId)
         )
-        options = ids.map(partyId => ({value: partyId, label: partyLabel(partyId)}))
+        options = ids
+            .map(partyId => ({value: partyId, label: partyLabel(partyId)}))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
     } else
         options = Array.from(
             find("mantle.work.effort.WorkEffort", {workEffortTypeEnumId: "WetProject", ownerPartyId: organizationPartyId})
                 .condition("statusId", "not-in", ["WeClosed", "WeCancelled", "WeComplete"])
+                .condition(termCondition(term, ["workEffortId", "workEffortName"]))
                 .orderBy("workEffortName")
-                .limit(choiceLimit * 2)
+                .limit(choiceLimit)
                 .list()
         ).map(row => ({value: row.workEffortId, label: row.workEffortName || row.workEffortId}))
-    options = options.filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase())).slice(0, choiceLimit)
+    options = options.slice(0, choiceLimit)
     return withSelected(
         options,
         selected,
