@@ -135,6 +135,8 @@ along with this software (see the LICENSE.md file). If not, see
         the deny, as an area's. -->
     <artifactGroups artifactGroupId="BOSS_INS_REPORT_AUTHOR" description="Insights: authoring report definitions">
         <artifacts artifactName="org.moqui.report.ReportServices.save#Definition" artifactTypeEnumId="AT_SERVICE"/>
+        <!-- the panels of a dashboard of one's own, saved by save#Definition -->
+        <artifacts artifactName="org.moqui.report.ReportServices.change#DashboardPanels" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.ReportServices.copy#Definition" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.ReportServices.restore#Definition" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.ReportServices.delete#Definition" artifactTypeEnumId="AT_SERVICE"/>
