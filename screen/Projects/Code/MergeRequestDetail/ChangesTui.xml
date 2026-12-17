@@ -42,7 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (!ec.message.hasError()) {
                 const made = ec.service.sync().name('ironstone.projects.CodeServices.comment#MergeRequest').parameters({mergeRequestId: mergeRequestId || '', body: body || '',
                     path: parentCommEventId ? null : (path || null), oldLine: !parentCommEventId && side === 'old' ? number : null,
-                    newLine: !parentCommEventId && side === 'new' ? number : null, lineText: lineText, parentCommEventId: parentCommEventId || null}).call()
+                    newLine: !parentCommEventId && side === 'new' ? number : null, lineText: lineText, parentCommEventId: parentCommEventId || null,
+                    operationKey: operationKey || null}).call()
                 // a comment on a merge request with a public conversation may be held for review
                 if (!ec.message.hasError()) ec.message.addMessage(made?.held ? ec.l10n.localize('Your comment is held for review: it shows here once a moderator approves it')
                     : ec.l10n.localize('Comment added'), made?.held ? 'info' : 'success')
@@ -103,8 +104,9 @@ along with this software (see the LICENSE.md file). If not, see
             lineText: thread.lineText || '', commentsText: Array.from(thread.commentList || []).map((comment) => comment.authorName + ': ' + (comment.bodyFormat === 'html' ? plain(comment.body) : comment.body)).join('\n'),
             mergeRequestId: mergeRequestId}))
         threadOptions = threadList.map((thread) => ({key: thread.communicationEventId, text: thread.where + ' · ' + thread.stateText}))
-        commentValue = {mergeRequestId: mergeRequestId, path: shownPath, lineSide: 'new'}
-        replyValue = {mergeRequestId: mergeRequestId, path: shownPath}
+        // each form's key, so a comment sent again is answered by the first post
+        commentValue = {mergeRequestId: mergeRequestId, path: shownPath, lineSide: 'new', operationKey: 'mrc-' + ec.user.randomString(24)}
+        replyValue = {mergeRequestId: mergeRequestId, path: shownPath, operationKey: 'mrc-' + ec.user.randomString(24)}
         summaryText = fileList.length + ' ' + L('files') + ' · +' + (changes.insertions || 0) + ' -' + (changes.deletions || 0)
     ]]></script></actions>
     <widgets>
@@ -137,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="path"><default-field><hidden/></default-field></field>
                                 <field name="lineSide"><default-field title="Side">
                                     <drop-down><option key="new" text="New (the change)"/><option key="old" text="Old (before)"/></drop-down></default-field></field>
+                                <field name="operationKey"><default-field><hidden/></default-field></field>
                                 <field name="lineNumber"><default-field title="Line number"><text-line size="6"/></default-field></field>
                                 <field name="body"><default-field title="Comment (markdown)"><text-area rows="4" cols="60"/></default-field></field>
                                 <field name="submitButton"><default-field title="Comment"><submit/></default-field></field>
@@ -147,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-single name="ChangesTuiReplyForm" transition="comment" map="replyValue">
                                 <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                 <field name="path"><default-field><hidden/></default-field></field>
+                                <field name="operationKey"><default-field><hidden/></default-field></field>
                                 <field name="parentCommEventId"><default-field title="Thread">
                                     <drop-down><list-options list="threadOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                                 <field name="body"><default-field title="Reply (markdown)"><text-area rows="4" cols="60"/></default-field></field>

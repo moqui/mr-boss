@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="operation">
                                     <default-field title="Action">
-                                        <drop-down allow-empty="true">
+                                        <drop-down>
                                             <option key="store" text="Apply"/>
                                             <option key="expire" text="End existing row"/>
                                         </drop-down>
@@ -133,13 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="fromDate">
-                                    <default-field title="Existing start" tooltip="Required to end a row">
-                                        <date-time/>
-                                    </default-field>
-                                </field>
                                 <field name="thruDate">
-                                    <default-field title="Through">
+                                    <default-field title="Through" tooltip="Apply: when the new row ends, empty for no end. End existing row: when it ends, empty for now.">
                                         <date-time/>
                                     </default-field>
                                 </field>
@@ -160,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                                 <field name="operation">
                                     <default-field title="Action">
-                                        <drop-down allow-empty="true">
+                                        <drop-down>
                                             <option key="store" text="Apply"/>
                                             <option key="expire" text="End existing row"/>
                                         </drop-down>
@@ -181,13 +176,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         </drop-down>
                                     </default-field>
                                 </field>
-                                <field name="fromDate">
-                                    <default-field title="Existing start" tooltip="Required to end a row">
-                                        <date-time/>
-                                    </default-field>
-                                </field>
                                 <field name="thruDate">
-                                    <default-field title="Through">
+                                    <default-field title="Through" tooltip="Apply: when the new row ends, empty for no end. End existing row: when it ends, empty for now.">
                                         <date-time/>
                                     </default-field>
                                 </field>
