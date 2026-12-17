@@ -91,6 +91,9 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Big-Reviews1 6.3 (Easy-Wins B-2): Assist's chip for the purchasing-place-order skill -->
         <assist-prompt label="Check this order" text="Check this purchase order before it is placed, and say where its approval stands"
                 screen="Purchasing/Orders/OrderDetail" entity="mantle.order.OrderHeader" sequence="60"/>
+        <!-- Big-Reviews1 6.3 (Easy-Wins D-10): a supplier's open purchase orders in Comms' ring bar and call when the supplier or one of
+            its contacts rings (Comms' own provider answers the contacts) -->
+        <call-context name="boss.purchasing" service="ironstone.purchasing.OrderServices.get#CallContext"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="purchasing-panel" type="popup"/></widgets>
