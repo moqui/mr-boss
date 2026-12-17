@@ -533,9 +533,12 @@ feature("OrderDetail's and Customer360's Customer Service branches render for th
         const held = asUser(users.agent, () => lib.page("Orders/OrderDetail", {orderId: "BOSS_CS_SO_HELD"}))
         const customer = asUser(users.agent, () => lib.page("Customers/Customer360", {customerPartyId: ids.customerId}))
         const other = asUser(users.agent, () => lib.page("Orders/OrderDetail", {orderId: ids.otherOrderId}))
-        return {held, customer, other}
+        const conversation = asUser(users.agent, () =>
+            lib.page("Customers/Customer360/Conversation", {customerPartyId: ids.customerId, lastStandalone: "true"})
+        )
+        return {held, customer, other, conversation}
     },
-    then({held, customer, other}) {
+    then({held, customer, other, conversation}) {
         held.status == 200
         held.errors == []
         held.output.includes("Order BOSS_CS_SO_HELD")
@@ -550,6 +553,9 @@ feature("OrderDetail's and Customer360's Customer Service branches render for th
         customer.output.includes("Joe Public")
         customer.output.includes("Open cases")
         customer.output.includes("CustomerServiceCustomerTabs")
+        // Big-Reviews1 6.4: the customer's Conversation tab, the chatter of the customer party
+        conversation.status == 200
+        conversation.output.includes('<m-chatter id="CustomerChatter" record-entity="mantle.party.Party" record-id="' + ids.customerId + '"')
         !customer.output.includes("View map")
         !customer.output.includes("AccountingCustomerTabs")
         !customer.output.includes("Customer statement")

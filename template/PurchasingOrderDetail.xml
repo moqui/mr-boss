@@ -705,6 +705,23 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="!po.historyRows.length"/>
                             </box-body-nopad>
                         </container-box>
+                        <!-- Big-Reviews1 6.4 (Joins A1-1): the order's conversation and files, as a sales order has them; the panels
+                            find the order under the user's filters (get#RecordLinkInfo), and an internal note on an order two of
+                            our organizations share is its writer's organization's (Big-Reviews1 2.6) -->
+                        <container-row>
+                            <row-col md="6">
+                                <container-box>
+                                    <box-header title="Conversation"/>
+                                    <box-body><chatter id="PurchaseOrderChatter" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/></box-body>
+                                </container-box>
+                            </row-col>
+                            <row-col md="6">
+                                <container-box>
+                                    <box-header title="Files"/>
+                                    <box-body><record-files id="PurchaseOrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/></box-body>
+                                </container-box>
+                            </row-col>
+                        </container-row>
                     </widgets>
                 </section>
             </widgets>

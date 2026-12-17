@@ -526,6 +526,35 @@ feature("the record folder's versions and files: refused outside the record's fo
     },
 })
 
+// Big-Reviews1 6.4 (Joins A2-01, A2-06): a file of the record's folder previews by its kind after the record's check of its
+// path, an image's picture comes from thumb, a path outside the folder is refused; and the record's files as one zip
+feature("a record folder's file previews by its kind, a path outside the folder is refused, and the files download as one zip", {
+    allowMessageErrors: true,
+    when() {
+        const data = call_("filesData", request)
+        const text = call_("preview", Object.assign({ drivePath: fileNamed(data, "calendar-options.txt").drivePath }, request))
+        const picture = call_("thumb", Object.assign({ drivePath: fileNamed(data, "team-calendar.png").drivePath, size: "64" }, request))
+        const outside = call_("preview", Object.assign({ drivePath: "request/OTHER_REQUEST/content_X/x.txt" }, request))
+        const zip = call_("downloadZip", request)
+        const hidden = call_("downloadZip", { recordEntity: "mantle.party.Party", recordId: "BOSS_TEST_FILES_PRIVATE" })
+        return { text, picture, outside, zip, hidden }
+    },
+    then({ text, picture, outside, zip, hidden }) {
+        text.status == 200
+        text.json.kind == "text"
+        text.json.text.includes("Shared calendar in Commons")
+        text.json.previewLocation === undefined
+        picture.status == 200
+        picture.output.length > 0
+        !picture.output.startsWith("{")
+        outside.status == 400
+        outside.errors.includes("Not a file of this record")
+        zip.status == 200
+        zip.output.startsWith("PK")
+        hidden.status == 400
+    },
+})
+
 // ACC-UI-006: in the terminal a record screen's record-files element loads the app root's RecordFiles panel on its record, as the
 // qvt client does, rather than a placeholder whose browser key followed the focused link
 feature("a record's Files tab in the terminal loads the app's RecordFiles panel on that record", {

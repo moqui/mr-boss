@@ -123,6 +123,60 @@ feature(
     }
 )
 
+// Big-Reviews1 6.4 (Joins A1-1): the order's Files panel lists and reads its issued PDF, which shows the prices, only for a user
+// who sees the order's amounts, as the Documents box withholds it
+feature("the order's Files panel keeps its issued PDF from a reader who does not see amounts; a buyer reads it", {
+    when() {
+        const row = system(() =>
+            ec.service
+                .sync()
+                .name("create#mantle.order.OrderContent")
+                .parameters({
+                    orderId: ids.orderId,
+                    orderContentTypeEnumId: "OctPurchaseOrderIssued",
+                    contentLocation: "dbresource://mantle/content/order-issued/spec/issued.pdf",
+                    contentDate: ec.user.nowTimestamp,
+                    description: "Spec issued order"
+                })
+                .call()
+        )
+        const panel = {recordEntity: "mantle.order.OrderHeader", recordId: ids.orderId}
+        const transition = (user, name, parameters) =>
+            asUser(user, () => {
+                const result = ec.screen
+                    .makeTest()
+                    .rootScreen("component://mr-boss/screen/Purchasing.xml")
+                    .render("RecordFiles/" + name, Object.assign({}, panel, parameters), null)
+                let json = {}
+                try {
+                    json = JSON.parse(String(result.output))
+                } catch (error) {
+                    json = {}
+                }
+                const errors = Array.from(result.errorMessages || []).join(" | ")
+                ec.message.clearErrors()
+                return {json, errors}
+            })
+        const issued = data => (data.json.fileList || []).find(file => file.fileName === "issued.pdf")
+        const buyerList = transition(users.buyer, "filesData", {})
+        const readerList = transition(users.read, "filesData", {})
+        const contentKey = JSON.stringify({orderContentId: row.orderContentId})
+        return {
+            buyerList,
+            readerList,
+            buyerFile: issued(buyerList),
+            readerFile: issued(readerList),
+            readerRead: transition(users.read, "download", {contentKey}).errors
+        }
+    },
+    then({buyerList, readerList, buyerFile, readerFile, readerRead}) {
+        buyerList.json.visible && readerList.json.visible
+        buyerFile != null
+        readerFile == null
+        readerRead.includes("withheld from you")
+    }
+})
+
 feature("an order cancelled straight from draft shows only Draft reached and Cancelled at the end (PUR-UI-003)", {
     when() {
         const orderId = asUser(
