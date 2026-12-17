@@ -5,12 +5,47 @@ const org = "BOSS_ACCT_ORG"
 const supplier = "BOSS_ACCT_SUPPLIER"
 let billId, holdId
 
+// Big-Reviews1 6.5 (Joins C1-5): a bill in two portions, the first with a discount, for the Overview's due schedule
+const schedule = "mantle.account.invoice.InvoiceDueSchedule"
 spec({
     setupSpec() {
         login("john.doe")
+        ec.artifactExecution.disableAuthz()
+        try {
+            for (const [dueScheduleSeqId, days, amount, discountAmount] of [
+                ["91", 10, "40", "2"],
+                ["92", 40, "60", null]
+            ])
+                ec.service
+                    .sync()
+                    .name("create#" + schedule)
+                    .parameters({
+                        invoiceId: "BOSS_ACCT_BILL_REVIEW",
+                        dueScheduleSeqId,
+                        dueDate: ec.l10n.format(new Date(Number(ec.user.nowTimestamp) + days * 86400000), "yyyy-MM-dd"),
+                        amount,
+                        discountAmount,
+                        discountDate: discountAmount
+                            ? ec.l10n.format(new Date(Number(ec.user.nowTimestamp) + 5 * 86400000), "yyyy-MM-dd")
+                            : null
+                    })
+                    .call()
+        } finally {
+            ec.artifactExecution.enableAuthz()
+        }
     },
     cleanupSpec() {
         login("john.doe")
+        ec.artifactExecution.disableAuthz()
+        try {
+            ec.entity
+                .find(schedule)
+                .condition("invoiceId", "BOSS_ACCT_BILL_REVIEW")
+                .condition("dueScheduleSeqId", "in", ["91", "92"])
+                .deleteAll()
+        } finally {
+            ec.artifactExecution.enableAuthz()
+        }
     }
 })
 
@@ -23,7 +58,12 @@ feature("the payables screens render in #mode for AP", {
                 ["Payables/Bills", {queue: "held"}, "Supplier dispute"],
                 ["Payables/BillDetail", {recordId: "BOSS_ACCT_BILL_HELD"}, "On hold"],
                 ["Payables/BillDetail/Holds", {recordId: "BOSS_ACCT_BILL_HELD", lastStandalone: "true"}, "Quantity short"],
-                ["Payables/BillDetail/Overview", {recordId: "BOSS_ACCT_BILL_REVIEW", lastStandalone: "true"}, "SUPP-1001"],
+                // the due schedule's rows are in the terminal's render; the browser's is server-static (its data apart)
+                [
+                    "Payables/BillDetail/Overview",
+                    {recordId: "BOSS_ACCT_BILL_REVIEW", lastStandalone: "true"},
+                    mode === "tui" ? ["SUPP-1001", "Due schedule · 2", "Discount until"] : "SUPP-1001"
+                ],
                 ["Payables/ExpensePosting", {}, "Expense posting"],
                 ["Payables/Supplier360", {supplierPartyId: supplier}, "Accounting Demo Supplier"],
                 ["Payables/Supplier360/Terms", {supplierPartyId: supplier, lastStandalone: "true"}, "Net 30 days"],
@@ -34,7 +74,12 @@ feature("the payables screens render in #mode for AP", {
                 // OrderDetail (its purchase order's Bill from order too) is rendered by AccountingCollections
                 .map(([path, parameters, text]) => {
                     const page = lib().page(path, parameters, mode)
-                    return {path, status: page.status, errors: page.errors, found: page.output.includes(text)}
+                    return {
+                        path,
+                        status: page.status,
+                        errors: page.errors,
+                        found: [].concat(text).every(part => page.output.includes(part))
+                    }
                 })
         )
         return {rows}

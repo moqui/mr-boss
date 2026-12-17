@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     and tasks (CalDAV), contacts (CardDAV) and drives (WebDAV, SFTP) on the framework's DAV and SSH servers, each logging in
     with an app password of its own. Devices (the app passwords: name, what it is for, made, last used; Revoke), NewAppPassword (a
     dialog: the device's name and what it syncs, DAV or SFTP, the one protocol the password is taken by; the password is shown
-    once, after the redirect), the addresses (org.moqui.resource.DavServices.get#SyncAddresses)
+    once, after the redirect), the addresses (org.moqui.resource.DavServices.get#SyncAddresses), what syncs (the calendars,
+    tasks, contact books and projected collections the DAV servers list for the user, get#DavCollections)
     and SetupGuides (the steps for iOS and iPadOS, macOS, Android, Windows, Thunderbird and Linux). Services:
     org.moqui.impl.UserServices create#UserAppPassword, revoke#UserAppPassword, get#UserAppPasswords. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -39,6 +40,15 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="newAppPasswordName" from="ec.web.sessionAttributes.remove('newAppPasswordName') || ''"/>
         <service-call name="org.moqui.impl.UserServices.get#UserAppPasswords" out-map="passwordsOut"/>
         <service-call name="org.moqui.resource.DavServices.get#SyncAddresses" out-map="addresses"/>
+        <!-- Big-Reviews1 6.7 (Joins C2-3): what a device gets, the collections the DAV server lists for this user: calendars, Tasks
+            and the projected calendars of the user's apps (CalDAV), contact books and projected address books (CardDAV); each read
+            alone, a failure logged and its part left out -->
+        <service-call name="mantle.work.CalendarDavServices.get#DavCollections" out-map="calendarCollections" transaction="force-new"
+                ignore-error="true"/>
+        <script>ec.message.clearErrors()</script>
+        <service-call name="mantle.party.ContactDavServices.get#DavCollections" out-map="contactCollections" transaction="force-new"
+                ignore-error="true"/>
+        <script>ec.message.clearErrors()</script>
         <script><![CDATA[
             const when = (value) => value == null ? '' : ec.l10n.format(value, 'MMM d, yyyy h:mm a')
             deviceList = Array.from(passwordsOut.appPasswordList || []).map((row) => Object.assign({}, row,
@@ -55,6 +65,15 @@ along with this software (see the LICENSE.md file). If not, see
                 {what: ec.l10n.localize('Files (WebDAV)'), address: addresses.filesUrl, use: ec.l10n.localize('A folder for each drive you may open')},
                 {what: ec.l10n.localize('Files (SFTP)'), address: addresses.sftpUrl || ec.l10n.localize('Not served here'),
                     use: ec.l10n.localize('For scripts and file transfer apps')}]
+            const L = (text) => ec.l10n.localize(text)
+            const projected = (row) => String(row.collectionId || '').startsWith('projected-')
+            syncRows = [].concat(
+                Array.from(calendarCollections?.collectionList || []).map((row) => ({name: row.name, description: row.description || '',
+                    kindText: row.collectionId === 'tasks' ? L('Tasks') : projected(row) ? L('Calendar from an app') : L('Calendar'),
+                    accessText: row.readOnly ? L('Read only') : L('Read and change')})),
+                Array.from(contactCollections?.collectionList || []).map((row) => ({name: row.name, description: row.description || '',
+                    kindText: projected(row) ? L('Contacts from an app') : L('Contact book'),
+                    accessText: row.readOnly ? L('Read only') : L('Read and change')})))
             davUrl = addresses.davUrl
             syncUsername = addresses.username
         ]]></script>
@@ -108,6 +127,23 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="address"><default-field title="Address"><display style="text-weight-medium"/></default-field></field>
                 <field name="use"><default-field title=""><display style="m-muted"/></default-field></field>
             </form-list>
+        </box-body-nopad></container-box>
+
+        <!-- Big-Reviews1 6.7 (Joins C2-3): what a device gets -->
+        <container-box><box-header title="What syncs · ${syncRows.length}"/><box-body-nopad>
+            <form-list name="SyncCollections" list="syncRows" skip-form="true" paginate="false">
+                <field name="name"><default-field title="Name"><display/></default-field></field>
+                <field name="kindText"><default-field title="Kind"><display/></default-field></field>
+                <field name="accessText"><default-field title="On the device"><display/></default-field></field>
+                <field name="description"><default-field title=""><display style="m-muted"/></default-field></field>
+                <columns type="mobile">
+                    <column><field-ref name="name"/><field-ref name="kindText"/></column>
+                    <column><field-ref name="accessText"/></column>
+                </columns>
+            </form-list>
+            <section name="NothingSyncs" condition="!syncRows.length"><widgets>
+                <label type="p" text="Nothing to sync yet: no calendar or contact book is yours or shared with you." style="m-muted q-pa-sm q-mb-none"/>
+            </widgets></section>
         </box-body-nopad></container-box>
 
         <!-- SetupGuides: the steps per platform -->

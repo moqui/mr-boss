@@ -17,8 +17,9 @@ along with this software (see the LICENSE.md file). If not, see
     record-files element loads it there as its own request, <app>/RecordFiles.qvue?recordEntity=&recordId=&appRoot=, so the
     app's authorization and entity filters apply (IronStone R5). The component is RecordFiles.qvue next to this file. The files
     are the record's *Content rows, through service/ironstone/shared/RecordFilesServices.xml: list, upload (dispatched to the record
-    type's Mantle create#XContent and save#XContentFile), preview and download, remove; and (Files and drives, M8) the record's
-    folder in the records drive through FileServices: each file's versions (download, restore, a new version), the folder's
+    type's Mantle create#XContent and save#XContentFile), preview and download, all of them as one zip (downloadZip), remove; and (Files and drives, M8) the record's
+    folder in the records drive through FileServices: each file's preview (preview, thumb: FileServices.get#Preview after the
+    record's check of the path), its versions (download, restore, a new version), the folder's
     other files, files added from Files (the picker of template/FilePickerTransitions.xml) and Open in Files. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
@@ -97,6 +98,37 @@ along with this software (see the LICENSE.md file). If not, see
                 recordId: recordId || '', drivePath: drivePath || '', versionName: versionName || null}).call()
             if (ec.message.hasError() || !out.location) ec.web.sendJsonResponse({})
             else ec.web.sendResourceResponse(out.location, String(inline) === 'true' && out.inlineAllowed, out.fileName)
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- Big-Reviews1 6.4 (Joins A2-01): what a preview of a file of the record's folder shows (get#RecordFilePreview): its kind,
+        a PDF's page count, a spreadsheet's first rows, a text's first characters, and whether thumb has a picture of it -->
+    <transition name="preview" method="get" read-only="true">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFilePreview').parameters({recordEntityName: recordEntity || '',
+                recordId: recordId || '', drivePath: drivePath || '', size: size || null, sheetName: sheetName || null}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {kind: out.kind, hasImage: out.hasImage, pages: out.pages, text: out.text,
+                rows: out.rows, sheetNames: out.sheetNames, sheetName: out.sheetName, truncated: out.truncated})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- the picture of a preview: an image's thumbnail, a PDF's first page, a video's poster, of size (256 by default) -->
+    <transition name="thumb" method="get" read-only="true">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFilePreview').parameters({recordEntityName: recordEntity || '',
+                recordId: recordId || '', drivePath: drivePath || '', size: size || null}).call()
+            if (ec.message.hasError() || !out.previewLocation) ec.web.sendJsonResponse({})
+            else ec.web.sendResourceResponse(out.previewLocation, true)
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- Big-Reviews1 6.4 (Joins A2-06): all the record's files the user may read, as one zip (get#RecordFilesZip) -->
+    <transition name="downloadZip" method="get" read-only="true">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFilesZip').parameters({recordEntityName: recordEntity || '',
+                recordId: recordId || ''}).call()
+            if (ec.message.hasError() || !out.zipLocation) ec.web.sendJsonResponse({})
+            else ec.web.sendResourceResponse(out.zipLocation, false, out.zipFilename)
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

@@ -191,6 +191,16 @@ along with this software (see the LICENSE.md file). If not, see
                 const can = ec.resource.script('component://mr-boss/service/ironstone/purchasing/Purchasing.js').scope().capabilities
                 contentType.canReadPrices = !!(can.buy || can.approve || can.orderApprove || can.supplierPriceRead || can.financialRead)
             }
+            // Big-Reviews1 6.4: a purchase order's issued PDF shows its prices, so it is listed and read only by a user who sees the
+            // order's amounts (Purchasing's contentReadable), as OrderDetail's Documents box withholds it
+            if (info.recordEntityName === 'mantle.order.OrderHeader') {
+                let readable = false
+                try {
+                    readable = !!ec.resource.script('component://mr-boss/service/ironstone/purchasing/Orders.js')
+                        .contentReadable({orderContentTypeEnumId: 'OctPurchaseOrderIssued'})
+                } catch (error) { readable = false }
+                if (!readable) contentType.withheldTypeIds = ['OctPurchaseOrderIssued']
+            }
             // P18: a qualification's files: the person while it waits or was rejected, and an HR editor of an employer of theirs, change
             // them (Mantle's check#QualificationAccess)
             if (info.recordEntityName === 'mantle.humanres.ability.PartyQualification') {
@@ -352,6 +362,12 @@ along with this software (see the LICENSE.md file). If not, see
                         query = query.condition(cf.makeCondition([cf.makeCondition('contentTypeEnumId', 'is-null', null),
                             cf.makeCondition('contentTypeEnumId', 'not-equals', 'PctCheckImage')], 'or'))
                     }
+                    // a purchase order's issued PDF only for a user who sees its amounts (get#ContentType withheldTypeIds)
+                    if (content.withheldTypeIds?.length) {
+                        const cf = ec.entity.conditionFactory
+                        query = query.condition(cf.makeCondition([cf.makeCondition(content.typeField, 'is-null', null),
+                            cf.makeCondition(content.typeField, 'not-in', content.withheldTypeIds)], 'or'))
+                    }
                     return query
                 }
                 const maximum = Math.max(1, Math.min(200, Number(limit || 200)))
@@ -505,6 +521,8 @@ along with this software (see the LICENSE.md file). If not, see
                 if (contentType.clientRequest && (row.audienceEnumId !== 'RecExternal' || !contentType.clientContentTypeIds.includes(row[contentType.typeField]))) {
                     ec.message.addError(ec.l10n.localize('File is not available')); return }
                 contentRow = row.getMap()
+                if ((contentType.withheldTypeIds || []).includes(contentRow[contentType.typeField]))
+                    ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').denied('PERMISSION_DENIED: The issued purchase order shows its prices, which are withheld from you')
                 if (recordOut.info.recordEntityName === 'mantle.account.payment.Payment') {
                     if (contentRow.contentTypeEnumId === 'PctCheckImage' && !contentType.paymentCanReadCheck)
                         ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').denied('PERMISSION_DENIED: Treasury authority is required to read an issued check')
@@ -855,6 +873,144 @@ along with this software (see the LICENSE.md file). If not, see
                 fileName = resource.name
                 location = resource.location
                 inlineAllowed = /\.(png|jpe?g|gif|webp|pdf)$/i.test(fileName)
+            ]]></script>
+        </actions>
+    </service>
+    <service verb="get" noun="RecordFilePreview">
+        <description>A preview of a file of the record's folder in the records drive (Big-Reviews1 6.4, Joins A2-01): the path is
+            checked as get#RecordDriveFile checks it (check#RecordDrivePath: a record the user may see, a path in its folder,
+            nothing for a client contact), then org.moqui.resource.FileServices.get#Preview draws it: kind (image, pdf,
+            spreadsheet, text, video, audio or none), a PDF's page count, a spreadsheet's first rows of sheetName (else its first
+            sheet) and a text file's first characters, and hasImage when there is a picture of it (an image's thumbnail, a PDF's
+            first page, a video's poster) at previewLocation, which only the panel's thumb transition sends. The browser names the
+            record and the path, never the drive.</description>
+        <in-parameters>
+            <parameter name="recordEntityName" required="true"/>
+            <parameter name="recordId" required="true"/>
+            <parameter name="drivePath" required="true"/>
+            <parameter name="size" type="Integer" default="256"/>
+            <parameter name="sheetName"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="kind"/>
+            <parameter name="hasImage" type="Boolean"/>
+            <parameter name="previewLocation"/>
+            <parameter name="pages" type="Integer"/>
+            <parameter name="text"/>
+            <parameter name="rows" type="List"/>
+            <parameter name="sheetNames" type="List"/>
+            <parameter name="sheetName"/>
+            <parameter name="truncated" type="Boolean"/>
+        </out-parameters>
+        <actions>
+            <service-call name="ironstone.shared.RecordFilesServices.check#RecordDrivePath" out-map="pathOut" in-map="{recordEntityName:recordEntityName, recordId:recordId, drivePath:drivePath}"/>
+            <if condition="ec.message.hasError()">
+                <return/>
+            </if>
+            <service-call name="org.moqui.resource.FileServices.get#Preview" out-map="previewOut"
+                    in-map="{driveId:pathOut.driveId, path:drivePath, size:size, sheetName:sheetName}"/>
+            <if condition="ec.message.hasError()">
+                <return/>
+            </if>
+            <set field="kind" from="previewOut.kind || 'none'"/>
+            <set field="previewLocation" from="previewOut.previewLocation || null"/>
+            <set field="hasImage" from="!!previewLocation"/>
+            <set field="pages" from="previewOut.pages"/>
+            <set field="text" from="previewOut.text"/>
+            <set field="rows" from="previewOut.rows"/>
+            <set field="sheetNames" from="previewOut.sheetNames"/>
+            <set field="sheetName" from="previewOut.sheetName"/>
+            <set field="truncated" from="previewOut.truncated"/>
+        </actions>
+    </service>
+    <service verb="get" noun="RecordFilesZip">
+        <description>All the record's files as one zip (Big-Reviews1 6.4, Joins A2-06): the files get#RecordFiles lists for the user,
+            each read through get#RecordFile, so a file the user may not read (a payment's check image, an approved agreement's or
+            an issued purchase order's prices, a client contact's internal files) is not in it. A file that cannot be read is left
+            out and counted (skippedCount), the others go in. Written under runtime://tmp/drive-zip (cleaned by
+            clean#DriveTempFiles) for the caller to send; the files of the record's folder that have no content row are not in
+            it.</description>
+        <in-parameters>
+            <parameter name="recordEntityName" required="true"/>
+            <parameter name="recordId" required="true"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="zipLocation"/>
+            <parameter name="zipFilename"/>
+            <parameter name="fileCount" type="Integer"/>
+            <parameter name="skippedCount" type="Integer"/>
+        </out-parameters>
+        <actions>
+            <service-call name="ironstone.shared.ChatterServices.get#RecordInfo" out-map="recordOut" in-map="{forFiles:true, recordEntityName:recordEntityName, recordId:recordId, requireVisible:true}"/>
+            <if condition="ec.message.hasError()">
+                <return/>
+            </if>
+            <service-call name="ironstone.shared.RecordFilesServices.get#RecordFiles" out-map="listed" in-map="{recordEntityName:recordEntityName, recordId:recordId}"/>
+            <if condition="ec.message.hasError()">
+                <return/>
+            </if>
+            <script><![CDATA[
+                zipLocation = null
+                zipFilename = null
+                fileCount = 0
+                skippedCount = 0
+                const files = Array.from(listed.fileList || []).filter((file) => file.hasFile)
+                if (!files.length) { ec.message.addError(ec.l10n.localize('This record has no files to download')); return }
+                const folder = `runtime://tmp/drive-zip/record-${ec.user.randomString(16)}`
+                const staged = []
+                const entries = []
+                const used = new Set()
+                // a name once in the zip: a second file of the same name gets its number before the extension
+                const entryName = (name) => {
+                    const clean = String(name || 'file').replace(/[\\/:*?"<>|]/g, '_')
+                    let candidate = clean
+                    for (let n = 2; used.has(candidate.toLowerCase()); n++) {
+                        const dot = clean.lastIndexOf('.')
+                        candidate = dot > 0 ? `${clean.slice(0, dot)} (${n})${clean.slice(dot)}` : `${clean} (${n})`
+                    }
+                    used.add(candidate.toLowerCase())
+                    return candidate
+                }
+                for (const file of files) {
+                    ec.message.pushErrors()
+                    try {
+                        const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFile').parameters({recordEntityName: recordEntityName,
+                            recordId: recordId, contentKey: file.contentKey}).call()
+                        if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+                        if (out.contentBytes) {
+                            const location = `${folder}/${staged.length}`
+                            ec.resource.getLocationReference(location).putBytes(out.contentBytes)
+                            staged.push(location)
+                            entries.push({path: entryName(out.fileName || file.fileName), location})
+                        } else if (out.contentLocation) {
+                            entries.push({path: entryName(out.fileName || file.fileName), location: out.contentLocation})
+                        } else {
+                            skippedCount++
+                        }
+                    } catch (error) {
+                        skippedCount++
+                        ec.logger.warn(`Record files zip of ${recordEntityName} ${recordId}: ${file.fileName} left out: ${error && error.message ? error.message : error}`)
+                    } finally {
+                        ec.message.clearErrors()
+                        ec.message.popErrors()
+                    }
+                }
+                try {
+                    if (!entries.length) { ec.message.addError(ec.l10n.localize('None of these files may be downloaded')); return }
+                    zipLocation = `${folder}.zip`
+                    const written = ec.resource.writeZip(zipLocation, entries)
+                    fileCount = written.count
+                    skippedCount += Array.from(written.failures || []).length
+                    for (const failure of Array.from(written.failures || []))
+                        ec.logger.warn(`Record files zip of ${recordEntityName} ${recordId}: ${failure.path} left out: ${failure.error}`)
+                    const title = `${recordOut.typeLabel || recordOut.info.recordTypeName} ${recordOut.title || recordId}`
+                    zipFilename = `${title.replace(/[\\/:*?"<>|]/g, '_').trim()} files.zip`
+                } finally {
+                    for (const location of staged) {
+                        try { ec.resource.getLocationReference(location).delete() } catch (error) {
+                            ec.logger.warn(`Record files zip of ${recordEntityName} ${recordId}: ${location} was not removed: ${error}`) }
+                    }
+                }
             ]]></script>
         </actions>
     </service>

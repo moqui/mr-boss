@@ -188,6 +188,22 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-box>
                             </row-col>
                         </container-row>
+                        <!-- Big-Reviews1 6.4 (Joins A1-1): the customer's conversation and files, which the panels find under the user's filters
+                            (get#RecordLinkInfo) -->
+                        <container-row>
+                            <row-col md="6">
+                                <container-box>
+                                    <box-header title="Conversation"/>
+                                    <box-body><chatter id="CommerceCustomerChatter" record-entity="mantle.party.Party" record-id="${customerPartyId}"/></box-body>
+                                </container-box>
+                            </row-col>
+                            <row-col md="6">
+                                <container-box>
+                                    <box-header title="Files"/>
+                                    <box-body><record-files id="CommerceCustomerFiles" record-entity="mantle.party.Party" record-id="${customerPartyId}"/></box-body>
+                                </container-box>
+                            </row-col>
+                        </container-row>
                     </widgets>
                 </section>
             </widgets>
