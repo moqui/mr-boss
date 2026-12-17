@@ -164,14 +164,8 @@ const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {status
 // an order's, a quote's, a request's and an RFQ's status in Purchasing's words (mr-mantle StatusLabels.js)
 const statusLabels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
-function partyName(partyId) {
-    if (!partyId) return ""
-    const organization = one("mantle.party.Organization", {partyId})
-    if (organization?.organizationName) return organization.organizationName
-    const person = one("mantle.party.Person", {partyId})
-    const name = person ? [person.firstName, person.lastName].filter(Boolean).join(" ") : ""
-    return name || partyId
-}
+// a party's name, another user's personal contact by its ID (EntityLib partyName)
+const partyName = partyId => lib.partyName(partyId)
 // The internal organizations a buying record may name: the user's (null for every one).
 function buyerIds(userScope) {
     if (userScope.ownerIds) return userScope.ownerIds
