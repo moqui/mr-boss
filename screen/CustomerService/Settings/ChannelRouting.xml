@@ -244,12 +244,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="channelText">
                                 <default-field title="Channel">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-primary">${
-                                            WebUtilities.encodeHtml(channelText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: channelText})}]]></text>
-                                        <text type="html">${channelText}</text>
-                                    </render-mode>
+                                    <status-chip text="${channelText}" color="primary"/>
                                 </default-field>
                             </field>
                             <field name="typeText"><default-field title="Type"><display/></default-field></field>

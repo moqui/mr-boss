@@ -251,11 +251,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="ticketText"><default-field title="Ticket"><display/></default-field></field>
                                             <field name="decision">
                                                 <default-field title="At the door">
-                                                    <render-mode>
-                                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${eligible ? 'positive' : reasonCode == 'ALREADY_CHECKED_IN' ? 'info' : 'negative'}">${WebUtilities.encodeHtml(decisionText)}</q-chip>]]></text>
-                                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(decisionText ?? "")})}]]></text>
-                                                        <text type="html">${decisionText}</text>
-                                                    </render-mode>
+                                                    <status-chip text="${decisionText}"
+                                                        color="${eligible ? 'positive' : reasonCode == 'ALREADY_CHECKED_IN' ? 'info' : 'negative'}"/>
                                                 </default-field>
                                             </field>
                                             <field name="actions">

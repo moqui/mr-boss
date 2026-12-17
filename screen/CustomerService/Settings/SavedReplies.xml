@@ -160,12 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="actionsText"><default-field title="Actions"><display/></default-field></field>
                     <field name="activeText">
                         <default-field title="State">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${disabled == 'Y' ? 'grey' : 'positive'}">${
-                                    WebUtilities.encodeHtml(activeText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: activeText})}]]></text>
-                                <text type="html">${activeText}</text>
-                            </render-mode>
+                            <status-chip text="${activeText}" color="${disabled == 'Y' ? 'grey' : 'positive'}"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

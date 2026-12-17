@@ -231,12 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${policy.policyName} · ${policy.rankText}"/>
                             <box-toolbar>
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${policy.stateColor}">${
-                                        WebUtilities.encodeHtml(policy.state)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: policy.state})}]]></text>
-                                    <text type="html">${policy.state}</text>
-                                </render-mode>
+                                <status-chip text="${policy.state}" color="${policy.stateColor}"/>
                                 <container-dialog id="ChangePolicy_${policy.serviceLevelPolicyId}" button-text="${policy.state == 'Draft' ? 'Edit draft' : 'Change from a date'}"
                                         icon="sym_o_edit" width="900" title="${policy.policyName}" condition="can.policyEdit">
                                     <form-single name="ChangePolicyForm" transition="savePolicy" extends="NewPolicyForm" map="policy.values"/>

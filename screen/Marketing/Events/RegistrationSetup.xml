@@ -101,11 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>
                     </container>
                     <container style="col-12 col-md-auto m-record-status">
-                        <render-mode>
-                            <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${offer ? offer.stateColor : 'grey-6'}">${WebUtilities.encodeHtml(offer ? offer.stateText : 'No offer')}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "OfferState", text: offer ? offer.stateText : "No offer"})}]]></text>
-                            <text type="html">${offer ? offer.stateText : 'No offer'}</text>
-                        </render-mode>
+                        <status-chip id="OfferState" text="${offer ? offer.stateText : 'No offer'}"
+                            color="${offer ? offer.stateColor : 'grey-6'}"/>
                     </container>
                 </container>
                 <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -260,11 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="label"><default-field title="Check"><display/></default-field></field>
                                     <field name="stateText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                <text type="html">${stateText}</text>
-                                            </render-mode>
+                                            <status-chip text="${stateText}" color="${stateColor}"/>
                                         </default-field>
                                     </field>
                                     <columns type="mobile">

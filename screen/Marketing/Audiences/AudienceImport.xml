@@ -166,11 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="errorCount" align="right"><default-field title="Errors"><display format="#,##0"/></default-field></field>
                             <field name="stateText">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(stateText ?? "")})}]]></text>
-                                        <text type="html">${stateText}</text>
-                                    </render-mode>
+                                    <status-chip text="${stateText}" color="${stateColor}"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">
@@ -214,11 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${outcomeText}" type="div" style="text-caption" condition="outcomeText"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${imported.stateColor}">${WebUtilities.encodeHtml(imported.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: String(imported.stateText ?? "")})}]]></text>
-                                <text type="html">${imported.stateText}</text>
-                            </render-mode>
+                            <status-chip text="${imported.stateText}" color="${imported.stateColor}" size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -314,11 +306,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="reasonText"><default-field title="Note"><display/></default-field></field>
                             <field name="outcomeText">
                                 <default-field title="Outcome">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${outcomeColor}">${WebUtilities.encodeHtml(outcomeText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(outcomeText ?? "")})}]]></text>
-                                        <text type="html">${outcomeText}</text>
-                                    </render-mode>
+                                    <status-chip text="${outcomeText}" color="${outcomeColor}"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">

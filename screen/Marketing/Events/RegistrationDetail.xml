@@ -93,11 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>
                     </container>
                     <container style="col-12 col-md-auto m-record-status">
-                        <render-mode>
-                            <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${reg.stateColor}">${WebUtilities.encodeHtml(reg.stateText)}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "RegistrationState", text: reg.stateText})}]]></text>
-                            <text type="html">${reg.stateText}</text>
-                        </render-mode>
+                        <status-chip id="RegistrationState" text="${reg.stateText}" color="${reg.stateColor}"/>
                     </container>
                 </container>
                 <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

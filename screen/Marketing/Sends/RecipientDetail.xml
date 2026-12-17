@@ -67,11 +67,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${recipient.addressText}${recipient.tracked ? '' : ' · untracked'}" type="div" style="text-caption m-muted"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${recipient.uncertain ? 'warning' : recipient.deliveryStateEnumId == 'MdsSent' ? 'positive' : recipient.deliveryStateEnumId == 'MdsFailed' ? 'negative' : 'grey-7'}">${WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: String(stateText ?? "")})}]]></text>
-                                <text type="html">${stateText}</text>
-                            </render-mode>
+                            <status-chip text="${stateText}"
+                                color="${recipient.uncertain ? 'warning' : recipient.deliveryStateEnumId == 'MdsSent' ? 'positive' : recipient.deliveryStateEnumId == 'MdsFailed' ? 'negative' : 'grey-7'}"
+                                size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

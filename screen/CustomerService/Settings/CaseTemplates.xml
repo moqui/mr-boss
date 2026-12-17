@@ -223,12 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="stateText">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${
-                                                    WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                                <text type="html">${stateText}</text>
-                                            </render-mode>
+                                            <status-chip text="${stateText}" color="${stateColor}"/>
                                         </default-field>
                                     </field>
                                     <field name="queueText"><default-field title="Used by"><display/></default-field></field>
@@ -268,12 +263,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="div" style="text-caption m-muted"/>
                             </container>
                             <container style="m-record-status">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${tpl.stateColor}">${
-                                        WebUtilities.encodeHtml(tpl.stateText)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: tpl.stateText})}]]></text>
-                                    <text type="html">${tpl.stateText}</text>
-                                </render-mode>
+                                <status-chip text="${tpl.stateText}" color="${tpl.stateColor}"/>
                             </container>
                             <container style="m-record-actions">
                                 <container-dialog id="PublishTemplate" button-text="Publish" icon="sym_o_publish" type="primary" width="520"
@@ -404,12 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="audienceText">
                                         <default-field title="Who sees it">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${audienceColor}">${
-                                                    WebUtilities.encodeHtml(audienceText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: audienceText})}]]></text>
-                                                <text type="html">${audienceText}</text>
-                                            </render-mode>
+                                            <status-chip text="${audienceText}" color="${audienceColor}"/>
                                         </default-field>
                                     </field>
                                     <field name="optionSummary"><default-field title="Options"><display/></default-field></field>

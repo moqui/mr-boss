@@ -126,11 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${segment.description}" type="div" style="text-caption" condition="segment.description"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${segment.stateColor}">${WebUtilities.encodeHtml(segment.stateText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: String(segment.stateText ?? "")})}]]></text>
-                                <text type="html">${segment.stateText}</text>
-                            </render-mode>
+                            <status-chip text="${segment.stateText}" color="${segment.stateColor}" size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -459,11 +455,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="partyName"><default-field title="Contact"><display/></default-field></field>
                             <field name="kindText">
                                 <default-field title="Member">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${kindColor}">${WebUtilities.encodeHtml(kindText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(kindText ?? "")})}]]></text>
-                                        <text type="html">${kindText}</text>
-                                    </render-mode>
+                                    <status-chip text="${kindText}" color="${kindColor}"/>
                                 </default-field>
                             </field>
                             <field name="fromText"><default-field title="From"><display/></default-field></field>
@@ -524,11 +516,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="partyName"><default-field title="Contact"><display/></default-field></field>
                                     <field name="stateText">
                                         <default-field title="Result">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(stateText ?? "")})}]]></text>
-                                                <text type="html">${stateText}</text>
-                                            </render-mode>
+                                            <status-chip text="${stateText}" color="${stateColor}"/>
                                         </default-field>
                                     </field>
                                     <field name="reason"><default-field title="Why"><display/></default-field></field>

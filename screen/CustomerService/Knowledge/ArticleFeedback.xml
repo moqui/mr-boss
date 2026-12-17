@@ -181,12 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="helpfulText">
                                 <default-field title="Helpful">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${helpfulColor}">${
-                                            WebUtilities.encodeHtml(helpfulText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: helpfulText})}]]></text>
-                                        <text type="html">${helpfulText}</text>
-                                    </render-mode>
+                                    <status-chip text="${helpfulText}" color="${helpfulColor}"/>
                                 </default-field>
                             </field>
                             <field name="comment"><default-field title="Comment"><display/></default-field></field>

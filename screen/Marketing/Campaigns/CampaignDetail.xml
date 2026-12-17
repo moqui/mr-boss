@@ -182,11 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="problemsText &amp;&amp; campaign.statusId == 'MKTG_CAMP_PLANNED'"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${campaign.statusColor}">${WebUtilities.encodeHtml(campaign.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: String(campaign.statusText ?? "")})}]]></text>
-                                <text type="html">${campaign.statusText}</text>
-                            </render-mode>
+                            <status-chip text="${campaign.statusText}" color="${campaign.statusColor}" size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

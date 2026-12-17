@@ -241,11 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="seenText"><default-field title="Last seen"><display/></default-field></field>
                         <field name="stateText">
                             <default-field title="State" tooltip="${stateReason}">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${stateText}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                    <text type="html">${stateText}</text>
-                                </render-mode>
+                                <status-chip text="${stateText}" color="${stateColor}"/>
                             </default-field>
                         </field>
                         <field name="stateReason"><default-field title="Why"><display/></default-field></field>

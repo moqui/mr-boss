@@ -64,12 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="text"><default-field title="Now"><display/></default-field></field>
                             <field name="readyText">
                                 <default-field title="Readiness">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${readyColor}">${
-                                            WebUtilities.encodeHtml(readyText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: readyText})}]]></text>
-                                        <text type="html">${readyText}</text>
-                                    </render-mode>
+                                    <status-chip text="${readyText}" color="${readyColor}"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">

@@ -199,11 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="addressText"><default-field title="Address"><display/></default-field></field>
                                     <field name="bucketText">
                                         <default-field title="Bucket">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${bucketColor}">${WebUtilities.encodeHtml(bucketText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(bucketText ?? "")})}]]></text>
-                                                <text type="html">${bucketText}</text>
-                                            </render-mode>
+                                            <status-chip text="${bucketText}" color="${bucketColor}"/>
                                         </default-field>
                                     </field>
                                     <field name="reasonText"><default-field title="Why"><display/></default-field></field>

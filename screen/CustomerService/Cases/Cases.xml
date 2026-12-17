@@ -246,22 +246,12 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="statusId">
                         <default-field title="Status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${
-                                    WebUtilities.encodeHtml(statusLabel)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusLabel})}]]></text>
-                                <text type="html">${statusLabel}</text>
-                            </render-mode>
+                            <status-chip text="${statusLabel}" color="${statusColor}"/>
                         </default-field>
                     </field>
                     <field name="bandText">
                         <default-field title="Priority">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${bandColor}">${
-                                    WebUtilities.encodeHtml(bandText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: bandText})}]]></text>
-                                <text type="html">${bandText}</text>
-                            </render-mode>
+                            <status-chip text="${bandText}" color="${bandColor}"/>
                         </default-field>
                     </field>
                     <field name="assigneeName">

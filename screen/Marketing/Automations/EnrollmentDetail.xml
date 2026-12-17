@@ -65,11 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Admitted ${enrollment.admittedDateText} by ${enrollment.triggerText}" type="div" style="text-caption m-muted"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${enrollment.statusColor}">${WebUtilities.encodeHtml(enrollment.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: String(enrollment.statusText ?? "")})}]]></text>
-                                <text type="html">${enrollment.statusText}</text>
-                            </render-mode>
+                            <status-chip text="${enrollment.statusText}" color="${enrollment.statusColor}" size="md"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
