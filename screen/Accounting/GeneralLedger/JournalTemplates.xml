@@ -190,12 +190,8 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="isPublished">
                 <default-field title="State">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${isPublished == 'Y' ?
-                            'positive' : 'warning'}">${isPublished == 'Y' ? 'Published' : 'Draft'}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: isPublished == 'Y' ?
-                            'Published' : 'Draft'})}]]></text>
-                    </render-mode>
+                    <status-chip text="${isPublished == 'Y' ? 'Published' : 'Draft'}"
+                        color="${isPublished == 'Y' ? 'positive' : 'warning'}"/>
                 </default-field>
             </field>
             <columns type="mobile">
@@ -242,12 +238,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${isPublished ?
-                                    'positive' : 'warning'}">${isPublished ? 'Published' : 'Draft'}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: isPublished ?
-                                    'Published' : 'Draft'})}]]></text>
-                            </render-mode>
+                            <status-chip text="${isPublished ? 'Published' : 'Draft'}"
+                                color="${isPublished ? 'positive' : 'warning'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

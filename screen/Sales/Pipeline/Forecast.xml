@@ -233,10 +233,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="closeText"><default-field title="Close"><display/></default-field></field>
                                     <field name="includedText">
                                         <default-field title="Counted">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${included ? (reasonText ? 'warning' : 'positive') : 'grey'}">${includedText}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(includedText ?? "")})}]]></text>
-                                            </render-mode>
+                                            <status-chip text="${includedText}"
+                                                color="${included ? (reasonText ? 'warning' : 'positive') : 'grey'}"/>
                                         </default-field>
                                     </field>
                                     <field name="reasonText"><default-field title="Why"><display/></default-field></field>

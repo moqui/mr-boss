@@ -171,13 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </header-field>
                                 <default-field title="Outcome">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            outcomeColor}">${WebUtilities.encodeHtml(outcomeText || '')}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: outcomeText || ""})}]]></text>
-                                        <text type="html">${WebUtilities.encodeHtml(outcomeText || '')}</text>
-                                    </render-mode>
+                                    <status-chip text="${outcomeText || ''}" color="${outcomeColor}"/>
                                 </default-field>
                             </field>
                             <field name="refundPaymentId">

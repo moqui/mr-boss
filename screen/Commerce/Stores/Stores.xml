@@ -190,12 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="localeCurrencyText"><default-field title="Locale and currency"><display/></default-field></field>
                     <field name="siteText">
                         <default-field title="Sites">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${siteColor}">${
-                                    WebUtilities.encodeHtml(siteText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: siteText})}]]></text>
-                                <text type="html">${siteText}</text>
-                            </render-mode>
+                            <status-chip text="${siteText}" color="${siteColor}"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

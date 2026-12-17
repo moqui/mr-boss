@@ -185,13 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="result">
                                 <default-field title="Result">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            resultColors[result]}">${resultNames[result]}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text",
-                                            text: resultNames[result]})}]]></text>
-                                        <text type="html">${resultNames[result]}</text>
-                                    </render-mode>
+                                    <status-chip text="${resultNames[result]}" color="${resultColors[result]}"/>
                                 </default-field>
                             </field>
                             <field name="resultText">

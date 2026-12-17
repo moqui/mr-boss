@@ -234,12 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="reasonText">
                                 <default-field title="Exception">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${held
-                                            ? 'negative' : matchColor}">${WebUtilities.encodeHtml(reasonText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: reasonText})}]]></text>
-                                        <text type="html">${reasonText}</text>
-                                    </render-mode>
+                                    <status-chip text="${reasonText}" color="${held ? 'negative' : matchColor}"/>
                                     <label text="${exceptionText || holdComment}" type="div" style="text-caption"
                                             condition="exceptionText || holdComment"/>
                                 </default-field>
@@ -462,13 +457,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="result">
                                         <default-field title="Result">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                                    legacyColors[result]}">${legacyNames[result]}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text",
-                                                    text: legacyNames[result]})}]]></text>
-                                                <text type="html">${legacyNames[result]}</text>
-                                            </render-mode>
+                                            <status-chip text="${legacyNames[result]}" color="${legacyColors[result]}"/>
                                         </default-field>
                                     </field>
                                     <field name="resultText">

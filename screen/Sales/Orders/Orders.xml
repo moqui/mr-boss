@@ -170,10 +170,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                     <field name="statusText">
                         <default-field title="State">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusId == 'OrderHold' ? 'negative' : statusId == 'OrderPlaced' ? 'warning' : statusId == 'OrderCancelled' ? 'grey' : 'primary'}">${statusText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusText ?? "")})}]]></text>
-                            </render-mode>
+                            <status-chip text="${statusText}"
+                                color="${statusId == 'OrderHold' ? 'negative' : statusId == 'OrderPlaced' ? 'warning' : statusId == 'OrderCancelled' ? 'grey' : 'primary'}"/>
                             <label text="${holdsText}" type="div" style="text-caption text-negative" condition="holdsText"/>
                             <label text="${warningsText}" type="div" style="text-caption text-warning" condition="warningsText"/>
                         </default-field>

@@ -190,13 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="actionText">
                         <default-field title="When over">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${actionColor}">${
-                                    actionText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                    text: actionText})}]]></text>
-                                <text type="html">${actionText}</text>
-                            </render-mode>
+                            <status-chip text="${actionText}" color="${actionColor}"/>
                         </default-field>
                     </field>
                     <field name="thresholdText">
@@ -492,13 +486,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="statusText">
                         <default-field title="State">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${
-                                    statusText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                    text: statusText})}]]></text>
-                                <text type="html">${statusText}</text>
-                            </render-mode>
+                            <status-chip text="${statusText}" color="${statusColor}"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

@@ -145,15 +145,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="statusDescription">
                                         <header-field title="Status"/>
                                         <default-field>
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                                    statusColor}">${WebUtilities.encodeHtml(statusDescription
-                                                    + (isHeld ? ' · On hold' : ''))}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text",
-                                                    text: statusDescription + (isHeld ? " · On hold" : "")})}]]></text>
-                                                <text type="html">${statusDescription}</text>
-                                                <text type="html-print">${statusDescription}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusDescription + (isHeld ? ' · On hold' : '')}"
+                                                color="${statusColor}"/>
                                         </default-field>
                                     </field>
                                     <field name="actions">

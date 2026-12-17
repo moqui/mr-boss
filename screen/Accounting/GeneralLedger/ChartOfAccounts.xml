@@ -206,12 +206,8 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="disallowPosting">
                 <default-field title="Posting">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${disallowPosting == 'Y' ?
-                            'grey-8' : 'positive'}">${disallowPosting == 'Y' ? 'No posting' : 'Posting'}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: disallowPosting == 'Y' ?
-                            'No posting' : 'Posting'})}]]></text>
-                    </render-mode>
+                    <status-chip text="${disallowPosting == 'Y' ? 'No posting' : 'Posting'}"
+                        color="${disallowPosting == 'Y' ? 'grey-8' : 'positive'}"/>
                 </default-field>
             </field>
             <field name="parentGlAccountId">

@@ -70,12 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="thruDateText"><default-field title="Through"><display/></default-field></field>
                         <field name="stateText">
                             <default-field title="State">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${current ? 'positive' : future ? 'info' : 'grey-7'}">${
-                                        WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                    <text type="html">${stateText}</text>
-                                </render-mode>
+                                <status-chip text="${stateText}" color="${current ? 'positive' : future ? 'info' : 'grey-7'}"/>
                             </default-field>
                         </field>
                         <field name="actions">

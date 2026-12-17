@@ -320,13 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="tieText">
                                 <default-field title="Tie-out">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            tieColor}">${WebUtilities.encodeHtml(tieText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: tieText})}]]></text>
-                                        <text type="html">${tieText}</text>
-                                        <text type="html-print">${tieText}</text>
-                                    </render-mode>
+                                    <status-chip text="${tieText}" color="${tieColor}"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">

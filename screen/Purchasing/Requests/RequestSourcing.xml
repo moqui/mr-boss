@@ -156,12 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="supplierName"><default-field title="Supplier"><display/></default-field></field>
                             <field name="state">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${
-                                            WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                        <text type="html">${stateText}</text>
-                                    </render-mode>
+                                    <status-chip text="${stateText}" color="${stateColor}"/>
                                     <label text="${message}" type="div" style="text-caption m-muted" condition="message"/>
                                 </default-field>
                             </field>
@@ -247,12 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="dueText"><default-field title="Due"><display/></default-field></field>
                                     <field name="resultStatus">
                                         <default-field title="Result">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${resultColor}">${
-                                                    WebUtilities.encodeHtml(resultText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: resultText})}]]></text>
-                                                <text type="html">${resultText}</text>
-                                            </render-mode>
+                                            <status-chip text="${resultText}" color="${resultColor}"/>
                                             <link url="${sharedLinks['Orders/OrderDetail']}" text="${orderId}" link-type="anchor"
                                                     parameter-map="{orderId:orderId}" condition="orderId"/>
                                             <label text="${errorMessage || supplierMessage || ''}" type="div"

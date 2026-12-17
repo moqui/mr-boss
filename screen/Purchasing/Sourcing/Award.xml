@@ -173,13 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     .filter(Boolean).join(' · ')}" type="div" style="text-caption m-muted"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${rfq.statusColor}">${
-                                    WebUtilities.encodeHtml(rfq.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "AwardRfqStatus", style: "strong",
-                                    text: rfq.statusText})}]]></text>
-                                <text type="html">${rfq.statusText}</text>
-                            </render-mode>
+                            <status-chip id="AwardRfqStatus" text="${rfq.statusText}" color="${rfq.statusColor}"/>
                         </container>
                     </container>
                 </container>

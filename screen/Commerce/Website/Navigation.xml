@@ -256,12 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="url"><default-field title="Goes to"><display/></default-field></field>
                                     <field name="checkText">
                                         <default-field title="Check">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${problem ? 'negative' : 'positive'}">${
-                                                    WebUtilities.encodeHtml(checkText)}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: checkText})}]]></text>
-                                                <text type="html">${checkText}</text>
-                                            </render-mode>
+                                            <status-chip text="${checkText}" color="${problem ? 'negative' : 'positive'}"/>
                                         </default-field>
                                     </field>
                                     <field name="visible"><default-field title="Shown"><display text="${visible == 'N' ? 'Hidden' : 'Shown'}"/></default-field></field>

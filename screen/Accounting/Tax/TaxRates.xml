@@ -414,12 +414,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="stateText">
                 <default-field title="State">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${
-                            stateText}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: stateText})}]]></text>
-                        <text type="html">${stateText}</text>
-                    </render-mode>
+                    <status-chip text="${stateText}" color="${stateColor}"/>
                 </default-field>
             </field>
             <field name="rateActions">

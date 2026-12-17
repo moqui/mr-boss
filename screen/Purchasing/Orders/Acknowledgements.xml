@@ -122,12 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="sentText"><default-field title="Sent"><display/></default-field></field>
                     <field name="responseText">
                         <default-field title="Response">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${responseColor}">${
-                                    WebUtilities.encodeHtml(responseText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: responseText})}]]></text>
-                                <text type="html">${responseText}</text>
-                            </render-mode>
+                            <status-chip text="${responseText}" color="${responseColor}"/>
                             <label text="${supplierReference}" type="div" style="text-caption m-muted" condition="supplierReference"/>
                         </default-field>
                     </field>

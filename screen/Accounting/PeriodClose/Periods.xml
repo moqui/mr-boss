@@ -112,12 +112,8 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="isClosed">
                 <default-field title="State">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${isClosed == 'Y' ? 'grey-8'
-                            : 'positive'}">${isClosed == 'Y' ? 'Closed' : 'Open'}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: isClosed == 'Y' ? 'Closed'
-                            : 'Open'})}]]></text>
-                    </render-mode>
+                    <status-chip text="${isClosed == 'Y' ? 'Closed' : 'Open'}"
+                        color="${isClosed == 'Y' ? 'grey-8' : 'positive'}"/>
                 </default-field>
             </field>
             <columns type="mobile">

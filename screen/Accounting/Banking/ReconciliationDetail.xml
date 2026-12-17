@@ -149,13 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    statement.statusColor}">${WebUtilities.encodeHtml(statement.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "StatementStatus", style: "strong",
-                                    text: statement.statusText})}]]></text>
-                                <text type="html">${statement.statusText}</text>
-                            </render-mode>
+                            <status-chip id="StatementStatus" text="${statement.statusText}" color="${statement.statusColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -322,13 +316,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="state">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            stateColor}">${WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: stateText})}]]></text>
-                                        <text type="html">${stateText}</text>
-                                    </render-mode>
+                                    <status-chip text="${stateText}" color="${stateColor}"/>
                                 </default-field>
                             </field>
                             <field name="matchText">

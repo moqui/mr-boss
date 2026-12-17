@@ -264,12 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-list name="SupplierRisks" list="riskRows" skip-form="true" paginate="false">
                             <field name="severityText">
                                 <default-field title="Severity">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${severityColor}">${
-                                            WebUtilities.encodeHtml(severityText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: severityText})}]]></text>
-                                        <text type="html">${severityText}</text>
-                                    </render-mode>
+                                    <status-chip text="${severityText}" color="${severityColor}"/>
                                 </default-field>
                             </field>
                             <field name="categoryText"><default-field title="Category"><display/></default-field></field>

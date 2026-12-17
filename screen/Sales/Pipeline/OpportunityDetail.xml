@@ -125,11 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Lost: ${deal.lostReasonText}" type="div" style="text-caption text-negative" condition="deal.lostReasonText"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip square class="q-ma-none m-tonal text-${deal.statusColor}">${WebUtilities.encodeHtml(deal.statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: String(deal.statusText ?? "")})}]]></text>
-                                <text type="html">${deal.statusText}</text>
-                            </render-mode>
+                            <status-chip text="${deal.statusText}" color="${deal.statusColor}" size="md"/>
                         </container>
                     </container>
                     <!-- the stage bar: the pipeline's stages in order, the deal's own marked -->

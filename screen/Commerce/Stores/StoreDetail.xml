@@ -125,12 +125,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${captionText}" type="p" style="text-caption m-muted q-mb-none"/>
                     </container>
                     <container style="col-12 col-md-auto m-record-status">
-                        <render-mode>
-                            <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${readinessColor}" icon="sym_o_checklist">${
-                                WebUtilities.encodeHtml(readinessText)}</q-chip>]]></text>
-                            <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "StoreReadiness", text: readinessText})}]]></text>
-                            <text type="html">${readinessText}</text>
-                        </render-mode>
+                        <status-chip id="StoreReadiness" text="${readinessText}" color="${readinessColor}"
+                            icon="sym_o_checklist"/>
                     </container>
                 </container>
                 <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

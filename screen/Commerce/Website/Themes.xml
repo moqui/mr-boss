@@ -187,12 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="engine"><default-field title="Engine"><display/></default-field></field>
                             <field name="validationText">
                                 <default-field title="Draft">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${validationColor}">${
-                                            WebUtilities.encodeHtml(validationText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: validationText})}]]></text>
-                                        <text type="html">${validationText}</text>
-                                    </render-mode>
+                                    <status-chip text="${validationText}" color="${validationColor}"/>
                                 </default-field>
                             </field>
                             <field name="liveText"><default-field title="Live"><display/></default-field></field>

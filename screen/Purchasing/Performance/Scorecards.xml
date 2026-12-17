@@ -194,12 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="periodText"><default-field title="Period"><display/></default-field></field>
                     <field name="scoreText">
                         <default-field title="Score">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${resultColor}">${
-                                    WebUtilities.encodeHtml(scoreText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: scoreText})}]]></text>
-                                <text type="html">${scoreText}</text>
-                            </render-mode>
+                            <status-chip text="${scoreText}" color="${resultColor}"/>
                         </default-field>
                     </field>
                     <field name="eligibleText"><default-field title="Eligible receipts"><display/></default-field></field>
@@ -209,12 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="responseText"><default-field title="RFQ response"><display/></default-field></field>
                     <field name="effectText">
                         <default-field title="Response">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${effectColor}">${
-                                    WebUtilities.encodeHtml(effectText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: effectText})}]]></text>
-                                <text type="html">${effectText}</text>
-                            </render-mode>
+                            <status-chip text="${effectText}" color="${effectColor}"/>
                         </default-field>
                     </field>
                     <field name="evaluatedText"><default-field title="Evaluated"><display/></default-field></field>

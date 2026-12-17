@@ -390,12 +390,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </header-field>
                         <default-field title="Approval">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${approvalColor}">${
-                                    WebUtilities.encodeHtml(approvalText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: approvalText})}]]></text>
-                                <text type="html">${approvalText}</text>
-                            </render-mode>
+                            <status-chip text="${approvalText}" color="${approvalColor}"/>
                         </default-field>
                     </field>
                     <field name="blockText">

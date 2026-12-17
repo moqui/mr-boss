@@ -182,13 +182,8 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="isNexus">
                 <default-field title="Collects">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${isNexus == 'Y' ?
-                            'positive' : 'grey'}">${isNexus == 'Y' ? 'Collects' : 'No nexus'}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: isNexus == 'Y' ?
-                            'Collects' : 'No nexus'})}]]></text>
-                        <text type="html">${isNexus == 'Y' ? 'Collects' : 'No nexus'}</text>
-                    </render-mode>
+                    <status-chip text="${isNexus == 'Y' ? 'Collects' : 'No nexus'}"
+                        color="${isNexus == 'Y' ? 'positive' : 'grey'}"/>
                 </default-field>
             </field>
             <field name="partyTaxId">

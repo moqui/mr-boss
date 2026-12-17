@@ -131,13 +131,8 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${isClosed
-                                    ? 'grey-8' : 'positive'}">${isClosed ? 'Closed' : 'Open'}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "PeriodState", style: "strong",
-                                    text: isClosed ? 'Closed' : 'Open'})}]]></text>
-                                <text type="html">${isClosed ? 'Closed' : 'Open'}</text>
-                            </render-mode>
+                            <status-chip id="PeriodState" text="${isClosed ? 'Closed' : 'Open'}"
+                                color="${isClosed ? 'grey-8' : 'positive'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -292,14 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="${checkRow.title} (${checkRow.countText || 'unavailable'})"/>
                                     <box-toolbar>
-                                        <render-mode>
-                                            <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                                checkRow.statusColor}">${WebUtilities.encodeHtml(checkRow.statusText)
-                                                }</q-chip>]]></text>
-                                            <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                                text: checkRow.statusText})}]]></text>
-                                            <text type="html">${checkRow.statusText}</text>
-                                        </render-mode>
+                                        <status-chip text="${checkRow.statusText}" color="${checkRow.statusColor}"/>
                                     </box-toolbar>
                                     <box-body>
                                         <label text="${checkRow.message}" type="p" condition="checkRow.message"/>
@@ -375,14 +363,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="statusId">
                                         <default-field title="State">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                                    statusId == 'CrnClosed' ? 'grey-8' : 'warning'}">${statusId == 'CrnClosed'
-                                                    ? 'Closed' : 'Reopened'}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                                    text: statusId == 'CrnClosed' ? 'Closed' : 'Reopened'})}]]></text>
-                                                <text type="html">${statusId == 'CrnClosed' ? 'Closed' : 'Reopened'}</text>
-                                            </render-mode>
+                                            <status-chip text="${statusId == 'CrnClosed' ? 'Closed' : 'Reopened'}"
+                                                color="${statusId == 'CrnClosed' ? 'grey-8' : 'warning'}"/>
                                         </default-field>
                                     </field>
                                     <field name="reopenReason">

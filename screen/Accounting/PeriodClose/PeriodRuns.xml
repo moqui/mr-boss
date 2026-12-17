@@ -189,14 +189,8 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="statusId">
                                 <default-field title="State">
-                                    <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                            statusId == 'PrrFailed' ? 'negative' : statusId == 'PrrPosted' ? 'positive'
-                                            : 'primary'}">${WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                            text: statusText})}]]></text>
-                                        <text type="html">${statusText}</text>
-                                    </render-mode>
+                                    <status-chip text="${statusText}"
+                                        color="${statusId == 'PrrFailed' ? 'negative' : statusId == 'PrrPosted' ? 'positive' : 'primary'}"/>
                                 </default-field>
                             </field>
                             <field name="failureMessage">
@@ -301,12 +295,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </drop-down>
                 </header-field>
                 <default-field title="State">
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${
-                            WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: statusText})}]]></text>
-                        <text type="html">${statusText}</text>
-                    </render-mode>
+                    <status-chip text="${statusText}" color="${statusColor}"/>
                 </default-field>
             </field>
             <columns type="mobile">

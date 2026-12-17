@@ -116,12 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </header-field>
                         <default-field title="Status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${
-                                    WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText})}]]></text>
-                                <text type="html">${statusText}</text>
-                            </render-mode>
+                            <status-chip text="${statusText}" color="${statusColor}"/>
                         </default-field>
                     </field>
                     <field name="quantityText" align="right">

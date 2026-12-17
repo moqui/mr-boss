@@ -36,12 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="state"><default-field title="Site state"><display/></default-field></field>
                         <field name="readinessText">
                             <default-field title="Served">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${servedColor}">${
-                                        WebUtilities.encodeHtml(readinessText)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: readinessText})}]]></text>
-                                    <text type="html">${readinessText}</text>
-                                </render-mode>
+                                <status-chip text="${readinessText}" color="${servedColor}"/>
                             </default-field>
                         </field>
                         <columns type="mobile">

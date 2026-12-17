@@ -135,10 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </header-field>
                         <default-field title="Role">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${roleTypeId == 'Customer' ? 'primary' : 'secondary'}">${roleText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(roleText ?? "")})}]]></text>
-                            </render-mode>
+                            <status-chip text="${roleText}" color="${roleTypeId == 'Customer' ? 'primary' : 'secondary'}"/>
                         </default-field>
                     </field>
                     <field name="partyTypeEnumId">

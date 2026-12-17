@@ -183,11 +183,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="totalText" align="right"><default-field title="Amount"><display/></default-field></field>
                     <field name="stateText">
                         <default-field title="State">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${state == 'active' ? 'positive' : state == 'failing' ? 'negative' : state == 'paused' ? 'warning' : 'grey'}">${stateText}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(stateText ?? "")})}]]></text>
-                                <text type="html">${stateText}</text>
-                            </render-mode>
+                            <status-chip text="${stateText}"
+                                color="${state == 'active' ? 'positive' : state == 'failing' ? 'negative' : state == 'paused' ? 'warning' : 'grey'}"/>
                             <label text="${failureText}" type="div" style="text-caption text-negative" condition="failureText"/>
                         </default-field>
                     </field>

@@ -285,24 +285,14 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Readiness for purchase"/>
                 <box-toolbar>
-                    <render-mode>
-                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${readinessColor}" icon="sym_o_checklist">${
-                            WebUtilities.encodeHtml(readinessText)}</q-chip>]]></text>
-                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "CheckoutReadiness", text: readinessText})}]]></text>
-                        <text type="html">${readinessText}</text>
-                    </render-mode>
+                    <status-chip id="CheckoutReadiness" text="${readinessText}" color="${readinessColor}" icon="sym_o_checklist"/>
                 </box-toolbar>
                 <box-body-nopad>
                     <form-list name="CheckoutReadiness" list="findings" skip-form="true" paginate="false">
                         <field name="label"><default-field title="Check"><display/></default-field></field>
                         <field name="stateText">
                             <default-field title="State">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColor}">${
-                                        WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                    <text type="html">${stateText}</text>
-                                </render-mode>
+                                <status-chip text="${stateText}" color="${stateColor}"/>
                             </default-field>
                         </field>
                         <field name="message"><default-field title="Finding"><display/></default-field></field>
@@ -523,12 +513,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="thruDateText"><default-field title="Through"><display/></default-field></field>
                         <field name="stateText">
                             <default-field title="State">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${current ? 'positive' : future ? 'info' : 'grey-7'}">${
-                                        WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                    <text type="html">${stateText}</text>
-                                </render-mode>
+                                <status-chip text="${stateText}" color="${current ? 'positive' : future ? 'info' : 'grey-7'}"/>
                             </default-field>
                         </field>
                         <field name="actions">
@@ -639,12 +624,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="capabilitiesText"><default-field title="Capabilities"><display/></default-field></field>
                         <field name="stateText">
                             <default-field title="State">
-                                <render-mode>
-                                    <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${enabled ? 'positive' : 'negative'}">${
-                                        WebUtilities.encodeHtml(stateText)}</q-chip>]]></text>
-                                    <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText})}]]></text>
-                                    <text type="html">${stateText}</text>
-                                </render-mode>
+                                <status-chip text="${stateText}" color="${enabled ? 'positive' : 'negative'}"/>
                             </default-field>
                         </field>
                         <field name="actions">

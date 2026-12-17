@@ -147,15 +147,8 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    receivable.statusColor}">${
-                                    WebUtilities.encodeHtml(receivable.statusDescription)}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "InvoiceStatus", style: "strong",
-                                    text: receivable.statusDescription})}]]></text>
-                                <text type="html">${receivable.statusDescription}</text>
-                                <text type="html-print">${receivable.statusDescription}</text>
-                            </render-mode>
+                            <status-chip id="InvoiceStatus" text="${receivable.statusDescription}"
+                                color="${receivable.statusColor}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

@@ -169,10 +169,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="customerName"><default-field title="Customer"><display/></default-field></field>
                     <field name="statusText">
                         <default-field title="State">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusId == 'AgmStActive' ? (expiring ? 'warning' : 'positive') : statusId == 'AgmStDraft' ? 'secondary' : 'grey'}">${statusText}${expiring ? ' · ' + ec.l10n.localize('expiring') : ''}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusText ?? "") + (expiring ? " · expiring" : "")})}]]></text>
-                            </render-mode>
+                            <status-chip text="${statusText}${expiring ? ' · ' + ec.l10n.localize('expiring') : ''}"
+                                color="${statusId == 'AgmStActive' ? (expiring ? 'warning' : 'positive') : statusId == 'AgmStDraft' ? 'secondary' : 'grey'}"/>
                         </default-field>
                     </field>
                     <field name="intervalText"><default-field title="In effect"><display/></default-field></field>

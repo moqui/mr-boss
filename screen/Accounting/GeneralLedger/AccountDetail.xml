@@ -124,13 +124,8 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <render-mode>
-                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                    record.disallowPosting == 'Y' ? 'grey-8' : 'positive'}">${record.disallowPosting == 'Y' ?
-                                    'No posting' : 'Posting allowed'}</q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                    text: record.disallowPosting == 'Y' ? 'No posting' : 'Posting allowed'})}]]></text>
-                            </render-mode>
+                            <status-chip text="${record.disallowPosting == 'Y' ? 'No posting' : 'Posting allowed'}"
+                                color="${record.disallowPosting == 'Y' ? 'grey-8' : 'positive'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

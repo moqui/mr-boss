@@ -298,13 +298,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="success">
                                         <default-field title="Result">
-                                            <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${
-                                                    success ? 'positive' : 'negative'}">${success ? 'Stored'
-                                                    : 'Refused'}</q-chip>]]></text>
-                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong",
-                                                    text: success ? 'Stored' : 'Refused'})}]]></text>
-                                            </render-mode>
+                                            <status-chip text="${success ? 'Stored' : 'Refused'}"
+                                                color="${success ? 'positive' : 'negative'}"/>
                                         </default-field>
                                     </field>
                                     <field name="message">
