@@ -38,8 +38,20 @@ function screenAuthz(groupIds) {
     )
 }
 const userGroupIds = () => Array.from(ec.user.getUserGroupIdSet() || [])
-const names = (row, location) =>
-    row.nameIsPattern === "Y" ? new RegExp("^(?:" + row.artifactName + ")$").test(location) : row.artifactName === location
+// Whether a record names the screen. A pattern that does not compile is logged and its record skipped, except a deny, which
+// applies (fails closed), as the framework treats a record it cannot evaluate (authz.rs decide).
+function names(row, location) {
+    if (row.nameIsPattern !== "Y") return row.artifactName === location
+    try {
+        return new RegExp("^(?:" + row.artifactName + ")$").test(location)
+    } catch (error) {
+        ec.logger.error(
+            `Screen authorization ${row.artifactAuthzId} (${row.authzTypeEnumId}) has a name pattern that does not compile, ` +
+                `[${row.artifactName}]: ${error}`
+        )
+        return row.authzTypeEnumId === DENY
+    }
+}
 // Whether the framework counts the user's own records of the screen as opening it (no grant inherited from the stack).
 const held = location => !!ec.artifactExecution.isPermittedOwn(location, SCREEN, "AUTHZA_VIEW")
 // Whether no grant counts for the user on a BOSS screen path: nobody signed in, or a Projects client contact outside Projects.
@@ -50,7 +62,7 @@ const bossPath = location => String(location).replace(/^component:\/\/mr-boss\/s
 // (the records that open it: its always-allows, else its allows when no deny is there; none when the framework does not count
 // them for the user) and always (an always-allow opens it). inheritableOnly leaves out a grant that opens only its own frame.
 function screenGrants(location, authzRows, {inheritableOnly = false} = {}) {
-    const grants = authzRows.filter(row => names(row, location) && (!inheritableOnly || row.inheritAuthz !== "N"))
+    const grants = authzRows.filter(row => names(row, location) && (!inheritableOnly || row.inheritAuthz === "Y"))
     const always = grants.filter(row => row.authzTypeEnumId === ALWAYS)
     let allowed = always.length
         ? always
@@ -75,7 +87,7 @@ function rootGrants(rootLocation) {
     return {
         read: root.allowed.length > 0,
         systemAdmin: false,
-        rootAlways: root.always && root.allowed.some(row => row.inheritAuthz !== "N"),
+        rootAlways: root.always && root.allowed.some(row => row.inheritAuthz === "Y"),
         allowed: root.allowed,
         authzRows
     }
@@ -156,8 +168,8 @@ function activeOrganizationRows(allowed, {withoutFilterOn = null} = {}) {
 // with it is a 403 a client does not try again, never the 500 of a fault. The text is "PERMISSION_DENIED: ..." (localized whole),
 // its code kept in error.reason for a caller that sorts refusals by code (EntityLib reasonCode).
 function denied(text) {
+    const reason = /^([A-Z][A-Z0-9_]+): /.exec(String(text))?.[1] ?? null
     const message = ec.l10n.localize(text)
-    const reason = /^([A-Z][A-Z0-9_]+): /.exec(message)?.[1] ?? null
     throw Object.assign(new Error(message), ec.message.errorMark("unauthorized"), reason ? {reason} : {})
 }
 // A screen's or a service's guard: refused (denied) unless granted.
