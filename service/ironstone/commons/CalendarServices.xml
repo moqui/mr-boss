@@ -205,7 +205,8 @@ along with this software (see the LICENSE.md file). If not, see
             user's time zone, today and now in it; secondTimeZone and secondTimeZoneLabel, the zone of the grid's second hour column
             (the preference, else the zone of the user's organization when it is not the user's; none when the user turned it
             off); the user's party and name; the bookable meeting rooms for the quick event, a room in another zone with its city in
-            its label. A part that fails is logged and named in failedSources.</description>
+            its label. A part that fails is logged and named in failedSources. ensureDefault false only reads: no default is made.</description>
+        <in-parameters><parameter name="ensureDefault" type="Boolean" default="true"/></in-parameters>
         <out-parameters>
             <parameter name="calendarList" type="List"/>
             <parameter name="defaultCalendarId"/>
@@ -256,7 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
             })
             secondTimeZoneLabel = secondTimeZone ? zones.zoneLabel(secondTimeZone) : null
             attempt('calendars', () => {
-                const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').call()
+                const out = ec.service.sync().name('mantle.work.CalendarServices.get#UserCalendars').parameters({ensureDefault}).call()
                 if (ec.message.hasError()) return
                 defaultCalendarId = out?.defaultCalendarId || null
                 for (const calendar of Array.from(out?.calendarList || [])) {
@@ -856,9 +857,10 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The calendar's quick event (a click or a drag on the grid): ironstone.commons.QuickCreateServices.create#Event (in
             calendarId, the user's default calendar by default; attendees invited) from start to end (yyyy-MM-dd HH:mm in the user's
             time zone; days for an all-day event, end the last day), then a repeat preset (none, daily, weekdays, weekly, monthly,
-            yearly: store#EventRecurrence), the user's reminder (reminderMinutes before; store#WorkEffortReminders) and a meeting
-            room (book#Resource: by its policy booked or requested). A room or reminder that fails is a warning and the event
-            stays.</description>
+            yearly: store#EventRecurrence), the user's reminder (reminderMinutes before; store#WorkEffortReminders), a meeting
+            room (book#Resource: by its policy booked or requested) and last the invitations, so they tell the place, the room and
+            the repeat. A room, a reminder or invitations that fail are a warning and the event stays; with allOrNone a room or
+            reminder that fails is an error, and nobody is invited.</description>
         <in-parameters>
             <parameter name="workEffortName" required="true"/>
             <parameter name="start" required="true"/>
@@ -871,6 +873,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="reminderMinutes"/>
             <parameter name="location"/>
             <parameter name="description"/>
+            <parameter name="allOrNone" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters>
             <parameter name="workEffortId"/>
@@ -900,9 +903,10 @@ along with this software (see the LICENSE.md file). If not, see
             // an end before the start is refused by create#Event
             if (endMs == null) endMs = isAllDay ? startMs : startMs + 3600000
             const ids = attendeePartyIds == null ? [] : (Array.isArray(attendeePartyIds) ? attendeePartyIds : String(attendeePartyIds).split(','))
+            const attendees = Array.from(new Set(ids.map((id) => String(id).trim()).filter((id) => id && id !== ec.user.userAccount?.partyId)))
             const created = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Event').parameters({workEffortName: name,
                 estimatedStartDate: new Date(startMs), estimatedCompletionDate: new Date(endMs), allDay: isAllDay ? 'Y' : 'N',
-                calendarId: calendarId || null, attendeePartyIds: ids.map((id) => String(id).trim()).filter((id) => id), description: description || null}).call()
+                calendarId: calendarId || null, attendeePartyIds: attendees, description: description || null, invite: false}).call()
             if (ec.message.hasError()) return
             workEffortId = created.workEffortId
             url = created.url
@@ -925,14 +929,21 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.logger.warn(`Event ${workEffortId}: ${label} not done: ${reason}`)
                 } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
-            if (reminderMinutes != null && String(reminderMinutes).trim() !== '') soft(L('Reminder'), () => {
+            const part = allOrNone ? (label, run) => run() : soft
+            if (reminderMinutes != null && String(reminderMinutes).trim() !== '') part(L('Reminder'), () => {
                 ec.service.sync().name('mantle.work.EventServices.store#WorkEffortReminders').parameters({workEffortId: workEffortId,
                     reminderList: [{offsetMinutes: Number(reminderMinutes), methodEnumId: 'WermNotification'}]}).call()
             })
             let roomText = ''
-            if (facilityId) soft(L('Meeting room'), () => {
+            if (ec.message.hasError()) return
+            if (facilityId) part(L('Meeting room'), () => {
                 const booked = ec.service.sync().name('mantle.work.EventServices.book#Resource').parameters({workEffortId: workEffortId, facilityId: facilityId}).call()
                 if (!ec.message.hasError() && booked?.requiresApproval) roomText = ' · ' + L('the room waits for approval')
+            })
+            if (ec.message.hasError()) return
+            if (attendees.length) soft(L('Invitations'), () => {
+                ec.service.sync().name('mantle.work.EventServices.send#EventInvitations').parameters({workEffortId: workEffortId,
+                    partyIdList: attendees, eventUrl: url}).call()
             })
             message = ec.resource.expand('Event created: ${name}', '', {name: name}) + roomText
         ]]></script></actions>
