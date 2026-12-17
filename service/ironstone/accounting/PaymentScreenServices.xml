@@ -384,6 +384,37 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="previewId" from="unapplyPreview.previewId"/>
         </actions>
     </service>
+    <service verb="preview" noun="PaymentAutoApply" allow-remote="false">
+        <description>Review applying a customer receipt to the customer's open invoices, oldest due first, on today's date
+            (Big-Reviews1 6.5, Joins C1-2): the receipt's version as the settlement open items have it (mantle find#OpenItems'
+            sourceVersions by its key, not the payment page's sourceVersion), then mantle preview#PaymentAutoApplication, whose
+            retained review Receivables/SettlementReview shows and confirms (apply#Settlement). Nothing is applied here. Refuses
+            a payment that is not a receipt with cash left that the user may settle; Mantle refuses one with no eligible
+            invoice.</description>
+        <implements service="ironstone.accounting.AccessServices.define#Parameters"/>
+        <in-parameters>
+            <parameter name="paymentId" required="true"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="previewId"/>
+        </out-parameters>
+        <actions>
+            <service-call name="ironstone.accounting.PaymentScreenServices.get#PaymentContext" out-map="paymentOut"
+                    in-map="{organizationPartyId:organizationPartyId, paymentId:paymentId}"/>
+            <if condition="!paymentOut.recordFound || !paymentOut.financePayment.canAutoApply">
+                <return error="true" message="PAYMENT_UNAVAILABLE: Only a customer receipt with cash left to apply is applied to open invoices"/>
+            </if>
+            <set field="settlement" from="paymentOut.financePayment.settlementParameters"/>
+            <set field="paymentKey" from="'payment:' + encodeURIComponent(paymentId)"/>
+            <service-call name="mantle.account.PaymentServices.find#OpenItems" out-map="openItems"
+                    in-map="{organizationPartyId:paymentOut.organizationPartyId, partyId:settlement.partyId, direction:'receivable',
+                        currencyUomId:settlement.currencyUomId, selectedKeyList:[paymentKey], pageSize:1}"/>
+            <service-call name="mantle.account.PaymentServices.preview#PaymentAutoApplication" out-map="autoPreview"
+                    in-map="{organizationPartyId:paymentOut.organizationPartyId, paymentId:paymentId, effectiveDate:ec.user.nowTimestamp,
+                        sourceVersion:(openItems.sourceVersions || {})[paymentKey] || null}"/>
+            <set field="previewId" from="autoPreview.previewId"/>
+        </actions>
+    </service>
     <service verb="preview" noun="PaymentRefund" allow-remote="false">
         <description>Review a manual refund of a payment (mantle.account.PaymentServices.preview#PaymentRefund) with the
             methods chosen as reviewed id~version tokens.</description>
