@@ -56,12 +56,10 @@ function run(op, parameters) {
         }))
     }
     function context(p) {
+        // the record's kind as Mantle's content decides it, and refuses ids of both kinds (G:B2-3)
         const a = check(p),
-            category = p.recordKind === "category" || !!p.productCategoryId,
-            kind = category ? "category" : "product",
-            c = ec.resource
-                .script("component://mr-mantle/service/mantle/product/Content.js")
-                .config(Object.assign({}, p, {recordKind: kind})),
+            c = ec.resource.script("component://mr-mantle/service/mantle/product/Content.js").config(p),
+            kind = c.kind,
             out = call(S + "find#CatalogContents", Object.assign({}, p, {recordKind: kind})),
             date = lib.dateText,
             // the language of the user's locale (en_US is en) is the default source and draft locale
