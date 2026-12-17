@@ -127,16 +127,19 @@ function serviceTeam(p) {
         const managed = userScope.managedTeamIds.includes(team.partyId)
         // P4: the team's working hours (its schedule calendar, mantle.work.CalendarServices), which its clocks count on
         const hours = lib.call("mantle.work.CalendarServices.get#WorkingHours", {partyId: team.partyId})
+        // Big-Reviews1 3.8: the People holiday calendar the team's calendar follows, whose holidays stop its clocks
+        const holidaysText = hours.holidayCategoryId ? "; holidays of " + hours.holidayCalendarName : ""
         return {
             teamPartyId: team.partyId,
             teamName: team.organizationName || team.partyId,
-            hoursText: hours.configured ? hours.text : "Not set: its cases' clocks run around the clock",
+            hoursText: (hours.configured ? hours.text : "Not set: its cases' clocks run around the clock") + holidaysText,
             hoursValues: {
                 teamPartyId: team.partyId,
                 workDays: (hours.workDays || [1, 2, 3, 4, 5]).map(String),
                 workStart: hours.workStart || "09:00",
                 workEnd: hours.workEnd || "17:00",
-                timeZone: hours.timeZone || ec.user.timeZone || ""
+                timeZone: hours.timeZone || ec.user.timeZone || "",
+                holidayCategoryId: hours.holidayCategoryId || ""
             },
             members,
             memberCount: members.length,
@@ -146,8 +149,28 @@ function serviceTeam(p) {
     return {
         organizationPartyId,
         organizations: organizationOptions(userScope),
-        teams: result.sort((a, b) => a.teamName.localeCompare(b.teamName))
+        teams: result.sort((a, b) => a.teamName.localeCompare(b.teamName)),
+        holidayCalendarOptions: holidayCalendarOptions(organizationPartyId)
     }
+}
+// The People holiday calendars a team's calendar may follow (Big-Reviews1 3.8): the shared ones and the organization's own, as
+// mantle.work.CalendarServices.store#CalendarHolidays takes them; names only.
+function holidayCalendarOptions(organizationPartyId) {
+    const cf = ec.entity.conditionFactory
+    return Array.from(
+        find("mantle.work.effort.WorkEffortCategory", {categoryTypeEnumId: "WcatHoliday"})
+            .condition(
+                cf.makeCondition(
+                    [
+                        cf.makeCondition("ownerPartyId", "is-null", null),
+                        cf.makeCondition("ownerPartyId", "equals", organizationPartyId)
+                    ],
+                    "or"
+                )
+            )
+            .orderBy("description")
+            .list()
+    ).map(row => ({value: row.workEffortCategoryId, label: row.description || row.workEffortCategoryId}))
 }
 
 // ===== get#ServiceSettings =====

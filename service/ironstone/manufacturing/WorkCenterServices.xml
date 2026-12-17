@@ -110,11 +110,24 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="blocked" from="found.blocked"/>
         </actions>
     </service>
+    <service verb="get" noun="WorkCalendars" allow-remote="false">
+        <description>Production settings' work calendars (Big-Reviews1 3.8): the resource and shared calendars of the user's
+            organizations (up to 200), each with its working hours, its work centers, the People holiday calendar it follows,
+            the holiday calendars it may follow (shared, or of its organization) and whether the user may change that (an
+            editor of the calendar, or WORKING_HOURS_EDIT). Mantle's mantle.work.CalendarServices.store#CalendarHolidays makes
+            the change and checks again.</description>
+        <out-parameters><parameter name="calendarList" type="List"/></out-parameters>
+        <actions>
+            <set field="module" value="component://mr-boss/service/ironstone/manufacturing/WorkCenters.js"/>
+            <set field="calendarList" from="ec.resource.script(module).execute('workCalendars', context).calendarList"/>
+        </actions>
+    </service>
     <service verb="get" noun="ResourceCalendarEvents" allow-remote="false">
         <description>The ResourceCalendar's items from start to end (days yyyy-MM-dd in the user's time zone), as Commons
             Calendar.qvue takes them, for the work centers of the user's organizations at plantId (every one of theirs without
             it, up to 50): each center's work hours (the WetAvailable work efforts of its calendar, recurring ones expanded),
-            the holidays of its calendar and of the plant's organization (WepHoliday), and the released operations at the
+            the holidays of its calendar, of the People holiday calendar it follows and of the plant's organization (WepHoliday),
+            and the released operations at the
             centers by their estimated dates. Nothing is editable or movable. A part that fails is logged and named in
             failedSources, and the rest still shows.</description>
         <in-parameters>

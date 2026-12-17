@@ -387,6 +387,10 @@ feature("another organization's or a forged record is refused like a missing one
                 calendar: invoke(workCenters + "get#ResourceCalendarEvents", {start: "2026-11-23", end: "2026-11-30"})
                     .eventList.map(row => row.title)
                     .some(title => title.includes("Assembly line A")),
+                // Big-Reviews1 3.8: the work calendars of the user's organizations, line A's with its center
+                workCalendars: invoke(workCenters + "get#WorkCalendars", {}).calendarList.some(
+                    row => row.calendarId === "BOSS_MFG_CAL_LINE_A" && row.centersText.includes("Assembly line A")
+                ),
                 search: invoke(access + "search#Records", {text: "pilot", limit: 10}).rows.some(row =>
                     String(row.url).includes(ids.methodId)
                 ),
@@ -407,7 +411,7 @@ feature("another organization's or a forged record is refused like a missing one
         if (!other.equipment.includes("RECORD_UNAVAILABLE")) problems.push(`services reads the equipment: ${other.equipment}`)
         if (!retail.forged.includes("RECORD_UNAVAILABLE"))
             problems.push(`Retail lists the other line's equipment: ${retail.forged}`)
-        for (const name of ["calendar", "search", "boms"]) {
+        for (const name of ["calendar", "workCalendars", "search", "boms"]) {
             if (!retail[name]) problems.push(`Retail's user does not see its ${name}`)
             if (other[name]) problems.push(`the other organization sees Retail's ${name}`)
         }
