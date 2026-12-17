@@ -84,6 +84,10 @@ along with this software (see the LICENSE.md file). If not, see
             <key keys="g n" label="Agents" screen="Admin/Agents/Home"/>
             <key keys="g y" label="System" screen="Admin/System"/>
         </keymap>
+        <!-- Big-Reviews1 6.2 (Joins D-9): a provisioning or access end waiting for an identity operator, and the refused attempts
+            at a clocking kiosk, told to the access administrators whose scope covers its device -->
+        <notification-topic topic="IdentityOperatorRequest"/>
+        <notification-topic topic="PeopleKioskRefusals"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="admin-panel" type="popup"/></widgets>
