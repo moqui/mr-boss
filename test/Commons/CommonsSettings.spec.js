@@ -150,6 +150,33 @@ feature("Preferences saves the appearance and answers a page load", {
     },
 })
 
+// Home's tui twins (R:C2-3, its one tui render): the setup card a list with Done and Dismiss on each row, Open Today a link
+// to the Today screen, and the shortcuts the terminal's + key, not labels that do nothing
+feature("in the terminal Home's setup card is a list, Open Today a link and the shortcuts name the + key", {
+    when() {
+        const str = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").render("apps/Commons/Home", { lastStandalone: "-2" }, null)
+        const output = String(str.output || "")
+        ec.message.clearErrors()
+        const walk = (node) => !node || typeof node !== "object" ? [] : [node].concat(...(Array.isArray(node) ? node
+            : (node.c || []).concat(...(node.rows || []).map((row) => row.cells || []))).map(walk))
+        const nodes = walk(JSON.parse(output))
+        const setup = nodes.find((node) => node.t === "formList" && node.name === "SetupItemList") || { rows: [] }
+        return { status: str.status, broken: /Error rendering|Exception in render/.test(output), setupRows: setup.rows.map((row) => walk(row.cells)),
+            texts: nodes.filter((node) => node.t === "text").map((node) => node.text), links: nodes.filter((node) => node.t === "link") }
+    },
+    then({ status, broken, setupRows, texts, links }) {
+        status == 200
+        !broken
+        setupRows.some((cells) => cells.some((node) => node.t === "link" && node.open && node.text === "Add a mail account")
+            && cells.some((node) => node.text === "Done" && node.method === "post" && node.url.includes("/Home/setSetup"))
+            && cells.some((node) => node.text === "Dismiss" && node.url.includes("state=dismissed")))
+        links.some((node) => node.text === "Open Today" && node.url.endsWith("/Panel/Today"))
+        texts.includes("Press + for a new task, event, note, contact or email.")
+        !texts.includes("Open Today")
+        !texts.includes("New task")
+    },
+})
+
 feature("the setup card keeps Done and Dismiss, and goes when every item is; Home lists the recent pages and files", {
     when() {
         // a page john.doe opened lately (the Knowledge screen's page transition) and a file he changed

@@ -902,7 +902,7 @@ module.exports = {
         'change.open'(open) { if (!open && !this.change.done) { this.preview = null; this.chipPreview = null; } }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         // in a project's calendar every request carries the project (ProjectDetail's workEffortId), and an event's id is eventWorkEffortId
         url(name, method = 'GET') {
             const projectId = this.projectParamId();

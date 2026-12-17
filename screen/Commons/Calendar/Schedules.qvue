@@ -289,7 +289,7 @@ module.exports = {
         'booking.open'(open) { if (!open) this.selection = null; }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         url(name) { return this.screenPath + '/' + name; },
         action(name) {
             const rootPath = this.$root.appRootPath || '';

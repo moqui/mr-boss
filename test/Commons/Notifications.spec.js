@@ -76,7 +76,7 @@ feature("the Notifications tab lists the approval waiting, the unread and the ea
     },
 })
 
-// the terminal's rows (the titles' tui twins, ACC-UI-040; DC-UI-042): in the tray's panel and in the center (an app's Approvals
+// the terminal's rows (the titles' tui twins, ACC-UI-040; DC-UI-042; the panel's lists, R:C2-3): in the tray's panel and in the center (an app's Approvals
 // mounts it), a title is a post to openRead, which reads the row and opens its record; the center's is its rows' open link,
 // which Enter posts (row-open-field), and the panel's (a link of its own there) reads the row as the center's does
 feature("in the terminal a notification's and an approval's title reads it and opens its record, in the panel and the center", {
@@ -87,14 +87,19 @@ feature("in the terminal a notification's and an approval's title reads it and o
         const titles = (path, parameters) => {
             const str = ec.screen.makeTest().rootScreen(commons).renderMode("tui").render(path, Object.assign({ lastStandalone: "-2" }, parameters), null)
             const output = String(str.output || "")
-            const links = walk(JSON.parse(output)).filter((node) => node.t === "link")
+            const nodes = walk(JSON.parse(output))
+            const links = nodes.filter((node) => node.t === "link")
             const linkOf = (text) => links.find((node) => String(node.text || "").startsWith(text)) || {}
             ec.message.clearErrors()
             return {
                 status: str.status, broken: /Error rendering|Exception in render/.test(output),
                 mention: linkOf("Joe Developer mentioned you on Request BOSS_DEMO_REQUEST"),
                 approval: linkOf("Approve the shared calendar subscription"),
-                posts: links.filter((node) => String(node.url || "").includes("openNotification")).length
+                posts: links.filter((node) => String(node.url || "").includes("openNotification")).length,
+                // the panel's approvals and notifications are lists in the terminal (R:C2-3), a row's decisions and Mark read on it
+                lists: nodes.filter((node) => node.t === "formList").map((node) => node.name),
+                approve: links.filter((node) => node.text === "Approve" && String(node.url || "").includes("/approve")).length,
+                markRead: links.filter((node) => node.text === "Mark read" && String(node.url || "").includes("/markRead")).length
             }
         }
         const mention = sys(() =>
@@ -125,6 +130,10 @@ feature("in the terminal a notification's and an approval's title reads it and o
         panel.approval.url.includes("/openRead")
         panel.approval.method == "post"
         panel.posts == 0
+        panel.lists.includes("ApprovalTuiList")
+        panel.lists.includes("NotificationTuiList")
+        panel.approve == 1
+        panel.markRead > 0
         center.status == 200
         !center.broken
         center.mention.url.includes("/Notifications/openRead")
