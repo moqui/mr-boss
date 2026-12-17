@@ -34,7 +34,6 @@ const statusColors = {
 }
 const blank = value => value == null || String(value).trim() === ""
 const dec = value => toDecimal(value ?? 0)
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId)
 const quantityText = value => (value == null || value === "" ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
@@ -138,7 +137,7 @@ function findAgreements(p) {
             query = query.condition(
                 factory.makeCondition(
                     ["agreementId", "description"].map(field =>
-                        factory.makeCondition(field, "like", likeText(String(p.text).trim())).ignoreCase()
+                        factory.makeCondition(field, "contains", String(p.text).trim()).ignoreCase()
                     ),
                     "or"
                 )
@@ -397,7 +396,7 @@ function agreementQuery(userScope, term) {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["agreementId", "description"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["agreementId", "description"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -473,7 +472,7 @@ function itemChoices(userScope, term, selected, p) {
 function termTypeChoices(term) {
     let query = find("moqui.basic.Enumeration", {enumTypeId: "TermType"}).orderBy("description").limit(100)
     if (term)
-        query = query.condition(ec.entity.conditionFactory.makeCondition("description", "like", likeText(term)).ignoreCase())
+        query = query.condition(ec.entity.conditionFactory.makeCondition("description", "contains", term).ignoreCase())
     return Array.from(query.list()).map(row => ({value: row.enumId, label: row.description || row.enumId}))
 }
 function settlementTermChoices() {
@@ -508,7 +507,7 @@ function signerChoices(userScope, term, selected, p) {
         query = query.condition(
             factory.makeCondition(
                 ["firstName", "lastName", "partyId"].map(field =>
-                    factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                    factory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )
@@ -523,7 +522,7 @@ function currencyChoices(term, selected) {
         query = query.condition(
             ec.entity.conditionFactory.makeCondition(
                 ["uomId", "description"].map(field =>
-                    ec.entity.conditionFactory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                    ec.entity.conditionFactory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )

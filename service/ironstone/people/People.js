@@ -94,7 +94,6 @@ function required(userScope = scope()) {
 }
 // The reason code of a refusal, also from a probe's message ("Error: CODE: message"), which lib.reasonCode does not read.
 const codeOf = error => lib.reasonCode(error) || /\b([A-Z][A-Z0-9_]{3,}):/.exec(String(error?.message || ""))?.[1] || null
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 function organizationName(partyId) {
     const organization = partyId ? one("mantle.party.Organization", {partyId}) : null
     return organization?.organizationName || partyId || ""
@@ -111,7 +110,7 @@ function organizationOptions(partyIds, term, limit) {
         const factory = ec.entity.conditionFactory
         query = query.condition(
             factory.makeCondition(
-                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -442,7 +441,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["fromPartyId", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -501,7 +500,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["emplPositionId", "description"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -544,7 +543,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["facilityId", "facilityName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -631,7 +630,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["emplPositionClassId", "title"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -668,7 +667,7 @@ const choiceSources = {
         if (term)
             query = query.condition(
                 factory.makeCondition(
-                    ["payGradeId", "description"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                    ["payGradeId", "description"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                     "or"
                 )
             )
@@ -702,7 +701,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["workingScheduleId", "scheduleName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -739,7 +738,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["workEffortCategoryId", "description"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -785,7 +784,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["fromPartyId", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -841,7 +840,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["leavePolicyId", "policyName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -873,7 +872,7 @@ function vocabularyOptions(enumTypeId, term, selected) {
                 )
             )
     let query = current().orderBy(["sequenceNum", "description"]).limit(choiceLimit)
-    if (term) query = query.condition(factory.makeCondition("description", "like", likeText(term)).ignoreCase())
+    if (term) query = query.condition(factory.makeCondition("description", "contains", term).ignoreCase())
     const options = Array.from(query.list()).map(row => ({value: row.enumId, label: row.description || row.enumId}))
     return withSelected(
         options,
@@ -904,7 +903,7 @@ function employeeOptions(userScope, term, selected, p, relationshipTypes = ["Prt
         query = query.condition(
             factory.makeCondition(
                 ["fromPartyId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                    factory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )
@@ -943,7 +942,7 @@ choiceSources.approvedSeats = (userScope, term, selected, p) => {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["emplPositionId", "description"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["emplPositionId", "description"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -1023,7 +1022,7 @@ choiceSources.applicants = (userScope, term, selected, p) => {
         if (term)
             query = query.condition(
                 factory.makeCondition(
-                    ["firstName", "lastName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                    ["firstName", "lastName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                     "or"
                 )
             )
@@ -1094,7 +1093,7 @@ choiceSources.rooms = (userScope, term, selected) => {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["facilityId", "facilityName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["facilityId", "facilityName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -1171,7 +1170,7 @@ choiceSources.reviewColleagues = (userScope, term, selected, p) => {
         query = query.condition(
             factory.makeCondition(
                 ["fromPartyId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                    factory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )
@@ -1218,7 +1217,7 @@ function searched(query, term, fields) {
     const factory = ec.entity.conditionFactory
     return query.condition(
         factory.makeCondition(
-            fields.map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+            fields.map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
             "or"
         )
     )

@@ -137,7 +137,6 @@ const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userSc
 const hasRole = (partyId, roleTypeId) => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId})
 const isInternal = partyId => hasRole(partyId, "OrgInternal")
 const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 // a party's name, another user's personal contact by its ID (EntityLib partyName)
 const partyName = partyId => lib.partyName(partyId)
 // The internal organizations a store may belong to: the user's (null for every one).
@@ -171,7 +170,7 @@ function storeOptions(userScope, term, limit) {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["productStoreId", "storeName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["productStoreId", "storeName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -419,7 +418,7 @@ function search(p) {
     const factory = ec.entity.conditionFactory
     const condition = fields =>
         factory.makeCondition(
-            fields.map(field => factory.makeCondition(field, "like", likeText(text)).ignoreCase()),
+            fields.map(field => factory.makeCondition(field, "contains", text).ignoreCase()),
             "or"
         )
     const found = new Map()
@@ -506,7 +505,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["partyId", "pseudoId", "organizationName", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )

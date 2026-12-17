@@ -195,7 +195,6 @@ function today(p) {
 
 // ===== choices =====
 const choiceLimit = 30
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const approveGroupIds = () =>
     rows("moqui.security.UserGroupPermission", {userPermissionId: "PURCHASE_APPROVE"})
         .filter(row => lib.active(row))
@@ -264,7 +263,7 @@ function categoryChoices(term, selected) {
         query = query.condition(
             factory.makeCondition(
                 ["productCategoryId", "categoryName"].map(field =>
-                    factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                    factory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )

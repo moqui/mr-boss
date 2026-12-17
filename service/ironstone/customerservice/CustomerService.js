@@ -163,13 +163,12 @@ const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userSc
 const hasRole = (partyId, roleTypeId) => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId})
 const isInternal = partyId => hasRole(partyId, "OrgInternal")
 const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 // A picker's term in its find, before the limit: any of the fields contains it, ignoring case (no condition without a term)
 const termCondition = (term, fields) => {
     const factory = ec.entity.conditionFactory
     return term
         ? factory.makeCondition(
-              fields.map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+              fields.map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
               "or"
           )
         : null
@@ -651,7 +650,7 @@ const searchFinds = [
                 .condition(
                     ec.entity.conditionFactory.makeCondition(
                         [
-                            ec.entity.conditionFactory.makeCondition("contactNumber", "like", likeText(text)),
+                            ec.entity.conditionFactory.makeCondition("contactNumber", "contains", text),
                             ec.entity.conditionFactory.makeCondition(
                                 "contactNumber",
                                 "like",
@@ -720,7 +719,7 @@ function search(p) {
     const factory = ec.entity.conditionFactory
     const condition = fields =>
         factory.makeCondition(
-            fields.map(field => factory.makeCondition(field, "like", likeText(text)).ignoreCase()),
+            fields.map(field => factory.makeCondition(field, "contains", text).ignoreCase()),
             "or"
         )
     const found = new Map()
@@ -766,7 +765,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["partyId", "pseudoId", "organizationName", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -790,7 +789,7 @@ const choiceSources = {
         const factory = ec.entity.conditionFactory
         let query = find("mantle.party.PartyDetailAndRole", {roleTypeId: "OrgTeam"}).selectField("partyId").limit(choiceLimit)
         query = query.condition("ownerPartyId", "in", vendorIds(userScope))
-        if (term) query = query.condition(factory.makeCondition("organizationName", "like", likeText(term)).ignoreCase())
+        if (term) query = query.condition(factory.makeCondition("organizationName", "contains", term).ignoreCase())
         const options = Array.from(query.list()).map(row => ({value: row.partyId, label: partyName(row.partyId)}))
         if (
             selected &&
@@ -879,7 +878,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["productId", "pseudoId", "productName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -1032,7 +1031,7 @@ choiceSources.cases = (userScope, term, selected) => {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["requestId", "requestName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["requestId", "requestName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -1104,7 +1103,7 @@ choiceSources.orderStores = (userScope, term, selected) => {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["productStoreId", "storeName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["productStoreId", "storeName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -1120,7 +1119,7 @@ choiceSources.orderStores = (userScope, term, selected) => {
 choiceSources.returnCategories = (userScope, term) => {
     const factory = ec.entity.conditionFactory
     let query = find("mantle.product.category.ProductCategory").orderBy("categoryName").limit(choiceLimit)
-    if (term) query = query.condition(factory.makeCondition("categoryName", "like", likeText(term)).ignoreCase())
+    if (term) query = query.condition(factory.makeCondition("categoryName", "contains", term).ignoreCase())
     return Array.from(query.list()).map(row => ({value: row.productCategoryId, label: row.categoryName || row.productCategoryId}))
 }
 choiceSources.returnCustomerGroups = () =>
@@ -1297,7 +1296,6 @@ const operations = {sharedContext, checkRecord, search, choices}
     queueOwner,
     vendorIds,
     ofOrganizations,
-    likeText,
     // whether a kind has its Customer Service screen yet (get#RecordLink leaves a customer to Commons until it has)
     hasScreen: kind => !!recordKinds[kind]?.destination,
     // P3: the kind of a linked record's entity, and the shared reads of the customer and order modules

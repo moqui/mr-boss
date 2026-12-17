@@ -41,7 +41,6 @@ const blank = value => value == null || String(value).trim() === ""
 const number = value => (value == null || value === "" ? 0 : Number(String(value)))
 const unique = values => [...new Set(values.filter(value => value != null && value !== ""))]
 const quantityText = value => ec.l10n.format(number(value), "#,##0.###")
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const sumOf = (list, field) => list.reduce((total, row) => total + number(row[field]), 0)
 const financeReader = can => !!(can.financialRead || can.payableRead)
 const money = (value, currencyUomId) => ec.l10n.formatCurrency(lib.money(value, currencyUomId), currencyUomId)
@@ -186,7 +185,7 @@ function findSupplierReturns(p) {
             query = query.condition(
                 factory.makeCondition(
                     ["returnId", "supplierRmaId", "displayId"].map(field =>
-                        factory.makeCondition(field, "like", likeText(String(p.text).trim())).ignoreCase()
+                        factory.makeCondition(field, "contains", String(p.text).trim()).ignoreCase()
                     ),
                     "or"
                 )
@@ -480,7 +479,7 @@ function orderChoices(userScope, term, selected, p) {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["orderId", "orderName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["orderId", "orderName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )

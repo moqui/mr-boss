@@ -153,7 +153,7 @@ function serviceOrders(p) {
             .distinct(true)
         if (term) {
             const customers = customersMatching(userScope, term)
-            const byTerm = [factory().makeCondition("orderName", "like", cs.likeText(term)).ignoreCase()]
+            const byTerm = [factory().makeCondition("orderName", "contains", term).ignoreCase()]
             if (customers.length) byTerm.push(factory().makeCondition("customerPartyId", "in", customers))
             query = query.condition(factory().makeCondition(byTerm, "or"))
         }

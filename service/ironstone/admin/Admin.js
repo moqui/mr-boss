@@ -191,7 +191,6 @@ function required(userScope = scope()) {
 }
 const administers = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
 const isInternal = partyId => !!partyId && !!one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"})
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 // a party's name, another user's personal contact by its ID (EntityLib partyName)
 const partyName = partyId => lib.partyName(partyId)
 // The internal organizations the user administers: theirs, or every one for the administrator with none active.
@@ -669,7 +668,7 @@ function search(p) {
     const factory = ec.entity.conditionFactory
     const condition = fields =>
         factory.makeCondition(
-            fields.map(field => factory.makeCondition(field, "like", likeText(text)).ignoreCase()),
+            fields.map(field => factory.makeCondition(field, "contains", text).ignoreCase()),
             "or"
         )
     const found = new Map()
@@ -722,7 +721,7 @@ function memberOptions(userScope, term, selected) {
         const factory = ec.entity.conditionFactory
         accounts = accounts.condition(
             factory.makeCondition(
-                ["username", "userFullName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["username", "userFullName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -800,7 +799,7 @@ const choiceSources = {
             const factory = ec.entity.conditionFactory
             accounts = accounts.condition(
                 factory.makeCondition(
-                    ["username", "userFullName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                    ["username", "userFullName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                     "or"
                 )
             )
@@ -834,7 +833,7 @@ const choiceSources = {
             const factory = ec.entity.conditionFactory
             accounts = accounts.condition(
                 factory.makeCondition(
-                    ["username", "userFullName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                    ["username", "userFullName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                     "or"
                 )
             )

@@ -101,9 +101,7 @@ function findReplies(p) {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["title", "shortcut", "bodyHtml"].map(field =>
-                    factory.makeCondition(field, "like", cs.likeText(term)).ignoreCase()
-                ),
+                ["title", "shortcut", "bodyHtml"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )

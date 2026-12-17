@@ -11,7 +11,6 @@ const {find, one, rows, ms, denied} = lib
 
 const PROFILE = "mantle.party.supplier.SupplierProfile"
 const blank = value => value == null || String(value).trim() === ""
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const current = (row, at) => (ms(row.fromDate) ?? -Infinity) <= at && (ms(row.thruDate) ?? Infinity) > at
 const statusColors = {SupaPending: "warning", SupaApproved: "positive", SupaRejected: "negative", SupaSuspended: "negative"}
 // a party's name, another user's personal contact by its ID (EntityLib partyName)
@@ -126,7 +125,7 @@ function findSuppliers(p) {
         conditions.push(
             factory.makeCondition(
                 ["partyId", "pseudoId", "externalId", "organizationName", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "like", likeText(text)).ignoreCase()
+                    factory.makeCondition(field, "contains", text).ignoreCase()
                 ),
                 "or"
             )

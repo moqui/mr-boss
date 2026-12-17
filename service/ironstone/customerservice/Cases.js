@@ -343,7 +343,7 @@ function casesQuery(userScope, p) {
     if (term)
         query = query.condition(
             factory().makeCondition(
-                ["requestId", "requestName"].map(field => factory().makeCondition(field, "like", cs.likeText(term)).ignoreCase()),
+                ["requestId", "requestName"].map(field => factory().makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -539,7 +539,7 @@ function serviceCustomers(p) {
         .condition(
             factory().makeCondition(
                 ["partyId", "pseudoId", "organizationName", "firstName", "lastName"].map(field =>
-                    factory().makeCondition(field, "like", cs.likeText(term)).ignoreCase()
+                    factory().makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )
@@ -552,7 +552,7 @@ function serviceCustomers(p) {
     // by email or phone: the contact mechanisms' parties, kept to the customers the user serves
     const mechIds = Array.from(
         find("mantle.party.contact.ContactMech")
-            .condition(factory().makeCondition("infoString", "like", cs.likeText(term)).ignoreCase())
+            .condition(factory().makeCondition("infoString", "contains", term).ignoreCase())
             .selectField("contactMechId")
             .limit(limit)
             .list()
@@ -564,7 +564,7 @@ function serviceCustomers(p) {
             .condition(
                 factory().makeCondition(
                     [
-                        factory().makeCondition("contactNumber", "like", cs.likeText(term)),
+                        factory().makeCondition("contactNumber", "contains", term),
                         factory().makeCondition("contactNumber", "like", "%" + digits + "%")
                     ],
                     "or"

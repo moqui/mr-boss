@@ -100,7 +100,6 @@ function required(userScope = scope()) {
     if (!userScope.read) denied("SALES_UNAVAILABLE", ec.l10n.localize("Sales is not available"))
     return userScope
 }
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 function organizationName(partyId) {
     const organization = partyId ? one("mantle.party.Organization", {partyId}) : null
     return organization?.organizationName || partyId || ""
@@ -122,7 +121,7 @@ function organizationOptions(partyIds, term, limit) {
         const factory = ec.entity.conditionFactory
         query = query.condition(
             factory.makeCondition(
-                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -481,7 +480,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["partyId", "firstName", "lastName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -622,7 +621,7 @@ Object.assign(choiceSources, {
             query = query.condition(
                 factory.makeCondition(
                     ["partyId", "organizationName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -699,7 +698,7 @@ Object.assign(choiceSources, {
         if (term)
             query = query.condition(
                 factory.makeCondition(
-                    ["productId", "productName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                    ["productId", "productName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                     "or"
                 )
             )
@@ -1052,7 +1051,7 @@ Object.assign(choiceSources, {
             query = query.condition(
                 factory.makeCondition(
                     ["productCategoryId", "categoryName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -1191,7 +1190,7 @@ function peopleOptions(partyIds, term, userScope) {
         query = query.condition(
             factory.makeCondition(
                 ["partyId", "pseudoId", "firstName", "lastName"].map(field =>
-                    factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                    factory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )

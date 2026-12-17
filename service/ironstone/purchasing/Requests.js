@@ -38,7 +38,6 @@ const blank = value => value == null || String(value).trim() === ""
 const dec = value => toDecimal(value == null || value === "" ? 0 : value)
 const zero = () => toDecimal(0)
 const quantityText = value => (value == null ? "" : ec.l10n.format(dec(value), "#,##0.###"))
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 // a purchase request's status in Purchasing's words, in its list and history (mr-mantle StatusLabels.js purchaseRequest): a
 // request In Progress after its approval is Approved, a submitted one refused at its revision Refused (as its detail says)
 const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
@@ -72,7 +71,7 @@ function requestsInScope(userScope, p = {}) {
     if (!blank(p.text))
         query = query.condition(
             factory.makeCondition(
-                ["requestId", "requestName"].map(field => factory.makeCondition(field, "like", likeText(p.text)).ignoreCase()),
+                ["requestId", "requestName"].map(field => factory.makeCondition(field, "contains", p.text).ignoreCase()),
                 "or"
             )
         )

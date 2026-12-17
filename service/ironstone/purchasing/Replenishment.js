@@ -15,7 +15,6 @@ const ruleLimit = 500
 // the rules read to find those below minimum, before the list's cap (Big-Reviews1 3.5)
 const belowScanLimit = 5000
 const idChunk = 500
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const blank = value => value == null || String(value).trim() === ""
 const yes = value => value === true || value === "true" || value === "Y"
 const dec = value => toDecimal(value == null || value === "" ? 0 : value)
@@ -47,7 +46,7 @@ function facilityChoices(userScope, term, selected) {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["facilityId", "facilityName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["facilityId", "facilityName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -71,7 +70,7 @@ function productChoices(userScope, term, selected) {
         query = query.condition(
             factory.makeCondition(
                 ["productId", "pseudoId", "productName"].map(field =>
-                    factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                    factory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )

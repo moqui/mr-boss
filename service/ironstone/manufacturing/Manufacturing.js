@@ -519,8 +519,8 @@ function facilityOptions(query, term, selected, keep) {
         found = found.condition(
             factory.makeCondition(
                 [
-                    factory.makeCondition("facilityId", "like", likeText(term)).ignoreCase(),
-                    factory.makeCondition("facilityName", "like", likeText(term)).ignoreCase()
+                    factory.makeCondition("facilityId", "contains", term).ignoreCase(),
+                    factory.makeCondition("facilityName", "contains", term).ignoreCase()
                 ],
                 "or"
             )
@@ -545,7 +545,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["productId", "pseudoId", "productName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -590,7 +590,7 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     ["workEffortId", "workEffortName"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )
@@ -616,7 +616,7 @@ const choiceSources = {
             "QtRetired"
         )
         if (userScope.ownerIds) query = query.condition("organizationPartyId", "in", userScope.ownerIds)
-        if (term) query = query.condition(factory.makeCondition("templateName", "like", likeText(term)).ignoreCase())
+        if (term) query = query.condition(factory.makeCondition("templateName", "contains", term).ignoreCase())
         const options = Array.from(query.orderBy("templateName").limit(choiceLimit).list()).map(row => ({
             value: row.inspectionTemplateId,
             label: row.templateName || row.inspectionTemplateId
@@ -654,8 +654,8 @@ const choiceSources = {
             query = query.condition(
                 factory.makeCondition(
                     [
-                        factory.makeCondition("partyId", "like", likeText(term)).ignoreCase(),
-                        factory.makeCondition("organizationName", "like", likeText(term)).ignoreCase()
+                        factory.makeCondition("partyId", "contains", term).ignoreCase(),
+                        factory.makeCondition("organizationName", "contains", term).ignoreCase()
                     ],
                     "or"
                 )
@@ -699,7 +699,7 @@ function rowOptions(query, idField, label, textFields, term, selected, keep) {
     if (term)
         found = found.condition(
             factory.makeCondition(
-                textFields.map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                textFields.map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -1065,8 +1065,8 @@ Object.assign(choiceSources, {
             query = query.condition(
                 factory.makeCondition(
                     [
-                        factory.makeCondition("reasonCode", "like", likeText(term)).ignoreCase(),
-                        factory.makeCondition("reasonName", "like", likeText(term)).ignoreCase()
+                        factory.makeCondition("reasonCode", "contains", term).ignoreCase(),
+                        factory.makeCondition("reasonName", "contains", term).ignoreCase()
                     ],
                     "or"
                 )
@@ -1104,7 +1104,7 @@ Object.assign(choiceSources, {
             found = found.condition(
                 factory.makeCondition(
                     ["assetId", "assetName", "serialNumber"].map(field =>
-                        factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                        factory.makeCondition(field, "contains", term).ignoreCase()
                     ),
                     "or"
                 )

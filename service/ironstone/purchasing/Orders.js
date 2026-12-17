@@ -48,7 +48,6 @@ const statusColors = {
     OrderRejected: "negative"
 }
 const blank = value => value == null || String(value).trim() === ""
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 const statusText = statusId => (statusId ? one("moqui.basic.StatusItem", {statusId})?.description || statusId : "")
 const enumText = enumId => (enumId ? one("moqui.basic.Enumeration", {enumId})?.description || enumId : "")
 const quantityText = value => (value == null ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
@@ -147,7 +146,7 @@ function findOrders(p) {
             query = query.condition(
                 factory.makeCondition(
                     ["orderId", "orderName", "otherPartyOrderId", "externalId"].map(field =>
-                        factory.makeCondition(field, "like", likeText(String(p.text).trim())).ignoreCase()
+                        factory.makeCondition(field, "contains", String(p.text).trim()).ignoreCase()
                     ),
                     "or"
                 )
@@ -624,7 +623,7 @@ function productChoices(userScope, term, selected) {
         query = query.condition(
             factory.makeCondition(
                 ["productId", "pseudoId", "productName"].map(field =>
-                    factory.makeCondition(field, "like", likeText(term)).ignoreCase()
+                    factory.makeCondition(field, "contains", term).ignoreCase()
                 ),
                 "or"
             )

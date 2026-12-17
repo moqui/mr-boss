@@ -170,7 +170,6 @@ function required(userScope = scope()) {
     if (!userScope.read) denied("MARKETING_UNAVAILABLE", ec.l10n.localize("Marketing is not available"))
     return userScope
 }
-const likeText = text => "%" + String(text).replace(/[\\%_]/g, character => "\\" + character) + "%"
 function organizationName(partyId) {
     const organization = partyId ? one("mantle.party.Organization", {partyId}) : null
     return organization?.organizationName || partyId || ""
@@ -186,7 +185,7 @@ function organizationOptions(partyIds, term, limit) {
         const factory = ec.entity.conditionFactory
         query = query.condition(
             factory.makeCondition(
-                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+                ["partyId", "organizationName"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )
@@ -674,7 +673,7 @@ const openCampaignStatuses = ["MKTG_CAMP_PLANNED", "MKTG_CAMP_APPROVED", "MKTG_C
 function textCondition(fields, term) {
     const factory = ec.entity.conditionFactory
     return factory.makeCondition(
-        fields.map(field => factory.makeCondition(field, "like", likeText(term)).ignoreCase()),
+        fields.map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
         "or"
     )
 }
