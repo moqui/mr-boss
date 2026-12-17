@@ -2070,4 +2070,30 @@ function placesFor(appRoot) {
     const capabilities = scope().capabilities
     return (route, recordParameter, recordId) => placeOf(appRoot, route, recordParameter, recordId, capabilities)
 }
-;({execute: run, recordLink, promotionsShown, placeOf, placesFor})
+// ===== screen guards =====
+// Each Marketing screen's own check of the context's capabilities, past the area's grant (Big-Reviews1 2.5), by name: a screen
+// calls guard(name, context) in its always-actions, and one that keeps another's check names the same guard. A refusal is a 403
+// (AppAccess.js denied), never the 500 of a fault.
+const screenGuards = {
+    settings: [c => c.settings, "PERMISSION_DENIED: Marketing settings are the Marketing administrator's"],
+    // a device's display opens Events (the check-in kiosk) without the read
+    events: [(c, context) => context.device || c.eventRead, "PERMISSION_DENIED: Events are for Marketing readers"],
+    contacts: [c => c.customerRead, "PERMISSION_DENIED: Contacts are for Marketing audience readers"],
+    customers: [c => c.customerRead, "PERMISSION_DENIED: Customers are for Marketing audience readers"],
+    automations: [
+        c => c.automations,
+        "PERMISSION_DENIED: Automations are for the Marketing authors, approvers, dispatchers and audience managers"
+    ],
+    reports: [c => c.reports, "PERMISSION_DENIED: Marketing reports are for the report readers"],
+    content: [c => c.contentRead, "PERMISSION_DENIED: Content is for Marketing readers"],
+    sends: [c => c.sends, "PERMISSION_DENIED: Sends are for the Marketing authors, approvers and dispatchers"],
+    surveys: [c => c.surveys, "PERMISSION_DENIED: Surveys are for the Marketing authors, audience managers and analysts"],
+    promotions: [c => c.promotionRead, "PERMISSION_DENIED: Promotions need Commerce's promotion read"],
+    approvals: [c => c.approvals, "PERMISSION_DENIED: Marketing approvals are the approvers'"]
+}
+function guard(name, context) {
+    const [granted, text] = screenGuards[name] || []
+    if (!granted) throw new Error("Unknown Marketing screen guard " + name)
+    appAccess.guard(!!granted(context?.capabilities || {}, context || {}), text)
+}
+;({execute: run, recordLink, promotionsShown, placeOf, placesFor, guard})

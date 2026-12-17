@@ -12,6 +12,16 @@ const lib = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {ids, users, asUser, system, invoke, page, screenRefusal, shell} = lib
 const choices = "ironstone.sales.ContextServices.get#Choices"
 const unauthorized = message => /^40[13] |is not authorized|PERMISSION_DENIED/.test(message)
+const salesModule = () => ec.resource.script("component://mr-boss/service/ironstone/sales/Sales.js")
+// what an action throws: its message and class (ec.message.errorClass: unauthorized is a 403, a fault a 500), else nulls
+function thrown(action) {
+    try {
+        action()
+        return {message: null, errorClass: null}
+    } catch (error) {
+        return {message: String(error.message), errorClass: ec.message.errorClass(error)}
+    }
+}
 
 feature("Settings is the administrator's, Teams also a manager's; Admin's index lists Sales' entry for its administrator only", {
     when() {
@@ -23,6 +33,15 @@ feature("Settings is the administrator's, Teams also a manager's; Admin's index 
             problems.push(`the manager's Settings tabs: ${tabs(users.manager)}`)
         const managerStages = screenRefusal(users.manager, "Settings/Stages", {organizationPartyId: ids.organizationId})
         if (!unauthorized(managerStages)) problems.push(`the manager opens Stages: ${managerStages || "opened"}`)
+        // refused by Stages' own check, past the area's grant (its text), whose refusal is a 403 (unauthorized), not the 500 of
+        // a fault (Big-Reviews1 2.5); a screen test's render answers no status for a refusal, so the class is the check's
+        const stagesCheck = asUser(users.manager, () =>
+            thrown(() => salesModule().guard("settings", invoke("ironstone.sales.ContextServices.get#SharedContext", {})))
+        )
+        if (!managerStages.includes(stagesCheck.message) || stagesCheck.errorClass !== "unauthorized")
+            problems.push(
+                `the manager's Stages refusal is not a 403 of its check: ${JSON.stringify(stagesCheck)} ${managerStages}`
+            )
         for (const user of [users.rep, users.reader]) {
             const teams = screenRefusal(user, "Settings/Teams")
             if (!unauthorized(teams)) problems.push(`${user} opens Teams: ${teams || "opened"}`)

@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Events" default-menu-index="7" menu-image="sym_o_event" menu-image-type="icon">
     <always-actions>
         <!-- a door tablet (marketing.device) reaches CheckIn alone, by its route group; CheckIn's services check it -->
-        <script>if(!marketing.device &amp;&amp; !marketing.capabilities.eventRead)throw new Error(ec.l10n.localize('PERMISSION_DENIED: Events are for Marketing readers'))</script>
+        <script>ec.resource.script('component://mr-boss/service/ironstone/marketing/Marketing.js').guard('events', marketing)</script>
         <!-- EventDetail's Marketing links (Commons' EventDetail shows eventAppLinks, mount data and never a right): Registration setup
             for a registration event of the user's organizations; each screen checks again -->
         <set field="eventAppLinks" from="[]"/>

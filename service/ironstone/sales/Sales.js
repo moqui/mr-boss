@@ -1439,4 +1439,29 @@ function run(op, p) {
     if (!Object.hasOwn(operations, op)) throw new Error("Unknown Sales operation " + op)
     return operations[op](p || {})
 }
-;({execute: run, recordLink})
+// ===== screen guards =====
+// Each Sales screen's own check of the context's capabilities, past the area's grant (Big-Reviews1 2.5), by name: a screen
+// calls guard(name, context) in its always-actions, and one that keeps another's check names the same guard. A refusal is a 403
+// (AppAccess.js denied), never the 500 of a fault.
+const screenGuards = {
+    // Settings: the administrator's (SALES_CONFIGURE) and, for Teams and Targets, a sales manager's (SALES_TEAM_MANAGE)
+    settingsArea: [c => c.configure || c.teamManage, "PERMISSION_DENIED: Sales settings are the Sales administrator's"],
+    settings: [c => c.configure, "PERMISSION_DENIED: Sales settings are the Sales administrator's"],
+    leadSources: [c => c.configure, "PERMISSION_DENIED: Sales lead sources are the Sales administrator's"],
+    teams: [
+        c => c.configure || c.teamManage,
+        "PERMISSION_DENIED: Sales teams are kept by the Sales administrator and the sales managers"
+    ],
+    targets: [c => c.teamManage, "PERMISSION_DENIED: Sales targets are set by the sales managers"],
+    approvals: [c => c.approve, "PERMISSION_DENIED: Sales approvals are the sales approver's"],
+    orderChanges: [
+        c => c.changes,
+        "PERMISSION_DENIED: Sales order changes are the change operator's, the approver's and the manager's"
+    ]
+}
+function guard(name, context) {
+    const [granted, text] = screenGuards[name] || []
+    if (!granted) throw new Error("Unknown Sales screen guard " + name)
+    appAccess.guard(!!granted(context?.capabilities || {}, context || {}), text)
+}
+;({execute: run, recordLink, guard})

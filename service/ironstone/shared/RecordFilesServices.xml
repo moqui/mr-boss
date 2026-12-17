@@ -507,11 +507,11 @@ along with this software (see the LICENSE.md file). If not, see
                 contentRow = row.getMap()
                 if (recordOut.info.recordEntityName === 'mantle.account.payment.Payment') {
                     if (contentRow.contentTypeEnumId === 'PctCheckImage' && !contentType.paymentCanReadCheck)
-                        throw new Error('PERMISSION_DENIED: Treasury authority is required to read an issued check')
+                        ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').denied('PERMISSION_DENIED: Treasury authority is required to read an issued check')
                     if (contentType.paymentContentLocked) contentType = Object.assign({}, contentType, {catalogCanChange: false})
                 }
                 if (contentRow.contentTypeEnumId === 'AcntApprovedVersion' && !contentType.canReadPrices && !lockContent)
-                    throw new Error('PERMISSION_DENIED: The approved agreement shows its prices, which are withheld from you')
+                    ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').denied('PERMISSION_DENIED: The approved agreement shows its prices, which are withheld from you')
                 if (contentRow.isImmutable === 'Y') contentType = Object.assign({}, contentType, {catalogCanChange: false})
                 // a check's evidence (impl-maintenance P7): never removed
                 if ((contentType.protectedContentIds || []).includes(String(contentRow.workEffortContentId)))

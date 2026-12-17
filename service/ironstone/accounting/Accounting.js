@@ -3,6 +3,7 @@ const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting
 const banking = ec.resource.script("component://mr-boss/service/ironstone/accounting/Banking.js")
 const collections = ec.resource.script("component://mr-boss/service/ironstone/accounting/Collections.js")
 const policy = lib.policy
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
 // The list and detail screen of each record kind, under the app root.
 const listPaths = {
@@ -894,7 +895,7 @@ function settlementChoices(parameters, scope) {
 // or payment edit authority.
 function runBankAccounts(parameters, scope) {
     if (!scope.capabilities.apEdit && !scope.capabilities.paymentEdit && !scope.capabilities.admin)
-        throw new Error(ec.l10n.localize("PERMISSION_DENIED: Payables or payment edit authority is required"))
+        appAccess.denied("PERMISSION_DENIED: Payables or payment edit authority is required")
     const organizationPartyId = policy.organization(parameters).organizationPartyId
     const methods = policy
         .rows("mantle.account.method.PaymentMethod", {

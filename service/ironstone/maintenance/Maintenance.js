@@ -1315,4 +1315,27 @@ function run(op, p) {
     return operations[op](p || {})
 }
 // P19: the record check, the canonical links and the palette's finds, for the stack providers (StackServices, Stack.js)
-;({execute: run, scope, recordOf, recordUrl, searchFinds})
+// ===== screen guards =====
+// Each Maintenance screen's own check of the context's capabilities, past the area's grant (Big-Reviews1 2.5), by name: a screen
+// calls guard(name, context) in its always-actions, and one that keeps another's check names the same guard. A refusal is a 403
+// (AppAccess.js denied), never the 500 of a fault.
+const screenGuards = {
+    requests: [c => c.plan || c.supervise, "PERMISSION_DENIED: Maintenance requests are triaged by planners and supervisors"],
+    // Settings: the administrator's, and its Teams tab a planner's or a supervisor's too
+    settingsArea: [
+        c => c.settingsEdit || c.plan || c.supervise,
+        "PERMISSION_DENIED: Maintenance settings are the Maintenance administrator's"
+    ],
+    settings: [c => c.settingsEdit, "PERMISSION_DENIED: Maintenance settings are the Maintenance administrator's"],
+    teams: [
+        c => c.settingsEdit || c.plan || c.supervise,
+        "PERMISSION_DENIED: Maintenance teams are read by planners and supervisors"
+    ],
+    costs: [c => c.costView, "PERMISSION_DENIED: Maintenance costs are the cost reader's"]
+}
+function guard(name, context) {
+    const [granted, text] = screenGuards[name] || []
+    if (!granted) throw new Error("Unknown Maintenance screen guard " + name)
+    appAccess.guard(!!granted(context?.capabilities || {}, context || {}), text)
+}
+;({execute: run, scope, recordOf, recordUrl, searchFinds, guard})

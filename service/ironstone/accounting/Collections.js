@@ -4,6 +4,7 @@
 // and its authorization; this reads after the Accounting access check and shapes rows for the screens.
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
+const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 const OPEN_INVOICE_STATUSES = ["InvoiceFinalized", "InvoiceSent", "InvoiceAcked"]
 const GROUP_LIMIT = 1000
 // days of the organization's books: today and a day's start in its zone, a timestamp's day there
@@ -24,7 +25,7 @@ const promiseColors = {open: "primary", kept: "positive", broken: "negative", ca
 
 function receivableScope(parameters) {
     const scope = lib.access(parameters)
-    if (!readsReceivables(scope)) throw new Error(ec.l10n.localize("PERMISSION_DENIED: Receivables read authority is required"))
+    if (!readsReceivables(scope)) appAccess.denied("PERMISSION_DENIED: Receivables read authority is required")
     return Object.assign(scope, {organizationPartyId: policy.organization(parameters).organizationPartyId})
 }
 
@@ -202,7 +203,7 @@ function dunningRuns(parameters) {
 function policies(parameters) {
     const scope = lib.access(parameters)
     if (!scope.capabilities.admin && !scope.capabilities.systemAdmin)
-        throw new Error(ec.l10n.localize("PERMISSION_DENIED: Finance administration is required"))
+        appAccess.denied("PERMISSION_DENIED: Finance administration is required")
     const org = policy.organization(parameters).organizationPartyId
     const dated = ec.entity.conditionFactory.makeConditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
     const templates = Object.fromEntries(
