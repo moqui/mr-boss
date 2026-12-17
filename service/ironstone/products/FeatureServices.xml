@@ -13,29 +13,47 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
+    <!-- a page of the features, or with pageNoLimit (an export) every one, with the page keys of rows (Big-Reviews1 4.8) -->
     <service verb="find" noun="Features">
         <in-parameters>
             <parameter name="text"/>
             <parameter name="productFeatureTypeEnumId"/>
             <parameter name="ownerPartyId"/>
             <parameter name="productFeatureGroupId"/>
+            <parameter name="pageIndex" type="Integer" default="0"/>
+            <parameter name="pageSize" type="Integer" default="25"/>
+            <parameter name="pageNoLimit" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters>
             <parameter name="rows" type="List"/>
             <parameter name="count" type="Long"/>
+            <parameter name="rowsPageIndex" type="Integer"/>
+            <parameter name="rowsPageSize" type="Integer"/>
+            <parameter name="rowsPageMaxIndex" type="Integer"/>
+            <parameter name="rowsPageRangeLow" type="Integer"/>
+            <parameter name="rowsPageRangeHigh" type="Integer"/>
         </out-parameters>
         <actions>
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Taxonomy.js').execute('listMasters',Object.assign({},context,{kind:'feature'})))</script>
         </actions>
     </service>
+    <!-- a page of the feature groups, as find#Features -->
     <service verb="find" noun="FeatureGroups">
         <in-parameters>
             <parameter name="text"/>
             <parameter name="ownerPartyId"/>
+            <parameter name="pageIndex" type="Integer" default="0"/>
+            <parameter name="pageSize" type="Integer" default="25"/>
+            <parameter name="pageNoLimit" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters>
             <parameter name="rows" type="List"/>
             <parameter name="count" type="Long"/>
+            <parameter name="rowsPageIndex" type="Integer"/>
+            <parameter name="rowsPageSize" type="Integer"/>
+            <parameter name="rowsPageMaxIndex" type="Integer"/>
+            <parameter name="rowsPageRangeLow" type="Integer"/>
+            <parameter name="rowsPageRangeHigh" type="Integer"/>
         </out-parameters>
         <actions>
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Taxonomy.js').execute('listMasters',Object.assign({},context,{kind:'group'})))</script>

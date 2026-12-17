@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
     <actions>
         <service-call name="mantle.humanres.PayrollInputServices.find#Adjustments" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{organizationPartyId:(organizationPartyId || null), statusId:(statusId || null), show:(show || null),
-                    term:(term || null), pageIndex:(pageIndex || 0)}"/>
+                    term:(term || null), pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
         <script><![CDATA[
             ec.message.clearErrors()
             adjustmentsFound = !!found?.adjustments
@@ -113,12 +113,12 @@ along with this software (see the LICENSE.md file). If not, see
             showing = show || ''
             stateColors = {PinProposed: 'primary', PinApproved: 'positive', PinRefused: 'negative', PinVoided: 'grey-8', PinFinalized: 'teal-8'}
             adjustmentRows = Array.from(found?.adjustments || [])
-            adjustmentsCount = found?.adjustmentsCount || 0
-            adjustmentsPageIndex = found?.adjustmentsPageIndex || 0
-            adjustmentsPageSize = found?.adjustmentsPageSize || 20
-            adjustmentsPageMaxIndex = found?.adjustmentsPageMaxIndex || 0
-            adjustmentsPageRangeLow = found?.adjustmentsPageRangeLow || 0
-            adjustmentsPageRangeHigh = found?.adjustmentsPageRangeHigh || 0
+            adjustmentRowsCount = found?.adjustmentsCount || 0
+            adjustmentRowsPageIndex = found?.adjustmentsPageIndex || 0
+            adjustmentRowsPageSize = found?.adjustmentsPageSize || 20
+            adjustmentRowsPageMaxIndex = found?.adjustmentsPageMaxIndex || 0
+            adjustmentRowsPageRangeLow = found?.adjustmentsPageRangeLow || 0
+            adjustmentRowsPageRangeHigh = found?.adjustmentsPageRangeHigh || 0
             findValues = {organizationPartyId: organizationPartyId || null, statusId: statusId || null, show: show || null, term: term || null}
             hoursUrl = sharedLinks?.['Time/HoursForPay'] || null
         ]]></script>

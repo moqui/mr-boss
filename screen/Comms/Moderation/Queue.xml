@@ -40,8 +40,11 @@ along with this software (see the LICENSE.md file). If not, see
             scopeList = Array.from(scopesOut.scopeList || [])
             if (!scope && scopeList.length) scope = scopeList[0].key
             if (scope && !scopeList.some((s) => s.key === scope)) scope = scopeList[0]?.key || null
-            reviewList = scope ? Array.from(ec.service.sync().name('ironstone.comms.ModerationServices.find#Reviews')
-                .parameters({scope}).call()?.reviewList || []) : []
+            const reviews = scope ? ec.service.sync().name('ironstone.comms.ModerationServices.find#Reviews').parameters({scope}).call() || {} : {}
+            reviewList = Array.from(reviews.reviewList || [])
+            // a queue cut at the service's limit says so (Big-Reviews1 4.8)
+            reviewsCapped = !!reviews.capped
+            reviewLimit = reviews.reviewLimit || 0
         ]]></script>
     </actions>
     <widgets>
@@ -60,7 +63,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="findButton"><default-field title="Show"><submit icon="sym_o_search"/></default-field></field>
                 <field-layout><field-row-big><field-ref name="scope"/><field-ref name="findButton"/></field-row-big></field-layout>
             </form-single>
-            <container-box><box-header title="Waiting · ${reviewList.length}"/><box-body-nopad>
+            <container-box><box-header title="Waiting · ${reviewList.length}${reviewsCapped ? '+' : ''}"/><box-body-nopad>
+                <label text="Showing the oldest ${reviewLimit}; decide them to see the rest." type="p" style="text-warning q-pa-sm q-mb-none"
+                        condition="reviewsCapped"/>
                 <form-list name="Reviews" list="reviewList" multi="true" transition="decideReviews">
                     <row-selection id-field="reviewId" parameter="selectedReviewIds" list-mode="true">
                         <action><dialog button-text="Decide selected" button-icon="sym_o_gavel" title="Decide the selected items"/>

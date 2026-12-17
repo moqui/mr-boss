@@ -123,7 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <service-call name="mantle.humanres.PayrollRunServices.get#Run" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{payrollRunId:payrollRunId, partyRelationshipId:(partyRelationshipId || null), state:(state || null), pageIndex:(pageIndex || 0)}"/>
+                in-map="{payrollRunId:payrollRunId, partyRelationshipId:(partyRelationshipId || null), state:(state || null), pageIndex:(pageIndex || 0), pageSize:(pageSize || null)}"/>
         <script><![CDATA[
             ec.message.clearErrors()
             recordFound = !!found?.run
@@ -145,12 +145,12 @@ along with this software (see the LICENSE.md file). If not, see
             resultRows = Array.from(employment?.results || [])
             takenRows = Array.from(employment?.inputs || [])
             unitRows = Array.from(found?.employments || [])
-            employmentsCount = found?.employmentsCount || 0
-            employmentsPageIndex = found?.employmentsPageIndex || 0
-            employmentsPageSize = found?.employmentsPageSize || 20
-            employmentsPageMaxIndex = found?.employmentsPageMaxIndex || 0
-            employmentsPageRangeLow = found?.employmentsPageRangeLow || 0
-            employmentsPageRangeHigh = found?.employmentsPageRangeHigh || 0
+            unitRowsCount = found?.employmentsCount || 0
+            unitRowsPageIndex = found?.employmentsPageIndex || 0
+            unitRowsPageSize = found?.employmentsPageSize || 20
+            unitRowsPageMaxIndex = found?.employmentsPageMaxIndex || 0
+            unitRowsPageRangeLow = found?.employmentsPageRangeLow || 0
+            unitRowsPageRangeHigh = found?.employmentsPageRangeHigh || 0
             excludedRows = unitRows.filter(row => row.state === 'excluded')
             const byState = runInfo.state
             currentStep = step || (byState === 'draft' ? 'population' : ['waiting', 'approved', 'stale'].includes(byState) ? 'approval'
