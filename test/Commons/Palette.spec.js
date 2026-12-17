@@ -103,3 +103,32 @@ feature("Commons Search opens a hit's record in its app and links no hit to the 
         !output.includes("AutoEditMaster")
     },
 })
+
+// the search box's suggestions name a task only to a user who may see it (HiddenItems.js mayName), as the palette and the
+// results do: a task of a confidential project of Joe Developer's organization, with no party of his, is in his organization's
+// search and not his to name
+feature("Commons Search suggests a task's title only to a user who may see it", {
+    when() {
+        sys(() => {
+            call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_PAL_QUIET_PRJ", workEffortTypeEnumId: "WetProject",
+                workEffortName: "Palette closed project", ownerPartyId: "ORG_ZIZI_SERVICES", statusId: "WeInPlanning", visibilityEnumId: "WevConfidential" })
+            call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_PAL_QUIET", workEffortTypeEnumId: "WetTask",
+                workEffortName: "Palette quiet task", ownerPartyId: "ORG_ZIZI_SERVICES", statusId: "WeInPlanning",
+                rootWorkEffortId: "BOSS_TEST_PAL_QUIET_PRJ", parentWorkEffortId: "BOSS_TEST_PAL_QUIET_PRJ" })
+            // its search document now, rather than when the data feed's worker indexes it
+            ec.search.indexDocuments(ec.entity.getDataDocuments("MantleTask", { workEffortId: "BOSS_TEST_PAL_QUIET" }))
+        })
+        const suggest = () => {
+            const str = ec.screen.makeTest().rootScreen(commons).render("Search/suggest", { term: "Palette quiet" }, null)
+            ec.message.clearErrors()
+            let json = null
+            try { json = JSON.parse(str.output) } catch (err) { json = null }
+            return (Array.isArray(json) ? json : []).map((row) => row.value)
+        }
+        return { joe: as("joe.developer", suggest), john: suggest() }
+    },
+    then({ joe, john }) {
+        joe == []
+        john == ["Palette quiet task"]
+    },
+})

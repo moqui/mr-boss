@@ -29,7 +29,10 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!term || term.length &lt; 2"><script>ec.web.sendJsonResponse([])</script><return/></if>
             <service-call name="mantle.search.UniversalSearchServices.search#Universal" out-map="suggestOut"
                     in-map="{q:term, mode:'autocomplete', limit:10, highlight:false, indexName:searchIndexName, linkSet:searchLinkSets}"/>
-            <script>ec.web.sendJsonResponse((suggestOut.results || []).map((result) => ({value: result.title, label: result.entityTypeName + ': ' + result.title})))</script>
+            <!-- a task the user may not name is no suggestion, as it is no hit (get#SearchResultLink) -->
+            <script>ec.web.sendJsonResponse(Array.from(suggestOut.results || []).filter((result) => !ec.service.sync()
+                    .name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call()?.hidden)
+                    .map((result) => ({value: result.title, label: result.entityTypeName + ': ' + result.title})))</script>
         </actions>
         <default-response type="none"/>
     </transition>
@@ -74,12 +77,19 @@ along with this software (see the LICENSE.md file). If not, see
                 MantleCommunicationEvent: ['entryDate', 'fromPartyId', 'toPartyId'], MantleWikiPage: ['wikiSpaceId']}
             const dateFields = ['placedDate', 'invoiceDate', 'entryDate', 'estimatedShipDate']
             // each hit opens its record's screen in an app the user has (the palette's rule, get#SearchResultLink), else it is
-            // its title alone; a task the user may not name is no hit
+            // its title alone; a task the user may not name is no hit, and not counted in the total or its type's count
+            let hiddenTasks = 0
             results = Array.from(results).filter((result) => {
                 const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call() || {}
                 result.url = link.url || null
+                if (link.hidden) hiddenTasks++
                 return !link.hidden
             })
+            if (hiddenTasks) {
+                total = Math.max(0, total - hiddenTasks)
+                typeFacets = Array.from(typeFacets).map((facet) => facet.value === 'MantleTask'
+                        ? Object.assign({}, facet, {count: Math.max(0, facet.count - hiddenTasks)}) : facet).filter((facet) => facet.count > 0)
+            }
             for (const result of results) {
                 result.detailText = (details[result.entityType] || []).filter((name) => result.attributes[name] != null)
                         .map((name) => dateFields.includes(name) ? ec.l10n.format(result.attributes[name], 'dd MMM yyyy') : String(result.attributes[name]))
