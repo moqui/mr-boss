@@ -181,11 +181,18 @@ feature("a whiteboard is made at the top of a space and opened in Comms' board e
         let editor = {}
         try { editor = JSON.parse(rendered.output) } catch (err) { editor = { errors: rendered.errorMessages.join(" | ") } }
         ec.message.clearErrors()
+        // the tools Assist has on a board, included from Comms' Board, on the page as Knowledge and Notes have it
+        const at = `/apps/Commons/Knowledge?wikiPageId=${created.json.wikiPageId}`
+        const tools = [at, "/apps/Commons/Notes"].map((path) => agentTools(path).tools.map((tool) => tool.name).join())
+        const drawn = agentTool(at, "board_draw", { items: [{ text: "Draft" }, { text: "Review" }], links: [{ from: "Draft", to: "Review" }] })
+        const told = agentTool(at, "board_read", {})
         const refused = as("bob.developer", () => post("createBoard", { wikiSpaceId: "BOSSKB", pageName: `Bob board ${RUN}` }))
         const removed = post("deletePage", { wikiPageId: created.json.wikiPageId })
-        return { created, view, editor, refused, removed }
+        return { created, view, editor, refused, removed, tools, drawn, told }
     },
-    then({ created, view, editor, refused, removed }) {
+    then({ created, view, editor, refused, removed, tools, drawn, told }) {
+        tools.every((names) => names == "board_read,board_draw,board_change,board_create")
+        drawn.shapes.join() == "draft,review" && told.includes("draft-to-review arrow: draft -> review")
         created.errors == "" && created.json.boardUrl == `/qapps/Comms/Boards/Board?wikiPageId=${created.json.wikiPageId}`
         view.wikiType == "excalidraw" && view.text == "" && view.boardUrl == created.json.boardUrl
         !editor.errors && JSON.stringify(editor).includes("excalidraw")
