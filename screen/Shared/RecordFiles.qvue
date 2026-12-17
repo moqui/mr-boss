@@ -235,7 +235,7 @@ module.exports = {
         panelKey() { this.state = 'loading'; this.files = []; this.loggedHidden = false; this.load(); }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         url(name) { return this.base + '/' + name; },
         action(name) {
             const rootPath = this.$root.appRootPath || '';

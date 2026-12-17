@@ -330,7 +330,7 @@ module.exports = {
         }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         context() { return { key: this.contextKey, seq: this.contextSeq, path: this.screenPath, mergeRequestId: this.mergeRequestId }; },
         isCurrent(context) { return !this.disposed && context.key === this.contextKey && context.seq === this.contextSeq; },
         request(name, params, method, context) {
