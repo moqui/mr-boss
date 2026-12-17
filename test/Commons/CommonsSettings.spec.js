@@ -310,6 +310,7 @@ feature("the settings index links every settings page", {
         errors == ""
         output.includes("Notification settings")
         output.includes("Comms settings")
+        output.includes("Outside links")
     },
 })
 
@@ -389,5 +390,37 @@ feature("Sign out everywhere ends my own keys and app passwords, after a recent 
         done.errors == ""
         keyAfter.thruDate != null
         appAfter.revokedDate != null
+    },
+})
+
+// Big-Reviews1 6.10 (Joins C2-6): Outside links lists the links in effect the user made, with All those whose issuing permission
+// they hold, and Revoke ends one; a user who may not issue such a link is refused the revoke, by Mantle's own check
+feature("Outside links lists the pay link finance.ar made and ends it; a user without the issuing permission may not", {
+    allowMessageErrors: true,
+    when() {
+        const issued = as("finance.ar", () => sys(() => call("mantle.party.ExternalAccessServices.create#AccessCapability", {
+            recordType: "Invoice", recordId: "BOSS_ACCT_AR_FINALIZED", scopes: "InvoicePay" })))
+        const page = as("finance.ar", () => render("Settings/OutsideLinks"))
+        const all = as("finance.ar", () => render("Settings/OutsideLinks", { view: "all" }))
+        const joe = as("joe.developer", () => post("Settings/OutsideLinks/revokeLink", { capabilityId: issued.capabilityId }))
+        const joeList = as("joe.developer", () => render("Settings/OutsideLinks", { view: "all" }))
+        const revoked = as("finance.ar", () => post("Settings/OutsideLinks/revokeLink", { capabilityId: issued.capabilityId }))
+        const row = one("mantle.party.ExternalAccessCapability", { externalAccessCapabilityId: issued.capabilityId })
+        const after = as("finance.ar", () => render("Settings/OutsideLinks"))
+        return { issued, page, all, joe, joeList, revoked, row, after }
+    },
+    then({ issued, page, all, joe, joeList, revoked, row, after }) {
+        page.status == 200 && page.errors == "" && !page.broken
+        page.output.includes("Invoice BOSS_ACCT_AR_FINALIZED")
+        page.output.includes("Pay the invoice")
+        page.output.includes("Revoke")
+        !page.output.includes(issued.token)
+        all.output.includes("Invoice BOSS_ACCT_AR_FINALIZED")
+        joe.errors.includes("PERMISSION_DENIED")
+        !joeList.output.includes("BOSS_ACCT_AR_FINALIZED")
+        revoked.errors == ""
+        row.revokedDate != null
+        row.revokedByUserId == "BOSS_ACCT_AR"
+        !after.output.includes("Invoice BOSS_ACCT_AR_FINALIZED")
     },
 })
