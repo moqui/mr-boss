@@ -242,6 +242,12 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="PayrollBankAccountChanged"/>
         <assist-prompt label="Explain this payslip" text="Explain this payslip: each line, how it was worked out, what changed from my last one, and what the year to date counts"
                 screen="People/MyPayslip" sequence="44"/>
+        <!-- Big-Reviews1 6.2 (Joins D-9): a pay configuration to approve (PeoplePayrollConfigApproval), a clocking badge stopped,
+            told to its employer's HR editors (PeopleKioskBadgeDisabled), and the refused attempts at a kiosk
+            (PeopleKioskRefusals) -->
+        <notification-topic topic="PeoplePayrollConfigApproval"/>
+        <notification-topic topic="PeopleKioskBadgeDisabled"/>
+        <notification-topic topic="PeopleKioskRefusals"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="people-panel" type="popup"/></widgets>
