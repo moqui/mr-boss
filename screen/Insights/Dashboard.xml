@@ -59,6 +59,15 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="removePanel" location="component://tools/screen/Dashboards/Dashboard.xml"/>
     <transition-include name="share" location="component://tools/screen/Dashboards/Dashboard.xml"/>
 
+    <!-- Assist's tools on a dashboard, the framework screen's, with the organization in scope fixed as it is for the viewer -->
+    <agent-skill><![CDATA[
+        A dashboard of Insights: charts and tables over the business datasets, each viewer seeing their organizations' rows. Read it before you change it. Give a
+        new panel one question and a title that says it, and keep amounts of each currency apart (groupBy currencyUomId). A change is saved for all its readers.
+    ]]></agent-skill>
+    <agent-tool-include name="dashboard_read" location="component://tools/screen/Dashboards/Dashboard.xml"/>
+    <agent-tool-include name="dashboard_change" location="component://tools/screen/Dashboards/Dashboard.xml"/>
+    <agent-tool-include name="dashboard_filter" location="component://tools/screen/Dashboards/Dashboard.xml"/>
+
     <actions>
         <set field="organizationOptions" from="businessContext.organizations"/>
         <!-- MeasureMeaning: the panels that name a registered measure, read only when the dashboard has any -->

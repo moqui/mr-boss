@@ -128,15 +128,19 @@ feature("an hour is found when three people are free, and one whose name fits se
 feature("an event is told before it is made, with who is invited and how, and its invitation has the place and the room", {
     when() {
         const start = day(9) + " 15:00", make = { title: 'CT budget "talk" <3', start, people: ["Joe Developer"], room: "Maple", where: "Second floor", description: "Bring < 5 numbers" }
+        const untold = (name, parameters) => tool(name, parameters, { untold: true })
+        const more = [untold("event_create", make), untold("event_create", { ...make, where: "Dock ".repeat(60) })]
         const text = told("event_create", make), again = told("event_create", make), before = notices("ORG_ZIZI_JD", "EventInvitation").length
         const made = tool("event_create", make), sent = notices("ORG_ZIZI_JD", "EventInvitation")
         const pending = sys(() => call("mantle.work.EventServices.get#InvitationDigest", { workEffortId: made.eventId })).pendingPartyIdList
         const taken = told("event_create", { ...make, start: day(9) + " 15:30" }), clash = told("event_create", { title: "CT other", start: day(9) + " 15:30", people: ["Joe Developer"] })
         const dayId = tool("event_create", { title: "CT whole day", start: day(12), people: ["Joe Developer"] }).eventId
         const dayText = notices("ORG_ZIZI_JD", "EventInvitation").find((one) => one.workEffortId === dayId).whenText, ofDay = ec.l10n.format(day(12), "MMM d, yyyy")
-        return { dayText, ofDay, text, again, made, count: sent.length - before, notice: sent.find((one) => one.workEffortId === made.eventId), pending: Array.from(pending), taken, clash }
+        return { more, dayText, ofDay, text, again, made, count: sent.length - before, notice: sent.find((one) => one.workEffortId === made.eventId), pending: Array.from(pending), taken, clash }
     },
-    then({ dayText, ofDay, text, again, made, count, notice, pending, taken, clash }) {
+    then({ more, dayText, ofDay, text, again, made, count, notice, pending, taken, clash }) {
+        // an ordinary event is told whole, and a place that is cut is not
+        more.join(" | ") == " | where"
         dayText.includes(ofDay)
         text == again
         text.startsWith('Makes the event "CT budget \\"talk\\" <3", ') && / 3:00 PM to 4:00 PM C[SD]T \(US\/Central\)\./.test(text)
@@ -173,14 +177,17 @@ feature("one of a repeating event is moved alone, or all of them by its move; wh
         const refused = { scope: told("event_move", move({})), instance: told("event_move", { ...move({ scope: "this" }), instanceStart: addDays(at, 1) + " 10:00" }), none: told("event_move", { eventId, scope: "all", start: at + " 15:00" }),
             same: told("event_move", { eventId, instanceStart: at + " 10:00", scope: "this", start: at + " 10:00" }), theirs: told("event_move", { eventId: "BOSS_DEMO_EV_PLANNING", start: day(5) + " 10:00" }) }
         const one = told("event_move", move({ scope: "this", tell: false })), all = told("event_move", move({ scope: "all" }))
+        const more = [move({ scope: "this", tell: false }), move({ scope: "all", allowClash: true })].map((parameters) => tool("event_move", parameters, { untold: true }))
         const before = notices("ORG_ZIZI_JD", "EventInvitation").length
         const moved = tool("event_move", move({ scope: "all" })), heard = notices("ORG_ZIZI_JD", "EventInvitation").length - before
         const first = sys(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", eventId).one().estimatedStartDate)
         // a room that is taken: refused, or kept for both when the user wants that
         const clash = { eventId: "BOSS_DEMO_EV_SYNC", instanceStart: day(0) + " 10:00", scope: "this", start: day(2) + " 13:00" }
-        return { at, refused, one, all, moved, heard, first: ec.l10n.format(first, "yyyy-MM-dd HH:mm"), taken: told("event_move", clash), kept: told("event_move", { ...clash, allowClash: true }) }
+        return { more, at, refused, one, all, moved, heard, first: ec.l10n.format(first, "yyyy-MM-dd HH:mm"), taken: told("event_move", clash), kept: told("event_move", { ...clash, allowClash: true }) }
     },
-    then({ at, refused, one, all, moved, heard, first, taken, kept }) {
+    then({ more, at, refused, one, all, moved, heard, first, taken, kept }) {
+        // nothing is said of a clash to keep where there is none
+        more.join(" | ") == " | allowClash"
         refused.scope.includes("give scope this, following or all") && refused.instance.includes("no instance at that instanceStart") && refused.none.includes("give the instanceStart") && refused.same.includes("at that time already")
         refused.theirs.includes("The user may not change this event")
         one.includes("this one alone") && one.includes('Nobody is told: "Joe Developer" is on it.')
@@ -194,11 +201,13 @@ feature("one of a repeating event is moved alone, or all of them by its move; wh
 feature("an invitation is answered once its card is approved, and the organizer is told by name", {
     when() {
         const answer = { eventId: "BOSS_DEMO_EV_PLANNING", answer: "maybe", message: "I may be \"late\" <3" }
+        const more = [answer, { ...answer, message: "Late\u0007 by ten minutes" }].map((parameters) => tool("event_respond", parameters, { untold: true }))
         const text = told("event_respond", answer), before = notices("ORG_ZIZI_JD", "EventInvitationResponse").length
         const out = tool("event_respond", answer), sent = notices("ORG_ZIZI_JD", "EventInvitationResponse")
-        return { text, out, count: sent.length - before, own: told("event_respond", { eventId: "BOSS_DEMO_EV_SYNC", answer: "yes" }), odd: told("event_respond", { ...answer, answer: "sure" }) }
+        return { more, text, out, count: sent.length - before, own: told("event_respond", { eventId: "BOSS_DEMO_EV_SYNC", answer: "yes" }), odd: told("event_respond", { ...answer, answer: "sure" }) }
     },
-    then({ text, out, count, own, odd }) {
+    then({ more, text, out, count, own, odd }) {
+        more.join(" | ") == " | message"
         text.startsWith('Says maybe to "Release planning", ') && text.includes('The organizer is told by a notice in the app: "Joe Developer" (ORG_ZIZI_JD).') && text.includes('\n> I may be "late" <3\n') || text.endsWith('\n> I may be "late" <3')
         out.answered == "maybe" && count == 1
         own.includes("is the organizer") && odd.includes("yes, maybe or no")

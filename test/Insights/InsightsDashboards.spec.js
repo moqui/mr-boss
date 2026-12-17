@@ -272,3 +272,30 @@ feature("the owner, an author, shares a dashboard with their group and makes it 
         problems.join("\n") == ""
     }
 })
+
+// Assist's tools on a dashboard are the framework screen's (its DashboardTools spec has their rules), under Insights' scope and
+// grants: the organization stays the viewer's, the author's change is saved and taken back, and a reader changes nothing.
+feature("Assist reads a dashboard in the viewer's organization and changes it for its owner, an author, alone", {
+    when() {
+        const page = `/apps/Insights/Dashboard?definitionId=${boardId}&var-organizationPartyId=FORGED`
+        const attempt = (name, parameters, options) => { try { return agentTool(page, name, parameters, options) } catch (error) { return String(error.message) } }
+        const change = {changes: [{do: "copy", id: "orders"}]}
+        const asAuthor = asUser(users.author, () => {
+            const offered = agentTools(page).tools.map(tool => tool.name)
+            const read = attempt("dashboard_read", {})
+            const made = attempt("dashboard_change", change, {inverse: true})
+            const panels = () => Object.keys(invoke(reports + "get#Definition", {definitionId: boardId}).definition.body.panels)
+            const after = panels()
+            attempt("dashboard_change", change, {takeBack: made.inverse})
+            return {offered, read, after, back: panels()}
+        })
+        return {asAuthor, read: asUser(users.reader, () => attempt("dashboard_change", change))}
+    },
+    then(r) {
+        r.asAuthor.offered.join() === "dashboard_read,dashboard_change,dashboard_filter"
+        r.asAuthor.read.variables.find(variable => variable.name === "organizationPartyId").fixed === true
+        !JSON.stringify(r.asAuthor.read.variables).includes("FORGED")
+        r.asAuthor.after.length === r.asAuthor.back.length + 1 && r.asAuthor.after.includes("orders-copy") && !r.asAuthor.back.includes("orders-copy")
+        typeof r.read === "string"
+    }
+})

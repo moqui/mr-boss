@@ -126,21 +126,10 @@ function store(p) {
         const dashboard = insights.asViewer(ENGINE + "get#Definition", {definitionId: p.dashboardId}).definition
         if (dashboard.type !== "dashboard" || dashboard.readOnly || dashboard.ownerId !== ec.user.userId)
             denied("DASHBOARD_NOT_OWNED", "Place the analysis on a dashboard of your own; save a copy of a shared one first")
-        const body = dashboard.body || {}
-        body.panels = body.panels || {}
-        body.panels[saved.id] = {panelRef: saved.id}
-        const layout = body.layout && Array.isArray(body.layout.items) ? body.layout : {type: "autoGrid", items: []}
-        layout.items.push({panelId: saved.id})
-        body.layout = layout
-        insights.asViewer(ENGINE + "save#Definition", {
-            definition: {
-                id: dashboard.id,
-                type: "dashboard",
-                title: dashboard.title,
-                body,
-                version: dashboard.version,
-                userGroupId: dashboard.userGroupId || null
-            },
+        insights.asViewer(ENGINE + "change#DashboardPanels", {
+            definitionId: dashboard.id,
+            expectedVersion: dashboard.version,
+            changes: [{do: "add", id: saved.id, panel: {panelRef: saved.id}}],
             note: "Added analysis " + title
         })
         dashboardId = dashboard.id
