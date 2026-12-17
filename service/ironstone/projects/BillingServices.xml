@@ -457,6 +457,7 @@ along with this software (see the LICENSE.md file). If not, see
             const from = fromDate != null ? millis(fromDate) : null
             const thru = thruDate != null ? millis(thruDate) : null
             const clients = {}, projects = {}
+            const matched = []
             for (const inv of invoices) {
                 const entry = map[inv.invoiceId]
                 const keys = listOf(inv, entry.kind)
@@ -472,25 +473,27 @@ along with this software (see the LICENSE.md file). If not, see
                 if (thru != null && (findMillis == null || findMillis >= thru)) continue
                 for (const key of keys) counts[key]++
                 if (!keys.includes(list)) continue
+                matched.push({inv, entry, keys, invoiceMillis})
+            }
+            matched.sort((a, b) => (b.invoiceMillis ?? 0) - (a.invoiceMillis ?? 0) || String(b.inv.invoiceId).localeCompare(String(a.inv.invoiceId)))
+            // a page of the rows, or every row for an export; only the page's rows are decorated
+            rowListCount = matched.length
+            const size = pageNoLimit ? Math.max(1, rowListCount) : Math.max(1, Math.min(100, Number(pageSize) || 20))
+            rowListPageMaxIndex = Math.max(0, Math.ceil(rowListCount / size) - 1)
+            rowListPageIndex = Math.max(0, Math.min(rowListPageMaxIndex, Number(pageIndex) || 0))
+            rowListPageSize = size
+            rowList = matched.slice(rowListPageIndex * size, (rowListPageIndex + 1) * size).map(({inv, entry, keys, invoiceMillis}) => {
                 const uom = inv.currencyUomId || 'USD'
                 const overdue = keys.includes('overdue')
-                rowList.push({invoiceId: inv.invoiceId, url: '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(inv.invoiceId), kind: entry.kind,
+                return {invoiceId: inv.invoiceId, url: '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(inv.invoiceId), kind: entry.kind,
                     kindText: L(kindLabels[entry.kind]), projectText: entry.projectIds.map(projectName).join(', '), projectIds: entry.projectIds,
                     fromName: nameOf(inv.fromPartyId), toName: nameOf(inv.toPartyId), invoiceDate: invoiceMillis,
                     dateText: invoiceDays[inv.invoiceId]?.invoiceDay || (invoiceMillis == null ? '' : ec.l10n.format(new Date(invoiceMillis), 'MMM d, yyyy')),
                     dueText: invoiceDays[inv.invoiceId]?.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(inv.dueDate, 'MMM d, yyyy')), overdue: overdue,
                     totalText: ec.l10n.formatCurrency(toDecimal(inv.invoiceTotal ?? 0), uom), unpaidText: ['InvoiceCancelled'].includes(inv.statusId) ? '' : ec.l10n.formatCurrency(unpaidOf(inv), uom),
                     statusId: inv.statusId, statusLabel: overdue ? statusOf(inv.statusId) + ' · ' + L('Overdue') : statusOf(inv.statusId),
-                    statusColor: overdue ? 'negative' : (colors[inv.statusId] || 'grey-8'), description: inv.description || ''})
-            }
-            rowList.sort((a, b) => (b.invoiceDate ?? 0) - (a.invoiceDate ?? 0) || String(b.invoiceId).localeCompare(String(a.invoiceId)))
-            // a page of the rows, or every row for an export
-            rowListCount = rowList.length
-            const size = pageNoLimit ? Math.max(1, rowListCount) : Math.max(1, Math.min(100, Number(pageSize) || 20))
-            rowListPageMaxIndex = Math.max(0, Math.ceil(rowListCount / size) - 1)
-            rowListPageIndex = Math.max(0, Math.min(rowListPageMaxIndex, Number(pageIndex) || 0))
-            rowListPageSize = size
-            rowList = rowList.slice(rowListPageIndex * size, (rowListPageIndex + 1) * size)
+                    statusColor: overdue ? 'negative' : (colors[inv.statusId] || 'grey-8'), description: inv.description || ''}
+            })
             rowListPageRangeLow = rowList.length ? rowListPageIndex * size + 1 : 0
             rowListPageRangeHigh = rowListPageIndex * size + rowList.length
             clientOptions = Object.keys(clients).filter((id) => id).map((id) => ({key: id, text: clients[id]})).sort((a, b) => a.text.localeCompare(b.text))
