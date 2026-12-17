@@ -1,7 +1,7 @@
 // People's payslip screens (impl-people P26; design-people §8 Payslips, PayslipDetail, §3 SelfService, §15): the payroll operator's
 // one html render of PayslipDetail (a preview slip explained line by line, its year to date, the line kept off the employee's
-// payslip marked, Correct pay offered and no Issue statement), the payroll approver's one html render of Payslips (the run's slips,
-// the preview and the issued one), and the employee's one html render of their own issued slip under Commons (MyPayslip: its lines
+// payslip marked, Correct pay offered and no Issue statement), the payroll approver's one html render of Payslips (a page of one of
+// the run's two slips and the page bar to the next), and the employee's one html render of their own issued slip under Commons (MyPayslip: its lines
 // and the download of its stored statement, not the line kept off it). Mantle's rules (slips on approval, preview never issued,
 // corrections linked, the person's own issued slips alone) are Mantle's Payslips; the access case is PeoplePayrollAccess's. The
 // usable-when walk is the acceptance PeoplePayslipsUsable. Run: ./moq test mr-boss --spec PeoplePayslips
@@ -178,13 +178,18 @@ feature("PayslipDetail's one html render as the payroll operator: a preview slip
     }
 })
 
-feature("Payslips' one html render as the payroll approver: the run's slips, the preview and the issued one", {
+feature("Payslips' one html render as the payroll approver: the run's slips a page at a time, with the way to the next", {
     when() {
-        const rendered = asUser(users.payApprover, () => page("Payroll/Payslips", {payrollRunId: state.runId}, "html"))
+        // a page of one slip of the two: the page bar reads the keys of the list shown (Big-Reviews1 1.10)
+        const rendered = asUser(users.payApprover, () =>
+            page("Payroll/Payslips", {payrollRunId: state.runId, pageSize: 1}, "html")
+        )
         const out = rendered.output
         const problems = []
-        for (const text of ["Payslips", "Hannah", "Tomas", "Preview", "Issued", "2026-06-30", "3,500.00", "Spec payslip staff"])
+        for (const text of ["Payslips", "2026-06-30", "Spec payslip staff", 'class="pagination"', "pageIndex=1"])
             if (!out.includes(text)) problems.push("missing " + text)
+        const shown = ["Hannah", "Tomas"].filter(name => out.includes(name))
+        if (shown.length !== 1) problems.push("slips shown: " + shown.join(", "))
         return {status: rendered.status, errors: rendered.errors, problems}
     },
     then({status, errors, problems}) {

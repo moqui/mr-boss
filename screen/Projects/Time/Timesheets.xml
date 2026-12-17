@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="list"/>
     <parameter name="partyId"/>
     <parameter name="weekDate"/>
+    <parameter name="pageIndex"/>
 
     <transition name="timesheetDetail"><default-response url="../TimesheetDetail"/></transition>
     <!-- the bulk decisions: selectedIds (a comma list of timesheets, or P:partyId of a missing week), the action and a reason -->
@@ -45,11 +46,20 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const out = ec.service.sync().name('ironstone.projects.TimeServices.find#TimesheetRows').parameters({list: list || null, partyId: partyId || null, appRoot: appRoot || null,
-                weekDate: weekDate || null}).call() || {}
+                weekDate: weekDate || null, pageIndex: pageIndex || 0, pageSize: pageSize || null, pageNoLimit: pageNoLimit === 'true'}).call() || {}
             ec.message.clearErrors()
             list = out.list || 'mine'
+            // a page of the timesheets, with the page keys of the list shown, and the cut of the timesheets read said (Big-Reviews1 4.8)
             timesheetRows = Array.from(out.rowList || [])
-            timesheetRowsCount = timesheetRows.length
+            const page = out.page || {}
+            timesheetRowsCount = page.count || 0
+            timesheetRowsPageIndex = page.pageIndex || 0
+            timesheetRowsPageSize = page.pageSize || 20
+            timesheetRowsPageMaxIndex = page.pageMaxIndex || 0
+            timesheetRowsPageRangeLow = page.pageRangeLow || 0
+            timesheetRowsPageRangeHigh = page.pageRangeHigh || 0
+            timesheetsCapped = !!out.capped
+            sheetLimit = out.sheetLimit || 0
             const counts = out.counts || {}
             const lists = [['toApprove', 'To approve', 'sym_o_approval'], ['mine', 'Mine', 'sym_o_person'], ['returned', 'Returned', 'sym_o_undo'],
                 ['missing', 'Missing', 'sym_o_running_with_errors'], ['approved', 'Approved', 'sym_o_verified'], ['all', 'All', 'sym_o_select_all']]
@@ -94,8 +104,10 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="q-mb-xs"><link url="." link-type="anchor" text="Clear filters" parameter-map="{list:list}"/></container>
         </widgets></section>
 
-        <container-box><box-header title="${listLabel} · ${timesheetRowsCount}"/><box-body-nopad>
-            <form-list name="TimesheetList" list="timesheetRows" skip-form="true" paginate="false" header-dialog="true" select-columns="true" show-csv-button="true">
+        <container-box><box-header title="${listLabel} · ${timesheetRowsCount}${timesheetsCapped ? '+' : ''}"/><box-body-nopad>
+            <label text="Only the newest ${sheetLimit} timesheets are read; narrow the find by person or week to see the rest." type="p"
+                    style="text-warning q-pa-sm q-mb-none" condition="timesheetsCapped"/>
+            <form-list name="TimesheetList" list="timesheetRows" skip-form="true" paginate="true" header-dialog="true" select-columns="true" show-csv-button="true">
                 <row-selection id-field="rowKey" parameter="selectedIds" list-mode="true">
                     <action><form-single name="BulkApprove" transition="bulkAction">
                         <field name="bulk" from="'approve'"><default-field><hidden/></default-field></field>

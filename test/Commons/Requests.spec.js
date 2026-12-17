@@ -98,7 +98,7 @@ feature("each list has john.doe's requests of the demo, with the counts", {
         assigned.priorityText == "2"
         const demo = lists.all.rowList.find((row) => row.requestId === "BOSS_DEMO_REQUEST")
         demo.customerName == "Bob Acme"
-        demo.statusColor == "info"
+        demo.statusColor == "warning"
         lists.closed.rowList.find((row) => row.requestId === "BOSS_DEMO_REQ_DONE").statusColor == "positive"
     },
 })
@@ -190,7 +190,7 @@ feature("RequestDetail renders the request with its stage chips, the requester's
         transitionsOf(draft.output).Cancel == "danger"
         draft.output.includes("RequestEditDialog")
         // john.doe is the assignee of Joe's request: reassign, no submit or cancel (it is not his)
-        stagesOf(assigned.output) == { ReqDraft: "done grey-7", ReqSubmitted: "done info", ReqReviewed: "done info", ReqInProgress: "current primary", ReqCompleted: "todo positive" }
+        stagesOf(assigned.output) == { ReqDraft: "done grey-7", ReqSubmitted: "done warning", ReqReviewed: "done warning", ReqInProgress: "current primary", ReqCompleted: "todo positive" }
         assigned.output.includes("RequestReassignDialog")
         !assigned.output.includes("changeStatus")
         !assigned.output.includes("RequestEditDialog")

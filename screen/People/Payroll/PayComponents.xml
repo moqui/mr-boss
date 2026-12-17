@@ -51,12 +51,12 @@ along with this software (see the LICENSE.md file). If not, see
             const agent = sri.isAgentRender()
             componentRows = Array.from(found?.components || []).map(row => agent && String(row.calculationText || '').startsWith('Fixed ')
                 ? Object.assign({}, row, {calculationText: 'Not shared with AI'}) : row)
-            componentsCount = found?.componentsCount || 0
-            componentsPageIndex = found?.componentsPageIndex || 0
-            componentsPageSize = found?.componentsPageSize || 20
-            componentsPageMaxIndex = found?.componentsPageMaxIndex || 0
-            componentsPageRangeLow = found?.componentsPageRangeLow || 0
-            componentsPageRangeHigh = found?.componentsPageRangeHigh || 0
+            componentRowsCount = found?.componentsCount || 0
+            componentRowsPageIndex = found?.componentsPageIndex || 0
+            componentRowsPageSize = found?.componentsPageSize || 20
+            componentRowsPageMaxIndex = found?.componentsPageMaxIndex || 0
+            componentRowsPageRangeLow = found?.componentsPageRangeLow || 0
+            componentRowsPageRangeHigh = found?.componentsPageRangeHigh || 0
             findValues = {term: term || null, componentKindEnumId: componentKindEnumId || null, state: state || null}
             stateColors = {current: 'positive', future: 'primary', draft: 'orange-9', waiting: 'warning', new: 'orange-9', ended: 'grey-8'}
             filtered = !!(term || componentKindEnumId || state)

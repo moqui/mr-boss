@@ -94,6 +94,8 @@ feature("the demo: SUPP is unbilled for Brightwater, on Home and SUPP's header t
             invoices: render("apps/Projects/Billing/Invoices", {rootWorkEffortId: "SUPP", clientPartyId: "BOSS_DEMO_BRIGHTWATER", list: "drafts", kind: "client",
                 invoiceDate_period: "year", invoiceDate_poffset: "0", invoiceDate_pdate: invoiceDay, invoiceDate_from: invoiceDay, invoiceDate_thru: invoiceDay}),
             detail: render("apps/Projects/Billing/InvoiceDetail", { invoiceId: made.demoInvoiceId }),
+            // a page of one invoice, with the page keys of rowList (Big-Reviews1 4.8)
+            paged: sys(() => call("ironstone.projects.BillingServices.find#InvoiceRows", {list: "all", pageSize: 1})),
             invoice,
             time: sys(() => call("mantle.account.InvoiceServices.get#InvoiceTimeDetail", { invoiceId: made.demoInvoiceId })),
             joeHome: as("joe.developer", () => render("apps/Projects/Home", {})),
@@ -101,8 +103,9 @@ feature("the demo: SUPP is unbilled for Brightwater, on Home and SUPP's header t
             reviewMr: one("moqui.resource.GitMergeRequest", { repositoryId: "iron", mergeRequestNum: 1 }),
         }
     },
-    then({ unbilled, home, header, invoices, detail, invoice, time, joeHome, reviewMr }) {
+    then({ unbilled, home, header, invoices, detail, paged, invoice, time, joeHome, reviewMr }) {
         made.demoInvoiceId != null
+        paged.rowList.length == 1 && paged.rowListPageSize == 1 && paged.rowListPageMaxIndex == paged.rowListCount - 1
         unbilled.status == 200 && !unbilled.broken
         unbilled.output.includes("IronStone support desk")
         unbilled.output.includes("Brightwater Dental Group")

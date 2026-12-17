@@ -63,13 +63,22 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="find" noun="Reviews" allow-remote="false">
-        <description>Open review items in one scope, each with the title of the post or member it concerns.</description>
+        <description>Open review items in one scope, each with the title of the post or member it concerns: the oldest reviewLimit
+            (50); capped says more are waiting (Big-Reviews1 4.8).</description>
         <in-parameters><parameter name="scope" required="true"/></in-parameters>
-        <out-parameters><parameter name="reviewList" type="List"/></out-parameters>
+        <out-parameters>
+            <parameter name="reviewList" type="List"/>
+            <parameter name="capped" type="Boolean"/>
+            <parameter name="reviewLimit" type="Integer"/>
+        </out-parameters>
         <actions><service-call name="ironstone.comms.ModerationServices.check#Internal"/><if condition="ec.message.hasError()"><return/></if><script><![CDATA[
             const [siteId, contactListId] = String(scope).split('|')
             const call = (verb, input) => ec.service.sync().name('mantle.forum.ModerationServices.' + verb).parameters({input}).call()?.result || {}
-            const list = Array.from(call('find#Reviews', {siteId, ...(contactListId ? {contactListId} : {}), limit: 50}).reviewList || [])
+            reviewLimit = 50
+            const found = call('find#Reviews', {siteId, ...(contactListId ? {contactListId} : {}), limit: reviewLimit})
+            const list = Array.from(found.reviewList || [])
+            // a next page's cursor: more are waiting than the queue shows
+            capped = !!found.nextCursor
             reviewList = list.map((r) => {
                 let title = r.targetType === 'account' ? 'Membership request' : r.targetType
                 if (r.targetType === 'post') {

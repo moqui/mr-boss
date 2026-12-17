@@ -157,7 +157,9 @@ feature("feature groups have an owner boundary and shared group writes remain ad
             })
         }))
         const editor = as("catalog.edit", () => ({
-            list: call(F + "find#FeatureGroups").rows,
+            list: call(F + "find#FeatureGroups", {pageNoLimit: true}).rows,
+            // a page of one, with the page keys of rows (Big-Reviews1 4.8)
+            paged: call(F + "find#FeatureGroups", {pageSize: 1}),
             shared: invoke(F + "store#FeatureGroup", {productFeatureGroupId: "P3_SHARED_GROUP", description: "Refused"}),
             other: invoke(F + "get#FeatureGroupDetail", {productFeatureGroupId: "P3_OTHER_GROUP"})
         }))
@@ -170,6 +172,8 @@ feature("feature groups have an owner boundary and shared group writes remain ad
         editor.list.some(row => row.productFeatureGroupId === "P3_GROUP")
         editor.list.some(row => row.productFeatureGroupId === "P3_SHARED_GROUP")
         !editor.list.some(row => row.productFeatureGroupId === "P3_OTHER_GROUP")
+        editor.paged.rows.length == 1 && editor.paged.count == editor.list.length
+        editor.paged.rowsPageMaxIndex == editor.list.length - 1 && editor.paged.rowsPageRangeHigh == 1
         editor.shared.error != ""
         editor.other.error != ""
     }

@@ -212,6 +212,8 @@ feature("the manager approves the report's submitted week in People's Timesheets
         list.output.includes("Tomas Lindqvist")
         list.output.includes("/qapps/People/Time/TimesheetDetail?timesheetId=" + state.sheetId)
         !list.output.includes("/qapps/Projects/")
+        // paged in its service, with the page bar (Big-Reviews1 4.8)
+        list.output.includes('class="pagination"')
         hrApprove != ""
         approved.errors == ""
         status == "TmshApproved"

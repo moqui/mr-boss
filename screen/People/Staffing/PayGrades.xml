@@ -65,12 +65,12 @@ along with this software (see the LICENSE.md file). If not, see
                 frequencyText: row.band.frequencyText, minAmount: row.band.minAmount, amount: row.band.amount, maxAmount: row.band.maxAmount,
                 bandFromText: row.band.fromDateText, bandThruText: row.band.thruDateText, bandState: row.band.state,
                 bandStateText: row.band.stateText} : {}))
-            payGradesCount = found?.payGradesCount || 0
-            payGradesPageIndex = found?.payGradesPageIndex || 0
-            payGradesPageSize = found?.payGradesPageSize || 20
-            payGradesPageMaxIndex = found?.payGradesPageMaxIndex || 0
-            payGradesPageRangeLow = found?.payGradesPageRangeLow || 0
-            payGradesPageRangeHigh = found?.payGradesPageRangeHigh || 0
+            gradeRowsCount = found?.payGradesCount || 0
+            gradeRowsPageIndex = found?.payGradesPageIndex || 0
+            gradeRowsPageSize = found?.payGradesPageSize || 20
+            gradeRowsPageMaxIndex = found?.payGradesPageMaxIndex || 0
+            gradeRowsPageRangeLow = found?.payGradesPageRangeLow || 0
+            gradeRowsPageRangeHigh = found?.payGradesPageRangeHigh || 0
             openedGrade = opened?.payGrades?.[0] || null
             openedBands = Array.from(opened?.bands || [])
             findValues = {term: term || null, asOfDate: asOfDate || null}
