@@ -3,7 +3,7 @@ name: offboard-user
 title: Offboarding a staff user
 description: Use when a staff user leaves: disable or restore them, end access at a date, remove them from one organization, or give their drives to a new owner.
 kind: procedure
-aliases: [offboard, leaver, deactivate user, disable account, remove from organization, end access, terminate access, restore account, transfer ownership, new owner]
+aliases: [offboard, leaver, left the company, leaving the company, deactivate user, disable account, remove from organization, end access, terminate access, restore account, transfer ownership, new owner]
 screens: [/qapps/Admin/Users/UserDetail, /qapps/Admin/Users/LifecycleDetail, /qapps/Admin/Users/LifecycleOperations]
 risk: confirm
 ---
