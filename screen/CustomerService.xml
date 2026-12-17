@@ -91,6 +91,16 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- P9: the returns -->
             <key keys="g r" label="Returns" screen="CustomerService/Returns/Returns"/>
         </keymap>
+        <!-- Big-Reviews1 6.2 (Joins D-9): a warranty exception to decide (kind RqkWarrantyException) -->
+        <notification-topic topic="WarrantyExceptionApproval"/>
+        <!-- Big-Reviews1 6.3 (Easy-Wins B-2, B-6): Assist's chips on a case, from its two skills (case-summary, case-reply), and Log as
+            note of an answer on the case (LogNote: Customer Service's case check, then the Conversation's internal note) -->
+        <assist-prompt label="Summarize this case" text="Summarize this case: the customer's problem, what was done and said, where it stands and the next step"
+                screen="CustomerService/Cases/CaseDetail" entity="mantle.request.Request" sequence="60"/>
+        <assist-prompt label="Draft a reply" text="Draft a reply to the customer on this case, in our saved replies' tone, for me to read and send"
+                screen="CustomerService/Cases/CaseDetail" entity="mantle.request.Request" sequence="61"/>
+        <response-action label="Log as note" icon="sym_o_sticky_note_2" screen="CustomerService/LogNote" text-parameter="noteText"
+                requires-record="true" sequence="70"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="customer-service-panel" type="popup"/></widgets>

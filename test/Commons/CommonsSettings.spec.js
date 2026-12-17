@@ -150,6 +150,33 @@ feature("Preferences saves the appearance and answers a page load", {
     },
 })
 
+// Home's tui twins (R:C2-3, its one tui render): the setup card a list with Done and Dismiss on each row, Open Today a link
+// to the Today screen, and the shortcuts the terminal's + key, not labels that do nothing
+feature("in the terminal Home's setup card is a list, Open Today a link and the shortcuts name the + key", {
+    when() {
+        const str = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").render("apps/Commons/Home", { lastStandalone: "-2" }, null)
+        const output = String(str.output || "")
+        ec.message.clearErrors()
+        const walk = (node) => !node || typeof node !== "object" ? [] : [node].concat(...(Array.isArray(node) ? node
+            : (node.c || []).concat(...(node.rows || []).map((row) => row.cells || []))).map(walk))
+        const nodes = walk(JSON.parse(output))
+        const setup = nodes.find((node) => node.t === "formList" && node.name === "SetupItemList") || { rows: [] }
+        return { status: str.status, broken: /Error rendering|Exception in render/.test(output), setupRows: setup.rows.map((row) => walk(row.cells)),
+            texts: nodes.filter((node) => node.t === "text").map((node) => node.text), links: nodes.filter((node) => node.t === "link") }
+    },
+    then({ status, broken, setupRows, texts, links }) {
+        status == 200
+        !broken
+        setupRows.some((cells) => cells.some((node) => node.t === "link" && node.open && node.text === "Add a mail account")
+            && cells.some((node) => node.text === "Done" && node.method === "post" && node.url.includes("/Home/setSetup"))
+            && cells.some((node) => node.text === "Dismiss" && node.url.includes("state=dismissed")))
+        links.some((node) => node.text === "Open Today" && node.url.endsWith("/Panel/Today"))
+        texts.includes("Press + for a new task, event, note, contact or email.")
+        !texts.includes("Open Today")
+        !texts.includes("New task")
+    },
+})
+
 feature("the setup card keeps Done and Dismiss, and goes when every item is; Home lists the recent pages and files", {
     when() {
         // a page john.doe opened lately (the Knowledge screen's page transition) and a file he changed
@@ -310,6 +337,7 @@ feature("the settings index links every settings page", {
         errors == ""
         output.includes("Notification settings")
         output.includes("Comms settings")
+        output.includes("Outside links")
     },
 })
 
@@ -389,5 +417,49 @@ feature("Sign out everywhere ends my own keys and app passwords, after a recent 
         done.errors == ""
         keyAfter.thruDate != null
         appAfter.revokedDate != null
+    },
+})
+
+// Big-Reviews1 6.10 (Joins C2-6): Outside links lists the links in effect the user made, with All those whose issuing permission
+// they hold, another user's too, and Revoke ends one; a user who may not issue such a link is refused the revoke, by Mantle's
+// own check. The screen is rendered once (qvt); the other lists are find#AccessCapabilities' answers, its own rule
+// (mr-mantle AccountingPortals), with the users' permissions
+feature("Outside links lists the pay link finance.ar made and ends it; All lists it to another issuer, not another organization's; joe may not", {
+    allowMessageErrors: true,
+    when() {
+        const issued = as("finance.ar", () => sys(() => call("mantle.party.ExternalAccessServices.create#AccessCapability", {
+            recordType: "Invoice", recordId: "BOSS_ACCT_AR_FINALIZED", scopes: "InvoicePay" })))
+        // another organization's link, which no user of BOSS_ACCT_ORG may issue
+        const foreign = sys(() => call("create#mantle.party.ExternalAccessCapability", { organizationPartyId: "ORG_ZIZI_SERVICES",
+            partyId: "ORG_ACME", recordType: "Invoice", recordId: "BOSS_SPEC_FOREIGN_INVOICE", scopes: "InvoicePay",
+            tokenDigest: "spec-foreign-" + ec.user.nowTimestamp, issuerKind: "organization", fromDate: ec.user.nowTimestamp,
+            thruDate: new Date(Number(ec.user.nowTimestamp) + 86400000), createdByUserId: "BOSS_ACCT_ADMIN" }))
+        const listed = (username, all) => as(username, () => sys(() => Array.from(call("mantle.party.ExternalAccessServices.find#AccessCapabilities",
+            { all }).capabilityList || []).map((row) => row.capabilityId)))
+        const page = as("finance.ar", () => render("Settings/OutsideLinks"))
+        const adminOwn = listed("finance.admin", false)
+        const adminAll = listed("finance.admin", true)
+        const joeAll = listed("joe.developer", true)
+        const joe = as("joe.developer", () => post("Settings/OutsideLinks/revokeLink", { capabilityId: issued.capabilityId }))
+        const revoked = as("finance.ar", () => post("Settings/OutsideLinks/revokeLink", { capabilityId: issued.capabilityId }))
+        const row = one("mantle.party.ExternalAccessCapability", { externalAccessCapabilityId: issued.capabilityId })
+        const after = listed("finance.ar", false)
+        return { issued, foreign, page, adminOwn, adminAll, joeAll, joe, revoked, row, after }
+    },
+    then({ issued, foreign, page, adminOwn, adminAll, joeAll, joe, revoked, row, after }) {
+        page.status == 200 && page.errors == "" && !page.broken
+        page.output.includes("Invoice BOSS_ACCT_AR_FINALIZED")
+        page.output.includes("Pay the invoice")
+        page.output.includes("Revoke")
+        !page.output.includes(issued.token)
+        !adminOwn.includes(issued.capabilityId)
+        adminAll.includes(issued.capabilityId)
+        !adminAll.includes(foreign.externalAccessCapabilityId)
+        !joeAll.includes(issued.capabilityId)
+        joe.errors.includes("PERMISSION_DENIED")
+        revoked.errors == ""
+        row.revokedDate != null
+        row.revokedByUserId == "BOSS_ACCT_AR"
+        !after.includes(issued.capabilityId)
     },
 })

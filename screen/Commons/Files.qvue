@@ -712,7 +712,7 @@ along with this software (see the LICENSE.md file). If not, see
 </div></template>
 
 <script>
-const t = (text) => (moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text);
+const t = (text) => moqui.t(text);
 // the type chips: the file types each one shows
 const TYPE_GROUPS = { all: null, folder: ['folder'], document: ['document', 'pdf', 'text', 'spreadsheet', 'presentation'], image: ['image'],
     media: ['video', 'audio'], archive: ['archive'] };

@@ -16,8 +16,11 @@ along with this software (see the LICENSE.md file). If not, see
     current app root, which find the record under the user's filters first (IronStone R5): for a record the user may not see
     the panel shows nothing and says so once in the console.
 
-    A box with the files (name, type chip, size, who and when, description), each previewed on a click (an image here, a PDF
-    in a tab, anything else downloads), downloaded or removed; Upload opens the drop zone with the file picker (several at
+    A box with the files (name, type chip, size, who and when, description), each previewed on a click, downloaded or removed,
+    and all of them as one zip (Big-Reviews1 6.4, Joins A2-06). A file of the record's folder in the records drive previews by
+    its kind through the preview and thumb transitions (Joins A2-01): an image's thumbnail in the list, and when it is opened
+    the image, a PDF's first page with its page count, a sheet's first rows or a text's first lines; nothing but an image's
+    thumbnail is drawn with the list. Any other file shows an image here, a PDF in a tab, and anything else downloads; Upload opens the drop zone with the file picker (several at
     once), the type (the record's content type enumeration) and a description. Files dropped anywhere on the box go into the
     upload. With Files and drives (M8) the record's folder is in the records drive: each file's Versions (download a version,
     restore it, upload a new version with a note), the folder's other files, Add from Files (the drive picker: copies of the
@@ -33,6 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
                     @click="openPicker"><q-tooltip>{{t('Add from Files')}}</q-tooltip></q-btn>
             <q-btn v-if="state === 'ready' && filesUrl" dense flat round size="sm" icon="sym_o_folder_open" :aria-label="t('Open in Files')" @click="go(filesUrl)">
                 <q-tooltip>{{t('Open in Files')}}</q-tooltip></q-btn>
+            <q-btn v-if="state === 'ready' && downloadableCount > 1" dense flat round size="sm" icon="sym_o_folder_zip" :aria-label="t('Download all as a zip')"
+                    @click="download(zipUrl)"><q-tooltip>{{t('Download all as a zip')}}</q-tooltip></q-btn>
         </template>
 
         <div v-if="state === 'loading'" class="q-gutter-y-sm">
@@ -68,7 +73,10 @@ along with this software (see the LICENSE.md file). If not, see
             <q-list v-if="files.length" :dark="dark" dense separator>
                 <q-item v-for="file in files" :key="file.contentKey" :dark="dark" class="q-px-xs">
                     <q-item-section avatar class="m-record-file-icon">
-                        <q-icon :name="file.icon" :color="file.isImage ? 'primary' : (file.isPdf ? 'negative' : undefined)"></q-icon>
+                        <!-- an image in the record's folder shows its thumbnail; a PDF, a sheet or media is drawn only when opened -->
+                        <img v-if="file.isImage && file.drivePath" :src="thumbUrl(file, 64)" :alt="file.fileName" loading="lazy"
+                                style="width:24px;height:24px;object-fit:cover" class="rounded-borders">
+                        <q-icon v-else :name="file.icon" :color="file.isImage ? 'primary' : (file.isPdf ? 'negative' : undefined)"></q-icon>
                     </q-item-section>
                     <q-item-section>
                         <q-item-label class="ellipsis">
@@ -184,9 +192,32 @@ along with this software (see the LICENSE.md file). If not, see
         </div>
     </m-dialog>
 
+    <!-- a file's preview: an image, a PDF's first page with its page count, a sheet's first rows, a text's first lines -->
     <m-dialog v-model="preview.open" :title="preview.name" width="900">
-        <div class="text-center"><img v-if="preview.src" :src="preview.src" :alt="preview.name" style="max-width:100%;max-height:70vh"></div>
-        <div class="row q-mt-sm"><q-space></q-space>
+        <div v-if="preview.loading" class="q-pa-xl text-center"><q-spinner size="32px"></q-spinner></div>
+        <div v-else-if="preview.src" class="text-center">
+            <img :src="preview.src" :alt="preview.name" style="max-width:100%;max-height:70vh" :class="preview.kind === 'pdf' ? 'shadow-1' : ''">
+            <div v-if="preview.pages" class="text-caption m-muted q-mt-xs">{{preview.pages === 1 ? t('1 page') : preview.pages + ' ' + t('pages')}}</div>
+        </div>
+        <div v-else-if="preview.kind === 'spreadsheet'" class="text-left">
+            <q-tabs v-if="(preview.sheetNames || []).length > 1" :model-value="preview.sheetName" dense no-caps inline-label outside-arrows mobile-arrows
+                    align="left" class="q-mb-sm" data-ai-act="view" @update:model-value="showSheet">
+                <q-tab v-for="name in preview.sheetNames" :key="name" :name="name" :label="name"></q-tab>
+            </q-tabs>
+            <div class="scroll" style="max-height:64vh"><table class="q-table q-table--dense q-table--bordered" style="width:auto">
+                <tbody><tr v-for="(cells, index) in preview.rows || []" :key="index"><td v-for="(cell, column) in cells" :key="column">{{cell}}</td></tr></tbody>
+            </table></div>
+            <div v-if="!(preview.rows || []).length" class="q-pa-lg m-muted text-center">{{t('This sheet is empty')}}</div>
+            <div v-if="preview.truncated" class="text-caption m-muted q-mt-sm">{{t('The first rows and columns of the sheet; download it for the rest.')}}</div>
+        </div>
+        <q-card v-else-if="preview.kind === 'text'" flat bordered class="text-left q-pa-md scroll" style="max-height:64vh">
+            <div class="text-body2" style="white-space:pre-wrap;font-family:ui-monospace,monospace">{{preview.text}}</div>
+            <div v-if="preview.text && preview.text.length >= 4000" class="text-caption m-muted q-mt-sm">{{t('The first part of the file; download it for the rest.')}}</div>
+        </q-card>
+        <div v-else class="q-pa-xl m-muted text-center"><q-icon name="sym_o_draft" size="64px"></q-icon>
+            <div class="text-body1 q-mt-sm">{{t('No preview of this kind of file')}}</div></div>
+        <div class="row q-mt-sm q-gutter-sm"><q-space></q-space>
+            <q-btn v-if="preview.openUrl" flat dense no-caps color="primary" icon="sym_o_open_in_new" :label="t('Open')" :href="preview.openUrl" target="_blank" type="a"></q-btn>
             <q-btn flat dense no-caps color="primary" icon="sym_o_download" :label="t('Download')" :href="preview.download" type="a"></q-btn></div>
     </m-dialog>
 </div></template>
@@ -207,7 +238,7 @@ module.exports = {
     data() {
         return {
             state: 'loading', record: null, hasContent: false, canUpload: false, files: [], fileCount: 0, typeOptions: [], defaultTypeId: null,
-            uploadOpen: false, uploadKey: 0, dragOver: false, pendingFiles: null, preview: { open: false, src: '', name: '', download: '' },
+            uploadOpen: false, uploadKey: 0, dragOver: false, pendingFiles: null, preview: this.emptyPreview(),
             loggedHidden: false, requestSeq: 0, recordsDriveId: null, filesUrl: null, extraList: [],
             versions: { open: false, file: null, list: [], loading: false, canChange: false, key: 0 },
             picker: { open: false, drives: [], driveId: null, path: '', crumbs: [], rows: [], loading: false, text: '', searching: false, chosen: {}, saving: false }
@@ -229,13 +260,15 @@ module.exports = {
             return Object.assign({ contentFile: this.pendingFiles || [], contentTypeEnumId: this.defaultTypeId || '', description: '' }, this.common);
         },
         versionInitial() { return Object.assign({ contentFile: null, versionNote: '', drivePath: this.versions.file ? this.versions.file.drivePath : '' }, this.common); },
-        pickerCount() { return Object.keys(this.picker.chosen).filter((key) => this.picker.chosen[key]).length; }
+        pickerCount() { return Object.keys(this.picker.chosen).filter((key) => this.picker.chosen[key]).length; },
+        downloadableCount() { return this.files.filter((file) => file.hasFile).length; },
+        zipUrl() { return this.url('downloadZip') + '?' + moqui.objToSearch(this.common); }
     },
     watch: {
         panelKey() { this.state = 'loading'; this.files = []; this.loggedHidden = false; this.load(); }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         url(name) { return this.base + '/' + name; },
         action(name) {
             const rootPath = this.$root.appRootPath || '';
@@ -294,11 +327,44 @@ module.exports = {
         fileUrl(file, inline) {
             return this.url('download') + '?' + moqui.objToSearch(Object.assign({ contentKey: file.contentKey, inline: inline ? 'true' : 'false' }, this.common));
         },
-        openFile(file) {
-            if (file.isImage) this.preview = { open: true, src: this.fileUrl(file, true), name: file.fileName, download: this.fileUrl(file, false) };
-            else if (file.isPdf) window.open(this.fileUrl(file, true), '_blank', 'noopener');
-            else this.download(this.fileUrl(file, false));
+        emptyPreview() {
+            return { open: false, loading: false, file: null, name: '', download: '', openUrl: '', kind: 'none', src: '', pages: null, text: null, rows: null,
+                sheetNames: null, sheetName: null, truncated: false };
         },
+        // the picture of a file of the record's folder (thumb, get#RecordFilePreview), by its path there
+        thumbUrl(file, size) { return this.url('thumb') + '?' + moqui.objToSearch(Object.assign({ drivePath: file.drivePath, size: String(size) }, this.common)); },
+        // a click on a file: a file of the record's folder previews by its kind (Joins A2-01), drawn now and not with the list; a
+        // file outside it shows an image here, a PDF in a tab, anything else downloads
+        openFile(file) {
+            const base = Object.assign(this.emptyPreview(), { open: true, file, name: file.fileName, download: this.fileUrl(file, false),
+                openUrl: file.isPdf ? this.fileUrl(file, true) : '' });
+            if (!file.drivePath) {
+                if (file.isImage) this.preview = Object.assign(base, { kind: 'image', src: this.fileUrl(file, true) });
+                else if (file.isPdf) window.open(this.fileUrl(file, true), '_blank', 'noopener');
+                else this.download(this.fileUrl(file, false));
+                return;
+            }
+            if (file.isImage) { this.preview = Object.assign(base, { kind: 'image', src: this.thumbUrl(file, 1600) }); return; }
+            this.preview = Object.assign(base, { loading: true });
+            this.loadPreview(file, null);
+        },
+        loadPreview(file, sheetName) {
+            const params = Object.assign({ drivePath: file.drivePath, size: '1200' }, this.common);
+            if (sheetName) params.sheetName = sheetName;
+            moqui.request(this.url('preview'), { params }).then((result) => {
+                if (this.preview.file !== file) return;
+                const json = result.json || {};
+                if (!json.kind || json.kind === 'none' || ((json.kind === 'video' || json.kind === 'audio') && !json.hasImage)) {
+                    this.preview.open = false;
+                    this.download(this.fileUrl(file, false));
+                    return;
+                }
+                Object.assign(this.preview, { loading: false, kind: json.kind, pages: json.pages || null, text: json.text || null, rows: json.rows || null,
+                    sheetNames: json.sheetNames || null, sheetName: json.sheetName || null, truncated: !!json.truncated,
+                    src: json.hasImage ? this.thumbUrl(file, 1200) : '' });
+            }, (err) => { this.preview.loading = false; this.preview.open = false; moqui.handleAjaxError(err); });
+        },
+        showSheet(name) { if (this.preview.file) { this.preview.loading = true; this.loadPreview(this.preview.file, name); } },
         download(href) {
             const link = document.createElement('a');
             link.href = href;

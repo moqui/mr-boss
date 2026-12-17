@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- What of a shipped dashboard an app's page may embed for the viewer (docs/tools/Monitoring.md, Embedding; Big-Reviews1 6.9,
+    Easy-Wins D-2): report-embed draws a panel over a dataset the viewer may not read as "Not available", so a page that embeds
+    for readers who may lack a dataset asks here first and leaves the rest out. -->
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
+    <service verb="get" noun="EmbeddablePanels" allow-remote="false">
+        <description>The panels of a dashboard the viewer may see whole: none when the viewer may not read the definition
+            (org.moqui.report.ReportServices check#DefinitionRead), else those whose every query's dataset is among the datasets
+            the viewer reads (list#Datasets), in the definition's order. A panel with no dataset of its own (a library panel's
+            reference, a text panel) is left out, and so is everything when the report services refuse or fail, which is
+            logged: a page then embeds nothing rather than a refusal.</description>
+        <in-parameters><parameter name="definitionId" required="true"/></in-parameters>
+        <out-parameters>
+            <parameter name="panelIds" type="List"/>
+            <parameter name="panelCount" type="Integer"><description>The dashboard's panels, read or not</description></parameter>
+        </out-parameters>
+        <actions><script><![CDATA[
+            panelIds = []
+            panelCount = 0
+            const report = 'org.moqui.report.ReportServices.'
+            ec.message.pushErrors()
+            try {
+                const readable = ec.service.sync().name(report + 'check#DefinitionRead').parameters({definitionId: definitionId}).call()?.readable
+                if (ec.message.hasError() || !readable) return
+                const definition = ec.service.sync().name(report + 'get#Definition').parameters({definitionId: definitionId}).call()?.definition
+                const datasets = new Set(Array.from(ec.service.sync().name(report + 'list#Datasets').call()?.datasets || []).map((row) => row.id))
+                if (ec.message.hasError()) return
+                const panels = definition?.body?.panels || {}
+                panelCount = Object.keys(panels).length
+                for (const [panelId, panel] of Object.entries(panels)) {
+                    const used = Array.from(panel?.queries || []).map((query) => query?.datasetId).filter((id) => id)
+                    if (used.length && used.every((id) => datasets.has(id))) panelIds.push(panelId)
+                }
+            } catch (err) {
+                ec.logger.warn(`The panels of dashboard ${definitionId} the viewer may see were not read: ${err && err.message ? err.message : err}`)
+                panelIds = []
+            } finally {
+                if (ec.message.hasError()) ec.logger.warn(`The panels of dashboard ${definitionId} the viewer may see were not read: ${ec.message.getErrorsString()}`)
+                ec.message.clearErrors()
+                ec.message.popErrors()
+            }
+        ]]></script></actions>
+    </service>
+</services>

@@ -135,6 +135,11 @@ feature("Customer360 in Marketing shows a contact's engagement and names the sou
         result.output.includes("Contact record")
         result.output.includes("Not shown to you:")
         result.output.includes("event registrations")
+        // Big-Reviews1 6.4: the contact's Conversation and Files panels, which Marketing's root serves for a contact of its audiences
+        result.output.includes(
+            '<m-chatter id="MarketingCustomerChatter" record-entity="mantle.party.Party" record-id="' + ids.acceptedPartyId + '"'
+        )
+        result.output.includes('<m-record-files id="MarketingCustomerFiles"')
         !result.output.includes("Open receivable")
         !result.output.includes("Customer not available")
     }

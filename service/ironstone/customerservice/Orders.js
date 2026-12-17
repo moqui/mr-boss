@@ -658,7 +658,9 @@ function invoiceDetail(p) {
         caseRows: casesOf(userScope, "mantle.account.invoice.Invoice", invoiceId),
         canSendCopy:
             !!userScope.capabilities.invoiceCredit &&
-            ["InvoiceFinalized", "InvoiceSent", "InvoicePmtRecvd"].includes(invoice.statusId)
+            ec.resource
+                .script("component://mr-mantle/service/mantle/ledger/InvoiceBalances.js")
+                .issuedStatuses.includes(invoice.statusId)
     }
 }
 

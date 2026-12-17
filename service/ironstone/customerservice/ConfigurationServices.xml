@@ -45,19 +45,22 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="ServiceTeam" allow-remote="false">
         <description>The organization's service teams (design AgentTeams TeamMembers), each with its current members (agent
             or manager, since when, open assigned cases) and whether the user may change it (the administrator, or a
-            manager of the team); with teamPartyId, that team only.</description>
+            manager of the team); with teamPartyId, that team only. With the People holiday calendars a team's hours may
+            follow (shared or the organization's).</description>
         <implements service="ironstone.customerservice.ConfigurationServices.define#SettingsParameters"/>
         <in-parameters><parameter name="teamPartyId"/></in-parameters>
         <out-parameters>
             <parameter name="organizationPartyId"/>
             <parameter name="organizations" type="List"/>
             <parameter name="teams" type="List"/>
+            <parameter name="holidayCalendarOptions" type="List"/>
         </out-parameters>
         <actions>
             <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Configuration.js').execute('serviceTeam', context)"/>
             <set field="organizationPartyId" from="found.organizationPartyId"/>
             <set field="organizations" from="found.organizations"/>
             <set field="teams" from="found.teams"/>
+            <set field="holidayCalendarOptions" from="found.holidayCalendarOptions"/>
         </actions>
     </service>
     <service verb="get" noun="ServiceSettings" allow-remote="false">

@@ -138,5 +138,50 @@
     "account": [
         "customer account",
         "client account"
+    ],
+    "bill": [
+        "supplier invoice",
+        "vendor invoice",
+        "vendor bill",
+        "payable"
+    ],
+    "payment run": [
+        "pay run of suppliers",
+        "check run",
+        "ACH batch",
+        "supplier payments"
+    ],
+    "statement": [
+        "bank statement",
+        "bank feed"
+    ],
+    "receipt": [
+        "receiving",
+        "delivery",
+        "goods in",
+        "inbound shipment"
+    ],
+    "picklist": [
+        "pick list",
+        "pick ticket",
+        "picking"
+    ],
+    "purchase order": [
+        "PO",
+        "order to the supplier"
+    ],
+    "production": [
+        "manufacturing",
+        "production run"
+    ],
+    "timesheet": [
+        "time sheet",
+        "weekly hours",
+        "time card"
+    ],
+    "import": [
+        "upload",
+        "load from a file",
+        "bulk load"
     ]
 }

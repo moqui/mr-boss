@@ -196,7 +196,8 @@ const billTabs = [
     ["Budget", "Budget details"],
     ["GeneralLedger", "General ledger"],
     ["Files", "Files"],
-    ["History", "History"]
+    ["History", "History"],
+    ["Conversation", "Conversation"]
 ]
 const supplierTabs = [
     ["Bills", "Bills"],
@@ -210,7 +211,8 @@ const paymentTabs = [
     ["Refunds", "Linked refunds"],
     ["GeneralLedger", "Payment ledger"],
     ["Files", "Payment files and issued documents"],
-    ["History", "Payment history"]
+    ["History", "Payment history"],
+    ["Conversation", "Conversation"]
 ]
 
 // The customer's statements, so the statement routes render real content rather than an empty selection.

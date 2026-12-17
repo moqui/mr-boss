@@ -2,7 +2,8 @@
 // Contact books and a drive's settings are CalendarSettings', ContactBookSettings' and Files' renders of them): john.doe makes
 // an app password for a phone (shown once, then a device with its name), sees the addresses a device uses (the DAV server,
 // his calendars, contact books and drives, from org.moqui.resource.DavServices.get#SyncAddresses) and the steps per platform, and
-// revokes it. The password then logs a DAV request in until it is revoked.
+// revokes it; what syncs lists his calendars, Tasks and the projected calendars his apps admit him to. The password then
+// logs a DAV request in until it is revoked.
 // Run: ./moq test mr-boss --spec SyncSettings
 const webroot = "component://webroot/screen/webroot.xml"
 const commons = "component://mr-boss/screen/Commons.xml"
@@ -59,6 +60,10 @@ feature("Sync lists no devices yet, the addresses a device uses and the steps pe
         output.includes("iPhone and iPad")
         output.includes("DAVx⁵")
         output.includes("Thunderbird")
+        // Big-Reviews1 6.7 (Joins C2-3): what a device gets, his calendars, Tasks and the projected calendars his apps admit him to
+        output.includes("What syncs")
+        output.includes("Calendar from an app")
+        output.includes("Campaign calendar")
     },
 })
 

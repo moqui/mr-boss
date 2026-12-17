@@ -18,7 +18,9 @@ along with this software (see the LICENSE.md file). If not, see
     dated PartyRelationship; a manager of the team or the administrator). Working hours (P4): each team's weekly hours on its
     schedule calendar, which its queues' case clocks count on, kept from a date through Commons'
     ironstone.commons.CalendarServices.store#WorkingHours (Mantle's mantle.work.CalendarServices.store#WorkingHours checks the
-    team's manager or WORKING_HOURS_EDIT). P5, TeamParticipation: each member's participation (whether assignment rules give
+    team's manager or WORKING_HOURS_EDIT). Holidays (Big-Reviews1 3.8): the People holiday calendar the team's clocks stop on
+    beside their organization's holidays, saved alone through mantle.work.CalendarServices.store#CalendarHolidays, so the
+    hours are not saved again (a team with none keeps running around the clock). P5, TeamParticipation: each member's participation (whether assignment rules give
     them cases, the most open cases, a substitute, the calendar of their hours), effective-dated beside the membership, over
     ironstone.customerservice.AssignmentServices.get#TeamParticipation and kept through save#ServiceTeamMember (participation),
     which also keeps the team's user group (its saved replies' audience) in step with its members. -->
@@ -55,6 +57,17 @@ along with this software (see the LICENSE.md file). If not, see
                         timeZone:(timeZone || null),
                         fromDate:(fromDate || ec.user.nowTimestamp)}"/>
             <message type="success">Saved the team's working hours</message>
+        </actions>
+        <default-response url="."><parameter name="organizationPartyId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- Big-Reviews1 3.8: the holidays alone, so the hours stay as they are (around the clock when there are none); a post
+        that leaves holidayCategoryId out keeps it, an empty one clears it -->
+    <transition name="saveHolidays">
+        <actions>
+            <service-call name="mantle.work.CalendarServices.store#CalendarHolidays"
+                    in-map="holidayCategoryId == null ? {partyId:teamPartyId} : {partyId:teamPartyId, holidayCategoryId:holidayCategoryId}"/>
+            <message type="success">Saved the team's holidays</message>
         </actions>
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
@@ -106,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                     {organizationPartyId: teamsOut?.organizationPartyId, canChange: team.canChange})
         </script>
         <set field="cfgOrganizations" from="teamsOut?.organizations || []"/>
+        <set field="holidayCalendarOptions" from="teamsOut?.holidayCalendarOptions || []"/>
         <set field="cfgOrganizationPartyId" from="teamsOut?.organizationPartyId"/>
         <set field="can" from="customerService.capabilities"/>
     </actions>
@@ -172,6 +186,21 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field-row><field-ref name="timeZone"/><field-ref name="fromDate"/></field-row>
                                             <field-ref name="submitButton"/>
                                         </field-layout>
+                                    </form-single>
+                                </container-dialog>
+                                <container-dialog id="TeamHolidays_${team.teamPartyId}" button-text="Holidays" icon="sym_o_event_busy"
+                                        width="480" title="Holidays of ${team.teamName}" condition="team.canChange">
+                                    <form-single name="TeamHolidaysForm" transition="saveHolidays"
+                                            map="{teamPartyId:team.teamPartyId, organizationPartyId:cfgOrganizationPartyId,
+                                                holidayCategoryId:team.hoursValues.holidayCategoryId}">
+                                        <field name="teamPartyId"><default-field><hidden/></default-field></field>
+                                        <field name="organizationPartyId"><default-field><hidden/></default-field></field>
+                                        <field name="holidayCategoryId">
+                                            <default-field title="Holidays" tooltip="A People holiday calendar the team's case clocks stop on, beside the organization's holidays; empty: the organization's only">
+                                                <drop-down allow-empty="true"><list-options list="holidayCalendarOptions" key="${value}" text="${label}"/></drop-down>
+                                            </default-field>
+                                        </field>
+                                        <field name="submitButton"><default-field title="Save holidays"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
                                 <container-dialog id="AddMember_${team.teamPartyId}" button-text="Add member" icon="sym_o_person_add"

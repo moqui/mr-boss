@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Outside links (Big-Reviews1 6.10, Joins C2-6): the links in effect that outside parties hold to the organization's records,
+    made when an invoice's pay link, a supplier's bill upload or quote response, a case reply or a survey goes out, each lasting
+    60 days by default; and Revoke, which ends one now. Mine, the links the user made, by default; All, every one whose issuing
+    permission the user holds in its organization, which revoke#AccessCapability already lets them end. Both lists and the
+    revoke are mantle.party.ExternalAccessServices' (find#AccessCapabilities with no record, revoke#AccessCapability), which ask
+    that permission themselves; a link the user may not end is not listed, and no token is shown. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Outside links" default-menu-index="8" menu-image="sym_o_link" menu-image-type="icon">
+    <parameter name="view"/>
+
+    <transition name="revokeLink">
+        <service-call name="mantle.party.ExternalAccessServices.revoke#AccessCapability" in-map="{capabilityId:capabilityId}"/>
+        <actions><if condition="!ec.message.hasError()"><message type="success">Link ended: whoever holds it can no longer open the record</message></if></actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+
+    <actions>
+        <set field="showAll" from="view == 'all'"/>
+        <service-call name="mantle.party.ExternalAccessServices.find#AccessCapabilities" out-map="linksOut" in-map="{all:showAll}"
+                transaction="force-new" ignore-error="true"/>
+        <script><![CDATA[
+            ec.message.clearErrors()
+            const L = (text) => ec.l10n.localize(text)
+            // what each kind of link opens and allows, in the user's words (mantle ExternalAccess.js records)
+            const kinds = {Invoice: 'Invoice', Order: 'Purchase order', Quote: 'Quote', RequestCategory: 'Case form', Request: 'Case',
+                ReturnHeader: 'Return', FormInvitation: 'Survey', EventRegistration: 'Event registration', SalesOrder: 'Order'}
+            const scopeWords = {InvoicePay: 'Pay the invoice', BillUpload: 'Upload a bill', OrderAcknowledgement: 'Acknowledge the order',
+                QuoteResponse: 'Answer the quote request', CaseIntake: 'Open a case', CaseView: 'Read and answer the case', ReturnRma: 'Follow the return',
+                CaseFeedback: 'Give feedback', MarketingSurvey: 'Answer the survey', RegistrationView: 'See the registration',
+                RegistrationCancel: 'Cancel the registration', RegistrationConfirm: 'Confirm the registration', OrderView: 'See the order',
+                Download: 'Download', DownloadFile: 'Download a file', RenewalAction: 'Renew', QuoteView: 'See the quote',
+                QuoteRespond: 'Answer the quote', OrderChange: 'Change the order'}
+            // the record's screen, where the user has one (the palette's link rule)
+            const entities = {Invoice: 'mantle.account.invoice.Invoice', Order: 'mantle.order.OrderHeader', Quote: 'mantle.order.OrderHeader',
+                SalesOrder: 'mantle.order.OrderHeader', Request: 'mantle.request.Request', ReturnHeader: 'mantle.order.return.ReturnHeader'}
+            const linkOf = (row) => {
+                if (!entities[row.recordType]) return null
+                ec.message.pushErrors()
+                try {
+                    return ec.service.sync().name('ironstone.commons.PaletteServices.get#RecordLink').parameters({recordEntityName: entities[row.recordType],
+                        id: row.recordId}).call()?.url || null
+                } catch (error) { return null } finally { ec.message.clearErrors(); ec.message.popErrors() }
+            }
+            const day = (value) => value == null ? '' : ec.l10n.format(value, 'MMM d, yyyy')
+            linkRows = Array.from(linksOut?.capabilityList || []).map((row) => ({capabilityId: row.capabilityId,
+                recordText: L(kinds[row.recordType] || row.recordType) + ' ' + row.recordId, recordUrl: linkOf(row),
+                partyName: row.partyName || '', organizationName: row.organizationName || '',
+                allowsText: String(row.scopes || '').split(',').map((scope) => scope.trim()).filter((scope) => scope)
+                    .map((scope) => L(scopeWords[scope] || scope)).join(', '),
+                fromText: day(row.fromDate), thruText: day(row.thruDate), createdByName: row.createdByName || ''}))
+        ]]></script>
+    </actions>
+
+    <widgets>
+        <label type="h5" text="Outside links" style="q-mt-none q-mb-sm"/>
+        <label type="p" style="m-muted" text="Customers, suppliers and others open one of your records through a link sent to them: an invoice to pay, a bill to upload, a quote to answer, a case to follow. A link lasts until it expires; Revoke ends it now, for instance when it went to the wrong address."/>
+        <container style="row q-gutter-sm q-mb-sm">
+            <link url="." text="Links I made" link-type="anchor-button" parameter-map="{view:''}" btn-type="primary" condition="!showAll"/>
+            <link url="." text="Links I made" link-type="anchor-button" parameter-map="{view:''}" condition="showAll"/>
+            <link url="." text="All links I may end" link-type="anchor-button" parameter-map="{view:'all'}" btn-type="primary" condition="showAll"/>
+            <link url="." text="All links I may end" link-type="anchor-button" parameter-map="{view:'all'}" condition="!showAll"/>
+        </container>
+        <container-box><box-header title="${showAll ? 'All links in effect' : 'Links you made'} · ${linkRows.length}"/><box-body-nopad>
+            <form-list name="OutsideLinks" list="linkRows" skip-form="true" paginate="false">
+                <field name="recordText">
+                    <conditional-field condition="recordUrl" title="Record">
+                        <link url="${recordUrl}" url-type="plain" text="${recordText}" link-type="anchor"/>
+                    </conditional-field>
+                    <default-field title="Record"><display/></default-field>
+                </field>
+                <field name="partyName"><default-field title="Held by"><display/></default-field></field>
+                <field name="allowsText"><default-field title="Allows"><display/></default-field></field>
+                <field name="thruText"><default-field title="Expires"><display/></default-field></field>
+                <field name="fromText"><default-field title="Made"><display/></default-field></field>
+                <field name="createdByName"><default-field title="Made by"><display/></default-field></field>
+                <field name="organizationName"><default-field title="Organization"><display/></default-field></field>
+                <field name="revoke" align="right"><default-field title="">
+                    <link url="revokeLink" link-type="hidden-form-link" icon="sym_o_link_off" text="Revoke" btn-type="danger" style="m-btn-flat"
+                            confirmation="End the link to ${recordText} held by ${partyName || 'its holder'}? It stops working at once." parameter-map="{capabilityId:capabilityId}"/>
+                </default-field></field>
+                <columns type="mobile">
+                    <column><field-ref name="recordText"/><field-ref name="partyName"/></column>
+                    <column><field-ref name="thruText"/><field-ref name="revoke"/></column>
+                </columns>
+            </form-list>
+            <section name="OutsideLinksTruncated" condition="linksOut?.truncated"><widgets>
+                <label type="p" style="m-muted q-pa-sm q-mb-none" text="Only the newest links are listed: there are more."/>
+            </widgets></section>
+            <section name="NoOutsideLinks" condition="!linkRows.length"><widgets>
+                <label type="p" style="m-muted q-pa-sm q-mb-none" text="${showAll ? 'No link in effect that you may end.' : 'No link you made is in effect.'}"/>
+            </widgets></section>
+        </box-body-nopad></container-box>
+    </widgets>
+</screen>

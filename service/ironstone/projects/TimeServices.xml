@@ -1335,4 +1335,26 @@ along with this software (see the LICENSE.md file). If not, see
             if (!ec.message.hasError()) message = ec.resource.expand('Work type ${name} added', '', {name})
         ]]></script></actions>
     </service>
+    <service verb="get" noun="TimerIndicator" allow-remote="false">
+        <description>The running timer chip of the shell's app bar (a shell-indicator of Projects.xml, so for every user who may
+            open Projects, on every screen; Easy-Wins A1-7): the user's own running timer (Mantle's get#Timer, no party) with its
+            work item and the time it has run, to My time; none when no timer runs. Read again after a minute while one runs, and
+            on the user's own push of a start or stop (topic MantleTimer, start#Timer and stop#Timer).</description>
+        <out-parameters>
+            <parameter name="indicators" type="List"/>
+            <parameter name="refreshOn" type="List"/>
+        </out-parameters>
+        <actions><script><![CDATA[
+            indicators = []
+            refreshOn = [{topicPrefix: 'MantleTimer'}]
+            const timer = ec.service.sync().name('mantle.work.TimesheetServices.get#Timer').call()?.timer
+            if (!timer) return
+            const minutes = Number(timer.elapsedMinutes) || 0
+            const elapsed = Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0')
+            const name = timer.workEffortName || ec.l10n.localize('No work item')
+            indicators.push({key: 'projectsTimer', label: elapsed, icon: 'sym_o_timer', tone: 'positive', url: '/qapps/Projects/Time/MyTime',
+                title: ec.resource.expand('Timer running on ${name} since ${time}', '', {name: name,
+                    time: ec.l10n.format(new Date(Number(timer.fromDate)), 'h:mm a')}), refreshInSeconds: 60})
+        ]]></script></actions>
+    </service>
 </services>

@@ -156,5 +156,8 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <label text="Setup and health summaries are shown to administrative readers." type="p" style="m-muted"
                 condition="!can.overview"/>
+        <!-- the records the user last opened in the app, each listed while its screen still shows it to the user (Big-Reviews1 6.9,
+            Easy-Wins A1-3; the framework's home widget, docs/ui/Qvt-Client.md) -->
+        <recent-records app="Admin" screen-root="component://mr-boss/screen/Admin.xml" title="Recent" limit="5"/>
     </widgets>
 </screen>

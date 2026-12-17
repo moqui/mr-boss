@@ -5,7 +5,7 @@
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
-const OPEN_INVOICE_STATUSES = ["InvoiceFinalized", "InvoiceSent", "InvoiceAcked"]
+const OPEN_INVOICE_STATUSES = ec.resource.script("component://mr-mantle/service/mantle/ledger/InvoiceBalances.js").openStatuses
 // a timestamp's day in the organization's zone
 const stampDay = (value, org) => (value == null || value === "" ? "" : policy.lib.bookDay(null, value, org))
 const calendarDay = value => (value == null || value === "" ? "" : policy.calendarDateText(value))

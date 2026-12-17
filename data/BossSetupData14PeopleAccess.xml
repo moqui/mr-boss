@@ -156,7 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <!-- impl-people P5: a position's activation to approve (Mantle's PeoplePositionApproval topic, 15-seed-initial/People.xml) opens
         the position under People, decided there, from People's Approvals or from the notification tray -->
-    <moqui.security.user.NotificationTopic topic="PeoplePositionApproval"
+    <moqui.security.user.NotificationTopic topic="PeoplePositionApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Staffing/PositionDetail?emplPositionId=${emplPositionId}"/>
     <!-- impl-people P5 (owner contract, design-admin §14; impl-people §4): People's lifecycle participant, the waiting People
         decisions and the approval rules that name the user, through Mantle's own services (the owned-resource contract). A
@@ -174,7 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- impl-people P6: an employment change to approve (Mantle's PeopleEmploymentChangeApproval topic, a transfer or a separation)
         opens the person's record under People, whose changes waiting show the route and the decision to the approver; decided there,
         from People's Approvals or from the notification tray -->
-    <moqui.security.user.NotificationTopic topic="PeopleEmploymentChangeApproval"
+    <moqui.security.user.NotificationTopic topic="PeopleEmploymentChangeApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Employees/Employee360?partyId=${partyId}"/>
     <!-- impl-people P7 review (the user's call, Nov 11): a People hire's provisioning or a separation's access end waiting for an
         identity operator (Mantle's IdentityOperatorRequest topic, sent to the employer's operators) opens the operation in Admin's

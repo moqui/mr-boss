@@ -514,16 +514,22 @@ feature("the contact info shows each kind's primary first, as Mantle's get#Party
 })
 
 // the record's contact info has a qvt link template and its tui twin (template/ContactRecord.xml): the terminal shows the
-// address, not the kind and purpose alone (its one tui render)
-feature("in the terminal the contact info shows each address beside its kind", {
+// address, not the kind and purpose alone; and the personal contact's banner is a box it shows, not a placeholder
+// (R:C2-3) (its one tui render)
+feature("in the terminal the contact info shows each address beside its kind, and the Private banner", {
     when() {
         const str = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").render("apps/Commons/Contacts/ContactDetail", { partyId: MARY }, null)
         ec.message.clearErrors()
-        return { output: String(str.output || "") }
+        const output = String(str.output || "")
+        const walk = (node) => !node || typeof node !== "object" ? [] : [node].concat(...(Array.isArray(node) ? node : node.c || []).map(walk))
+        const banner = walk(JSON.parse(output)).find((node) => node.t === "box" && node.type === "info"
+            && walk(node).some((inner) => inner.t === "text" && inner.text === "Private · in My Contacts"))
+        return { output, banner }
     },
-    then({ output }) {
+    then({ output, banner }) {
         !/Error rendering|Exception in render/.test(output)
         output.includes('"t":"text","text":"mary.doe@example.com"')
+        banner != null
     },
 })
 

@@ -121,7 +121,7 @@
     </m-dialog>
 </div></template>
 <script>
-const t = (text) => (moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text);
+const t = (text) => moqui.t(text);
 module.exports = {
     data() {
         return {

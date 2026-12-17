@@ -3,8 +3,8 @@
 // and the team members' participation read for the organization; the saved replies each user may use (a personal one its
 // owner's, a team's its members' through the team's group, the service-wide one of the user's organizations), and Comms
 // still listing the user's own and shared blocks; a reply's save through Comms' text block with its actions and their
-// refusals; the bulk reply's preview per case (its own recipient, another organization's case named Forbidden); and the one
-// render (qvt) of AssignmentRules, SavedReplies, AgentTeams and BulkReply.
+// refusals; the bulk reply's preview per case (its own recipient, another organization's case named Forbidden); the one
+// render (qvt) of AssignmentRules, SavedReplies, AgentTeams and BulkReply; and AgentTeams' Holidays saved alone.
 // Run: ./moq test mr-boss --spec CustomerService/CustomerServiceAssignment
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke} = lib
@@ -231,3 +231,59 @@ feature("AssignmentRules, SavedReplies, AgentTeams and BulkReply render (qvt)", 
         bulk.output.includes("Send 1 replies")
     }
 })
+
+// Big-Reviews1 3.8: AgentTeams' Holidays saves the holiday calendar alone, so a team with no working hours keeps running around
+// the clock; a post that leaves the calendar out keeps it, an empty one clears it.
+feature(
+    "a team's Holidays saves its People holiday calendar alone: no hours are saved, one left out is kept, an empty one clears it",
+    {
+        when() {
+            const holidays = "BOSS_CS_SPEC_HOLIDAYS"
+            system(() =>
+                invoke("create#mantle.work.effort.WorkEffortCategory", {
+                    workEffortCategoryId: holidays,
+                    categoryTypeEnumId: "WcatHoliday",
+                    description: "Spec service holidays",
+                    ownerPartyId: ids.organizationId
+                })
+            )
+            const teamPartyId = asUser(
+                users.admin,
+                () =>
+                    invoke("mantle.request.SupportCaseServices.save#ServiceTeam", {
+                        organizationPartyId: ids.organizationId,
+                        teamName: "Spec around the clock"
+                    }),
+                false
+            ).teamPartyId
+            const post = parameters =>
+                asUser(users.admin, () => {
+                    const result = ec.screen
+                        .makeTest()
+                        .rootScreen("component://mr-boss/screen/CustomerService.xml")
+                        .render("Settings/AgentTeams/saveHolidays", Object.assign({teamPartyId}, parameters), "post")
+                    const errors = Array.from(result.errorMessages || []).join(" | ")
+                    ec.message.clearErrors()
+                    return errors
+                })
+            const hours = () => system(() => invoke("mantle.work.CalendarServices.get#WorkingHours", {partyId: teamPartyId}))
+            const out = {named: post({holidayCategoryId: holidays})}
+            out.afterNamed = hours()
+            out.leftOut = post({})
+            out.afterLeftOut = hours()
+            out.emptied = post({holidayCategoryId: ""})
+            out.afterEmptied = hours()
+            return out
+        },
+        then({named, afterNamed, leftOut, afterLeftOut, emptied, afterEmptied}) {
+            named == ""
+            afterNamed.configured == false
+            afterNamed.holidayCategoryId == "BOSS_CS_SPEC_HOLIDAYS"
+            leftOut == ""
+            afterLeftOut.holidayCategoryId == "BOSS_CS_SPEC_HOLIDAYS"
+            emptied == ""
+            afterEmptied.holidayCategoryId == null
+            afterEmptied.configured == false
+        }
+    }
+)

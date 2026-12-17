@@ -269,6 +269,73 @@ feature("an invoice follower who reads receivables may open it under the Account
     }
 })
 
+// Big-Reviews1 6.4 (Joins A1-1) with 2.6: a payment's and a bill's Conversation tab in Accounting, and the timeline under
+// Accounting's filters on an invoice one of our organizations bills another and a payment between them: an internal note is
+// its writer's organization's (Mantle's NoteWriter filters; the rule is mr-mantle SharedRecordNotes')
+feature("a payment's and a bill's Conversation in Accounting; on records two organizations share each side's internal notes are its own", {
+    when() {
+        const accounting = "component://mr-boss/screen/Accounting.xml"
+        const seller = "BOSS_ACCT_ORG", buyer = "ORG_ZIZI_SERVICES"
+        const notes = () => ec.resource.script("component://mr-mantle/service/mantle/record/RecordNotes.js")
+        const records = sys(() => {
+            if (!one("moqui.security.UserAccount", { userId: "BOSS_TEST_CHATTER_ZIZI" })) {
+                call("create#mantle.party.Party", { partyId: "BOSS_TEST_CHATTER_ZIZI", partyTypeEnumId: "PtyPerson" })
+                call("create#mantle.party.Person", { partyId: "BOSS_TEST_CHATTER_ZIZI", firstName: "Zizi", lastName: "Finance" })
+                call("create#mantle.party.PartyRelationship", { fromPartyId: "BOSS_TEST_CHATTER_ZIZI", toPartyId: buyer, relationshipTypeEnumId: "PrtAgent",
+                    toRoleTypeId: "OrgInternal", fromDate: 0 })
+                call("create#moqui.security.UserAccount", { userId: "BOSS_TEST_CHATTER_ZIZI", username: "zizi.finance", partyId: "BOSS_TEST_CHATTER_ZIZI",
+                    currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394", passwordHashType: "SHA" })
+                for (const userGroupId of ["BOSS_USERS", "BOSS_ACCOUNTING", "BOSS_ACCOUNTING_READ"])
+                    call("create#moqui.security.UserGroupMember", { userId: "BOSS_TEST_CHATTER_ZIZI", userGroupId, fromDate: 0 })
+            }
+            return {
+                invoiceId: call("create#mantle.account.invoice.Invoice", { fromPartyId: seller, toPartyId: buyer, statusId: "InvoiceInProcess",
+                    invoiceTypeEnumId: "InvoiceSales", currencyUomId: "USD", invoiceDate: ec.user.nowTimestamp }).invoiceId,
+                // through Mantle's create#Payment, which records the payment's organizations
+                paymentId: call("mantle.account.PaymentServices.create#Payment", { fromPartyId: buyer, toPartyId: seller, statusId: "PmntProposed",
+                    paymentTypeEnumId: "PtInvoicePayment", paymentInstrumentEnumId: "PiAch", amount: "40", amountUomId: "USD",
+                    effectiveDate: ec.user.nowTimestamp }).paymentId
+            }
+        })
+        // a note as its writer files it (authorization off, as the panel's service writes it after its own check)
+        const write = (username, entity, recordId, body) => as(username, () => sys(() => notes().create(entity, recordId, { body, audienceEnumId: "RecInternal" })))
+        write("finance.read", "mantle.account.invoice.Invoice", records.invoiceId, "Seller note on the invoice")
+        write("zizi.finance", "mantle.account.invoice.Invoice", records.invoiceId, "Buyer note on the bill")
+        write("finance.read", "mantle.account.payment.Payment", records.paymentId, "Seller note on the payment")
+        write("zizi.finance", "mantle.account.payment.Payment", records.paymentId, "Buyer note on the payment")
+        // the bodies of the timeline's notes as Accounting's Chatter panel answers them
+        // as the user with their organization chosen in Accounting (AccountingSpecLib.asUser), as its picker sets it
+        const accountingUser = ec.resource.script("component://mr-boss/test/Accounting/AccountingSpecLib.js").asUser
+        const timeline = (username, recordEntity, recordId) => accountingUser(username, () => {
+            const str = ec.screen.makeTest().rootScreen(accounting).render("Chatter/timeline", { recordEntity, recordId }, null)
+            ec.message.clearErrors()
+            let json = {}
+            try { json = JSON.parse(str.output) } catch (err) { json = {} }
+            return (json.entryList || []).filter((entry) => entry.kind === "note").map((entry) => String(entry.bodyHtml || "").replace(/<[^>]*>/g, "")).sort()
+        }, true, username === "zizi.finance" ? buyer : seller)
+        const tab = (path, parameters) => accountingUser("finance.admin", () => render("apps/Accounting/" + path, parameters))
+        return {
+            sellerInvoice: timeline("finance.read", "mantle.account.invoice.Invoice", records.invoiceId),
+            buyerInvoice: timeline("zizi.finance", "mantle.account.invoice.Invoice", records.invoiceId),
+            sellerPayment: timeline("finance.read", "mantle.account.payment.Payment", records.paymentId),
+            buyerPayment: timeline("zizi.finance", "mantle.account.payment.Payment", records.paymentId),
+            paymentTab: tab("Payments/PaymentDetail/Conversation", { paymentId: "BOSS_ACCT_PAY_DRAFT", organizationPartyId: seller }),
+            billTab: tab("Payables/BillDetail/Conversation", { invoiceId: "BOSS_ACCT_BILL", organizationPartyId: seller })
+        }
+    },
+    then({ sellerInvoice, buyerInvoice, sellerPayment, buyerPayment, paymentTab, billTab }) {
+        sellerInvoice == ["Seller note on the invoice"]
+        buyerInvoice == ["Buyer note on the bill"]
+        sellerPayment == ["Seller note on the payment"]
+        buyerPayment == ["Buyer note on the payment"]
+        paymentTab.status == 200 && !paymentTab.broken && paymentTab.errors == ""
+        // both tabs are server-static: the compiled template names the chatter component and its id
+        paymentTab.output.includes("m-chatter") && paymentTab.output.includes("AccountingPaymentConversation")
+        billTab.status == 200 && !billTab.broken && billTab.errors == ""
+        billTab.output.includes("m-chatter") && billTab.output.includes("AccountingInvoiceConversation")
+    },
+})
+
 feature("an empty note is refused", {
     allowMessageErrors: true,
     expect() {

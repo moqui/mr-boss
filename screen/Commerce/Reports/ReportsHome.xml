@@ -22,6 +22,11 @@ along with this software (see the LICENSE.md file). If not, see
                 in-map="{appRoot:appRoot}" transaction="force-new" ignore-error="true"/>
         <script>ec.message.clearErrors()</script>
         <set field="reportRows" from="catalogue?.reports || []"/>
+        <!-- the shipped Store operations dashboard (Big-Reviews1 6.9, D-2), only its panels whose datasets the viewer reads, so a
+            reader without them sees no panel rather than "Not available": its orders panel reads mantle-sales-orders, an Insights
+            dataset, so a Commerce manager is shown the other three -->
+        <service-call name="ironstone.shared.ReportEmbedServices.get#EmbeddablePanels" in-map="{definitionId:'boss-commerce-store-operations'}" out-map="embed"/>
+        <set field="dashboardPanels" from="(embed?.panelIds || []).map(id =&gt; ({panelId: id}))"/>
     </actions>
     <widgets>
         <label text="Store reports" type="h5"/>
@@ -42,5 +47,19 @@ along with this software (see the LICENSE.md file). If not, see
                 <column><field-ref name="description"/></column>
             </columns>
         </form-list>
+        <section name="StoreOperationsDashboard" condition="dashboardPanels.length">
+            <widgets>
+                <container-box>
+                    <box-header title="Store operations"/>
+                    <box-body>
+                        <section-iterate name="StoreOperationsPanels" list="dashboardPanels" entry="panel">
+                            <widgets>
+                                <report-embed definition-id="boss-commerce-store-operations" panel-id="${panel.panelId}" from="now-30d" thru="now"/>
+                            </widgets>
+                        </section-iterate>
+                    </box-body>
+                </container-box>
+            </widgets>
+        </section>
     </widgets>
 </screen>

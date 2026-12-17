@@ -434,6 +434,12 @@ function detailContext(parameters) {
         }),
         canUnapply: cap.canUnapply === true,
         canSettle: payment.financeDirection === "receivable" && !!scope.capabilities.arRead && !!scope.capabilities.arEdit,
+        // Big-Reviews1 6.5 (Joins C1-2): a receipt with cash left to apply may be reviewed against the oldest open invoices
+        canAutoApply:
+            payment.financeDirection === "receivable" &&
+            !!scope.capabilities.arRead &&
+            !!scope.capabilities.arEdit &&
+            toDecimal(payment.unappliedTotal ?? 0).compare(0) > 0,
         settlementParameters: {organizationPartyId, partyId: payment.partyId, currencyUomId: currency},
         // Gateway
         gatewayDescription: result.gatewayActions?.gatewayDescription || "",

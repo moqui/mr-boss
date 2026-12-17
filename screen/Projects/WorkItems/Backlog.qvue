@@ -230,7 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
 </div></template>
 
 <script>
-const t = (text) => (moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text);
+const t = (text) => moqui.t(text);
 
 // a row of the backlog or of a sprint: drag handle, tick, type, key, title, epic, labels, release, status, size, assignee, menu
 const backlogRow = {
