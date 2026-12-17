@@ -103,6 +103,36 @@ feature("TodayPanel renders in qvt with the groups in order and the approvals li
     },
 })
 
+// the panel's tui twins (R:C2-3, its one tui render): each group a list, an item's row its title opening it and its
+// actions, the approvals line a link to the Notifications tab, and no browser-only part left as a loose label
+feature("in the terminal each group of Today is a list of its items with their actions", {
+    when() {
+        const str = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").render("apps/Commons/Panel/Today", { lastStandalone: "-2" }, null)
+        const output = String(str.output || "")
+        ec.message.clearErrors()
+        const walk = (node) => !node || typeof node !== "object" ? [] : [node].concat(...(Array.isArray(node) ? node
+            : (node.c || []).concat(...(node.rows || []).map((row) => row.cells || []))).map(walk))
+        const nodes = walk(JSON.parse(output))
+        const lists = nodes.filter((node) => node.t === "formList" && node.name === "TodayItemList")
+        const overdue = (lists[0] && lists[0].rows[0] && lists[0].rows[0].cells) || []
+        return { status: str.status, broken: /Error rendering|Exception in render/.test(output), lists, overdue: walk(overdue),
+            texts: nodes.filter((node) => node.t === "text").map((node) => node.text), links: nodes.filter((node) => node.t === "link") }
+    },
+    then({ status, broken, lists, overdue, texts, links }) {
+        status == 200
+        !broken
+        lists.length >= 3
+        overdue.some((node) => node.t === "link" && node.open && node.text === "Send the signed service agreement to Bob Acme"
+            && node.url.includes("/Tasks/TaskDetail?workEffortId=BOSS_DEMO_TODAY_OVERDUE"))
+        overdue.some((node) => node.t === "link" && node.text === "Done" && node.method === "post" && node.url.includes("/Panel/Today/markDone"))
+        overdue.some((node) => node.t === "link" && node.text === "Snooze to tomorrow 9:00" && node.url.includes("/Panel/Today/snooze"))
+        overdue.some((node) => node.t === "dialog" && node.button === "Reschedule")
+        links.some((node) => /^\d+ approvals? waiting$/.test(node.text) && node.url.endsWith("/Panel/Notifications"))
+        !texts.includes("Send the signed service agreement to Bob Acme")
+        !texts.includes("Add activity on this record")
+    },
+})
+
 feature("the quick-add line links to the record given and names it", {
     when() { return panel({ recordEntity: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST", recordTitle: "Set up the shared team calendar" }) },
     then({ status, errors, output }) {
