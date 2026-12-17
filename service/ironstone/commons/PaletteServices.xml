@@ -464,11 +464,31 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
+    <service verb="get" noun="SearchResultLink">
+        <description>The BOSS screen of a result of mantle.search.UniversalSearchServices.search#Universal (the palette's
+            Records group and Commons Search): get#RecordLink by its document type and id (the first field of its key), with
+            its icon; null when no app the user has has a screen for it, never the search's own link (for most types the raw
+            entity editor). hidden: a task the user may not name (HiddenItems.js mayName), which is no row at all.</description>
+        <in-parameters><parameter name="result" type="Map" required="true"/></in-parameters>
+        <out-parameters><parameter name="url"/><parameter name="icon"/><parameter name="hidden" type="Boolean"/></out-parameters>
+        <actions><script><![CDATA[
+            const key = result.key || {}
+            const id = key[Object.keys(key)[0]] || result.id
+            const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#RecordLink').parameters({docType: result.entityType, id: id,
+                partyTypeEnumId: result.attributes ? result.attributes.partyTypeEnumId : null}).call() || {}
+            url = link.url || null
+            icon = link.icon || null
+            // a task is named only with its own link and to a user who may see it: never its title for one who may not
+            hidden = result.entityType === 'MantleTask'
+                && (!url || !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(id))
+            if (hidden) { url = null; icon = null }
+        ]]></script></actions>
+    </service>
+
     <service verb="search" noun="Records">
         <description>The palette's Records group: mantle.search.UniversalSearchServices.search#Universal over the docTypes, with
-            its per-user and organization limits; each result to its BOSS screen (get#RecordLink), else the search's own link
-            of the boss link set as a /qapps link. moreUrl is Commons/Search with the text. No rows without document types or a
-            search backend.</description>
+            its per-user and organization limits; each result to its BOSS screen (get#SearchResultLink), and a result with none
+            is no row. moreUrl is Commons/Search with the text. No rows without document types or a search backend.</description>
         <in-parameters>
             <parameter name="text" required="true"/>
             <parameter name="limit" type="Integer" default="5"/>
@@ -482,23 +502,11 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.search.UniversalSearchServices.search#Universal" out-map="found"
                     in-map="{q:text, entityType:docTypes.join(','), limit:limit || 5, highlight:false, indexName:'mantle', linkSet:'boss'}"/>
             <script><![CDATA[
-                const asLink = (url) => url ? String(url).replace(/^\/apps\//, '/qapps/') : null
-                const hiddenItems = ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js')
                 for (const result of (found.results || [])) {
-                    const key = result.key || {}
-                    const id = key[Object.keys(key)[0]] || result.id
-                    const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#RecordLink').parameters({docType: result.entityType, id: id,
-                        partyTypeEnumId: result.attributes ? result.attributes.partyTypeEnumId : null}).call()
-                    // a Warehouse kind (shipment, asset, facility) opens under Warehouse or not at all, never the search's own screen
-                    const warehouseDoc = ['MantleShipment', 'MantleAsset', 'MantleFacility'].includes(result.entityType)
-                    // a task is a row only with its own link and for a user who may see it (HiddenItems.js mayName): never the
-                    // search's own link and title for one that is not the user's to see
-                    const taskDoc = result.entityType === 'MantleTask'
-                    if (taskDoc && (!link.url || !hiddenItems.mayName(id))) continue
-                    const url = link.url || (warehouseDoc ? null : asLink(result.url))
-                    if (!url) continue
+                    const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call() || {}
+                    if (link.hidden || !link.url) continue
                     const subtitle = [result.entityTypeName, result.code, result.subtitle].filter((part) => part).join(' · ')
-                    rows.push({title: result.title, subtitle: subtitle, icon: link.icon, url: url})
+                    rows.push({title: result.title, subtitle: subtitle, icon: link.icon, url: link.url})
                 }
                 moreUrl = '/qapps/Commons/Search?q=' + encodeURIComponent(text)
             ]]></script>

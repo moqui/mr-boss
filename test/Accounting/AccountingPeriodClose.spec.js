@@ -41,6 +41,32 @@ feature("the close checklist names the draft invoice and the unfinished statemen
         periods.output.includes("PeriodCloseDetail")
     }
 })
+// Big-Reviews1 6.5 (Joins C1-4): Close year posts to mantle close#Year, which checks FISCAL_CLOSE and takes only a fiscal
+// year; refused here before anything is closed (the year's close itself is mr-mantle's)
+feature("Close year is refused to a user without period close authority and takes only a fiscal year", {
+    when() {
+        const closeYear = (username, timePeriodId) =>
+            helper().asUser(username, () => {
+                const result = ec.screen
+                    .makeTest()
+                    .rootScreen("component://mr-boss/screen/Accounting.xml")
+                    .render(
+                        "PeriodClose/PeriodCloseDetail/closeYear",
+                        {organizationPartyId: helper().ids.organizationPartyId, timePeriodId, changeReason: "Year end"},
+                        "post"
+                    )
+                const errors = Array.from(result.errorMessages || []).join(" | ")
+                ec.message.clearErrors()
+                return errors
+            })
+        return {gl: closeYear("finance.gl", period.timePeriodId), month: closeYear("finance.approve", period.timePeriodId)}
+    },
+    then({gl, month}) {
+        gl.includes("PERMISSION_DENIED") && gl.includes("fiscalClose")
+        month.includes("YEAR_REQUIRED") || month.includes("Choose a fiscal year")
+    }
+})
+
 feature("a period run starts from its dialog's service and shows its results; the list shows it", {
     when() {
         return helper().asUser(

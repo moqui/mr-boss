@@ -13,10 +13,11 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Aging (style-guide §3.8 Report; design-accounting §13 Aging): the organization's receivables or payables open on a
-    chosen day, by party and currency in the buckets of their days past due on that day, with each currency's totals
-    (mantle.ledger.LedgerReportServices.run#Aging, which checks the organization and reads each invoice's due schedule).
-    A party opens its invoices; each invoice opens its detail. A report that could not read every open invoice says so
-    beside its totals. -->
+    chosen day (the organization's today unless one is chosen), by party and currency in the buckets of their days past
+    due on that day, or of the days since the invoice day (Age by), with the payments not yet applied and the balance due,
+    and each currency's totals (mantle.ledger.LedgerReportServices.run#Aging, which checks the organization and reads each
+    invoice's due schedule). A party opens its invoices; each invoice opens its detail. A report that could not read every
+    open invoice says so beside its totals. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Aging"
         default-menu-index="12"
@@ -25,20 +26,23 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="asOfDate"/>
     <parameter name="invoiceType"/>
     <parameter name="periodDays"/>
+    <parameter name="ageBy"/>
     <parameter name="partyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
         <set field="invoiceType" from="invoiceType == 'payable' ? 'payable' : 'receivable'"/>
-        <set field="asOfDate" from="asOfDate || ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')"/>
+        <set field="ageBy" from="ageBy == 'invoiceDate' ? 'invoiceDate' : 'dueDate'"/>
+        <!-- no day given is the organization's today, which run#Aging answers (the user's today can be the organization's next
+            day, which it refuses) -->
         <set field="report" from="null"/>
         <if condition="organizationPartyId">
             <service-call name="mantle.ledger.LedgerReportServices.run#Aging" out-map="report"
                     in-map="{organizationPartyId:organizationPartyId, asOfDate:asOfDate, invoiceType:invoiceType,
-                        periodDays:periodDays, partyId:partyId}"/>
+                        periodDays:periodDays, ageBy:ageBy, partyId:partyId}"/>
         </if>
         <set field="labels" from="report?.bucketLabels || []"/>
-        <set field="options" from="{organizationPartyId:organizationPartyId, asOfDate:asOfDate, invoiceType:invoiceType,
-                periodDays:report?.periodDays || periodDays || 30}"/>
+        <set field="options" from="{organizationPartyId:organizationPartyId, asOfDate:report?.asOfDate || asOfDate,
+                invoiceType:invoiceType, periodDays:report?.periodDays || periodDays || 30, ageBy:ageBy}"/>
         <set field="agingRows" from="Array.from(report?.agingRows || []).map((row) =&gt; Object.assign({}, row,
                 {partyParameters: Object.assign({}, options, {partyId: row.partyId})}))"/>
         <set field="detailPath"
@@ -79,6 +83,14 @@ along with this software (see the LICENSE.md file). If not, see
                     <text-line size="4"/>
                 </default-field>
             </field>
+            <field name="ageBy">
+                <default-field title="Age by">
+                    <radio>
+                        <option key="dueDate" text="Due date"/>
+                        <option key="invoiceDate" text="Invoice date"/>
+                    </radio>
+                </default-field>
+            </field>
             <field name="submit">
                 <default-field title="">
                     <submit text="Run report" type="primary"/>
@@ -91,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row>
                 <field-row>
                     <field-ref name="invoiceType"/>
+                    <field-ref name="ageBy"/>
                     <field-ref name="periodDays"/>
                     <field-ref name="submit"/>
                 </field-row>
@@ -101,8 +114,8 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label type="p"
                         style="m-muted"
-                        text="Open on ${report.asOfDateText}, by days past due on that day; each currency is totaled on its
-                            own."/>
+                        text="Open on ${report.asOfDateText}, by days ${report.ageBy == 'invoiceDate' ? 'since the invoice day' :
+                            'past due'} on that day; each currency is totaled on its own, with the payments not yet applied."/>
                 <section name="AgingIncomplete" condition="!report.complete">
                     <widgets>
                         <container-box type="warning">
@@ -129,6 +142,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     value="${ec.l10n.formatCurrency(total.periodRemaining, total.currencyUomId)}" size="sm"/>
                             <number-card title="Total · ${total.currencyUomId}"
                                     value="${ec.l10n.formatCurrency(total.total, total.currencyUomId)}" size="sm"/>
+                            <number-card title="Unapplied"
+                                    value="${ec.l10n.formatCurrency(total.unappliedTotal, total.currencyUomId)}" size="sm"/>
+                            <number-card title="Balance due"
+                                    value="${ec.l10n.formatCurrency(total.balanceDue, total.currencyUomId)}" size="sm"/>
                         </dashboard>
                     </widgets>
                 </section-iterate>
@@ -182,6 +199,16 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="total" align="right">
                         <default-field title="Total">
+                            <display currency-unit-field="currencyUomId"/>
+                        </default-field>
+                    </field>
+                    <field name="unappliedTotal" align="right">
+                        <default-field title="Unapplied">
+                            <display currency-unit-field="currencyUomId"/>
+                        </default-field>
+                    </field>
+                    <field name="balanceDue" align="right">
+                        <default-field title="Balance due">
                             <display currency-unit-field="currencyUomId"/>
                         </default-field>
                     </field>

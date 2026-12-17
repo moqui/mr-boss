@@ -41,8 +41,13 @@ along with this software (see the LICENSE.md file). If not, see
                             <display/>
                         </default-field>
                     </field>
+                    <field name="availableToPromise" align="right">
+                        <default-field title="Available" tooltip="Available to promise of the facility's owner: below the minimum is below it">
+                            <display format="#,##0.###"/>
+                        </default-field>
+                    </field>
                     <field name="quantityOnHand" align="right">
-                        <default-field title="On hand">
+                        <default-field title="On hand" tooltip="The facility owner's stock on hand, held stock included">
                             <display format="#,##0.###"/>
                         </default-field>
                     </field>
@@ -85,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </column>
                         <column>
                             <field-ref name="levelText"/>
-                            <field-ref name="quantityOnHand"/>
+                            <field-ref name="availableToPromise"/>
                         </column>
                     </columns>
                 </form-list>

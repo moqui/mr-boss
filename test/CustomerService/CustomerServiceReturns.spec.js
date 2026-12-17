@@ -160,6 +160,57 @@ feature("ReturnDetail's audience: settlement for F only, receipt for W only, the
     }
 })
 
+feature("the order pickers find a customer's order older than their newest 30 by its number, ignoring case", {
+    when() {
+        // 31 approved orders of Joe Q Public's, the first the oldest by number and by placed date
+        const orderIds = Array.from({length: 31}, (unused, index) => "BOSS_CS_SPEC_PICK_" + String(index).padStart(2, "0"))
+        state.pickOrderIds = orderIds
+        const values = orderIds.flatMap((orderId, index) => {
+            const placedDate = Date.UTC(2001, 0, 1 + index)
+            return [
+                ec.entity.makeValue("mantle.order.OrderHeader").setAll({
+                    orderId,
+                    orderName: "Spec picker order",
+                    currencyUomId: "USD",
+                    statusId: "OrderApproved",
+                    placedDate
+                }),
+                ec.entity.makeValue("mantle.order.OrderPart").setAll({
+                    orderId,
+                    orderPartSeqId: "01",
+                    vendorPartyId: ids.organizationId,
+                    customerPartyId: ids.customerId,
+                    statusId: "OrderApproved"
+                })
+            ]
+        })
+        system(() => ec.transaction.runRequireNew(60, "Error making the picker orders", () => ec.entity.createBulk(values)))
+        const picked = choice =>
+            asUser(users.agent, () =>
+                Array.from(
+                    invoke("ironstone.customerservice.AccessServices.get#Choices", {
+                        appRoot: "CustomerService",
+                        choice,
+                        customerPartyId: ids.customerId,
+                        term: "boss_cs_spec_pick_00"
+                    }).options || []
+                ).map(option => option.value)
+            )
+        return {returnOrders: picked("returnOrders"), customerOrders: picked("customerOrders")}
+    },
+    then({returnOrders, customerOrders}) {
+        returnOrders.join(",") == "BOSS_CS_SPEC_PICK_00"
+        customerOrders.join(",") == "BOSS_CS_SPEC_PICK_00"
+    },
+    cleanup() {
+        system(() =>
+            ec.transaction.runRequireNew(60, "Error removing the picker orders", () => {
+                for (const entityName of ["mantle.order.OrderPart", "mantle.order.OrderHeader"])
+                    ec.entity.find(entityName).condition("orderId", "in", state.pickOrderIds).disableAuthz().deleteAll()
+            })
+        )
+    }
+})
 feature("Returns, NewReturn and ReturnDetail render once (qvt)", {
     when() {
         const list = asUser(users.returns, () => page("Returns/Returns", {view: "authorized"}))

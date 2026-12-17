@@ -74,6 +74,11 @@ along with this software (see the LICENSE.md file). If not, see
         <keymap scope="warehouse">
             <key keys="g q" label="Warehouse queues" screen="Warehouse/Home"/>
         </keymap>
+        <!-- Big-Reviews1 6.3 (Easy-Wins B-2): Assist's chips for the warehouse-receive and warehouse-pick skills -->
+        <assist-prompt label="What is still due?" text="What is still due on this receipt, and what does each line need from me?"
+                screen="Warehouse/Receiving/Receive" sequence="60"/>
+        <assist-prompt label="What is left to pick?" text="What is left to pick on this picklist, and what is short?"
+                screen="Warehouse/Picking/PicklistDetail" sequence="61"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="warehouse-panel" type="popup"/></widgets>

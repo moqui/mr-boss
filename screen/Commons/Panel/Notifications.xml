@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- NotificationsPanel (design-drawers-commons.md §4, as changed Oct 19; style-guide §3.14 Panel): the Notifications tab of
     the tray panel, laid out for its 400 px. The Notifications / Updates toggle with the Updates unread count, the reason and
     app chips, then Approvals waiting (Notifications only; Approve and Refuse inline, Refuse asking for a reason when the topic
-    requires one), Unread and Earlier (read in the last 7 days); Mark all read of the inbox shown and Notification settings.
+    requires one), Unread and Earlier (read in the last 7 days), a reminder with its Snooze; Mark all read of the inbox shown and
+    Notification settings.
     A row opens its link and marks it read. The user's own notifications only, through org.moqui.ui.NotificationServices
     (get#UserNotifications, mark#NotificationsViewed, approve# and refuse#NotificationMessage).
 
@@ -50,6 +51,18 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.CommonsServices.mark#NotificationsRead').parameters({notificationMessageId: notificationMessageId}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.l10n.localize('Marked read')}]})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- a reminder snoozed from its row (Easy-Wins C2-4): the user's own reminder of the task or event, sent again when the snooze ends -->
+    <transition name="snooze">
+        <parameter name="notificationMessageId" required="true"/>
+        <parameter name="snoozeMinutes"/>
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('ironstone.commons.CommonsServices.snooze#Notification')
+                    .parameters({notificationMessageId: notificationMessageId, snoozeMinutes: snoozeMinutes || 10}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success',
+                message: ec.resource.expand('Snoozed until ${when}', '', {when: ec.l10n.format(out.snoozedThruDate, 'EEE h:mm a')})}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -191,40 +204,59 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="span" text="Approvals waiting" style="text-subtitle2"/>
                 <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="info">${approvalRows.length}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(approvalRows.length))}}]]></text></render-mode>
             </container>
-            <render-mode><text type="qvt"><![CDATA[<q-list dense bordered separator class="rounded-borders">]]></text><text type="tui" template="false">[]</text></render-mode>
-            <section-iterate name="ApprovalRows" list="approvalRows" entry="row"><widgets>
-                <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm">
-                    <q-item-section avatar style="min-width: 28px;"><q-icon name="sym_o_how_to_reg" color="info" size="xs"></q-icon></q-item-section>
-                    <q-item-section><q-item-label lines="2">]]></text><text type="tui" template="false">[]</text></render-mode>
-                <render-mode><text type="qvt"><![CDATA[<m-form action="${openAction}"><input type="hidden" name="notificationMessageId" value="${row.notificationMessageId}"><q-btn flat dense no-caps align="left" type="submit" padding="none" color="primary" class="full-width text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
-                <!-- in the terminal a post that reads it and opens its record (DC-UI-042), as the center's title -->
-                <section name="ApprovalTitle" condition="sri.getRenderMode() === 'tui'"><widgets>
-                    <link url="openRead" link-type="hidden-form-link" text="${row.titleText}" parameter-map="{notificationMessageId:row.notificationMessageId}"/>
-                </widgets><fail-widgets><label type="span" text="${row.titleText}"/></fail-widgets></section>
-                <render-mode><text type="qvt"><![CDATA[</div></q-btn></m-form></q-item-label><q-item-label caption lines="2">]]></text><text type="tui" template="false">[]</text></render-mode>
-                <label type="span" text="${row.caption}"/>
-                <render-mode><text type="qvt"><![CDATA[</q-item-label>
-                    <div class="row no-wrap items-center q-gutter-xs q-mt-xs">]]></text><text type="tui" template="false">[]</text></render-mode>
-                <link url="approve" link-type="hidden-form-link" btn-type="success" icon="sym_o_check" text="Approve"
-                        parameter-map="{notificationMessageId:row.notificationMessageId}"/>
-                <section name="RefuseWithReason" condition="row.refuseReasonRequired"><widgets>
-                    <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" type="danger" button-style="m-btn-flat" width="400" title="Refuse">
-                        <label type="p" text="${row.titleText}" style="text-body2"/>
-                        <form-single name="RefuseForm" transition="refuse" background-reload-id="m-tray-notifications">
-                            <field name="notificationMessageId" from="row.notificationMessageId"><default-field><hidden/></default-field></field>
-                            <field name="reason"><default-field title="Reason"><text-area rows="3" cols="40"/></default-field></field>
-                            <field name="submitButton"><default-field title="Refuse"><submit type="danger"/></default-field></field>
-                        </form-single>
-                    </container-dialog>
-                </widgets><fail-widgets>
-                    <section name="RefuseInline" condition="row.canRefuse"><widgets>
-                        <link url="refuse" link-type="hidden-form-link" btn-type="danger" icon="sym_o_block" text="Refuse"
-                                confirmation="Refuse ${row.titleText}?" parameter-map="{notificationMessageId:row.notificationMessageId}"/>
-                    </widgets></section>
-                </fail-widgets></section>
-                <render-mode><text type="qvt"><![CDATA[</div></q-item-section></q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
-            </widgets></section-iterate>
-            <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
+            <!-- in the terminal a list: a row an approval, its title a post that reads it and opens its record (DC-UI-042, Enter),
+                as the center's title, and its decisions on F10 -->
+            <section name="ApprovalsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                <form-list name="ApprovalTuiList" list="approvalRows" skip-form="true" skip-header="true" paginate="false" row-open-field="titleText">
+                    <field name="titleText"><default-field title="What"><link url="openRead" link-type="hidden-form-link" text="${titleText}"
+                            parameter-map="{notificationMessageId:notificationMessageId}"/></default-field></field>
+                    <field name="caption"><default-field title="Summary"><display/></default-field></field>
+                    <field name="decide"><default-field title="">
+                        <link url="approve" link-type="hidden-form-link" text="Approve" parameter-map="{notificationMessageId:notificationMessageId}"/>
+                        <container-dialog id="RefuseRowDialog" button-text="Refuse" title="Refuse" condition="refuseReasonRequired">
+                            <form-single name="RefuseRowForm" transition="refuse">
+                                <field name="notificationMessageId"><default-field><hidden/></default-field></field>
+                                <field name="reason"><default-field title="Reason"><text-area rows="3" cols="40"/></default-field></field>
+                                <field name="submitButton"><default-field title="Refuse"><submit type="danger"/></default-field></field>
+                            </form-single>
+                        </container-dialog>
+                        <link url="refuse" link-type="hidden-form-link" text="Refuse" condition="!refuseReasonRequired &amp;&amp; canRefuse"
+                                confirmation="Refuse ${titleText}?" parameter-map="{notificationMessageId:notificationMessageId}"/>
+                    </default-field></field>
+                </form-list>
+            </widgets><fail-widgets>
+                <render-mode><text type="qvt"><![CDATA[<q-list dense bordered separator class="rounded-borders">]]></text><text type="tui" template="false">[]</text></render-mode>
+                <section-iterate name="ApprovalRows" list="approvalRows" entry="row"><widgets>
+                    <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm">
+                        <q-item-section avatar style="min-width: 28px;"><q-icon name="sym_o_how_to_reg" color="info" size="xs"></q-icon></q-item-section>
+                        <q-item-section><q-item-label lines="2">]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <render-mode><text type="qvt"><![CDATA[<m-form action="${openAction}"><input type="hidden" name="notificationMessageId" value="${row.notificationMessageId}"><q-btn flat dense no-caps align="left" type="submit" padding="none" color="primary" class="full-width text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <label type="span" text="${row.titleText}"/>
+                    <render-mode><text type="qvt"><![CDATA[</div></q-btn></m-form></q-item-label><q-item-label caption lines="2">]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <label type="span" text="${row.caption}"/>
+                    <render-mode><text type="qvt"><![CDATA[</q-item-label>
+                        <div class="row no-wrap items-center q-gutter-xs q-mt-xs">]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <link url="approve" link-type="hidden-form-link" btn-type="success" icon="sym_o_check" text="Approve"
+                            parameter-map="{notificationMessageId:row.notificationMessageId}"/>
+                    <section name="RefuseWithReason" condition="row.refuseReasonRequired"><widgets>
+                        <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" type="danger" button-style="m-btn-flat" width="400" title="Refuse">
+                            <label type="p" text="${row.titleText}" style="text-body2"/>
+                            <form-single name="RefuseForm" transition="refuse" background-reload-id="m-tray-notifications">
+                                <field name="notificationMessageId" from="row.notificationMessageId"><default-field><hidden/></default-field></field>
+                                <field name="reason"><default-field title="Reason"><text-area rows="3" cols="40"/></default-field></field>
+                                <field name="submitButton"><default-field title="Refuse"><submit type="danger"/></default-field></field>
+                            </form-single>
+                        </container-dialog>
+                    </widgets><fail-widgets>
+                        <section name="RefuseInline" condition="row.canRefuse"><widgets>
+                            <link url="refuse" link-type="hidden-form-link" btn-type="danger" icon="sym_o_block" text="Refuse"
+                                    confirmation="Refuse ${row.titleText}?" parameter-map="{notificationMessageId:row.notificationMessageId}"/>
+                        </widgets></section>
+                    </fail-widgets></section>
+                    <render-mode><text type="qvt"><![CDATA[</div></q-item-section></q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
+                </widgets></section-iterate>
+                <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
+            </fail-widgets></section>
         </widgets></section>
 
         <!-- Unread, then Earlier: a row opens its link and marks it read -->
@@ -236,33 +268,59 @@ along with this software (see the LICENSE.md file). If not, see
                         <render-mode><text type="qvt"><![CDATA[<q-badge class="q-ml-xs" rounded color="primary">${group.rows.length}</q-badge>]]></text><text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify(String(group.rows.length))}}]]></text></render-mode>
                     </widgets></section>
                 </container>
-                <render-mode><text type="qvt"><![CDATA[<q-list dense bordered separator class="rounded-borders">]]></text><text type="tui" template="false">[]</text></render-mode>
-                <section-iterate name="NotificationRows" list="group.rows" entry="row"><widgets>
-                    <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm">
-                        <q-item-section avatar style="min-width: 28px;"><q-icon name="${row.icon}" color="${row.unread ? 'primary' : 'grey-6'}" size="xs"></q-icon>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <section name="ReasonTip" condition="row.reasonLabel"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<q-tooltip>]]></text><text type="tui" template="false">[]</text></render-mode>
-                        <label type="span" text="${row.reasonLabel}"/>
-                        <render-mode><text type="qvt"><![CDATA[</q-tooltip>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    </widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[</q-item-section><q-item-section><q-item-label lines="2" class="${row.unread ? 'text-weight-medium' : ''}">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <render-mode><text type="qvt"><![CDATA[<m-form action="${openAction}"><input type="hidden" name="notificationMessageId" value="${row.notificationMessageId}"><q-btn flat dense no-caps align="left" type="submit" padding="none" color="primary" class="full-width text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <!-- in the terminal a post that reads it and opens its record (DC-UI-042), as the center's title -->
-                    <section name="NotificationTitle" condition="sri.getRenderMode() === 'tui'"><widgets>
-                        <link url="openRead" link-type="hidden-form-link" text="${row.titleText}" parameter-map="{notificationMessageId:row.notificationMessageId}"/>
-                    </widgets><fail-widgets><label type="span" text="${row.titleText}"/></fail-widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[</div></q-btn></m-form></q-item-label><q-item-label caption lines="1">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <label type="span" text="${row.caption}"/>
-                    <render-mode><text type="qvt"><![CDATA[</q-item-label></q-item-section>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <section name="MarkReadAction" condition="row.unread"><widgets>
-                        <render-mode><text type="qvt"><![CDATA[<q-item-section side class="q-pl-none"><q-badge rounded color="primary" class="q-mb-xs" style="padding: 4px;"></q-badge>]]></text><text type="tui" template="false">[]</text></render-mode>
-                        <link url="markRead" link-type="hidden-form-link" icon="sym_o_mark_email_read" text="" tooltip="Mark read"
-                                parameter-map="{notificationMessageId:row.notificationMessageId}"/>
-                        <render-mode><text type="qvt"><![CDATA[</q-item-section>]]></text><text type="tui" template="false">[]</text></render-mode>
-                    </widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[</q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
-                </widgets></section-iterate>
-                <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
+                <!-- in the terminal a list: a row a notification, its title a post that reads it and opens its record (Enter), as the
+                    center's title, and Snooze and Mark read of an unread one on F10 -->
+                <section name="NotificationsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                    <form-list name="NotificationTuiList" list="group.rows" skip-form="true" skip-header="true" paginate="false" row-open-field="titleText">
+                        <field name="titleText"><default-field title="What"><link url="openRead" link-type="hidden-form-link" text="${titleText}"
+                                parameter-map="{notificationMessageId:notificationMessageId}"/></default-field></field>
+                        <field name="caption"><default-field title="Summary"><display/></default-field></field>
+                        <field name="reasonLabel"><default-field title="Reason"><display/></default-field></field>
+                        <field name="actions"><default-field title="">
+                            <link url="snooze" link-type="hidden-form-link" text="Snooze 10 minutes" condition="unread &amp;&amp; topic == 'WorkEffortReminder'"
+                                    parameter-map="{notificationMessageId:notificationMessageId, snoozeMinutes:10}"/>
+                            <link url="snooze" link-type="hidden-form-link" text="Snooze 1 hour" condition="unread &amp;&amp; topic == 'WorkEffortReminder'"
+                                    parameter-map="{notificationMessageId:notificationMessageId, snoozeMinutes:60}"/>
+                            <link url="snooze" link-type="hidden-form-link" text="Snooze to tomorrow" condition="unread &amp;&amp; topic == 'WorkEffortReminder'"
+                                    parameter-map="{notificationMessageId:notificationMessageId, snoozeMinutes:1440}"/>
+                            <link url="markRead" link-type="hidden-form-link" text="Mark read" condition="unread"
+                                    parameter-map="{notificationMessageId:notificationMessageId}"/>
+                        </default-field></field>
+                    </form-list>
+                </widgets><fail-widgets>
+                    <render-mode><text type="qvt"><![CDATA[<q-list dense bordered separator class="rounded-borders">]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <section-iterate name="NotificationRows" list="group.rows" entry="row"><widgets>
+                        <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm">
+                            <q-item-section avatar style="min-width: 28px;"><q-icon name="${row.icon}" color="${row.unread ? 'primary' : 'grey-6'}" size="xs"></q-icon>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <section name="ReasonTip" condition="row.reasonLabel"><widgets>
+                            <render-mode><text type="qvt"><![CDATA[<q-tooltip>]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <label type="span" text="${row.reasonLabel}"/>
+                            <render-mode><text type="qvt"><![CDATA[</q-tooltip>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        </widgets></section>
+                        <render-mode><text type="qvt"><![CDATA[</q-item-section><q-item-section><q-item-label lines="2" class="${row.unread ? 'text-weight-medium' : ''}">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <render-mode><text type="qvt"><![CDATA[<m-form action="${openAction}"><input type="hidden" name="notificationMessageId" value="${row.notificationMessageId}"><q-btn flat dense no-caps align="left" type="submit" padding="none" color="primary" class="full-width text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="${row.titleText}"/>
+                        <render-mode><text type="qvt"><![CDATA[</div></q-btn></m-form></q-item-label><q-item-label caption lines="1">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <label type="span" text="${row.caption}"/>
+                        <render-mode><text type="qvt"><![CDATA[</q-item-label></q-item-section>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <section name="MarkReadAction" condition="row.unread"><widgets>
+                            <render-mode><text type="qvt"><![CDATA[<q-item-section side class="q-pl-none"><q-badge rounded color="primary" class="q-mb-xs" style="padding: 4px;"></q-badge>]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <!-- a reminder snoozes from its row: 10 minutes, an hour, or to the same time tomorrow -->
+                            <section name="SnoozeAction" condition="row.topic == 'WorkEffortReminder'"><widgets>
+                                <button-menu text="" icon="sym_o_snooze" tooltip="Snooze">
+                                    <link url="snooze" link-type="hidden-form-link" text="10 minutes" parameter-map="{notificationMessageId:row.notificationMessageId, snoozeMinutes:10}"/>
+                                    <link url="snooze" link-type="hidden-form-link" text="1 hour" parameter-map="{notificationMessageId:row.notificationMessageId, snoozeMinutes:60}"/>
+                                    <link url="snooze" link-type="hidden-form-link" text="Tomorrow" parameter-map="{notificationMessageId:row.notificationMessageId, snoozeMinutes:1440}"/>
+                                </button-menu>
+                            </widgets></section>
+                            <link url="markRead" link-type="hidden-form-link" icon="sym_o_mark_email_read" text="" tooltip="Mark read"
+                                    parameter-map="{notificationMessageId:row.notificationMessageId}"/>
+                            <render-mode><text type="qvt"><![CDATA[</q-item-section>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        </widgets></section>
+                        <render-mode><text type="qvt"><![CDATA[</q-item>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    </widgets></section-iterate>
+                    <render-mode><text type="qvt"><![CDATA[</q-list>]]></text><text type="tui" template="false">[]</text></render-mode>
+                </fail-widgets></section>
             </widgets></section>
         </widgets></section-iterate>
 

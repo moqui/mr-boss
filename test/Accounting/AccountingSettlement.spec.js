@@ -433,3 +433,36 @@ feature("an unavailable review renders safely without a confirm action or exposi
         foreign.includes("organization")
     }
 })
+
+// Big-Reviews1 6.5 (Joins C1-2): Apply to oldest invoices on a receipt's Applications tab is a retained review of Mantle's
+// automatic application, shown on SettlementReview and confirmed there; the receipt's version is the settlement open
+// item's, so the review is current; a reader with no receivable edit gets neither the action nor the review
+feature("a receipt's Apply to oldest invoices is a review of its oldest open invoices; a reader gets neither", {
+    when() {
+        const parameters = {organizationPartyId: helper.ids.organizationPartyId, paymentId: "BOSS_ACCT_STL_RECEIPT60"}
+        return helper.asUser("finance.ar", () => {
+            const payment = helper.call("ironstone.accounting.PaymentScreenServices.get#PaymentContext", parameters).financePayment
+            const previewId = helper.call("ironstone.accounting.PaymentScreenServices.preview#PaymentAutoApply", parameters).previewId
+            const review = helper.call("ironstone.accounting.SettlementScreenServices.get#SettlementReviewContext", {
+                organizationPartyId: helper.ids.organizationPartyId,
+                previewId
+            })
+            const reader = helper.asUser("finance.read", () => ({
+                payment: helper.call("ironstone.accounting.PaymentScreenServices.get#PaymentContext", parameters).financePayment,
+                refused: helper.accessRefusal("ironstone.accounting.PaymentScreenServices.preview#PaymentAutoApply", parameters)
+            }))
+            return {payment, previewId, review, reader}
+        })
+    },
+    then({payment, previewId, review, reader}) {
+        payment.canAutoApply == true
+        !!previewId
+        review.reviewFound == true
+        review.settlementReview.canConfirm == true
+        review.settlementReview.hasResults == false
+        review.settlementReview.allocationRows.length > 0
+        review.settlementReview.allocationRows.every(row => row.sourceKey === "payment:BOSS_ACCT_STL_RECEIPT60")
+        reader.payment.canAutoApply == false
+        reader.refused.includes("PAYMENT_UNAVAILABLE")
+    }
+})

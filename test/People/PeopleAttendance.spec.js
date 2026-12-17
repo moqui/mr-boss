@@ -144,9 +144,28 @@ feature(
             const notOffered = clockInOffered(users.reader)
             const rendered = asUser(users.employee, () => page("Time/Clock", {}, "html"))
             const reader = asUser(users.reader, () => system(() => invoke(A + "get#MyClock", {})))
-            return {offered, notOffered, rendered, reader}
+            // the app bar's "clocked in" chip (Big-Reviews1 6.3, A1-7): his own while he is in, gone when he is out; none for the
+            // reader, who does not clock
+            const chip = user =>
+                asUser(user, () => system(() => invoke("ironstone.people.ContextServices.get#ClockIndicator", {})))
+            const wasIn = asUser(users.employee, () => system(() => invoke(A + "get#MyClock", {}))).employments.some(
+                row => row.clockedIn
+            )
+            const punch = direction =>
+                asUser(users.employee, () => system(() => invoke(A + "record#Punch", {directionEnumId: direction})))
+            if (wasIn) punch("AtdOut")
+            punch("AtdIn")
+            const inChip = chip(users.employee)
+            punch("AtdOut")
+            const outChip = chip(users.employee)
+            if (wasIn) punch("AtdIn")
+            return {offered, notOffered, rendered, reader, inChip, outChip, readerChip: chip(users.reader)}
         },
-        then({offered, notOffered, rendered, reader}) {
+        then({offered, notOffered, rendered, reader, inChip, outChip, readerChip}) {
+            inChip.indicators.map(row => [row.key, row.url]) == [["peopleClock", "/qapps/Commons/People/SelfService"]]
+            inChip.indicators[0].label.startsWith("In since ")
+            outChip.indicators == []
+            readerChip.indicators == []
             offered && !notOffered
             rendered.status == 200 && rendered.errors.length == 0
             rendered.output.includes("Clocked") && rendered.output.includes("Clock")

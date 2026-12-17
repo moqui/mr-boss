@@ -357,7 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.user.NotificationTopic topic="QualityInspectionDecision"
             linkTemplate="/qapps/${inspectionContextEnumId == 'QicProduction' ? 'Manufacturing/Quality' : 'Warehouse'}/QualityInspection?qualityInspectionId=${qualityInspectionId}"/>
     <!-- due counts (Mantle's notify#DueCounts, impl-warehouse P10) open the Due saved find of the facility -->
-    <moqui.security.user.NotificationTopic topic="WarehouseCountsDue"
+    <moqui.security.user.NotificationTopic topic="WarehouseCountsDue" digestDefault="Y"
             linkTemplate="/qapps/Warehouse/Counts/Counts?view=due&amp;facilityId=${facilityId}"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0687" userGroupId="BOSS_PRODUCTS" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0699" userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" userPermissionId="PRODUCT_CATALOG_VIEW" fromDate="0"/>
@@ -368,34 +368,34 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0265" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0287" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="PRODUCT_COST_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0729" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="STOCK_POLICY_PLAN" fromDate="0"/>
-    <moqui.security.user.NotificationTopic topic="CatalogImportResult" inboxEnumId="NinUpdates" description="Catalog import results" titleTemplate="${title}" showAlert="N" persistOnSend="Y" receiveNotifications="Y" emailNotifications="N" isPrivate="Y" typeString="info"/>
+    <moqui.security.user.NotificationTopic topic="CatalogImportResult" inboxEnumId="NinUpdates" description="Catalog import results" titleTemplate="${title}" showAlert="N" persistOnSend="Y" receiveNotifications="Y" emailNotifications="N" isPrivate="Y" emailTemplateId="NOTIFICATION" typeString="info"/>
     <!-- Manufacturing P2: the method release requests (mr-mantle 15-seed-initial/Accounting.xml) open the method in Manufacturing -->
-    <moqui.security.user.NotificationTopic topic="BomRelease"
+    <moqui.security.user.NotificationTopic topic="BomRelease" digestDefault="Y"
             linkTemplate="/qapps/Manufacturing/BillsOfMaterials/BillOfMaterialsDetail?productBomId=${productBomId}"/>
-    <moqui.security.user.NotificationTopic topic="RoutingRelease"
+    <moqui.security.user.NotificationTopic topic="RoutingRelease" digestDefault="Y"
             linkTemplate="/qapps/Manufacturing/Routings/RoutingDetail?workEffortId=${workEffortId}"/>
     <!-- Manufacturing P5a: the release notice and the staged release requests open the work order -->
     <moqui.security.user.NotificationTopic topic="ProductionRelease"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail?workEffortId=${workEffortId}"/>
-    <moqui.security.user.NotificationTopic topic="ProductionStagedRelease"
+    <moqui.security.user.NotificationTopic topic="ProductionStagedRelease" digestDefault="Y"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail?workEffortId=${workEffortId}"/>
     <!-- Manufacturing P5b: the shortage notice opens the work order's Components -->
     <moqui.security.user.NotificationTopic topic="ProductionShortage"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail/Components?workEffortId=${workEffortId}"/>
     <!-- Manufacturing P7: a loss above its reason's threshold and output beyond the overproduction tolerance, decided on the
         work order's Quantities tab -->
-    <moqui.security.user.NotificationTopic topic="ProductionLossApproval"
+    <moqui.security.user.NotificationTopic topic="ProductionLossApproval" digestDefault="Y"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail/Quantities?workEffortId=${workEffortId}"/>
-    <moqui.security.user.NotificationTopic topic="ProductionOverproduction"
+    <moqui.security.user.NotificationTopic topic="ProductionOverproduction" digestDefault="Y"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail/Quantities?workEffortId=${workEffortId}"/>
     <!-- Manufacturing P8: the quality-block notice (a production inspection verified with a rejection) opens the work order's
         Quality tab -->
     <moqui.security.user.NotificationTopic topic="ProductionQualityBlock"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail/Quality?workEffortId=${workEffortId}"/>
     <!-- Manufacturing P9: a substitute decided on the work order's Components, an amendment reviewed on its Changes tab -->
-    <moqui.security.user.NotificationTopic topic="ProductionSubstitution"
+    <moqui.security.user.NotificationTopic topic="ProductionSubstitution" digestDefault="Y"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail/Components?workEffortId=${workEffortId}"/>
-    <moqui.security.user.NotificationTopic topic="ProductionAmendment"
+    <moqui.security.user.NotificationTopic topic="ProductionAmendment" digestDefault="Y"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail/Changes?workEffortId=${workEffortId}"/>
 
     <!-- Manufacturing P14 (impl-manufacturing §4): the buyer's permissions, which Purchasing's buyer group holds when
@@ -415,7 +415,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0732" userGroupId="BOSS_PURCHASING_ADMIN" userPermissionId="SUPPLIER_RETURN_AUTHORIZE" fromDate="0"/>
 
     <!-- Manufacturing P12: an override request opens the schedule on it; a schedule change the operation in its work order -->
-    <moqui.security.user.NotificationTopic topic="ProductionScheduleOverride"
+    <moqui.security.user.NotificationTopic topic="ProductionScheduleOverride" digestDefault="Y"
             linkTemplate="/qapps/Manufacturing/Planning/ProductionSchedule?scheduleChangeId=${scheduleChangeId}"/>
     <moqui.security.user.NotificationTopic topic="ProductionScheduleChange"
             linkTemplate="/qapps/Manufacturing/WorkOrders/WorkOrderDetail/Operations?workEffortId=${workEffortId}&amp;selectedOperationId=${operationWorkEffortId}"/>

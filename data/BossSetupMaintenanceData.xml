@@ -392,11 +392,11 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- impl-maintenance P6: a procedure waiting for approval (Mantle's WorkProcessApproval topic and its registration) opens
         ProcedureDetail under Maintenance; it is approved or refused from Commons' approvals inbox (approve#WorkProcess and
         refuse#WorkProcess, as the user deciding) or from ProcedureDetail -->
-    <moqui.security.user.NotificationTopic topic="WorkProcessApproval"
+    <moqui.security.user.NotificationTopic topic="WorkProcessApproval" digestDefault="Y"
             linkTemplate="/qapps/Maintenance/Procedures/ProcedureDetail?workEffortId=${workEffortId}"/>
     <!-- impl-maintenance P14: preventive work made from a plan (Mantle's MaintenanceDue topic and its registration, told to the
         organization's planners) opens its work order under Maintenance -->
-    <moqui.security.user.NotificationTopic topic="MaintenanceDue"
+    <moqui.security.user.NotificationTopic topic="MaintenanceDue" digestDefault="Y"
             linkTemplate="/qapps/Maintenance/WorkOrders/WorkOrderDetail?workEffortId=${workEffortId}"/>
     <!-- impl-maintenance P16: a booking waiting for approval (Mantle's ResourceBooking topic and its registration) opens BookingRequests
         for its resource; it is approved or denied from Commons' approvals inbox (approve#ResourceBooking and refuse#ResourceBooking, as

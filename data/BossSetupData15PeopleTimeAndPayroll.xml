@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         decides and sees on the calendar is Mantle's LeaveServices' check (the person, their manager, an approver of the step waiting,
         HR of the employer). Leave to approve (Mantle's PeopleLeaveApproval topic) and the person's decision notice
         (PeopleLeaveDecision) open the request, decided there, from People's Approvals or from the notification tray. -->
-    <moqui.security.user.NotificationTopic topic="PeopleLeaveApproval"
+    <moqui.security.user.NotificationTopic topic="PeopleLeaveApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Time/LeaveRequestDetail?leaveRequestId=${leaveRequestId}"/>
     <moqui.security.user.NotificationTopic topic="PeopleLeaveDecision"
             linkTemplate="/qapps/People/Time/LeaveRequestDetail?leaveRequestId=${leaveRequestId}"/>
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
-    <moqui.security.user.NotificationTopic topic="PeopleAttendanceApproval"
+    <moqui.security.user.NotificationTopic topic="PeopleAttendanceApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Time/Attendance?attendanceDayId=${attendanceDayId}"/>
     <!-- impl-people P14 (design-people §6 ShiftRoster, §3 SelfService, §13 TeamCalendar): the Shift roster is HR's and the managers'
         (BOSS_PPL_SCHEDULES above: its screens are in that group's pattern), denied to the root user group and to self-service; what
@@ -165,9 +165,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_HR" userPermissionId="PEOPLE_EXPENSE_MANAGE" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PEOPLE_EXPENSE_MANAGE" capabilityKindEnumId="CpkSensitive"/>
     <!-- a claim's notice opens the claim where the user may (Commons' openRecord: People's page, else Marble's HR page, MYA-UI-001) -->
-    <moqui.security.user.NotificationTopic topic="PeopleExpenseApproval"
+    <moqui.security.user.NotificationTopic topic="PeopleExpenseApproval" digestDefault="Y"
             linkTemplate="/apps/Commons/openRecord?recordEntityName=mantle.humanres.expense.ExpenseClaim&amp;id=${invoiceId}"/>
-    <moqui.security.user.NotificationTopic topic="PeopleAdvanceApproval"
+    <moqui.security.user.NotificationTopic topic="PeopleAdvanceApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Expenses/EmployeeAdvances?show=decide"/>
     <!-- impl-people P18 (design-people §10 SkillsMatrix and Qualifications, §1.2; PE-14): Skills & training (People/Development) is every
         People user's through the root, and a self-service employee without the launcher opens it by this inheritable ALLOW on the area
@@ -218,14 +218,14 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
-    <moqui.security.user.NotificationTopic topic="QualificationExpiring"
+    <moqui.security.user.NotificationTopic topic="QualificationExpiring" digestDefault="Y"
             linkTemplate="/qapps/People/Development/Qualifications?show=mine&amp;partyQualificationId=${partyQualificationId}"/>
     <!-- impl-people P17 (design-people §5 OfferDetail, §15 the letters): an offer of employment to approve (Mantle's PeopleOfferApproval
         topic) opens OfferDetail, which the Staffing area opens to every People user (Mantle's RecruitingServices check who reads an
         offer: its recruiters, HR and payroll readers of the employer, and the approver of the step waiting). An employment change's
         lifecycle letter print (Employees/EmploymentLetter) is HR's, with the hire and change wizards (BOSS_PPL_EMPLOYMENT); Mantle's
         PeopleServices check PEOPLE_HR_VIEW and the employer again. -->
-    <moqui.security.user.NotificationTopic topic="PeopleOfferApproval"
+    <moqui.security.user.NotificationTopic topic="PeopleOfferApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Staffing/OfferDetail?employmentOfferId=${employmentOfferId}"/>
     <moqui.security.ArtifactGroupMember artifactGroupId="BOSS_PPL_EMPLOYMENT"
             artifactName="component://mr-boss/screen/People/Employees/EmploymentLetter.xml" artifactTypeEnumId="AT_XML_SCREEN"
@@ -236,7 +236,7 @@ along with this software (see the LICENSE.md file). If not, see
         certificates, and the sessions they train); what each reads and does is Mantle's DevelopmentServices' check. A place to
         approve (Mantle's PeopleTrainingApproval topic) opens the session, where it is decided, as from People's Approvals or the
         notification tray. -->
-    <moqui.security.user.NotificationTopic topic="PeopleTrainingApproval"
+    <moqui.security.user.NotificationTopic topic="PeopleTrainingApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Development/TrainingDetail?personTrainingId=${personTrainingId}"/>
     <!-- impl-people P19 review: the person's decision notice (Mantle's PeopleTrainingDecision) opens their place on the session.
         Assessment forms (People/Development/AssessmentForms, the survey builder with People's Development mount) are the learning
@@ -304,14 +304,14 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_PPL_REVIEW_ADMIN_SELF" userGroupId="BOSS_PEOPLE_SELF" authzTypeEnumId="AUTHZT_DENY"
                 authzActionEnumId="AUTHZA_ALL"/>
     </artifactGroups>
-    <moqui.security.user.NotificationTopic topic="PeopleReviewStep"
+    <moqui.security.user.NotificationTopic topic="PeopleReviewStep" digestDefault="Y"
             linkTemplate="/qapps/People/Performance/ReviewDetail?performanceReviewId=${performanceReviewId}"/>
     <moqui.security.user.NotificationTopic topic="PeopleReviewUpdate"
             linkTemplate="/qapps/People/Performance/ReviewDetail?performanceReviewId=${performanceReviewId}"/>
     <!-- impl-people P22 review (the user's calls of Nov 12, 2026): publishing a pay component or a pay structure to approve (Mantle's
         PeoplePayrollConfigApproval) opens it under Payroll, where its approver (a payroll approver who did not draft it) decides;
         the Payroll area is the payroll groups', the approver's included -->
-    <moqui.security.user.NotificationTopic topic="PeoplePayrollConfigApproval"
+    <moqui.security.user.NotificationTopic topic="PeoplePayrollConfigApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Payroll/${payrollStructureId ? 'PayStructureDetail?payrollStructureId=' + payrollStructureId : 'PayComponentDetail?payrollComponentId=' + payrollComponentId}"/>
     <!-- impl-people P24 (design-people §6 HoursForPay, §8 PayAdjustments, §12 ApprovalPolicies): Hours for pay under Time & leave,
         payroll's (the payroll operator and approver) and the managers' (their reports' hours, read only; Mantle's
@@ -341,7 +341,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_PPL_HOURS_SELF" userGroupId="BOSS_PEOPLE_SELF" authzTypeEnumId="AUTHZT_DENY"
                 authzActionEnumId="AUTHZA_ALL"/>
     </artifactGroups>
-    <moqui.security.user.NotificationTopic topic="PeoplePayAdjustmentApproval" linkTemplate="/qapps/People/Payroll/PayAdjustments?show=decide"/>
+    <moqui.security.user.NotificationTopic topic="PeoplePayAdjustmentApproval" digestDefault="Y" linkTemplate="/qapps/People/Payroll/PayAdjustments?show=decide"/>
     <!-- impl-people P30 (design-people §6 ClockingKiosk, §1.4 Devices, §15 the badge; impl-people F55; owner contract with Admin,
         impl-admin P18): the clocking kiosk on Admin's shared devices. The route group PEOPLE_CLOCKING (owner People, no fixed
         parameter, homePath the kiosk's page, a week's idle timeout, a year's lifetime) names BOSS_DEV_PPL_CLOCKING, the device's
@@ -398,7 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- impl-people P25 (design-people §8 PayRuns, PayRunDetail, §8.2): pay runs under Payroll's grant (BOSS_PPL_PAYROLL: the payroll
         operator prepares, the payroll approver reads and decides). A pay run to approve (Mantle's PayrollRunApproval) opens its
         PayRunDetail at the Approval step, where its approver (a payroll approver who neither selected nor calculated it) decides. -->
-    <moqui.security.user.NotificationTopic topic="PayrollRunApproval"
+    <moqui.security.user.NotificationTopic topic="PayrollRunApproval" digestDefault="Y"
             linkTemplate="/qapps/People/Payroll/PayRunDetail?payrollRunId=${payrollRunId}"/>
     <!-- impl-people P26 (design-people §8 Payslips, PayslipDetail, §3 SelfService, §1.4 Assist, §15; F28's pattern): Payslips and
         PayslipDetail are under Payroll's grant (BOSS_PPL_PAYROLL: the payroll operator issues and corrects, the payroll approver reads).

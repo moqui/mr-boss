@@ -32,8 +32,10 @@ along with this software (see the LICENSE.md file). If not, see
             17:00), workDays (CALENDAR_WORK_DAYS, weekday numbers 0-6; 1,2,3,4,5), defaultDuration (CALENDAR_DEFAULT_DURATION,
             minutes; 60), defaultReminder (CALENDAR_DEFAULT_REMINDER, minutes before, empty for none; 10), showDeclined
             (CALENDAR_SHOW_DECLINED, Y or N; N), showWeekNumbers (CALENDAR_SHOW_WEEK_NUMBERS; N), showTasks (CALENDAR_SHOW_TASKS;
-            N), the calendars the user turned off (CALENDAR_HIDDEN, a comma list) and secondTimeZone (CALENDAR_SECOND_TIME_ZONE: a
-            zone for the grid's second hour column, none for no column, empty for the zone of the user's organization).</description>
+            N), the calendars the user turned off (CALENDAR_HIDDEN, a comma list), the projected calendars the user has on
+            (CALENDAR_PROJECTIONS, a comma list; projectionIds null while the user never chose, so the defaults hold) and
+            secondTimeZone (CALENDAR_SECOND_TIME_ZONE: a zone for the grid's second hour column, none for no column, empty for the
+            zone of the user's organization).</description>
         <out-parameters><parameter name="defaults" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             const pref = (key) => { const value = ec.user.getPreference(key); return value == null ? '' : String(value).trim() }
@@ -53,6 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
                 showDeclined: pref('CALENDAR_SHOW_DECLINED') === 'Y', showWeekNumbers: pref('CALENDAR_SHOW_WEEK_NUMBERS') === 'Y',
                 showTasks: pref('CALENDAR_SHOW_TASKS') === 'Y',
                 hiddenCalendarIds: pref('CALENDAR_HIDDEN').split(',').map((id) => id.trim()).filter((id) => id),
+                projectionIds: ec.user.getPreference('CALENDAR_PROJECTIONS') == null ? null
+                    : pref('CALENDAR_PROJECTIONS').split(',').map((id) => id.trim()).filter((id) => id),
                 secondTimeZone: pref('CALENDAR_SECOND_TIME_ZONE')}
             if (defaults.workEnd <= defaults.workStart) { defaults.workStart = '09:00'; defaults.workEnd = '17:00' }
         ]]></script></actions>
@@ -178,10 +182,12 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="save" noun="CalendarRailState">
         <description>What the calendar rail shows, kept as the current user's preferences: the calendars turned off
-            (hiddenCalendarIds, CALENDAR_HIDDEN), the tasks (showTasks, CALENDAR_SHOW_TASKS) and declined invitations
-            (showDeclined, CALENDAR_SHOW_DECLINED). A field left out is not changed.</description>
+            (hiddenCalendarIds, CALENDAR_HIDDEN), the projected calendars turned on (projectionIds, CALENDAR_PROJECTIONS), the
+            tasks (showTasks, CALENDAR_SHOW_TASKS) and declined invitations (showDeclined, CALENDAR_SHOW_DECLINED). A field left
+            out is not changed.</description>
         <in-parameters>
             <parameter name="hiddenCalendarIds" type="Object"/>
+            <parameter name="projectionIds" type="Object"/>
             <parameter name="showTasks"/>
             <parameter name="showDeclined"/>
         </in-parameters>
@@ -190,6 +196,11 @@ along with this software (see the LICENSE.md file). If not, see
                 const list = (Array.isArray(hiddenCalendarIds) ? hiddenCalendarIds : String(hiddenCalendarIds).split(','))
                         .map((id) => String(id).trim()).filter((id) => id && /^[A-Za-z0-9_.:-]+$/.test(id))
                 ec.user.setPreference('CALENDAR_HIDDEN', Array.from(new Set(list)).slice(0, 200).join(','))
+            }
+            if (projectionIds != null) {
+                const list = (Array.isArray(projectionIds) ? projectionIds : String(projectionIds).split(','))
+                        .map((id) => String(id).trim()).filter((id) => id && /^[A-Za-z0-9_.:-]+$/.test(id))
+                ec.user.setPreference('CALENDAR_PROJECTIONS', Array.from(new Set(list)).slice(0, 50).join(','))
             }
             if (showTasks != null) ec.user.setPreference('CALENDAR_SHOW_TASKS', showTasks === 'Y' || showTasks === 'true' ? 'Y' : 'N')
             if (showDeclined != null) ec.user.setPreference('CALENDAR_SHOW_DECLINED', showDeclined === 'Y' || showDeclined === 'true' ? 'Y' : 'N')
@@ -205,10 +216,15 @@ along with this software (see the LICENSE.md file). If not, see
             user's time zone, today and now in it; secondTimeZone and secondTimeZoneLabel, the zone of the grid's second hour column
             (the preference, else the zone of the user's organization when it is not the user's; none when the user turned it
             off); the user's party and name; the bookable meeting rooms for the quick event, a room in another zone with its city in
-            its label. A part that fails is logged and named in failedSources. ensureDefault false only reads: no default is made.</description>
+            its label; and the projected calendars (Big-Reviews1 6.7, Joins C2-2: CalendarProjection, the read-only calendars of
+            shifts, absences, interviews, maintenance and campaigns an app computes) whose owner admits the user, each its own
+            app's check (mantle CalendarDavServices.get#ProjectionObjects checkOnly), with whether it is on (the user's choice,
+            else on for My shifts, My interviews and My work orders). A part that fails is logged and named in
+            failedSources. ensureDefault false only reads: no default is made.</description>
         <in-parameters><parameter name="ensureDefault" type="Boolean" default="true"/></in-parameters>
         <out-parameters>
             <parameter name="calendarList" type="List"/>
+            <parameter name="projectionList" type="List"/>
             <parameter name="defaultCalendarId"/>
             <parameter name="defaults" type="Map"/>
             <parameter name="timeZone"/>
@@ -223,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             calendarList = []
+            projectionList = []
             defaultCalendarId = null
             roomOptions = []
             failedSources = []
@@ -271,6 +288,19 @@ along with this software (see the LICENSE.md file). If not, see
                         lastFetchText: subscription?.lastFetchDate ? ec.l10n.format(subscription.lastFetchDate, 'MMM d, h:mm a') : null}))
                 }
             })
+            // the projected calendars the user's apps admit them to (Big-Reviews1 6.7): the owner service decides, as for CalDAV
+            const projectionsOn = defaults.projectionIds == null ? ['PeopleMyShifts', 'PeopleMyInterviews', 'MaintenanceMyWork'] : defaults.projectionIds
+            attempt('projected calendars', () => {
+                for (const row of ec.entity.find('mantle.work.calendar.CalendarProjection').orderBy('sequenceNum,calendarProjectionId')
+                        .limit(50).disableAuthz().list()) {
+                    if (row.disabled === 'Y' || !row.ownerServiceName) continue
+                    const admitted = ec.service.sync().name('mantle.work.CalendarDavServices.get#ProjectionObjects')
+                            .parameters({collectionId: 'projected-' + row.calendarProjectionId, checkOnly: true}).call()?.admitted
+                    if (!admitted) continue
+                    projectionList.push({projectionId: row.calendarProjectionId, title: row.title || row.calendarProjectionId,
+                        description: row.description || null, shown: projectionsOn.includes(row.calendarProjectionId)})
+                }
+            })
             attempt('rooms', () => {
                 for (const room of ec.entity.find('mantle.facility.Facility').condition('facilityTypeEnumId', 'FcTpRoom').condition('bookable', 'Y')
                         .condition('closedDate', 'is-null', null).orderBy('facilityName').limit(200).list())
@@ -297,7 +327,10 @@ along with this software (see the LICENSE.md file). If not, see
             application keeps: check#EventAccess's rule, Commons calendar editors of Nov 12, 2026), hasAttendees, isOrganizer, url, and for
             a timed event local to another zone than the user's (get#FullCalendarData's homeZone) homeZone, homeZoneLabel (its city)
             and homeStart and homeEnd (yyyy-MM-dd HH:mm there)}. With showTasks the user's tasks come too, by their
-            due date ({kind: task, ...}). A part that fails is logged and named in failedSources.
+            due date ({kind: task, ...}). With projectionIds the events of those projected calendars come too, read only, each its
+            owner's for the user (get#ProjectionObjects; one the owner does not admit the user to gives none): {kind: projection,
+            key, title, start, end, allDay, projectionId, projectionTitle, canEdit false} (Big-Reviews1 6.7, Joins C2-2). A part
+            that fails is logged and named in failedSources.
         </description>
         <in-parameters>
             <parameter name="start" required="true"/>
@@ -306,6 +339,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="hiddenCalendarIds" type="Object"/>
             <parameter name="showDeclined" type="Boolean" default="false"/>
             <parameter name="showTasks" type="Boolean" default="false"/>
+            <parameter name="projectionIds" type="Object"/>
         </in-parameters>
         <out-parameters>
             <parameter name="eventList" type="List"/>
@@ -418,6 +452,32 @@ along with this software (see the LICENSE.md file). If not, see
                         canEdit: false, url: '/qapps/Commons/Tasks/TaskDetail?workEffortId=' + encodeURIComponent(task.id)})
                 }
             })
+            // the projected calendars turned on, each read in its own attempt (Big-Reviews1 6.7): times from epoch millis to the
+            // user's wall clock, an all-day event's days as the owner gave them (its end the day after its last)
+            const projections = textList(projectionIds).filter((id) => /^[A-Za-z0-9_.:-]+$/.test(id)).slice(0, 20)
+            if (projections.length) {
+                const dayMillis = (day) => Number(String(ec.l10n.parseTimestamp(day + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')))
+                const fromMillis = dayMillis(start)
+                const toMillis = dayMillis(end) + 86400000
+                const clock = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd HH:mm')
+                for (const projectionId of projections) attempt('projected calendar ' + projectionId, () => {
+                    const out = ec.service.sync().name('mantle.work.CalendarDavServices.get#ProjectionObjects')
+                            .parameters({collectionId: 'projected-' + projectionId, start: fromMillis, end: toMillis}).call()
+                    if (ec.message.hasError() || !out?.admitted) return
+                    const projectionTitle = out.projection?.title || projectionId
+                    for (const object of Array.from(out.objectList || [])) {
+                        const event = object.event || {}
+                        const allDay = !!event.allDay
+                        if (allDay ? !(event.startDate && event.endDate) : (event.start == null || event.end == null)) continue
+                        const startText = allDay ? String(event.startDate).substring(0, 10) : clock(Number(event.start))
+                        const endText = allDay ? String(event.endDate).substring(0, 10) : clock(Number(event.end))
+                        // in the window: an all-day event's end is the day after its last, a timed event's its last minute
+                        if ((allDay ? endText <= start : endText <= start + ' 00:00') || startText > end + ' 23:59') continue
+                        eventList.push({kind: 'projection', key: 'projected|' + projectionId + '|' + object.uid, title: event.summary || projectionTitle,
+                            start: startText, end: endText, allDay, projectionId, projectionTitle, statusId: event.status || null, canEdit: false, url: null})
+                    }
+                })
+            }
         ]]></script></actions>
     </service>
 

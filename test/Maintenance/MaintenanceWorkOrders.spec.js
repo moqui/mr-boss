@@ -13,6 +13,7 @@
 const lib = ec.resource.script("component://mr-boss/test/Maintenance/MaintenanceSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
+const state = {}
 
 spec({
     setupSpec() {
@@ -282,5 +283,47 @@ feature("Assign and schedule ranks the team's technicians for the work's window:
         typed.some(option => option.value == ids.techPartyId) &&
             typed.every(option => String(option.label).startsWith("Maintenance"))
         planner.length <= 30
+    }
+})
+feature("the work order's project picker finds a project past the first 60 by name, ignoring case", {
+    when() {
+        // 61 open projects of the organization that sort before the one looked for
+        const projectIds = Array.from({length: 62}, (unused, index) => "BOSS_MNT_SPEC_PRJ_" + String(index).padStart(2, "0"))
+        state.projectIds = projectIds
+        const values = projectIds.map((workEffortId, index) =>
+            ec.entity.makeValue("mantle.work.effort.WorkEffort").setAll({
+                workEffortId,
+                workEffortTypeEnumId: "WetProject",
+                ownerPartyId: ids.organizationId,
+                statusId: "WeInPlanning",
+                workEffortName: index ? "AA spec project " + index : "Zz spec charge project"
+            })
+        )
+        system(() => ec.transaction.runRequireNew(60, "Error making the spec projects", () => ec.entity.createBulk(values)))
+        const found = asUser(users.planner, () =>
+            Array.from(
+                invoke("ironstone.maintenance.ContextServices.get#Choices", {
+                    appRoot: "Maintenance",
+                    choice: "projects",
+                    organizationPartyId: ids.organizationId,
+                    term: "zz spec charge"
+                }).options || []
+            ).map(option => option.value)
+        )
+        return {found}
+    },
+    then({found}) {
+        found.join(",") == "BOSS_MNT_SPEC_PRJ_00"
+    },
+    cleanup() {
+        system(() =>
+            ec.transaction.runRequireNew(60, "Error removing the spec projects", () =>
+                ec.entity
+                    .find("mantle.work.effort.WorkEffort")
+                    .condition("workEffortId", "in", state.projectIds)
+                    .disableAuthz()
+                    .deleteAll()
+            )
+        )
     }
 })

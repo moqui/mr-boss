@@ -311,6 +311,7 @@ const settingsRoutes = {
     warehouseSettings: {url: "/qapps/Warehouse/Settings/Index", plain: true},
     manufacturingSettings: {url: "/qapps/Manufacturing/Settings/ProductionSettings", plain: true},
     manufacturingReasonCodes: {url: "/qapps/Manufacturing/Settings/ReasonCodes", plain: true},
+    manufacturingWorkCalendars: {url: "/qapps/Manufacturing/Settings/WorkCalendars", plain: true},
     projectsSettings: {url: "/qapps/Projects/Settings/Index", plain: true},
     projectsWorkItemTypes: {url: "/qapps/Projects/Settings/WorkItemTypes", plain: true},
     projectsWorkflows: {url: "/qapps/Projects/Settings/Workflows", plain: true},

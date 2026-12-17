@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
 </div></template>
 
 <script>
-const t = (text) => (moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text);
+const t = (text) => moqui.t(text);
 const HOUR = 3600000;
 // how long a position "unavailable" (the browser's code 2) is waited out before a share not yet told is stopped
 const UNAVAILABLE_WAIT_MS = 30000;

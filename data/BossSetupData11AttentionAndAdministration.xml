@@ -375,6 +375,11 @@ along with this software (see the LICENSE.md file). If not, see
             settingsGroupEnumId="AdmSgReference" scopeEnumId="AdmScOrganization" destinationRoute="manufacturingReasonCodes"
             screenLocation="component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml"
             configuredBy="Production or resource administrator" sequenceNum="300"/>
+    <moqui.server.SettingsEntry settingsKey="reference.workCalendars" version="1" ownerApp="Manufacturing"
+            title="Work calendars" description="The People holiday calendar each work calendar's production clock stops on"
+            settingsGroupEnumId="AdmSgReference" scopeEnumId="AdmScOrganization" destinationRoute="manufacturingWorkCalendars"
+            screenLocation="component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml"
+            configuredBy="An editor of the calendar or a working hours administrator" sequenceNum="305"/>
     <!-- Tools (the framework's generic editors, an instance administrator's): status flows, and every message and label -->
     <moqui.server.SettingsEntry settingsKey="reference.statusFlows" version="1" ownerApp="Tools" title="Status flows"
             description="The generic status-flow editor; an app's own workflow screen is the place to change its flow"

@@ -257,14 +257,20 @@ function run(op, parameters) {
             )
         ]
         if (!ids.length || ids.length > 1000) throw new Error(ec.l10n.localize("Select 1–1000 product IDs"))
+        // Apply gives each product the category or feature (a new row ending at the Through date), End existing row ends
+        // the one each product has in effect (at the Through date, now when empty) and refuses a product without it
+        const service = {store: "ensure", expire: "end"}[p.operation || "store"]
         const results = []
         for (const id of ids) {
             ec.message.pushErrors()
             try {
-                const data = Object.assign({}, p, {productId: id, kind: p.kind, productIds: null})
-                if (!["category", "feature"].includes(p.kind)) throw new Error(ec.l10n.localize("Choose a category or feature bulk action"))
+                if (!["category", "feature"].includes(p.kind))
+                    throw new Error(ec.l10n.localize("Choose a category or feature bulk action"))
+                if (!service) throw new Error(ec.l10n.localize("Choose Apply or End existing row"))
                 record(id, "catalogEdit")
-                callNew("mantle.product.CatalogRecordServices.ensure#CatalogAssignment", data)
+                const data = fields(p, "kind,productCategoryId,productFeatureId,thruDate")
+                if (service === "ensure") Object.assign(data, fields(p, "applTypeEnumId"))
+                callNew("mantle.product.CatalogRecordServices." + service + "#CatalogAssignment", {...data, productId: id})
                 if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                 results.push({productId: id, status: "success"})
             } catch (err) {

@@ -70,7 +70,7 @@ function freeTimes({partyIds, fromDay, dayCount, durationMinutes, facilityId, wo
 
 const commonsEvents = (p) => {
     const out = call(CALENDAR + 'get#CalendarEvents', {start: p.start, end: p.end, calendarIds: p.calendarIds || '', hiddenCalendarIds: p.hiddenCalendarIds || '',
-        showDeclined: !!p.showDeclined, showTasks: !!p.showTasks})
+        showDeclined: !!p.showDeclined, showTasks: !!p.showTasks, projectionIds: p.projectionIds || ''})
     return {eventList: list(out.eventList), skippedCalendarIdList: list(out.skippedCalendarIdList), failedSources: list(out.failedSources)}
 }
 

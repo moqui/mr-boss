@@ -185,6 +185,8 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- P15 -->
             <key keys="g m" label="Agreements" screen="Sales/Agreements/Agreements"/>
         </keymap>
+        <!-- Big-Reviews1 6.2 (Joins D-9): a high-priority order (mantle.order.OrderInfoServices) -->
+        <notification-topic topic="OrderHighPriority"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="sales-panel" type="popup"/></widgets>

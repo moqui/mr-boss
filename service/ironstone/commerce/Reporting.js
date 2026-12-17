@@ -26,7 +26,8 @@ const {find, one, denied, call, ms} = lib
 const storeLimit = 25
 const dayMs = 86400000
 const placedStatuses = ["OrderPlaced", "OrderProcessing", "OrderApproved", "OrderSent", "OrderCompleted", "OrderHold"]
-const issuedStatuses = ["InvoiceFinalized", "InvoiceSent", "InvoiceAcked", "InvoicePmtRecvd"]
+// the invoices Mantle's sales summaries count: issued or written off (Big-Reviews1 3.4)
+const postedStatuses = ec.resource.script("component://mr-mantle/service/mantle/ledger/InvoiceBalances.js").postedStatuses
 const intervals = {
     d: {period: "day", label: "Day", previous: "the day before"},
     w: {period: "week", label: "Week", previous: "the week before"},
@@ -100,8 +101,8 @@ function periodsOf(p, count) {
     }
     return {interval, label: intervals[interval].label, at, periods}
 }
-// The currencies of the stores' sales in [from, thru): their default currencies, their placed orders' and their issued
-// invoices'; one asked for alone. No store, no currency: Mantle's summaries without productStoreIds would read the
+// The currencies of the stores' sales in [from, thru): their default currencies, their placed orders' and their issued or
+// written-off invoices'; one asked for alone. No store, no currency: Mantle's summaries without productStoreIds would read the
 // organizations' sales (or refuse a reader without ACCOUNTING_VIEW), not the stores'.
 function currenciesOf(scope, p, from, thru) {
     if (!scope.storeIds.length) return []
@@ -124,7 +125,7 @@ function currenciesOf(scope, p, from, thru) {
                 .list()
         ).map(row => row.currencyUomId)
     found.push(...distinct("mantle.order.OrderHeader", "placedDate", placedStatuses))
-    found.push(...distinct("mantle.account.invoice.InvoiceAndOrganization", "invoiceDate", issuedStatuses, {direction: "receivable"}))
+    found.push(...distinct("mantle.account.invoice.InvoiceAndOrganization", "invoiceDate", postedStatuses, {direction: "receivable"}))
     return unique(found).sort()
 }
 function frame(scope, periodInfo, filters, omitted) {

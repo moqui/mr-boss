@@ -241,6 +241,14 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
+                <section name="InvoicesOverdueIncomplete" condition="incomplete">
+                    <widgets>
+                        <label type="p"
+                                style="text-warning"
+                                text="More open invoices than this list reads could be overdue by an instalment or, with no due date, by
+                                    their invoice day. Choose a customer or narrow the find to see the rest."/>
+                    </widgets>
+                </section>
                 <section name="InvoiceListView" condition="!summary">
                     <widgets>
                         <container-box>

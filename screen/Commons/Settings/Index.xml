@@ -47,6 +47,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" text="The key that opens the vaults you share and the items people send you, its recovery code and fingerprint, and the keys you compared." style="m-muted"/>
                 <link url="../VaultKey" text="Vault key" icon="sym_o_key"/>
             </box-body></container-box></row-col>
+            <row-col md="4" sm="6"><container-box><box-header title="Outside links"/><box-body>
+                <label type="p" text="The links customers, suppliers and others hold to your records, until they expire, and Revoke to end one now." style="m-muted"/>
+                <link url="../OutsideLinks" text="Outside links" icon="sym_o_link"/>
+            </box-body></container-box></row-col>
             <row-col md="4" sm="6"><container-box><box-header title="Mail and chat"/><box-body>
                 <label type="p" text="Mail accounts, identities and signatures, rules, out of office, text blocks, chat and calls are set in Comms." style="m-muted"/>
                 <!-- Comms' settings by the resolver, offered only where the user may open them (as a link is) -->

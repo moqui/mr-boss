@@ -13,7 +13,9 @@ your own notifications only.
 
 The header button opens the side panel's Notifications tab, with a toggle between the two inboxes, the chips of
 reasons and apps, **Approvals waiting**, **Unread** and **Earlier** (those of the last 7 days you have read). Mark all
-read and the notification settings are there too; **Open in Commons** opens the full list.
+read and the notification settings are there too; **Open in Commons** opens the full list. A reminder of a task or
+event has **Snooze** on its row: 10 minutes, 1 hour or tomorrow at the same time. It marks the reminder read, and the
+reminder comes again when the time is up.
 
 ### The full list
 
@@ -65,7 +67,11 @@ the full list. Who may decide is each app's rule, by role.
 
 - **In app**: it comes to your inbox.
 - **Email**: it is also sent by email, where the topic has an email form ("No email" where it has not).
-- **Daily digest**: it is included in one email a day of what you have not read and no email has carried yet.
+- **Daily digest**: it is included in one email a day of what you have not read and no email has carried yet. It is
+  on until you turn it off for the requests that wait on a decision (approvals, a bill or payment run to approve, a
+  hold or a release to decide) and for work overdue or due soon (maintenance due, late purchase receipts, counts due,
+  missing timesheets, qualifications and prices expiring, a case's service level). It adds to the notice in the app
+  and leaves it there.
 
 **Save** on the row keeps that topic's choice. **Send the digest at** sets the hour of the digest, in your own time
 zone.

@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.CodeServices.comment#MergeRequest').parameters({mergeRequestId: mergeRequestId || '', body: body || '',
                 path: path || null, oldLine: oldLine ? Number(oldLine) : null, newLine: newLine ? Number(newLine) : null, lineText: lineText || null,
-                parentCommEventId: parentCommEventId || null}).call() || {}
+                parentCommEventId: parentCommEventId || null, operationKey: operationKey || null}).call() || {}
             // a comment on a merge request with a public conversation may be held for review: it is then in no thread yet
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId, held: !!out.held,
                 ...(out.held ? {messageInfos: [{type: 'info', message: ec.l10n.localize('Your comment is held for review: it shows here once a moderator approves it')}]} : {})})

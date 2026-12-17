@@ -97,6 +97,6 @@ function rangeText(range) {
         (range.thru == null ? "…" : dayText(new Date(ec.user.timestampMillis(range.thru) - 1)))
 }
 function reportInvalid(range) {
-    for (const problem of range.invalid) ec.message.addValidationError(null, problem.field, null, problem.message)
+    for (const problem of range.invalid) ec.message.addReportError(problem.message, problem.field)
 }
 ;({dateRange, withDefault, rangeParameters, rangeText, reportInvalid})

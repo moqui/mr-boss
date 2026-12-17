@@ -489,7 +489,7 @@ module.exports = {
         panelKey() { this.reset(); this.load(); }
     },
     methods: {
-        t(text) { return moqui.l10n && moqui.l10n.localize ? moqui.l10n.localize(text) : text; },
+        t(text) { return moqui.t(text); },
         url(name) { return this.base + '/' + name; },
         // the face image of a party that has one (the avatar transition checks the party); none: the initials
         faceUrl(partyId, hasImage) { return partyId && hasImage ? this.url('avatar') + '?' + moqui.objToSearch({ partyId: partyId }) : undefined; },

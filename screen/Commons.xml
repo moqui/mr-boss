@@ -126,6 +126,9 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="PayslipIssued"/>
         <!-- SEC-BOS-82: payroll's change of the person's payroll bank account, told to them alone -->
         <notification-topic topic="PayrollBankAccountChanged"/>
+        <!-- Big-Reviews1 6.2 (Joins D-9): the worker's own clocking badge stopped, told to them alone: declared here, as the
+            payslip notice is, since a self-service employee opens no People root -->
+        <notification-topic topic="PeopleMyKioskBadgeDisabled"/>
         <assist-prompt label="Explain this payslip" text="Explain this payslip: each line, how it was worked out, what changed from my last one, and what the year to date counts"
                 screen="Commons/People/MyPayslip" sequence="44"/>
 
@@ -145,6 +148,9 @@ along with this software (see the LICENSE.md file). If not, see
 
         <account-menu-item label="Preferences" icon="sym_o_tune" screen="Commons/Settings/Preferences" sequence="10"/>
         <account-menu-item label="Account" icon="sym_o_manage_accounts" screen="Commons/Settings/Account" sequence="20"/>
+        <!-- Big-Reviews1 6.3 (Easy-Wins A1-7): People's "clocked in" chip in the app bar, declared here as the Clock in quick create is,
+            since a self-service employee opens no People root -->
+        <shell-indicator name="boss.peopleClock" service="ironstone.people.ContextServices.get#ClockIndicator" sequence="31"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="commons-panel" type="popup"/></widgets>

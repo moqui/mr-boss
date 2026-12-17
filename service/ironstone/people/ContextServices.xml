@@ -366,4 +366,24 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="candidates" from="ec.resource.script('component://mr-boss/service/ironstone/people/People.js').execute('availablePeople', context).candidates"/>
         </actions>
     </service>
+    <service verb="get" noun="ClockIndicator" allow-remote="false">
+        <description>The "clocked in" chip of the shell's app bar (a shell-indicator of Commons.xml, as its Clock in quick create is,
+            since a self-service employee opens no People root; Easy-Wins A1-7): the caller's own clock (Mantle's get#MyClock, no
+            party), "In since 8:02" for an employment they are clocked in for, to their self-service page, where the clock is;
+            none when they are clocked out or do not clock. Read again after a quarter of an hour while clocked in, so a punch at a kiosk shows.</description>
+        <out-parameters>
+            <parameter name="indicators" type="List"/>
+            <parameter name="refreshOn" type="List"/>
+        </out-parameters>
+        <actions><script><![CDATA[
+            indicators = []
+            refreshOn = []
+            if (!ec.user.userId || !ec.user.hasPermission('PEOPLE_SELF_SERVICE')) return
+            const clock = ec.service.sync().name('mantle.humanres.AttendanceServices.get#MyClock').call() || {}
+            const inRow = Array.from(clock.employments || []).find((row) => row.clockedIn)
+            if (!inRow) return
+            indicators.push({key: 'peopleClock', label: ec.resource.expand('In since ${time}', '', {time: inRow.sinceText}), icon: 'sym_o_badge',
+                tone: 'positive', url: '/qapps/Commons/People/SelfService', title: inRow.organizationName + ': ' + inRow.stateText, refreshInSeconds: 900})
+        ]]></script></actions>
+    </service>
 </services>

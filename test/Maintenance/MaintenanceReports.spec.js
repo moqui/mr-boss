@@ -125,9 +125,15 @@ feature("Work status's and the Reports landing's one render each, as the supervi
         const overview = asUser(users.supervisor, () =>
             page("Reports/Overview", {lastStandalone: "true", reportDate_from: "2026-08-01", reportDate_thru: "2026-10-31"})
         )
-        return {status, overview}
+        // the operations dashboard (Big-Reviews1 6.9, D-2): the supervisor reads its datasets; the technician none, so nothing
+        const techPanels = asUser(users.tech, () =>
+            system(() =>
+                invoke("ironstone.shared.ReportEmbedServices.get#EmbeddablePanels", {definitionId: "boss-maintenance-operations"})
+            )
+        )
+        return {status, overview, techPanels}
     },
-    then({status, overview}) {
+    then({status, overview, techPanels}) {
         status.errors == []
         status.output.includes("Totals")
         status.output.includes("By team")
@@ -154,6 +160,9 @@ feature("Work status's and the Reports landing's one render each, as the supervi
         !landing.includes("reportDate_from=2026-08-01&")
         // the cards and the report links are screen paths from the landing, not literal /qapps URLs
         overview.output.includes("/Equipment/Downtime?open=true") && !overview.output.includes("/qapps/Maintenance/")
+        overview.output.includes("Maintenance operations") && overview.output.includes("Work orders by status")
+        !overview.output.includes("Not available")
+        techPanels.panelIds == [] && techPanels.panelCount == 3
     }
 })
 

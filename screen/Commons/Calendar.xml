@@ -29,23 +29,26 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Reads ========== -->
 
-    <!-- the rail and the defaults: calendars, preferences, time zone, today, the rooms of the quick event -->
+    <!-- the rail and the defaults: calendars, the projected calendars the user's apps admit them to (Big-Reviews1 6.7),
+        preferences, time zone, today, the rooms of the quick event -->
     <transition name="calendarSetup" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarSetup').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {calendarList: out.calendarList, defaultCalendarId: out.defaultCalendarId,
                 defaults: out.defaults, timeZone: out.timeZone, todayText: out.todayText, nowText: out.nowText, me: out.me,
                 secondTimeZone: out.secondTimeZone, secondTimeZoneLabel: out.secondTimeZoneLabel,
-                roomOptions: out.roomOptions, failedSources: out.failedSources})
+                roomOptions: out.roomOptions, projectionList: out.projectionList, failedSources: out.failedSources})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- the events from start to end (days): calendarIds shown, hiddenCalendarIds off, showDeclined, showTasks -->
+    <!-- the events from start to end (days): calendarIds shown, hiddenCalendarIds off, showDeclined, showTasks, and the
+        projected calendars of projectionIds (each its owner's for the user, read only) -->
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.commons.events({start, end, calendarIds, hiddenCalendarIds,
-                showDeclined: showDeclined === 'Y' || showDeclined === 'true', showTasks: showTasks === 'Y' || showTasks === 'true'})
+                showDeclined: showDeclined === 'Y' || showDeclined === 'true', showTasks: showTasks === 'Y' || showTasks === 'true',
+                projectionIds: projectionIds || ''})
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : out)
         ]]></script></actions>
         <default-response type="none"/>
@@ -142,7 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="saveRailState">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.CalendarServices.save#CalendarRailState').parameters({hiddenCalendarIds: hiddenCalendarIds ?? null,
-                showTasks: showTasks ?? null, showDeclined: showDeclined ?? null}).call()
+                showTasks: showTasks ?? null, showDeclined: showDeclined ?? null, projectionIds: projectionIds ?? null}).call()
             ec.web.sendJsonResponse({})
         ]]></script></actions>
         <default-response type="none"/>
