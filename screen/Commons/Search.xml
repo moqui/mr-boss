@@ -16,7 +16,9 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Search" default-menu-include="false">
     <!-- One search box over the authorized Mantle documents (mantle.search.UniversalSearchServices.search#Universal), and the
         files of the drives the user may open by name, tag and the text in them (PDFs, spreadsheets and text files:
-        ironstone.commons.DriveServices.find#FileRows over FileServices.find#Resources) on the first page, without a type filter. -->
+        ironstone.commons.DriveServices.find#FileRows over FileServices.find#Resources) on the first page, without a type filter.
+        Each hit opens its record's screen in an app (ironstone.commons.PaletteServices.get#SearchResultLink, as the palette's
+        Records), or is its title alone where no app has one. -->
 
     <parameter name="q"/><parameter name="entityType"/><parameter name="mode"/><parameter name="pageIndex"/>
 
@@ -71,6 +73,13 @@ along with this software (see the LICENSE.md file). If not, see
                 MantleShipment: ['status', 'entryDate', 'estimatedShipDate'], MantleAsset: ['status', 'productId', 'quantityOnHandTotal'],
                 MantleCommunicationEvent: ['entryDate', 'fromPartyId', 'toPartyId'], MantleWikiPage: ['wikiSpaceId']}
             const dateFields = ['placedDate', 'invoiceDate', 'entryDate', 'estimatedShipDate']
+            // each hit opens its record's screen in an app the user has (the palette's rule, get#SearchResultLink), else it is
+            // its title alone; a task the user may not name is no hit
+            results = Array.from(results).filter((result) => {
+                const link = ec.service.sync().name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call() || {}
+                result.url = link.url || null
+                return !link.hidden
+            })
             for (const result of results) {
                 result.detailText = (details[result.entityType] || []).filter((name) => result.attributes[name] != null)
                         .map((name) => dateFields.includes(name) ? ec.l10n.format(result.attributes[name], 'dd MMM yyyy') : String(result.attributes[name]))

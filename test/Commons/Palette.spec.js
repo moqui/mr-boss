@@ -85,3 +85,21 @@ feature("the record links' search offers a record by its id only to a user who m
         john.length == 2
     },
 })
+
+// Commons Search links each hit to its record's screen in an app (get#SearchResultLink, the palette's rule), and a hit with no
+// such screen is its title alone: never the raw entity editor of the search's own links (Big-Reviews1 6.1)
+feature("Commons Search opens a hit's record in its app and links no hit to the raw entity editor", {
+    when() {
+        const search = ec.screen.makeTest().rootScreen(webroot).renderMode("html").render("apps/Commons/Search", { q: "Ziziwork" }, null)
+        ec.message.clearErrors()
+        const output = String(search.output || "")
+        return { status: search.status, output }
+    },
+    then({ status, output }) {
+        status == 200
+        !output.includes("Error rendering")
+        // the retail warehouse opens under Warehouse, and no hit opens Tools' entity editor
+        output.includes('href="/qapps/Warehouse/Locations/FacilityDetail?facilityId=ZIRET_WH"')
+        !output.includes("AutoEditMaster")
+    },
+})
