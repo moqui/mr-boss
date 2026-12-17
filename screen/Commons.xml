@@ -126,6 +126,9 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="PayslipIssued"/>
         <!-- SEC-BOS-82: payroll's change of the person's payroll bank account, told to them alone -->
         <notification-topic topic="PayrollBankAccountChanged"/>
+        <!-- Big-Reviews1 6.2 (Joins D-9): the worker's own clocking badge stopped, told to them alone: declared here, as the
+            payslip notice is, since a self-service employee opens no People root -->
+        <notification-topic topic="PeopleMyKioskBadgeDisabled"/>
         <assist-prompt label="Explain this payslip" text="Explain this payslip: each line, how it was worked out, what changed from my last one, and what the year to date counts"
                 screen="Commons/People/MyPayslip" sequence="44"/>
 
