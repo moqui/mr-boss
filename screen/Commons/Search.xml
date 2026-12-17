@@ -90,6 +90,8 @@ along with this software (see the LICENSE.md file). If not, see
                 typeFacets = Array.from(typeFacets).map((facet) => facet.value === 'MantleTask'
                         ? Object.assign({}, facet, {count: Math.max(0, facet.count - hiddenTasks)}) : facet).filter((facet) => facet.count > 0)
             }
+            // more contacts' staff notes matched the words than the party results took in
+            noteMatchesTruncated = !!searchOut?.noteMatchesTruncated
             for (const result of results) {
                 result.detailText = (details[result.entityType] || []).filter((name) => result.attributes[name] != null)
                         .map((name) => dateFields.includes(name) ? ec.l10n.format(result.attributes[name], 'dd MMM yyyy') : String(result.attributes[name]))
@@ -129,6 +131,8 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="ResultsSection" condition="q || entityType"><widgets>
             <container style="q-my-sm">
                 <label text="${total} results" type="strong"/>
+                <label text=" · More contacts' notes matched than are listed; add words to narrow the search" type="span"
+                        style="text-grey-8" condition="noteMatchesTruncated"/>
                 <section-iterate name="TypeFacets" list="typeFacets" entry="facet"><widgets>
                     <link url="." text="${facet.label} (${facet.count})" link-type="anchor" btn-type="${facet.value == entityType ? 'primary' : 'default'}"
                             parameter-map="{q:q, entityType:(facet.value == entityType ? '' : facet.value), mode:mode}"/>
