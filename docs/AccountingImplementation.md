@@ -367,7 +367,8 @@ What the user sees is in [screen/accounting/Collections-Credit.md](screen/accoun
   Collections and Customer360 (Record contact, Promise to pay) and the credit transitions are in
   `template/AccountingCollections.xml`.
 - **Collections** lists the overdue customers, most overdue first, with their amount, oldest due day, disputes, last
-  contact, next action, collector and promise; each row records a contact (`record#Activity`: outcome, note, disputed
+  contact, next action, collector and promise (Mantle's `find#CollectionWork`, which ages each invoice by its due
+  schedule as dunning and the credit check do, so a late instalment is listed for its amount); each row records a contact (`record#Activity`: outcome, note, disputed
   invoices, next action and collector) or a promise (`store#Promise`), and opens the customer's Activities tab.
 - **Dunning**: New reminder run previews (`preview#Dunning`) and opens the run: its reminders with their level,
   invoices, amount, recipients and state, and the invoices left out with why; Send reminders (`send#Dunning`, under the

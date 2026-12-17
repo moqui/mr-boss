@@ -73,6 +73,33 @@ feature("the collections, credit and recurring screens render in #mode", {
     }
 })
 
+// Big-Reviews1 3.1: the work list is Mantle's find#CollectionWork (its instalment rule is Mantle's AccountingCollections)
+feature("the work list names Granite Peak's overdue, next action and collector, and finds it by collector, not another bucket", {
+    when() {
+        const work = p =>
+            lib().asUser("finance.ar", () =>
+                lib().call("ironstone.accounting.CollectionServices.find#Work", Object.assign({organizationPartyId: org}, p))
+            )
+        const granite = rows => rows.workRows.find(row => row.customerPartyId == "BOSS_ACCT_COLLECT")
+        return {
+            all: granite(work({})),
+            collector: granite(work({collectorPartyId: "BOSS_ACCT_AR"})),
+            later: granite(work({bucket: "d60"}))
+        }
+    },
+    then({all, collector, later}) {
+        all.overdueTotal.eq(380)
+        all.invoiceCount == 2
+        all.daysOverdue == 20
+        all.bucketText == "1–30 days"
+        all.disputedCount == 1
+        all.collectorPartyId == "BOSS_ACCT_AR"
+        all.nextActionText.startsWith("Call Granite Peak about the installation invoice · ")
+        collector != null
+        later == null
+    }
+})
+
 feature("AR previews a reminder run that leaves out the disputed invoice and names why", {
     when() {
         const previewed = lib().asUser("finance.ar", () =>
