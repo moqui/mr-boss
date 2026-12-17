@@ -148,8 +148,11 @@ feature("a drill answers the viewer's own organization's orders, whatever the re
             answered,
             admin,
             otherApp,
+            // the currencies of the spec's orders among the panel's buckets: other specs leave Retail orders of their own
+            // currencies in the range (OrderLifecycle's KWD)
             buckets: Array.from(whole.panelBuckets || [])
                 .map(row => row.groupValue)
+                .filter(currency => currency === "EUR" || currency === "USD")
                 .sort()
                 .join(","),
             breakdown: Array.from(whole.breakdown || []).length
