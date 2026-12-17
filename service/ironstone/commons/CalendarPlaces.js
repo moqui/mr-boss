@@ -32,6 +32,19 @@ function summary(workEffortId, instanceStart) {
     return !ec.message.hasError() && out.visible ? out.event : null
 }
 
+// The last day (yyyy-MM-dd, the user's) an UNTIL lets an event repeat on that starts at startText by the user's clock: the end of
+// a day in the zone of the series may be the next morning of the user's, when nothing starts any more.
+function untilDay(until, startText) {
+    const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(String(until || ''))
+    if (!match) return null
+    const day = match.slice(1, 4).join('-')
+    if (!match[7]) return day
+    const wall = ec.l10n.format(new Date(Date.parse(`${day}T${match.slice(4, 7).join(':')}Z`)), 'yyyy-MM-dd HH:mm'), starts = String(startText || '').substring(11, 16)
+    if (!starts || wall.substring(11) >= starts) return wall.substring(0, 10)
+    const [y, m, d] = wall.substring(0, 10).split('-').map(Number)
+    return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().substring(0, 10)
+}
+
 // send#EventInvitations' skippedList in words, a text for each reason: who of an event's people got no invitation, and why
 function notInvited(skippedList) {
     const byReason = new Map()
@@ -153,4 +166,4 @@ const here = () => {
     return at.startsWith(SCREENS) ? places[at.slice(SCREENS.length)] || null : null
 }
 
-;({commons, project, marketing, workCenters, team, interviews, here, freeTimes, notInvited, eventUrl, projectAccess})
+;({commons, project, marketing, workCenters, team, interviews, here, freeTimes, notInvited, untilDay, eventUrl, projectAccess})

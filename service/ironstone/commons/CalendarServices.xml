@@ -539,7 +539,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return new Date(toMillis(value)).toISOString().substring(0, 10)
             }
             const addDays = (text, days) => { const [y, m, d] = text.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + days)).toISOString().substring(0, 10) }
-            const dayLabel = (text) => ec.l10n.format(ec.l10n.parseDate(text, 'yyyy-MM-dd'), 'EEE, MMM d, yyyy')
+            const dayLabel = (text) => ec.l10n.format(text, 'EEE, MMM d, yyyy')
             const nameOf = (detail) => detail ? (detail.organizationName || [detail.firstName, detail.lastName].filter((part) => part).join(' ') || detail.partyId) : null
             const statusInfo = {WeptAssigned: ['Accepted', 'positive'], WeptTentative: ['Maybe', 'warning'], WeptDeclined: ['Declined', 'negative'],
                 WeptOffered: ['Not answered', 'grey-7'], WeptUnassigned: ['Removed', 'grey-7']}
@@ -743,12 +743,12 @@ along with this software (see the LICENSE.md file). If not, see
                 } else if (parts.BYMONTHDAY) head += ' ' + L('on day') + ' ' + parts.BYMONTHDAY
                 else if (startDay) head += ' ' + L('on day') + ' ' + Number(startDay.substring(8, 10))
             } else if (parts.FREQ === 'YEARLY' && startDay) {
-                head += ' ' + L('on') + ' ' + ec.l10n.format(ec.l10n.parseDate(startDay, 'yyyy-MM-dd'), 'MMM d')
+                head += ' ' + L('on') + ' ' + ec.l10n.format(startDay, 'MMM d')
             }
             if (parts.COUNT) head += ', ' + parts.COUNT + ' ' + L(Number(parts.COUNT) === 1 ? 'time' : 'times')
             else if (parts.UNTIL) {
-                const until = /^(\d{4})(\d{2})(\d{2})/.exec(parts.UNTIL)
-                if (until) head += ' ' + L('until') + ' ' + ec.l10n.format(ec.l10n.parseDate(`${until[1]}-${until[2]}-${until[3]}`, 'yyyy-MM-dd'), 'MMM d, yyyy')
+                const until = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js').untilDay(parts.UNTIL, startText)
+                if (until) head += ' ' + L('until') + ' ' + ec.l10n.format(until, 'MMM d, yyyy')
             }
             text = head
         ]]></script></actions>
@@ -822,8 +822,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="parse" noun="RRule">
         <description>The recurrence editor's fields of an RRULE (make#RRule's inputs): freq, interval, byDay, monthlyBy, ends,
             untilDate (yyyy-MM-dd in the user's time zone) and count; custom true when the rule has parts the editor does not
-            show (it is then kept as it is unless changed).</description>
-        <in-parameters><parameter name="rrule"/></in-parameters>
+            show (it is then kept as it is unless changed). untilDate is the last day the event may start on, with startText its
+            start as describe#RRule has it.</description>
+        <in-parameters><parameter name="rrule"/><parameter name="startText"/></in-parameters>
         <out-parameters><parameter name="fields" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             fields = {freq: 'NONE', interval: '1', byDay: [], monthlyBy: 'day', ends: 'never', untilDate: '', count: '', custom: false}
@@ -838,12 +839,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (parts.COUNT) { fields.ends = 'count'; fields.count = parts.COUNT }
             else if (parts.UNTIL) {
                 fields.ends = 'until'
-                const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?/.exec(parts.UNTIL)
-                if (match) {
-                    if (match[4] && match[7]) fields.untilDate = ec.l10n.format(String(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]),
-                            Number(match[4]), Number(match[5]), Number(match[6]))), 'yyyy-MM-dd')
-                    else fields.untilDate = `${match[1]}-${match[2]}-${match[3]}`
-                }
+                fields.untilDate = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js').untilDay(parts.UNTIL, startText) || ''
             }
             const known = ['FREQ', 'INTERVAL', 'BYDAY', 'BYMONTHDAY', 'COUNT', 'UNTIL', 'WKST']
             fields.custom = fields.freq === 'NONE' || Object.keys(parts).some((key) => !known.includes(key))
@@ -873,7 +869,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="repeat"/>
             <parameter name="reminderMinutes"/>
             <parameter name="location"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="allOrNone" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters>
@@ -1031,7 +1027,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const dayText = allDay ? String(row.allDayStart).substring(0, 10) : (startMs != null ? ec.l10n.format(String(startMs), 'yyyy-MM-dd') : null)
                 const sortMs = startMs != null ? startMs : (dayText ? Number(String(ec.l10n.parseTimestamp(dayText + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) : 0)
                 return {workEffortId: row.workEffortId, name: row.workEffortName || '(no title)', location: row.location || null, dayText: dayText,
-                    whenText: allDay ? ec.l10n.format(ec.l10n.parseDate(dayText, 'yyyy-MM-dd'), 'EEE, MMM d, yyyy') : (startMs != null ? ec.l10n.format(String(startMs), 'EEE, MMM d, yyyy h:mm a') : ''),
+                    whenText: allDay ? ec.l10n.format(dayText, 'EEE, MMM d, yyyy') : (startMs != null ? ec.l10n.format(String(startMs), 'EEE, MMM d, yyyy h:mm a') : ''),
                     recurring: recurring.has(row.workEffortId), upcoming: sortMs >= nowMs - 86400000 || recurring.has(row.workEffortId), sortMs: sortMs,
                     url: '/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(row.workEffortId)}
             })

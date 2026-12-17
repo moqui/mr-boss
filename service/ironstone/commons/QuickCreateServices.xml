@@ -129,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="allDay"><description>Y for an all-day event (allDayStart and allDayEnd)</description></parameter>
             <parameter name="calendarId"/>
             <parameter name="attendeePartyIds" type="List"><parameter name="partyId"/></parameter>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="recordEntity"/>
             <parameter name="recordId"/>
         </in-parameters>

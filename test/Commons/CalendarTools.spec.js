@@ -112,18 +112,21 @@ feature("an hour is found when three people are free, and one whose name fits se
 
 feature("an event is told before it is made, with who is invited and how, and its invitation has the place and the room", {
     when() {
-        const start = day(9) + " 15:00", make = { title: 'CT budget "talk" <3', start, people: ["Joe Developer"], room: "Maple", where: "Second floor", description: "Bring numbers" }
+        const start = day(9) + " 15:00", make = { title: 'CT budget "talk" <3', start, people: ["Joe Developer"], room: "Maple", where: "Second floor", description: "Bring < 5 numbers" }
         const text = told("event_create", make), again = told("event_create", make), before = notices("ORG_ZIZI_JD", "EventInvitation").length
         const made = tool("event_create", make), sent = notices("ORG_ZIZI_JD", "EventInvitation")
         const pending = sys(() => call("mantle.work.EventServices.get#InvitationDigest", { workEffortId: made.eventId })).pendingPartyIdList
         const taken = told("event_create", { ...make, start: day(9) + " 15:30" }), clash = told("event_create", { title: "CT other", start: day(9) + " 15:30", people: ["Joe Developer"] })
-        return { text, again, made, count: sent.length - before, notice: sent.find((one) => one.workEffortId === made.eventId), pending: Array.from(pending), taken, clash }
+        const dayId = tool("event_create", { title: "CT whole day", start: day(12), people: ["Joe Developer"] }).eventId
+        const dayText = notices("ORG_ZIZI_JD", "EventInvitation").find((one) => one.workEffortId === dayId).whenText, ofDay = ec.l10n.format(day(12), "MMM d, yyyy")
+        return { dayText, ofDay, text, again, made, count: sent.length - before, notice: sent.find((one) => one.workEffortId === made.eventId), pending: Array.from(pending), taken, clash }
     },
-    then({ text, again, made, count, notice, pending, taken, clash }) {
+    then({ dayText, ofDay, text, again, made, count, notice, pending, taken, clash }) {
+        dayText.includes(ofDay)
         text == again
         text.startsWith('Makes the event "CT budget \\"talk\\" <3", ') && / 3:00 PM to 4:00 PM C[SD]T \(US\/Central\)\./.test(text)
         text.includes('Invited at once by a notice in the app: "Joe Developer" (ORG_ZIZI_JD).') && text.includes('Room: "Maple meeting room" is booked.') && text.includes('Place: "Second floor".')
-        text.includes('For "Joe Developer" that is ') && text.includes("4:00 PM to 5:00 PM E") && text.endsWith("Description:\n> Bring numbers")
+        text.includes('For "Joe Developer" that is ') && text.includes("4:00 PM to 5:00 PM E") && text.endsWith("Description:\n> Bring < 5 numbers")
         // who is told comes right after the time
         text.split("\n")[1].startsWith("Invited at once by a notice")
         made.eventId && made.invited.join() == "Joe Developer" && count == 1

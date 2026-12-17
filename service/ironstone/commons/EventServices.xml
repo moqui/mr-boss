@@ -104,7 +104,8 @@ along with this software (see the LICENSE.md file). If not, see
                 // the recurrence editor: the series' rule
                 recurrence = {seriesId: event.seriesId, rrule: event.rrule, text: event.recurrenceText, isInstance: !!event.isInstance}
                 attempt('recurrence', () => {
-                    const fields = ec.service.sync().name('ironstone.commons.CalendarServices.parse#RRule').parameters({rrule: event.rrule}).call()?.fields || {}
+                    const fields = ec.service.sync().name('ironstone.commons.CalendarServices.parse#RRule')
+                            .parameters({rrule: event.rrule, startText: event.allDay ? null : event.startText}).call()?.fields || {}
                     Object.assign(recurrence, fields, {workEffortId: event.seriesId})
                 })
                 // the user's reminders
@@ -302,7 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" required="true"/>
             <parameter name="instanceStart"/>
             <parameter name="scope" default-value="this"/>
-            <parameter name="workEffortName"/>
+            <parameter name="workEffortName" allow-html="any"/>
             <parameter name="allDay"/>
             <parameter name="startDate"/>
             <parameter name="startTime"/>
@@ -310,7 +311,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="endTime"/>
             <parameter name="location"/>
             <parameter name="infoUrl"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="visibilityEnumId"/>
             <parameter name="calendarId"/>
             <parameter name="notify"/>
