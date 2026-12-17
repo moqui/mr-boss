@@ -470,7 +470,8 @@ along with this software (see the LICENSE.md file). If not, see
                         if (allDay ? !(event.startDate && event.endDate) : (event.start == null || event.end == null)) continue
                         const startText = allDay ? String(event.startDate).substring(0, 10) : clock(Number(event.start))
                         const endText = allDay ? String(event.endDate).substring(0, 10) : clock(Number(event.end))
-                        if (endText < start || startText > end + ' 23:59') continue
+                        // in the window: an all-day event's end is the day after its last, a timed event's its last minute
+                        if ((allDay ? endText <= start : endText <= start + ' 00:00') || startText > end + ' 23:59') continue
                         eventList.push({kind: 'projection', key: 'projected|' + projectionId + '|' + object.uid, title: event.summary || projectionTitle,
                             start: startText, end: endText, allDay, projectionId, projectionTitle, statusId: event.status || null, canEdit: false, url: null})
                     }
