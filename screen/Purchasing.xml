@@ -88,6 +88,9 @@ along with this software (see the LICENSE.md file). If not, see
         <keymap scope="purchasing">
             <key keys="g b" label="Purchasing home" screen="Purchasing/Home"/>
         </keymap>
+        <!-- Big-Reviews1 6.3 (Easy-Wins B-2): Assist's chip for the purchasing-place-order skill -->
+        <assist-prompt label="Check this order" text="Check this purchase order before it is placed, and say where its approval stands"
+                screen="Purchasing/Orders/OrderDetail" entity="mantle.order.OrderHeader" sequence="60"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="purchasing-panel" type="popup"/></widgets>
