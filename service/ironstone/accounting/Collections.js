@@ -57,7 +57,9 @@ function work(parameters) {
     const incomplete = groups.length > GROUP_LIMIT
     const list = groups.slice(0, GROUP_LIMIT)
     const customerIds = [...new Set(list.map(row => row.toPartyId))]
+    // a customer partyNames leaves out (another user's personal contact) is listed, named by its ID (partyName)
     const names = policy.lib.partyNames(customerIds)
+    for (const partyId of customerIds) if (partyId && !names[partyId]) names[partyId] = policy.lib.partyName(partyId)
     const disputed = {}
     for (const row of inIds("mantle.account.invoice.InvoiceAndOrganization", "toPartyId", customerIds, {
         fromPartyId: org, organizationPartyId: org, direction: "receivable"
