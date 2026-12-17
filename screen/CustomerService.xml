@@ -91,6 +91,8 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- P9: the returns -->
             <key keys="g r" label="Returns" screen="CustomerService/Returns/Returns"/>
         </keymap>
+        <!-- Big-Reviews1 6.2 (Joins D-9): a warranty exception to decide (kind RqkWarrantyException) -->
+        <notification-topic topic="WarrantyExceptionApproval"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="customer-service-panel" type="popup"/></widgets>
