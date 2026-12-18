@@ -254,6 +254,8 @@ along with this software (see the LICENSE.md file). If not, see
                     photoAvatarHtml = '<m-avatar name="' + enc(record.name) + '"' + (avatarUrl ? ' image="' + enc(avatarUrl) + '"' : '') + ' size="72px"></m-avatar>'
                     const tabs = [['overview', 'Overview'], ['activity', 'Activity'], ['calendar', 'Calendar'], ['tasks', 'Tasks'], ['requests', 'Requests'],
                         ['files', 'Files'], ['consent', 'Consent']]
+                    // the terminal's tabs, as links
+                    tabLinks = tabs.map(([key, label]) => ({key, text: L(label), url: linkTo({partyId: recordPartyId, tab: key})}))
                     tabsHtml = '<q-tabs dense no-caps inline-label narrow-indicator outside-arrows mobile-arrows align="left" active-color="primary" indicator-color="primary"'
                             + ' class="text-grey-8 m-contact-tabs" model-value="' + enc(tab) + '">' + tabs.map(([key, label]) => {
                                 const url = linkTo({partyId: recordPartyId, tab: key})
@@ -266,6 +268,9 @@ along with this software (see the LICENSE.md file). If not, see
                     const quick = (kind, label, icon) => '<q-btn unelevated no-caps dense class="m-btn-tonal q-ml-xs" icon="' + icon + '" label="' + enc(L(label)) + '"'
                             + ' @click="$root.openQuickCreate({url: \'' + enc(quickPath) + '?kind=' + kind + '\', label: \'' + enc(L(label).replace(/['\\]/g, '')) + '\'})"></q-btn>'
                     quickHtml = quickPath ? quick('event', 'New event', 'sym_o_event') + quick('task', 'New task', 'sym_o_task_alt') : ''
+                    // the terminal's: Quick create's screen on the contact, as the shell's dialog has it
+                    quickLinks = !quickPath ? [] : [['event', 'New event'], ['task', 'New task']].map(([kind, label]) => ({text: L(label),
+                        url: quickPath + '?' + moqui_query({kind, recordEntity: 'mantle.party.Party', recordId: recordPartyId, recordTitle: record.name || ''})}))
                     const composePath = appPath('//Comms/Inbox/Compose')
                     composeUrl = record.primaryEmail && composePath ? composePath + '?' + moqui_query({to: record.primaryEmail, recordEntity: 'mantle.party.Party', recordId: recordPartyId}) : null
                     function moqui_query(params) { return Object.keys(params).map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(params[key])).join('&') }
@@ -322,7 +327,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                             <container style="col-12 col-md m-record-title">
                                 <container style="row items-center no-wrap">
-                                    <render-mode><text type="qvt"><![CDATA[<div class="q-mr-md m-contact-avatar">${avatarHtml}</div>]]></text></render-mode>
+                                    <render-mode><text type="qvt"><![CDATA[<div class="q-mr-md m-contact-avatar">${avatarHtml}</div>]]></text>
+                                        <!-- the terminal: the name beside it says who it is -->
+                                        <text type="tui"><![CDATA[[]]]></text></render-mode>
                                     <container style="col">
                                         <container style="row items-center q-gutter-x-sm">
                                             <label text="${record.name}" type="h5"/>
@@ -342,12 +349,16 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- the actions at its right (in the split's narrow pane under it): email; chat with a contact who is a user; new event and task; the rest in More -->
                             <container style="${inSplit ? 'col-12 row items-center q-gutter-y-xs m-contact-actions' : 'col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions m-contact-actions'}">
                                 <section name="EmailAction" condition="composeUrl"><widgets>
-                                    <render-mode><text type="qvt"><![CDATA[<m-link href="${composeUrl}"><q-btn unelevated no-caps dense color="primary" icon="sym_o_mail" label="${ec.l10n.localize('Email')}"></q-btn></m-link>]]></text></render-mode>
+                                    <render-mode><text type="qvt"><![CDATA[<m-link href="${composeUrl}"><q-btn unelevated no-caps dense color="primary" icon="sym_o_mail" label="${ec.l10n.localize('Email')}"></q-btn></m-link>]]></text>
+                                        <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('Email'), url: composeUrl})}]]></text></render-mode>
                                 </widgets></section>
                                 <section name="ChatAction" condition="chatUrl"><widgets>
-                                    <render-mode><text type="qvt"><![CDATA[<m-link href="${chatUrl}" class="q-ml-xs"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_chat" label="${ec.l10n.localize('Chat')}"></q-btn></m-link>]]></text></render-mode>
+                                    <render-mode><text type="qvt"><![CDATA[<m-link href="${chatUrl}" class="q-ml-xs"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_chat" label="${ec.l10n.localize('Chat')}"></q-btn></m-link>]]></text>
+                                        <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('Chat'), url: chatUrl})}]]></text></render-mode>
                                 </widgets></section>
-                                <render-mode><text type="qvt"><![CDATA[${quickHtml}]]></text></render-mode>
+                                <render-mode><text type="qvt"><![CDATA[${quickHtml}]]></text>
+                                    <!-- the terminal: Quick create's screen on the contact -->
+                                    <text type="tui"><![CDATA[${JSON.stringify(quickLinks.map((quickLink) => ({t: "link", text: quickLink.text, url: quickLink.url})))}]]></text></render-mode>
                                 <button-menu text="More" icon="more_horiz" style="q-ml-xs">
                                     <container-dialog id="ContactAddToBookDialog" button-text="Add to a book or group" icon="sym_o_bookmark_add" width="520" title="Add to a book or group"
                                             condition="bookOptions.length">
@@ -377,7 +388,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="ContactPhotoDialog" button-text="${record.hasFaceImage ? 'Change photo' : 'Add a photo'}" icon="sym_o_add_a_photo"
                                             width="480" title="Photo of ${record.name}" condition="canEdit">
                                         <container style="row items-center no-wrap q-col-gutter-md m-contact-photo-row">
-                                            <render-mode><text type="qvt"><![CDATA[<div class="col-auto">${photoAvatarHtml}</div>]]></text></render-mode>
+                                            <render-mode><text type="qvt"><![CDATA[<div class="col-auto">${photoAvatarHtml}</div>]]></text>
+                                                <!-- the terminal: whether there is one, as the dialog's title and fields say -->
+                                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: record.hasFaceImage ? ec.l10n.localize('A photo is set') : ec.l10n.localize('No photo')})}]]></text></render-mode>
                                             <container style="col">
                                                 <form-single name="ContactPhotoUpload" transition="contactAvatarUpload">
                                                     <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
@@ -429,7 +442,10 @@ along with this software (see the LICENSE.md file). If not, see
                         </box-body></container-box>
                     </widgets></section>
 
-                    <render-mode><text type="qvt"><![CDATA[${tabsHtml}]]></text></render-mode>
+                    <render-mode><text type="qvt"><![CDATA[${tabsHtml}]]></text>
+                        <!-- the terminal: the tabs as links, the open one as text -->
+                        <text type="tui"><![CDATA[${JSON.stringify(tabLinks.map((tabLink) => tabLink.key === tab ? {t: "text", text: '[' + tabLink.text + ']'}
+                            : {t: "link", text: tabLink.text, url: tabLink.url}))}]]></text></render-mode>
 
                     <!-- ===== Overview ===== -->
                     <section name="OverviewTab" condition="tab == 'overview'"><widgets>
@@ -492,7 +508,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             (ironstone.commons.ContactServices.get#ContactRecord over mantle.party.ContactServices.get#PartyContactInfo) -->
                                         <container-box><box-header title="Contact info"/>
                                             <box-toolbar>
-                                                <render-mode><text type="qvt"><![CDATA[<m-link href="${showExpiredUrl}" class="q-mr-sm text-caption">${showExpired == 'Y' || rec.expiredCount ? expiredText : ''}</m-link>]]></text></render-mode>
+                                                <render-mode><text type="qvt"><![CDATA[<m-link href="${showExpiredUrl}" class="q-mr-sm text-caption">${showExpired == 'Y' || rec.expiredCount ? expiredText : ''}</m-link>]]></text>
+                                                    <text type="tui"><![CDATA[${JSON.stringify(showExpired == 'Y' || rec.expiredCount ? [{t: "link", text: expiredText, url: showExpiredUrl}] : [])}]]></text></render-mode>
                                                 <container-dialog id="ContactInfoAddDialog" button-text="Add" icon="add" width="520" title="Add contact info" condition="canEditIdentity">
                                                     <form-single name="ContactInfoAdd" transition="contactInfoStore" focus-field="emailAddress">
                                                         <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
@@ -949,12 +966,14 @@ along with this software (see the LICENSE.md file). If not, see
                     </actions><widgets>
                         <section name="ConsentTabLink" condition="isConsentAdmin &amp;&amp; consentPageUrl"><widgets>
                             <container style="row justify-end q-mb-sm">
-                                <render-mode><text type="qvt"><![CDATA[<m-link href="${consentPageUrl}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History and export in Comms Consent')}"></q-btn></m-link>]]></text></render-mode>
+                                <render-mode><text type="qvt"><![CDATA[<m-link href="${consentPageUrl}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History and export in Comms Consent')}"></q-btn></m-link>]]></text>
+                                    <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('History and export in Comms Consent'), url: consentPageUrl})}]]></text></render-mode>
                             </container>
                         </widgets></section>
                         <section name="ConsentTabMarketingLink" condition="marketingConsentUrl"><widgets>
                             <container style="row justify-end q-mb-sm">
-                                <render-mode><text type="qvt"><![CDATA[<m-link href="${marketingConsentUrl}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History in Marketing Consent')}"></q-btn></m-link>]]></text></render-mode>
+                                <render-mode><text type="qvt"><![CDATA[<m-link href="${marketingConsentUrl}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History in Marketing Consent')}"></q-btn></m-link>]]></text>
+                                    <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('History in Marketing Consent'), url: marketingConsentUrl})}]]></text></render-mode>
                             </container>
                         </widgets></section>
                         <section-include name="ConsentRecordSection" location="component://mr-boss/template/ConsentRecord.xml"/>
