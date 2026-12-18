@@ -571,3 +571,22 @@ feature("a record's Files tab in the terminal loads the app's RecordFiles panel 
         !/"t":"placeholder"[^}]*record-files/.test(output)
     }
 })
+
+// Big-Reviews1 small faults 6: the terminal twin (RecordFilesTui) offers what a terminal can of the browser's zip and previews,
+// as links that download: all the files as one zip, and a picture's or a PDF's preview (a file of the record's folder by its
+// thumb, another inline); one tui render of the demo request's files
+feature("the terminal's files have the zip and the previews as download links", {
+    when() {
+        const out = ec.screen.makeTest().rootScreen(commons).renderMode("tui").render("RecordFiles/RecordFilesTui", request, null)
+        ec.message.clearErrors()
+        return { status: out.status, output: String(out.output || "") }
+    },
+    then({ status, output }) {
+        status == 200
+        !output.includes("Error rendering") && !output.includes("Exception in render")
+        output.includes("team-calendar.png")
+        /RecordFiles\/downloadZip\?[^"]*recordId=BOSS_DEMO_REQUEST/.test(output)
+        /RecordFiles\/thumb\?[^"]*drivePath=[^"]*team-calendar\.png/.test(output)
+        !/RecordFiles\/thumb\?[^"]*calendar-options\.txt/.test(output)
+    }
+})

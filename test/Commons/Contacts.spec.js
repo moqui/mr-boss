@@ -536,7 +536,7 @@ feature("the contact info shows each kind's primary first, as Mantle's get#Party
 
 // the record's contact info has a qvt link template and its tui twin (template/ContactRecord.xml): the terminal shows the
 // address, not the kind and purpose alone; and the personal contact's banner is a box it shows, not a placeholder
-// (R:C2-3) (its one tui render)
+// (R:C2-3), and the header's actions and the tabs are there too (small faults 8) (its one tui render)
 feature("in the terminal the contact info shows each address beside its kind, and the Private banner", {
     when() {
         const str = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").render("apps/Commons/Contacts/ContactDetail", { partyId: MARY }, null)
@@ -551,6 +551,12 @@ feature("in the terminal the contact info shows each address beside its kind, an
         !/Error rendering|Exception in render/.test(output)
         output.includes('"t":"text","text":"mary.doe@example.com"')
         banner != null
+        // the header's actions and the tabs the browser draws have their terminal twins (small faults 8): the open tab as text,
+        // the others as links, Email and Quick create's New event on the contact
+        output.includes('"t":"text","text":"[Overview]"')
+        /"t":"link","text":"Activity","url":"[^"]*tab=activity/.test(output)
+        /"t":"link","text":"Email","url":"[^"]*Compose\?to=mary\.doe%40example\.com/.test(output)
+        /"t":"link","text":"New event","url":"[^"]*QuickCreate\?kind=event&recordEntity=mantle\.party\.Party/.test(output)
     },
 })
 

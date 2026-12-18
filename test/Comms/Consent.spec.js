@@ -131,10 +131,18 @@ feature("one contact's consent: the addresses with their contact flag, the lists
         const terminalStatuses = {contact: cells("ConsentAddresses", "Contact"), address: cells("ConsentAddresses", "Consent"),
             lists: cells("ConsentLists", "Status"), party: cells("ConsentPartyList", "Consent"), history: cells("ConsentHistoryList", "Consent")}
         const csv = ec.screen.makeTest().rootScreen(comms).render("Consent/Contact/consentHistoryExport", { partyId: ALEX }, "post")
+        // the states' colors are color names for the status-chip (small faults 11), not classes
+        const found = ec.service.sync().name("ironstone.comms.ConsentServices.get#ContactConsent").disableAuthz()
+                .parameters({ partyId: ALEX, includeHistory: true }).call()
+        const colors = [].concat(found.addressList.map(row => row.allowColor), found.partyConsentList.map(row => row.statusColor),
+            found.listList.map(row => row.statusColor), found.historyList.map(row => row.statusColor))
         return { page, terminalStatus: terminal.status, terminalErrors: terminal.errorMessages.join(" | "), terminalStatuses, csv: String(csv.output || ""),
-            menu: commsMenu() }
+            menu: commsMenu(), colors }
     },
-    then({ page, terminalStatus, terminalErrors, terminalStatuses, csv, menu }) {
+    then({ page, terminalStatus, terminalErrors, terminalStatuses, csv, menu, colors }) {
+        colors.length > 0
+        colors.every(color => ["positive", "negative", "warning", "grey-7"].includes(color))
+        page.output.includes('m-tonal text-positive" data-status="CLPT_')
         menu.includes("Consent")
         page.errors == ""
         !page.broken

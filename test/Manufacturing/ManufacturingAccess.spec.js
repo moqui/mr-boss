@@ -417,6 +417,14 @@ feature("another organization's or a forged record is refused like a missing one
         }
         if (!retail.list.includes(ids.equipmentId) || other.list.includes(ids.equipmentId))
             problems.push(`the equipment lists: ${retail.list} / ${other.list}`)
+        // a work center's calendar's Holidays is the resource administrator's (METHOD_RESOURCES; small faults 10), but never the
+        // organization's own working-hours calendar: line A's is Retail's oldest resource calendar, so it is Retail's business clock
+        const lineA = user =>
+            asUser(user, () =>
+                invoke(workCenters + "get#WorkCalendars", {}).calendarList.find(row => row.calendarId === "BOSS_MFG_CAL_LINE_A")
+            )
+        if (lineA(users.resource)?.canChange !== false)
+            problems.push("the resource administrator may set the holidays of Retail's working-hours calendar")
         return {problems}
     },
     then({problems}) {

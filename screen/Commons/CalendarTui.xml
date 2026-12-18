@@ -16,7 +16,9 @@ along with this software (see the LICENSE.md file). If not, see
     agenda of 14 days from date (the browser's parameter, else today), from the calendars the user has on and the events the
     user is on, each opening EventDetail (a task its TaskDetail). The same services as Calendar.qvue (CalendarServices
     get#CalendarSetup and get#CalendarEvents, which check what the user may see; times are wall-clock text in the user's time
-    zone). The grid views, the rail and the quick event are the browser's. The framework calendar component wants a month
+    zone). The projected calendars the user has on (People's shifts and absence, Maintenance's work, Marketing's campaigns;
+    Big-Reviews1 6.7) come as read-only rows, named by their calendar, each opening its owner's page where it gives one (small
+    faults 6, 7). The grid views, the rail and the quick event are the browser's. The framework calendar component wants a month
     transition answering {month, events} with an id per event, which the Calendar's transitions do not answer. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Calendar" default-menu-include="false">
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarEvents').parameters({start: startDay, end: endDay,
                 calendarIds: calendars.filter((cal) => cal.shown !== false).map((cal) => cal.calendarId).join(','),
                 hiddenCalendarIds: calendars.filter((cal) => cal.shown === false).map((cal) => cal.calendarId).join(','),
+                projectionIds: Array.from(setup.projectionList || []).filter((projection) => projection.shown).map((projection) => projection.projectionId).join(','),
                 showDeclined: !!defaults.showDeclined, showTasks: tasks}).call()
             if (!ec.message.hasError()) eventList = Array.from(out.eventList || []).map((event) => {
                 const start = String(event.start || ''), end = String(event.end || '')
@@ -53,11 +56,15 @@ along with this software (see the LICENSE.md file). If not, see
                     // an event local to another zone: its time there too (get#CalendarEvents homeStart, homeEnd)
                     + (event.homeStart ? ' (' + String(event.homeStart).substring(11, 16) + (event.homeEnd ? '–' + String(event.homeEnd).substring(11, 16) : '')
                         + ' ' + (event.homeZoneLabel || event.homeZone) + ')' : '')
+                // a projected calendar's event is read only: its owner's page when it gives one, else its title
+                const projected = event.kind === 'projection'
                 return {sortKey: start, dayText: start ? dayLabel(start) : '', timeText: timeText, title: event.title || L('(no title)'),
                     eventId: event.workEffortId, isTask: event.kind === 'task', freeBusyOnly: !!event.freeBusyOnly,
+                    projected: projected, ownerUrl: projected ? event.url || null : null,
                     linkInstanceStart: event.instanceStart && event.recurringEventId === event.workEffortId ? event.instanceStart : null,
                     location: event.location || '',
-                    noteText: event.kind === 'task' ? (event.done ? L('Task done') : L('Task')) : event.statusId === 'WeCancelled' ? L('Cancelled')
+                    noteText: projected ? event.projectionTitle + ' · ' + L('read only')
+                        : event.kind === 'task' ? (event.done ? L('Task done') : L('Task')) : event.statusId === 'WeCancelled' ? L('Cancelled')
                         : event.partyStatusId === 'WeptOffered' ? L('Invitation') : event.partyStatusId === 'WeptTentative' ? L('Tentative') : (event.recurring ? L('Repeats') : '')}
             }).sort((left, right) => left.sortKey < right.sortKey ? -1 : left.sortKey > right.sortKey ? 1 : 0)
             // the day only on its first event, as an agenda
@@ -77,7 +84,9 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="dayText"><default-field title="Day"><display/></default-field></field>
             <field name="timeText"><default-field title="When"><display/></default-field></field>
             <field name="title">
-                <conditional-field condition="freeBusyOnly" title="Event"><display/></conditional-field>
+                <conditional-field condition="projected &amp;&amp; ownerUrl" title="Event">
+                    <link url="${ownerUrl}" url-type="plain" link-type="anchor" text="${title}"/></conditional-field>
+                <conditional-field condition="freeBusyOnly || projected" title="Event"><display/></conditional-field>
                 <conditional-field condition="isTask" title="Event">
                     <link url="//Commons/Tasks/TaskDetail" link-type="anchor" text="${title}" parameter-map="{workEffortId:eventId}"/></conditional-field>
                 <default-field title="Event">

@@ -252,7 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
                     addressText: address.addressText || address.contactMechId, isCurrent: !!address.isCurrent,
                     allowSolicitation: address.allowSolicitation ?? null,
                     allowText: address.allowSolicitation === 'Y' ? L('Allows contact') : address.allowSolicitation === 'N' ? L('Does not allow contact') : L('Not asked'),
-                    allowColor: address.allowSolicitation === 'Y' ? 'text-positive' : address.allowSolicitation === 'N' ? 'text-negative' : 'text-grey-7',
+                    allowColor: address.allowSolicitation === 'Y' ? 'positive' : address.allowSolicitation === 'N' ? 'negative' : 'grey-7',
                     consentHtml: consentChips(Array.from(address.consentList || [])) || '<span class="m-muted">' + enc(L('No consent recorded')) + '</span>',
                     // the same consents as plain text, for the terminal and the standard page
                     consentText: Array.from(address.consentList || []).map(consentLabel).join(' · ') || L('No consent recorded'),
@@ -260,14 +260,14 @@ along with this software (see the LICENSE.md file). If not, see
             })
             partyConsentList = Array.from(state.consentList || []).filter((consent) => !consent.contactMechId).map((consent) => ({purposeEnumId: consent.purposeEnumId,
                 purposeText: enumText(consent.purposeEnumId), statusText: statusText(consent.statusId), granted: !!consent.granted,
-                statusColor: consent.granted ? 'text-positive' : 'text-negative', whenText: when(consent.consentDate),
+                statusColor: consent.granted ? 'positive' : 'negative', whenText: when(consent.consentDate),
                 sourceText: enumText(consent.sourceEnumId), evidenceText: consent.evidenceText || ''}))
             grantedText = Array.from(state.grantedPurposeEnumIds || []).map(enumText).join(', ')
             const ownLists = orgIds == null ? null : new Set(orgIds)
             listList = Array.from(state.listList || []).filter((list) => ownLists == null || ownLists.has(list.ownerPartyId)).map((list) => ({contactListId: list.contactListId, contactListName: list.contactListName || list.contactListId,
                 typeText: enumText(list.contactListTypeEnumId), statusId: list.statusId, subscribed: !!list.subscribed, isCurrent: !!list.isCurrent,
                 isArchived: !!list.isArchived, statusText: list.subscribed ? L('Subscribed') : (statusText(list.statusId) || L('Not subscribed')),
-                statusColor: list.subscribed ? 'text-positive' : list.statusId === 'CLPT_UNSUBS_PENDING' || list.statusId === 'CLPT_PENDING' ? 'text-warning' : 'text-grey-7',
+                statusColor: list.subscribed ? 'positive' : list.statusId === 'CLPT_UNSUBS_PENDING' || list.statusId === 'CLPT_PENDING' ? 'warning' : 'grey-7',
                 canSubscribe: canEdit && !list.isArchived && !list.subscribed, canUnsubscribe: canEdit && list.isCurrent && list.statusId !== 'CLPT_UNSUBSCRIBED',
                 sinceText: when(list.fromDate), lastChangeText: [when(list.lastChangeDate), enumText(list.lastSourceEnumId)].filter((part) => part).join(' · ')}))
             if (!canEdit) return
@@ -284,7 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             historyList = Array.from(history.historyList || []).map((row) => Object.assign({}, row, {whenText: when(row.consentDate),
                 whatText: [row.purposeDescription, row.contactListName ? L('list') + ' ' + row.contactListName : null].filter((part) => part).join(' · '),
-                statusColor: row.granted ? 'text-positive' : 'text-negative', byText: row.userName || L('the contact')}))
+                statusColor: row.granted ? 'positive' : 'negative', byText: row.userName || L('the contact')}))
             historyListCount = history.historyListCount; historyListPageIndex = history.historyListPageIndex; historyListPageSize = history.historyListPageSize
             historyListPageMaxIndex = history.historyListPageMaxIndex; historyListPageRangeLow = history.historyListPageRangeLow
             historyListPageRangeHigh = history.historyListPageRangeHigh

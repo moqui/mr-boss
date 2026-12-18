@@ -1134,53 +1134,24 @@ choiceSources.returnFacilities = (userScope, term, selected, p) =>
 // customer's service agreements with the user's organizations; and their invoices, for a warranty claim's evidence
 choiceSources.customerAssets = (userScope, term, selected, p) => {
     if (!p.customerPartyId || !customerOf(userScope, p.customerPartyId)) return []
-    const orderIds = Array.from(
-        find("mantle.order.OrderHeaderAndPart")
+    // one find of the issuances on the user's organizations' sales orders to the customer, with the term on the serial and
+    // lot, the order and the product's name; every order of the customer's, however many
+    const issued = Array.from(
+        find("mantle.product.issuance.AssetIssuanceAndOrderPart")
             .condition("customerPartyId", p.customerPartyId)
             .condition("vendorPartyId", "in", vendorIds(userScope))
-            .selectField("orderId")
-            .distinct(true)
-            .limit(500)
-            .list()
-    ).map(row => row.orderId)
-    if (!orderIds.length) return []
-    // the term on the asset's serial and lot, the issuance's order and the product's name, in the find; the names are
-    // matched among the products issued to the customer, so no other product's name crowds them out
-    const factory = ec.entity.conditionFactory
-    const issuedProducts = term
-        ? Array.from(
-              find("mantle.product.issuance.AssetAndIssuance")
-                  .condition("orderId", "in", orderIds)
-                  .condition("assetId", "is-not-null", null)
-                  .selectField("productId")
-                  .distinct(true)
-                  .list()
-          )
-              .map(row => row.productId)
-              .filter(id => id)
-        : []
-    const named = issuedProducts.length
-        ? Array.from(
-              find("mantle.product.Product")
-                  .condition("productId", "in", issuedProducts)
-                  .condition(termCondition(term, ["productName"]))
-                  .selectField("productId")
-                  .list()
-          ).map(row => row.productId)
-        : []
-    const matching = term
-        ? factory.makeCondition(
-              [termCondition(term, ["serialNumber", "lotId", "orderId"])].concat(
-                  named.length ? [factory.makeCondition("productId", "in", named)] : []
-              ),
-              "or"
-          )
-        : null
-    const issued = Array.from(
-        find("mantle.product.issuance.AssetAndIssuance")
-            .condition("orderId", "in", orderIds)
             .condition("assetId", "is-not-null", null)
-            .condition(matching)
+            .condition(
+                ec.entity.conditionFactory.makeCondition(
+                    [
+                        ec.entity.conditionFactory.makeCondition("serialNumber", "is-not-null", null),
+                        ec.entity.conditionFactory.makeCondition("lotId", "is-not-null", null)
+                    ],
+                    "or"
+                )
+            )
+            .condition(termCondition(term, ["serialNumber", "lotId", "orderId", "productName"]))
+            .selectField("assetId,serialNumber,lotId,productId,productName,orderId,issuedDate")
             .orderBy("-issuedDate")
             .limit(200)
             .list()
@@ -1188,16 +1159,13 @@ choiceSources.customerAssets = (userScope, term, selected, p) => {
     const options = []
     for (const issuance of issued) {
         if (options.some(option => option.value === issuance.assetId)) continue
-        const asset = one("mantle.product.asset.Asset", {assetId: issuance.assetId})
-        if (!asset || (!asset.serialNumber && !asset.lotId)) continue
-        const product = asset.productId ? one("mantle.product.Product", {productId: asset.productId}) : null
         const label =
-            (asset.serialNumber ? "Serial " + asset.serialNumber : "Lot " + asset.lotId) +
+            (issuance.serialNumber ? "Serial " + issuance.serialNumber : "Lot " + issuance.lotId) +
             " · " +
-            (product?.productName || asset.productId || "") +
+            (issuance.productName || issuance.productId || "") +
             " · order " +
             issuance.orderId
-        options.push({value: asset.assetId, label})
+        options.push({value: issuance.assetId, label})
         if (options.length >= choiceLimit) break
     }
     return options

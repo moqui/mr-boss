@@ -706,17 +706,24 @@ feature(
                     if (expected === "" ? message !== "" : !message.includes(expected))
                         problems.push(`${user} get#WarrantyClaim: ${message || "accepted"}, not ${expected || "accepted"}`)
                 }
-                const serials = user =>
+                const serials = (user, term) =>
                     values(
                         asUser(user, () =>
                             invoke(access + "get#Choices", {
                                 appRoot: "CustomerService",
                                 choice: "customerAssets",
-                                customerPartyId: ids.customerId
+                                customerPartyId: ids.customerId,
+                                term
                             })
                         )
                     )
                 if (!serials(users.agent).includes(thermostat.assetId)) problems.push("the agent's serials lack the thermostat")
+                // the term in the find: the product's name and the serial find it, another word does not
+                if (!serials(users.agent, "thermostat").includes(thermostat.assetId))
+                    problems.push("the product's name does not find the thermostat")
+                if (!serials(users.agent, thermostat.serialNumber).includes(thermostat.assetId))
+                    problems.push("its serial does not find the thermostat")
+                if (serials(users.agent, "nosuchserialqz").length) problems.push("another word finds serials")
                 if (serials(users.services).length) problems.push("Services' agent sees Retail's customer's serials")
             } finally {
                 lib.closeWarrantyClaim(made.requestId)

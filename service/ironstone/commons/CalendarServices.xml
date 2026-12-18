@@ -329,7 +329,8 @@ along with this software (see the LICENSE.md file). If not, see
             and homeStart and homeEnd (yyyy-MM-dd HH:mm there)}. With showTasks the user's tasks come too, by their
             due date ({kind: task, ...}). With projectionIds the events of those projected calendars come too, read only, each its
             owner's for the user (get#ProjectionObjects; one the owner does not admit the user to gives none): {kind: projection,
-            key, title, start, end, allDay, projectionId, projectionTitle, canEdit false} (Big-Reviews1 6.7, Joins C2-2). A part
+            key, title, start, end, allDay, projectionId, projectionTitle, canEdit false, url: the page of the owner's record it
+            shows, for a user who may open it (get#RecordLink), else null} (Big-Reviews1 6.7, Joins C2-2). A part
             that fails is logged and named in failedSources.
         </description>
         <in-parameters>
@@ -460,6 +461,22 @@ along with this software (see the LICENSE.md file). If not, see
                 const fromMillis = dayMillis(start)
                 const toMillis = dayMillis(end) + 86400000
                 const clock = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd HH:mm')
+                // the page of the owner's record the event shows (the owner contract's recordEntityName and recordId), for a user
+                // who may open it (get#RecordLink; none when no app the user has opens it), once a record
+                const links = {}
+                const linkOf = (event) => {
+                    if (!event.recordEntityName || !event.recordId) return null
+                    const key = event.recordEntityName + '|' + event.recordId
+                    if (!(key in links)) {
+                        ec.message.pushErrors()
+                        try {
+                            links[key] = ec.service.sync().name('ironstone.commons.PaletteServices.get#RecordLink').parameters({
+                                recordEntityName: String(event.recordEntityName), id: String(event.recordId)}).call()?.url || null
+                            if (ec.message.hasError()) links[key] = null
+                        } catch (error) { links[key] = null } finally { ec.message.clearErrors(); ec.message.popErrors() }
+                    }
+                    return links[key]
+                }
                 for (const projectionId of projections) attempt('projected calendar ' + projectionId, () => {
                     const out = ec.service.sync().name('mantle.work.CalendarDavServices.get#ProjectionObjects')
                             .parameters({collectionId: 'projected-' + projectionId, start: fromMillis, end: toMillis}).call()
@@ -474,7 +491,8 @@ along with this software (see the LICENSE.md file). If not, see
                         // in the window: an all-day event's end is the day after its last, a timed event's its last minute
                         if ((allDay ? endText <= start : endText <= start + ' 00:00') || startText > end + ' 23:59') continue
                         eventList.push({kind: 'projection', key: 'projected|' + projectionId + '|' + object.uid, title: event.summary || projectionTitle,
-                            start: startText, end: endText, allDay, projectionId, projectionTitle, statusId: event.status || null, canEdit: false, url: null})
+                            start: startText, end: endText, allDay, projectionId, projectionTitle, statusId: event.status || null, canEdit: false,
+                            url: linkOf(event)})
                     }
                 })
             }

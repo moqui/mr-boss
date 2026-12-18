@@ -15,9 +15,12 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The terminal twin of RecordFiles (style-guide §4.8): RecordFiles.xml mounts this screen as its hidden RecordFilesTui
     subscreen, so it is under the app root the panel is (the app's authorization and entity filters apply, R5), and its tui
     text is a dynamic container of it. The record's files newest first (name, type, size, who added it and when), each
-    downloading through RecordFiles' own download transition. As RecordFiles' filesData it first finds the record under the
+    downloading through RecordFiles' own download transition; a picture's or a PDF's preview as a link that downloads it (a file
+    of the record's folder by its thumb, another inline), and all of them as one zip by downloadZip (Big-Reviews1 6.4, small
+    faults 6). As RecordFiles' filesData it first finds the record under the
     user's filters (ChatterServices get#RecordInfo): a record the user may not see shows nothing of it; the files are
-    RecordFilesServices get#RecordFiles. Uploads, versions, removing and the records drive folder are the browser's. -->
+    RecordFilesServices get#RecordFiles. Uploads, versions, removing, the records drive folder and the previews of texts and
+    sheets are the browser's. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files" default-menu-include="false">
 
@@ -33,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         fileList = []
         fileCount = 0
         listedCount = 0
+        downloadableCount = 0
         if (asked) {
             const recordOut = ec.service.sync().name('ironstone.shared.ChatterServices.get#RecordInfo').parameters({recordEntityName: recordEntity,
                 recordId: recordId}).call()
@@ -52,10 +56,14 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!ec.message.hasError()) {
                     hasContent = out.hasContent === true
                     fileCount = out.fileCount || 0
+                    // the preview a terminal can give: a picture or a PDF, downloaded (a file of the record's folder by its thumb)
                     fileList = Array.from(out.fileList || []).map((file) => ({fileName: file.fileName, contentKey: file.contentKey, hasFile: file.hasFile === true,
                         typeLabel: file.typeLabel || '', description: file.description || '', sizeText: file.sizeText || '',
-                        addedText: [file.dateFull || file.dateText, file.byName].filter((part) => part).join(' · ')}))
+                        addedText: [file.dateFull || file.dateText, file.byName].filter((part) => part).join(' · '),
+                        drivePath: file.drivePath || null,
+                        preview: file.hasFile !== true || !(file.isImage || file.isPdf) ? '' : file.drivePath ? 'thumb' : 'inline'}))
                     listedCount = fileList.length
+                    downloadableCount = fileList.filter((file) => file.hasFile).length
                 }
             }
         }
@@ -68,11 +76,19 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="../download" link-type="anchor" text="${fileName}"
                             parameter-map="{recordEntity:recordEntity, recordId:recordId, contentKey:contentKey}"/>
                 </conditional-field><default-field title="File"><display/></default-field></field>
+                <field name="preview">
+                    <conditional-field condition="preview == 'thumb'" title="Preview"><link url="../thumb" link-type="anchor" text="Preview"
+                            parameter-map="{recordEntity:recordEntity, recordId:recordId, drivePath:drivePath, size:'1200'}"/></conditional-field>
+                    <conditional-field condition="preview == 'inline'" title="Preview"><link url="../download" link-type="anchor" text="Preview"
+                            parameter-map="{recordEntity:recordEntity, recordId:recordId, contentKey:contentKey, inline:'true'}"/></conditional-field>
+                    <default-field title="Preview"><display text=" "/></default-field></field>
                 <field name="typeLabel"><default-field title="Type"><display/></default-field></field>
                 <field name="description"><default-field title="Description"><display/></default-field></field>
                 <field name="sizeText"><default-field title="Size"><display/></default-field></field>
                 <field name="addedText"><default-field title="Added"><display/></default-field></field>
             </form-list>
+            <link url="../downloadZip" link-type="anchor" text="Download all as a zip" condition="downloadableCount &gt; 1"
+                    parameter-map="{recordEntity:recordEntity, recordId:recordId}"/>
             <label type="p" style="text-caption m-muted" condition="!hasContent" text="This kind of record has no files."/>
             <label type="p" style="text-caption m-muted" condition="hasContent &amp;&amp; fileCount == 0" text="No files yet."/>
             <label type="p" style="text-caption m-muted" condition="fileCount &gt; listedCount" text="Only the newest ${listedCount} of ${fileCount} files are listed."/>

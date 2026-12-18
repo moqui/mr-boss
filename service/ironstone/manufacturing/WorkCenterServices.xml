@@ -114,7 +114,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>Production settings' work calendars (Big-Reviews1 3.8): the resource and shared calendars of the user's
             organizations (up to 200), each with its working hours, its work centers, the People holiday calendar it follows,
             the holiday calendars it may follow (shared, or of its organization) and whether the user may change that (an
-            editor of the calendar, or WORKING_HOURS_EDIT). Mantle's mantle.work.CalendarServices.store#CalendarHolidays makes
+            editor of the calendar, WORKING_HOURS_EDIT, or METHOD_RESOURCES for a calendar with a work center of the user's
+            organizations on it). Mantle's mantle.work.CalendarServices.store#CalendarHolidays makes
             the change and checks again.</description>
         <out-parameters><parameter name="calendarList" type="List"/></out-parameters>
         <actions>
