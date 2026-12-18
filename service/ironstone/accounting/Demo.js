@@ -2078,13 +2078,21 @@ function overdueReceivable(currency, invoiceId, customerPartyId, amount, daysOve
         operationKey: invoiceId + "_FINAL",
         changeReason: "Accounting demo overdue invoice"
     })
-    const due = new Date(Number(ec.user.nowTimestamp) - daysOverdue * 86400000)
-    policy.call("update#mantle.account.invoice.Invoice", {invoiceId, dueDate: due})
+    // due the days given before the organization's today, by its calendar (Aging counts from the start of its day), whatever the
+    // zone the demo is loaded in: a due day in the loader's zone was a day off in the organization's evening (Big-Reviews1 1.12)
+    const [year, month, date] = policy.todayOf(organizationPartyId).split("-").map(Number)
+    const dueAt = new Date(Date.UTC(year, month - 1, date) - daysOverdue * 86400000)
+    const dueDay = [
+        dueAt.getUTCFullYear(),
+        String(dueAt.getUTCMonth() + 1).padStart(2, "0"),
+        String(dueAt.getUTCDate()).padStart(2, "0")
+    ].join("-")
+    policy.call("update#mantle.account.invoice.Invoice", {invoiceId, dueDate: policy.dayStartOf(dueDay, organizationPartyId)})
     for (const row of policy.rows("mantle.account.invoice.InvoiceDueSchedule", {invoiceId}))
         policy.call("update#mantle.account.invoice.InvoiceDueSchedule", {
             invoiceId,
             dueScheduleSeqId: row.dueScheduleSeqId,
-            dueDate: ec.l10n.format(due, "yyyy-MM-dd")
+            dueDate: dueDay
         })
 }
 function collections(currency) {
