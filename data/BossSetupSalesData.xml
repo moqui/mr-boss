@@ -654,4 +654,58 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a conversation started on the Sales and Customer Service apps carries the Constitution's sales notes (mr-moqui plans/archive/LLM-A2A-Assist2.md AS31) -->
     <moqui.agent.AgentScreenDomain screenPath="/apps/Sales" domain="sales"/>
     <moqui.agent.AgentScreenDomain screenPath="/apps/CustomerService" domain="sales"/>
+
+    <!-- Assist's order and contact tools (mr-moqui plans/Big-Reviews1.md B-4; here, after every group they name is made): the
+        services Mantle's approve-placed-order and contact-info skills name, for the Assistant alone (no MCP), each a write the user approves on its card before it runs
+        (AgclWrite: no seeded agent's policy runs one unattended). A tool runs as the user outside the apps' screens, so the groups
+        that do this work on those screens are granted the services, with their screens' filters; each service checks its own
+        rule: approve#Order the approver's permission of the part's side, the approval gate's decision for the revision
+        (mantle.approval) and the order's organization; release#OrderHold the hold type's permission and the organization;
+        store#PartyContactInfo the right to change that party (PartyNotes.js requirePartyEdit, Big-Reviews1 2.1). -->
+    <artifactGroups artifactGroupId="BOSS_ASSIST_ORDER_TOOLS" description="Assist: approving an order and releasing its hold">
+        <artifacts artifactName="mantle\.order\.OrderServices\.(approve#Order|release#OrderHold)" artifactTypeEnumId="AT_SERVICE"
+                nameIsPattern="Y" inheritAuthz="Y"/>
+        <authz artifactAuthzId="BOSS_ASSIST_ORDER_SALES" userGroupId="BOSS_SALES_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ASSIST_ORDER_PUR" userGroupId="BOSS_PURCHASING_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ASSIST_ORDER_PUR_ADMIN" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_ASSIST_CONTACT_TOOLS" description="Assist: storing a party's contact information">
+        <artifacts artifactName="mantle.party.ContactServices.store#PartyContactInfo" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <authz artifactAuthzId="BOSS_ASSIST_CONTACT_ADMIN" userGroupId="BOSS_CONTACT_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ASSIST_CONTACT_SREP" userGroupId="BOSS_SALES_REP" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ASSIST_CONTACT_SMGR" userGroupId="BOSS_SALES_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ASSIST_CONTACT_SADM" userGroupId="BOSS_SALES_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ASSIST_CONTACT_BUYER" userGroupId="BOSS_PURCHASING_BUYER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ASSIST_CONTACT_PADM" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+    </artifactGroups>
+    <moqui.agent.AgentToolExposure toolName="order_approve" serviceName="mantle.order.OrderServices.approve#Order"
+            title="Approve an order"
+            description="approve#Order: a Placed or Processing order of the user's organizations (orderId), or one part of it (orderPartSeqId), to Approved, by its Approve button's rules: the approver's permission of the part's side, and with an approval gate on, a current approval decision for the order's revision. An order with an open hold is released instead (ORDER_HOLD_OPEN). Read creditHeld, creditWarning and heldPartSeqIds in the answer. Prefer the order page's Approve when it is open. The user approves it first."
+            classificationEnumId="AgclWrite" exposeAssistant="Y" exposeMcp="N" previewMode="none" lockVersion="1"/>
+    <moqui.agent.AgentToolExposure toolName="order_release_hold" serviceName="mantle.order.OrderServices.release#OrderHold"
+            title="Release an order hold"
+            description="release#OrderHold: one open hold reason of an order of the user's organizations (orderHoldReasonId), with the comment the user gives (releaseComment), by the permission its hold type names; a Credit or Payment hold is released by its own owner, not here. The order goes back to the reason's status when no other hold is open. The user approves it first."
+            classificationEnumId="AgclWrite" exposeAssistant="Y" exposeMcp="N" previewMode="none" lockVersion="1"/>
+    <moqui.agent.AgentToolExposure toolName="party_store_contact_info" serviceName="mantle.party.ContactServices.store#PartyContactInfo"
+            title="Store a party's contact information"
+            description="store#PartyContactInfo: a phone, an email, a web address or a postal address of a party the user may change (partyId), each kind with its purpose (telecomContactMechPurposeId, emailContactMechPurposeId, postalContactMechPurposeId: PhonePrimary, EmailPrimary, PostalPrimary by default), a phone as countryCode, areaCode and contactNumber, an address with countryGeoId and stateProvinceGeoId keys (USA, USA_OR). An id changes that one; replaceByPurpose replaces the one of the purpose; none adds a new one. It changes no order or shipment. One kind a call. The user approves it first."
+            classificationEnumId="AgclWrite" exposeAssistant="Y" exposeMcp="N" previewMode="none" lockVersion="1"/>
 </entity-facade-xml>
