@@ -185,6 +185,7 @@ feature("a stop after a hand-off leaves one delivery uncertain; the dispatcher r
             }
         })
         const first = deliveries(sendId).sort((a, b) => (a.messageDeliveryId < b.messageDeliveryId ? -1 : 1))[0]
+        system(() => call("update#" + DELIVERY, {messageDeliveryId: first.messageDeliveryId, statusId: "MdsSending"}))
         system(() =>
             call("update#" + DELIVERY, {
                 messageDeliveryId: first.messageDeliveryId,

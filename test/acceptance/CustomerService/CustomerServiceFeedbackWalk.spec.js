@@ -269,7 +269,7 @@ feature(
             detail.output.includes("Follow up")
             recorded.errors == ""
             after.statusId == "FfsDone"
-            String(after.note).includes("a cover ships today")
+            String(after.comments).includes("a cover ships today")
             update.includes("RESPONSE_LOCKED")
             remove.includes("RESPONSE_LOCKED")
         }

@@ -71,6 +71,7 @@ function message(requestId, typeId, mailStatusId) {
         const communicationEventId = call("create#mantle.party.communication.CommunicationEvent", {
             communicationEventTypeId: typeId,
             statusId: mailStatusId === "ES_SENT" ? "CeSent" : "CeReady",
+            audienceEnumId: typeId === "Email" ? "RecExternal" : "RecInternal",
             fromPartyId: agent,
             toPartyId: ids.customerId,
             entryDate: ec.user.nowTimestamp,

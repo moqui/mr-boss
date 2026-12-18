@@ -56,6 +56,7 @@ function customerMail(requestId, fromPartyId = ids.customerId) {
             .parameters({
                 communicationEventTypeId: "Email",
                 statusId: "CeReady",
+                audienceEnumId: "RecExternal",
                 fromPartyId,
                 toPartyId: ids.organizationId,
                 entryDate: ec.user.nowTimestamp,

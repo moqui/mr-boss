@@ -120,8 +120,13 @@ feature(
                     amount: "40",
                     amountUomId: invoiceRow(bill).currencyUomId,
                     paymentInstrumentEnumId: "PiCompanyCheck",
-                    statusId: "PmntDelivered",
+                    statusId: "PmntPromised",
                     effectiveDate: ec.user.nowTimestamp
+                })
+                invoke("update#mantle.account.payment.Payment", {
+                    paymentId: payment.paymentId,
+                    statusId: "PmntDelivered",
+                    lastUpdatedStamp: ec.entity.find("mantle.account.payment.Payment").condition("paymentId", payment.paymentId).one().lastUpdatedStamp
                 })
                 invoke("mantle.account.PaymentServices.apply#InvoicePayment", {paymentId: payment.paymentId, invoiceId: bill})
             }))
