@@ -342,7 +342,8 @@ feature("Wave 7 moderation review fixtures", {
                     if (posted.state !== "pending") throw new Error("Wave 7 expected a held first-contribution post: " + decision)
                     event = one("mantle.party.communication.CommunicationEvent", {communicationEventId: posted.rootCommEventId})
                 }
-                const review = one("mantle.forum.ForumReviewItem", {siteId, targetId: event.communicationEventId})
+                const review = one("mantle.forum.ForumReviewItem", {siteId,
+                    targetRecordEntityName: "mantle.party.communication.CommunicationEvent", targetRecordId: event.communicationEventId})
                 const state = one("mantle.forum.ForumPostState", {communicationEventId: event.communicationEventId})
                 if (!review || !state) throw new Error("Wave 7 post has no review or publication state: " + decision)
                 held.push({decision, rootCommEventId: event.communicationEventId, reviewId: review.forumReviewItemId,

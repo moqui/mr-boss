@@ -28,14 +28,13 @@ const LIST_LIMIT = 200
 const answeredStates = ["FinResponded"]
 const deliveredStates = ["FinSent", "FinResponded", "FinExpired"]
 
-const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const L = words => ec.l10n.localize(words)
 const nowMs = () => Number(ms(ec.user.nowTimestamp))
 const dateText = value => (value == null ? "" : ec.l10n.format(new Date(Number(ms(value))), "d MMM yyyy"))
 const dateTimeText = value => (value == null ? "" : ec.l10n.format(new Date(Number(ms(value))), "d MMM yyyy HH:mm"))
 const percent = (part, whole) => (whole ? Math.round((100 * part) / whole) + "%" : "")
 const enumText = enumId => cs.enumText(enumId)
-const statusText = statusId => cs.statusText(statusId)
 // the organizations of the user's scope a query keeps to (null: every one)
 const ownerCondition = (query, userScope, field = "organizationPartyId") =>
     userScope.ownerIds ? query.condition(field, "in", userScope.ownerIds) : query
