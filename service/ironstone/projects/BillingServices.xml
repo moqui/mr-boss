@@ -606,11 +606,11 @@ along with this software (see the LICENSE.md file). If not, see
                 let sendTo = ''
                 if (isClient && !clientView && inv.toPartyId) {
                     const billing = Array.from(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', inv.toPartyId)
-                            .condition('contactMechPurposeId', 'EmailBilling').conditionDate('fromDate', 'thruDate', null).list())[0]
+                            .condition('contactMechPurposeId', 'EmailBilling').conditionDate('fromDate', 'thruDate', null).orderBy('-fromDate,contactMechId').list())[0]
                     sendTo = billing?.infoString || ''
                     if (!sendTo && projects.length) {
                         const contact = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', projects[0].workEffortId)
-                                .condition('roleTypeId', 'ClientBilling').conditionDate('fromDate', 'thruDate', null).list())[0]
+                                .condition('roleTypeId', 'ClientBilling').conditionDate('fromDate', 'thruDate', null).orderBy('fromDate,workEffortPartyId').list())[0]
                         if (contact) sendTo = ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameters({partyId: contact.partyId}).call()?.emailAddress || ''
                     }
                     if (!sendTo) sendTo = ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameters({partyId: inv.toPartyId}).call()?.emailAddress || ''
@@ -1396,7 +1396,7 @@ along with this software (see the LICENSE.md file). If not, see
                         .call()?.vendorPartyIdList || [])
                 if (!vendors.length) return
                 const parts = Array.from(ec.entity.find('mantle.order.OrderPart').condition('customerPartyId', 'in', clients).condition('vendorPartyId', 'in', vendors)
-                        .condition('statusId', 'not-in', ['OrderCancelled', 'OrderRejected', 'OrderCompleted']).orderBy('-orderId').limit(200).list())
+                        .condition('statusId', 'not-in', ['OrderCancelled', 'OrderRejected', 'OrderCompleted']).orderBy('-lastUpdatedStamp,-orderId').limit(200).list())
                 const linked = new Set(Array.from(ec.entity.find('mantle.order.OrderItemWorkEffort').condition('workEffortId', workEffortId).list()).map((row) => row.orderId + ':' + row.orderItemSeqId))
                 const words = String(term || '').trim().toLowerCase()
                 for (const part of parts) {

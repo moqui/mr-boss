@@ -475,7 +475,7 @@ function orderChoices(userScope, term, selected, p) {
         .condition("customerPartyId", "in", buyers.length ? buyers : ["_NA_"])
         .condition("vendorPartyId", "not-in", internalIds())
         .condition("statusId", "in", returnableOrderStatuses)
-        .orderBy("-orderId")
+        .orderBy("-entryDate,-orderId")
         .limit(choiceLimit * 3)
     if (!blank(p?.partyId)) query = query.condition("vendorPartyId", String(p.partyId))
     if (term)

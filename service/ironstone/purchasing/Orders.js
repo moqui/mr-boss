@@ -88,6 +88,11 @@ function purchaseFind(buyers) {
     )
 }
 
+// The orders of the newest 500 of a find's lines by a date: an id's order is not the orders' order once the ids grow a digit.
+function newestOrderIds(query, dateField) {
+    const lines = Array.from(query.selectField("orderId," + dateField).orderBy("-" + dateField + ",-orderId").limit(2500).list())
+    return [...new Set(lines.map(row => row.orderId))].slice(0, 500)
+}
 // ===== the list =====
 // find#PurchaseOrders: one page of the purchase orders of the user's organizations, by view, supplier, status, facility and
 // text, newest first, each with its supplier, due date, total, ordered and received quantities, billed and balance.
@@ -106,29 +111,17 @@ function findOrders(p) {
         : null
     // P6: the orders of the buyers' accepted receipts that name no bill (the newest 500)
     const unbilled = view?.unbilledReceipts
-        ? Array.from(
+        ? newestOrderIds(
               find("mantle.product.receipt.AssetReceipt")
                   .condition("invoiceId", "is-null", null)
                   .condition("orderId", "is-not-null", null)
-                  .condition("quantityAccepted", "greater", 0)
-                  .selectField("orderId")
-                  .distinct(true)
-                  .orderBy("-orderId")
-                  .limit(500)
-                  .list()
-          ).map(row => row.orderId)
+                  .condition("quantityAccepted", "greater", 0),
+              "receivedDate"
+          )
         : []
     // P7: the orders with a drop-ship line (OrderItem.salesOrderId), the newest 500
     const dropShipIds = view?.dropShip
-        ? Array.from(
-              find(ITEM)
-                  .condition("salesOrderId", "is-not-null", null)
-                  .selectField("orderId")
-                  .distinct(true)
-                  .orderBy("-orderId")
-                  .limit(500)
-                  .list()
-          ).map(row => row.orderId)
+        ? newestOrderIds(find(ITEM).condition("salesOrderId", "is-not-null", null), "lastUpdatedStamp")
         : null
     // a find for the count and another for the page (a find is used once)
     const build = () => {

@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 const orders = ec.resource.script('component://mr-boss/service/ironstone/customerservice/Orders.js')
                 const customerPartyId = Array.from(ec.entity.find('mantle.request.RequestParty').condition({requestId: requestId,
-                    roleTypeId: 'Customer'}).conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).disableAuthz().list())[0]?.partyId
+                    roleTypeId: 'Customer'}).conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).orderBy('fromDate,partyId').disableAuthz().list())[0]?.partyId
                 recipientOptions = customerPartyId ? orders.recipientOptions([customerPartyId]) : []
                 senderOptions = orders.senderOptions()
                 opKey = 'summary-' + ec.user.randomString(20)

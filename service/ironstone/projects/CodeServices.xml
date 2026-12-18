@@ -1547,7 +1547,7 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const item of items) {
                     if (!seen[item.workEffortId]) continue
                     const assignee = ec.entity.find('mantle.work.effort.WorkEffortParty').condition({workEffortId: item.workEffortId, roleTypeId: 'Assignee'})
-                            .conditionDate('fromDate', 'thruDate', null).list()[0]
+                            .conditionDate('fromDate', 'thruDate', null).orderBy('fromDate,workEffortPartyId').list()[0]
                     const party = assignee ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', assignee.partyId).one() : null
                     detail.itemList.push(Object.assign({}, item, {assigneeName: party ? [party.firstName, party.lastName].filter((part) => part).join(' ') || party.organizationName || '' : '',
                         url: '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(item.workEffortId),
@@ -1646,7 +1646,7 @@ along with this software (see the LICENSE.md file). If not, see
             const userOf = {}
             const userIdOf = (partyId) => {
                 if (!partyId) return null
-                if (!(partyId in userOf)) userOf[partyId] = ec.entity.find('moqui.security.UserAccount').condition('partyId', partyId).disableAuthz().list()[0]?.userId || null
+                if (!(partyId in userOf)) userOf[partyId] = ec.entity.find('moqui.security.UserAccount').condition('partyId', partyId).orderBy('userId').disableAuthz().list()[0]?.userId || null
                 return userOf[partyId]
             }
             // a public account's post may name a remote image, which a staff browser would fetch (the app's pages have no

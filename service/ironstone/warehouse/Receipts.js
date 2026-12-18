@@ -517,7 +517,7 @@ function choices(p) {
             const ids = warehouse.facilityIds(userScope)
             if (ids) query = query.condition("facilityId", "in", ids.length ? ids : ["_none_"])
             if (term) query = query.condition(cf().makeCondition("returnId", "like", like(term)).ignoreCase())
-            const options = Array.from(query.orderBy("-returnId").limit(choiceLimit).list()).map(row => ({
+            const options = Array.from(query.orderBy("-entryDate,-returnId").limit(choiceLimit).list()).map(row => ({
                 value: row.returnId,
                 label: "Return " + row.returnId
             }))
@@ -631,7 +631,7 @@ function supplierReceiving(p) {
     ])
     if (organizations)
         orderQuery = orderQuery.condition("customerPartyId", "in", organizations.length ? organizations : ["_none_"])
-    const parts = Array.from(orderQuery.orderBy("-orderId").limit(50).list())
+    const parts = Array.from(orderQuery.orderBy("-lastUpdatedStamp,-orderId").limit(50).list())
     const statuses = namesOf(
         "moqui.basic.StatusItem",
         "statusId",
@@ -669,9 +669,9 @@ function supplierReceiving(p) {
     const shipmentIds = Array.from(
         find("mantle.shipment.ShipmentAndRouteSegment", {fromPartyId: partyId, shipmentTypeEnumId: "ShpTpPurchase"})
             .condition("destinationFacilityId", ids ? "in" : "is-not-null", ids ? (ids.length ? ids : ["_none_"]) : null)
-            .selectField("shipmentId")
+            .selectField("shipmentId,entryDate")
             .distinct(true)
-            .orderBy("-shipmentId")
+            .orderBy("-entryDate,-shipmentId")
             .limit(20)
             .list()
     ).map(row => row.shipmentId)
@@ -685,7 +685,7 @@ function supplierReceiving(p) {
     if (organizations)
         returnQuery = returnQuery.condition("customerPartyId", "in", organizations.length ? organizations : ["_none_"])
     const returnStatuses = new Map()
-    const returnRows = Array.from(returnQuery.orderBy("-returnId").limit(50).list()).map(row => {
+    const returnRows = Array.from(returnQuery.orderBy("-entryDate,-returnId").limit(50).list()).map(row => {
         if (!returnStatuses.has(row.statusId))
             returnStatuses.set(row.statusId, one("moqui.basic.StatusItem", {statusId: row.statusId}))
         return {

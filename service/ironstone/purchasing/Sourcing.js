@@ -348,7 +348,7 @@ function findQuotes(p) {
         .condition("customerPartyId", "in", buyers.length ? buyers : ["_NA_"])
         .condition("vendorPartyId", "not-in", internal)
         .condition("statusId", "in", definition.statuses)
-        .orderBy("-orderId")
+        .orderBy("-entryDate,-orderId")
         .limit(readLimit + 1)
     if (!blank(p.vendorPartyId)) query = query.condition("vendorPartyId", String(p.vendorPartyId))
     if (!blank(p.requestId)) {
