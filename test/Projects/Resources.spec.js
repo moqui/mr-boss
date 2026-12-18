@@ -196,6 +196,17 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         // Staff as joe.developer, who may open the candidates without the rate or staffing, in tui: the screen's own tui template
         // (fitText's render-mode tui text) is exercised, and the list's columns are read from the terminal's formList node
         const joeStaff = as("joe.developer", () => render("apps/Projects/Resources/Allocations/Staff", { workEffortAllocationId: placeholder }, "tui"))
+        // Big-Reviews1 (Easy-Wins C2-7): the candidates' qualification, People's answer: john.doe's People reach gets it, joe's
+        // none gets no state and no error (with artifact authorization off, as the screen's own call needs none: People's check
+        // is the service's)
+        const qualified = (user) => as(user, () => sys(() => {
+            const out = call("ironstone.projects.ResourceServices.get#StaffCandidates", { workEffortAllocationId: placeholder }) || {}
+            const errors = ec.message.getErrorsString()
+            ec.message.clearErrors()
+            return { shown: !!out.qualificationsShown, states: Array.from(out.candidateList || []).filter((one) => one.qualificationText).length, errors }
+        }))
+        const johnQualified = qualified("john.doe")
+        const joeQualified = qualified("joe.developer")
         const edit = render("apps/Projects/Resources/Allocations/EditAllocation", {})
         const tabs = {}
         for (const tab of ["Overview", "Allocations", "WorkItems", "Time", "Capacity"]) tabs[tab] = render(`apps/Projects/Resources/PersonDetail/${tab}`, { partyId: "EX_PRJ_ANA" })
@@ -212,9 +223,13 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         const bob = as("bob.developer", () => render("apps/Projects/Resources/PersonDetail", { partyId: "EX_PRJ_ANA" }))
         const unrelated = as("bob.developer", () => render("apps/Projects/Resources/PersonDetail", {partyId:"BOSS_RESOURCE_UNSHARED"}))
         const bobAccess=as("bob.developer",()=>sys(()=>call("ironstone.projects.ResourceServices.get#PersonAccess",{partyId:"EX_PRJ_ANA"})))
-        return { requested, staff, joeStaff, edit, tabs, joeTime, bob, unrelated, bobAccess }
+        return { requested, staff, joeStaff, edit, tabs, joeTime, bob, unrelated, bobAccess, johnQualified, joeQualified }
     },
-    then({ requested, staff, joeStaff, edit, tabs, joeTime, bob, unrelated, bobAccess }) {
+    then({ requested, staff, joeStaff, edit, tabs, joeTime, bob, unrelated, bobAccess, johnQualified, joeQualified }) {
+        johnQualified.shown == true && johnQualified.states > 0 && johnQualified.errors == ""
+        joeQualified.shown == false && joeQualified.states == 0 && joeQualified.errors == ""
+        staff.output.includes("Qualification")
+        !joeStaff.output.includes('"title":"Qualification"')
         requested.status == 200
         !requested.broken
         requested.output.includes("Requested · 2")
