@@ -295,6 +295,8 @@ feature("the settings reads: readiness, the queue tree and the teams, a team's c
         // P4: the Support team's working hours, which its queue's clocks count on
         teams.find(row => row.teamPartyId == ids.supportTeamId).hoursText == "Mon-Fri 09:00-17:00 (America/Chicago)"
         settings.readiness.find(row => row.key == "levels").ready
+        // Big-Reviews1 6.11 (C2-5): the organization's case tags for CaseTags, the five defaults before any is used
+        settings.tags.map(row => row.tagCode).includes("RtgVip") && settings.tags.every(row => row.stateText)
     }
 })
 

@@ -275,6 +275,18 @@ function serviceSettings(p) {
             : null,
         caseWorkflowId,
         types,
+        // Big-Reviews1 6.11 (C2-5): the organization's case tags, the retired ones too (Mantle's RecordTags.js definitions)
+        tags: ec.resource
+            .script("component://mr-mantle/service/mantle/record/RecordTags.js")
+            .definitions(organizationPartyId)
+            .map(row => ({
+                recordTagDefinitionId: row.recordTagDefinitionId,
+                tagCode: row.tagCode,
+                description: row.description,
+                sequenceNum: row.sequenceNum != null ? String(row.sequenceNum) : "",
+                retired: !!row.retiredDate,
+                stateText: row.retiredDate ? "Retired " + dayText(row.retiredDate) : "In use"
+            })),
         mappings,
         transitions,
         readiness,
