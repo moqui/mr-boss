@@ -526,14 +526,18 @@ function scheduleFixture(prefix) {
                     find("mantle.work.production.WorkEffortAndProduction", {rootWorkEffortId: runId}).list()
                 ).sort((a, b) => Number(a.operationSequenceNum) - Number(b.operationSequenceNum))
                 system(() =>
-                    placement.forEach(([facilityId, from, thru], i) =>
+                    placement.forEach(([facilityId, from, thru], i) => {
+                        const workEffortId = children[i].workEffortId
                         invoke("update#mantle.work.effort.WorkEffort", {
-                            workEffortId: children[i].workEffortId,
-                            workCenterFacilityId: facilityId,
+                            workEffortId,
                             estimatedStartDate: from,
                             estimatedCompletionDate: thru
                         })
-                    )
+                        invoke("update#mantle.work.production.ProductionOperation", {
+                            workEffortId,
+                            workCenterFacilityId: facilityId
+                        })
+                    })
                 )
                 return {
                     runId,

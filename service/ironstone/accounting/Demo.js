@@ -2087,7 +2087,7 @@ function overdueReceivable(currency, invoiceId, customerPartyId, amount, daysOve
         String(dueAt.getUTCMonth() + 1).padStart(2, "0"),
         String(dueAt.getUTCDate()).padStart(2, "0")
     ].join("-")
-    policy.call("update#mantle.account.invoice.Invoice", {invoiceId, dueDate: policy.dayStartOf(dueDay, organizationPartyId)})
+    policy.call("update#mantle.account.invoice.Invoice", {invoiceId, dueDate: dueDay})
     for (const row of policy.rows("mantle.account.invoice.InvoiceDueSchedule", {invoiceId}))
         policy.call("update#mantle.account.invoice.InvoiceDueSchedule", {
             invoiceId,

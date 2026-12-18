@@ -194,7 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                             in-map="{productId:amendProductId, statusId:'WeApproved,WeInProgress,WeOnHold', pageSize:50}"/>
                 </if>
                 <set field="amendRunRows" from="(amendRuns?.orderRows || []).filter((row) =&gt; !productBomId ||
-                        ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', row.workEffortId).one()?.productBomId == productBomId)"/>
+                        ec.entity.find('mantle.work.production.ProductionRun').condition('workEffortId', row.workEffortId).one()?.productBomId == productBomId)"/>
                 <set field="canRequestAmendment" from="!!(manufacturingContext?.capabilities?.plan || manufacturingContext?.capabilities?.methodEdit)"/>
                 <set field="amendLink" from="manufacturingContext?.sharedLinks?.['WorkOrders/WorkOrderDetail/Changes'] || ''"/>
                 <set field="amendDate" from="rightDate || manualRightDate || ''"/>

@@ -489,7 +489,7 @@ along with this software (see the LICENSE.md file). If not, see
                     kindText: L(kindLabels[entry.kind]), projectText: entry.projectIds.map(projectName).join(', '), projectIds: entry.projectIds,
                     fromName: nameOf(inv.fromPartyId), toName: nameOf(inv.toPartyId), invoiceDate: invoiceMillis,
                     dateText: invoiceDays[inv.invoiceId]?.invoiceDay || (invoiceMillis == null ? '' : ec.l10n.format(new Date(invoiceMillis), 'MMM d, yyyy')),
-                    dueText: invoiceDays[inv.invoiceId]?.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(inv.dueDate, 'MMM d, yyyy')), overdue: overdue,
+                    dueText: invoiceDays[inv.invoiceId]?.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(inv.dueDate, 'MMM d, yyyy', null, 'UTC')), overdue: overdue,
                     totalText: ec.l10n.formatCurrency(toDecimal(inv.invoiceTotal ?? 0), uom), unpaidText: ['InvoiceCancelled'].includes(inv.statusId) ? '' : ec.l10n.formatCurrency(unpaidOf(inv), uom),
                     statusId: inv.statusId, statusLabel: overdue ? statusOf(inv.statusId) + ' · ' + L('Overdue') : statusOf(inv.statusId),
                     statusColor: overdue ? 'negative' : (colors[inv.statusId] || 'grey-8'), description: inv.description || ''}
@@ -627,7 +627,7 @@ along with this software (see the LICENSE.md file). If not, see
                     statusId: status, statusLabel: statusOf(status), isDraft: isDraft, isClient: isClient, overdue: overdue,
                     fromPartyId: inv.fromPartyId, fromName: nameOf(inv.fromPartyId), toPartyId: inv.toPartyId, toName: nameOf(inv.toPartyId),
                     invoiceDateText: calendarDays.invoiceDay || day(inv.invoiceDate), invoiceDateValue: calendarDays.invoiceDay || (inv.invoiceDate == null ? '' : ec.l10n.format(inv.invoiceDate, 'yyyy-MM-dd')),
-                    dueDateText: calendarDays.dueDay || day(inv.dueDate), termText: term ? (term.description || term.settlementTermId) : '', settlementTermId: inv.settlementTermId || '',
+                    dueDateText: calendarDays.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(inv.dueDate, 'MMM d, yyyy', null, 'UTC')), termText: term ? (term.description || term.settlementTermId) : '', settlementTermId: inv.settlementTermId || '',
                     referenceNumber: inv.referenceNumber || '', description: inv.description || '', invoiceMessage: inv.invoiceMessage || '',
                     currencyUomId: uom, totalText: money(total), unpaidText: money(unpaid), paidText: money(total.subtract(unpaid)),
                     hoursText: hoursText(clientView ? shownEntries.reduce((sum, entry) => sum.add(entry.hours), toDecimal(0)) : (time.hours ?? toDecimal(0))),
@@ -1322,7 +1322,7 @@ along with this software (see the LICENSE.md file). If not, see
                 dueText: day(share.dueDate), statusText: statusOf(share), statusColor: share.billed ? 'positive' : share.due ? 'warning' : share.awaiting ? 'info' : 'grey-7',
                 due: share.due, invoiceUrl: share.invoiceId ? '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(share.invoiceId) : null}))
             const invoiceRow = (inv) => ({invoiceId: inv.invoiceId, url: '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(inv.invoiceId),
-                partyName: inv.kind === 'client' ? inv.toName : inv.fromName, dateText: invoiceDays[inv.invoiceId]?.invoiceDay || day(inv.invoiceDate), dueText: invoiceDays[inv.invoiceId]?.dueDay || day(inv.dueDate), statusText: inv.statusText,
+                partyName: inv.kind === 'client' ? inv.toName : inv.fromName, dateText: invoiceDays[inv.invoiceId]?.invoiceDay || day(inv.invoiceDate), dueText: invoiceDays[inv.invoiceId]?.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(String(Number(inv.dueDate)), 'MMM d, yyyy', null, 'UTC')), statusText: inv.statusText,
                 statusId: inv.statusId, totalText: cash(inv.total, inv.currencyUomId), unpaidText: cash(inv.unpaid, inv.currencyUomId)})
             const lineRows = Array.from(sm.lineList || []).map((line) => ({orderId: line.orderId, orderItemSeqId: line.orderItemSeqId, description: line.description || line.orderId,
                 url: '/qapps/Projects/Billing/OrderDetail?orderId=' + encodeURIComponent(line.orderId), statusText: line.orderStatusText, totalText: cash(line.total, line.currencyUomId),

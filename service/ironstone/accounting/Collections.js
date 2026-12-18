@@ -412,7 +412,7 @@ const sources = {
             query = query.condition(ec.entity.conditionFactory.makeCondition("invoiceId", "like", "%" + term + "%").ignoreCase())
         return array(query.orderBy("dueDate").limit(50).list()).map(row => ({
             value: row.invoiceId,
-            label: row.invoiceId + " · " + stampDay(row.dueDate, org) + " · " + money(row.unpaidTotal, row.currencyUomId)
+            label: row.invoiceId + " · " + policy.lib.calendarDateText(row.dueDate) + " · " + money(row.unpaidTotal, row.currencyUomId)
         }))
     },
     // SEC-BOS-92: the organization's receivables to a receivables reader, its bills to a payables reader (both to a reports

@@ -691,7 +691,7 @@ const searchFinds = [
     {
         kind: "orderChange",
         query: (userScope, condition) =>
-            find("mantle.request.Request")
+            find("mantle.order.RequestAndOrderChange")
                 .condition("requestTypeEnumId", "RqtOrderChange")
                 .condition(condition(["requestId", "requestName", "orderId"]))
                 .selectField("requestId")
