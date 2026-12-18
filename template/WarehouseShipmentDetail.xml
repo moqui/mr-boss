@@ -77,7 +77,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="['ShipShipped', 'ShipDelivered'].includes(outbound.statusId) &amp;&amp; !outbound.dropShip"
                                 disable-condition="!warehouse.capabilities.unship"
                                 disable-message="Taking a shipment back is the Warehouse administrator's">
-                            <label type="p" text="Only the shipment's status goes back a step. Its invoice, the carrier's label and the Shipped email the customer got stay as they were; shipping it again sends that email and the EDI ship notice again."/>
+                            <label type="p" condition="!unshipDelivered"
+                                    text="Only the shipment's status goes back to packed. Its invoice, the carrier's label, the Shipped email the customer got and the EDI ship notice stay as they were. Shipping it again sends the EDI ship notice again, and the Shipped email only if none was sent."/>
+                            <label type="p" condition="unshipDelivered"
+                                    text="Only the shipment's status goes back to shipped. Its invoice, the carrier's label, the emails the customer got, the EDI ship notice and the review requests stay as they were, and nothing is sent now. Delivering it again sends no Delivered email and asks for no reviews."/>
                             <form-single name="UnshipShipment" transition="unshipShipment"
                                     map="{shipmentId:shipmentId, operationKey:unshipOperationKey}">
                                 <field name="shipmentId">
