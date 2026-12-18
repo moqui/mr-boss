@@ -256,7 +256,7 @@ feature(
 
 // Big-Reviews1 6.11 (Easy-Wins B-7): Log call from a call files its time and, when asked, its live transcript, only for a host
 // of the call; another Sales user, no participant, is refused the call; a summary with no model set up files nothing
-feature("Log call from a call files the host's transcript on the deal; no participant is refused; no model, no summary", {
+feature("Log call files a call host's transcript on the deal; a member or a stranger is refused; no model, no summary", {
     when() {
         const S = "BOSS_SAL_SPEC_CALL"
         const at = seconds => new Date(Date.now() + seconds * 1000)
@@ -277,6 +277,14 @@ feature("Log call from a call files the host's transcript on the deal; no partic
                 callSessionId: S,
                 userId: rep,
                 roleEnumId: "CprHost",
+                admissionStatusId: "CasAdmitted"
+            })
+            // sales.rep2 was in the call, a member and not its host
+            make("moqui.call.CallParticipant", {
+                callParticipantId: S + "_M",
+                callSessionId: S,
+                userId: ec.entity.find("moqui.security.UserAccount").condition("username", users.rep2).one().userId,
+                roleEnumId: "CprMember",
                 admissionStatusId: "CasAdmitted"
             })
             make("moqui.call.CallCaptions", {callSessionId: S, transcriptStartedDate: at(-180)})
@@ -324,11 +332,13 @@ feature("Log call from a call files the host's transcript on the deal; no partic
             values,
             filed,
             body,
-            stranger: run(users.rep2, "log#Call", log("transcript")),
-            summary: run(users.rep, "log#Call", log("summary"))
+            member: run(users.rep2, "log#Call", log("transcript")),
+            stranger: run(users.manager, "log#Call", log("transcript")),
+            summary: run(users.rep, "log#Call", Object.assign(log("summary"), {summaryNoticeSeen: "Y"}))
         }
     },
-    then({values, filed, body, stranger, summary}) {
+    then({values, filed, body, member, stranger, summary}) {
+        member.error.includes("TRANSCRIPT_UNAVAILABLE")
         values.direction == "out" && values.durationMinutes == 2
         values.transcriptAvailable == true && values.summaryAvailable == false
         filed.error == ""

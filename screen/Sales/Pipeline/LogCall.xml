@@ -37,7 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 const out = ec.service.sync().name('ironstone.sales.ContextServices.log#Call').parameters({salesOpportunityId: salesOpportunityId || '',
                     summary: summary || null, direction: direction || null, durationMinutes: durationMinutes || null,
-                    voicemailId: voicemailId || null, callSessionId: callSessionId || null, attach: attach || null}).call() || {}
+                    voicemailId: voicemailId || null, callSessionId: callSessionId || null, attach: attach || null,
+                    summaryNoticeSeen: summaryNoticeSeen || null}).call() || {}
                 ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId, url: out.url,
                     messageInfos: [{type: 'success', link: out.url, linkText: ec.l10n.localize('Open'), message: out.message}]})
             ]]></script>
@@ -69,6 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
         <form-single name="LogCall" transition="logCall" map="callValues" focus-field="salesOpportunityId">
             <field name="voicemailId"><default-field><hidden/></default-field></field>
             <field name="callSessionId"><default-field><hidden/></default-field></field>
+            <!-- the summary option names where a summary is made: choosing it is seeing that -->
+            <field name="summaryNoticeSeen" from="summaryOptionText ? 'Y' : ''"><default-field><hidden/></default-field></field>
             <field name="salesOpportunityId">
                 <default-field title="Lead or opportunity">
                     <drop-down allow-empty="false" current-description="${fromCall?.dealLabel || ''}">

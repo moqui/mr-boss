@@ -416,7 +416,8 @@ function logCall(p) {
                 .parameters({
                     callSessionId: p.callSessionId,
                     summary: p.attach === "summary",
-                    summaryNoticeSeen: p.attach === "summary"
+                    // the form says where a summary is made; a model outside the organization's servers needs that said
+                    summaryNoticeSeen: ["true", "Y"].includes(String(p.summaryNoticeSeen))
                 })
                 .disableAuthz()
                 .call()

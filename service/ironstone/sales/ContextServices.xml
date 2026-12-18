@@ -299,6 +299,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="voicemailId"/>
             <parameter name="callSessionId"/>
             <parameter name="attach"><description>transcript or summary, with callSessionId; nothing else is filed</description></parameter>
+            <parameter name="summaryNoticeSeen"><description>Y when the form told the user where the summary is made (required for a
+                summarize model that is not local)</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="communicationEventId"/>
