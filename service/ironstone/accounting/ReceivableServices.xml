@@ -161,6 +161,29 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="billingOperationKey" from="screenContext.billingOperationKey"/>
         </actions>
     </service>
+    <service verb="invite" noun="BillingContact" allow-remote="false">
+        <description>Invite a contact of a customer to the PASS Billing app of the organization's published site (Big-Reviews1 6.11,
+            Joins' Billing invitations), as Supplier360 invites a supplier's: Mantle's mantle.party.ExternalAccessServices.invite#Contact
+            with the app billing, which asks RECEIVABLE_EDIT in the organization (PERMISSION_DENIED), an outside organization
+            (PARTY_INVALID), a published site with the app (SITE_UNAVAILABLE) and an email (EMAIL_INVALID), and makes a PASS
+            invitation bound to Billing and the customer for that address, for 14 days. Redeeming it makes the account the
+            customer's contact (its invoices and statements in Billing), with no user group. The customer is one Customer360 shows
+            the user in the organization (RECORD_UNAVAILABLE otherwise). The link is answered once.</description>
+        <implements service="ironstone.accounting.AccessServices.define#Parameters"/>
+        <in-parameters>
+            <parameter name="customerPartyId" required="true"/>
+            <parameter name="emailAddress" required="true"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="invitationUrl"/>
+            <parameter name="expiresAt" type="Timestamp"/>
+        </out-parameters>
+        <actions>
+            <set field="invited" from="ec.resource.script('component://mr-boss/service/ironstone/accounting/Receivables.js').execute('inviteBilling', context)"/>
+            <set field="invitationUrl" from="invited.invitationUrl"/>
+            <set field="expiresAt" from="invited.expiresAt"/>
+        </actions>
+    </service>
     <service verb="get" noun="CustomerContext" allow-remote="false">
         <description>A customer of the organization for Customer360 (get#CustomerFinance, which leaves out the finance
             details the user may not read), with the screen's labels and key numbers. A customer that does not exist or

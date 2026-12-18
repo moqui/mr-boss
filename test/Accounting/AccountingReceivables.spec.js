@@ -454,3 +454,33 @@ feature("AR credits an issued invoice from its detail with authorization on; a r
         readerCredits.length == 0
     }
 })
+
+// Big-Reviews1 6.11 (Joins' Billing invitations): a customer's contact invited to Retail's Billing app (its published portal), as
+// Supplier360 invites a supplier's; in the Accounting organization, which has no portal, the AR clerk passes the permission and
+// meets the missing site, and a finance reader, without RECEIVABLE_EDIT, is refused for the permission
+feature("a customer's contact is invited to the Billing app; a finance reader is refused for RECEIVABLE_EDIT", {
+    when() {
+        const invite = "ironstone.accounting.ReceivableServices.invite#BillingContact"
+        const retail = {
+            organizationPartyId: "ORG_ZIZI_RETAIL",
+            customerPartyId: "JoeDist",
+            emailAddress: "billing@joesdist.example.com"
+        }
+        const own = {
+            organizationPartyId: ids.organizationPartyId,
+            customerPartyId: ids.customerPartyId,
+            emailAddress: "ap@acme.example.com"
+        }
+        return {
+            // as Customer360 calls it, under its screen grant: the service checks RECEIVABLE_EDIT and the customer itself
+            invited: helper.asUser("john.doe", () => helper.call(invite, retail), false, "ORG_ZIZI_RETAIL"),
+            clerk: helper.asUser("finance.ar", () => helper.refusal(invite, own)),
+            reader: helper.asUser("finance.read", () => helper.refusal(invite, own))
+        }
+    },
+    then({invited, clerk, reader}) {
+        invited.invitationUrl.includes("/Invitation?token=")
+        clerk.includes("SITE_UNAVAILABLE")
+        reader.includes("PERMISSION_DENIED")
+    }
+})

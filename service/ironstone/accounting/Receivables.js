@@ -452,7 +452,35 @@ function batchMessages(parameters) {
     })
 }
 
-const operations = {invoiceContext, invoices, billingQueue, customerContext, batchContext, batchOutput, batchMessages}
+// invite#BillingContact (Big-Reviews1 6.11, Joins' Billing invitations): a contact of a customer of the organization invited to
+// the PASS Billing app of its published site, as Supplier360 invites a supplier's (Mantle's invite#Contact, app billing, which
+// asks RECEIVABLE_EDIT in the organization and an outside organization). The customer is one Customer360 shows the user in the
+// organization (get#CustomerFinance), else RECORD_UNAVAILABLE.
+function inviteBilling(parameters) {
+    const context = customerContext(parameters)
+    if (!context.customerFound)
+        ec.resource
+            .script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
+            .denied("RECORD_UNAVAILABLE", "Customer " + (parameters.customerPartyId || "") + " is not available")
+    const invited = policy.call("mantle.party.ExternalAccessServices.invite#Contact", {
+        organizationPartyId: context.organizationPartyId,
+        app: "billing",
+        partyId: context.customerPartyId,
+        emailAddress: parameters.emailAddress
+    })
+    return {invitationUrl: invited.invitationUrl, expiresAt: invited.expiresAt}
+}
+
+const operations = {
+    invoiceContext,
+    invoices,
+    billingQueue,
+    customerContext,
+    batchContext,
+    batchOutput,
+    batchMessages,
+    inviteBilling
+}
 ;({
     execute: (operation, parameters) => {
         if (!operations[operation]) throw new Error("Unknown receivables screen operation " + operation)

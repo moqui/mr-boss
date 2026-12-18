@@ -512,6 +512,15 @@ Accounting's `find#Invoices` and `find#Bills` in the active organization, People
 Projects' `find#Projects`, Warehouse's `get#Shipments` and `get#Receipts`. A caller id can be faked, so a faked number brings up
 only what the user may read anyway (Big-Reviews1 6.11, D-10).
 
+**Billing invitations from Customer360.** In Accounting's context, More › Invite to the Billing app (`inviteBillingContact`,
+`template/AccountingBillingInvite.xml`, shown to an `arEdit` user) calls `ReceivableServices.invite#BillingContact`, which takes
+only a customer Customer360 shows the user in the organization (`get#CustomerFinance`; `RECORD_UNAVAILABLE` otherwise) and
+calls Mantle's `invite#Contact` with the app `billing`, which asks `RECEIVABLE_EDIT` in the organization, an outside
+organization and a published site with the app, as Supplier360's invitation does for the Supplier app. The invitation is
+bound to Billing, the organization and the customer for the address given, for 14 days, and gives the redeeming account the
+customer's contact grant, no user group. Its link is shown once, in an `ai-opt-out` section on the page after the redirect,
+never in a message (Big-Reviews1 6.11).
+
 ## Products
 
 `mr-boss/screen/Products.xml` is the root: `BOSS_PRODUCTS` holds an ALLOW with `MANTLE_USER_ORG` and `MANTLE_PRIVATE_CONTACT`, and `ADMIN` and `BOSS_PRODUCTS_ADMIN` an ALWAYS with `MANTLE_ACTIVE_ORG` (`BossSetupData01GroupsAndLaunchers.xml:285-291`); the service group `BOSS_PRODUCTS_SERVICES` gives the launcher an ALLOW with the same two sets (`BossSetupData01GroupsAndLaunchers.xml:294-312`, [Row isolation](#row-isolation)). Prices (`BossSetupData01GroupsAndLaunchers.xml:312-349`), SupplierPrices (`BossSetupData01GroupsAndLaunchers.xml:350-366`), Settings (`BossSetupData01GroupsAndLaunchers.xml:367-374`), PriceLists and PriceExplain (`BossSetupData03CommonsAndPermissions.xml:246-248`), the cost screens (`BossSetupData03CommonsAndPermissions.xml:299-304`) and BulkPrice (`BossSetupData03CommonsAndPermissions.xml:221`) deny the launcher and open to the role groups, whose permissions are `PRICE_VIEW`, `PRICE_EDIT`, `SUPPLIER_PRICE_VIEW`, `SUPPLIER_PRICE_EDIT`, `PRODUCT_COST_VIEW`, `PRODUCT_COST_ESTIMATE`, `PRODUCT_COST_APPROVE` and `PRODUCT_CATALOG_ADMIN` (`BossSetupData03CommonsAndPermissions.xml:348-366`); each of those ALWAYS rows carries the root's filter sets. `mantle.product.ProductServices.get#CatalogOwnerScope` (`ProductServices.xml:204-209`) gives the caller's own organizations and `_NA_`, from their memberships, so every catalog reader reads a shared product and only a system administrator writes one (`ironstone/products/CatalogServices.xml:99-115`, `mantle/product/CatalogPolicy.js:30-37`); product writes keep the owner in the user's organizations and refuse an owner change (`CatalogRecords.js:66-75`). `appRoot` is set in always-actions (`Products.xml:20`) and a screen parameter takes the context value first.

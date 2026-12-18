@@ -91,6 +91,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- Sales P13 (owner contract): Invite to Sales in Sales' context (template/SalesInvite.xml) -->
     <transition-include name="inviteSalesContact" location="component://mr-boss/template/SalesInvite.xml"/>
+    <!-- Big-Reviews1 6.11 (Joins' Billing invitations): Invite to the Billing app in Accounting's context (template/AccountingBillingInvite.xml) -->
+    <transition-include name="inviteBillingContact" location="component://mr-boss/template/AccountingBillingInvite.xml"/>
     <subscreens default-item="Contact" always-use-full-path="true">
         <conditional-default condition="appRoot == 'CustomerService'" item="ServiceOverview"/>
         <conditional-default condition="appRoot == 'Sales'" item="SalesOverview"/>
@@ -172,10 +174,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="${sharedLinks['Receivables/Invoices']}"
                                         text="Customer invoices"
                                         parameter-map="customerLinkParameters"/>
+                                <section-include name="AccountingBillingInvite" location="component://mr-boss/template/AccountingBillingInvite.xml"/>
                             </button-menu>
                         </container>
                     </container>
                 </container>
+                <section-include name="AccountingBillingInviteShown" location="component://mr-boss/template/AccountingBillingInvite.xml"/>
                 <label type="p"
                         style="text-warning"
                         condition="customerDetail.incomplete"
