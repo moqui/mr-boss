@@ -101,6 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
                 screen="Accounting/Payables/PaymentRunDetail" sequence="62"/>
         <assist-prompt label="What does this bill need?" text="What stands between this bill and payment: approval, holds, match and budget?"
                 screen="Accounting/Payables/BillDetail" sequence="63"/>
+        <!-- Big-Reviews1 6.11 (Easy-Wins D-10): the caller's Accounting records the user reads, in Comms' ring bar and call -->
+        <call-context name="boss.accounting" service="ironstone.accounting.HomeServices.get#CallContext"/>
     </shell-providers>
     <widgets>
         <subscreens-panel id="accounting-panel" type="popup"/>

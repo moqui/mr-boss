@@ -785,7 +785,7 @@ function operationLinks() {
     }
 }
 // get#CallContext (Comms' ring bar and call, design §1.4): the caller's open store orders and carts in the user's stores,
-// the caller found by the number's last seven digits among current telephone numbers (as Customer Service's provider);
+// the caller found by the number among current telephone numbers (CallerParties.js);
 // nothing for a user without the order read.
 function callContext(p) {
     const recordList = []
@@ -793,25 +793,8 @@ function callContext(p) {
     if (digits.length < 7 || !ec.user.userId) return {contactList: [], recordList}
     const userScope = scope()
     if (!userScope.read || !userScope.capabilities.orderView) return {contactList: [], recordList}
-    const factory = ec.entity.conditionFactory
-    const last7 = digits.slice(-7)
-    const written = [last7, ...["-", " ", "."].map(separator => last7.slice(0, 3) + separator + last7.slice(3))]
-    const partyIds = Array.from(
-        new Set(
-            Array.from(
-                find("mantle.party.contact.PartyContactMechTelecomNumber")
-                    .condition(
-                        factory.makeCondition(
-                            written.map(form => factory.makeCondition("contactNumber", "like", "%" + form + "%")),
-                            "or"
-                        )
-                    )
-                    .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-                    .limit(60)
-                    .list()
-            ).map(row => row.partyId)
-        )
-    )
+    // the parties of the number: CallerParties.js's lookup, which every app's call context shares (Big-Reviews1 6.11, D-10)
+    const partyIds = ec.resource.script("component://mr-boss/service/ironstone/shared/CallerParties.js").partiesOfNumber(p.number)
     if (!partyIds.length) return {contactList: [], recordList}
     const found = call("mantle.order.StoreOperationsServices.get#StoreCallRecords", {partyIds})
     for (const record of Array.from(found.records || [])) {

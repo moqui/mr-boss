@@ -386,4 +386,16 @@ along with this software (see the LICENSE.md file). If not, see
                 tone: 'positive', url: '/qapps/Commons/People/SelfService', title: inRow.organizationName + ': ' + inRow.stateText, refreshInSeconds: 900})
         ]]></script></actions>
     </service>
+    <service verb="get" noun="CallContext" allow-remote="false" read-only="true">
+        <implements service="org.moqui.comms.ProviderInterfaces.call#Context"/>
+        <description>People's call-context provider (People.xml shell-providers; Big-Reviews1 6.11, D-10): for the number ringing,
+            the person it is, as People's record-lookup (lookup#Records info) admits them to the user: their public work identity and their Employee360 link, never pay or private detail, each with its People link; at most 20 (ironstone/shared/CallContexts.js, the callers by
+            ironstone/shared/CallerParties.js). A caller id can be faked, so it answers only what the user reads anyway. Comms' own
+            provider answers the contacts.</description>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/shared/CallContexts.js').execute('people', context)"/>
+            <set field="contactList" from="found.contactList"/>
+            <set field="recordList" from="found.recordList"/>
+        </actions>
+    </service>
 </services>

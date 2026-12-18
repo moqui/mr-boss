@@ -1,7 +1,8 @@
 /* This software is in the public domain under CC0 1.0 Universal plus a Grant of Patent License. */
 // Who a ringing number is, for an app's call-context provider (org.moqui.comms.ProviderInterfaces.call#Context): the parties with a
 // current phone number like it (its last seven digits in the stored number, checked against the whole number when it has a
-// country code), as Sales', Marketing's and Maintenance's call contexts read them, under the caller's entity filters; and the
+// country code), as every app's call context reads them (Purchasing, Sales, Marketing, Maintenance, Commerce, and Accounting, People,
+// Projects and Warehouse through CallContexts.js; Big-Reviews1 6.11, D-10), under the caller's entity filters; and the
 // organizations those parties are a current contact, employee, agent or representative of. A caller id can be faked: a provider
 // answers only records the user may read anyway, through the app's own find.
 const callerRelationships = ["PrtContact", "PrtEmployee", "PrtAgent", "PrtRepresentative"]

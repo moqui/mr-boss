@@ -199,3 +199,38 @@ feature("a custom group with PROJECT_MANAGE and TIME_ENTRY_RATE, not BOSS_PROJEC
         plain.withMoney === false
     },
 })
+
+// Big-Reviews1 6.11 (Easy-Wins D-10): Projects' call context, through CallerParties.js, when ACME rings: a Projects user is shown
+// ACME's active project; a Warehouse user, who has no Projects, is shown none of it (a caller id can be faked: the provider answers
+// only what the user reads anyway)
+feature("a client's call shows a Projects user the client's active projects and a user without Projects none", {
+    when() {
+        sys(() =>
+            call("mantle.party.ContactServices.create#TelecomNumber", {
+                partyId: "ORG_ACME",
+                countryCode: "1",
+                areaCode: "801",
+                contactNumber: "777-0391",
+                contactMechPurposeId: "PhoneWork"
+            })
+        )
+        // as the shell asks them (the call is the system's; each provider runs as its app, authorization on, as the user)
+        const ask = username =>
+            as(username, () =>
+                sys(() => call("org.moqui.ui.ShellServices.call#Providers", {hook: "call-context", parameters: {number: "+18017770391"}}))
+            )
+        const projects = answer =>
+            Array.from(answer.results || [])
+                .filter(result => result.sourceId === "boss.projects")
+                .flatMap(result => Array.from(result.recordList || []))
+        const admin = ask("john.doe")
+        // the four providers of D-10 answer without failing (Accounting, People and Warehouse find nothing of ACME's)
+        const failed = Array.from(admin.failedParts || []).map(part => part.sourceId)
+        return {projectsUser: projects(admin), warehouseUser: projects(ask("warehouse.receive")), failed}
+    },
+    then({projectsUser, warehouseUser, failed}) {
+        projectsUser.some(row => row.url.includes("/qapps/Projects/Projects/ProjectDetail?workEffortId="))
+        warehouseUser == []
+        !failed.some(sourceId => ["boss.projects", "boss.accounting", "boss.people", "boss.warehouse"].includes(sourceId))
+    }
+})

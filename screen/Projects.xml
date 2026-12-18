@@ -98,6 +98,8 @@ along with this software (see the LICENSE.md file). If not, see
                 screen="Projects/Time/TimesheetDetail" sequence="60"/>
         <!-- Big-Reviews1 6.3 (Easy-Wins A1-7): the running timer's chip in the app bar, on every screen, to My time -->
         <shell-indicator name="boss.projectsTimer" service="ironstone.projects.TimeServices.get#TimerIndicator" sequence="30"/>
+        <!-- Big-Reviews1 6.11 (Easy-Wins D-10): the caller's Projects records the user reads, in Comms' ring bar and call -->
+        <call-context name="boss.projects" service="ironstone.projects.ProjectServices.get#CallContext"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="projects-panel" type="popup"/></widgets>

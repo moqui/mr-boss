@@ -149,32 +149,8 @@ function lookup(p) {
 }
 
 // ===== call-context =====
-// The parties a number belongs to (the last seven digits, then the whole number), as Customer Service's call context finds them.
-function partiesOfNumber(number) {
-    const wanted = String(number || "").replace(/[^0-9+]/g, "")
-    const digits = wanted.replace(/\D/g, "")
-    if (digits.length < 7) return []
-    const factory = ec.entity.conditionFactory
-    const last7 = digits.slice(-7)
-    const written = [last7, ...["-", " ", "."].map(separator => last7.slice(0, 3) + separator + last7.slice(3))]
-    const partyIds = new Set()
-    for (const row of find("mantle.party.contact.PartyContactMechTelecomNumber")
-        .condition(
-            factory.makeCondition(
-                written.map(form => factory.makeCondition("contactNumber", "like", "%" + form + "%")),
-                "or"
-            )
-        )
-        .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-        .limit(60)
-        .list()) {
-        const local = String(row.areaCode || "") + String(row.contactNumber || "")
-        const countryCode = String(row.countryCode || "").replace(/\D/g, "")
-        const e164 = countryCode ? "+" + countryCode + local.replace(/\D/g, "") : null
-        if (!e164 || e164 === wanted || e164.replace(/\D/g, "").endsWith(digits.slice(-10))) partyIds.add(row.partyId)
-    }
-    return Array.from(partyIds)
-}
+// The parties of the ringing number: CallerParties.js's lookup, which every app's call context shares (Big-Reviews1 6.11, D-10).
+const {partiesOfNumber} = ec.resource.script("component://mr-boss/service/ironstone/shared/CallerParties.js")
 const isInternal = partyId => !!one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"})
 // The caller's parties who are colleagues: a person who is an employee or agent of one of the internal organizations (the user's
 // call of Nov 12, review R4). A colleague's call brings up their own work, not their organization's.

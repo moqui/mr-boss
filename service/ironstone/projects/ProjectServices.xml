@@ -1697,4 +1697,16 @@ along with this software (see the LICENSE.md file). If not, see
             message = ec.resource.expand('${title} linked to the project', '', {title})
         ]]></script></actions>
     </service>
+    <service verb="get" noun="CallContext" allow-remote="false" read-only="true">
+        <implements service="org.moqui.comms.ProviderInterfaces.call#Context"/>
+        <description>Projects's call-context provider (Projects.xml shell-providers; Big-Reviews1 6.11, D-10): for the number ringing,
+            the active projects of the client it is, or of the organization a contact who rings speaks for, among those find#Projects shows the user, each with its Projects link; at most 20 (ironstone/shared/CallContexts.js, the callers by
+            ironstone/shared/CallerParties.js). A caller id can be faked, so it answers only what the user reads anyway. Comms' own
+            provider answers the contacts.</description>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/shared/CallContexts.js').execute('projects', context)"/>
+            <set field="contactList" from="found.contactList"/>
+            <set field="recordList" from="found.recordList"/>
+        </actions>
+    </service>
 </services>
