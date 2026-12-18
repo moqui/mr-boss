@@ -18,7 +18,9 @@ customer; a note stays internal. Never send for the user: draft the reply and le
 3. On the Conversation tab choose Send message (not Log or Note), and `set` the message body with a draft that answers
    the customer's last message in plain words: what was found, what happens next and when.
 4. Leave out internal notes, other customers, staff names the customer does not know, costs and supplier details.
-5. Do not press Send. Tell the user the reply is drafted and that they review it and send it themselves.
+5. Do not press Send. Tell the user the reply is drafted and that they review it and send it themselves. When you wrote the
+   reply as your answer instead, offer "Use as reply": it saves the answer as their reply draft on the case, which they
+   open in Compose, change and send.
 
 ## After
 If the reply asks the customer for something, offer to move the case to Waiting for customer (More › the move), which

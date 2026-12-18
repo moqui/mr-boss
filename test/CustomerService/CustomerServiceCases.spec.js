@@ -498,3 +498,27 @@ feature("Log as note files an Assist answer on the agent's case, and not on anot
         !otherNotes.some(body => String(body).includes("not theirs"))
     }
 })
+
+// Big-Reviews1 6.11 (Easy-Wins B-6): Use as reply saves an Assist answer as the agent's reply draft on their case, escaped and
+// never sent, and refuses another organization's case with the same parameters
+feature("Use as reply drafts an answer to the case's customer and sends nothing; another organization's case is refused", {
+    when() {
+        const replyText = "Assist: <b>the thermostat</b> ships tomorrow"
+        const parameters = requestId => ({appRoot: "CustomerService", requestId, replyText})
+        const drafted = asUser(users.agent, () => ({
+            out: invoke("ironstone.customerservice.ReplyServices.draft#CaseReply", parameters(ids.thermostatCaseId)),
+            refused: refusal("ironstone.customerservice.ReplyServices.draft#CaseReply", parameters(ids.otherCaseId))
+        }))
+        const draft = system(() =>
+            ec.entity.find("moqui.basic.email.EmailMessage").condition("emailMessageId", drafted.out.emailMessageId).one()
+        )
+        return {drafted, draft}
+    },
+    then({drafted, draft}) {
+        drafted.out.composeUrl.includes("recordId=" + ids.thermostatCaseId)
+        draft.statusId == "ES_DRAFT"
+        draft.emailAccountId == ids.serviceMailAccountId
+        draft.body.includes("&lt;b&gt;the thermostat&lt;/b&gt; ships tomorrow")
+        drafted.refused.includes("RECORD_UNAVAILABLE") || drafted.refused.includes("not available")
+    }
+})

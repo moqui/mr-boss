@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- UseAsReply (Big-Reviews1 6.11, Easy-Wins B-6): the root's response-action opens it in the shell's quick-create frame from an
+    Assist answer on a case's page (CaseDetail, a mantle.request.Request), with the page's record (entityName, recordId) and the
+    answer's text in replyText. Save as draft makes it the agent's reply draft on the case (ReplyServices draft#CaseReply: a case
+    they may change, a mail draft in their Drafts to the case's contact, else its customer), and the page then offers to open it
+    in Compose with the case as its record, where the agent edits and sends it. Nothing is sent from here; the answer's text
+    never goes in a URL. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Use as reply" default-menu-include="false">
+    <parameter name="entityName"/>
+    <parameter name="recordId"/>
+    <parameter name="emailMessageId"/>
+    <transition name="draftReply">
+        <actions>
+            <if condition="entityName != 'mantle.request.Request'"><return error="true" message="Open a case to draft a reply on it"/></if>
+            <service-call name="ironstone.customerservice.ReplyServices.draft#CaseReply" out-map="drafted"
+                    in-map="{appRoot:appRoot, requestId:recordId, replyText:replyText}"/>
+            <if condition="!ec.message.hasError()">
+                <set field="emailMessageId" from="drafted.emailMessageId"/>
+                <message type="success">Reply draft saved in your Drafts; nothing is sent until you send it</message>
+            </if>
+        </actions>
+        <default-response url="."><parameter name="entityName"/><parameter name="recordId"/><parameter name="emailMessageId"/></default-response>
+        <error-response url="."><parameter name="entityName"/><parameter name="recordId"/></error-response>
+    </transition>
+    <actions>
+        <set field="replyRecord" from="entityName == 'mantle.request.Request' &amp;&amp; recordId ? recordId : null"/>
+        <set field="replyValues" from="{entityName:entityName, recordId:replyRecord, replyText:''}"/>
+        <set field="composeUrl" from="replyRecord &amp;&amp; emailMessageId ? '/qapps/Comms/Inbox/Compose?emailMessageId=' + encodeURIComponent(emailMessageId)
+                + '&amp;recordEntity=mantle.request.Request&amp;recordId=' + encodeURIComponent(replyRecord) : null"/>
+    </actions>
+    <widgets>
+        <label text="Use as reply" type="h6"/>
+        <section name="NoRecord" condition="!replyRecord">
+            <widgets><label type="p" style="m-muted" text="Open a case to draft a reply on it."/></widgets>
+        </section>
+        <section name="DraftSaved" condition="composeUrl">
+            <widgets>
+                <label type="p" text="The reply is a draft in your Drafts. Open it to check it, change it and send it; it is filed on case ${replyRecord} once sent."/>
+                <link url="${composeUrl}" url-type="plain" text="Open the draft" btn-type="primary" icon="sym_o_edit"/>
+            </widgets>
+        </section>
+        <section name="UseAsReplyFormShown" condition="replyRecord &amp;&amp; !composeUrl"><widgets>
+            <form-single name="UseAsReplyForm" transition="draftReply" map="replyValues">
+                <field name="entityName"><default-field><hidden/></default-field></field>
+                <field name="recordId"><default-field title="Case"><display/></default-field></field>
+                <field name="replyText">
+                    <default-field title="Reply" tooltip="A draft to the case's customer, in your Drafts: you read it, change it and send it in Compose">
+                        <text-area rows="10" cols="60"/>
+                    </default-field>
+                </field>
+                <field name="submitButton"><default-field title="Save as draft"><submit/></default-field></field>
+            </form-single>
+        </widgets></section>
+    </widgets>
+</screen>

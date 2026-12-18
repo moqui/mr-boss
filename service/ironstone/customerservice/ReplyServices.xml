@@ -111,4 +111,29 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="revisions" from="found.revisions"/>
         </actions>
     </service>
+    <service verb="draft" noun="CaseReply" allow-remote="false">
+        <description>Use as reply (Big-Reviews1 6.11, Easy-Wins B-6): an Assist answer as the agent's reply draft on a case, a mail
+            client draft (org.moqui.mail.EmailClientServices.save#Draft) in the Drafts of the account the user sends from
+            (SEND_ACCOUNT_REQUIRED without one), to the case's contact, else its customer, its text the answer's, escaped as
+            plain text (TEXT_REQUIRED when empty). Never sent here: composeUrl opens it in Compose with the case as its record,
+            where the agent edits and sends it. Needs a case the user may change (SUPPORT_CASE_EDIT, the user's own or an
+            unassigned one, any for SUPPORT_CASE_MANAGE; RECORD_UNAVAILABLE for one outside their organizations and
+            queues).</description>
+        <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
+        <in-parameters>
+            <parameter name="requestId" required="true"/>
+            <parameter name="replyText" allow-html="any"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="emailMessageId"/>
+            <parameter name="composeUrl"/>
+            <parameter name="toAddress"/>
+        </out-parameters>
+        <actions>
+            <set field="drafted" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Replies.js').execute('draftCaseReply', context)"/>
+            <set field="emailMessageId" from="drafted.emailMessageId"/>
+            <set field="composeUrl" from="drafted.composeUrl"/>
+            <set field="toAddress" from="drafted.toAddress"/>
+        </actions>
+    </service>
 </services>

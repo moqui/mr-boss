@@ -101,6 +101,10 @@ along with this software (see the LICENSE.md file). If not, see
                 screen="CustomerService/Cases/CaseDetail" entity="mantle.request.Request" sequence="61"/>
         <response-action label="Log as note" icon="sym_o_sticky_note_2" screen="CustomerService/LogNote" text-parameter="noteText"
                 requires-record="true" sequence="70"/>
+        <!-- Big-Reviews1 6.11 (Easy-Wins B-6): Use as reply, an answer as the agent's reply draft on the case (UseAsReply:
+            ReplyServices draft#CaseReply, a mail draft the agent opens in Compose, edits and sends; never sent by itself) -->
+        <response-action label="Use as reply" icon="sym_o_reply" screen="CustomerService/UseAsReply" text-parameter="replyText"
+                requires-record="true" sequence="71"/>
     </shell-providers>
 
     <widgets><subscreens-panel id="customer-service-panel" type="popup"/></widgets>

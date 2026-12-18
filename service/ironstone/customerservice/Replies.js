@@ -373,7 +373,46 @@ function previewBulk(p) {
     }
 }
 
-const operations = {findReplies, saveReply, previewBulk}
+// ===== draft#CaseReply (Big-Reviews1 6.11, Easy-Wins B-6): Use as reply =====
+// An Assist answer as the agent's reply draft on a case they may change (check#Record's caseEdit rule): a mail client draft in
+// their Drafts, from the account they send from, to the case's contact (else its customer; the address Send to customer
+// uses), its text the answer's. Nothing is sent: the agent opens it in Compose with the case as its record, edits it and sends
+// it, and the sent mail is filed on the case as any reply from Compose is. The answer is the model's text, so it goes in as
+// plain text, escaped.
+const escapeHtml = value =>
+    String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+function draftCaseReply(p) {
+    const userScope = cs.required()
+    cs.requireCaseEdit(userScope, p.requestId)
+    const replyText = String(p.replyText || "").trim()
+    if (!replyText) denied("TEXT_REQUIRED", "Write the reply first")
+    const identities = call("org.moqui.comms.ComposeServices.get#Identities", {})
+    const identity = Array.from(identities.identityList || []).find(item => item.value === identities.defaultValue)
+    if (!identity) denied("SEND_ACCOUNT_REQUIRED", "You have no mail account to send from: a reply draft needs one")
+    const theCase = one("mantle.request.Request", {requestId: p.requestId})
+    const to = ec.resource
+        .script("component://mr-boss/service/ironstone/customerservice/Knowledge.js")
+        .customerAddress(p.requestId)
+    const body = replyText
+        .split(/\n\s*\n/)
+        .map(paragraph => "<p>" + escapeHtml(paragraph.trim()).replace(/\n/g, "<br>") + "</p>")
+        .join("")
+    const saved = call("org.moqui.mail.EmailClientServices.save#Draft", {
+        emailAccountId: identity.emailAccountId,
+        emailIdentityId: identity.emailIdentityId || null,
+        toAddresses: to || "",
+        subject: (theCase?.requestName || L("Case")) + " (" + p.requestId + ")",
+        body
+    })
+    const composeUrl =
+        "/qapps/Comms/Inbox/Compose?emailMessageId=" +
+        encodeURIComponent(saved.emailMessageId) +
+        "&recordEntity=mantle.request.Request&recordId=" +
+        encodeURIComponent(p.requestId)
+    return {emailMessageId: saved.emailMessageId, composeUrl, toAddress: to}
+}
+
+const operations = {findReplies, saveReply, previewBulk, draftCaseReply}
 ;({
     execute: (op, parameters) => {
         if (!operations[op]) throw new Error("Unknown Customer Service saved reply operation " + op)
