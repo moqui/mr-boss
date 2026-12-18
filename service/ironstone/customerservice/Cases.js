@@ -1050,6 +1050,31 @@ function slaMeasures(p) {
     return {configured: true, slaCompliance: measure("all"), firstResponse: measure("first"), resolution: measure("resolution")}
 }
 
+// ===== create#CaseLink (Big-Reviews1 6.11, Easy-Wins C2-11): a case's link for its customer =====
+// A bearer link to the case's page on the organization's Support app (Mantle's CaseView capability: whoever has it reads the
+// case as its customer does and may reply, ask to reopen or cancel it), for an agent who may change the case. It lasts
+// validDays, 1 to linkMaxDays (7 by default), is listed in Commons › Settings › Outside links, where its maker or an issuer of
+// the organization ends it, and its token is answered once. No site with the Support app makes no link.
+const linkMaxDays = 30
+function caseLink(p) {
+    const userScope = cs.required()
+    cs.requireCaseEdit(userScope, p.requestId)
+    const days = blank(p.validDays) ? 7 : Math.floor(Number(p.validDays))
+    if (!(days >= 1 && days <= linkMaxDays))
+        denied("EXPIRY_INVALID", ec.resource.expand("A case's link lasts 1 to ${max} days", "", {max: linkMaxDays}))
+    const theCase = one(REQUEST, {requestId: p.requestId})
+    const apps = ec.resource.script("component://mr-mantle/service/mantle/public/PublicApps.js")
+    if (!apps.sitesFor("support", theCase?.organizationPartyId).length)
+        denied("SITE_REQUIRED", "The organization has no published site with the Support app, so a case has no customer page")
+    const made = lib.call("mantle.party.ExternalAccessServices.create#AccessCapability", {
+        recordType: "Request",
+        recordId: p.requestId,
+        scopes: "CaseView",
+        validDays: days
+    })
+    return {capabilityId: made.capabilityId, url: made.url, thruDate: made.thruDate, thruText: dayText(made.thruDate)}
+}
+
 const operations = {
     findCases,
     queueCounts,
@@ -1059,7 +1084,8 @@ const operations = {
     caseDetail,
     applyBatch,
     today,
-    slaMeasures
+    slaMeasures,
+    caseLink
 }
 ;({
     openStatuses,

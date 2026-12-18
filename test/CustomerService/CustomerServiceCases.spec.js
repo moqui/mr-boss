@@ -524,3 +524,36 @@ feature("Use as reply drafts an answer to the case's customer and sends nothing;
         drafted.refused.includes("RECORD_UNAVAILABLE") || drafted.refused.includes("not available")
     }
 })
+
+// Big-Reviews1 6.11 (Easy-Wins C2-11): a case's customer link is a CaseView capability of the case alone, for at most 30 days,
+// listed among the agent's outside links and ended there; another organization's case and a longer life are refused
+feature("a case's customer link is scoped to the case, lasts at most 30 days and is ended in Outside links", {
+    when() {
+        const service = "ironstone.customerservice.CaseServices.create#CaseLink"
+        const parameters = (requestId, validDays) => ({appRoot: "CustomerService", requestId, validDays})
+        return asUser(users.agent, () => {
+            const made = invoke(service, parameters(ids.thermostatCaseId, 7))
+            // as Commons › Settings › Outside links calls them (under its screen's grant), which check the issuer themselves
+            const links = "mantle.party.ExternalAccessServices."
+            const listed = system(() => Array.from(invoke(links + "find#AccessCapabilities", {}).capabilityList || [])).find(
+                row => row.capabilityId === made.capabilityId
+            )
+            const revoked = system(() => invoke(links + "revoke#AccessCapability", {capabilityId: made.capabilityId}))
+            return {
+                made,
+                listed,
+                revoked,
+                tooLong: refusal(service, parameters(ids.thermostatCaseId, 90)),
+                other: refusal(service, parameters(ids.otherCaseId, 7))
+            }
+        })
+    },
+    then({made, listed, revoked, tooLong, other}) {
+        made.url.includes("/CustomerCase?token=")
+        Number(made.thruDate) <= Date.now() + 7 * 86400000 + 60000
+        listed.recordType == "Request" && listed.recordId == ids.thermostatCaseId && listed.scopes == "CaseView"
+        revoked.revoked == true
+        tooLong.includes("EXPIRY_INVALID")
+        other.includes("RECORD_UNAVAILABLE") || other.includes("not available")
+    }
+})

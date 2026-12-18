@@ -136,6 +136,33 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="detail" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Cases.js').execute('caseDetail', context)"/>
         </actions>
     </service>
+    <service verb="create" noun="CaseLink" allow-remote="false">
+        <description>A case's link for its customer (Big-Reviews1 6.11, Easy-Wins C2-11): a bearer link to the case's page on the
+            organization's Support app, Mantle's create#AccessCapability with the scope CaseView alone, so whoever has the link reads
+            the case as its customer does and may reply on it, ask to reopen it or cancel it. It lasts validDays, 1 to 30 (7 by
+            default; EXPIRY_INVALID otherwise), is listed in Commons › Settings › Outside links, where it is ended, and the url with
+            its token is answered once. Needs a case the user may change (SUPPORT_CASE_EDIT, the user's own or an unassigned case,
+            any for SUPPORT_CASE_MANAGE; RECORD_UNAVAILABLE outside their organizations and queues), and an organization with a
+            published Support app (SITE_REQUIRED).</description>
+        <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
+        <in-parameters>
+            <parameter name="requestId" required="true"/>
+            <parameter name="validDays" type="Integer"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="capabilityId"/>
+            <parameter name="url"/>
+            <parameter name="thruDate" type="Timestamp"/>
+            <parameter name="thruText"/>
+        </out-parameters>
+        <actions>
+            <set field="made" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Cases.js').execute('caseLink', context)"/>
+            <set field="capabilityId" from="made.capabilityId"/>
+            <set field="url" from="made.url"/>
+            <set field="thruDate" from="made.thruDate"/>
+            <set field="thruText" from="made.thruText"/>
+        </actions>
+    </service>
     <service verb="apply" noun="CaseBatch" allow-remote="false">
         <description>One change on each selected case (design BulkCaseAction): assign (an empty assignee unassigns), status
             (with resolutionEnumId and reason), priority, queue or tags (tagMode add, remove or replace), each case checked and

@@ -478,6 +478,14 @@ organizations and queues) and saves the answer, escaped as plain text, as a mail
 account they may send from (`save#Draft` checks it), to the case's contact or customer. Nothing is sent: the user opens it in
 Compose and sends it, and the answer's text never goes in a URL (Big-Reviews1 6.11, B-6).
 
+**A case's customer link.** CaseDetail's More › Customer link (`caseCustomerLink`) calls `CaseServices.create#CaseLink`
+(`Cases.js` `caseLink`), which asks the case's write rule itself (`requireCaseEdit`), allows 1 to 30 days (7 by default) and
+makes Mantle's `create#AccessCapability` with the scope `CaseView` alone, which asks `SUPPORT_CASE_EDIT` in the case's
+organization again. It is a bearer link: whoever holds it reads the case as its customer does and may reply on it, ask to
+reopen it or cancel it, and the dialog says so. Its address is shown once, in an `ai-opt-out` section on the page after the
+redirect (a session attribute removed as it is read), never in a message; it is listed in Commons › Settings › Outside
+links, where its maker or an issuer of the organization ends it (Big-Reviews1 6.11, C2-11).
+
 ## Products
 
 `mr-boss/screen/Products.xml` is the root: `BOSS_PRODUCTS` holds an ALLOW with `MANTLE_USER_ORG` and `MANTLE_PRIVATE_CONTACT`, and `ADMIN` and `BOSS_PRODUCTS_ADMIN` an ALWAYS with `MANTLE_ACTIVE_ORG` (`BossSetupData01GroupsAndLaunchers.xml:285-291`); the service group `BOSS_PRODUCTS_SERVICES` gives the launcher an ALLOW with the same two sets (`BossSetupData01GroupsAndLaunchers.xml:294-312`, [Row isolation](#row-isolation)). Prices (`BossSetupData01GroupsAndLaunchers.xml:312-349`), SupplierPrices (`BossSetupData01GroupsAndLaunchers.xml:350-366`), Settings (`BossSetupData01GroupsAndLaunchers.xml:367-374`), PriceLists and PriceExplain (`BossSetupData03CommonsAndPermissions.xml:246-248`), the cost screens (`BossSetupData03CommonsAndPermissions.xml:299-304`) and BulkPrice (`BossSetupData03CommonsAndPermissions.xml:221`) deny the launcher and open to the role groups, whose permissions are `PRICE_VIEW`, `PRICE_EDIT`, `SUPPLIER_PRICE_VIEW`, `SUPPLIER_PRICE_EDIT`, `PRODUCT_COST_VIEW`, `PRODUCT_COST_ESTIMATE`, `PRODUCT_COST_APPROVE` and `PRODUCT_CATALOG_ADMIN` (`BossSetupData03CommonsAndPermissions.xml:348-366`); each of those ALWAYS rows carries the root's filter sets. `mantle.product.ProductServices.get#CatalogOwnerScope` (`ProductServices.xml:204-209`) gives the caller's own organizations and `_NA_`, from their memberships, so every catalog reader reads a shared product and only a system administrator writes one (`ironstone/products/CatalogServices.xml:99-115`, `mantle/product/CatalogPolicy.js:30-37`); product writes keep the owner in the user's organizations and refuse an owner change (`CatalogRecords.js:66-75`). `appRoot` is set in always-actions (`Products.xml:20`) and a screen parameter takes the context value first.
