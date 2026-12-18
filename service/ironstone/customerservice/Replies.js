@@ -386,10 +386,21 @@ function draftCaseReply(p) {
     cs.requireCaseEdit(userScope, p.requestId)
     const replyText = String(p.replyText || "").trim()
     if (!replyText) denied("TEXT_REQUIRED", "Write the reply first")
-    const identities = call("org.moqui.comms.ComposeServices.get#Identities", {})
-    const identity = Array.from(identities.identityList || []).find(item => item.value === identities.defaultValue)
-    if (!identity) denied("SEND_ACCOUNT_REQUIRED", "You have no mail account to send from: a reply draft needs one")
     const theCase = one("mantle.request.Request", {requestId: p.requestId})
+    // the account a saved reply is sent from too (Mantle's SavedReplies.js senderAccount): the user's of the case's organization,
+    // else their default
+    const identities = call("org.moqui.comms.ComposeServices.get#Identities", {})
+    const identityList = Array.from(identities.identityList || [])
+    const ownedByCase = identityList.filter(
+        item =>
+            one("moqui.basic.email.EmailAccount", {emailAccountId: item.emailAccountId})?.ownerPartyId ===
+            theCase?.organizationPartyId
+    )
+    const identity =
+        ownedByCase.find(item => item.isDefault) ||
+        ownedByCase[0] ||
+        identityList.find(item => item.value === identities.defaultValue)
+    if (!identity) denied("SEND_ACCOUNT_REQUIRED", "You have no mail account to send from: a reply draft needs one")
     const to = ec.resource
         .script("component://mr-boss/service/ironstone/customerservice/Knowledge.js")
         .customerAddress(p.requestId)

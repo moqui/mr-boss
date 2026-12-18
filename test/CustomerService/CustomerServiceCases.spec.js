@@ -538,17 +538,25 @@ feature("a case's customer link is scoped to the case, lasts at most 30 days and
             const listed = system(() => Array.from(invoke(links + "find#AccessCapabilities", {}).capabilityList || [])).find(
                 row => row.capabilityId === made.capabilityId
             )
+            // the link's token works until it is revoked, then no more
+            const token = decodeURIComponent(String(made.url).split("token=")[1] || "")
+            const tokenValid = () => system(() => invoke(links + "check#AccessToken", {token}).valid)
+            const validBefore = tokenValid()
             const revoked = system(() => invoke(links + "revoke#AccessCapability", {capabilityId: made.capabilityId}))
+            const validAfter = tokenValid()
             return {
                 made,
                 listed,
                 revoked,
+                validBefore,
+                validAfter,
                 tooLong: refusal(service, parameters(ids.thermostatCaseId, 90)),
                 other: refusal(service, parameters(ids.otherCaseId, 7))
             }
         })
     },
-    then({made, listed, revoked, tooLong, other}) {
+    then({made, listed, revoked, validBefore, validAfter, tooLong, other}) {
+        validBefore == true && validAfter == false
         made.url.includes("/CustomerCase?token=")
         Number(made.thruDate) <= Date.now() + 7 * 86400000 + 60000
         listed.recordType == "Request" && listed.recordId == ids.thermostatCaseId && listed.scopes == "CaseView"
@@ -592,5 +600,69 @@ feature("a type suggested by the set-up model changes nothing; no model, nothing
         fits
         after == before
         other.includes("RECORD_UNAVAILABLE") || other.includes("not available")
+    }
+})
+
+// Big-Reviews1 6.11 (Easy-Wins C2-5): CaseDetail's Tags form offers no retired tag, so its save (replace) keeps a retired tag the
+// case has rather than ending it
+feature("CaseDetail's tags save keeps a retired tag the case has, though its form offers none", {
+    allowMessageErrors: true,
+    when() {
+        const S = "mantle.request.SupportCaseServices."
+        // a case of its own, so the demo cases' tags stay as other specs count them
+        const caseId = asUser(
+            users.agent,
+            () =>
+                invoke(S + "create#Case", {
+                    organizationPartyId: ids.organizationId,
+                    customerPartyId: ids.customerId,
+                    requestTypeEnumId: "RqtSupport",
+                    requestCategoryId: ids.supportQueueId,
+                    requestName: "Retired tag regression"
+                }).requestId,
+            false
+        )
+        // the Mantle services check their own permission, as the screens call them
+        const tagId = asUser(
+            users.admin,
+            () =>
+                invoke(S + "save#CaseTagDefinition", {
+                    organizationPartyId: ids.organizationId,
+                    tagCode: "SpecRetired",
+                    description: "Spec retired"
+                }).recordTagDefinitionId,
+            false
+        )
+        asUser(users.agent, () => invoke(S + "set#CaseTags", {requestId: caseId, recordTagDefinitionIds: [tagId]}), false)
+        asUser(
+            users.admin,
+            () => invoke(S + "retire#CaseTagDefinition", {organizationPartyId: ids.organizationId, recordTagDefinitionId: tagId}),
+            false
+        )
+        const saved = asUser(users.agent, () => {
+            const result = ec.screen
+                .makeTest()
+                .rootScreen("component://mr-boss/screen/CustomerService.xml")
+                .render("Cases/CaseDetail/setCaseTags", {requestId: caseId, recordTagDefinitionIds: ""}, "post")
+            return Array.from(result.errorMessages || []).join(" | ")
+        })
+        const current = system(() =>
+            Array.from(
+                ec.resource
+                    .script("component://mr-mantle/service/mantle/record/RecordTags.js")
+                    .active("mantle.request.Request", {recordId: caseId})
+                    .list()
+            ).map(row => row.recordTagDefinitionId)
+        )
+        asUser(
+            users.agent,
+            () => invoke(S + "set#CaseTags", {requestId: caseId, recordTagDefinitionIds: [tagId], mode: "remove"}),
+            false
+        )
+        return {saved, kept: current.includes(tagId)}
+    },
+    then({saved, kept}) {
+        saved == ""
+        kept
     }
 })

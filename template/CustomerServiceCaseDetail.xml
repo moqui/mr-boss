@@ -63,8 +63,19 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
+            <!-- Big-Reviews1 6.11 (C2-5): the drop-down offers no retired tag, so a retired tag the case has is kept, never ended by
+                its absence from the form -->
+            <script><![CDATA[
+                const kept = Array.from(ec.resource.script('component://mr-mantle/service/mantle/record/RecordTags.js')
+                        .active('mantle.request.Request', {recordId: requestId}).disableAuthz().list())
+                    .map((row) => row.recordTagDefinitionId)
+                    .filter((id) => !!ec.entity.find('mantle.record.RecordTagDefinition').condition('recordTagDefinitionId', id).disableAuthz().one()?.retiredDate)
+                const chosen = recordTagDefinitionIds == null ? [] : (Array.isArray(recordTagDefinitionIds) || typeof recordTagDefinitionIds !== 'string'
+                    ? Array.from(recordTagDefinitionIds) : String(recordTagDefinitionIds).split(','))
+                tagIdsToSave = Array.from(new Set(chosen.map(String).filter(Boolean).concat(kept)))
+            ]]></script>
             <service-call name="mantle.request.SupportCaseServices.set#CaseTags"
-                    in-map="{requestId:requestId, recordTagDefinitionIds:(recordTagDefinitionIds || []), mode:'replace'}"/>
+                    in-map="{requestId:requestId, recordTagDefinitionIds:tagIdsToSave, mode:'replace'}"/>
             <message type="success">Saved the tags of case ${requestId}</message>
         </actions>
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
@@ -80,8 +91,12 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; !suggestedTypeEnumId">
                 <message type="info">${suggestOut?.available ? 'No type was suggested for this case' : 'No model is set up to suggest a type'}</message>
             </if>
+            <!-- the suggestion goes to the page after the redirect in the session, never in the URL, so a link cannot pass off a type
+                as the model's -->
+            <script>if (suggestedTypeEnumId) ec.web.sessionAttributes.caseTypeSuggested = JSON.stringify({requestId: requestId,
+                    requestTypeEnumId: suggestedTypeEnumId})</script>
         </actions>
-        <default-response url="."><parameter name="requestId"/><parameter name="tab"/><parameter name="suggestedTypeEnumId"/></default-response>
+        <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- Big-Reviews1 6.11 (Easy-Wins C2-11): a link for the case's customer (CaseServices create#CaseLink: the agent's case, 1 to 30
@@ -148,7 +163,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>if (cd?.canEdit) csTabs.splice(1, 0, {key: 'reply', label: 'Saved reply'}); for (const csTabEntry of csTabs) csTabEntry.current = csTabEntry.key == csTab</script>
                 <set field="csValues" from="Object.assign({}, csValues, {tab: csTab})"/>
                 <!-- Big-Reviews1 6.11 (B-8): whether a model is set up to suggest a type, and the type it suggested, to confirm -->
-                <set field="csModelSetUp" from="ec.factory.hasFeature('llm') &amp;&amp; ec.llm.isEnabled()"/>
+                <set field="csModelSetUp" from="!!cd?.canEdit &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/customerservice/Cases.js').modelSetUp()"/>
+                <set field="suggestedTypeEnumId" from="(() =&gt; { try { const kept = JSON.parse(ec.web?.sessionAttributes?.remove('caseTypeSuggested') || 'null');
+                        return kept &amp;&amp; kept.requestId == requestId ? kept.requestTypeEnumId : null } catch (err) { return null } })()"/>
                 <set field="csSuggestedType" from="cd?.canEdit &amp;&amp; suggestedTypeEnumId &amp;&amp; suggestedTypeEnumId != sc.requestTypeEnumId
                         ? {requestTypeEnumId: suggestedTypeEnumId, label: ec.l10n.localize(ec.entity.find('moqui.basic.Enumeration')
                             .condition('enumId', suggestedTypeEnumId).condition('enumTypeId', 'RequestType').disableAuthz().one()?.description || '')} : null"/>

@@ -1089,8 +1089,15 @@ function suggestType(p) {
     cs.requireCaseEdit(userScope, p.requestId)
     if (!modelSetUp()) return {available: false, suggestion: null}
     const theCase = one(REQUEST, {requestId: p.requestId})
+    // only a type the case may take (Mantle's retypeRefusal: one its queue takes, never into or out of a warranty claim or a
+    // people case, which keep their own flows), and the type it has
+    const supportCases = ec.resource.script("component://mr-mantle/service/mantle/request/SupportCases.js")
+    const queue = supportCases.queueOf(theCase.requestCategoryId)?.queue || null
+    const fits = requestTypeEnumId =>
+        requestTypeEnumId === theCase.requestTypeEnumId ||
+        !supportCases.retypeRefusal(theCase.organizationPartyId, queue, theCase.requestTypeEnumId, requestTypeEnumId)
     const types = rows("mantle.request.support.ServiceRequestType", {organizationPartyId: theCase.organizationPartyId})
-        .filter(row => row.serviceEnabled === "Y" && lib.rowInEffect([row]))
+        .filter(row => row.serviceEnabled === "Y" && lib.rowInEffect([row]) && fits(row.requestTypeEnumId))
         .map(row => ({
             requestTypeEnumId: row.requestTypeEnumId,
             label: row.customerLabel || cs.enumText(row.requestTypeEnumId)
@@ -1134,6 +1141,8 @@ const operations = {
     caseLink
 }
 ;({
+    // Big-Reviews1 6.11 (B-8): whether a model is set up to suggest a case's type (CaseDetail offers Suggest a type only then)
+    modelSetUp,
     openStatuses,
     bandRows,
     mappingsOf,
