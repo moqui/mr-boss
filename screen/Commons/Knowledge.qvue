@@ -1483,11 +1483,15 @@ module.exports = {
     },
     mounted() {
         if (moqui.keymap && moqui.keymap.registerScope) this.keysOff = moqui.keymap.registerScope('knowledge', this.keyBindings());
+        // Ctrl+F finds in the page's text by meaning where the shell loaded the find (an embedding model is set up; mr-moqui
+        // plans/Big-Reviews1.md B-12); elsewhere it stays the browser's own find. Our own text: the page as rendered.
+        if (moqui.find && moqui.find.attach) this.finder = moqui.find.attach({ root: '#boss-knowledge-body' });
         window.addEventListener('beforeunload', this.beforeUnload);
         this.loadSetup().then(() => { if (!this.subActive) this.loadCurrent(true); });
     },
     beforeUnmount() {
         if (this.keysOff) this.keysOff();
+        if (this.finder) this.finder.detach();
         window.removeEventListener('beforeunload', this.beforeUnload);
         clearTimeout(this.searchTimer);
     }
