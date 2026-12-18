@@ -136,6 +136,18 @@ feature("the facility tree names no ancestor outside the scope; Facilities and F
             invoke("ironstone.maintenance.ContextServices.get#Choices", {choice: "parentFacilities", term: "leased"}).options
         )
         const listed = asUser(users.planner, () => page("Facilities/Find", {}))
+        // D-12: the map's configuration as the planner gets it (the layers the mapConfig transition fixes)
+        const mapConfig = asUser(
+            users.planner,
+            () =>
+                invoke("org.moqui.maps.MapServices.get#EffectiveConfig", {layerIds: "MANTLE_FACILITIES,MANTLE_ASSETS"}).config ||
+                {}
+        )
+        const mapLayers = Array.from(mapConfig.recordLayers || [])
+            .map(layer => layer.id)
+            .sort()
+            .join(",")
+        const mapErrors = JSON.stringify(Array.from(mapConfig.layerErrors || []))
         const rooms = asUser(users.resources, () =>
             page("Facilities/FacilityDetail/Rooms", {facilityId: ids.floorId, lastStandalone: "true"})
         )
@@ -147,9 +159,11 @@ feature("the facility tree names no ancestor outside the scope; Facilities and F
         const children = asUser(users.resources, () =>
             page("Facilities/FacilityDetail/Children", {facilityId: ids.buildingId, lastStandalone: "true"})
         )
-        return {tree, top, retail, palette, parents, listed, rooms, detail, children}
+        return {tree, top, retail, palette, parents, listed, rooms, detail, children, mapLayers, mapErrors}
     },
-    then({tree, top, retail, palette, parents, listed, rooms, detail, children}) {
+    then({tree, top, retail, palette, parents, listed, rooms, detail, children, mapLayers, mapErrors}) {
+        mapLayers == "MANTLE_ASSETS,MANTLE_FACILITIES"
+        mapErrors == "[]"
         children.status == 200 && children.errors.length == 0 && !/Error rendering/.test(children.output)
         !children.output.includes('id="NewFacilityDialog"')
         detail.status == 200 && detail.errors.length == 0
@@ -169,6 +183,9 @@ feature("the facility tree names no ancestor outside the scope; Facilities and F
         listed.status == 200 && listed.errors.length == 0
         listed.output.includes("Service Center")
         listed.output.includes("A facility you do not have access to")
+        // Big-Reviews1 (Easy-Wins D-12): the map of the facilities and equipment, over Mantle's two record layers
+        listed.output.includes("Map of facilities and equipment")
+        listed.output.includes("FacilityMapView")
         // New facility is shown disabled with the reason, no dialog
         !listed.output.includes('id="NewMaintenanceFacilityDialog"')
         listed.output.includes("New facility: Needs")

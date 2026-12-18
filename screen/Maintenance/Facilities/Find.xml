@@ -18,7 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     organization, bookable, capacity and a room feature, each with its type, organization, capacity, time zone (own or inherited),
     features, state and equipment count, and opening FacilityDetail. A parent outside the scope is an unnamed node, never its name
     or id. New facility for a holder of FACILITY_EDIT (store#Facility, which checks the owner and the parent cycle); a top-level
-    facility asks for its time zone. -->
+    facility asks for its time zone. The map below the list draws the facilities and equipment of the user's organizations
+    that have a location of their own (Big-Reviews1, Easy-Wins D-12). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Facilities" default-menu-index="1">
     <parameter name="text"/>
@@ -30,6 +31,18 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <transition-include name="createMaintenanceFacility" location="component://mr-boss/template/MaintenanceParts.xml"/>
+    <!-- Big-Reviews1 (Easy-Wins D-12): the facilities map's configuration, Mantle's two record layers only (the facilities and
+        the assets with a location of their own), whatever the request names; each layer's adapter reads its features in the
+        viewer's scope (MapServices get#EffectiveConfig) -->
+    <transition name="mapConfig" method="get" read-only="true">
+        <actions><script><![CDATA[
+            const out = ec.service.sync().name('org.moqui.maps.MapServices.get#EffectiveConfig').requireNewTransaction(true)
+                .parameters({layerIds: 'MANTLE_FACILITIES,MANTLE_ASSETS'}).call()
+            if (ec.message.hasError()) { const errors = ec.message.getErrorsString(); ec.message.clearErrors(); ec.web.sendJsonResponse({errors}) }
+            else ec.web.sendJsonResponse(out.config || {})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
     <!-- a level of the tree: the facilities inside one of the scope's (or under an unnamed node) -->
     <transition name="facilityChildren" read-only="true">
         <actions>
@@ -172,6 +185,18 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
                 <label text="No facilities match. Search by another name, or create a facility." type="p" style="m-muted"
                         condition="!facilityList.length"/>
+            </widgets>
+        </section>
+        <!-- Big-Reviews1 (Easy-Wins D-12): the facilities and equipment of the user's organizations that have a location of
+            their own, on a map (Mantle's seeded layers MANTLE_FACILITIES and MANTLE_ASSETS, which no map asked for) -->
+        <section name="FacilityMap" condition="can.resourceRead">
+            <widgets>
+                <container-box>
+                    <box-header title="Map of facilities and equipment"/>
+                    <box-body>
+                        <map-view id="FacilityMapView" config-transition="mapConfig" layers="MANTLE_FACILITIES,MANTLE_ASSETS" height="420px"/>
+                    </box-body>
+                </container-box>
             </widgets>
         </section>
     </widgets>
