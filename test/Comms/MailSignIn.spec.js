@@ -12,6 +12,7 @@
 // server only when it succeeds; a provider with no POP server here refuses it. Another user reaches none of it.
 // Run: ./moq test mr-boss --spec MailSignIn
 const comms = "component://mr-boss/screen/Comms.xml"
+const {asComms} = ec.resource.script("component://mr-boss/test/Comms/MailFixture.js")
 const SETTINGS = "org.moqui.comms.MailSettingsServices"
 const BASE = "Settings/MailAccounts"
 const PROVIDER = "EopBossSpec"
@@ -64,7 +65,7 @@ spec({
     setupSpec() { login("john.doe") },
     cleanupSpec() {
         login("john.doe")
-        sys(() => {
+        asComms(() => sys(() => {
             const ours = Array.from(ec.entity.find("moqui.basic.email.EmailAccount").condition("ownerUserId", "EX_JOHN_DOE").list())
                     .filter((account) => String(account.emailAddress || "").endsWith(`@${DOMAIN}`))
             for (const account of ours) {
@@ -75,7 +76,7 @@ spec({
             ec.factory.waitWorkerPoolEmpty(50)
             ec.entity.find("moqui.basic.email.EmailOAuthProvider").condition("oauthProviderEnumId", PROVIDER).deleteAll()
             ec.entity.find("moqui.basic.Enumeration").condition("enumId", PROVIDER).deleteAll()
-        })
+        }))
     },
 })
 

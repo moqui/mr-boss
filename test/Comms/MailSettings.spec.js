@@ -11,6 +11,7 @@
 // Run: ./moq test mr-boss --spec MailSettings
 const webroot = "component://webroot/screen/webroot.xml"
 const comms = "component://mr-boss/screen/Comms.xml"
+const {asComms} = ec.resource.script("component://mr-boss/test/Comms/MailFixture.js")
 const commons = "component://mr-boss/screen/Commons.xml"
 const DEMO = "BOSS_DEMO_MAIL_ACCT"
 const SUPPORT = "BOSS_DEMO_MAIL_SUPPORT"
@@ -55,7 +56,10 @@ spec({
     },
     cleanupSpec() {
         login("john.doe")
-        if (ownId) sys(() => { call("org.moqui.mail.EmailClientServices.delete#EmailAccount", { emailAccountId: ownId, deleteLocalCopies: true }); ec.factory.waitWorkerPoolEmpty(50) })
+        if (ownId) {
+            asComms(() => call("org.moqui.mail.EmailClientServices.delete#EmailAccount", { emailAccountId: ownId, deleteLocalCopies: true }))
+            ec.factory.waitWorkerPoolEmpty(50)
+        }
         sys(() => call("ironstone.comms.MailDemoServices.load#MailSettingsDemo", {}))
         for (const key of ["MAIL_READING_PANE", "MAIL_MARK_READ_SECONDS", "MAIL_UNDO_SECONDS", "MAIL_ARCHIVE_NEXT", "MAIL_REMOTE_IMAGES",
                 "MAIL_CONVERSATION", "MAIL_DEFAULT_ACCOUNT", "MAIL_SIGNATURE_PLACEMENT", "MAIL_SWIPE_LEFT", "MAIL_SWIPE_RIGHT"]) ec.user.setPreference(key, null)
@@ -358,7 +362,8 @@ feature("out of office to contacts and people inside: Mary, john.doe's personal 
             // the hook, as the framework asks it for the account's owner
             const hook = sys(() => call("org.moqui.mail.EmailClientServices.filter#ContactAddresses", { userId: "EX_JOHN_DOE",
                 emailAddressList: ["mary.doe@example.com", "stranger@nowhere.example"] }))
-            const out = sys(() => call("org.moqui.mail.EmailClientServices.send#OutOfOfficeReplies", { emailAccountId: ownId, emailMessageIdList: ids }))
+            const out = asComms(() => ec.service.sync().name("org.moqui.mail.EmailClientServices.send#OutOfOfficeReplies")
+                .parameters({ emailAccountId: ownId, emailMessageIdList: ids }).disableAuthz().throwOnError(true).call())
             // each reply is claimed in a transaction of its own and sent once it commits, on a service worker
             assert(ec.factory.waitWorkerPoolEmpty(50), "Automatic reply worker pool did not drain")
             return { hook, out, captured: Array.from(capture.getMessages()), sent: rows("moqui.basic.email.EmailOutOfOfficeSent", { emailAccountId: ownId }) }
