@@ -64,6 +64,10 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="lastError"/>
             <parameter name="filename"/>
             <parameter name="fileHash"/>
+            <parameter name="sheetName"/>
+            <parameter name="sheetNames" type="List"/>
+            <parameter name="sheetOptions" type="List"/>
+            <parameter name="sourceNote"/>
             <parameter name="mappingRevision"/>
             <parameter name="inputFingerprint"/>
             <parameter name="updateMode"/>
@@ -88,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="numberFormat" type="Map"/>
             <parameter name="uploadForm" type="Map"/>
             <parameter name="formatForm" type="Map"/>
+            <parameter name="sheetForm" type="Map"/>
             <parameter name="rowCount" type="Integer"/>
             <parameter name="validCount" type="Integer"/>
             <parameter name="appliedCount" type="Integer"/>

@@ -473,3 +473,50 @@ feature("Imports lists every target's runs with the owner's place and no row, as
         has(out.identity.error, /ADMIN_TRANSFER_VIEW is required/)
     }
 })
+
+// Big-Reviews1's remainder: a workbook of several sheets staged through the wizard's stage with the sheet chosen; the wizard
+// names the sheet read with what to check, and offers its other sheets for reading another
+feature("a workbook's chosen sheet is staged through the wizard, which names the sheet read and offers the others", {
+    when() {
+        const workbooks = ec.resource.script("component://mr-mantle/test/WorkbookFiles.js")
+        const book = uploadedFile(
+            "staff-" + run + ".xlsx",
+            workbooks.xlsx("staff.xlsx", [
+                {name: "Notes", rows: [["Read me first"]]},
+                {name: "Staff", rows: [["Email", "Name", "Access bundles"], [], [email("sheet"), "Sheila Sheet", ""]]}
+            ]),
+            workbooks.xlsxType,
+            true
+        )
+        const staged = post(importer.username, "Data/DataImport/stage", {
+            targetId: "staffInvitations",
+            organizationPartyId: ids.organizationId,
+            importFile: book,
+            sheetName: "Staff"
+        })
+        const key = batches("staffInvitations", importer.userId).find(
+            batch => batch.filename === "staff-" + run + ".xlsx"
+        )?.transferBatchId
+        const wizard = asUser(
+            users.system,
+            () =>
+                invoke("ironstone.shared.DataImportServices.get#ImportContext", {
+                    appRoot: "Admin",
+                    targetId: "staffInvitations",
+                    operationKey: key
+                }),
+            false
+        )
+        return {staged, key, wizard}
+    },
+    then({staged, key, wizard}) {
+        staged.errors.length == 0
+        !!key
+        wizard.sheetName == "Staff"
+        Array.from(wizard.sheetOptions, option => option.value) == ["Notes", "Staff"]
+        wizard.sheetForm.sheetName == "Staff"
+        wizard.sheetForm.organizationPartyId == ids.organizationId
+        has(wizard.sourceNote, /"Staff" \(2 sheets\)/)
+        Array.from(wizard.previewRows, row => Number(row.rowNumber)) == [3]
+    }
+})
