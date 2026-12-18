@@ -32,7 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
     date there, as every field of Details, the parent and the plan items included: the sprint of the project's open ones, empty for the
     backlog, impl-projects.md P4a), Repeat and Stop repeating, Watch or Unwatch, Move to project, and in More Clone,
     Convert to request and Delete (the owner or the project's manager, with no time or sub-items). The tabs: Overview
-    (description, details, labels, requests, linked records, people; Chatter beside it from 1440 px), Sub-items (the subtree
+    (description, details, labels, requests, the project's requirements it meets with Link requirement, Add requirement and Unlink
+    for those who may change it (template/WorkRequirementParts.xml), linked records, people; Chatter beside it from 1440 px), Sub-items (the subtree
     as a view-tree, one level per open, with roll-ups, drag and Tab to move within it, and a quick-add row), Links (relations
     by kind, a dependency with its lag), Time (the user's own entries, as Commons; in Projects also everyone's time on the item, with
     the amounts for the Projects managers, ironstone.projects.TimeServices.get#ItemTime, impl-projects.md P6b), Development (when the item's project has the Code module on or a repository linked: its branches with
@@ -432,6 +433,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="development"/></default-response>
         <error-response url="."/>
     </transition>
+    <transition-include name="storeWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+    <transition-include name="linkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+    <transition-include name="unlinkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <transition name="parentSearch" read-only="true">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.search#ParentOptions" in-map="{workEffortId:workEffortId, term:term}" out-map="found"/>
@@ -449,6 +453,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             projects = appRoot === 'Projects'
             workItemIssue = null
+            wrq = null
             issuePostList = []
             // a client contact (the PROJECT_CLIENT permission; impl-projects.md P10b): the item's overview, its shared sub-items and its
             // messages, no internal tab (links, code, time, files) and no control it would be refused
@@ -654,6 +659,16 @@ along with this software (see the LICENSE.md file). If not, see
                 labelList = extra.labelList || []
                 relationList = extra.relationList || []
                 requestList = extra.requestList || []
+                // the project's requirements the item meets (template/WorkRequirementParts.xml's box)
+                ec.message.pushErrors()
+                try {
+                    const found = ec.service.sync().name('mantle.request.WorkRequirementServices.find#WorkRequirements').requireNewTransaction(true)
+                            .parameters({workEffortId}).call()
+                    wrq = !ec.message.hasError() && found?.typeOptions ? found : null
+                } catch (error) { wrq = null } finally { ec.message.clearErrors(); ec.message.popErrors() }
+                wrqTitle = 'Requirements'
+                wrqWorkEffortId = workEffortId
+                wrqEmpty = 'This item meets none of the project\'s requirements.'
                 subItemList = (extra.subItemList || []).map((row) => Object.assign({}, row, {subItemId: row.workEffortId,
                     parentWorkEffortId: row.parentWorkEffortId === workEffortId ? '' : row.parentWorkEffortId}))
                 subItemTotals = extra.subItemTotals || {}
@@ -1196,6 +1211,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-list>
                                     </box-body-nopad></container-box>
                                 </widgets></section>
+                                <section-include name="WorkRequirementsBox" location="component://mr-boss/template/WorkRequirementParts.xml"/>
                                 <container-box><box-header title="Linked records"/><box-body>
                                     <section name="WorkItemLinkedRecords" condition="linkedRecordList.length"><widgets>
                                         <render-mode><text type="qvt"><![CDATA[${linkedRecordsHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify(linkedRecordTui)}]]></text></render-mode>

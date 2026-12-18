@@ -38,11 +38,16 @@ work items, members and settings, the items back in planning and without dates.
 
 The title row shows the key, the name, the stages, the health with the date of the last update, the client and the
 manager; the cards show **Open items**, **Overdue**, **Next milestone** and **Hours**, and for managers **Budget
-used** and **Unbilled**. The tabs are Overview, Work items, Backlog, Plan, Roadmap, Requests, Code, Docs, Team, Time,
-Money, Files and Settings.
+used** and **Unbilled**. The tabs are Overview, Work items, Backlog, Plan, Roadmap, Requests, Requirements, Code, Docs,
+Team, Time, Money, Files and Settings.
 
 **Overview** has the latest status, the next milestones and releases, the work items by status, the breakdown of the
 top-level items, time and budget, the description, members, repositories, recent activity and the conversation.
+
+**Requirements** lists what the project must meet, each with the work items that implement, test, fix, deploy or
+deliver it and their states. **Add requirement** (anyone on the team) records one with its standard or reason and a
+date; **Withdraw** takes back one no longer needed. A requirement is **Fulfilled** when all of its work is done, and
+open again when an item is reopened or more work is linked; the items are linked from their own pages.
 
 **Team** holds the members and their roles (**Add member**, **End**), teams, client contacts (Customer, Client
 manager, Client billing, with whether they may sign in), and allocations (**Request allocation**).

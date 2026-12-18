@@ -32,9 +32,12 @@ feature("WorkOrderDetail shows the technician their assigned work order and thei
         const time = asUser(users.tech, () =>
             page("WorkOrders/WorkOrderDetail/Time", {workEffortId: ids.inProgressOrderId, lastStandalone: "true"})
         )
-        return {header, time}
+        const overview = asUser(users.tech, () =>
+            page("WorkOrders/WorkOrderDetail/Overview", {workEffortId: ids.inProgressOrderId, lastStandalone: "true"})
+        )
+        return {header, time, overview}
     },
-    then({header, time}) {
+    then({header, time, overview}) {
         header.errors.length == 0
         header.output.includes("Air handler coil leak")
         header.output.includes("In progress")
@@ -50,6 +53,10 @@ feature("WorkOrderDetail shows the technician their assigned work order and thei
         print.includes('target="_blank"')
         header.output.includes("Add to calendar (.ics)")
         header.output.includes("Add video call")
+        // the Overview: the requirements it meets (none), with Link requirement shown and disabled for the technician
+        overview.errors.length == 0
+        overview.output.includes("This work order meets no recorded requirement.")
+        overview.output.includes("Link requirement")
         time.errors.length == 0
         time.output.includes("Your time: 1.5 h")
         time.output.includes("Traced the leak to the coil header")
@@ -228,6 +235,11 @@ feature(
             // P13: its preventive plans
             equipment.output.includes("Preventive plans")
             equipment.output.includes("Compressor C-1 oil service every 250 hours")
+            // its requirements, each with the work order that is to meet it, and Add requirement for the planner
+            equipment.output.includes("Annual insulation resistance test of the motor")
+            equipment.output.includes("IEC 60204-1")
+            equipment.output.includes("Compressor 500-hour oil service (Tests, Approved)")
+            equipment.output.includes("Add requirement")
             facility.errors.length == 0
             facility.output.includes("Room 102 light flickers")
             facility.output.includes("Air handler coil leak") == false

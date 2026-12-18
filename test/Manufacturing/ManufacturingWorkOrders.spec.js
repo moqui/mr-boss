@@ -293,3 +293,25 @@ feature("Disassembly shows a German user's half kit as 0,5 and reverses it; afte
         !last.redirect.includes("quantity=")
     }
 })
+
+feature("the quality work order's Quality tab and its inspection's certificate show the requirement of its product it tests", {
+    when() {
+        const quality = asUser(users.inspect, () =>
+            lib.page("WorkOrders/WorkOrderDetail/Quality", {workEffortId: ids.qualityRunId, lastStandalone: "true"}, "html")
+        )
+        const certificate = asUser(users.inspect, () =>
+            lib.page("Quality/QualityCertificate", {qualityInspectionId: ids.inspectionId}, "html")
+        )
+        return {quality, certificate}
+    },
+    then({quality, certificate}) {
+        quality.errors.length == 0
+        quality.output.includes("Welds meet quality level B")
+        quality.output.includes("ISO 5817")
+        quality.output.includes("Tests")
+        quality.output.includes("Add requirement")
+        certificate.errors.length == 0
+        certificate.output.includes("Welds meet quality level B")
+        certificate.output.includes("ISO 5817")
+    }
+})

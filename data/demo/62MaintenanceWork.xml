@@ -487,6 +487,20 @@ along with this software (see the LICENSE.md file). If not, see
             supplyTypeEnumId="RstPurchaseOrder" orderId="BOSS_MNT_PO_REWIND" orderItemSeqId="01" requestId="BOSS_MNT_PREQ_MOTOR"
             requestItemSeqId="01" quantity="1" quantityUomId="OTH_ea" fromDate="2026-11-11 10:00:00"/>
 
+    <!-- Work requirements of the equipment (mantle.request.WorkRequirementServices): the air handler's monthly filter check, which
+        September's closed filter change tested, so Fulfilled; and the compressor's annual insulation resistance test, which the
+        approved oil service is to test, so still Approved -->
+    <mantle.request.requirement.Requirement requirementId="BOSS_MNT_RQMT_AHU_FILTER" organizationPartyId="ORG_ZIZI_SERVICES" requirementTypeEnumId="RqTpWork"
+            statusId="RqmtStFulfilled" assetId="BOSS_MNT_AIR_HANDLER" facilityId="BOSS_MNT_FLOOR2" description="Filter pressure drop checked monthly"
+            reason="ASHRAE 62.1" requirementStartDate="2026-07-28 09:00:00" requiredByDate="2026-09-30 00:00:00"/>
+    <mantle.request.requirement.WorkRequirementFulfillment requirementId="BOSS_MNT_RQMT_AHU_FILTER" workEffortId="BOSS_MNT_WO_FLT_SEP"
+            fulfillmentTypeEnumId="WrfTests" linkedByUserId="BOSS_MNT_PLANNER" linkedDate="2026-09-14 09:00:00"/>
+    <mantle.request.requirement.Requirement requirementId="BOSS_MNT_RQMT_COMP_IR" organizationPartyId="ORG_ZIZI_SERVICES" requirementTypeEnumId="RqTpWork"
+            statusId="RqmtStApproved" assetId="BOSS_MNT_COMPRESSOR" facilityId="BOSS_MNT_ROOM_102" description="Annual insulation resistance test of the motor"
+            reason="IEC 60204-1" requirementStartDate="2026-11-01 09:00:00" requiredByDate="2026-11-30 00:00:00"/>
+    <mantle.request.requirement.WorkRequirementFulfillment requirementId="BOSS_MNT_RQMT_COMP_IR" workEffortId="BOSS_MNT_WO_COMP_OIL"
+            fulfillmentTypeEnumId="WrfTests" linkedByUserId="BOSS_MNT_PLANNER" linkedDate="2026-11-10 16:00:00"/>
+
     <!-- P11 (design-maintenance §3 WorkCosts, §8 MaintenanceCostReport; review Y2): Services' labor costing rate for its service
         technicians (People's position class; RaprCost, Services' own row, 48 USD an hour, never a person's pay), and maint.tech's
         approved timesheet of the week of the compressor's belt, whose two hours are of that class; so maint.cost reads the belt's labor

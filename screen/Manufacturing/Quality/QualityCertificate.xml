@@ -17,7 +17,9 @@ along with this software (see the LICENSE.md file). If not, see
     the run's release) with every reading, the verified result and each disposition, as of the print time. Printed from
     QualityInspection in Manufacturing as html-print (Quality/QualityCertificate, hidden from the menu); it reads through
     ironstone.manufacturing.QualityServices.get#QualityCertificate, so it shows what the user may read and posts nothing. An
-    inspection not yet verified prints as evidence, not as a certificate. -->
+    inspection not yet verified prints as evidence, not as a certificate. A run's inspection also lists the requirements the run
+    tests or delivers (Mantle's find#WorkRequirements: each standard its product must meet, with its state), so the certificate
+    names the standards checked. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quality certificate" default-menu-include="false">
@@ -31,6 +33,13 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="itemRows" from="detail?.items || []"/>
         <set field="dispositionRows" from="detail?.dispositions || []"/>
         <set field="printedText" from="ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd HH:mm')"/>
+        <!-- the requirements the run tests or delivers -->
+        <if condition="inspection.workEffortId">
+            <service-call name="mantle.request.WorkRequirementServices.find#WorkRequirements" out-map="runRequirements"
+                    transaction="force-new" ignore-error="true" in-map="{workEffortId:inspection.workEffortId}"/>
+            <script>ec.message.clearErrors()</script>
+        </if>
+        <set field="requirementRows" from="runRequirements?.requirementList || []"/>
     </actions>
     <widgets>
         <section name="CertificateMissing" condition="!recordFound">
@@ -108,6 +117,42 @@ along with this software (see the LICENSE.md file). If not, see
                         </column>
                     </columns>
                 </form-list>
+                <section name="CertificateRequirements" condition="requirementRows.length">
+                    <widgets>
+                        <label text="Requirements" type="h6"/>
+                        <form-list name="CertificateRequirementList" list="requirementRows" skip-form="true" paginate="false">
+                            <field name="description">
+                                <default-field title="Requirement">
+                                    <display text="${requirementId} · ${description}"/>
+                                </default-field>
+                            </field>
+                            <field name="reason">
+                                <default-field title="Standard">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="fulfillmentTypeText">
+                                <default-field title="This work order">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="statusId">
+                                <default-field title="Status">
+                                    <status-chip status-id="${statusId}"/>
+                                </default-field>
+                            </field>
+                            <columns type="mobile">
+                                <column>
+                                    <field-ref name="description"/>
+                                    <field-ref name="reason"/>
+                                </column>
+                                <column>
+                                    <field-ref name="statusId"/>
+                                </column>
+                            </columns>
+                        </form-list>
+                    </widgets>
+                </section>
                 <label text="Result: ${inspection.resultText || 'not submitted'}${inspection.resultEnumId ? ', ' +
                         inspection.quantityAccepted + ' accepted and ' + inspection.quantityRejected + ' rejected' : ''}${
                         inspection.resultReason ? ' (' + inspection.resultReason + ')' : ''}" type="p"/>

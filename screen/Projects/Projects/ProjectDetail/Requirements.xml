@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- ProjectRequirements: what the project must meet (Mantle's work requirements of the project, find#WorkRequirements by
+    rootWorkEffortId) and its coverage, the work items that implement, test, fix or deploy each with their states; a requirement is
+    Fulfilled when all of its work is done. Add requirement and Withdraw for those who work in the project; a work item is linked on
+    its own page (WorkItemDetail's Requirements box). The box is template/WorkRequirementParts.xml's. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Requirements" default-menu-index="7" menu-image="sym_o_checklist" menu-image-type="icon">
+    <transition-include name="storeWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+    <actions>
+        <if condition="recordFound">
+            <service-call name="mantle.request.WorkRequirementServices.find#WorkRequirements" out-map="wrq" transaction="force-new"
+                    ignore-error="true" in-map="{rootWorkEffortId:workEffortId}"/>
+            <script>ec.message.clearErrors()</script>
+        </if>
+        <set field="wrq" from="wrq?.typeOptions ? wrq : null"/>
+        <set field="wrqTitle" value="Requirements"/>
+        <set field="wrqWorkEffortId" from="null"/>
+        <set field="wrqEmpty" value="No requirement is recorded for this project. Add one, then link the work items that implement and test it from their pages."/>
+    </actions>
+    <widgets>
+        <section name="RequirementsFound" condition="recordFound"><widgets>
+            <section-include name="WorkRequirementsBox" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+        </widgets></section>
+    </widgets>
+</screen>

@@ -18,7 +18,7 @@ print or save as PDF. They show only what you may read and change nothing.
 | Output | Where | What it is for |
 | --- | --- | --- |
 | Operator instructions | Shop floor, an operation's **Instructions**, **Print** | The instructions of an operation, for the station |
-| Quality certificate | An inspection, **More > Print certificate** | The inspection's readings, result and disposition, for a customer or a file |
+| Quality certificate | An inspection, **More > Print certificate** | The inspection's readings, result and disposition, and the requirements of the product (the standards it must meet) that the work order tests, for a customer or a file |
 
 ### Methods
 

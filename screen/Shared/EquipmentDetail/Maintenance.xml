@@ -17,11 +17,14 @@ along with this software (see the LICENSE.md file). If not, see
     each with its work order or, for an open record with none (Manufacturing's request, the baseline's), Adopt for a planner or
     supervisor (adopt#MaintenanceRecord: once; completed history stays as it is); Create work opens New work order for the equipment.
     P13: its preventive plans (Mantle's find#MaintenanceSchedules, drafts and active ones), each with its interval, next due and due
-    state, for a maintenance reader; New plan opens Plans for a planner or supervisor. Renders nothing outside Maintenance. -->
+    state, for a maintenance reader; New plan opens Plans for a planner or supervisor. Its requirements (Mantle's find#WorkRequirements:
+    the tests and work it must have, as a periodic test to a standard, each with the work orders that meet it; template/WorkRequirementParts.xml),
+    with Add requirement and Withdraw for a planner or supervisor. Renders nothing outside Maintenance. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Maintenance" default-menu-index="6">
     <parameter name="assetId"/>
     <transition-include name="adoptRecord" location="component://mr-boss/template/MaintenanceWorkOrderParts.xml"/>
+    <transition-include name="storeWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <actions>
         <!-- EquipmentDetail's actions read the equipment when it renders with the tab; alone (a reloaded tab, the terminal) it
             reads it here, under Maintenance only -->
@@ -45,6 +48,16 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
         <set field="equipmentPlans" from="plansFound?.scheduleList || []"/>
         <set field="recordRows" from="found?.maintenanceRecords || []"/>
+        <!-- the equipment's requirements and the work orders that meet them -->
+        <if condition="found?.asset &amp;&amp; maintenance.capabilities.resourceRead">
+            <service-call name="mantle.request.WorkRequirementServices.find#WorkRequirements" out-map="wrq"
+                    transaction="force-new" ignore-error="true" in-map="{assetId:assetId}"/>
+            <script>ec.message.clearErrors()</script>
+        </if>
+        <set field="wrq" from="wrq?.typeOptions ? wrq : null"/>
+        <set field="wrqTitle" value="Requirements"/>
+        <set field="wrqWorkEffortId" from="null"/>
+        <set field="wrqEmpty" value="No requirement is recorded for this equipment, such as a periodic test to a standard."/>
         <set field="canPlan" from="!!(maintenance?.capabilities?.plan || maintenance?.capabilities?.supervise)"/>
     </actions>
     <widgets>
@@ -106,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
+                <section-include name="WorkRequirementsBox" location="component://mr-boss/template/WorkRequirementParts.xml"/>
                 <section name="EquipmentRecords" condition="recordRows.length">
                     <widgets>
                         <container-box>

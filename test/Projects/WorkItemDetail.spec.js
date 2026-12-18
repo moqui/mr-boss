@@ -87,6 +87,9 @@ feature("a work item renders with its path, key, the development flow's stages, 
         three.output.includes("Links")
         three.output.includes('<m-chatter id="TaskChatter" record-entity="mantle.work.effort.WorkEffort" record-id="IRON-3"')
         three.output.includes('data-tab="development"')
+        // the project's requirements it meets: none, with Link requirement
+        three.output.includes("meets none of the project")
+        three.output.includes("Link requirement")
         // a parent: its own estimate and the one with its sub-items
         two.output.includes("With sub-items")
         two.output.includes("14 h · 0/2 done")

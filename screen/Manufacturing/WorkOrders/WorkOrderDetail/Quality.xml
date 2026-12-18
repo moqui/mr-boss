@@ -19,10 +19,17 @@ along with this software (see the LICENSE.md file). If not, see
     inspection that decides it, the held quantity and the dispositions; what blocks the operations after a gate or the
     completion; Inspect (an in-process gate's inspection, create#ProductionInspection after
     ironstone.manufacturing.AccessServices.check#Record with inspect), which opens the shared QualityInspection; the gate's
-    checklist print; and every inspection of the run, a failed one kept in history beside its reinspection. -->
+    checklist print; and every inspection of the run, a failed one kept in history beside its reinspection. Its requirements
+    (Mantle's find#WorkRequirements: the standards its output products must meet, as a type test to a safety standard, that this
+    run tests or delivers), with Link requirement (of its output products), Add requirement (of an output product, linked to the
+    run) and Unlink for PRODUCTION_SUPERVISE, QUALITY_INSPECT or QUALITY_VERIFY (template/WorkRequirementParts.xml); the quality
+    certificate lists them. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quality" default-menu-index="8">
     <parameter name="workEffortId"/>
+    <transition-include name="storeWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+    <transition-include name="linkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+    <transition-include name="unlinkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <transition name="createInspection">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -51,6 +58,16 @@ along with this software (see the LICENSE.md file). If not, see
                 workEffortId: workEffortId, checklistParameters: {workEffortId: workEffortId,
                     productionQualityGateId: row.productionQualityGateId, renderMode: 'html-print', lastStandalone: 'true'}}))"/>
         <set field="inspectionRows" from="gatesFound?.inspections || []"/>
+        <!-- the requirements of its output products it tests or delivers -->
+        <if condition="found">
+            <service-call name="mantle.request.WorkRequirementServices.find#WorkRequirements" out-map="wrq" transaction="force-new"
+                    ignore-error="true" in-map="{workEffortId:workEffortId}"/>
+            <script>ec.message.clearErrors()</script>
+        </if>
+        <set field="wrq" from="wrq?.typeOptions ? wrq : null"/>
+        <set field="wrqTitle" value="Requirements"/>
+        <set field="wrqWorkEffortId" from="workEffortId"/>
+        <set field="wrqEmpty" value="This work order tests no recorded requirement of its products, such as a standard they must meet."/>
     </actions>
     <widgets>
         <section name="QualityNotAvailable" condition="!found">
@@ -142,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body-nopad>
                 </container-box>
 
+                <section-include name="WorkRequirementsBox" location="component://mr-boss/template/WorkRequirementParts.xml"/>
                 <container-box>
                     <box-header title="Inspections of this work order"/>
                     <box-body-nopad>
