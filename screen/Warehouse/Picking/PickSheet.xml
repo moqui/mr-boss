@@ -15,7 +15,9 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The picklist and the combined pick and pack sheets (design-warehouse §16 outputs, §9 PicklistDetail's print): a
     picklist's lines in pick-location order with location, product, lot, staging bin and quantity to pick, and boxes for
     picked and short; with combined, one block per shipment by staging bin with a pack column too. Printed from
-    PicklistDetail as html-print (/apps/Warehouse/Picking/PickSheet?renderMode=html-print); printing posts nothing. -->
+    PicklistDetail as html-print (/apps/Warehouse/Picking/PickSheet?renderMode=html-print); printing posts nothing. Each
+    shipment carries its id as a Code 128 code (Big-Reviews1 E:A1-10), so the handheld's first step, Scan the shipment,
+    reads it from the sheet. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pick sheet" default-menu-include="false">
     <parameter name="workEffortId"/>
@@ -29,7 +31,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="isCombined" from="combined == 'Y'"/>
         <set field="shipmentBlocks" from="[...new Set(lines.map(row =&gt; row.shipmentId))].map(id =&gt;
                 ({shipmentId: id, bin: lines.find(row =&gt; row.shipmentId == id).bin,
-                    blockLines: lines.filter(row =&gt; row.shipmentId == id)}))
+                    blockLines: lines.filter(row =&gt; row.shipmentId == id),
+                    codeSvg: id ? ec.resource.barcodeSvg('Code128', id, {height: '12mm', moduleWidth: '0.3mm', quietZone: 10,
+                        humanReadable: true}) : ''}))
                 .sort((a, b) =&gt; (a.bin ?? 9999) - (b.bin ?? 9999))"/>
         <set field="printedText" from="ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd HH:mm')"/>
     </actions>
@@ -43,6 +47,21 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="Pick sheet · ${title}" type="h5"/>
                 <label text="Printed ${printedText} · ${lines.length} lines" type="p"/>
+                <!-- each shipment's code, for the handheld's Scan the shipment -->
+                <container style="row q-gutter-md q-mb-sm">
+                    <section-iterate name="PickSheetShipmentCodes" list="shipmentBlocks" entry="block">
+                        <widgets>
+                            <container>
+                                <render-mode>
+                                    <text type="qvt">&lt;div class="bg-white q-pa-xs"&gt;${block.codeSvg}&lt;/div&gt;</text>
+                                    <text type="html">${block.codeSvg}</text>
+                                    <text type="html-print">${block.codeSvg}</text>
+                                    <text type="tui">${JSON.stringify({t: 'text', text: 'Shipment ' + block.shipmentId})}</text>
+                                </render-mode>
+                            </container>
+                        </widgets>
+                    </section-iterate>
+                </container>
                 <form-list name="PickSheetLines" list="lines" skip-form="true" paginate="false">
                     <field name="locationSeqId">
                         <default-field title="Location">
@@ -93,6 +112,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <label text="Pick and pack · shipment ${block.shipmentId} · bin ${block.bin ?? '—'}" type="h5"/>
                         <label text="${title} · printed ${printedText}" type="p"/>
+                        <render-mode>
+                            <text type="qvt">&lt;div class="bg-white q-pa-xs"&gt;${block.codeSvg}&lt;/div&gt;</text>
+                            <text type="html">${block.codeSvg}</text>
+                            <text type="html-print">${block.codeSvg}</text>
+                            <text type="tui">${JSON.stringify({t: 'text', text: 'Shipment ' + block.shipmentId})}</text>
+                        </render-mode>
                         <form-list name="PickPackLines" list="block.blockLines" skip-form="true" paginate="false">
                             <field name="locationSeqId">
                                 <default-field title="Location">
