@@ -114,33 +114,36 @@ along with this software (see the LICENSE.md file). If not, see
         approved header values (the EntityAuditLog rows below); the lines and routing standards carry their dates. -->
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_OPT_ASSEMBLE" workEffortTypeEnumId="WetTask" purposeEnumId="WepRoutingTask"
             ownerPartyId="ORG_ZIZI_RETAIL" isTemplate="Y" workEffortName="Assemble" description="Join the subassemblies and fasten"
-            estimatedSetupTime="0.25" estimatedWorkTime="0.1" timeUomId="TF_hr" methodMachineSetupTime="0" methodMachineRunTime="0.05"
-            methodBatchQuantity="1" methodQuantityUomId="OTH_ea" methodWorkCenterId="BOSS_MFG_LINE_A" methodArchived="N"
-            methodRequiredEvidence="Photo of the fastened assembly" methodChangeReason="Demo template"/>
+            estimatedSetupTime="0.25" estimatedWorkTime="0.1" timeUomId="TF_hr"/>
+    <mantle.work.method.WorkEffortMethod workEffortId="BOSS_MFG_OPT_ASSEMBLE" machineSetupTime="0" machineRunTime="0.05"
+            batchQuantity="1" quantityUomId="OTH_ea" workCenterFacilityId="BOSS_MFG_LINE_A" archived="N"
+            requiredEvidence="Photo of the fastened assembly" changeReason="Demo template"/>
     <mantle.work.effort.WorkEffortSkillStandard workEffortId="BOSS_MFG_OPT_ASSEMBLE" skillTypeEnumId="BOSS_MFG_SKILL_ASSEMBLY"
             estimatedNumPeople="1" estimatedDuration="0.1"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_OPT_TEST" workEffortTypeEnumId="WetTask" purposeEnumId="WepRoutingTask"
             ownerPartyId="ORG_ZIZI_RETAIL" isTemplate="Y" workEffortName="Test and pack" description="Run the function test and box"
-            estimatedSetupTime="0.1" estimatedWorkTime="0.05" timeUomId="TF_hr" methodMachineSetupTime="0" methodMachineRunTime="0"
-            methodBatchQuantity="1" methodQuantityUomId="OTH_ea" methodWorkCenterId="BOSS_MFG_LINE_B" methodArchived="N"
-            methodRequiredEvidence="Test result" methodChangeReason="Demo template"/>
+            estimatedSetupTime="0.1" estimatedWorkTime="0.05" timeUomId="TF_hr"/>
+    <mantle.work.method.WorkEffortMethod workEffortId="BOSS_MFG_OPT_TEST" machineSetupTime="0" machineRunTime="0"
+            batchQuantity="1" quantityUomId="OTH_ea" workCenterFacilityId="BOSS_MFG_LINE_B" archived="N"
+            requiredEvidence="Test result" changeReason="Demo template"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_ROUTING_A" workEffortTypeEnumId="WetTask" purposeEnumId="WepRouting"
-            ownerPartyId="ORG_ZIZI_RETAIL" isTemplate="Y" methodDraft="N" workEffortName="Line A assembly"
-            methodChangeReason="Demo routing"/>
+            ownerPartyId="ORG_ZIZI_RETAIL" isTemplate="Y" workEffortName="Line A assembly"/>
+    <mantle.work.method.WorkEffortMethod workEffortId="BOSS_MFG_ROUTING_A" draft="N" changeReason="Demo routing"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_ROUTING_A_10" parentWorkEffortId="BOSS_MFG_ROUTING_A"
             workEffortTypeEnumId="WetTask" purposeEnumId="WepRoutingTask" ownerPartyId="ORG_ZIZI_RETAIL" isTemplate="Y"
-            methodDraft="N" methodRemoved="N" methodFromDate="2026-11-01 00:00:00" methodSourceWorkEffortId="BOSS_MFG_OPT_ASSEMBLE"
-            workEffortName="Assemble" sequenceNum="10" estimatedSetupTime="0.25" estimatedWorkTime="0.1" timeUomId="TF_hr"
-            methodMachineSetupTime="0" methodMachineRunTime="0.05" methodBatchQuantity="1" methodQuantityUomId="OTH_ea"
-            methodWorkCenterId="BOSS_MFG_LINE_A" methodRequiredEvidence="Photo of the fastened assembly"
-            methodChangeReason="Demo routing"/>
+            workEffortName="Assemble" sequenceNum="10" estimatedSetupTime="0.25" estimatedWorkTime="0.1" timeUomId="TF_hr"/>
+    <mantle.work.method.WorkEffortMethod workEffortId="BOSS_MFG_ROUTING_A_10" draft="N" removed="N"
+            fromDate="2026-11-01 00:00:00" sourceWorkEffortId="BOSS_MFG_OPT_ASSEMBLE" machineSetupTime="0"
+            machineRunTime="0.05" batchQuantity="1" quantityUomId="OTH_ea" workCenterFacilityId="BOSS_MFG_LINE_A"
+            requiredEvidence="Photo of the fastened assembly" changeReason="Demo routing"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_ROUTING_A_20" parentWorkEffortId="BOSS_MFG_ROUTING_A"
             workEffortTypeEnumId="WetTask" purposeEnumId="WepRoutingTask" ownerPartyId="ORG_ZIZI_RETAIL" isTemplate="Y"
-            methodDraft="N" methodRemoved="N" methodFromDate="2026-11-01 00:00:00" methodSourceWorkEffortId="BOSS_MFG_OPT_TEST"
-            workEffortName="Test and pack" sequenceNum="20" estimatedSetupTime="0.1" estimatedWorkTime="0.05" timeUomId="TF_hr"
-            methodMachineSetupTime="0" methodMachineRunTime="0" methodBatchQuantity="1" methodQuantityUomId="OTH_ea"
-            methodWorkCenterId="BOSS_MFG_LINE_B" methodPredecessorIds="BOSS_MFG_ROUTING_A_10" methodRequiredEvidence="Test result"
-            methodChangeReason="Demo routing"/>
+            workEffortName="Test and pack" sequenceNum="20" estimatedSetupTime="0.1" estimatedWorkTime="0.05" timeUomId="TF_hr"/>
+    <mantle.work.method.WorkEffortMethod workEffortId="BOSS_MFG_ROUTING_A_20" draft="N" removed="N"
+            fromDate="2026-11-01 00:00:00" sourceWorkEffortId="BOSS_MFG_OPT_TEST" machineSetupTime="0"
+            machineRunTime="0" batchQuantity="1" quantityUomId="OTH_ea" workCenterFacilityId="BOSS_MFG_LINE_B"
+            requiredEvidence="Test result" changeReason="Demo routing"/>
+    <mantle.work.method.WorkEffortMethodPredecessor workEffortId="BOSS_MFG_ROUTING_A_20" predecessorWorkEffortId="BOSS_MFG_ROUTING_A_10"/>
     <!-- its release's approval (the one approval model, kind WakRoutingRelease): the approver's release, recorded -->
     <mantle.approval.Approval approvalId="BOSS_MFG_MRD_ROUTING_A_APR" approvalKindEnumId="WakRoutingRelease" recordEntityName="mantle.work.effort.WorkEffort"
             recordId="BOSS_MFG_ROUTING_A" recordRevision="demo" organizationPartyId="ORG_ZIZI_RETAIL"
