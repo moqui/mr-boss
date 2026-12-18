@@ -882,3 +882,31 @@ feature("a settings manager of the organization, not ADMIN, changes an internal 
         one("mantle.party.Organization", { partyId: "ORG_ZIZI_HR" }).organizationName != "Ziziwork HR renamed"
     },
 })
+
+// Big-Reviews1 6.11 (Easy-Wins D-13): an address form's city from its postal code, from the local Geo data (public reference
+// data any signed-in user reads): a code with one place fills it, a code with two places or none leaves the city as typed
+feature("the city of a postal code with one place comes back for the address form; two places or none give nothing", {
+    when() {
+        const make = (entityName, fields) => sys(() => ec.entity.makeValue(entityName).setAll(fields).createOrUpdate())
+        const code = (geoId, normalizedCode, places) => {
+            make("moqui.basic.Geo", { geoId, geoTypeEnumId: "GEOT_POSTAL_CODE", geoName: normalizedCode })
+            make("moqui.basic.GeoPostalCode", { geoId, countryGeoId: "USA", normalizedCode, displayCode: normalizedCode, granularityEnumId: "GPG_FULL",
+                sourceKey: "CENSUS_ZCTA" })
+            make("moqui.basic.GeoPoint", { geoPointId: geoId + "_P", geoPointTypeEnumId: "GPT_GEO_REFERENCE", latitude: 40.76, longitude: -111.89 })
+            make("moqui.basic.GeoPointAssoc", { geoId, geoPointId: geoId + "_P", pointRoleEnumId: "GPR_REPRESENTATIVE", precisionEnumId: "GPP_POSTAL_AREA",
+                dataSetId: "CENSUS_ZCTA", edition: "2026", priority: 10, fromDate: ec.user.nowTimestamp })
+            for (const [index, placeName] of places.entries())
+                make("moqui.basic.GeoPostalCodePlace", { geoId, sourceKey: "GN_POSTAL", placeName, sequenceNum: index + 1 })
+        }
+        code("USA_Z_SPEC_84199", "84199", ["Salt Lake City"])
+        code("USA_Z_SPEC_84198", "84198", ["Murray", "Midvale"])
+        sys(() => ec.cache.getCache("maps.postal.lookup").clear())
+        const city = postalCode => as("joe.developer", () => post("Contacts/ContactDetail/contactPostalCity", { countryGeoId: "USA", postalCode }).output)
+        return { one: city("84199"), two: city("84198"), none: city("84197") }
+    },
+    then({ one, two, none }) {
+        one == "Salt Lake City"
+        two == ""
+        none == ""
+    },
+})

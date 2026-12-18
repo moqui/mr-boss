@@ -166,6 +166,24 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- Big-Reviews1 6.11 (Easy-Wins D-13): the city of a postal code, for the address forms' city as the code is typed: the local
+        Geo data's place (org.moqui.maps.MapServices.get#PostalLocation, public reference data every signed-in user may read, no
+        outside request), only when the code has one match with one place name; nothing otherwise, so the city typed stays -->
+    <transition name="contactPostalCity" read-only="true">
+        <actions><script><![CDATA[
+            let city = ''
+            if (postalCode && countryGeoId) {
+                const out = ec.service.sync().name('org.moqui.maps.MapServices.get#PostalLocation').parameters({countryGeoId: countryGeoId,
+                    postalCode: postalCode}).requireNewTransaction(true).call() || {}
+                ec.message.clearErrors()
+                const matches = Array.from(out.matches || [])
+                const names = matches.length === 1 ? Array.from(matches[0].placeNames || []) : []
+                if (!out.ambiguous && names.length === 1) city = String(names[0].name || '')
+            }
+            ec.web.sendTextResponse(city)
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
     <!-- the states or regions of a country, for the address forms -->
     <transition name="contactGeoRegions" read-only="true">
         <actions>
@@ -585,7 +603,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </entity-options></drop-down></default-field></field>
                                                         <field name="address1"><default-field title="Street"><text-line size="40"/></default-field></field>
                                                         <field name="address2"><default-field title="Street line 2"><text-line size="40"/></default-field></field>
-                                                        <field name="city"><default-field title="City"><text-line size="20"/></default-field></field>
+                                                        <field name="city"><default-field title="City"><text-line size="20" default-transition="contactPostalCity">
+                                                            <depends-on field="postalCode"/><depends-on field="countryGeoId"/></text-line></default-field></field>
                                                         <field name="postalCode"><default-field title="Postal code"><text-line size="10"/></default-field></field>
                                                         <field name="countryGeoId"><default-field title="Country">
                                                             <drop-down allow-empty="true" no-current-selected-key="USA"><entity-options key="${geoId}" text="${geoName}">
@@ -627,7 +646,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     <field name="contactMechPurposeId" from="currentPurpose?.contactMechPurposeId"><default-field><hidden/></default-field></field>
                                                                     <field name="address1"><default-field title="Street"><text-line size="40"/></default-field></field>
                                                                     <field name="address2"><default-field title="Street line 2"><text-line size="40"/></default-field></field>
-                                                                    <field name="city"><default-field title="City"><text-line size="20"/></default-field></field>
+                                                                    <field name="city"><default-field title="City"><text-line size="20" default-transition="contactPostalCity">
+                                                                        <depends-on field="postalCode"/><depends-on field="countryGeoId"/></text-line></default-field></field>
                                                                     <field name="postalCode"><default-field title="Postal code"><text-line size="10"/></default-field></field>
                                                                     <field name="countryGeoId"><default-field title="Country">
                                                                         <drop-down allow-empty="true"><entity-options key="${geoId}" text="${geoName}">
