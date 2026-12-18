@@ -177,14 +177,14 @@ function context(p) {
         .filter(type => familyFields[type])
     const resolved = call(W + "resolve#WarehousePolicy", Object.assign({}, base, {policyType: families[0] || "operation"}))
     // the facility the policy was resolved at: the given one, or a store's inventory facility
-    const resolvedFacilityId = resolved.facilityId === "_NA_" ? null : resolved.facilityId
+    const resolvedFacilityId = resolved.facilityId
     const out = {
         available: true,
         organizationPartyId: scope.organizationPartyId,
         organizationName: names.organization,
         facilityId: resolvedFacilityId,
         facilityName: facilityText(resolvedFacilityId),
-        productId: resolved.productId === "_NA_" ? null : resolved.productId,
+        productId: resolved.productId,
         productName: productText(resolved.productId),
         productStoreId: resolved.productStoreId,
         storeName: storeText(resolved.productStoreId),
@@ -280,9 +280,17 @@ function exceptions(p) {
     const now = ms(ec.user.nowTimestamp)
     let query = find("mantle.facility.WarehousePolicy")
         .condition({organizationPartyId: scope.organizationPartyId, policyType: "tracking"})
-        .condition("productId", "not-equals", "_NA_")
+        .condition("productId", "is-not-null", null)
         .condition("fromDate", "less-equals", ec.user.nowTimestamp)
-    if (scope.facilityId) query = query.condition("facilityId", "in", [scope.facilityId, "_NA_"])
+    if (scope.facilityId) {
+        const cf = ec.entity.conditionFactory
+        query = query.condition(
+            cf.makeCondition(
+                [cf.makeCondition("facilityId", "equals", scope.facilityId), cf.makeCondition("facilityId", "is-null", null)],
+                "or"
+            )
+        )
+    }
     const found = Array.from(query.orderBy("productId,facilityId,-fromDate").limit(500).list())
         .map(map)
         .filter(row => row.thruDate == null || ms(row.thruDate) > now)
@@ -293,7 +301,6 @@ function exceptions(p) {
         const all = find("mantle.facility.WarehousePolicy")
             .condition({organizationPartyId: scope.organizationPartyId, policyType: "tracking"})
             .condition("productId", "in", Array.from(new Set(found.map(row => row.productId))))
-            .condition("facilityId", "in", Array.from(new Set(found.map(row => row.facilityId))))
         for (const row of all.list()) {
             const key = JSON.stringify([row.productId, row.facilityId])
             if (!schedules.has(key)) schedules.set(key, [])
@@ -309,7 +316,7 @@ function exceptions(p) {
         const settings = {
             organizationPartyId: scope.organizationPartyId,
             productId: row.productId,
-            facilityId: row.facilityId === "_NA_" ? "" : row.facilityId,
+            facilityId: row.facilityId || "",
             ...periods.tokens(schedules.get(key), "warehousePolicyId", row),
             changeReason: ""
         }
@@ -318,7 +325,7 @@ function exceptions(p) {
             Object.assign(settings, {
                 rowKey: (row.productId + "_" + row.facilityId).replace(/[^A-Za-z0-9_]/g, "_"),
                 productName: productText(row.productId),
-                facilityText: row.facilityId === "_NA_" ? L("Every facility") : facilityText(row.facilityId),
+                facilityText: !row.facilityId ? L("Every facility") : facilityText(row.facilityId),
                 lotText: valueText("lotRequired", row.lotRequired),
                 serialText: valueText("serialRequired", row.serialRequired),
                 shelfLifeText: row.shelfLifeDays == null ? "Not set" : String(row.shelfLifeDays) + " days",

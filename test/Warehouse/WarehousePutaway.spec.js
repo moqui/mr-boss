@@ -16,8 +16,7 @@ const eastPolicy = {
     warehousePolicyId: "BOSS_WH_P9_POLICY",
     organizationPartyId: "ORG_ZIZI_RETAIL",
     policyType: "operation",
-    facilityId: "BOSS_WH_EAST",
-    productId: "_NA_"
+    facilityId: "BOSS_WH_EAST"
 }
 let keySeq = 0
 const key = () => "p9-spec-" + ec.l10n.format(ec.user.nowTimestamp, "HHmmssSSS") + "-" + ++keySeq

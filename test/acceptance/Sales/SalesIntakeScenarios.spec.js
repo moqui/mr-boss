@@ -12,7 +12,7 @@ const OPPORTUNITY = "mantle.sales.opportunity.SalesOpportunity"
 const INTAKE = "mantle.sales.opportunity.SalesLeadIntake"
 
 const intakesOf = (sourceKindEnumId, sourceId) =>
-    system(() => Array.from(ec.entity.find(INTAKE).condition({sourceKindEnumId, sourceId}).list()))
+    system(() => Array.from(ec.entity.find(INTAKE).condition({sourceKindEnumId, sourceKey: sourceId}).list()))
 const partiesOf = (salesOpportunityId, roleTypeId) =>
     system(() =>
         Array.from(

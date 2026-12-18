@@ -87,7 +87,7 @@ function dependencies(organizationPartyId, at) {
     )
     const receiving = inEffect(
         "mantle.facility.WarehousePolicy",
-        {organizationPartyId, facilityId: "_NA_", productId: "_NA_"},
+        {organizationPartyId, facilityId: null, productId: null},
         at
     )
     add(

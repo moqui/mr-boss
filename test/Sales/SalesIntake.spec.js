@@ -220,7 +220,7 @@ feature(
             const outsiderIntakes = system(() =>
                 ec.entity
                     .find("mantle.sales.opportunity.SalesLeadIntake")
-                    .condition({sourceKindEnumId: "SlisChatMessage", sourceId: chatRoomId + ":" + sent.json.eventSeq})
+                    .condition({sourceKindEnumId: "SlisChatMessage", sourceKey: chatRoomId + ":" + sent.json.eventSeq})
                     .count()
             )
             const made = asUser(users.rep, () =>
