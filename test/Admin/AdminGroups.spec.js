@@ -149,7 +149,7 @@ feature(
     }
 )
 
-// SEC-BOS-84: an app's every-organization permission is sealed (MoquiConf.xml), so the access administrator of one organization
+// SEC-BOS-84: an app's every-organization grant is protected, so the access administrator of one organization
 // (admin.access, Retail) gives no membership of an app administrator group that carries one, their own account's included, nor
 // grants one to a group; the same membership of a People bundle without one is given
 feature("an access administrator of one organization gives no every-organization reach, by a membership or a grant", {
@@ -160,7 +160,7 @@ feature("an access administrator of one organization gives no every-organization
             const plain = invoke(access + "store#Membership", {userGroupId: "BOSS_PEOPLE_READ", userId: "BOSS_ADM_ACCESS", reason: "Spec"})
             const grant = invoke(access + "preview#Grants", {
                 userGroupId: ids.delegateGroupId,
-                grantList: [{action: "add", bundleGroupId: "BOSS_PEOPLE_ADMIN", userPermissionId: "PEOPLE_ALL_ORGANIZATIONS"}]
+                grantList: [{action: "add", bundleGroupId: "BOSS_PEOPLE_ADMIN", artifactGroupId: "BOSS_PEOPLE"}]
             })
             return {self, other, plain, grant}
         })
@@ -184,11 +184,11 @@ feature("an access administrator of one organization gives no every-organization
         return result
     },
     then({self, other, plain, grant, admin}) {
-        self.applied == false && self.reasonCode == "SEALED_PERMISSION" && self.reason.includes("PEOPLE_ALL_ORGANIZATIONS")
-        other.applied == false && other.reasonCode == "SEALED_PERMISSION"
+        self.applied == false && self.reasonCode == "SEALED_GRANT" && self.reason.includes("BOSS_PEOPLE_ADMIN")
+        other.applied == false && other.reasonCode == "SEALED_GRANT"
         plain.applied == true
         grant.allowed == false
-        grant.changeList.some(change => change.id == "PEOPLE_ALL_ORGANIZATIONS" && change.reasonCode == "SEALED_PERMISSION")
+        grant.changeList.some(change => change.id == "BOSS_PEOPLE" && change.reasonCode == "UNREGISTERED_GRANT")
         admin.member.applied == true
         admin.invited.applied == true
     }

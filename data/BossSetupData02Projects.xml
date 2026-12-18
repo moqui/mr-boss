@@ -196,7 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
         its menu; the client contacts (impl-projects.md P10) are ALLOW under the BOSS_PROJECT_CLIENT filter set, denied the
         managers' and the internal screens (BOSS_PROJECTS_INTERNAL), every write of an IronStone service or a Mantle entity, and
         Commons and Comms, so Projects' shared part is their whole BOSS. -->
-    <artifactGroups artifactGroupId="BOSS_PROJECTS" description="IronStone Projects App (via root screen)">
+    <artifactGroups artifactGroupId="BOSS_PROJECTS" authorizationArea="PROJECTS" description="IronStone Projects App (via root screen)">
         <artifacts artifactName="component://mr-boss/screen/Projects.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PROJECTS_ADMIN" userGroupId="ADMIN" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
