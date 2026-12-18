@@ -133,7 +133,7 @@ feature(
             applied.errors.length == 0
             launcherCell.state == "granted" && launcherCell.actionText == "End"
             // the launcher came with the bundle's row rules, and with no permission: no view, no change
-            filters.join() == "MANTLE_PRIVATE_CONTACT,MANTLE_USER_ORG"
+            filters.join() == "MANTLE_PRIVATE_CONTACT,MANTLE_STOCK_FACILITY,MANTLE_USER_ORG"
             viewCell.state == "none" && viewCell.actionText == "Grant"
             permissions.length == 0
             backup.length == 0

@@ -25,10 +25,12 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_WH_Inspection_INSPECT" userGroupId="BOSS_WAREHOUSE_INSPECT"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_Inspection_QUALITY_MANAGER" userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_Inspection_ADMIN" userGroupId="BOSS_WAREHOUSE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -43,14 +45,17 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_WH_Counts_COUNT" userGroupId="BOSS_WAREHOUSE_COUNT"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_Counts_COUNT_REVIEWER" userGroupId="BOSS_WAREHOUSE_COUNT_REVIEWER"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_Counts_ADJUST" userGroupId="BOSS_WAREHOUSE_ADJUST"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_Counts_ADMIN" userGroupId="BOSS_WAREHOUSE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -65,14 +70,17 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_WH_Picking_PICK" userGroupId="BOSS_WAREHOUSE_PICK"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_Picking_PICK_SUPERVISOR" userGroupId="BOSS_WAREHOUSE_PICK_SUPERVISOR"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_Picking_MOVE" userGroupId="BOSS_WAREHOUSE_MOVE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_Picking_ADMIN" userGroupId="BOSS_WAREHOUSE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -89,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_WH_NewTransfer_MOVE" userGroupId="BOSS_WAREHOUSE_MOVE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_NewTransfer_ADMIN" userGroupId="BOSS_WAREHOUSE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -106,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_WH_NewCount_COUNT" userGroupId="BOSS_WAREHOUSE_COUNT"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_NewCount_ADMIN" userGroupId="BOSS_WAREHOUSE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -122,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_WH_NewReceipt_RECEIVE" userGroupId="BOSS_WAREHOUSE_RECEIVE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_NewReceipt_ADMIN" userGroupId="BOSS_WAREHOUSE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -136,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_WH_RECORD_LINK" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_VIEW">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WH_RECORD_LINK_ADMIN" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_VIEW">
@@ -155,10 +167,12 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_ShopFloor_OPERATE" userGroupId="BOSS_MANUFACTURING_OPERATE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_ShopFloor_SUPERVISE" userGroupId="BOSS_MANUFACTURING_SUPERVISE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_ShopFloor_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -175,6 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_WALL_DISPLAY" userGroupId="BOSS_MANUFACTURING_DISPLAY" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_VIEW">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_1281" userGroupId="BOSS_MANUFACTURING_DISPLAY"
@@ -187,18 +202,22 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_Quality_QUALITY_INSPECT" userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Quality_QUALITY_VERIFY" userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Quality_QUALITY_ADMIN" userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Quality_SUPERVISE" userGroupId="BOSS_MANUFACTURING_SUPERVISE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Quality_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -213,19 +232,23 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_Planning_PLAN" userGroupId="BOSS_MANUFACTURING_PLAN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Planning_SCHEDULE" userGroupId="BOSS_MANUFACTURING_SCHEDULE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Planning_SUPERVISE" userGroupId="BOSS_MANUFACTURING_SUPERVISE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <!-- P14: the buyer converts outside processing on the Manufacturing mount (crosscut §3.20 Manufacturing row) -->
         <authz artifactAuthzId="BOSS_MFG_Planning_BUYER" userGroupId="BOSS_PURCHASING_BUYER"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Planning_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -240,15 +263,18 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_Subcontracting_PLAN" userGroupId="BOSS_MANUFACTURING_PLAN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Subcontracting_SUPERVISE" userGroupId="BOSS_MANUFACTURING_SUPERVISE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <!-- P14: the buyer reads outside processing and its prices -->
         <authz artifactAuthzId="BOSS_MFG_Subcontracting_BUYER" userGroupId="BOSS_PURCHASING_BUYER"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Subcontracting_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -263,6 +289,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_Settings_RESOURCE_ADMIN" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Settings_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -277,10 +304,12 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_Approvals_METHOD_APPROVE" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Approvals_SUPERVISE" userGroupId="BOSS_MANUFACTURING_SUPERVISE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_Approvals_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -296,6 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_NewWorkOrder_PLAN" userGroupId="BOSS_MANUFACTURING_PLAN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_NewWorkOrder_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
@@ -340,6 +370,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_RECORD_LINK" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_VIEW">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_RECORD_LINK_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW">
@@ -356,10 +387,12 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MFG_ReportDowntime_OPERATE" userGroupId="BOSS_MANUFACTURING_OPERATE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_ReportDowntime_SUPERVISE" userGroupId="BOSS_MANUFACTURING_SUPERVISE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MFG_ReportDowntime_ADMIN" userGroupId="BOSS_MANUFACTURING_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">

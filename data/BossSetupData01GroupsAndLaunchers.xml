@@ -208,10 +208,11 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the app's access, context and choices; the Mantle stock services check their own permissions and are not here
             (impl-warehouse F3) -->
         <artifacts artifactName="ironstone\.warehouse\..*" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <!-- the root user group (impl-warehouse §4): MANTLE_USER_ORG's Facility filter is the facility scope -->
+        <!-- the root user group (impl-warehouse §4): MANTLE_STOCK_FACILITY is the facility scope -->
         <authz artifactAuthzId="BOSS_WAREHOUSE_ROOT" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_WAREHOUSE_ADMIN" userGroupId="ADMIN" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
@@ -225,10 +226,11 @@ along with this software (see the LICENSE.md file). If not, see
             permissions and are not here, nor are the raw ManufacturingServices verbs, update#WorkEffort or the /mantle
             REST run paths (impl-manufacturing F3, F9, F10) -->
         <artifacts artifactName="ironstone\.manufacturing\..*" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <!-- the root user group (impl-manufacturing §4): MANTLE_USER_ORG's Facility filter is the plant scope -->
+        <!-- the root user group (impl-manufacturing §4): MANTLE_STOCK_FACILITY is the plant scope -->
         <authz artifactAuthzId="BOSS_MANUFACTURING_ROOT" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MANUFACTURING_ADMIN" userGroupId="ADMIN" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>

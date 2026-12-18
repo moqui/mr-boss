@@ -31,7 +31,7 @@ function withFinancialRead(action) {
     }
 }
 // the fixtures this spec creates, removed at its end
-const created = {lots: [], containers: []}
+const created = {lots: [], containers: [], assets: []}
 
 spec({
     setupSpec() {
@@ -47,6 +47,7 @@ spec({
     },
     cleanupSpec() {
         ec.artifactExecution.disableAuthz()
+        for (const assetId of created.assets) ec.entity.find("mantle.product.asset.Asset").condition("assetId", assetId).deleteAll()
         for (const lotId of created.lots) ec.entity.find("mantle.product.asset.Lot").condition("lotId", lotId).deleteAll()
         for (const containerId of created.containers)
             ec.entity.find("mantle.product.asset.Container").condition("containerId", containerId).deleteAll()
@@ -181,6 +182,42 @@ feature("a receiver creates a lot the reader then finds; a reader may not create
         found.detail == ""
         found.stock.lotStockRows.length == 3
         found.stock.lotProducts.map(row => row.productId) == ["BOSS_WH_LOTTED"]
+    }
+})
+feature("a mixed lot shows only the reader's stock and a foreign lot is unavailable even by id", {
+    when() {
+        const mixed = "SPEC_WH_MIXED"
+        const foreign = "SPEC_WH_FOREIGN"
+        const wasDisabled = ec.artifactExecution.disableAuthz()
+        try {
+            for (const lotId of [mixed, foreign]) {
+                call("create#mantle.product.asset.Lot", {lotId, lotNumber: lotId})
+                created.lots.push(lotId)
+            }
+            for (const [assetId, lotId, facilityId, quantity] of [
+                ["SPEC_WH_LOCAL", mixed, ids.eastFacilityId, 2],
+                ["SPEC_WH_OTHER", mixed, ids.otherFacilityId, 8],
+                ["SPEC_WH_REMOTE", foreign, ids.otherFacilityId, 5]
+            ]) {
+                call("create#mantle.product.asset.Asset", {
+                    assetId, lotId, facilityId, productId: "BOSS_WH_LOTTED", assetTypeEnumId: "AstTpInventory",
+                    statusId: "AstAvailable", hasQuantity: "Y", quantityOnHandTotal: quantity, availableToPromiseTotal: quantity
+                })
+                created.assets.push(assetId)
+            }
+        } finally {
+            if (!wasDisabled) ec.artifactExecution.enableAuthz()
+        }
+        return asUser("warehouse.read", () => ({
+            rows: invoke(inventory + "find#Lots", {text: "SPEC_WH_"}).lotList,
+            stock: invoke(inventory + "get#LotDetail", {lotId: mixed}).lotStockRows,
+            refused: refusal(inventory + "get#LotDetail", {lotId: foreign})
+        }))
+    },
+    then({rows, stock, refused}) {
+        rows.map(row => [row.lotId, row.quantityOnHand]) == [["SPEC_WH_MIXED", 2]]
+        stock.map(row => row.assetId) == ["SPEC_WH_LOCAL"]
+        refused.includes("RECORD_UNAVAILABLE")
     }
 })
 feature("a mover creates an empty container at their facility, not at another organization's; a reader may not", {

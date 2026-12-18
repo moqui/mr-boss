@@ -249,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE" artifactGroupId="BOSS_WAREHOUSE" description="Warehouse launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE" artifactGroupId="BOSS_WAREHOUSE" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE" artifactGroupId="BOSS_WAREHOUSE" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE" artifactGroupId="BOSS_WAREHOUSE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_WAREHOUSE_RECEIVE" appName="Warehouse" description="Warehouse receiving" scopeDependency="organization, facility" sequenceNum="440"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE_RECEIVE" userPermissionId="STOCK_RECEIVE" capabilityKindEnumId="CpkEdit"/>
@@ -332,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING" appName="Manufacturing" description="Manufacturing app users (the launcher)" scopeDependency="organization, plant" sequenceNum="650"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MANUFACTURING" artifactGroupId="BOSS_MANUFACTURING" description="Manufacturing launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING" artifactGroupId="BOSS_MANUFACTURING" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING" artifactGroupId="BOSS_MANUFACTURING" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING" artifactGroupId="BOSS_MANUFACTURING" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MANUFACTURING_PLAN" appName="Manufacturing" description="Production planner" scopeDependency="organization, plant" sequenceNum="660"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MANUFACTURING_PLAN" userPermissionId="PRODUCTION_VIEW" capabilityKindEnumId="CpkView"/>

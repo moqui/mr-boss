@@ -165,7 +165,7 @@ feature("a user's facilities are their organization's, and neither a chosen nor 
 
 // The scope is read from the root grants' organization filters: another active organization, a grant with no filter set
 // and a user in no organization widen nothing, and every grant on a restricted area carries the root's filter sets
-// (MANTLE_USER_ORG and MANTLE_PRIVATE_CONTACT, the admin group's MANTLE_ACTIVE_ORG and MANTLE_PRIVATE_CONTACT).
+// (stock facilities, organization and private contacts for workers, active organization and private contacts for admins).
 feature("nothing outside the root grants widens the scope: an active organization, a bare grant, no organization", {
     given() {
         make("mantle.party.Party", {partyId: "BOSS_WH_SPEC_NOORG", partyTypeEnumId: "PtyPerson"})
@@ -222,7 +222,7 @@ feature("nothing outside the root grants widens the scope: an active organizatio
                     .condition("artifactAuthzId", grant.artifactAuthzId).list())
                     .map(row => row.entityFilterSetId).sort().join(",")
                 const expected = grant.userGroupId === "BOSS_WAREHOUSE_ADMIN" ? "MANTLE_ACTIVE_ORG,MANTLE_PRIVATE_CONTACT"
-                    : "MANTLE_PRIVATE_CONTACT,MANTLE_USER_ORG"
+                    : "MANTLE_PRIVATE_CONTACT,MANTLE_STOCK_FACILITY,MANTLE_USER_ORG"
                 if (sets !== expected) problems.push(`grant ${grant.artifactAuthzId} has the filter sets ${sets}`)
             }
             return {problems, active, grantCount: grants.length}
