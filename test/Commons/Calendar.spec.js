@@ -726,3 +726,25 @@ feature("the rail lists the projected calendars the user's apps admit them to; t
     },
 })
 
+// small faults 6: the terminal's agenda (CalendarTui) has the projected calendars the user has on as read-only rows, named by
+// their calendar, a campaign opening its page; one tui render, with Marketing's campaigns on
+feature("the terminal's agenda has the projected calendars' events, read only, with the owner's link", {
+    when() {
+        const before = ec.user.getPreference("CALENDAR_PROJECTIONS")
+        ec.user.setPreference("CALENDAR_PROJECTIONS", "MarketingCampaigns")
+        try {
+            const events = get("calendarEvents", { start: addDays(D, -30), end: addDays(D, 60), calendarIds: "", projectionIds: "MarketingCampaigns" })
+            const campaign = (events.json.eventList || []).find((row) => row.kind === "projection" && row.url)
+            const out = ec.screen.makeTest().rootScreen(commons).renderMode("tui").render("CalendarTui", { date: String(campaign.start).substring(0, 10) }, null)
+            ec.message.clearErrors()
+            return { campaign, status: out.status, output: String(out.output || "") }
+        } finally { ec.user.setPreference("CALENDAR_PROJECTIONS", before == null ? null : before) }
+    },
+    then({ campaign, status, output }) {
+        status == 200
+        !output.includes("Error rendering") && !output.includes("Exception in render")
+        output.includes(JSON.stringify(campaign.title).slice(1, -1))
+        output.includes("Campaign calendar · read only")
+        output.includes(JSON.stringify(campaign.url).slice(1, -1))
+    },
+})
