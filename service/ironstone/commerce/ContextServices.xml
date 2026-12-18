@@ -214,4 +214,29 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="recordList" from="found.recordList"/>
         </actions>
     </service>
+
+    <!-- Big-Reviews1 (Easy-Wins A1-9): the Commerce today-source -->
+    <service verb="get" noun="TodayItems" allow-remote="false">
+        <description>The Commerce today-source (Commerce.xml shell-providers; get#UserTodayItems calls it): the work of the
+            user's stores that Commerce staff do, each a count opening its list, and only for a user who may act on it: Shop
+            checkouts waiting for staff (COMMERCE_PLACEMENT_RESOLVE with COMMERCE_ORDER_VIEW and the Orders area), product
+            reviews waiting for a decision (COMMERCE_MERCHANDISE) and channel errors of the last 30 days
+            (COMMERCE_CHANNEL_OPERATE). A user without Commerce, or another user's Today, gets none.</description>
+        <in-parameters>
+            <parameter name="userId"/>
+            <parameter name="partyId"/>
+            <parameter name="fromDate" type="Timestamp"/>
+            <parameter name="thruDate" type="Timestamp"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="items" type="List"/>
+            <parameter name="label"/>
+        </out-parameters>
+        <actions>
+            <set field="module" value="component://mr-boss/service/ironstone/commerce/Commerce.js"/>
+            <set field="today" from="ec.resource.script(module).execute('todayItems', context)"/>
+            <set field="items" from="today.items"/>
+            <set field="label" from="today.label"/>
+        </actions>
+    </service>
 </services>

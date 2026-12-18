@@ -42,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             candidateList = Array.from(staffInfo.candidateList || [])
             canStaff = !!staffInfo.canStaff
             ratesShown = !!staffInfo.ratesShown
+            qualificationsShown = !!staffInfo.qualificationsShown
             if (allocation) summaryText = [allocation.projectName, allocation.periodText, allocation.amountText].filter((one) => one).join(' · ')
         ]]></script>
     </actions>
@@ -61,6 +62,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <status-chip text="${fitText ?? ''}" color="${fitColor}"/></default-field></field>
                 <field name="freeText"><default-field title="Free hours"><display/></default-field></field>
                 <field name="skillText"><default-field title="Skill and role"><display text="${[skillText, roleText].filter((one) => one).join(' · ')}"/></default-field></field>
+                <!-- Big-Reviews1 (Easy-Wins C2-7): the qualification for the placeholder's skill, People's answer; no column for a user
+                    People does not answer -->
+                <field name="qualificationText" hide="!qualificationsShown"><default-field title="Qualification">
+                    <status-chip text="${qualificationText ?? ''}" color="${qualificationColor}"/></default-field></field>
                 <!-- PR-UI-040: the Cost and Staff columns are left out of the render for a user without the rate or staffing -->
                 <field name="rateText" hide="!ratesShown"><default-field title="Cost"><display/></default-field></field>
                 <field name="staffLink" align="right" hide="!canStaff"><default-field title="">

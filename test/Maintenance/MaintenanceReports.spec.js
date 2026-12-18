@@ -237,21 +237,48 @@ feature("the work orders dataset is each reader's own organization's, through In
                     .sort()
                     .join(",")
             })
+        // Big-Reviews1 (Easy-Wins D-4): the work order's equipment under Insights' records, its work orders from the same
+        // dataset as the reader reads it: Services' reader sees the order, Retail's reader the record not available
+        const assetId = system(
+            () =>
+                ec.entity
+                    .find("mantle.work.maintenance.MaintenanceWorkOrder")
+                    .condition("workEffortId", ids.inProgressOrderId)
+                    .one().assetId
+        )
+        const equipment = user =>
+            asUser(
+                user,
+                () =>
+                    invoke("ironstone.insights.DrillServices.get#Record", {recordType: "EquipmentDetail", recordId: assetId})
+                        .record || {}
+            )
         try {
+            const own = equipment("insights.services")
+            const other = equipment("insights.reader")
             return {
                 retailDocId,
                 retail: seen("insights.reader"),
                 forged: seen("insights.reader", {queryString: "organizationPartyId:" + ids.organizationId}),
-                services: seen("insights.services")
+                services: seen("insights.services"),
+                ownFound: own.recordFound,
+                ownOrders: Array.from(own.sources || [])
+                    .filter(source => source.title == "Maintenance work orders")
+                    .flatMap(source => Array.from(source.rows || []).map(row => JSON.stringify(row)))
+                    .join(" "),
+                otherFound: !!other.recordFound
             }
         } finally {
             system(() => ec.search.deleteDocument("BossMaintenanceWorkOrder", retailDocId))
         }
     },
-    then({retailDocId, retail, forged, services}) {
+    then({retailDocId, retail, forged, services, ownFound, ownOrders, otherFound}) {
         retail == retailDocId
         // asking for Services' rows by name finds none of them
         forged == ""
         services == ids.inProgressOrderId
+        ownFound == true
+        ownOrders.includes(ids.inProgressOrderId)
+        otherFound == false
     }
 })

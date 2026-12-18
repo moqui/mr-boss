@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets>
                     </section-iterate>
                 </container>
-                <form-list name="QuoteList" list="quoteList" skip-form="true" paginate="true" header-dialog="true" select-columns="true">
+                <form-list name="QuoteList" list="quoteList" skip-form="true" paginate="true" header-dialog="true" saved-finds="true" select-columns="true">
                     <!-- P10: QuoteBatch (design §5): each quote on its own; one refused (not proposed, changed, not yours) is named -->
                     <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true" condition="can.quoteEdit">
                         <action>

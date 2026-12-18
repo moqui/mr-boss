@@ -35,6 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="text"/>
             <parameter name="pageIndex" type="Integer"/>
             <parameter name="pageSize" type="Integer"/>
+            <parameter name="pageNoLimit" type="Boolean"><description>For the list's export (CSV): every matching row, up to
+                2,000</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="agreementRows" type="List"/>

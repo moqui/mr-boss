@@ -286,12 +286,77 @@ function digestPreview() {
     }
 }
 
+// ===== Big-Reviews1 (Easy-Wins A1-9): the Insights today-source =====
+// A person's actionable report failures (design §1.2: never a KPI reading, and not the management attention board): the
+// schedules the user owns whose last run failed or was incomplete, and those paused until they resume them after a transfer,
+// each opening the schedule. Read through the engine as the user (list#Schedules, find#ReportOccurrences), whose own grant
+// of the report engine's operations decides, each call in its own transaction: a user the engine refuses gets none. Today
+// asks for its own user; another userId gets none.
+function engineRead(name, parameters) {
+    ec.message.pushErrors()
+    try {
+        const out =
+            ec.service
+                .sync()
+                .name(ENGINE + name)
+                .parameters(parameters)
+                .requireNewTransaction(true)
+                .call() || {}
+        return ec.message.hasError() ? null : out
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+const lastRunFailures = {RptOccFailed: "failed", RptOccIncomplete: "was incomplete"}
+function todayItems(p) {
+    const items = []
+    if (p.userId && p.userId !== ec.user.userId) return {items, label: "Insights"}
+    if (!insights.scope().read) return {items, label: "Insights"}
+    const schedules = Array.from(engineRead("list#Schedules", {})?.schedules || [])
+    if (!schedules.length) return {items, label: "Insights"}
+    const last = {}
+    for (const occurrence of Array.from(engineRead("find#ReportOccurrences", {pageSize: 100})?.occurrences || []))
+        if (!last[occurrence.screenScheduledId]) last[occurrence.screenScheduledId] = occurrence
+    for (const schedule of schedules) {
+        const title = schedule.emailSubject || schedule.definitionTitle || schedule.definitionId
+        const failure = lastRunFailures[last[schedule.screenScheduledId]?.statusId]
+        const words =
+            schedule.paused && schedule.pausedReason === "transfer-pending"
+                ? "is paused until you resume it"
+                : !schedule.paused && failure
+                  ? failure + " on its last run"
+                  : null
+        if (!words) continue
+        items.push({
+            workEffortId: null,
+            requestId: null,
+            dueDate: null,
+            startDate: null,
+            endDate: null,
+            allDay: false,
+            priority: null,
+            statusId: null,
+            assignees: [],
+            canUpdate: false,
+            hasCallLink: false,
+            kind: "insightsSchedule",
+            title: ec.resource.expand("Scheduled report ${title} ${words}", "", {title, words}),
+            url:
+                "/qapps/Insights/ScheduledReports/ScheduledReportDetail?screenScheduledId=" +
+                encodeURIComponent(schedule.screenScheduledId)
+        })
+    }
+    return {items, label: "Insights"}
+}
+
 const operations = {
     previewReport,
     getDigest,
     storeDigest,
     storeDefaultDigest,
-    digestPreview
+    digestPreview,
+    todayItems
 }
 ;({
     execute: (op, parameters) => {

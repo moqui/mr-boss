@@ -76,6 +76,9 @@ along with this software (see the LICENSE.md file). If not, see
         <quick-create kind="adminInviteUsers" label="Invite users" icon="sym_o_person_add" screen="Admin/Users/InviteStaff" sequence="80"/>
         <palette-action label="Invite users" icon="sym_o_person_add" screen="Admin/Users/InviteStaff" sequence="50"/>
         <!-- P7: and the internal organizations administered, for an ADMIN_SETTINGS_VIEW holder, each opening OrganizationDetail -->
+        <!-- Big-Reviews1 (Easy-Wins A1-9): the failing and warning readiness checks Home's overview names, each only where its fix opens to
+            the user -->
+        <today-source service="ironstone.admin.ContextServices.get#TodayItems" label="Admin"/>
         <palette-source group="Admin" label="Admin users, groups and organizations" icon="sym_o_group" service="ironstone.admin.ContextServices.search#Records"
                 sequence="60"/>
         <keymap scope="admin">

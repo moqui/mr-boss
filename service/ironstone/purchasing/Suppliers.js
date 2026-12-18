@@ -160,7 +160,7 @@ function findSuppliers(p) {
         for (const condition of conditions) built = built.condition(condition)
         return built.selectField("partyId").selectField("pseudoId").selectField("ownerPartyId").distinct(true)
     }
-    const paged = lib.page(query().orderBy("partyId"), p, "supplierRows", query().count())
+    const paged = lib.page(query().orderBy("partyId"), p, "supplierRows", query().count(), {noLimitCap: purchasing.exportCap})
     const ids = paged.rows.map(row => row.partyId)
     const profiles = profilesOf(organizationPartyId, ids, at),
         buyers = buyersOf(organizationPartyId, ids, at),

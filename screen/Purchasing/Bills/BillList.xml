@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.purchasing.BillServices.find#Bills" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, vendorPartyId:vendorPartyId, orderId:orderId, statusId:statusId,
-                    organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex, pageSize:pageSize}"/>
+                    organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
         <set field="billRows" from="found?.billRows || []"/>
         <set field="billRowsCount" from="found?.billRowsCount"/>
         <set field="billRowsPageIndex" from="found?.billRowsPageIndex"/>
@@ -211,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-body-nopad>
                 <form-list name="SupplierBillList" list="billRows" skip-form="true" paginate="true" header-dialog="true"
-                        saved-finds="true" select-columns="true">
+                        saved-finds="true" select-columns="true" show-csv-button="true">
                     <field name="invoiceId">
                         <header-field title="Bill" show-order-by="false"/>
                         <default-field title="Bill">
@@ -299,12 +299,12 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="totalText" align="right">
                         <default-field title="Total">
-                            <label text="${totalText}" type="span" style="text-no-wrap"/>
+                            <display text="${totalText}" style="text-no-wrap"/>
                         </default-field>
                     </field>
                     <field name="unpaidText" align="right">
                         <default-field title="Unpaid">
-                            <label text="${unpaidText}" type="span" style="text-no-wrap text-weight-medium"/>
+                            <display text="${unpaidText}" style="text-no-wrap text-weight-medium"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

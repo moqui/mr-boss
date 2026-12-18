@@ -161,4 +161,28 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="outsideCount" from="found.outsideCount"/>
         </actions>
     </service>
+
+    <!-- Big-Reviews1 (Easy-Wins A1-9): the Admin today-source -->
+    <service verb="get" noun="TodayItems" allow-remote="false">
+        <description>The Admin today-source (Admin.xml shell-providers; get#UserTodayItems calls it): the readiness checks
+            that fail or warn, from Home's overview (ADMIN_OVERVIEW_VIEW, the framework's get#Overview as the user), each only where
+            its fix link opens to the user's own grants, opening that fix. A user without Admin or the overview, or another
+            user's Today, gets none.</description>
+        <in-parameters>
+            <parameter name="userId"/>
+            <parameter name="partyId"/>
+            <parameter name="fromDate" type="Timestamp"/>
+            <parameter name="thruDate" type="Timestamp"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="items" type="List"/>
+            <parameter name="label"/>
+        </out-parameters>
+        <actions>
+            <set field="module" value="component://mr-boss/service/ironstone/admin/Admin.js"/>
+            <set field="today" from="ec.resource.script(module).execute('todayItems', context)"/>
+            <set field="items" from="today.items"/>
+            <set field="label" from="today.label"/>
+        </actions>
+    </service>
 </services>

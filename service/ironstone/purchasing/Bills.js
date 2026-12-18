@@ -240,7 +240,9 @@ function findBills(p) {
             )
         return query
     }
-    const paged = lib.page(build().orderBy("-invoiceDate").orderBy("-invoiceId"), p, "billRows", build().count())
+    const paged = lib.page(build().orderBy("-invoiceDate").orderBy("-invoiceId"), p, "billRows", build().count(), {
+        noLimitCap: purchasing.exportCap
+    })
     const result = Object.assign({}, paged, {
         billRows: billRows(paged.rows, userScope.capabilities),
         viewLabel: view ? view.label : "All"

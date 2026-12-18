@@ -71,6 +71,24 @@ feature("the list shows a view's orders with ordered, received, billed and balan
     }
 })
 
+// Big-Reviews1 (Easy-Wins A1-6): the list's export (its CSV, pageNoLimit) holds every matching order, not the page, with its
+// amounts (a display, which CSV writes, where a label wrote nothing), and a reader's export withholds them as their list does
+// (the list's one csv render)
+feature("the list's CSV export holds every matching order past the page, with a reader's amounts withheld", {
+    when() {
+        return asUser(users.read, () =>
+            page("Orders/PurchaseOrders", {view: "approval", text: "spec", pageSize: 1, pageNoLimit: "true"}, "csv")
+        )
+    },
+    then(r) {
+        r.status == 200
+        r.errors == []
+        r.output.includes(state.placedId)
+        r.output.includes(state.secondId)
+        r.output.includes("Withheld")
+    }
+})
+
 feature(
     "OrderDetail shows a buyer's draft with its lines and draft actions; a reader gets no action and amounts withheld, in the history too",
     {

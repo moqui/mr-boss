@@ -83,8 +83,10 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <status-chip id="PaymentStatus" text="${financePayment.statusDescription}"
-                                color="${financePayment.statusColor}"/>
+                            <!-- Big-Reviews1 (Easy-Wins A1-4): the payment's place in its flow, read only (its actions are the
+                                header's); a held, cancelled, void or declined payment shows that status alone -->
+                            <status-bar id="PaymentStatusBar" status-id="${financePayment.statusId}" read-only="true"
+                                    stages="PmntProposed,PmntPromised,PmntDelivered,PmntConfirmed"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

@@ -37,6 +37,9 @@ along with this software (see the LICENSE.md file). If not, see
         <quick-create kind="product" label="Product" icon="sym_o_inventory_2" screen="Products/Products/NewProduct" sequence="85"/>
         <palette-source group="Products" label="Products" icon="sym_o_inventory_2" service="ironstone.products.CatalogServices.search#Catalog" sequence="46"/>
         <palette-type doc-type="MantleProduct"/>
+        <!-- Big-Reviews1 (Easy-Wins A1-9): the catalog work a Products user may do (products missing a required field, active
+            products with no price), each a count opening its list -->
+        <today-source service="ironstone.products.CatalogServices.get#TodayItems" label="Products"/>
         <palette-source group="Products" label="Product identifiers" icon="sym_o_inventory_2" prefix="#"
                 service="ironstone.products.CatalogServices.search#ProductIds" sequence="45"/>
         <notification-topic topic="ProductPriceChanged"/>

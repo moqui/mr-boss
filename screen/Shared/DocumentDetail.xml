@@ -52,6 +52,39 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- Big-Reviews1 (Easy-Wins A2-05): a product image's sized copies at the widths the editor picks (Mantle's
+        create#ProductImageSizes checks the edit permission and the product's organization) -->
+    <transition name="sizeImages">
+        <actions>
+            <service-call name="mantle.product.ContentServices.create#ProductImageSizes" out-map="sized"
+                    in-map="{productContentId:productContentId, pixelWidthLarge:pixelWidthLarge, pixelWidthMedium:pixelWidthMedium,
+                        pixelWidthSmall:pixelWidthSmall}"/>
+            <if condition="!ec.message.hasError()"><message type="success">${sized.productContentIds.length} sized images made</message></if>
+        </actions>
+        <default-response url=".">
+            <parameter name="recordKind" />
+            <parameter name="contentId" />
+            <parameter name="productContentId" />
+        </default-response>
+        <error-response url="." />
+    </transition>
+    <!-- Big-Reviews1 (Easy-Wins B-9): a model's draft of a product's name or description from the product's record (Mantle's
+        draft#ProductCopy, which checks the edit permission, the product's organization and that a model is set up). Nothing is
+        saved: the draft is kept for the next render alone (a session attribute, removed as it is read) and opens in Edit
+        document, where the editor checks it and saves it as any edit. No transaction, as a model call is never in one. -->
+    <transition name="draftCopy" begin-transaction="false">
+        <actions>
+            <service-call name="mantle.product.ContentServices.draft#ProductCopy" out-map="drafted" in-map="{productContentId:productContentId}"/>
+            <script>if (!ec.message.hasError() &amp;&amp; drafted.draftText) ec.web.sessionAttributes['productCopyDraft_' + productContentId] = drafted.draftText</script>
+        </actions>
+        <default-response url=".">
+            <parameter name="recordKind" />
+            <parameter name="contentId" />
+            <parameter name="productContentId" />
+            <parameter name="_openDialog" value="EditDocumentDialog" />
+        </default-response>
+        <error-response url="." />
+    </transition>
     <transition name="download" read-only="true" method="get">
         <actions><script><![CDATA[
             const result = ec.service.sync().name('mantle.product.ContentServices.get#CatalogContentResource')
@@ -79,6 +112,15 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.products.DocumentServices.get#DocumentContext" in-map="context" out-map="context"
                 transaction="force-new" ignore-error="true"/>
         <set field="recordFound" from="!!document"/>
+        <!-- Big-Reviews1 (Easy-Wins B-9): Draft from the product record, for an editor of a product's name or description where a
+            model is set up for it; a draft just made fills Edit document's text -->
+        <set field="copyDraftReady" from="false"/>
+        <if condition="canEdit &amp;&amp; recordKind !== 'category' &amp;&amp; document &amp;&amp; ['PcntProductName', 'PcntDescription', 'PcntDescriptionLong'].includes(document.contentType)">
+            <service-call name="mantle.product.ContentServices.get#ProductCopyDraftReady" out-map="copyDraft" ignore-error="true"/>
+            <set field="copyDraftReady" from="!!(copyDraft &amp;&amp; copyDraft.ready)"/>
+            <set field="draftText" from="ec.web ? ec.web.sessionAttributes.remove('productCopyDraft_' + document.contentId) : null"/>
+            <set field="documentForm" from="draftText ? Object.assign({}, documentForm || {}, {contentText: draftText}) : documentForm"/>
+        </if>
     </actions>
     <widgets>
         <section name="NoDocument" condition="!recordFound">
@@ -118,6 +160,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <section name="EditDocument" condition="canEdit">
                                 <widgets>
                                     <container-dialog id="EditDocumentDialog" button-text="Edit document" type="primary" icon="sym_o_edit" title="${ec.l10n.localize('Edit')} ${document.filename || 'document'}" width="960">
+                                        <label text="The text below is a draft a model wrote from the product's record. Check every fact before you save it."
+                                                type="p" style="text-warning" condition="draftText"/>
                                         <form-single name="ProductContentMetadata" transition="save" map="documentForm">
                                             <field name="recordKind">
                                                 <default-field>
@@ -250,6 +294,26 @@ along with this software (see the LICENSE.md file). If not, see
                             </section>
                             <link text="Preview or download" url="download" link-type="anchor-button" icon="sym_o_open_in_new" target-window="_blank" condition="document.managed" parameter-map="{recordKind:recordKind,contentId:document.contentId,inline:true}"/>
                             <button-menu text="More" icon="more_horiz" style="q-ml-xs" condition="(canEdit &amp;&amp; versionRows.length &gt; 1) || recordKind !== 'category'">
+                                <!-- Big-Reviews1 (Easy-Wins B-9): a model's draft of the copy, which Edit document opens with -->
+                                <link text="Draft from the product record" url="draftCopy" link-type="hidden-form-link" icon="sym_o_auto_awesome"
+                                        condition="copyDraftReady" parameter-map="{recordKind:recordKind, contentId:document.contentId, productContentId:document.contentId}"/>
+                                <!-- Big-Reviews1 (Easy-Wins A2-05): an image's sizes for where the shop and the screens show it -->
+                                <section name="SizeImages" condition="canEdit &amp;&amp; recordKind !== 'category' &amp;&amp; document.managed &amp;&amp; /\.(png|jpe?g|gif|webp)$/i.test(document.filename || '')">
+                                    <widgets>
+                                        <container-dialog id="SizeImagesDialog" button-text="Make sized images" icon="sym_o_photo_size_select_large" title="Make sized copies of this image" width="560">
+                                            <label text="Each width given makes a copy of that size, its height kept in proportion. The shop shows the sizes made here and no other." type="p" style="m-muted"/>
+                                            <form-single name="SizeImagesForm" transition="sizeImages">
+                                                <field name="recordKind"><default-field><hidden/></default-field></field>
+                                                <field name="contentId" from="document.contentId"><default-field><hidden/></default-field></field>
+                                                <field name="productContentId" from="document.contentId"><default-field><hidden/></default-field></field>
+                                                <field name="pixelWidthLarge" from="2160"><default-field title="Large width" tooltip="In pixels, 16 to 4,096; empty for none"><text-line size="6"/></default-field></field>
+                                                <field name="pixelWidthMedium" from="1080"><default-field title="Medium width" tooltip="In pixels, 16 to 4,096; empty for none"><text-line size="6"/></default-field></field>
+                                                <field name="pixelWidthSmall" from="360"><default-field title="Small width" tooltip="In pixels, 16 to 4,096; empty for none"><text-line size="6"/></default-field></field>
+                                                <field name="submitButton"><default-field title="Make sized images"><submit/></default-field></field>
+                                            </form-single>
+                                        </container-dialog>
+                                    </widgets>
+                                </section>
                                 <link text="Product datasheet" url="datasheet" icon="sym_o_print" target-window="_blank" condition="recordKind !== 'category'" parameter-map="{productId:document.recordId}"/>
                                 <section name="RestoreVersion" condition="canEdit &amp;&amp; versionRows.length &gt; 1">
                                     <widgets>

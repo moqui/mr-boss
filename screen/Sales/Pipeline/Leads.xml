@@ -103,7 +103,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-body-nopad>
                         <form-list name="LeadList" list="leadList" skip-form="true" paginate="true" header-dialog="true"
-                                saved-finds="true" select-columns="true" show-csv-button="true" show-xlsx-button="true">
+                                saved-finds="true" select-columns="true" show-csv-button="true" show-xlsx-button="true"
+                                peek-url="//Sales/Pipeline/OpportunityDetail">
                             <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true" condition="canEdit || canRequestSubscriptions">
                                 <action condition="canEdit">
                                     <form-single name="LeadAssign" transition="applyBatch">

@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.purchasing.OrderServices.find#PurchaseOrders" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, statusId:statusId, vendorPartyId:vendorPartyId, facilityId:facilityId,
-                    organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex, pageSize:pageSize}"/>
+                    organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
         <set field="orderRows" from="found?.orderRows || []"/>
         <set field="orderRowsCount" from="found?.orderRowsCount"/>
         <set field="orderRowsPageIndex" from="found?.orderRowsPageIndex"/>
@@ -161,7 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-body-nopad>
                 <form-list name="PurchaseOrderList" list="orderRows" skip-form="true" paginate="true" header-dialog="true"
-                        saved-finds="true" select-columns="true">
+                        saved-finds="true" select-columns="true" show-csv-button="true">
                     <row-selection id-field="orderId" parameter="selectedIds" list-mode="true" condition="canBulkApprove || can.buy">
                         <action>
                             <dialog button-text="Approve" button-icon="sym_o_approval"
@@ -277,17 +277,17 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="totalText" align="right">
                         <default-field title="Total">
-                            <label text="${totalText}" type="span" style="text-no-wrap"/>
+                            <display text="${totalText}" style="text-no-wrap"/>
                         </default-field>
                     </field>
                     <field name="billedText" align="right">
                         <default-field title="Billed">
-                            <label text="${billedText}" type="span" style="text-no-wrap"/>
+                            <display text="${billedText}" style="text-no-wrap"/>
                         </default-field>
                     </field>
                     <field name="balanceText" align="right">
                         <default-field title="Balance">
-                            <label text="${balanceText}" type="span" style="text-no-wrap text-weight-medium"/>
+                            <display text="${balanceText}" style="text-no-wrap text-weight-medium"/>
                         </default-field>
                     </field>
                     <field name="findButton">

@@ -819,6 +819,77 @@ linkPaths.push("Integrations/Feeds", "Integrations/FeedDetail", "Reports/Channel
 
 // ===== P13: integrations and channel import (design §9) =====
 linkPaths.push("Integrations/Integrations", "Integrations/IntegrationDetail", "Integrations/ChannelImport", "Orders/LogNote")
+
+// ===== Big-Reviews1 (Easy-Wins A1-9): the Commerce today-source =====
+// The work of the user's stores that Commerce staff do, each a count opening its list, only for a user who may act on it: Shop
+// checkouts waiting for staff (COMMERCE_PLACEMENT_RESOLVE with the order read and the Orders area), reviews waiting for a
+// decision (COMMERCE_MERCHANDISE) and channel errors (COMMERCE_CHANNEL_OPERATE). Orders to approve, holds and fulfillment
+// are other apps' work, and Commerce only reads them. Each count is the Mantle service's, which checks the store scope again,
+// called as a probe: a source that fails is logged and the others are shown. Today asks for its own user; another userId gets
+// none.
+const todayBase = {
+    workEffortId: null,
+    requestId: null,
+    dueDate: null,
+    startDate: null,
+    endDate: null,
+    allDay: false,
+    priority: null,
+    statusId: null,
+    assignees: [],
+    canUpdate: false,
+    hasCallLink: false
+}
+const todaySources = {
+    placements: can =>
+        can.placementResolve && can.orderView && can.orders
+            ? {
+                  count: lib.probe("mantle.order.StoreOperationsServices.get#StoreWorkSummary", {}).counts?.stuckPlacements,
+                  title: "Shop checkouts waiting for staff",
+                  url: "/qapps/Commerce/Orders/Orders?attention=stuck"
+              }
+            : null,
+    reviews: can =>
+        can.merchandise
+            ? {
+                  count: lib.probe("mantle.product.StoreMerchandisingServices.find#Reviews", {
+                      statusId: "PrvwPending",
+                      pageIndex: 0,
+                      pageSize: 1
+                  }).reviewsCount,
+                  title: "Product reviews to decide",
+                  url: "/qapps/Commerce/Merchandising/Reviews?statusId=PrvwPending"
+              }
+            : null,
+    channel: can =>
+        can.channelOperate
+            ? {
+                  count: lib.probe("mantle.product.StoreChannelServices.get#ChannelHealth", {}).totals?.attention,
+                  title: "Channel errors in the last 30 days",
+                  url: can.reports ? "/qapps/Commerce/Reports/ChannelHealth" : "/qapps/Commerce/Integrations/Integrations"
+              }
+            : null
+}
+function todayItems(p) {
+    const items = []
+    if (p.userId && p.userId !== ec.user.userId) return {items, label: "Commerce"}
+    const userScope = scope()
+    if (!userScope.read) return {items, label: "Commerce"}
+    for (const [name, source] of Object.entries(todaySources)) {
+        try {
+            const found = source(userScope.capabilities)
+            const count = Number(found?.count || 0)
+            if (count > 0)
+                items.push(
+                    Object.assign({}, todayBase, {kind: "commerce" + name, title: count + " " + found.title, url: found.url})
+                )
+        } catch (error) {
+            ec.logger.error("Commerce Today source " + name + ": " + error.message)
+        }
+    }
+    return {items, label: "Commerce"}
+}
+Object.assign(operations, {todayItems})
 ;({
     recordLink,
     // the scope for a phase's own module and the shared mounts' Commerce branch: the user's scope, the same refusing a user

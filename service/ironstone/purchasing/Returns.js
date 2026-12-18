@@ -192,7 +192,9 @@ function findSupplierReturns(p) {
             )
         return query
     }
-    const paged = lib.page(build().orderBy("-entryDate").orderBy("-returnId"), p, "returnRows", build().count())
+    const paged = lib.page(build().orderBy("-entryDate").orderBy("-returnId"), p, "returnRows", build().count(), {
+        noLimitCap: purchasing.exportCap
+    })
     const headers = Array.from(paged.rows)
     const progress = progressOf(headers.map(row => row.returnId))
     const parties = lib.partyNames(headers.flatMap(row => [row.vendorPartyId, row.customerPartyId]))

@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <label text="Pre-approval warnings tell the person approving; they do not refuse the approval. Each order is approved on its own, with its credit check."
                         type="p" style="text-caption m-muted" condition="showAwaitingNote"/>
-                <form-list name="OrderList" list="orderList" skip-form="true" paginate="true" header-dialog="true" select-columns="true">
+                <form-list name="OrderList" list="orderList" skip-form="true" paginate="true" header-dialog="true" saved-finds="true" select-columns="true">
                     <!-- OrderBatch (design §6): each order on its own; one refused (changed, not yours, on hold) is named -->
                     <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true" condition="approver || can.orderEdit">
                         <action>

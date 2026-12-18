@@ -881,6 +881,46 @@ function memberScope(p) {
 }
 
 const operations = {sharedContext, checkRecord, search, choices, memberScope}
+
+// ===== Big-Reviews1 (Easy-Wins A1-9): the Admin today-source =====
+// The readiness checks that fail or warn, from the overview Home shows (ADMIN_OVERVIEW_VIEW; the framework's get#Overview as the
+// user, each provider checking its own permission and scope), each only where its fix opens to the user (AdminRegistry.js:
+// the place resolved by Admin's mount and opened by the user's own grants), so Today lists only what they may fix. The
+// mount is the one Admin's root sets (adminMount), given to the registry here as a screen's actions would. Today asks for
+// its own user; another userId gets none, and a user without the overview none.
+function todayItems(p) {
+    const items = []
+    if (p.userId && p.userId !== ec.user.userId) return {items, label: "Admin"}
+    const userScope = scope()
+    if (!userScope.read || !userScope.capabilities.overview) return {items, label: "Admin"}
+    ec.context.adminMount = sharedContext({appRoot: "Admin"}).mount
+    const called = ec.resource.script("component://mr-boss/template/AdminRegistry.js").overview(null)
+    if (!called.out) {
+        ec.logger.error("Admin Today source: " + (called.failure || "the overview could not be read"))
+        return {items, label: "Admin"}
+    }
+    for (const row of Array.from(called.out.attention || [])) {
+        if (!["failed", "warning"].includes(row.state) || !row.fixUrl) continue
+        items.push({
+            workEffortId: null,
+            requestId: null,
+            dueDate: null,
+            startDate: null,
+            endDate: null,
+            allDay: false,
+            priority: null,
+            statusId: null,
+            assignees: [],
+            canUpdate: false,
+            hasCallLink: false,
+            kind: "adminReadiness",
+            title: (row.providerTitle ? row.providerTitle + ": " : "") + row.message,
+            url: "/qapps/" + String(row.fixUrl).replace(/^\/\//, "")
+        })
+    }
+    return {items, label: "Admin"}
+}
+operations.todayItems = todayItems
 ;({
     // the scope for a phase's own module: the user's scope, the same refusing a user without Admin, and a record's check
     scope,

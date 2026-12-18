@@ -268,6 +268,37 @@ feature("Home shows the reader's shortcuts, what needs attention, the setup chec
     }
 })
 
+// Big-Reviews1 (Easy-Wins A1-9): Admin's today-source names the failing and warning checks of Home's overview, each only where its fix
+// opens to the user (the reader opens Operations, not Integrations); a user without Admin, or another user's Today, gets none
+feature("Today names the checks whose fix opens to the reader, and none to a user without Admin", {
+    when() {
+        // the outsider with artifact authorization off: the service's own check refuses them, not their grants
+        const today = (username, userId, enabled = true) =>
+            asUser(
+                username,
+                () =>
+                    Array.from(
+                        invoke("ironstone.admin.ContextServices.get#TodayItems", {userId: userId || ec.user.userId}).items || []
+                    ),
+                enabled
+            )
+        const reader = today(users.reader)
+        return {
+            reader: reader.map(item => item.title + " -> " + item.url),
+            kinds: Array.from(new Set(reader.map(item => item.kind))),
+            outsider: today(lib.outsiders.warehouseManager, null, false).length,
+            other: today(users.reader, "EX_JOHN_DOE").length
+        }
+    },
+    then(r) {
+        r.kinds == ["adminReadiness"]
+        r.reader.some(line => line.includes("/qapps/Admin/Operations/JobDetail?jobName=backup_EmbeddedDatabase_daily"))
+        !r.reader.some(line => line.includes("Integrations/ConnectionDetail"))
+        r.outsider == 0
+        r.other == 0
+    }
+})
+
 // Health is Admin's own screen around the framework's sections: the organization filter, the checks of the reader's
 // organization, and no link into a store the reader does not open
 feature("Health shows the reader the checks of an organization they administer, with the organization as a filter", {

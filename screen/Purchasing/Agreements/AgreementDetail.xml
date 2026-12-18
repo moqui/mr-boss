@@ -265,7 +265,10 @@ along with this software (see the LICENSE.md file). If not, see
                                     agr.revisionText].filter(Boolean).join(' · ')}" type="div" style="text-caption m-muted"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <status-chip text="${agr.statusText}" color="${agr.statusColor}"/>
+                            <!-- Big-Reviews1 (Easy-Wins A1-4): the agreement's place in its flow, read only (its actions are the
+                                header's); an expired or cancelled agreement shows that status -->
+                            <status-bar id="AgreementStatusBar" status-id="${agr.statusId}" read-only="true"
+                                    stages="AgmStDraft,AgmStActive,AgmStClosed"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">

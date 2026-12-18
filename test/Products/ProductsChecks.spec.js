@@ -79,6 +79,31 @@ feature("Home incomplete counts and report retries use the same native checks wi
         denied.error.includes("authority")
     }
 })
+// Big-Reviews1 (Easy-Wins A1-9): the Products today-source counts the incomplete products for a catalog editor, who may
+// complete them, and gives a reader, who may not, none; another user's Today gets nothing
+feature("Today counts incomplete products for a catalog editor, none for a reader or another user's Today", {
+    when() {
+        const today = (user, userId) =>
+            as(user, () => {
+                ec.artifactExecution.enableAuthz()
+                return Array.from(call(C + "get#TodayItems", {userId: userId || ec.user.userId}).items || [])
+            })
+        const editor = today("catalog.edit")
+        return {
+            editor: editor.map(item => item.kind),
+            incomplete: editor.find(item => item.kind == "productsincomplete") || {},
+            reader: today("catalog.reader").map(item => item.kind),
+            other: today("catalog.edit", "EX_JOHN_DOE").length
+        }
+    },
+    then(r) {
+        r.editor.includes("productsincomplete")
+        r.incomplete.title.endsWith(" Products missing a required field")
+        r.incomplete.url == "/qapps/Products/CatalogChecks?runChecks=true&checkIds=requiredFields&severity=error"
+        r.reader == []
+        r.other == 0
+    }
+})
 feature("severity-filtered check contexts count only their displayed issues and incomplete products", {
     when() {
         return as("catalog.reader", () => {

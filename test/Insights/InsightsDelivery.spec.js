@@ -413,6 +413,51 @@ feature(
     }
 )
 
+// Big-Reviews1 (Easy-Wins A1-9): Insights' today-source names the owner's schedule whose last run failed, opening it, and
+// not to a recipient, who may not act on it; another user's Today gets nothing. The failed run is the spec's own row.
+feature("Today names the distributor's schedule whose last run failed, and nothing to a recipient or another user's Today", {
+    when() {
+        const scheduleId = String(
+            one("moqui.report.ReportSchedule", {reportOwnerUserId: people.distributor, deliveryMode: "group"}).screenScheduledId
+        )
+        const failed = system(
+            () =>
+                ec.service
+                    .sync()
+                    .name("create#moqui.report.ReportOccurrence")
+                    .parameters({
+                        screenScheduledId: scheduleId,
+                        occurrenceKey: "spec-today-failed",
+                        occurrenceKind: "manual",
+                        occurrenceDate: new Date(Date.now() + 60000),
+                        ownerUserId: people.distributor,
+                        statusId: "RptOccFailed"
+                    })
+                    .call().reportOccurrenceId
+        )
+        const today = (user, userId) =>
+            asUser(user, () => Array.from(invoke(D + "get#TodayItems", {userId: userId || ec.user.userId}).items || []))
+        try {
+            return {
+                scheduleId,
+                distributor: today(users.distributor),
+                reader: today(users.reader).length,
+                other: today(users.distributor, "EX_JOHN_DOE").length
+            }
+        } finally {
+            system(() => ec.entity.find("moqui.report.ReportOccurrence").condition({reportOccurrenceId: failed}).deleteAll())
+        }
+    },
+    then(r) {
+        r.distributor.length == 1
+        r.distributor[0].kind == "insightsSchedule"
+        r.distributor[0].title.endsWith("failed on its last run")
+        r.distributor[0].url == "/qapps/Insights/ScheduledReports/ScheduledReportDetail?screenScheduledId=" + r.scheduleId
+        r.reader == 0
+        r.other == 0
+    }
+})
+
 feature("a distributor composes a digest of dashboards they read and shows it on Home; a reader composes none", {
     when() {
         const digest = {title: "Weekly orders", dashboardIds: [boardId], period: "now-7d", commentary: "Orders are steady."}

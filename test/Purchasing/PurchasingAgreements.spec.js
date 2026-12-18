@@ -44,6 +44,8 @@ feature(
             rendered.output.includes("$9.00")
             rendered.output.includes("Net 30 on each release")
             rendered.output.includes("Release from agreement")
+            // Big-Reviews1 (Easy-Wins A1-4): the header's status bar, the agreement active after its draft
+            rendered.output.includes('data-stage="AgmStActive" aria-current="step"')
         }
     }
 )

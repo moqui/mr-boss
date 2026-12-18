@@ -151,7 +151,9 @@ function findOrders(p) {
             )
         return query
     }
-    const paged = lib.page(build().orderBy("-entryDate").orderBy("-orderId"), p, "orderRows", build().count())
+    const paged = lib.page(build().orderBy("-entryDate").orderBy("-orderId"), p, "orderRows", build().count(), {
+        noLimitCap: purchasing.exportCap
+    })
     const pageRows = paged.rows
     const orderIds = pageRows.map(row => row.orderId)
     const names = lib.partyNames(pageRows.flatMap(row => [row.vendorPartyId, row.customerPartyId]))
