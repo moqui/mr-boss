@@ -19,7 +19,7 @@
 # Dec 16, 2026: server raised with the user's agreement to the final ./moq test-framework and test-apps of the data
 # model review through Step 9 (mr-moqui plans/archive/Data-Model-Review.md): 458.8 s measured, the higher of the day's two runs,
 # rounded up. A review of regression vs acceptance is due.
-server = 459
+server = 1087
 # Nov 6, 2026: client raised by Commerce's golden-path walk, CommerceThemesWalk, 7.6 s in the gate C1/S1 ./moq test-apps
 # (the user's agreement, impl-commerce §4: raised at each wave end by the measured share), rounded up.
 # Nov 12, 2026: client raised by Maintenance's golden-path walk, MaintenanceWorkOrdersWalk, 8.1 s in the final ./moq test-apps
@@ -39,7 +39,9 @@ server = 459
 # Dec 16, 2026: client raised with the user's agreement to the final ./moq test-framework and test-apps of the data
 # model review through Step 9 (mr-moqui plans/archive/Data-Model-Review.md): 105.3 s measured, the higher of the day's two runs,
 # rounded up. A review of regression vs acceptance is due.
-client = 106
+client = 135
 # Nov 19, 2026: proofs, BOSS's security proofs (test/proofs, mr-moqui plans/Proofs-Initial.md P7), set with the user's
 # agreement: 8.1 s measured, set to 10.
-proofs = 10
+proofs = 16
+# Dec 17, 2026: server, client, proofs raised with the user's agreement to the quiet ./moq test-apps after Big-Reviews1's steps 1 to 6
+# and the Assist-Upgrades2 merge (measured on a machine that Spotlight was indexing): server 1086.8 s, client 134.8 s, proofs 15.8 s, rounded up.
