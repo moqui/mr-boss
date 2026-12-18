@@ -555,4 +555,28 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/products/Prices.js').execute('statistics',context))</script>
         </actions>
     </service>
+
+    <!-- Big-Reviews1 (Easy-Wins A1-9): the Products today-source -->
+    <service verb="get" noun="TodayItems" allow-remote="false">
+        <description>The Products today-source (Products.xml shell-providers; get#UserTodayItems calls it): the catalog work of
+            the user's organizations that they may do, each a count opening its list, as Home's cards count it: products
+            missing a required field for a catalog editor (PRODUCT_CATALOG_EDIT), and active products with no price for a price
+            editor (PRICE_EDIT). A user without the catalog read, or another user's Today, gets none.</description>
+        <in-parameters>
+            <parameter name="userId"/>
+            <parameter name="partyId"/>
+            <parameter name="fromDate" type="Timestamp"/>
+            <parameter name="thruDate" type="Timestamp"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="items" type="List"/>
+            <parameter name="label"/>
+        </out-parameters>
+        <actions>
+            <set field="module" value="component://mr-boss/service/ironstone/products/Catalog.js"/>
+            <set field="today" from="ec.resource.script(module).execute('todayItems', context)"/>
+            <set field="items" from="today.items"/>
+            <set field="label" from="today.label"/>
+        </actions>
+    </service>
 </services>
