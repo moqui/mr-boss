@@ -152,7 +152,12 @@ function budgetDetail(p) {
     const empty = {recordFound: false, budget: {}, accountRows: [], revisionRows: [], partyRows: [], commitmentRows: []}
     const budget = p.budgetId ? one("mantle.other.budget.Budget", {budgetId: p.budgetId}) : null
     const period = budget?.timePeriodId ? one("mantle.party.time.TimePeriod", {timePeriodId: budget.timePeriodId}) : null
-    if (!budget?.organizationPartyId || budget.organizationPartyId !== period?.partyId || !scope.allowedOrganizationPartyIds.includes(budget.organizationPartyId)) return empty
+    if (
+        !budget?.organizationPartyId ||
+        budget.organizationPartyId !== period?.partyId ||
+        !scope.allowedOrganizationPartyIds.includes(budget.organizationPartyId)
+    )
+        return empty
     const amounts = policy.call("mantle.other.BudgetServices.get#BudgetAmounts", {
         budgetId: p.budgetId,
         revisionSeqId: p.revisionSeqId || null
@@ -170,7 +175,7 @@ function budgetDetail(p) {
             amountMain: null,
             currencyUomId
         })
-        if (!item.subTimePeriodId) row.amountMain = item.amount
+        if (!item.subTimePeriodId) Object.assign(row, {amountMain: item.amount, itemLastUpdatedStamp: item.lastUpdatedStamp})
         else {
             const index = subs.findIndex(sub => sub.timePeriodId === item.subTimePeriodId)
             if (index >= 0) row["amountPer" + (index + 1)] = item.amount
@@ -189,9 +194,14 @@ function budgetDetail(p) {
             )
     }
     const total = Object.values(accountRows).reduce((sum, row) => sum.add(toDecimal(row.amountMain ?? 0)), toDecimal(0))
-    const contents = Array.from(ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
-        .find("mantle.other.budget.Budget", p.budgetId).condition("contentTypeEnumId","BctApprovedDocument")
-        .condition("isImmutable","Y").list())
+    const contents = Array.from(
+        ec.resource
+            .script("component://mr-mantle/service/mantle/record/RecordContent.js")
+            .find("mantle.other.budget.Budget", p.budgetId)
+            .condition("contentTypeEnumId", "BctApprovedDocument")
+            .condition("isImmutable", "Y")
+            .list()
+    )
     const revisers = descriptions(
         "moqui.security.UserAccount",
         "userId",

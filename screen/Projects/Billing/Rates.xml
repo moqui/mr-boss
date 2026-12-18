@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="saveRate">
         <actions>
-            <service-call name="ironstone.projects.BillingServices.store#Rate" out-map="saveOut" in-map="{rateAmountId:(rateAmountId || null), ratePurposeEnumId:(ratePurposeEnumId || null),
+            <service-call name="ironstone.projects.BillingServices.store#Rate" out-map="saveOut" in-map="{rateAmountId:(rateAmountId || null), lastUpdatedStamp:(lastUpdatedStamp || null), ratePurposeEnumId:(ratePurposeEnumId || null),
                     rateTypeEnumId:(newRateTypeEnumId || null), workEffortId:(rateWorkEffortId || null), partyId:(ratePartyId || null), emplPositionClassId:(emplPositionClassId || null),
                     workTypeEnumId:(rateWorkTypeEnumId || null), fromDate:(fromDate || null), thruDate:(thruDate || null), rateAmount:(rateAmount ?? ''), rateCurrencyUomId:(rateCurrencyUomId || null),
                     organizationPartyId:(rateOrganizationPartyId || null)}"/>
@@ -287,6 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="EditRateDialog" button-text="" icon="sym_o_edit" width="480" title="Edit the rate" condition="canChange">
                                 <form-single name="EditRate" transition="saveRate">
                                     <field name="rateAmountId"><default-field><hidden/></default-field></field>
+                                    <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                     <field name="purpose" from="ratePurposeEnumId"><default-field><hidden/></default-field></field>
                                     <field name="scopeText"><default-field title="Applies to">
                                         <label text="${projectName} · ${personName} · ${workTypeText}" type="span"/></default-field></field>

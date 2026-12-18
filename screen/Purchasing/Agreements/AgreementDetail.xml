@@ -40,7 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.party.AgreementServices.store#PurchaseAgreement" out-map="stored"
                     in-map="{agreementId:agreementId, otherPartyId:otherPartyId || null, description:description,
                         textData:textData, fromDate:fromDate || null, thruDate:thruDate || null,
-                        currencyUomId:currencyUomId || null, changeReason:changeReason || null}"/>
+                        currencyUomId:currencyUomId || null, changeReason:changeReason || null,
+                        lastUpdatedStamp:lastUpdatedStamp || null}"/>
             <message type="success">${stored.revised ? 'Saved as revision ' + stored.agreementRevision : 'Saved'}</message>
         </actions>
         <default-response url="."><parameter name="agreementId"/></default-response>
@@ -54,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{agreementId:agreementId, agreementItemSeqId:agreementItemSeqId || null, productId:productId || null,
                         quantity:quantity, amountCap:amountCap, releaseTolerancePercent:releaseTolerancePercent,
                         price:price || null, fromDate:fromDate || null, thruDate:thruDate || null, itemText:itemText,
-                        changeReason:changeReason || null}"/>
+                        changeReason:changeReason || null, lastUpdatedStamp:lastUpdatedStamp || null}"/>
             <message type="success">${stored.revised ? 'Item saved; the agreement is at revision ' + stored.agreementRevision : 'Item saved'}</message>
         </actions>
         <default-response url="."><parameter name="agreementId"/></default-response>
@@ -219,7 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="act" from="detail.actions"/>
             <set field="approval" from="detail.approval"/>
             <set field="primaryAction" from="act.approve ? 'approve' : act.submit ? 'submit' : act.release ? 'release' : null"/>
-            <set field="headerValue" from="{agreementId:agreementId, otherPartyId:agr.supplierPartyId, description:agr.description,
+            <set field="headerValue" from="{agreementId:agreementId, lastUpdatedStamp:agr.lastUpdatedStamp, otherPartyId:agr.supplierPartyId, description:agr.description,
                     textData:agr.textData, fromDate:agr.fromDate, thruDate:agr.thruDate, currencyUomId:agr.currencyUomId}"/>
             <set field="itemValue" from="{agreementId:agreementId, releaseTolerancePercent:'0'}"/>
             <set field="termValue" from="{agreementId:agreementId}"/>
@@ -298,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Edit agreement ${agreementId}" condition="act.edit">
                                     <form-single name="EditAgreement" transition="updateAgreement" map="headerValue">
                                         <field name="agreementId"><default-field><hidden/></default-field></field>
+                                        <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                         <field name="otherPartyId">
                                             <default-field title="Supplier">
                                                 <drop-down allow-empty="false">
@@ -481,6 +483,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <form-single name="EditAgreementItem_${agreementItemSeqId}" transition="storeItem">
                                             <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                             <field name="agreementItemSeqId"><default-field><hidden/></default-field></field>
+                                            <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                             <field name="quantity"><default-field title="Quantity cap"><text-line size="8"/></default-field></field>
                                             <field name="price"><default-field title="Price"><text-line size="10"/></default-field></field>
                                             <field name="amountCap"><default-field title="Value cap"><text-line size="10"/></default-field></field>

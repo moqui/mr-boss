@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.PurchaseServices.store#PurchaseOrderItem"
                     in-map="{orderId:orderId, orderItemSeqId:orderItemSeqId || null, productId:productId, quantity:quantity,
                         unitAmount:unitAmount || null, itemDescription:itemDescription, requiredByDate:requiredByDate || null,
-                        costCenterId:costCenterId || null}"/>
+                        costCenterId:costCenterId || null, lastUpdatedStamp:lastUpdatedStamp || null}"/>
             <message type="success">Line saved</message>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.PurchaseServices.update#PurchaseOrder"
                     in-map="{orderId:orderId, orderName:orderName, facilityId:facilityId || null,
                         estimatedDeliveryDate:estimatedDeliveryDate || null, settlementTermId:settlementTermId || null,
-                        tradeTermEnumId:tradeTermEnumId || null}"/>
+                        tradeTermEnumId:tradeTermEnumId || null, lastUpdatedStamp:lastUpdatedStamp || null}"/>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <if condition="po">
                     <set field="act" from="po.actions"/>
                     <set field="lineValue" from="{orderId:orderId, quantity:'1'}"/>
-                    <set field="headerValue" from="{orderId:orderId, orderName:po.orderName, facilityId:po.facilityId,
+                    <set field="headerValue" from="{orderId:orderId, lastUpdatedStamp:po.lastUpdatedStamp, orderName:po.orderName, facilityId:po.facilityId,
                             estimatedDeliveryDate:po.estimatedDeliveryDate, settlementTermId:po.settlementTermId,
                             tradeTermEnumId:po.tradeTermEnumId}"/>
                     <set field="decisionValue" from="{orderId:orderId, orderRevision:String(po.orderRevision),
@@ -333,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 width="560" title="Edit purchase order ${orderId}" condition="act.edit">
                                             <form-single name="EditPurchaseOrder" transition="updateOrder" map="headerValue">
                                                 <field name="orderId"><default-field><hidden/></default-field></field>
+                                                <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                                 <field name="orderName"><default-field title="Reference"><text-line/></default-field></field>
                                                 <field name="facilityId">
                                                     <default-field title="Receive at">
@@ -569,6 +570,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <form-single name="EditPurchaseOrderLine" transition="storeLine">
                                                     <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
                                                     <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
+                                                    <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                                     <field name="quantity"><default-field title="Quantity"><text-line size="8"/></default-field></field>
                                                     <field name="unitAmount"><default-field title="Unit price"><text-line size="10"/></default-field></field>
                                                     <field name="requiredByDate"><default-field title="Required by"><date-time type="date"/></default-field></field>

@@ -950,7 +950,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // (SEC-BOS-101); an employee's pay rate is payroll's either way
                 const sharedLocked = !rate.workEffortId && !rate.organizationPartyId && !all && rate.ratePurposeEnumId !== 'RaprCost'
                         && !(isPay && employees.has(rate.partyId))
-                rowList.push({rateAmountId: rate.rateAmountId, ratePurposeEnumId: rate.ratePurposeEnumId, rateTypeEnumId: rate.rateTypeEnumId, rateTypeText: enumText(rate.rateTypeEnumId),
+                rowList.push({rateAmountId: rate.rateAmountId, lastUpdatedStamp: rate.lastUpdatedStamp, ratePurposeEnumId: rate.ratePurposeEnumId, rateTypeEnumId: rate.rateTypeEnumId, rateTypeText: enumText(rate.rateTypeEnumId),
                     workEffortId: rate.workEffortId || null, organizationPartyId: rate.organizationPartyId || null,
                     projectName: rate.workEffortId ? projectName(rate.workEffortId) : rate.organizationPartyId
                         ? ec.resource.expand('Any project of ${name}', '', {name: nameOf(rate.organizationPartyId)})
@@ -987,6 +987,7 @@ along with this software (see the LICENSE.md file). If not, see
             payroll stays as it was.</description>
         <in-parameters>
             <parameter name="rateAmountId"/>
+            <parameter name="lastUpdatedStamp" type="Timestamp"><description>Of the rate changed, as the form read it (update#RateAmount)</description></parameter>
             <parameter name="ratePurposeEnumId"/>
             <parameter name="rateTypeEnumId"/>
             <parameter name="workEffortId"/>
@@ -1043,7 +1044,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (refusal === 'unavailable') { ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not available', '', {rateAmountId})); return }
                     if (refusal === 'shared') { ec.message.addError(sharedText); return }
                     if (payLocked(rate.ratePurposeEnumId, rate.partyId)) { ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
-                    ec.service.sync().name('mantle.humanres.RateServices.update#RateAmount').parameters({rateAmountId: rateAmountId, rateAmount: toDecimal(text),
+                    ec.service.sync().name('mantle.humanres.RateServices.update#RateAmount').parameters({rateAmountId: rateAmountId, lastUpdatedStamp: lastUpdatedStamp, rateAmount: toDecimal(text),
                         fromDate: from ?? rate.fromDate, thruDate: thru}).call()
                     if (!ec.message.hasError()) message = L('Rate saved')
                     return
