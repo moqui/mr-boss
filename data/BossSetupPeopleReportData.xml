@@ -109,22 +109,27 @@ along with this software (see the LICENSE.md file). If not, see
     <artifactGroups artifactGroupId="BOSS_PPL_REPORTS" description="People reports">
         <artifacts artifactName="component://mr-boss/screen/People/Reports.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PPL_REPORTS_HR" userGroupId="BOSS_PEOPLE_HR" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
         </authz>
         <authz artifactAuthzId="BOSS_PPL_REPORTS_RECRUIT" userGroupId="BOSS_PEOPLE_RECRUIT" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
         </authz>
         <authz artifactAuthzId="BOSS_PPL_REPORTS_DEVELOP" userGroupId="BOSS_PEOPLE_DEVELOP" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
         </authz>
         <authz artifactAuthzId="BOSS_PPL_REPORTS_PAYROLL" userGroupId="BOSS_PEOPLE_PAYROLL" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
         </authz>
         <authz artifactAuthzId="BOSS_PPL_REPORTS_PAYAPPROVE" userGroupId="BOSS_PEOPLE_PAYROLL_APPROVE" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
         </authz>
@@ -152,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_INSIGHTS" appName="People" description="People data in Insights: headcount and turnover, leave balances and qualifications, each of the viewer's organizations (with the Insights reader bundle)" scopeDependency="organization" sequenceNum="1220"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" description="People's shipped datasets (read)" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" entityFilterSetId="MANTLE_HR_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
 
     <!-- admitted by setup, People data (InsDcPeople) -->

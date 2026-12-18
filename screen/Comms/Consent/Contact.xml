@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="isContactAdmin" from="!!adminOut.isContactAdmin"/>
         <!-- impl-marketing P3: a Marketing consent editor records consent for one of their organizations -->
         <set field="consentOrgOptions" from="adminOut.organizationPartyIds == null ? [] : Array.from(adminOut.organizationPartyIds).map(id =&gt; ({key: id,
-                text: ec.entity.find('mantle.party.Organization').condition('partyId', id).useCache(true).one()?.organizationName || id}))"/>
+                text: ec.entity.find('mantle.party.PartyDetail').condition('partyId', id).one()?.organizationName || id}))"/>
         <set field="consentPartyId" from="partyId"/>
         <set field="consentFull" from="true"/>
         <script><![CDATA[

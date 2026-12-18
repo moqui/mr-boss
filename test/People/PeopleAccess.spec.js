@@ -91,6 +91,27 @@ spec({
     }
 })
 
+feature("the HR grant scopes position and employment finds to the employer", {
+    when() {
+        return asUser(users.hr, () => {
+            system(() => call("mantle.party.PartyServices.setup#UserOrganizationInfo", {}))
+            return ec.artifactExecution.runAsUser("component://mr-boss/screen/People.xml", () => {
+                const visible = (entity, field, values) => Array.from(ec.entity.find("mantle.humanres." + entity)
+                    .condition(field, "in", values).selectField(field).list()).map(row => row[field])
+                return {
+                    positions: visible("position.EmplPosition", "emplPositionId", [ids.positionId, ids.otherPositionId]),
+                    employments: visible("employment.EmploymentAndRelationship", "partyRelationshipId",
+                        [ids.employmentId, ids.otherEmploymentId])
+                }
+            })
+        })
+    },
+    then({positions, employments}) {
+        positions == [ids.positionId]
+        employments == [ids.employmentId]
+    }
+})
+
 feature(
     "a People user gets their context; another root, a self-service employee, another app's user, a client and a PASS account are refused",
     {

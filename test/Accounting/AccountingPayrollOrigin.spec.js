@@ -236,6 +236,77 @@ feature(
     }
 )
 
+// The filters must hold on an ordinary find under the app grant, independently of the service checks above.
+const financeViews = {
+    "mantle.account.invoice.InvoiceAgingSummary": "invPayrollOrigin",
+    "mantle.account.invoice.InvoiceDuePortionOpen": "invPayrollOrigin",
+    "mantle.account.invoice.InvoiceFinance": "payrollOrigin",
+    "mantle.account.invoice.InvoiceItemDetailTotal": "atxPayrollOrigin",
+    "mantle.account.invoice.InvoiceItemIssuanceSummary": "invPayrollOrigin",
+    "mantle.account.invoice.InvoiceItemOnlySummary": "ivcPayrollOrigin",
+    "mantle.account.invoice.InvoiceItemSalesSummary": "invPayrollOrigin",
+    "mantle.account.invoice.InvoiceItemSummary": "invPayrollOrigin",
+    "mantle.account.invoice.InvoiceOrgAgingSummary": "invPayrollOrigin",
+    "mantle.account.invoice.InvoiceOrgItemSalesSummary": "invPayrollOrigin",
+    "mantle.account.invoice.InvoiceOrgItemSummary": "invPayrollOrigin",
+    "mantle.account.invoice.InvoiceTotalSum": "invPayrollOrigin",
+    "mantle.account.invoice.WorkEffortInvoiceBook": "invPayrollOrigin",
+    "mantle.account.method.PaymentGatewayResponseFinance": "pPayrollOrigin",
+    "mantle.account.payment.CreditOrderPaymentSum": "pmtPayrollOrigin",
+    "mantle.account.payment.CreditPaymentSum": "pmtPayrollOrigin",
+    "mantle.account.payment.InvoiceAppliedSum": "invPayrollOrigin",
+    "mantle.account.payment.PaymentApplicationToInvoice": "invPayrollOrigin",
+    "mantle.account.payment.PaymentFinance": "payrollOrigin",
+    "mantle.account.payment.PaymentOrgApplicationSummary": "pmtPayrollOrigin",
+    "mantle.account.payment.PaymentOrgSummary": "pmtPayrollOrigin",
+    "mantle.account.payment.PaymentOriginalParties": "pPayrollOrigin",
+    "mantle.account.payment.PaymentSummary": "pmtPayrollOrigin",
+    "mantle.account.payment.SettlementInvoiceBalance": "payrollOrigin",
+    "mantle.account.payment.SettlementInvoiceItems": "iPayrollOrigin",
+    "mantle.account.payment.SettlementPaymentBalance": "payrollOrigin",
+    "mantle.humanres.expense.ExpenseClaimAndInvoice": "invPayrollOrigin",
+    "mantle.ledger.report.PostedAmountSummary": "atxPayrollOrigin",
+    "mantle.ledger.transaction.AcctgTransAndEntrySummary": "invPayrollOrigin,pmtPayrollOrigin",
+    "mantle.ledger.transaction.OrganizationDueSummary": "atxPayrollOrigin",
+    "mantle.other.tax.InvoiceTaxLine": "invPayrollOrigin"
+}
+feature("the Accounting grant checks payroll on documents and nested balances across all of a user's roles", {
+    when() {
+        const read = username => lib().asUser(username, () =>
+            ec.artifactExecution.runAsUser("component://mr-boss/screen/Accounting.xml", () => {
+                const visible = (name, field, value) => Number(ec.entity.find(name).condition(field, value).count()) > 0
+                const errors = []
+                if (username === "finance.read") {
+                    for (const [name, fields] of Object.entries(financeViews)) {
+                        try {
+                            ec.entity.find(name).selectField(fields).limit(1).list()
+                            if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+                        } catch (error) {
+                            errors.push(name + " " + error.message)
+                            ec.message.clearErrors()
+                        }
+                    }
+                }
+                return {
+                    errors,
+                    ordinary: visible("mantle.account.invoice.Invoice", "invoiceId", "BOSS_ACCT_INVOICE"),
+                    invoice: visible("mantle.account.invoice.Invoice", "invoiceId", invoiceId),
+                    payment: visible("mantle.account.payment.Payment", "paymentId", handPaymentId),
+                    ledger: visible("mantle.ledger.transaction.AcctgTrans", "paymentId", handPaymentId),
+                    balances: visible("mantle.account.payment.SettlementInvoiceBalance", "invoiceId", invoiceId)
+                }
+            })
+        )
+        return {clerk: read("finance.read"), payroll: read("finance.payroll")}
+    },
+    then({clerk, payroll}) {
+        clerk.errors == []
+        clerk.ordinary && payroll.ordinary
+        !clerk.invoice && !clerk.payment && !clerk.ledger && !clerk.balances
+        payroll.invoice && payroll.payment && payroll.ledger && payroll.balances
+    }
+})
+
 feature("payroll finance approves and pays a payroll invoice that the AP clerk, without PAYROLL_VIEW, cannot see", {
     when() {
         const stamp = () =>
