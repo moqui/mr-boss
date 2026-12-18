@@ -335,6 +335,9 @@ feature("the payment header shows treasury its one primary action and More menu,
         !reader.errors.length
         treasury.output.includes("Validate payment")
         treasury.output.includes("Edit draft")
+        // Big-Reviews1 (Easy-Wins A1-4): the header's status bar, the draft payment at its first stage
+        treasury.output.includes("PaymentStatusBar")
+        treasury.output.includes("PmntProposed")
         !treasury.output.includes("Authorize payment")
         !gateway.errors.length
         gateway.output.includes("Authorize payment")
