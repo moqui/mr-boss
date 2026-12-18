@@ -314,6 +314,22 @@ feature("the quick event: in the default calendar with an attendee invited, a we
     },
 })
 
+feature("the calendar fits its rail and search field to the room left by the app drawer", {
+    expect() {
+        const source = ec.resource.getLocationText("component://mr-boss/screen/Commons/Calendar.qvue")
+        const script = source.slice(source.indexOf("<script>") + 8, source.lastIndexOf("</script>"))
+        const { wide, compactHeader } = runInContext(script, { module: { exports: {} } }).computed
+        const vm = { calendarWidth: 740, $q: { screen: { width: 1280, gt: { sm: true } } } }
+        wide.call(vm) == false
+        compactHeader.call(vm) == true
+        vm.calendarWidth = 1040
+        wide.call(vm) == true
+        compactHeader.call(vm) == true
+        vm.calendarWidth = 1240
+        compactHeader.call(vm) == false
+    },
+})
+
 feature("the quick event end rule permits a cleared date mask and checks timed and inclusive all-day ranges", {
     expect() {
         const source = ec.resource.getLocationText("component://mr-boss/screen/Commons/Calendar.qvue")

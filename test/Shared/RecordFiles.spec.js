@@ -398,6 +398,24 @@ feature("a record the user may not see shows no files and takes none", {
     },
 })
 
+feature("an order before its first attachment can take files without creating or linking to a missing folder", {
+    when() {
+        const data = call_("filesData", { recordEntity: "mantle.order.OrderHeader", recordId: "BOSS_CS_SO_HELD" })
+        return { data, folder: ec.resource.getLastChange("dbresource://mantle/content/order/BOSS_CS_SO_HELD") }
+    },
+    then({ data, folder }) {
+        data.status == 200
+        data.errors == ""
+        data.json.visible
+        data.json.canUpload
+        data.json.recordsDriveId == "BOSS_RECORDS"
+        data.json.recordFolderPath == "order/BOSS_CS_SO_HELD"
+        data.json.extraList.length == 0
+        !data.json.filesUrl
+        folder == null
+    },
+})
+
 feature("the request's folder in the records drive: each file's place there, the folder's other files, a file's versions", {
     when() {
         const data = call_("filesData", request)

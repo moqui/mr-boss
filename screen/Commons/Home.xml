@@ -360,8 +360,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="../Knowledge" link-type="anchor" text="Knowledge"/>
                 </box-toolbar><box-body-nopad>
                     <form-list name="RecentPages" list="recentPageList" skip-form="true" skip-header="true" paginate="false">
-                        <field name="title"><default-field><link url="${url}" url-type="plain" link-type="anchor" text="${title}"/></default-field></field>
-                        <field name="whenText" align="right"><default-field><label text="${spaceDescription} · ${whenText}" style="text-caption m-muted text-no-wrap"/></default-field></field>
+                        <field name="title"><default-field><link url="${url}" url-type="plain" link-type="anchor" text="${title}" style="m-wrap-anywhere"/></default-field></field>
+                        <field name="whenText"><default-field><label text="${spaceDescription} · ${whenText}" style="text-caption m-muted m-wrap-anywhere"/></default-field></field>
+                        <columns><column><field-ref name="title"/><field-ref name="whenText"/></column></columns>
                         <columns type="mobile">
                             <column><field-ref name="title"/></column>
                             <column><field-ref name="whenText"/></column>
@@ -377,8 +378,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="../Files" link-type="anchor" text="Files" parameter-map="{view:'recent'}"/>
                 </box-toolbar><box-body-nopad>
                     <form-list name="RecentFiles" list="recentFileList" skip-form="true" skip-header="true" paginate="false">
-                        <field name="name"><default-field><link url="${url}" url-type="plain" link-type="anchor" text="${name}"/></default-field></field>
-                        <field name="whenText" align="right"><default-field><label text="${placeText} · ${whenText}" style="text-caption m-muted text-no-wrap"/></default-field></field>
+                        <field name="name"><default-field><link url="${url}" url-type="plain" link-type="anchor" text="${name}" style="m-wrap-anywhere"/></default-field></field>
+                        <field name="whenText"><default-field><label text="${placeText} · ${whenText}" style="text-caption m-muted m-wrap-anywhere"/></default-field></field>
+                        <columns><column><field-ref name="name"/><field-ref name="whenText"/></column></columns>
                         <columns type="mobile">
                             <column><field-ref name="name"/></column>
                             <column><field-ref name="whenText"/></column>
