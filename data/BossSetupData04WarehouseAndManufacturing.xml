@@ -165,6 +165,20 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
+    <!-- the plant display (BOSS_MANUFACTURING_DISPLAY, design-manufacturing §1.1: "Read one plant's WallDisplay and nothing else";
+        mr-moqui plans/Big-Reviews1.md, Joins): the wall display's screen alone, view only, which its read inherits, and
+        PRODUCTION_VIEW, which Mantle's get#ShopFloorQueue asks with the user's organizations; the root and every other screen
+        stay the Manufacturing groups' (screen/Manufacturing/WallDisplay.xml). -->
+    <artifactGroups artifactGroupId="BOSS_MFG_WALL_DISPLAY" description="Manufacturing: the plant display's wall display alone">
+        <artifacts artifactName="component://mr-boss/screen/Manufacturing/WallDisplay.xml" artifactTypeEnumId="AT_XML_SCREEN"
+                inheritAuthz="Y"/>
+        <authz artifactAuthzId="BOSS_MFG_WALL_DISPLAY" userGroupId="BOSS_MANUFACTURING_DISPLAY" authzTypeEnumId="AUTHZT_ALLOW"
+                authzActionEnumId="AUTHZA_VIEW">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+    </artifactGroups>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_1281" userGroupId="BOSS_MANUFACTURING_DISPLAY"
+            userPermissionId="PRODUCTION_VIEW" fromDate="0"/>
     <artifactGroups artifactGroupId="BOSS_MFG_QUALITY">
         <artifacts artifactName="component://mr-boss/screen/Manufacturing/Quality.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="Y"/>

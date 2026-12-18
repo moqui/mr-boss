@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Manufacturing › Wall display (design-manufacturing §4 WallDisplay, its smallest form; mr-moqui plans/Big-Reviews1.md,
+    Joins: the plant display): the floor's state for a plant display's screen, read only. The operations of the released,
+    running and held work orders of the user's organizations, at one plant (facilityId, its lines with it) or at all of
+    them, by state and work center: the work order, product and quantity, readiness and due date, and when it was read.
+    Nothing else: no operator, cost, supplier or customer, no link out and no action but Refresh.
+
+    The plant display group (BOSS_MANUFACTURING_DISPLAY: the demo's manufacturing.display) opens this screen alone, view only,
+    and not the Manufacturing root (BOSS_MFG_WALL_DISPLAY, data/BossSetupData04WarehouseAndManufacturing.xml); the root's
+    always-actions leave the app's context out for this screen, whose one read is Mantle's get#ShopFloorQueue, which checks
+    PRODUCTION_VIEW (the display group's) and the user's organizations and plant itself. A Manufacturing user opens it too. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Wall display" default-menu-include="false" history="false">
+
+    <parameter name="facilityId"/>
+
+    <actions>
+        <!-- the queue as the user; a refusal (a plant not theirs) or a failure is a sentence on the page, never an error page -->
+        <script><![CDATA[
+            loadError = null
+            queue = null
+            ec.message.pushErrors()
+            try {
+                queue = ec.service.sync().name('mantle.work.ProductionServices.get#ShopFloorQueue')
+                    .parameters({facilityId: facilityId || null}).requireNewTransaction(true).call()
+                if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+            } catch (error) {
+                const text = String(error.message || error)
+                if (!text.includes('RECORD_UNAVAILABLE')) ec.logger.warn('Wall display: the floor was not read: ' + text)
+                loadError = text.includes('RECORD_UNAVAILABLE') ? 'This plant is not available to you' : 'The floor could not be read now'
+                queue = null
+            } finally {
+                ec.message.clearErrors()
+                ec.message.popErrors()
+            }
+        ]]></script>
+        <set field="groupOrder" from="Object.fromEntries(Array.from(queue?.groups || []).map((group, index) =&gt; [group.id, index]))"/>
+        <set field="floorRows" from="Array.from(queue?.operationRows || [])
+                .filter((row) =&gt; row.state !== 'done')
+                .sort((a, b) =&gt; (groupOrder[a.state] ?? 99) - (groupOrder[b.state] ?? 99)
+                    || String(a.workCenterName || '').localeCompare(String(b.workCenterName || '')))
+                .map((row) =&gt; ({stateText: row.stateText, workCenterName: row.workCenterName, operationName: row.operationName,
+                    runName: row.runName, productName: row.productName, quantityText: row.quantityText,
+                    readinessText: row.readinessText || '', dueText: row.dueText || ''}))"/>
+        <set field="countsText" from="Array.from(queue?.groups || []).filter((group) =&gt; group.id !== 'done')
+                .map((group) =&gt; group.label + ' ' + floorRows.filter((row) =&gt; row.stateText === group.label).length).join(' · ')"/>
+        <set field="readText" from="ec.l10n.format(ec.user.nowTimestamp, 'HH:mm')"/>
+        <set field="truncatedText" from="queue?.truncated ? 'The first 100 work orders are shown.' : null"/>
+    </actions>
+    <widgets>
+        <container id="FloorHeader" style="row items-center q-gutter-md q-mb-sm">
+            <label text="Floor" type="h4" style="q-my-none"/>
+            <label text="${countsText}" type="span" style="text-subtitle1"/>
+            <label text="Read at ${readText}" type="span" style="text-caption m-muted"/>
+            <link url="." text="Refresh" icon="sym_o_refresh" parameter-map="{facilityId:facilityId}"/>
+        </container>
+        <label text="${loadError}" type="p" style="text-negative" condition="loadError"/>
+        <label text="${truncatedText}" type="p" style="text-caption m-muted" condition="truncatedText"/>
+        <section name="Floor" condition="!loadError"><widgets>
+            <form-list name="FloorOperations" list="floorRows" skip-form="true" paginate="false">
+                <field name="stateText"><default-field title="State"><display/></default-field></field>
+                <field name="workCenterName"><default-field title="Work center"><display/></default-field></field>
+                <field name="operationName"><default-field title="Operation"><display/></default-field></field>
+                <field name="runName"><default-field title="Work order"><display/></default-field></field>
+                <field name="productName"><default-field title="Product"><display/></default-field></field>
+                <field name="quantityText" align="right"><default-field title="Quantity"><display/></default-field></field>
+                <field name="readinessText"><default-field title="Waiting on"><display/></default-field></field>
+                <field name="dueText"><default-field title="Due"><display/></default-field></field>
+                <columns type="mobile">
+                    <column><field-ref name="operationName"/><field-ref name="workCenterName"/></column>
+                    <column><field-ref name="stateText"/><field-ref name="dueText"/></column>
+                </columns>
+            </form-list>
+            <label text="Nothing is on the floor now." type="p" style="text-caption m-muted" condition="!floorRows.length"/>
+        </widgets></section>
+    </widgets>
+</screen>
