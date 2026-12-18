@@ -32,9 +32,10 @@ feature(
             state.requestId = made.requestId
             const issued = String(thermostat.issuedDate)
             const ship = /^-?\d+$/.test(issued) ? Number(issued) : Date.parse(issued)
-            // the coverage end is the ship day in the time zone the agent's page shows it in (Retail's calendar has none, so
-            // the user's), plus the 12-month term: a day, not the ship instant plus 12 months in another zone
-            const shipDay = asUser(users.agent, () => ec.l10n.format(new Date(ship), "yyyy-MM-dd"))
+            // the coverage end is the ship day in the selling organization's zone (Retail's, from its working-hours calendar,
+            // as Warranty.js counts it), plus the 12-month term: a day, not the ship instant plus 12 months in another zone
+            const zone = ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js").organizationZone("ORG_ZIZI_RETAIL")
+            const shipDay = ec.l10n.format(new Date(ship), "yyyy-MM-dd", null, zone)
             const [y, m, d] = shipDay.split("-").map(Number)
             const lastDay = new Date(Date.UTC(y + 1, m, 0)).getUTCDate()
             const endText = new Date(Date.UTC(y + 1, m - 1, Math.min(d, lastDay))).toISOString().slice(0, 10)
