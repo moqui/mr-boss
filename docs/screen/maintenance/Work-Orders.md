@@ -65,4 +65,14 @@ on its own: the result counts those done and names each one refused, with why.
 More holds Print work order, Add to calendar (.ics) once the work is scheduled, and links to the equipment, facility
 and all work orders. **Add video call** puts a call in your calendar and invites a vendor's expert and the technicians.
 The tabs are Overview, Procedure, Time, Parts, Purchasing, Downtime, Files, Conversation and History, and Costs for
-cost readers. History lists changes of status, priority, estimate, organization, target, kind, cost centre and project.
+cost readers.
+
+### Requirements
+
+A requirement records what a piece of equipment must have done, such as a periodic test to a standard, with the
+standard and the date it is required by. The equipment's **Maintenance** tab lists its requirements with the work
+orders that meet each; planners and supervisors **Add requirement** and **Withdraw** one. A work order's Overview has
+**Fulfills**: the requirements it meets and how (a preventive order tests, a corrective one fixes, by default), with
+**Link requirement** (the equipment's first, then the organization's), **Add requirement** and **Unlink**. A
+requirement is **Fulfilled** when all of its work orders are complete or closed (a cancelled one counts as neither),
+and open again when one is reopened. History lists changes of status, priority, estimate, organization, target, kind, cost centre and project.

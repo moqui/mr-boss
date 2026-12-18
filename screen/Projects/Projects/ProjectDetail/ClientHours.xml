@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     data/BossSetupData02Projects.xml limited to BOSS_PROJECT_CLIENT, which replaces this file's own item, so no internal user opens or lists
     it; the project is the parent's workEffortId (ProjectDetail checks the client sees it). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
-        default-menu-title="Hours" default-menu-index="10" default-menu-include="false">
+        default-menu-title="Hours" default-menu-index="11" default-menu-include="false">
 
     <actions>
         <service-call name="ironstone.projects.TimeServices.get#ClientHours" in-map="{workEffortId:(projectTabId || '')}" out-map="hoursOut"/>

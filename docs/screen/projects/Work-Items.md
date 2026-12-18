@@ -64,10 +64,15 @@ priority, the estimate (and with sub-items), milestone, release, sprint, labels 
 - **Repeat** makes the next item when one is completed or cancelled, counted from the due date or the day it is
   completed; **Stop repeating** keeps the items made.
 
-The tabs are **Overview** (description, details, labels, requests, linked records, people and the conversation),
+The tabs are **Overview** (description, details, labels, requests, requirements, linked records, people and the
+conversation),
 **Sub-items** (the subtree with its roll-ups and an add row), **Links** (blocks, is blocked by, relates to,
 duplicates and others; a dependency has a lag in working days), **Development** (branches, merge requests, commits
 and tags, when the project uses code), **Time** (your entries and everyone's on the item) and **Files**.
+
+On the Overview, **Requirements** lists the project's requirements the item meets and how (implements, fixes, tests,
+deploys or delivers). **Link requirement** picks one of the project's, **Add requirement** records a new one and links
+the item to it, and **Unlink** removes the link, for those who may change the item.
 
 ### Visibility and who may change it
 

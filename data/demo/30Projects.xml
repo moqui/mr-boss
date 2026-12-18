@@ -114,6 +114,20 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_30_009" workEffortId="IRON-9" partyId="ORG_ZIZI_BD" roleTypeId="Assignee" fromDate="2026-10-19 09:00:00" statusId="WeptAssigned"/>
     <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_30_010" workEffortId="IRON-11" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-10-05 09:00:00" statusId="WeptAssigned"/>
     <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_30_011" workEffortId="IRON-12" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-10-07T10:00:00.000Z" statusId="WeptAssigned"/>
+    <!-- the project's requirements (ProjectDetail's Requirements tab): time on a work item, which two done items implement, so
+        Fulfilled; and phone width, which the date picker fix in testing fixes, so still Approved -->
+    <mantle.request.requirement.Requirement requirementId="BOSS_PRJ_RQMT_TIME" organizationPartyId="ORG_ZIZI_SERVICES" requirementTypeEnumId="RqTpWork"
+            statusId="RqmtStFulfilled" rootWorkEffortId="IRON" description="Each work item shows the time logged on it"
+            reason="Customer request" requirementStartDate="2026-10-05 09:00:00" requiredByDate="2026-10-16 17:00:00"/>
+    <mantle.request.requirement.WorkRequirementFulfillment requirementId="BOSS_PRJ_RQMT_TIME" workEffortId="IRON-11" fulfillmentTypeEnumId="WrfImplements"
+            linkedByUserId="EX_JOHN_DOE" linkedDate="2026-10-05 09:00:00"/>
+    <mantle.request.requirement.WorkRequirementFulfillment requirementId="BOSS_PRJ_RQMT_TIME" workEffortId="IRON-12" fulfillmentTypeEnumId="WrfImplements"
+            linkedByUserId="EX_JOHN_DOE" linkedDate="2026-10-07 09:00:00"/>
+    <mantle.request.requirement.Requirement requirementId="BOSS_PRJ_RQMT_PHONE" organizationPartyId="ORG_ZIZI_SERVICES" requirementTypeEnumId="RqTpWork"
+            statusId="RqmtStApproved" rootWorkEffortId="IRON" description="Every screen works at phone width"
+            reason="Style guide §7, devices and breakpoints" requirementStartDate="2026-10-05 09:00:00"/>
+    <mantle.request.requirement.WorkRequirementFulfillment requirementId="BOSS_PRJ_RQMT_PHONE" workEffortId="IRON-9" fulfillmentTypeEnumId="WrfFixes"
+            linkedByUserId="EX_JOHN_DOE" linkedDate="2026-10-21 09:00:00"/>
     <mantle.work.effort.WorkEffortCategoryAppl workEffortId="IRON-3" workEffortCategoryId="BOSS_DEMO_LBL_UI"/>
     <mantle.work.effort.WorkEffortCategoryAppl workEffortId="IRON-4" workEffortCategoryId="BOSS_DEMO_LBL_UI"/>
     <mantle.work.effort.WorkEffortCategoryAppl workEffortId="IRON-8" workEffortCategoryId="BOSS_DEMO_LBL_SERVICES"/>

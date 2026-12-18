@@ -1,5 +1,7 @@
 # IronStone BOSS — Projects design
 
+Dec 17, 2026 — work requirements: ProjectDetail gains a Requirements tab (7, the later tabs one up) and WorkItemDetail a
+Requirements box on its Overview (see WorkItemDetail).
 Nov 12, 2026 — impl-maintenance P11 (owner contract): ProjectMoney gains a Maintenance box, the repairs charged to the project as a cost.
 Oct 21, 2026 — draft; the inventories' **Designed in** columns filled from it (§13); the review's answers to the
 open questions folded in (§16, §17); as built through P11 (Oct 22); Nov 1, 2026 — review rows folded in;
@@ -975,6 +977,12 @@ otherwise), Restricted keeps it to its parties and the project's managers.
 - **Needs:** List views (exist); `view-board` group fields; `view-board` all rows; `view-tree`; Work item tree; Peek
   pane; Sprints; Labels; Rank; Recurring work items.
 
+As built (work requirements, Dec 17, 2026): ProjectDetail's Requirements tab (`ProjectDetail/Requirements.xml`) lists
+the project's requirements (Mantle `Requirement`s of type `RqTpWork` with `rootWorkEffortId` the project), each with its
+work items and how they meet it (`WorkRequirementFulfillment`: implements, fixes, tests, deploys or delivers), with Add
+requirement and Withdraw for those who work in the project (get#ProjectAccess canUpdate). A requirement is Fulfilled
+when all of its items not cancelled are done.
+
 ### WorkItemDetail (`Shared/WorkItemDetail`)
 
 The base design of the Task / work item screen (research-crosscut §3.12). One file, `screen/Shared/WorkItemDetail.xml`,
@@ -1088,6 +1096,11 @@ write path through `update#Task`/`set#TaskStatus` is built. A phone cannot compl
 the screen would refuse to complete. The built `mantle.work.CalendarDavServices.put#DavObject`
 wrote rows directly and is fixed in Mantle in this pass.
 
+
+As built (work requirements, Dec 17, 2026): in Projects the Overview has a Requirements box beside Requests: the
+project's requirements the item meets and how, with Link requirement (of the project's, the item's purpose giving the
+default: a fix fixes, a feature test tests, a deployment deploys, else implements), Add requirement (of the project,
+linked) and Unlink for those who may change the item (get#TaskAccess canUpdate); `template/WorkRequirementParts.xml`.
 ### Backlog
 
 - **Layout:** board as `.qvue`, the planning view of one project: a toolbar (the project when not fixed, filters for

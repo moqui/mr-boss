@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Work requirements and the work that meets them (Mantle's mantle.request.WorkRequirementServices; WorkRequirementFulfillment),
+    one box for every place that shows them: a piece of equipment's (Maintenance, EquipmentDetail's Maintenance tab), a project's
+    (Projects, ProjectDetail's Requirements tab), a maintenance work order's (WorkOrderDetail's Overview), a production run's
+    (Manufacturing, WorkOrderDetail's Quality tab) and a project work item's (WorkItemDetail). A screen includes each transition it
+    uses by name (transition-include); Mantle's services check the permission, the scope and the subject, so the transitions call
+    them as they are.
+    - storeWorkRequirement: Add requirement (store#WorkRequirement) on the subject chosen (wrqSubject, field:id), and on a work
+      effort's box the link of that work to it (link#WorkRequirementFulfillment); Withdraw (statusId RqmtStRejected).
+    - linkWorkRequirement: Link requirement, of those the work may meet, with how it meets it.
+    - unlinkWorkRequirement: Unlink.
+    The box (section WorkRequirementsBox) reads from its screen's actions:
+    - wrq: find#WorkRequirements' answer, null to hide the box;
+    - wrqTitle: the box's title;
+    - wrqWorkEffortId: the work effort whose box it is, null for a subject's box;
+    - wrqEmpty: what the box says when it has no requirement. -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <transition name="storeWorkRequirement">
+        <actions>
+            <set field="subjectKey" from="String(wrqSubject || '').split(':')"/>
+            <set field="subjectField" from="['assetId', 'productId', 'rootWorkEffortId'].includes(subjectKey[0]) ? subjectKey[0] : null"/>
+            <set field="storeIn" from="Object.assign({requirementId:(requirementId || null), description:description, reason:reason,
+                    useCase:useCase, requiredByDate:(requiredByDate || null), statusId:(withdraw === 'Y' ? 'RqmtStRejected' : null)},
+                    !requirementId &amp;&amp; subjectField ? {[subjectField]:subjectKey.slice(1).join(':')} : {})"/>
+            <service-call name="mantle.request.WorkRequirementServices.store#WorkRequirement" out-map="stored" in-map="storeIn"/>
+            <if condition="!ec.message.hasError() &amp;&amp; linkWorkEffortId &amp;&amp; !requirementId">
+                <service-call name="mantle.request.WorkRequirementServices.link#WorkRequirementFulfillment"
+                        in-map="{requirementId:stored.requirementId, workEffortId:linkWorkEffortId, fulfillmentTypeEnumId:fulfillmentTypeEnumId}"/>
+            </if>
+            <if condition="!ec.message.hasError()"><message type="success">${withdraw === 'Y' ? 'Requirement ' + stored.requirementId + ' withdrawn'
+                    : (requirementId ? 'Requirement ' + stored.requirementId + ' saved' : 'Requirement ' + stored.requirementId + ' added')}</message></if>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <transition name="linkWorkRequirement">
+        <actions>
+            <service-call name="mantle.request.WorkRequirementServices.link#WorkRequirementFulfillment" out-map="linked"
+                    in-map="{requirementId:requirementId, workEffortId:linkWorkEffortId, fulfillmentTypeEnumId:fulfillmentTypeEnumId}"/>
+            <if condition="!ec.message.hasError()"><message type="success">Requirement ${requirementId} linked</message></if>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <transition name="unlinkWorkRequirement">
+        <actions>
+            <service-call name="mantle.request.WorkRequirementServices.unlink#WorkRequirementFulfillment"
+                    in-map="{requirementId:requirementId, workEffortId:linkWorkEffortId}"/>
+            <if condition="!ec.message.hasError()"><message type="success">Requirement ${requirementId} unlinked</message></if>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <widgets>
+        <section name="WorkRequirementsBox" condition="wrq">
+            <actions>
+                <set field="wrqRows" from="wrq.requirementList || []"/>
+                <set field="wrqForWork" from="!!wrqWorkEffortId"/>
+                <!-- the subjects a new requirement may be of (field:id); none hides Add requirement -->
+                <set field="wrqSubjectList" from="wrq.subjectOptions || []"/>
+                <set field="wrqCanAdd" from="wrqForWork ? !!wrq.mayLink : !!wrq.maySave"/>
+                <!-- the screen's own keys, so that each answer (url ".") opens the same record -->
+                <set field="wrqKeep" from="{workEffortId:workEffortId || null, assetId:assetId || null}"/>
+                <set field="wrqAddValues" from="{workEffortId:wrqKeep.workEffortId, assetId:wrqKeep.assetId, wrqSubject:wrqSubjectList[0]?.key || null, linkWorkEffortId:wrqWorkEffortId || null,
+                        fulfillmentTypeEnumId:wrq.defaultTypeEnumId || null}"/>
+                <set field="wrqLinkValues" from="{workEffortId:wrqKeep.workEffortId, assetId:wrqKeep.assetId, linkWorkEffortId:wrqWorkEffortId || null, requirementId:wrq.candidateList?.[0]?.requirementId || null,
+                        fulfillmentTypeEnumId:wrq.defaultTypeEnumId || null}"/>
+            </actions>
+            <widgets>
+                <container-box>
+                    <box-header title="${wrqTitle} · ${wrqRows.length}"/>
+                    <box-toolbar>
+                        <container-dialog id="LinkWorkRequirement" button-text="Link requirement" icon="sym_o_link" width="600"
+                                title="Link a requirement this work meets" condition="wrqForWork"
+                                disable-condition="!wrq.mayLink || !wrq.candidateList?.length"
+                                disable-message="${wrq.mayLink ? 'No other requirement is open for this work' : 'Linking requirements needs the right to change this work'}">
+                            <form-single name="LinkWorkRequirementForm" transition="linkWorkRequirement" map="wrqLinkValues">
+                                <field name="linkWorkEffortId"><default-field><hidden/></default-field></field>
+                                <field name="workEffortId"><default-field><hidden/></default-field></field>
+                                <field name="assetId"><default-field><hidden/></default-field></field>
+                                <field name="requirementId"><default-field title="Requirement">
+                                    <drop-down><list-options list="wrq.candidateList" key="${requirementId}" text="${label}"/></drop-down></default-field></field>
+                                <field name="fulfillmentTypeEnumId"><default-field title="This work">
+                                    <drop-down><list-options list="wrq.typeOptions" key="${enumId}" text="${description}"/></drop-down></default-field></field>
+                                <field name="submitButton"><default-field title="Link"><submit type="primary"/></default-field></field>
+                            </form-single>
+                        </container-dialog>
+                        <container-dialog id="AddWorkRequirement" button-text="Add requirement" icon="sym_o_add" width="640"
+                                title="${wrqForWork ? 'Add a requirement this work meets' : 'Add a requirement'}" condition="wrqSubjectList.length"
+                                disable-condition="!wrqCanAdd" disable-message="Adding requirements needs the right to plan this work">
+                            <form-single name="AddWorkRequirementForm" transition="storeWorkRequirement" map="wrqAddValues">
+                                <field name="linkWorkEffortId"><default-field><hidden/></default-field></field>
+                                <field name="workEffortId"><default-field><hidden/></default-field></field>
+                                <field name="assetId"><default-field><hidden/></default-field></field>
+                                <field name="wrqSubject"><default-field title="Of">
+                                    <drop-down><list-options list="wrqSubjectList" key="${key}" text="${text}"/></drop-down></default-field></field>
+                                <field name="description"><default-field title="What is required" required="true"><text-line size="50"/></default-field></field>
+                                <field name="reason"><default-field title="Standard or reason" tooltip="The standard, rule or request it comes from">
+                                    <text-line size="50"/></default-field></field>
+                                <field name="useCase"><default-field title="Details"><text-area rows="2" cols="50"/></default-field></field>
+                                <field name="requiredByDate"><default-field title="Required by"><date-time type="date"/></default-field></field>
+                                <field name="fulfillmentTypeEnumId">
+                                    <conditional-field condition="wrqForWork" title="This work">
+                                        <drop-down><list-options list="wrq.typeOptions" key="${enumId}" text="${description}"/></drop-down></conditional-field>
+                                    <default-field><ignored/></default-field></field>
+                                <field name="submitButton"><default-field title="Add"><submit type="primary"/></default-field></field>
+                            </form-single>
+                        </container-dialog>
+                    </box-toolbar>
+                    <box-body-nopad>
+                        <form-list name="WorkRequirementList" list="wrqRows" skip-form="true" paginate="false">
+                            <field name="description"><default-field title="Requirement">
+                                <display text="${requirementId} · ${description}${reason ? ' (' + reason + ')' : ''}"/></default-field></field>
+                            <field name="statusId"><default-field title="Status"><status-chip status-id="${statusId}"/></default-field></field>
+                            <field name="fulfillmentTypeText" hide="!wrqForWork"><default-field title="This work"><display/></default-field></field>
+                            <field name="workText" hide="wrqForWork"><default-field title="Work"><display text="${workText || '-'}"/></default-field></field>
+                            <field name="requiredByDateText"><default-field title="Required by"><display/></default-field></field>
+                            <field name="actions"><default-field title="">
+                                <link url="unlinkWorkRequirement" link-type="hidden-form-link" text="Unlink" icon="sym_o_link_off" btn-type="danger"
+                                        condition="wrqForWork &amp;&amp; wrq.mayLink" confirmation="Unlink requirement ${requirementId} from this work?"
+                                        parameter-map="Object.assign({requirementId:requirementId, linkWorkEffortId:wrqWorkEffortId}, wrqKeep)"/>
+                                <link url="storeWorkRequirement" link-type="hidden-form-link" text="Withdraw" icon="sym_o_block" btn-type="danger"
+                                        condition="!wrqForWork &amp;&amp; wrq.maySave &amp;&amp; statusId != 'RqmtStRejected' &amp;&amp; statusId != 'RqmtStFulfilled'"
+                                        confirmation="Withdraw requirement ${requirementId}, ${description}?"
+                                        parameter-map="Object.assign({requirementId:requirementId, withdraw:'Y'}, wrqKeep)"/>
+                            </default-field></field>
+                            <columns type="mobile">
+                                <column><field-ref name="description"/><field-ref name="fulfillmentTypeText"/><field-ref name="workText"/></column>
+                                <column><field-ref name="statusId"/><field-ref name="actions"/></column>
+                            </columns>
+                        </form-list>
+                        <label text="${wrqEmpty}" type="p" style="m-muted q-pa-sm q-mb-none" condition="!wrqRows.length"/>
+                    </box-body-nopad>
+                </container-box>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

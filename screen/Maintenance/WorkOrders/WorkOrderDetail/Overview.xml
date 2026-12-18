@@ -24,13 +24,20 @@ along with this software (see the LICENSE.md file). If not, see
     custody (the customer's equipment, which stays theirs), with the intervention report stored or not.
     P8 (design §3 AssignSchedule, review Y8): the technicians are offered ranked for the window and team chosen (the choice
     technicians over Mantle's find#MaintenanceCandidates: free hours with People's schedules and leave, skill, qualification state,
-    team), and saving names each one whose required qualification is missing or expired (refused under the work policy's block). -->
+    team), and saving names each one whose required qualification is missing or expired (refused under the work policy's block).
+    The requirements it meets (Mantle's find#WorkRequirements: a test of its equipment to a standard, a fix asked for; how it meets
+    each), with Link requirement (of its equipment's first, then of its organization's), Add requirement (of its equipment, linked
+    to it) and Unlink for a planner or supervisor (template/WorkRequirementParts.xml); a requirement is Fulfilled when its work is
+    done. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="10">
     <parameter name="workEffortId"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <transition-include name="storeWorkOrder" location="component://mr-boss/template/MaintenanceWorkOrderParts.xml"/>
     <transition-include name="scheduleWorkOrder" location="component://mr-boss/template/MaintenanceWorkOrderParts.xml"/>
+    <transition-include name="storeWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+    <transition-include name="linkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+    <transition-include name="unlinkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <actions>
         <!-- WorkOrderDetail's actions read the work order when it renders with the tab; alone (a reloaded tab, the terminal) it
             reads it here -->
@@ -78,6 +85,16 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
             <set field="followUpTaskList" from="followUps?.taskList?.length ? followUps.taskList : null"/>
         </if>
+        <!-- the requirements it meets -->
+        <if condition="workOrder">
+            <service-call name="mantle.request.WorkRequirementServices.find#WorkRequirements" out-map="wrq" transaction="force-new"
+                    ignore-error="true" in-map="{workEffortId:workEffortId}"/>
+            <script>ec.message.clearErrors()</script>
+        </if>
+        <set field="wrq" from="wrq?.typeOptions ? wrq : null"/>
+        <set field="wrqTitle" value="Fulfills"/>
+        <set field="wrqWorkEffortId" from="workEffortId"/>
+        <set field="wrqEmpty" value="This work order meets no recorded requirement."/>
         <set field="headerValues" from="workOrder ? {workEffortId: workEffortId, expectedRevision: workOrder.revision,
                 workEffortName: workOrder.workEffortName, description: workOrder.description, priority: workOrder.priority != null ? String(workOrder.priority) : '5',
                 estimatedWorkTime: workOrder.estimatedHours, maintenanceTypeEnumId: workOrder.maintenanceTypeEnumId,
@@ -254,6 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </box-body>
                 </container-box>
+                <section-include name="WorkRequirementsBox" location="component://mr-boss/template/WorkRequirementParts.xml"/>
                 <!-- P7: the work order's follow-up tasks (ordinary tasks linked to it), each opening WorkItemDetail's Maintenance context -->
                 <section name="FollowUpTasks" condition="followUpTaskList?.length &gt; 0">
                     <widgets>

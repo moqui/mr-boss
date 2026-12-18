@@ -348,3 +348,37 @@ feature("clone and save as template make projects from ACME; an empty project is
         gone
     },
 })
+
+feature("the Requirements tab shows the project's requirements with the work items that meet each; one added there is linked from a work item", {
+    when() {
+        const REQUIREMENT = "mantle.request.requirement.Requirement", LINK = "mantle.request.requirement.WorkRequirementFulfillment"
+        const tab = render("apps/Projects/Projects/ProjectDetail/Requirements", { workEffortId: "IRON" })
+        const added = post("Projects/ProjectDetail/Requirements/storeWorkRequirement", { workEffortId: "IRON", wrqSubject: "rootWorkEffortId:IRON",
+            description: "BOSS_TEST The guide covers time", reason: "Support" })
+        const made = one(REQUIREMENT, { rootWorkEffortId: "IRON", description: "BOSS_TEST The guide covers time" })
+        const linked = post("WorkItems/WorkItemDetail/linkWorkRequirement", { workEffortId: "IRON-10", linkWorkEffortId: "IRON-10",
+            requirementId: made?.requirementId, fulfillmentTypeEnumId: "WrfDelivers" })
+        const links = sys(() => Array.from(ec.entity.find(LINK).condition("requirementId", made?.requirementId || "_NA_").list()))
+            .map((row) => row.workEffortId + ":" + row.fulfillmentTypeEnumId)
+        // the demo as it was
+        sys(() => {
+            ec.entity.find(LINK).condition("requirementId", made?.requirementId || "_NA_").deleteAll()
+            ec.entity.find(REQUIREMENT).condition("requirementId", made?.requirementId || "_NA_").deleteAll()
+        })
+        return { tab, added, made, linked, links }
+    },
+    then({ tab, added, made, linked, links }) {
+        tab.status == 200
+        tab.errors == ""
+        !tab.broken
+        tab.output.includes("Each work item shows the time logged on it")
+        tab.output.includes("Time entry list on a work item (Implements, Complete)")
+        tab.output.includes("Every screen works at phone width")
+        tab.output.includes("Add requirement")
+        added.errors == ""
+        made.statusId == "RqmtStApproved"
+        made.requirementTypeEnumId == "RqTpWork"
+        linked.errors == ""
+        links == ["IRON-10:WrfDelivers"]
+    },
+})

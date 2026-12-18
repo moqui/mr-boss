@@ -25,10 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
     The tabs are subscreens, each with the project as its context: Overview (1), Work items (2, WorkItems/List with the project
     fixed), Backlog (3, WorkItems/Backlog with the project fixed), Plan (4, ProjectDetail/Plan: WorkItems/Timeline with the project
     fixed and the project's Calendar, a toggle between them), Roadmap (5, Projects/Roadmap with the project fixed), Requests (6,
-    Requests/List with the project fixed and its Intake box for the managers), Code (7),
-    Docs (8, Commons/Knowledge with the project's documentation space fixed), Team (9), Time (10, Time/TimeEntries with the project fixed and
-    its totals, impl-projects.md P6b), Money (11, ProjectDetail/Money: the budget, billing, milestone shares, invoices and order of the
-    project for those who manage money, impl-projects.md P8b), Files (12) and Settings (13, managers, BOSS_PROJECTS_MANAGERS); the
+    Requests/List with the project fixed and its Intake box for the managers), Requirements (7, ProjectDetail/Requirements: what the
+    project must meet and the work items that implement, test, fix or deploy each), Code (8),
+    Docs (9, Commons/Knowledge with the project's documentation space fixed), Team (10), Time (11, Time/TimeEntries with the project fixed and
+    its totals, impl-projects.md P6b), Money (12, ProjectDetail/Money: the budget, billing, milestone shares, invoices and order of the
+    project for those who manage money, impl-projects.md P8b), Files (13) and Settings (14, managers, BOSS_PROJECTS_MANAGERS); the
     Modules box of Settings keeps which are on. A project the user may not see is "not available". -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Project" default-menu-include="false">
@@ -61,13 +62,13 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="Requests" location="component://mr-boss/screen/Projects/Requests/List.xml" menu-title="Requests" menu-index="6"/>
         <!-- the project's documentation space in Commons Knowledge with the space fixed, and its linked pages (design-projects.md §4
             ProjectDocs); always there (impl-projects.md F24): without a space it offers Set up documentation -->
-        <subscreens-item name="Docs" location="component://mr-boss/screen/Commons/Knowledge.xml" menu-title="Docs" menu-index="8"/>
+        <subscreens-item name="Docs" location="component://mr-boss/screen/Commons/Knowledge.xml" menu-title="Docs" menu-index="9"/>
         <!-- the Docs tab's terminal twin (Knowledge.xml's tui text names ../KnowledgeTui): Commons' KnowledgeTui in its project mode
             (impl-projects.md P11) -->
         <subscreens-item name="KnowledgeTui" location="component://mr-boss/screen/Commons/KnowledgeTui.xml" menu-include="false"/>
         <!-- the project's time (design-projects.md §4 ProjectTime): Time/TimeEntries with the project fixed and its totals box; always
             there (impl-projects.md F24): without the Time module the project's time is still logged and found here -->
-        <subscreens-item name="Time" location="component://mr-boss/screen/Projects/Time/TimeEntries.xml" menu-title="Time" menu-index="10"/>
+        <subscreens-item name="Time" location="component://mr-boss/screen/Projects/Time/TimeEntries.xml" menu-title="Time" menu-index="11"/>
     </subscreens>
 
     <transition name="projects"><default-response url="../List"/></transition>

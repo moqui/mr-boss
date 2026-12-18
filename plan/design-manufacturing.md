@@ -1,5 +1,6 @@
 # IronStone BOSS — Manufacturing design
 
+Dec 17, 2026 — work requirements: QualityGates (the Quality tab) and the quality certificate show the requirements of the run's output products that it tests or delivers (see QualityGates).
 Nov 12, 2026 — impl-maintenance P4 (Maintenance's owner contract): `request#ProductionMaintenance` keeps making its AssetMaintenance and request and, when the organization's MaintenancePolicy manages production requests, adopts the AssetMaintenance into a managed work order at once (once; its request linked; the result names `workEffortId`); with the policy off (the default) it does what it did, and the request waits in Maintenance's Requests and its record in the adoption queue. A maintenance request has one Asset or Facility target (`link#RequestRecord`, `ONE_TARGET`), as the production request has.
 Nov 11, 2026 — from Maintenance's work-order phase an open maintenance request with no stop no longer blocks equipment: "in maintenance" is an AssetMaintenance in process or an open outage (§6 Downtime, §14; impl-maintenance §4, F13, F49); `RaprCost` is the one labor costing purpose, to which the built `RaprProductionCost` rows move (impl-people §4)
 
@@ -418,6 +419,14 @@ There is no baseline form, so the full field lists follow the parameters of `bre
 **Actions.** Create/Open inspection uses QualityInspection; each released operation keeps its template as of its release time, so a template change never changes an existing gate. `get#SourceInspectionStatus` returns required, pending, passed or failed for a source type, ID and line; the Start and Complete guards call the same service. Failed inspection holds affected material/output and downstream operations; reinspection or approved rework keeps the failed result in history. A supervisor cannot use Complete to bypass a required verifier or disposition permission.
 
 As built (impl-manufacturing P8): the gates are `mantle.work.production.ProductionQualityGate` rows written at release (the template, the release time its items are read as of, and the sample plan of then), and `get#SourceInspectionStatus` takes the run, operation or output line as `workEffortId`, `operationWorkEffortId` or `productionRunLineId`. An in-process failure holds the run's start and resume and the operations after the gate (the routing's predecessors, else the sequence); a final failure holds the output and the completion. The operation start itself is P10's, which reads the same gate.
+
+As built (work requirements, Dec 17, 2026): a standard a product must meet (a type test to a safety standard, a weld
+quality level) is a Mantle `Requirement` of type `RqTpWork` with the product, of the product's organization, and the
+runs that test or deliver it are its `WorkRequirementFulfillment` links. The Quality tab's Requirements box lists those
+of this run, with Link requirement (of its output products), Add requirement (of an output product, linked to the run)
+and Unlink for PRODUCTION_SUPERVISE, QUALITY_INSPECT or QUALITY_VERIFY; QualityCertificate lists the requirements the
+run tests, with their state. A requirement is Fulfilled when its runs are done; supply planning's requirements
+(RqTpProduct, RqTpInventory) never take these links.
 
 **Source.** research §8; ERPNext `erpnext/manufacturing/doctype/job_card/job_card.json`; Carbon `apps/mes/app/components/JobOperation/JobOperation.tsx`.
 
