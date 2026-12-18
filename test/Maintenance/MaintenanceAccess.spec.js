@@ -170,7 +170,6 @@ feature(
                 problems.push(
                     `Retail's planner's default organization: ${retail.defaultOrganizationPartyId} of ${retail.organizationPartyIds}`
                 )
-            // the administrator works every organization (MAINTENANCE_ALL_ORGANIZATIONS, the user's call)
             const admin = asUser(users.admin, () => invoke(context, {}))
             if (!admin.allOrganizations || !admin.organizationPartyIds.includes(ids.otherOrganizationId))
                 problems.push(`the administrator's organizations: ${admin.allOrganizations} ${admin.organizationPartyIds}`)
@@ -675,8 +674,6 @@ feature(
                     '["BOSS_MAINTENANCE_ADMIN","BOSS_MAINTENANCE_RESOURCE_ADMIN"]'
                 )
                     problems.push(`MAINTENANCE_IMPORT's bundles: ${holders("MAINTENANCE_IMPORT")}`)
-                if (JSON.stringify(holders("MAINTENANCE_ALL_ORGANIZATIONS")) !== '["BOSS_MAINTENANCE_ADMIN"]')
-                    problems.push(`MAINTENANCE_ALL_ORGANIZATIONS's bundles: ${holders("MAINTENANCE_ALL_ORGANIZATIONS")}`)
             })
             const settingsKeys = user =>
                 // the settings index is the framework's since Admin Screens Down (impl-maintenance F116)

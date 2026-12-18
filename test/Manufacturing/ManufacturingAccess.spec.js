@@ -237,11 +237,10 @@ feature("each group holds exactly the capabilities of its permissions, the admin
         }))
         const missing = productionCapabilities.filter(name => !admin.context.capabilities[name])
         if (missing.length) problems.push(`the administrator lacks ${missing}`)
-        // the administrator works in its own organizations' plants: every one is ADMIN's (FACILITY_ALL_ORGANIZATIONS, SEC-BAP-86)
-        if (admin.context.allPlants !== false) problems.push("the administrator is in every plant")
-        if (!admin.other.includes("RECORD_UNAVAILABLE"))
-            problems.push(`the administrator gets the other organization's run: ${admin.other}`)
-        if (!admin.plants.includes(ids.plantId) || admin.plants.includes(ids.otherPlantId))
+        if (admin.context.allPlants !== true) problems.push("the administrator is missing plants")
+        if (admin.other !== "")
+            problems.push(`the administrator is denied the other organization's run: ${admin.other}`)
+        if (!admin.plants.includes(ids.plantId) || !admin.plants.includes(ids.otherPlantId))
             problems.push(`the administrator's plants: ${admin.plants}`)
         // the plant display reads production (its wall display's queue) and holds nothing else
         const display = asUser(users.display, () => [

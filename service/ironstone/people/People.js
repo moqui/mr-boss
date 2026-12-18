@@ -1461,7 +1461,7 @@ choiceSources.payrollLocalizations = (userScope, term, selected) => {
 choiceSources.payrollPayees = (userScope, term, selected) => {
     if (!userScope.capabilities.payrollView) return []
     const D = "mantle.party.PartyDetail"
-    const owners = ["_NA_"].concat(Array.from(call("mantle.party.PartyServices.get#PartyOrganizationInfo").userOrgIds || []))
+    const owners = ["_NA_"].concat(Array.from(ec.resource.script("component://mr-mantle/service/mantle/Access.js").organizations().userOrgIds || []))
     const base = () =>
         find(D)
             .condition("partyTypeEnumId", "PtyOrganization")

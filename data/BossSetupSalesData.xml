@@ -37,13 +37,13 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_SALES_MGR_CALC_PROFILE" userGroupId="BOSS_SALES_MANAGER" artifactGroupId="CALC_PROFILE_SALES"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_MGR_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_MGR_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_MGR_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG" applyCond="!activeOrgId || (userOrgIds || []).includes(activeOrgId)"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_MGR_CALC_PROFILE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_MGR_CALC_PROFILE" entityFilterSetId="CALC_NO_PAYROLL"/>
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_SALES_READ_CALC_PROFILE" userGroupId="BOSS_SALES_READ" artifactGroupId="CALC_PROFILE_SALES"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_READ_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_READ_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_READ_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG" applyCond="!activeOrgId || (userOrgIds || []).includes(activeOrgId)"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_READ_CALC_PROFILE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_SALES_READ_CALC_PROFILE" entityFilterSetId="CALC_NO_PAYROLL"/>
     <!-- the root user group's authorization on the Sales root and the app's services (ironstone.sales: its context, record check,
@@ -126,10 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0760" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CUSTOMER_INVITE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0762" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_IMPORT" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0759" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CONFIGURE" fromDate="0"/>
-    <!-- SALES_ALL_ORGANIZATIONS (the user's call of Nov 13, impl-sales P1 review; as PEOPLE_ALL_ORGANIZATIONS and
-        MAINTENANCE_ALL_ORGANIZATIONS): the administrator's Sales scope is every internal organization, as its root's
-        MANTLE_ACTIVE_ORG is while none is active; no other group holds it. In its bundle alone. -->
-    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0758" userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ALL_ORGANIZATIONS" fromDate="0"/>
+    <!-- Every-organization access follows the protected application root grant. -->
     <!-- SALES_OWNER_CHANGE (impl-sales F54, the user's call of Nov 13): the transfer of a departing user's opportunities, accounts
         and open quotes by Sales' lifecycle participant (P6), held by Admin's identity group and (P6, the user's call of Nov 13) its
         administrator, as People's owner change is; no Sales group holds it. In those groups' bundles. -->
@@ -155,7 +152,6 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CUSTOMER_INVITE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_IMPORT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CONFIGURE" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_ALL_ORGANIZATIONS" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_SALES" appName="Sales" description="Sales app users (the launcher)" scopeDependency="organization" sequenceNum="1510"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" description="Sales launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" entityFilterSetId="MANTLE_USER_ORG"/>

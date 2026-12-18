@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             Marketing's screens: capabilities (each MARKETING_* and MESSAGE_* permission, the derived reads anyRead, audienceRead
             and reportRead, an edit permission alone reading nothing, and the areas: settings, the administrator's), the
             organizations of their marketing scope (none for a user who reads nothing of Marketing; every internal organization for
-            a system administrator or a holder of MARKETING_ALL_ORGANIZATIONS, allOrganizations) as options, the active one, the
+            a system administrator or a holder of marketing administrator access, allOrganizations) as options, the active one, the
             user's party and the links (sharedLinks under the mounting root). Refuses a user without Marketing
             (MARKETING_UNAVAILABLE), a Projects client contact and a PASS public account among them, and a root that mounts no
             Marketing screen (MARKETING_CONTEXT).</description>

@@ -287,7 +287,7 @@ function counterparties() {
 }
 // The user accounts of the people who work for the organization (a current agent, employee or member relationship), the
 // lock exception picker's: an organization-bound administrator does not list the instance's accounts (SEC-BOS-138);
-// every account for ACCOUNTING_ALL_ORGANIZATIONS. Null for every account.
+// every account for accounting administrator access. Null for every account.
 function organizationUserIds(parameters) {
     const scope = policy.organization(parameters, "admin")
     if (scope.capabilities.allOrganizations) return null

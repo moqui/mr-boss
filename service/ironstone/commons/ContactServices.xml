@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (canEdit && !isPersonal && ec.entity.find('mantle.party.PartyRole').condition({partyId: partyId, roleTypeId: 'OrgInternal'})
                         .disableAuthz().count() > 0) {
                     const access = ec.resource.script('component://mr-mantle/service/mantle/product/ProductAccess.js')
-                    canEdit = access.has('ADMIN_SETTINGS_MANAGE') && (access.has('ADMIN_ALL_ORGANIZATIONS') || Array.from(ec.service.sync()
+                    canEdit = access.has('ADMIN_SETTINGS_MANAGE') && (access.areaAdmin('ADMIN') || Array.from(ec.service.sync()
                             .name('mantle.party.PartyServices.get#PartyOrganizationInfo').disableAuthz().call()?.userOrgIds || []).includes(partyId))
                 }
                 // Sales (owner contract, F98): an account editor changes the identity and channels alone (canEditIdentity) of a

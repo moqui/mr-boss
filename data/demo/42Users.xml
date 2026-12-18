@@ -1225,14 +1225,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserAccount userId="BOSS_INS_FLOW" emailAddress="insights.flow@ziziwork.example"/>
     <moqui.security.UserAccount userId="BOSS_INS_SERVICES" emailAddress="insights.services@ziziwork.example"/>
     <moqui.security.UserAccount userId="BOSS_INS_FINANCE" emailAddress="insights.finance@ziziwork.example"/>
-    <!-- People (impl-people P1): a user per group of design-people §1.1, each in BOSS_USERS, none in ADMIN. people.reader, .hr,
-        .recruiter, .payroll, .payapprover, .develop and .case are in the root user group BOSS_PEOPLE and their capability group, each
-        an agent of Ziziwork Retail only (people.hr is the HR officer of Retail and not of Services); people.manager is Hannah Okafor
-        and people.employee Tomas Lindqvist, demo employees of Retail (data/demo/26People.xml) whose employment makes Retail
-        their organization: the manager in BOSS_PEOPLE, BOSS_PEOPLE_MANAGER and BOSS_PEOPLE_SELF (groups are not nested: an employee
-        who manages needs self-service too, as a hire's default proposal gives it; P8 review), the employee in BOSS_PEOPLE_SELF alone,
-        which opens no People root (their self-service opens by its own grant, P8). people.admin is in BOSS_PEOPLE_ADMIN alone, an agent of Retail and Services,
-        and reads every employer through the group's PEOPLE_ALL_ORGANIZATIONS. -->
+    <!-- Every-organization access follows the protected application root grant. -->
     <mantle.party.Party partyId="BOSS_PPL_READER" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_PPL_READER" firstName="People" lastName="Directory reader"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_PPL_READER_ORG" relationshipTypeEnumId="PrtAgent"

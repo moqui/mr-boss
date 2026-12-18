@@ -129,7 +129,7 @@ feature(
                 problems.push(`the HR officer's default employer: ${hr.defaultOrganizationPartyId}`)
             if (hr.appRoot !== "People" || hr.sharedLinks?.Home !== "//People/Home" || hr.allOrganizations)
                 problems.push(`the HR officer's context: ${JSON.stringify(hr)}`)
-            // the administrator, an agent of Retail and Services, reads every employer (PEOPLE_ALL_ORGANIZATIONS)
+            // the administrator, an agent of Retail and Services, reads every employer (protected area grant)
             const admin = asUser(users.admin, () => invoke(context, {}))
             if (![ids.organizationId, ids.otherOrganizationId].every(id => admin.organizationPartyIds.includes(id)))
                 problems.push(`the administrator's employers: ${admin.organizationPartyIds}`)
@@ -285,7 +285,7 @@ const capabilityNames = [
     "payrollApprove",
     // P22 review: payroll configuration (PAYROLL_CONFIGURE), the payroll operator's and the People administrator's
     "payrollConfigure",
-    // a read's employers every internal organization (PEOPLE_ALL_ORGANIZATIONS)
+    // a read's employers every internal organization (protected area grant)
     "allOrganizations",
     // a reader of an employer, from the view capabilities
     "staff",
@@ -648,7 +648,7 @@ feature(
                     readerClass: code(as(users.reader, "PositionServices.store#JobClass", {title: " "})),
                     payrollGrade: code(as(users.payroll, "PayrollSetupServices.store#PayGrade", ownedGrade)),
                     hrGrade: code(as(users.hr, "PayrollSetupServices.store#PayGrade", ownedGrade)),
-                    // the shared grade (Lead): Retail's payroll refused, the People administrator (PEOPLE_ALL_ORGANIZATIONS)
+                    // the shared grade (Lead): Retail's payroll refused, the People administrator (protected area grant)
                     // answered for the revision it does not name
                     payrollShared: code(as(users.payroll, "PayrollSetupServices.store#PayGrade", sharedGrade)),
                     adminShared: code(as(users.admin, "PayrollSetupServices.store#PayGrade", sharedGrade))

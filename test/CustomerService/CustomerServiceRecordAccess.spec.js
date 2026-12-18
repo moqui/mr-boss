@@ -54,6 +54,16 @@ feature("a case is its queue's team's and its assignee's; another organization's
             if (expected === "" ? message !== "" : !message.includes(expected))
                 problems.push(`${user} on case ${recordId}: ${message || "accepted"}, not ${expected || "accepted"}`)
         }
+        // The domain service enforces the queue even when reached without the Customer Service screen.
+        const editable = (user, recordId) => asUser(user, () => system(() =>
+            refusal("mantle.request.SupportCaseServices.check#CaseEditable", {recordId, recordEntityName: "mantle.request.Request"})
+        ))
+        for (const user of [users.agent, users.manager]) {
+            const denied = editable(user, ids.privacyCaseId)
+            if (!denied.includes("RECORD_UNAVAILABLE")) problems.push(user + " reached the restricted case: " + denied)
+        }
+        const own = editable(users.agent, ids.thermostatCaseId)
+        if (own) problems.push("the agent could not work their own case: " + own)
         const link = user =>
             asUser(
                 user,
@@ -532,7 +542,8 @@ feature("merge is a service manager's and split a case editor's, each on their o
             [users.agent, "preview#SplitCase", split, ""],
             [users.read, "preview#SplitCase", split, "PERMISSION_DENIED"],
             [users.services, "preview#SplitCase", split, "RECORD_UNAVAILABLE"],
-            [users.read, "get#CaseLineage", split, ""],
+            [users.agent, "get#CaseLineage", split, ""],
+            [users.read, "get#CaseLineage", split, "RECORD_UNAVAILABLE"],
             [users.services, "get#CaseLineage", split, "RECORD_UNAVAILABLE"]
         ]) {
             const message = asUser(user, () => refusal(S + service, parameters), false)

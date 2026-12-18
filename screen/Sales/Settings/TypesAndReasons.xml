@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.sales.OpportunityServices.get#SalesSetup); and the lost reasons, the instance's, added, renamed, reordered and ended,
     never deleted (store#LostReason): an ended reason stays on the deals that hold it and is offered for no new one.
     SALES_CONFIGURE, which Mantle checks; the reasons being the instance's, they are changed only by a configurer of every
-    organization (SALES_ALL_ORGANIZATIONS, get#SalesSetup canEditReasons; the user's call, impl-sales §4 Nov 13, P4), and a
+    organization (sales administrator access, get#SalesSetup canEditReasons; the user's call, impl-sales §4 Nov 13, P4), and a
     configurer of one organization reads them. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Types and reasons" default-menu-index="6"

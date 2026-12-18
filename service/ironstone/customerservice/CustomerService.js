@@ -63,19 +63,13 @@ const areas = {
 // count for the user (turned off for agents) opening nothing. An area's own rows decide when it has any, else the root's.
 const {screenAuthz, screenGrants} = appAccess
 const areaGrant = (grants, area) => appAccess.areaGrant(grants, areaLocation(area))
-// Only a system administrator, or Customer Service's administrator holding SUPPORT_ALL_ORGANIZATIONS (seeded on ADMIN), reaches
-// every organization (the active one when there is one). An authorization whose filter
-// sets name MANTLE_ACTIVE_ORG (the administrator group's) makes the user Customer Service's administrator, in their own
-// organizations as any other user (SEC-BAP-86, as SEC-BOS-02's fix for Accounting): every grant is limited to the user's
-// organizations, so a grant set up without filters fails closed. A Projects client contact (PROJECT_CLIENT) never opens
-// Customer Service.
+// Only the effective protected root carries access outside memberships. A selection then narrows that access.
 function rootGrants() {
     const grants = appAccess.rootGrants(rootLocation)
     if (grants.systemAdmin) return Object.assign(grants, {unrestricted: true, administrator: true})
     if (!grants.read) return Object.assign(grants, {unrestricted: false, administrator: false, authzRows: []})
     const administrator = appAccess.activeOrganizationRows(grants.allowed).length > 0
-    // every organization only with SUPPORT_ALL_ORGANIZATIONS too (seeded on ADMIN), as Accounting's and Commerce's
-    return Object.assign(grants, {unrestricted: administrator && access.has("SUPPORT_ALL_ORGANIZATIONS"), administrator})
+    return Object.assign(grants, {unrestricted: administrator && access.areaAdmin("CUSTOMER_SERVICE"), administrator})
 }
 
 // The scope of the current user: their service organizations (the vendors of the sales orders and the owners of the
@@ -85,7 +79,7 @@ function rootGrants() {
 function scope() {
     const grants = rootGrants()
     // a user without Customer Service has no organizations here (record links ask this of every user)
-    const organization = grants.read ? call("mantle.party.PartyServices.get#PartyOrganizationInfo") : {}
+    const organization = grants.read ? ec.resource.script("component://mr-mantle/service/mantle/Access.js").organizations() : {}
     const memberIds = Array.from(organization.userOrgIds || [])
     const filterIds = Array.from(organization.filterOrgIds || []).filter(partyId => memberIds.includes(partyId))
     const ownerIds = grants.unrestricted
@@ -135,26 +129,14 @@ function serviceScope(base) {
     for (const queue of currentQueues()) {
         const owner = one("mantle.request.RequestCategory", {requestCategoryId: queue.requestCategoryId})?.ownerPartyId
         if (!owner || !owns(base, owner)) continue
-        const team = !!queue.responsibleTeamPartyId && teamIds.includes(queue.responsibleTeamPartyId)
-        const visible =
-            team ||
-            (queue.visibilityEnumId === "SqvOrganization" && base.capabilities.read) ||
-            (queue.visibilityEnumId === "SqvTeam" && manager)
+        const team = teamIds.includes(queue.responsibleTeamPartyId) && queueAccess.ownsTeam(queue, owner)
+        const visible = queueAccess.visible(queue, team, manager)
         if (visible && !queueIds.includes(queue.requestCategoryId)) queueIds.push(queue.requestCategoryId)
     }
     return {queueIds, teamIds, managedTeamIds}
 }
-// The current ServiceQueue rows (a draft has no from date), one per queue.
-function currentQueues() {
-    const seen = new Set()
-    return Array.from(
-        find("mantle.request.support.ServiceQueue")
-            .condition(ec.entity.conditionFactory.makeCondition("fromDate", "is-not-null", null))
-            .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-            .orderBy("-fromDate")
-            .list()
-    ).filter(row => !seen.has(row.requestCategoryId) && seen.add(row.requestCategoryId))
-}
+const queueAccess = ec.resource.script("component://mr-mantle/service/mantle/request/QueueAccess.js")
+const currentQueues = queueAccess.currentQueues
 function required(userScope = scope()) {
     if (!userScope.read) denied("CUSTOMER_SERVICE_UNAVAILABLE", "Customer Service is not available")
     return userScope

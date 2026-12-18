@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="PayrollEmployees" allow-remote="false">
         <description>Of the people given, those whose pay rate a payroll user without money reads in Rates (check#RateAccess payOnly):
             the people employed now (a current PrtEmployee relationship) by an employer of the user's People scope
-            (mantle.humanres.PeopleServices.get#Scope: a payroll reader's employers, every one with PEOPLE_ALL_ORGANIZATIONS), so
+            (mantle.humanres.PeopleServices.get#Scope: a payroll reader's employers, every one with people administrator access), so
             Retail's payroll reads no pay rate of Services' employees.</description>
         <in-parameters><parameter name="partyIdList" type="List"/></in-parameters>
         <out-parameters><parameter name="employeePartyIds" type="List"/></out-parameters>

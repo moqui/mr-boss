@@ -117,8 +117,7 @@ feature("each group holds exactly its permissions' capabilities, and money shows
     },
     then({problems, allFacilities}) {
         problems.join("\n") == ""
-        // the administrator works in its own organizations' facilities: every one is ADMIN's (FACILITY_ALL_ORGANIZATIONS, SEC-BAP-86)
-        allFacilities == false
+        allFacilities == true
     }
 })
 
@@ -232,8 +231,8 @@ feature("nothing outside the root grants widens the scope: an active organizatio
     },
     then({problems, active, grantCount}) {
         problems.join("\n") == ""
-        // a finance administrator makes active only an organization they work for (SEC-BOS-02)
-        active == null
+        // The Accounting selection survives while Warehouse stays member-scoped.
+        active == "ORG_ZIZI_SERVICES"
         // the three areas' 11 and the receipt, transfer and count quick creates' two each (P18)
         grantCount == 17
     },

@@ -78,17 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
-    <!-- design §1.1's table (Mantle seeds the permissions, each granted to ADMIN, data/15-seed-initial/Operations.xml): the reader
-        MAINTENANCE_VIEW and WORK_PROCESS_VIEW; the requester MAINTENANCE_REQUEST and _REQUEST_VIEW_OWN; the planner MAINTENANCE_PLAN
-        with the views; the technician MAINTENANCE_ASSIGNED_VIEW and _EXECUTE; the supervisor MAINTENANCE_SUPERVISE with the views;
-        the procedure author WORK_PROCESS_EDIT, the approver WORK_PROCESS_APPROVE, each with WORK_PROCESS_VIEW; the resource approver
-        RESOURCE_BOOKING_VIEW_ASSIGNED and _APPROVE (with a current BookingApprover assignment, P16); the resource administrator
-        FACILITY_EDIT for facility writes, MAINTENANCE_RESOURCE_VIEW and _EDIT, MAINTENANCE_IMPORT for the equipment import (§4) and
-        RESOURCE_POLICY_VIEW and _EDIT; the cost reader MAINTENANCE_VIEW and MAINTENANCE_COST_VIEW; the Maintenance administrator
-        every MAINTENANCE_*, WORK_PROCESS_* and RESOURCE_* permission, MAINTENANCE_ALL_ORGANIZATIONS (every organization) among
-        them, and no stock, facility, payroll or finance authority (the user's calls, impl-maintenance P1 review). The planner, supervisor and resource administrator also hold People's
-        PEOPLE_DIRECTORY_VIEW, so Employee360's public work card of a custodian opens for them under Maintenance (impl-maintenance
-        F62, P2). -->
+    <!-- Every-organization access follows the protected application root grant. -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0530" userGroupId="BOSS_MAINTENANCE_READ" userPermissionId="MAINTENANCE_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0531" userGroupId="BOSS_MAINTENANCE_READ" userPermissionId="WORK_PROCESS_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0532" userGroupId="BOSS_MAINTENANCE_REQUEST" userPermissionId="MAINTENANCE_REQUEST" fromDate="0"/>
@@ -151,7 +141,6 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0489" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_RESOURCE_EDIT" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0491" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_SETTINGS_EDIT" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0485" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_IMPORT" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0481" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_ALL_ORGANIZATIONS" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0501" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="WORK_PROCESS_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0500" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="WORK_PROCESS_EDIT" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0499" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="WORK_PROCESS_APPROVE" fromDate="0"/>
@@ -159,10 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0494" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="RESOURCE_BOOKING_APPROVE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0498" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="RESOURCE_POLICY_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0497" userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="RESOURCE_POLICY_EDIT" fromDate="0"/>
-    <!-- Maintenance's capability bundles in Admin's registry (owner contract, impl-maintenance F35; design-crosscut §1.4's rows, which
-        Admin P3 left out as unbuilt): each group with the permissions it carries (view, edit, or sensitive: costs) and the root
-        user group's launcher with the root's filter sets; MAINTENANCE_IMPORT in the resource administrator's and the administrator's
-        bundles, MAINTENANCE_ALL_ORGANIZATIONS in the administrator's alone. -->
+    <!-- Every-organization access follows the protected application root grant. -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_MAINTENANCE_ADMIN" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Maintenance" description="Maintenance administrator" scopeDependency="organization" sequenceNum="1300"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_ASSIGNED_VIEW" capabilityKindEnumId="CpkView"/>
@@ -176,7 +162,6 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_RESOURCE_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_SETTINGS_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_IMPORT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="MAINTENANCE_ALL_ORGANIZATIONS" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="WORK_PROCESS_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="WORK_PROCESS_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="WORK_PROCESS_APPROVE" capabilityKindEnumId="CpkEdit"/>

@@ -290,8 +290,7 @@ feature("each group holds exactly the capabilities of its permissions and areas;
             if (shared.capabilities.read !== true) problems.push(`${user} does not read`)
         }
         const scope = user => asUser(user, () => invoke(context + "get#SharedContext", {}))
-        // the administrator works in its own organizations: every one only with ADMIN_ALL_ORGANIZATIONS (SEC-BAP-86)
-        if (scope(users.admin).allOrganizations !== false) problems.push("the administrator is in every organization")
+        if (scope(users.admin).allOrganizations !== true) problems.push("the administrator lacks access across organizations")
         const identity = scope(users.identity)
         // Retail and its own child organizations (Mantle's PrtOrgRollup: Retail's returns warehouse), not Services
         if (
@@ -499,11 +498,11 @@ feature(
             if (!identityChoices.includes(ids.organizationId) || identityChoices.includes(ids.otherOrganizationId))
                 problems.push(`the identity operator's organizations: ${identityChoices}`)
             // the choice list is a page: other specs add organizations in a full run, so each is asked for by its selection
-            // the administrator's are its own organizations, Retail's, not Services' (SEC-BAP-86)
+            // the administrator also sees Services
             if (!choices(users.admin, ids.organizationId).includes(ids.organizationId))
                 problems.push("the administrator's organizations lack Retail")
-            if (choices(users.admin, ids.otherOrganizationId).includes(ids.otherOrganizationId))
-                problems.push("the administrator's organizations include Services")
+            if (!choices(users.admin, ids.otherOrganizationId).includes(ids.otherOrganizationId))
+                problems.push("the administrator's organizations lack Services")
             return {problems}
         },
         then({problems}) {

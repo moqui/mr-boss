@@ -611,7 +611,7 @@ feature("a published page is edited by its store's editor and publisher, not the
 })
 
 // P6 review (F-P6-3): the administrator's store choices and Mantle's store scope agree: with no active organization the
-// administrator (COMMERCE_ALL_ORGANIZATIONS) is offered and works another organization's store; the manager neither
+// administrator (protected area grant) is offered and works another organization's store; the manager neither
 feature("the administrator works another organization's store in Mantle as in their choices; the manager neither", {
     when() {
         const offered = user =>

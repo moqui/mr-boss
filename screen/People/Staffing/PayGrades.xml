@@ -17,9 +17,9 @@ along with this software (see the LICENSE.md file). If not, see
     in effect (currency, frequency, minimum, reference and maximum, dates) and, for a grade opened (payGradeId), every dated band;
     any other staff reader (an HR officer among them) is answered the grade's names and nothing else by the service, so no amount
     reaches this screen, the shell's context or a choice. A grade is an employer's (read by its readers, changed by its payroll
-    editors) or shared by every employer (changed only with PEOPLE_ALL_ORGANIZATIONS); the service answers only the grades the
+    editors) or shared by every employer (changed only with people administrator access); the service answers only the grades the
     user reads, each with whether the user may change it. A payroll editor (PAYROLL_VIEW and PAYROLL_EDIT) adds a grade of an
-    employer (New pay grade, the one primary; shared with no employer, for a holder of PEOPLE_ALL_ORGANIZATIONS) and sets a new
+    employer (New pay grade, the one primary; shared with no employer, for a holder of people administrator access) and sets a new
     band from a date (New band, on a grade they change), which ends the band before it and changes no salary.
     The amounts are opted out of AI (the user's call of Nov 12, 2026, PE-21). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"

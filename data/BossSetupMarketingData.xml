@@ -52,17 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MKT_SETTINGS_DENY" userGroupId="BOSS_MARKETING" authzTypeEnumId="AUTHZT_DENY"
                 authzActionEnumId="AUTHZA_ALL"/>
     </artifactGroups>
-    <!-- design §1.1's table (Mantle seeds the permissions, each granted to ADMIN, data/15-seed-initial/Access.xml): the root user group
-        MARKETING_VIEW; the author the campaign, send and content edits with Comms' MESSAGE_TEMPLATE_VIEW (authors read templates);
-        the audience manager the audience view, edit, import (the audience import target's permission, §4) and export with
-        MARKETING_CONSENT_EDIT; the approver MARKETING_APPROVE; the dispatcher MARKETING_DISPATCH (approval and dispatch apart: no
-        group holds both but a one-person team under the policy flag of §4, P2 and P9); the events manager MARKETING_EVENT_MANAGE;
-        the analyst MARKETING_REPORT_VIEW; the reader MARKETING_VIEW and MARKETING_REPORT_VIEW; the administrator MARKETING_CONFIGURE
-        with explicit view and edit grants and MARKETING_ALL_ORGANIZATIONS, and no approval, dispatch or template edit (its
-        sending configuration and suppression review are Comms' explicit grants, below) (design §1.1: "no implicit approval, dispatch, finance or infrastructure authority").
-        Comms' MESSAGE_TEMPLATE_EDIT, MESSAGE_SENDING_CONFIGURE and MESSAGE_SUPPRESSION_REVIEW are explicit grants Comms owns, given by
-        Marketing role with the screens that use them (the user's call of Nov 13): the suppression review to the administrator in P3,
-        the template edit to the author and the sending configuration to the administrator in P6. -->
+    <!-- Every-organization access follows the protected application root grant. -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0622" userGroupId="BOSS_MARKETING" userPermissionId="MARKETING_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0646" userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MARKETING_CAMPAIGN_EDIT" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0648" userGroupId="BOSS_MARKETING_AUTHOR" userPermissionId="MARKETING_SEND_EDIT" fromDate="0"/>
@@ -92,10 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0633" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_REPORT_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0629" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CONFIGURE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0638" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_TEMPLATE_VIEW" fromDate="0"/>
-    <!-- MARKETING_ALL_ORGANIZATIONS (as SALES_ALL_ORGANIZATIONS, PEOPLE_ALL_ORGANIZATIONS and MAINTENANCE_ALL_ORGANIZATIONS, the user's
-        calls for those apps): the administrator's Marketing scope is every internal organization, as its root's MANTLE_ACTIVE_ORG
-        is while none is active; no other group holds it. In its bundle alone. -->
-    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0623" userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_ALL_ORGANIZATIONS" fromDate="0"/>
+    <!-- Every-organization access follows the protected application root grant. -->
     <!-- Marketing's capability bundles in Admin's registry (owner contract, impl-marketing P1; design-crosscut §1.4's rows, which
         Admin P3 left out as unbuilt): each group with the permissions it carries (view, edit or export) and the root user group's
         launcher with the root's filter sets; MARKETING_AUDIENCE_IMPORT in the audience manager's and the administrator's bundles
@@ -114,7 +101,6 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_REPORT_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_CONFIGURE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MESSAGE_TEMPLATE_VIEW" capabilityKindEnumId="CpkView"/>
-    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MARKETING_ADMIN" userPermissionId="MARKETING_ALL_ORGANIZATIONS" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MARKETING" appName="Marketing" description="Marketing app users (the launcher)" scopeDependency="organization" sequenceNum="1610"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MARKETING" artifactGroupId="BOSS_MARKETING" description="Marketing launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MARKETING" artifactGroupId="BOSS_MARKETING" entityFilterSetId="MANTLE_USER_ORG"/>
@@ -631,19 +617,19 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_MARKETING_CALC_PROFILE" userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="CALC_PROFILE_MARKETING"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG" applyCond="!activeOrgId || (userOrgIds || []).includes(activeOrgId)"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_CALC_PROFILE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_CALC_PROFILE" entityFilterSetId="CALC_NO_MAILBOX"/>
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_MARKETING_ANALYST_CALC_PROFILE" userGroupId="BOSS_MARKETING_ANALYST" artifactGroupId="CALC_PROFILE_MARKETING"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_ANALYST_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_ANALYST_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_ANALYST_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG" applyCond="!activeOrgId || (userOrgIds || []).includes(activeOrgId)"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_ANALYST_CALC_PROFILE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_ANALYST_CALC_PROFILE" entityFilterSetId="CALC_NO_MAILBOX"/>
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_MARKETING_READ_CALC_PROFILE" userGroupId="BOSS_MARKETING_READ" artifactGroupId="CALC_PROFILE_MARKETING"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_READ_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_READ_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_READ_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG" applyCond="!activeOrgId || (userOrgIds || []).includes(activeOrgId)"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_READ_CALC_PROFILE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_MARKETING_READ_CALC_PROFILE" entityFilterSetId="CALC_NO_MAILBOX"/>
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_MARKETING_CALC_AUTHOR" userGroupId="BOSS_MARKETING_ADMIN" artifactGroupId="CALC_GRID_AUTHOR"

@@ -92,20 +92,11 @@ feature("a section a role lacks does not open, and the screens with no logic spe
                 "the return as AP",
                 as("finance.ap", () => lib.page("Records/ReturnDetail", {returnId}).output.includes("Return not available"))
             ],
-            // the rates are every organization's (ACC-UI-039): an administrator of some organizations sees their writers
-            // disabled with the reason and no dialog; a system administrator gets the dialogs
             [
-                "currencies as an administrator of some organizations",
-                as("finance.admin", () =>
-                    shows(
-                        lib.page("Settings/Currencies", {organizationPartyId: org}),
-                        [
-                            'aria-label="Add exchange rate: Exchange rates need finance administration of every organization"',
-                            'aria-label="Import rates: Exchange rates need finance administration of every organization"'
-                        ],
-                        ['<m-container-dialog id="AddRateDialog"', '<m-container-dialog id="ImportRatesDialog"']
-                    )
-                )
+                "currencies as an area administrator",
+                as("finance.admin", () => shows(lib.page("Settings/Currencies", {organizationPartyId: org}),
+                    ['<m-container-dialog id="AddRateDialog"', '<m-container-dialog id="ImportRatesDialog"'],
+                    ["Exchange rates need finance administration"]))
             ],
             [
                 "currencies as a system administrator",
@@ -127,30 +118,14 @@ feature("a section a role lacks does not open, and the screens with no logic spe
 
 feature("server choices keep a selected label outside the search page", {
     when() {
-        // the projects are chosen in another organization, which takes Accounting in every organization: the finance
-        // administrator holds ACCOUNTING_ALL_ORGANIZATIONS for this feature alone (SEC-BOS-02)
-        const since = ec.user.nowTimestamp
-        if (!ec.entity.find("moqui.security.UserGroup").condition("userGroupId", "ACCT_SPEC_ALL_ORGS").disableAuthz().one()) {
-            invoke("create#moqui.security.UserGroup", {userGroupId: "ACCT_SPEC_ALL_ORGS", description: "Accounting spec: every organization"})
-            invoke("create#moqui.security.UserGroupPermission", {userGroupId: "ACCT_SPEC_ALL_ORGS",
-                userPermissionId: "ACCOUNTING_ALL_ORGANIZATIONS", fromDate: since})
-        }
-        const {userGroupMemberId} = invoke("create#moqui.security.UserGroupMember", {
-            userGroupId: "ACCT_SPEC_ALL_ORGS", userId: "BOSS_ACCT_ADMIN", fromDate: since
-        })
-        try {
-            return choicesFeature()
-        } finally {
-            invoke("update#moqui.security.UserGroupMember", {userGroupMemberId, thruDate: ec.user.nowTimestamp})
-        }
+        return choicesFeature()
     },
     then({failures}) {
         failures == []
     }
 })
 
-// SEC-BOS-138: the lock exception picker's users and groups are the organization's people's, not every account and group
-feature("an organization's finance administrator picks among its people's accounts and groups, not the instance's", {
+feature("an Accounting administrator can choose accounts in another organization", {
     when() {
         const choices = p => lib.call("ironstone.accounting.AccessServices.get#Choices", p).options.map(row => row.value)
         return as("finance.admin", () => ({
@@ -161,7 +136,7 @@ feature("an organization's finance administrator picks among its people's accoun
     },
     then({users, outsider, groups}) {
         users.includes("BOSS_ACCT_AR")
-        outsider == []
+        outsider.includes("EX_JOHN_DOE")
         groups.includes("BOSS_ACCOUNTING_AR")
     }
 })
@@ -328,24 +303,10 @@ feature("the chart's existing-account choice offers a standard-chart account, ne
             (lib.call("ironstone.accounting.AccessServices.get#Choices", {organizationPartyId: org, choice: "unassignedAccounts",
                 term: "9099000", pageSize: 100}).options || []).map(row => row.value))
         const finance = offered("finance.admin")
-        // with every-organization finance administration (the spec's ACCT_SPEC_ALL_ORGS) any account is the organization's to take
-        const since = ec.user.nowTimestamp
-        if (!ec.entity.find("moqui.security.UserGroup").condition("userGroupId", "ACCT_SPEC_ALL_ORGS").disableAuthz().one()) {
-            invoke("create#moqui.security.UserGroup", {userGroupId: "ACCT_SPEC_ALL_ORGS", description: "Accounting spec: every organization"})
-            invoke("create#moqui.security.UserGroupPermission", {userGroupId: "ACCT_SPEC_ALL_ORGS",
-                userPermissionId: "ACCOUNTING_ALL_ORGANIZATIONS", fromDate: since})
-        }
-        const {userGroupMemberId} = invoke("create#moqui.security.UserGroupMember", {
-            userGroupId: "ACCT_SPEC_ALL_ORGS", userId: "BOSS_ACCT_ADMIN", fromDate: since
-        })
-        try {
-            return {finance, everyOrganization: offered("finance.admin")}
-        } finally {
-            invoke("update#moqui.security.UserGroupMember", {userGroupMemberId, thruDate: ec.user.nowTimestamp})
-        }
+        return {finance}
     },
-    then({finance, everyOrganization}) {
-        finance.includes("BOSS_ACCOUNTING_EXPENSE") && !finance.includes("BOSS_ACC_SPEC_FOREIGN")
-        everyOrganization.includes("BOSS_ACC_SPEC_FOREIGN")
+    then({finance}) {
+        finance.includes("BOSS_ACCOUNTING_EXPENSE")
+        finance.includes("BOSS_ACC_SPEC_FOREIGN")
     }
 })

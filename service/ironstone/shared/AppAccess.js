@@ -158,7 +158,7 @@ function activeOrganizationRows(allowed, {withoutFilterOn = null} = {}) {
         const setIds = rows("moqui.security.ArtifactAuthzFilter", {artifactAuthzId: row.artifactAuthzId}).map(
             filter => filter.entityFilterSetId
         )
-        if (!setIds.includes("MANTLE_ACTIVE_ORG")) return false
+        if (!setIds.includes("MANTLE_ACTIVE_ORG") || setIds.includes("MANTLE_USER_ORG")) return false
         return (
             !withoutFilterOn ||
             find("moqui.security.EntityFilter")

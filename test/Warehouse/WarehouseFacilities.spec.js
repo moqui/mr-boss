@@ -465,7 +465,7 @@ feature("editing a facility whose parent the user cannot see keeps the parent", 
 })
 
 feature(
-    "the Warehouse administrator edits its own organization's facility, not another's (FACILITY_ALL_ORGANIZATIONS is ADMIN's, SEC-BAP-86)",
+    "a Warehouse administrator may edit another organization’s facility",
     {
         when() {
             const original = ec.entity
@@ -495,8 +495,8 @@ feature(
             }
         },
         then({admin, facilityAdmin, nameAfter, originalName}) {
-            admin.canEdit != true
-            nameAfter == originalName
+            admin.canEdit == true
+            nameAfter == "P2 admin rename"
             facilityAdmin.canEdit == true
         }
     }

@@ -76,8 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0302" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="BUDGET_APPROVE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0311" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="RETURN_CREDIT_APPROVE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0310" userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="PRODUCTION_COST_POST" fromDate="0"/>
-    <!-- the finance administrator's ACCOUNTING_ADMIN works in its holder's own organizations; ACCOUNTING_ALL_ORGANIZATIONS
-        (every internal organization) is ADMIN's alone (SEC-BOS-02, mr-mantle 10-seed/Accounting.xml) -->
+    <!-- Every-organization access follows the protected application root grant. -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0264" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_ADMIN" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0265" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_GL_POST" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0266" userGroupId="BOSS_ACCOUNTING_ADMIN" userPermissionId="ACCOUNTING_VIEW" fromDate="0"/>
@@ -676,19 +675,19 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_ACCOUNTING_CALC_PROFILE" userGroupId="BOSS_ACCOUNTING_ADMIN" artifactGroupId="CALC_PROFILE_ACCOUNTING"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG" applyCond="!activeOrgId || (userOrgIds || []).includes(activeOrgId)"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_CALC_PROFILE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_CALC_PROFILE" entityFilterSetId="CALC_NO_PAYROLL"/>
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_ACCOUNTING_GL_CALC_PROFILE" userGroupId="BOSS_ACCOUNTING_GL" artifactGroupId="CALC_PROFILE_ACCOUNTING"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_GL_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_GL_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_GL_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG" applyCond="!activeOrgId || (userOrgIds || []).includes(activeOrgId)"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_GL_CALC_PROFILE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_GL_CALC_PROFILE" entityFilterSetId="CALC_NO_PAYROLL"/>
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_ACCOUNTING_READ_CALC_PROFILE" userGroupId="BOSS_ACCOUNTING_READ" artifactGroupId="CALC_PROFILE_ACCOUNTING"
             authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_READ_CALC_PROFILE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_READ_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_READ_CALC_PROFILE" entityFilterSetId="MANTLE_ACTIVE_ORG" applyCond="!activeOrgId || (userOrgIds || []).includes(activeOrgId)"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_READ_CALC_PROFILE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ACCOUNTING_READ_CALC_PROFILE" entityFilterSetId="CALC_NO_PAYROLL"/>
     <moqui.security.ArtifactAuthz artifactAuthzId="BOSS_ACCOUNTING_CALC_AUTHOR" userGroupId="BOSS_ACCOUNTING_ADMIN" artifactGroupId="CALC_GRID_AUTHOR"

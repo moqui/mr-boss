@@ -320,16 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_OWEN" fromRoleTypeId="Assignee" toPartyId="BOSS_PPL_D_DELIVERY" toRoleTypeId="OrgDepartment"
             fromDate="2021-07-19 09:00:00"/>
 
-    <!-- People P4 (impl-people P4, F4, F10; design-people §5): the job classes, pay grades and positions. Job classes (shared by
-        both employers) with their work types and skills: Store manager, Sales associate, Merchandiser and Service technician. Pay
-        grades with a monthly USD band each (minimum, reference, maximum): Associate and Manager, Retail's own (only its seats take
-        them), and Lead, shared by both employers (Retail's merchandiser and Services' technicians), which only a holder of
-        PEOPLE_ALL_ORGANIZATIONS changes (people.admin). Retail's positions in Store
-        Operations: the store manager seat (Active, Manager grade, Hannah since she joined), three sales associate seats (Active,
-        Associate grade: Tomas's, Rafael's, and one vacant to backfill) and a fourth planned for next season; in Merchandising the
-        merchandiser seat Leon holds. Services' positions in Service Delivery: two technician seats (Active, Lead grade), Kenji's and
-        one vacant. A holder is a dated EmplPositionParty row in role Employee; the directory's job title is the class of the seat
-        held. -->
+    <!-- Every-organization access follows the protected application root grant. -->
     <moqui.basic.Enumeration enumId="BOSS_PPL_SK_SERVICE" enumTypeId="SkillType" description="Customer service"/>
     <moqui.basic.Enumeration enumId="BOSS_PPL_SK_POS" enumTypeId="SkillType" description="Point of sale"/>
     <moqui.basic.Enumeration enumId="BOSS_PPL_SK_LEAD" enumTypeId="SkillType" description="Team leadership"/>

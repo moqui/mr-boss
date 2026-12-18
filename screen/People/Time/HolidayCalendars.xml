@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     employers' own and the shared ones, such as Mantle's US examples, which no employer follows until a schedule names them, F31)
     and the holidays of a year, of one calendar or of all. An HR editor of the calendar's employer adds a calendar (New calendar,
     the one primary) and adds, renames, moves and removes a holiday still to come (store#HolidayCalendar, store#Holiday); a shared
-    calendar is changed only with PEOPLE_ALL_ORGANIZATIONS, and a holiday that has passed stays as it was. HR's own editor under
+    calendar is changed only with people administrator access, and a holiday that has passed stays as it was. HR's own editor under
     Time & leave (BOSS_PPL_HOLIDAYS), as the user's call of Nov 11 put HR's editors out of the People administrator's Settings. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Holidays" default-menu-index="9" menu-image="sym_o_event_available" menu-image-type="icon">

@@ -446,8 +446,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_1211" userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER"
             userPermissionId="SHIPMENT_UNSHIP" fromDate="0"/>
-    <!-- the administrator works in its own organizations' facilities; every organization's is ADMIN's alone
-        (FACILITY_ALL_ORGANIZATIONS, 15-seed-initial/Access.xml; the owner's call of Nov 19, 2026, SEC-BAP-86) -->
+    <!-- Every-organization access follows the protected application root grant. -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0821" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_RECEIVE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0817" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_ISSUE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0818" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_MOVE" fromDate="0"/>
@@ -538,6 +537,5 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0565" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_DISPOSE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0567" userGroupId="BOSS_MANUFACTURING_ADMIN" userPermissionId="QUALITY_TEMPLATE_EDIT"
             fromDate="0"/>
-    <!-- the administrator works in its own organizations' plants; every organization's is ADMIN's alone (FACILITY_ALL_ORGANIZATIONS;
-        the owner's call of Nov 19, 2026, SEC-BAP-86) -->
+    <!-- Every-organization access follows the protected application root grant. -->
 </entity-facade-xml>

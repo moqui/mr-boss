@@ -7,7 +7,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const L = text => ec.l10n.localize(text)
 const {find, one, rows, ms, dateText} = lib
 const warehouse = ec.resource.script("component://mr-boss/service/ironstone/warehouse/Warehouse.js")
-// the organizations Mantle's facility and stock guards let the user change (FACILITY_ALL_ORGANIZATIONS for every one)
+// the organizations Mantle's facility and stock guards let the user change (warehouse administrator access for every one)
 const facilityScope = ec.resource.script("component://mr-mantle/service/mantle/facility/FacilityScope.js")
 
 const choiceLimit = 30

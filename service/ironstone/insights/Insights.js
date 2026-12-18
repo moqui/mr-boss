@@ -53,16 +53,11 @@ const areas = {
 // count for the user (turned off for agents) opening nothing. An area's own rows decide when it has any, else the root's.
 const {screenAuthz, screenGrants} = appAccess
 const areaGrant = (grants, area) => appAccess.areaGrant(grants, areaLocation(area))
-// Only a system administrator, or a root authorization whose filter sets name MANTLE_ACTIVE_ORG with INSIGHTS_ALL_ORGANIZATIONS,
-// sees every organization (the active one when there is one); any other grant is limited to the user's organizations, so a grant
-// set up without filters fails closed. A Projects client contact (PROJECT_CLIENT) never opens Insights, and a PASS public
-// account holds no BOSS group.
+// Only the effective protected root carries access outside memberships. A selection then narrows that access.
 function rootGrants() {
     const grants = appAccess.rootGrants(rootLocation)
     if (!grants.read || grants.systemAdmin) return Object.assign(grants, {unrestricted: grants.systemAdmin})
-    // every organization only with INSIGHTS_ALL_ORGANIZATIONS too (seeded on ADMIN), as Accounting's and Commerce's; else the user's own
-    // organizations, the active one when one is (SEC-BAP-86)
-    const unrestricted = appAccess.activeOrganizationRows(grants.allowed).length > 0 && access.has("INSIGHTS_ALL_ORGANIZATIONS")
+    const unrestricted = appAccess.activeOrganizationRows(grants.allowed).length > 0 && access.areaAdmin("INSIGHTS")
     return Object.assign(grants, {unrestricted})
 }
 
@@ -71,7 +66,7 @@ function rootGrants() {
 // administrator works in the active organization, or in every one with none active.
 function scope() {
     const grants = rootGrants()
-    const organization = grants.read ? call("mantle.party.PartyServices.get#PartyOrganizationInfo") : {}
+    const organization = grants.read ? ec.resource.script("component://mr-mantle/service/mantle/Access.js").organizations() : {}
     const memberIds = Array.from(organization.userOrgIds || [])
     const filterIds = Array.from(organization.filterOrgIds || []).filter(partyId => memberIds.includes(partyId))
     const ownerIds = grants.unrestricted

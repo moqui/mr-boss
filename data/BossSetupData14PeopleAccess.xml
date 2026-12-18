@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         mantle.humanres entity or REST path is granted (PE-01). -->
     <artifactGroups artifactGroupId="BOSS_PEOPLE" description="IronStone People App (via root screen)">
         <artifacts artifactName="ironstone\.people\..*" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.PeopleServices.get#Scope" artifactTypeEnumId="AT_SERVICE" inheritAuthz="N"/>
         <authz artifactAuthzId="BOSS_PEOPLE_ROOT" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
@@ -48,21 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_PPL_SETTINGS_DENY" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_DENY"
                 authzActionEnumId="AUTHZA_ALL"/>
     </artifactGroups>
-    <!-- design §1.1's table (Mantle seeds the permissions, each granted to ADMIN, §4): the directory reader PEOPLE_DIRECTORY_VIEW;
-        the employee PEOPLE_SELF_SERVICE; the manager PEOPLE_TEAM_VIEW and PEOPLE_REQUEST_APPROVE; the HR officer PEOPLE_HR_VIEW,
-        PEOPLE_HR_EDIT and PEOPLE_IMPORT, People's own import permission, which its import targets name (P7, P13), and
-        PEOPLE_REQUEST_APPROVE, which every People approval step needs, HR-routed ones too (the user's call, impl-people §4,
-        Nov 11, 2026); the recruiter
-        PEOPLE_RECRUIT_VIEW and _EDIT; the payroll operator PAYROLL_VIEW and PAYROLL_EDIT; the payroll approver PAYROLL_VIEW and
-        PAYROLL_APPROVE; the learning and review administrator PEOPLE_DEVELOP_VIEW and _EDIT; the case handler PEOPLE_CASE_HANDLE;
-        the People administrator PEOPLE_CONFIGURE beside its payroll grants, and PEOPLE_ALL_ORGANIZATIONS, with which Mantle's
-        People scope is every internal organization (or the active one), as BOSS_COMMERCE_ADMIN's COMMERCE_ALL_ORGANIZATIONS (the
-        user's call, impl-people §4, Nov 11, 2026). P14: PEOPLE_ROSTER_EDIT, saving and publishing shifts, to the manager and the HR
-        officer, each in their own scope (the user's call, impl-people §4, Nov 12, 2026). P22 review: PAYROLL_CONFIGURE, changing
-        payroll configuration (pay components, structures, groups and localizations) in place of PEOPLE_CONFIGURE there, to the payroll
-        operator and the People administrator (the user's call, impl-people §4, Nov 12, 2026). P31: PAYROLL_VIEW is no People read by
-        itself, so the payroll operator and approver hold PEOPLE_DIRECTORY_VIEW for the employees they pay (the lead's call,
-        impl-people §4, Nov 13, 2026). -->
+    <!-- Every-organization access follows the protected application root grant. -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0683" userGroupId="BOSS_PEOPLE_READ" userPermissionId="PEOPLE_DIRECTORY_VIEW" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0686" userGroupId="BOSS_PEOPLE_SELF" userPermissionId="PEOPLE_SELF_SERVICE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0674" userGroupId="BOSS_PEOPLE_MANAGER" userPermissionId="PEOPLE_TEAM_VIEW" fromDate="0"/>
@@ -89,7 +76,6 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0662" userGroupId="BOSS_PEOPLE_CASE" userPermissionId="PEOPLE_CASE_HANDLE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0661" userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PEOPLE_CONFIGURE" fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0657" userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_CONFIGURE" fromDate="0"/>
-    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0660" userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PEOPLE_ALL_ORGANIZATIONS" fromDate="0"/>
     <!-- People's capability bundles in Admin's registry (owner contract, impl-people F27; design-crosscut §1.4's rows, as the
         built apps' above): each group with the permissions it carries (view, edit or sensitive: private person data, pay and
         cases) and the root user group's launcher with the root's filter sets; PEOPLE_IMPORT in the HR bundle; PEOPLE_ROSTER_EDIT in
@@ -99,11 +85,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_VIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_EDIT" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PAYROLL_CONFIGURE" capabilityKindEnumId="CpkSensitive"/>
-    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_ADMIN" userPermissionId="PEOPLE_ALL_ORGANIZATIONS" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE" appName="People" description="People app users (the launcher)" scopeDependency="organization, employment" sequenceNum="1110"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" description="People launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" entityFilterSetId="MANTLE_USER_ORG"/>
-    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" entityFilterSetId="MANTLE_HR_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE" artifactGroupId="BOSS_PEOPLE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_READ" appName="People" description="People directory reader" scopeDependency="organization, employment" sequenceNum="1120"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_READ" userPermissionId="PEOPLE_DIRECTORY_VIEW" capabilityKindEnumId="CpkView"/>
@@ -245,7 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"/>
         <artifacts artifactName="ironstone\.people\.ContextServices\.get#(SharedContext|SelfServiceContext)" artifactTypeEnumId="AT_SERVICE"
                 nameIsPattern="Y" inheritAuthz="N"/>
-        <artifacts artifactName="mantle\.humanres\.PeopleServices\.(get#SelfService|find#MyRequests|find#DueWork|store#EmergencyContact|find#MyLetters|get#MyLetter)"
+        <artifacts artifactName="mantle\.humanres\.PeopleServices\.(get#Scope|get#SelfService|find#MyRequests|find#DueWork|store#EmergencyContact|find#MyLetters|get#MyLetter)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="N"/>
         <authz artifactAuthzId="BOSS_PPL_SELF_EMPLOYEE" userGroupId="BOSS_PEOPLE_SELF" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">

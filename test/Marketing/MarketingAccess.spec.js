@@ -135,7 +135,6 @@ feature("a Marketing user gets their context; another root, another app's user, 
             other.organizationPartyIds.includes(ids.organizationId)
         )
             problems.push(`the Services author's organizations: ${other.organizationPartyIds}`)
-        // the administrator's scope is every internal organization (MARKETING_ALL_ORGANIZATIONS)
         const admin = asUser(users.admin, () => invoke(context, {}))
         if (!admin.allOrganizations || !admin.organizationPartyIds.includes(ids.otherOrganizationId))
             problems.push(`the administrator's organizations: ${admin.allOrganizations} ${admin.organizationPartyIds}`)
@@ -710,7 +709,6 @@ feature(
                     if (JSON.stringify(found) !== JSON.stringify(groups)) problems.push(`${userPermissionId}'s groups: ${found}`)
                 }
                 expectHolders("MARKETING_AUDIENCE_IMPORT", ["BOSS_MARKETING_ADMIN", "BOSS_MARKETING_AUDIENCE"])
-                expectHolders("MARKETING_ALL_ORGANIZATIONS", ["BOSS_MARKETING_ADMIN"])
                 // approval and dispatch apart; Comms' explicit grants by Marketing role (the user's call of Nov 13): suppression review the
                 // administrator's since P3, template edit the author's and sending configuration the administrator's since P6
                 expectHolders("MARKETING_APPROVE", ["BOSS_MARKETING_APPROVER"])

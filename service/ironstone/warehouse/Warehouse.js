@@ -88,20 +88,13 @@ const kindNames = {
     run: "Production run"
 }
 
-// The user's authorizations on the Warehouse root (BOSS's one app access check, shared/AppAccess.js), read directly so disabled or
-// inherited artifact authorization cannot
-// widen them: whether they may open Warehouse and whether they work in every facility. Only a system administrator, or
-// an authorization whose filter sets name MANTLE_ACTIVE_ORG and have no Facility filter, held with FACILITY_ALL_ORGANIZATIONS, reaches
-// every facility; any other grant is limited to the user's organizations (MANTLE_USER_ORG's ownerPartyId in
-// filterOrgIds), so a grant set up without filters fails closed.
+// Only the effective protected root carries access outside memberships. A selection then narrows that access.
 function rootGrants() {
     const grants = appAccess.rootGrants(rootLocation)
     if (grants.systemAdmin) return {read: true, unrestricted: true}
     if (!grants.read) return {read: false, unrestricted: false}
-    // every facility only with FACILITY_ALL_ORGANIZATIONS too (Mantle's every-organization facility permission,
-    // ADMIN's alone), as Commerce's COMMERCE_ALL_ORGANIZATIONS; else the user's own organizations (SEC-BAP-86)
     const everyFacility = appAccess.activeOrganizationRows(grants.allowed, {withoutFilterOn: "mantle.facility.Facility"})
-    return {read: true, unrestricted: everyFacility.length > 0 && access.has("FACILITY_ALL_ORGANIZATIONS")}
+    return {read: true, unrestricted: everyFacility.length > 0 && access.areaAdmin("WAREHOUSE")}
 }
 
 // The scope of the current user: their organizations, the owners of the facilities they may work in (null for every
@@ -111,10 +104,10 @@ function rootGrants() {
 // would be the scope, so an active organization the user does not belong to is set aside for their own (§4).
 function scope() {
     const grants = rootGrants()
-    const organization = ec.user.userId ? call("mantle.party.PartyServices.get#PartyOrganizationInfo") : {}
+    const organization = ec.user.userId ? ec.resource.script("component://mr-mantle/service/mantle/Access.js").organizations() : {}
     const memberIds = Array.from(organization.userOrgIds || [])
     const filterIds = Array.from(organization.filterOrgIds || []).filter(partyId => memberIds.includes(partyId))
-    const ownerIds = filterIds.length ? filterIds : memberIds
+    const ownerIds = grants.unrestricted && organization.activeOrgId ? [organization.activeOrgId] : filterIds.length ? filterIds : memberIds
     const capabilities = {read: grants.read}
     for (const [name, permission] of Object.entries(capabilityPermissions))
         capabilities[name] = grants.read && access.has(permission)
@@ -124,8 +117,8 @@ function scope() {
         organizationPartyIds: memberIds,
         // the organizations a shipment or return with no facility is matched by: the active one when it is the user's
         partyOwnerIds: ownerIds,
-        activeOrganizationPartyId: memberIds.includes(organization.activeOrgId) ? organization.activeOrgId : null,
-        facilityOwnerIds: grants.unrestricted ? null : ownerIds,
+        activeOrganizationPartyId: grants.unrestricted || memberIds.includes(organization.activeOrgId) ? organization.activeOrgId || null : null,
+        facilityOwnerIds: grants.unrestricted && !organization.activeOrgId ? null : ownerIds,
         capabilities
     }
 }
