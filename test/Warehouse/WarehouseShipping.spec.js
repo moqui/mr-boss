@@ -112,11 +112,11 @@ feature("labels are bought, a failed print keeps them and offers a reprint, and 
         trackingRows.trackingRows.every(row => row.carrierName == "Test Carrier" && row.shipped)
     }
 })
-// Big-Reviews1 E:C1-6: Un-ship on ShipmentDetail is the Warehouse administrator's (SHIPMENT_UNSHIP); the shipping manager,
-// who ships, is refused by the screen's check and by Mantle's unship#Shipment itself, and another organization's shipment is
-// not available. The shipment shipped above goes back to packed and ships again through the usual service.
+// Big-Reviews1 E:C1-6: Un-ship on ShipmentDetail is the Warehouse administrator's and the shipping manager's (SHIPMENT_UNSHIP);
+// a shipper, who only ships, is refused by the screen's check and by Mantle's unship#Shipment itself, and another
+// organization's shipment is not available. The shipment shipped above goes back to packed and ships again through the usual service.
 feature(
-    "the Warehouse admin un-ships the shipped shipment; the shipping manager and another organization's shipment are refused",
+    "the shipping manager un-ships the shipped shipment; a shipper and another organization's shipment are refused",
     {
         when() {
             const post = (path, parameters) => lib.page(path, parameters, "qvt").errors.join(" | ")
@@ -128,12 +128,12 @@ feature(
                     .disableAuthz()
                     .one().statusId
             const unship = {shipmentId, reason: "Left on the dock"}
-            const manager = asUser("warehouse.shippingmanager", () =>
-                post("Shipping/ShipmentDetail/unshipShipment", Object.assign({operationKey: "c16-spec-manager"}, unship))
+            const shipper = asUser("warehouse.ship", () =>
+                post("Shipping/ShipmentDetail/unshipShipment", Object.assign({operationKey: "c16-spec-shipper"}, unship))
             )
-            const managerService = asUser(
-                "warehouse.shippingmanager",
-                () => refusal(task + "unship#Shipment", Object.assign({operationKey: "c16-spec-manager-service"}, unship)),
+            const shipperService = asUser(
+                "warehouse.ship",
+                () => refusal(task + "unship#Shipment", Object.assign({operationKey: "c16-spec-shipper-service"}, unship)),
                 false
             )
             const other = asUser("warehouse.admin", () =>
@@ -144,8 +144,8 @@ feature(
                 })
             )
             const before = statusOf()
-            const admin = asUser("warehouse.admin", () =>
-                post("Shipping/ShipmentDetail/unshipShipment", Object.assign({operationKey: "c16-spec-admin"}, unship))
+            const manager = asUser("warehouse.shippingmanager", () =>
+                post("Shipping/ShipmentDetail/unshipShipment", Object.assign({operationKey: "c16-spec-manager"}, unship))
             )
             const unshipped = statusOf()
             const again = asUser(
@@ -153,14 +153,14 @@ feature(
                 () => refusalOrResult(task + "ship#OutgoingShipment", {operationKey: "c16-spec-ship-again", shipmentId}),
                 false
             )
-            return {manager, managerService, other, before, admin, unshipped, again, after: statusOf()}
+            return {shipper, shipperService, other, before, manager, unshipped, again, after: statusOf()}
         },
         then(r) {
-            r.manager.includes("PERMISSION_DENIED")
-            r.managerService.includes("PERMISSION_DENIED")
+            r.shipper.includes("PERMISSION_DENIED")
+            r.shipperService.includes("PERMISSION_DENIED")
             r.other.includes("RECORD_UNAVAILABLE")
             r.before == "ShipShipped"
-            r.admin == ""
+            r.manager == ""
             r.unshipped == "ShipPacked"
             r.again.error == ""
             r.after == "ShipShipped"

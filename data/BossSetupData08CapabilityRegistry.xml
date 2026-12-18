@@ -275,6 +275,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_WAREHOUSE_DISPATCH" appName="Warehouse" description="Warehouse delivery dispatch" scopeDependency="organization, facility" sequenceNum="550"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" appName="Warehouse" description="Warehouse shipping manager" scopeDependency="organization, facility" sequenceNum="560"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" userPermissionId="SHIPMENT_SHIP" capabilityKindEnumId="CpkEdit"/>
+    <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" userPermissionId="SHIPMENT_UNSHIP" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" appName="Warehouse" description="Warehouse quality manager" scopeDependency="organization, facility" sequenceNum="570"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="QUALITY_VERIFY" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" userPermissionId="QUALITY_DISPOSE" capabilityKindEnumId="CpkEdit"/>
