@@ -69,6 +69,9 @@ feature(
             !detail.output.includes("Copy as a new order")
             !detail.output.includes("Change ships from")
             !detail.output.includes("Propose")
+            // Big-Reviews1 E:C1-9: the ship-to in the overview, its check for one who may change the order only
+            detail.output.includes("Ship to")
+            !detail.output.includes("Check address")
             awaiting.errors.length == 0
             awaiting.output.includes("Wingtip direct shelving")
             awaiting.output.includes("Awaiting approval")
@@ -77,3 +80,21 @@ feature(
         }
     }
 )
+
+// Big-Reviews1 E:C1-9: the rep checks the placed order's ship-to with Retail's carrier gateway (the test carrier) from
+// OrderDetail; the approver, who sees the order only to decide it, is refused the same request by Mantle's
+// check#SalesOrderAddress. Its rules are Mantle's SalesOrderAddress.
+feature("the rep checks the order's ship-to with the seller's carrier gateway; the approver is refused", {
+    when() {
+        const post = user => asUser(user, () => page("Orders/OrderDetail/salesCheckAddress", {orderId}).errors.join(" | "))
+        const rep = post(users.rep)
+        const approver = post(users.approver)
+        const shipTo = asUser(users.rep, () => lib.system(() => invoke(O + "get#SalesOrder", {orderId}).order.shipTo))
+        return {rep, approver, shipTo}
+    },
+    then({rep, approver, shipTo}) {
+        rep == ""
+        approver.includes("PERMISSION_DENIED")
+        shipTo.trustLevelEnumId == "CmtlValid"
+    }
+})

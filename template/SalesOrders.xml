@@ -19,7 +19,9 @@ along with this software (see the LICENSE.md file). If not, see
     OrderDetail's sales-order context: salesStoreOrderLine and salesDeleteOrderLine (a direct draft's lines), salesPlaceOrder,
     salesApproveOrder (with an operation key the form makes, so a double submit answers the first), salesHoldOrder and
     salesReleaseHold (a Manual or a Change hold), salesCancelRemainder and salesCloneOrder; follow-up 5's salesUpdateOrderFacility (the
-    facility a quote draft or an order ships from, its quote context's too). NewSalesOrderForm is the dialog's form,
+    facility a quote draft or an order ships from, its quote context's too); salesCheckAddress (Big-Reviews1 E:C1-9: the order's
+    ship-to checked by its own carrier gateway when the order is taken, mantle.order.SalesOrderServices.check#SalesOrderAddress).
+    NewSalesOrderForm is the dialog's form,
     reading newOrderDefaults. A screen includes each transition and section it uses by name. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createSalesOrder">
@@ -91,6 +93,19 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.SalesOrderServices.update#SalesOrderFacility"
                     in-map="{orderId:orderId, orderRevision:orderRevision, facilityId:(facilityId || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${orderId} ships from the facility chosen</message></if>
+        </actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesCheckAddress">
+        <actions>
+            <service-call name="mantle.order.SalesOrderServices.check#SalesOrderAddress" out-map="checked"
+                    in-map="{orderId:orderId}"/>
+            <if condition="!ec.message.hasError()">
+                <message type="${checked.trustLevelEnumId == 'CmtlInvalid' ? 'warning' : 'success'}">Ship-to of order ${orderId}:
+                    ${checked.trustText}${checked.corrected ? ', corrected by the carrier' : ''}${checked.validateMessage ? ' · ' +
+                    checked.validateMessage : ''}</message>
+            </if>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
