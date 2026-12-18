@@ -1,7 +1,8 @@
 // The screens' help (data/BossScreenDocumentData.xml): every row names a screen and a document that exist; a document on a
 // screen is in the menu data at that screen's level, with its path, so the help of a subscreen lists it too (Budgets' on
 // Budget controls), after the screen's own; and the screen's screenDoc sends the document as HTML. No screen render: the
-// rows, the menu data and the transition only.
+// rows, the menu data and the transition only. An agent reads a screen's help with screen_help (the framework's
+// ShellServices.get#ScreenHelp, Big-Reviews1 B-13) for a screen its user may open, and never another's.
 // Run: ./moq test mr-boss --spec ScreenDocuments
 const webroot = "component://webroot/screen/webroot.xml"
 
@@ -46,5 +47,32 @@ feature("every help row of mr-boss names a screen and a document that exist, wit
     then({count, bad}) {
         count > 50
         bad.length == 0
+    },
+})
+
+// Big-Reviews1 B-13: the help of a screen as an agent's read tool: Budgets' markdown for its reader, nothing for a user who may not
+// open Accounting, and the tool a read on both surfaces
+feature("an agent reads a screen's help as its user may open the screen, and none of a screen the user may not open", {
+    when() {
+        const help = (username) => {
+            login(username)
+            const wasDisabled = ec.artifactExecution.authzDisabled()
+            ec.artifactExecution.enableAuthz()
+            try {
+                return ec.service.sync().name("org.moqui.ui.ShellServices.get#ScreenHelp").parameters({screenPath: "/apps/Accounting/Budgets?x=1"}).call()
+            } finally {
+                if (wasDisabled) ec.artifactExecution.disableAuthz()
+                ec.message.clearErrors()
+                login("john.doe")
+            }
+        }
+        const tool = ec.entity.find("moqui.agent.AgentToolExposure").condition("toolName", "screen_help").disableAuthz().one()
+        return {reader: help("john.doe"), outsider: help("warehouse.read"), tool}
+    },
+    then({reader, outsider, tool}) {
+        reader.found && reader.screenPath == "/apps/Accounting/Budgets"
+        reader.helpList[0].title == "Budgets" && reader.helpList[0].text.includes("## ") && !reader.helpList[0].text.includes("<h2")
+        outsider.found === false && outsider.helpList.length == 0
+        tool.classificationEnumId == "AgclRead" && tool.exposeAssistant == "Y" && tool.exposeMcp == "Y"
     },
 })

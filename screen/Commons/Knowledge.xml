@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.search#Pages').parameters({text: text || '', wikiSpaceId: wikiSpaceId || null,
                 scope: 'knowledge'}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {pageList: out.pageList, usedIndex: out.usedIndex})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {pageList: out.pageList, usedIndex: out.usedIndex, usedMeaning: out.usedMeaning})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

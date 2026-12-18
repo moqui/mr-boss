@@ -407,6 +407,8 @@ feature("search finds pages by their path or text in the spaces john.doe may rea
     then({ wifi, inSpace, notes }) {
         wifi.status == 200
         wifi.json.pageList.some((hit) => hit.pagePath === "Office/Wi-Fi and printers")
+        // by meaning only with an embedding model, which the test runtime has not: the words (Big-Reviews1 B-11)
+        wifi.json.usedMeaning === false
         inSpace.json.pageList.every((hit) => hit.wikiSpaceId === "BOSSKB")
         inSpace.json.pageList.some((hit) => hit.pagePath === "Policies/Travel")
         // no note (the framework's Wiki spec may have put a Groceries page in a space of its own)

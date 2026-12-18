@@ -160,7 +160,11 @@ function query(p, surface) {
         sourceCount: answer.sourceCount,
         notices: answer.notices,
         // the choices as the Panel line an answer ends with, which Add to my dashboard reads back
-        panel: "Panel: " + JSON.stringify(choices)
+        panel: "Panel: " + JSON.stringify(choices),
+        // the rows as a frame and the range, which an MCP client draws as a chart beside the answer (run#OperationsQuery's
+        // ui://moqui/report-chart; mr-moqui plans/Big-Reviews1.md B-10)
+        frames: answer.frames || [],
+        range: {from: answer.range?.from == null ? null : String(answer.range.from), thru: answer.range?.thru == null ? null : String(answer.range.thru)}
     }
 }
 

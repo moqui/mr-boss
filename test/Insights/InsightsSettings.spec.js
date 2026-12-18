@@ -261,6 +261,8 @@ feature(
                     measureField: "itemCostTotal"
                 }),
                 mcp: ask(users.reader, "run#OperationsQuery", one(orders.retail)),
+                // Big-Reviews1 B-10: the MCP answer's rows again as the report chart's frame, nothing more
+                mcpChart: ask(users.reader, "run#OperationsQuery", count),
                 readerSources: asUser(users.reader, () => invoke(A + "find#QuerySources", {}).datasets.map(row => row.datasetId)),
                 mcpSources: asUser(users.finance, () =>
                     invoke(A + "find#OperationsSources", {}).datasets.map(row => row.datasetId)
@@ -271,7 +273,8 @@ feature(
                     row => String(row.serviceName).startsWith("org.moqui.report.") && row.exposeAssistant == "Y"
                 ).length,
                 assistTool: tool("insights_query").exposeAssistant + tool("insights_query").exposeMcp,
-                mcpTool: tool("insights_operations_query").exposeAssistant + tool("insights_operations_query").exposeMcp
+                mcpTool: tool("insights_operations_query").exposeAssistant + tool("insights_operations_query").exposeMcp,
+                mcpPanel: tool("insights_operations_query").uiResourceUri
             }
         },
         then(r) {
@@ -289,6 +292,10 @@ feature(
             r.costMcp.refusedCode == "DATASET_RESTRICTED"
             r.fieldReader.refusedCode == "FIELD_RESTRICTED"
             r.mcp.available && r.mcp.sourceCount == 1
+            JSON.stringify(Array.from(r.mcpChart.frames[0].fields).map(field => field.name + ":" + field.type)) ==
+                JSON.stringify(["count:number", "currencyUomId:string"])
+            JSON.stringify(Array.from(r.mcpChart.frames[0].fields[1].values)) == JSON.stringify(r.mcpChart.rows.map(row => row.label))
+            r.mcpChart.range.from != null && r.mcpPanel == "ui://moqui/report-chart"
             r.readerSources.includes(salesId) &&
                 !r.readerSources.includes("mantle-sales-items") &&
                 r.readerSources.includes(linesId)

@@ -243,12 +243,14 @@ feature("each group holds exactly the capabilities of its permissions, the admin
             problems.push(`the administrator gets the other organization's run: ${admin.other}`)
         if (!admin.plants.includes(ids.plantId) || admin.plants.includes(ids.otherPlantId))
             problems.push(`the administrator's plants: ${admin.plants}`)
-        // the plant display holds no production permission
+        // the plant display reads production (its wall display's queue) and holds nothing else
         const display = asUser(users.display, () => [
             ec.user.hasPermission("PRODUCTION_VIEW"),
-            ec.user.hasPermission("METHOD_VIEW")
+            ec.user.hasPermission("METHOD_VIEW"),
+            ec.user.hasPermission("PRODUCTION_OPERATE"),
+            ec.user.hasPermission("PRODUCTION_SUPERVISE")
         ])
-        if (display.some(held => held)) problems.push(`the plant display holds a production permission: ${display}`)
+        if (display.join() !== "true,false,false,false") problems.push(`the plant display's production permissions: ${display}`)
         // the Manufacturing context of Products' shared method screens: the tabs and capabilities by group
         for (const {user, costs, edit} of [
             {user: users.read, costs: false, edit: false},
@@ -717,5 +719,39 @@ feature("Manufacturing's record panels serve its own records of the user's plant
         !r.equipment.includes("RECORD_PANEL_UNAVAILABLE") && !r.method.includes("RECORD_PANEL_UNAVAILABLE")
         r.otherRun.includes("RECORD_PANEL_UNAVAILABLE")
         r.party.includes("RECORD_PANEL_UNAVAILABLE") && r.invoice.includes("RECORD_PANEL_UNAVAILABLE")
+    }
+})
+
+// Big-Reviews1 Joins, the plant display: manufacturing.display opens the wall display alone (the floor of its organization's
+// plants, read only) and no other Manufacturing screen; another organization's plant is not available to it
+feature("the plant display opens the wall display alone, with its own organization's floor", {
+    when() {
+        const webroot = (path, parameters = {}) =>
+            asUser(users.display, () => {
+                const result = ec.screen
+                    .makeTest()
+                    .rootScreen("component://webroot/screen/webroot.xml")
+                    .render(path, parameters, null)
+                const output = String(result.output || "")
+                const errors = Array.from(result.errorMessages || []).concat(
+                    output.match(/(Error rendering|Exception in render)[^\n<]*/g) || []
+                )
+                ec.message.clearErrors()
+                return {status: result.status, output, errors: errors.join(" | ")}
+            })
+        return {
+            wall: webroot("apps/Manufacturing/WallDisplay"),
+            otherPlant: webroot("apps/Manufacturing/WallDisplay", {facilityId: ids.otherPlantId}),
+            // the queue is the screen's: the service alone is not the plant display's
+            direct: asUser(users.display, () => refusal("mantle.work.ProductionServices.get#ShopFloorQueue", {})),
+            home: screenRefusal(users.display, "Home"),
+            stations: screenRefusal(users.display, "ShopFloor/Station")
+        }
+    },
+    then({wall, otherPlant, home, stations, direct}) {
+        wall.status == 200 && wall.errors == "" && wall.output.includes("Read at") && wall.output.includes("Work center")
+        otherPlant.output.includes("This plant is not available to you")
+        unauthorized(direct)
+        unauthorized(home) && unauthorized(stations)
     }
 })

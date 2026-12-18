@@ -139,7 +139,9 @@ function routeFixtures() {
         "Settings/ProductionSettings": {text: "Show policy"},
         "Settings/ReasonCodes": {text: "Show reasons"},
         // Big-Reviews1 3.8: the People holiday calendar each work calendar follows
-        "Settings/WorkCalendars": {text: "Line A shifts"}
+        "Settings/WorkCalendars": {text: "Line A shifts"},
+        // Big-Reviews1 Joins: the plant display's wall display, its floor whatever is on it
+        WallDisplay: {text: "Read at"}
     }
     // P3: the Work centers area (Centers by default) on Retail's demo lines and robot, the calendar (a .qvue: its component)
     // and its terminal twin, and the shared facility and equipment screens with the Manufacturing context and FacilityDetail's

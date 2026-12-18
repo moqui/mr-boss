@@ -14,7 +14,9 @@
 // record link to QuoteRequestDetail and the RFQ left out of Commons and Projects; P12 an RFQ's comparison for its buyers and
 // approvers, its award and close for the buyer only; P16 the supplier-response topic, and Supplier360's Invite to the
 // Supplier app for the buyer only, on a supplier in scope; P15 evaluating suppliers for the buyer only, an evaluation read in
-// its organization only, and the supplier statement for a finance reader only.
+// its organization only, and the supplier statement for a finance reader only. Big-Reviews1 B-4: Assist's order_approve and
+// party_store_contact_info tools, run as the user outside the screens, for the approver and the buyer only, each service
+// refusing another organization's record itself.
 // Run: ./moq test mr-boss --spec PurchasingRecordAccess
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page, billFixture, returnFixture} = lib
@@ -648,3 +650,58 @@ feature(
         }
     }
 )
+
+// Big-Reviews1 B-4: Assist's order and contact tools are writes for the Assistant alone; the approver reaches approve#Order and the
+// buyer store#PartyContactInfo outside the screens, where the service refuses the other organization's order or supplier itself
+// (a code of the service's, so past the grant); a requester holds neither grant
+feature("Assist's order and contact tools are the approver's and the buyer's, and refuse another organization's record", {
+    when() {
+        const problems = []
+        const approve = "mantle.order.OrderServices.approve#Order"
+        const store = "mantle.party.ContactServices.store#PartyContactInfo"
+        const contact = partyId => ({partyId, emailAddress: "b4.spec@example.com", emailContactMechPurposeId: "EmailPrimary"})
+        // the other organization's order placed for the moment (its demo order is Open), then put back
+        const statusOf = statusId =>
+            system(() => {
+                for (const entityName of ["mantle.order.OrderHeader", "mantle.order.OrderPart"])
+                    ec.entity.find(entityName).condition("orderId", ids.otherOrderId).updateAll({statusId})
+            })
+        let otherOrder
+        statusOf("OrderPlaced")
+        try {
+            otherOrder = asUser(users.approve, () => refusal(approve, {orderId: ids.otherOrderId}))
+        } finally {
+            statusOf("OrderOpen")
+        }
+        if (!otherOrder.includes("ORDER_UNAVAILABLE")) problems.push(`the approver on the other organization's order: ${otherOrder || "approved"}`)
+        const ownOrder = asUser(users.approve, () => refusal(approve, {orderId: ids.orderId}))
+        if (!ownOrder.includes("STATUS_INVALID")) problems.push(`the approver on the organization's open order: ${ownOrder || "approved"}`)
+        const requesterOrder = asUser(users.requester, () => refusal(approve, {orderId: ids.orderId}))
+        if (!/is not authorized/.test(requesterOrder)) problems.push(`the requester reaches approve#Order: ${requesterOrder || "approved"}`)
+        const otherSupplier = asUser(users.buyer, () => refusal(store, contact(ids.otherSupplierId)))
+        if (!/PARTY_UNAVAILABLE|PERMISSION_DENIED/.test(otherSupplier))
+            problems.push(`the buyer on the other organization's supplier: ${otherSupplier || "stored"}`)
+        const requesterContact = asUser(users.requester, () => refusal(store, contact(ids.otherSupplierId)))
+        if (!/is not authorized/.test(requesterContact)) problems.push(`the requester reaches store#PartyContactInfo: ${requesterContact || "stored"}`)
+        const tools = system(() =>
+            Array.from(
+                ec.entity
+                    .find("moqui.agent.AgentToolExposure")
+                    .condition("toolName", "in", ["order_approve", "order_release_hold", "party_store_contact_info"])
+                    .list()
+            )
+        )
+        for (const tool of tools)
+            if (tool.classificationEnumId !== "AgclWrite" || tool.exposeAssistant !== "Y" || tool.exposeMcp !== "N")
+                problems.push(`${tool.toolName} is not a write for the Assistant alone`)
+        if (tools.length !== 3) problems.push(`${tools.length} of the three tools are seeded`)
+        // a person's hold alone: never release#OrderHold itself, which a Credit hold's owner calls (Big-Reviews1 B-4 review)
+        const release = tools.find(tool => tool.toolName === "order_release_hold")
+        if (release?.serviceName !== "mantle.order.OrderServices.release#PersonOrderHold")
+            problems.push(`order_release_hold calls ${release?.serviceName}`)
+        return {problems}
+    },
+    then({problems}) {
+        problems.join("; ") == ""
+    }
+})
