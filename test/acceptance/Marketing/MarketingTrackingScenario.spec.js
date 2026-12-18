@@ -150,7 +150,7 @@ feature("a consenting recipient's click shows on the send; a refusing recipient'
                 .parameters({
                     campaignRecipientId: "MKT_TRK_SCN_R2",
                     campaignSendId: ids.approvedSendId,
-                    preparedRevision: demoRecipient.preparedRevision,
+                    campaignSendPreparationId: demoRecipient.campaignSendPreparationId,
                     partyId: ids.legacyPartyId,
                     channelEnumId: "MdcEmail",
                     tracked: "N",
