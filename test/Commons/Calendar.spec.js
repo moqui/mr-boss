@@ -698,7 +698,8 @@ feature("Joe Developer may not see john.doe's family birthday, nor change his ev
 
 // Big-Reviews1 6.7 (Joins C2-2): the projected calendars in the rail are those whose owner admits the user, each its own
 // app's check (People's shifts and absence, Maintenance's work, Marketing's campaigns), on by default for My shifts, My
-// interviews and My work orders; their events come read only, and a user the owner does not admit asks for them in vain
+// interviews and My work orders; their events come read only, with the link of the owner's record where it names one, and a
+// user the owner does not admit asks for them in vain
 feature("the rail lists the projected calendars the user's apps admit them to; their events come read only, and none to a user not admitted", {
     when() {
         const projected = (username) => as(username, () => {
@@ -713,7 +714,10 @@ feature("the rail lists the projected calendars the user's apps admit them to; t
         john.list.find((row) => row.projectionId === "PeopleMyShifts").shown
         !john.list.find((row) => row.projectionId === "MarketingCampaigns").shown
         john.events.length > 0
-        john.events.every((row) => row.projectionId === "MarketingCampaigns" && row.canEdit === false && !row.url && row.start && row.end)
+        john.events.every((row) => row.projectionId === "MarketingCampaigns" && row.canEdit === false && row.start && row.end)
+        // a campaign opens its page in Marketing, the owner's record for a user who may open it (small faults 7); the rest has no link
+        john.events.some((row) => /\/Marketing\/.*marketingCampaignId=/.test(row.url || ""))
+        john.events.every((row) => !row.url || row.url.includes("marketingCampaignId="))
         employee.list.map((row) => row.projectionId).sort().join(",") == "PeopleMyShifts,PeopleTeamAbsence"
         employee.events.length == 0
         tech.list.map((row) => row.projectionId).join(",") == "MaintenanceMyWork"
@@ -721,3 +725,4 @@ feature("the rail lists the projected calendars the user's apps admit them to; t
         joe.events.length == 0
     },
 })
+
