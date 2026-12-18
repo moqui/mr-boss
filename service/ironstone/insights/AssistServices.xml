@@ -120,11 +120,20 @@ along with this software (see the LICENSE.md file). If not, see
         <description>For an MCP client (insights_operations_query): run#DatasetQuery's typed aggregate over a business
             operations dataset only, as the user and under the same admission, row filter and guards. A dataset of costs and
             margins (DATASET_RESTRICTED) and a cost or margin field (FIELD_RESTRICTED) are refused whatever the user holds; a
-            People or unclassified dataset is not there (DATASET_UNAVAILABLE).</description>
+            People or unclassified dataset is not there (DATASET_UNAVAILABLE). Its rows come again as one frame (frames, with
+            the range), which an MCP client that renders apps draws beside the answer (ui://moqui/report-chart): the same
+            buckets and measures, nothing more.</description>
         <implements service="ironstone.insights.AnalysisServices.define#AnalysisChoices"/>
         <implements service="ironstone.insights.AssistServices.define#QueryAnswer"/>
+        <out-parameters>
+            <parameter name="frames" type="List"><description>The rows as one frame of fields (name, type, unit, values) for
+                the report chart</description></parameter>
+            <parameter name="range" type="Map"><description>from and thru of the answer</description></parameter>
+        </out-parameters>
         <actions>
             <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/insights/Assist.js').execute('operationsQuery', context)"/>
+            <set field="frames" from="found.frames ?? []"/>
+            <set field="range" from="found.range ?? null"/>
             <set field="available" from="found.available"/>
             <set field="refusedCode" from="found.refusedCode"/>
             <set field="reason" from="found.reason"/>

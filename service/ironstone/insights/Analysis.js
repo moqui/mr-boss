@@ -96,8 +96,45 @@ function run(p) {
         ec.message.clearErrors()
         ec.message.popErrors()
     }
-    // the rows, the engine's own count of the records they are computed from and its notices
-    return generic.resultOf(answer, query, range)
+    // the rows, the engine's own count of the records they are computed from and its notices; and the rows again as a frame,
+    // which an MCP client's report chart draws (Assist.js query)
+    const out = generic.resultOf(answer, query, range)
+    out.frames = chartFrames(answer)
+    return out
+}
+// The engine's first frame as the rows show it, for a chart (an MCP client's ui://moqui/report-chart; mr-moqui
+// plans/Big-Reviews1.md B-10): the rows' buckets and measures, a text bucket by its label, the engine's flags of a bucket left
+// out, the empty rest skipped and at most the rows' 500, so the frame says nothing the rows do not.
+function chartFrames(answer) {
+    const frame = Array.from(answer?.frames || [])[0]
+    if (!frame) return []
+    const fields = Array.from(frame.fields || [])
+    const flags = ["other", "missing"]
+    const other = fields.find(field => field.name === "other")
+    const count = fields.find(field => field.name === "count")
+    const length = Math.max(0, ...fields.map(field => Array.from(field.values || []).length))
+    const kept = []
+    for (let index = 0; index < length && kept.length < 500; index++) {
+        if (other && other.values[index] === true && count && Number(count.values[index] || 0) === 0) continue
+        kept.push(index)
+    }
+    const valueOf = (field, index) => {
+        const bucket = field.config?.bucket
+        const value = field.values[index] ?? null
+        return bucket && field.type !== "time" ? (bucket.labels?.[index] ?? value) : value
+    }
+    return [
+        {
+            fields: fields
+                .filter(field => !flags.includes(field.name))
+                .map(field => ({
+                    name: String(field.name),
+                    type: field.config?.bucket && field.type !== "time" ? "string" : String(field.type || "string"),
+                    unit: field.unit || null,
+                    values: kept.map(index => valueOf(field, index))
+                }))
+        }
+    ]
 }
 // store#Analysis: the choices saved as a library panel the author owns, private or shared with one of their own groups (as
 // ShareDashboard), and optionally placed on one of their own dashboards by reference. The engine checks the dataset again.
