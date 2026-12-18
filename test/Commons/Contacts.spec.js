@@ -454,6 +454,27 @@ feature("john.doe edits his personal contact Mary: an email with a purpose, a ch
     },
 })
 
+// Big-Reviews1 6.11 (Easy-Wins C2-8): an expired purpose of Mary's email comes back by its period, for her owner; another user
+// is refused with the same parameters, and a period that is current is refused as changed
+feature("john.doe restores Mary's expired billing email by its period; joe.developer may not; a current period is refused", {
+    when() {
+        const link = "mantle.party.contact.PartyContactMech"
+        const billing = { partyId: MARY, contactMechId: "BOSS_DEMO_PC_MARY_EM", contactMechPurposeId: "EmailBilling" }
+        const ended = sys(() => Array.from(ec.entity.find(link).condition(billing).orderBy("-fromDate").list()))[0]
+        const restore = { partyId: MARY, contactMechId: billing.contactMechId, partyContactMechId: ended.partyContactMechId }
+        const other = as("joe.developer", () => post("Contacts/ContactDetail/contactInfoRestore", restore))
+        const restored = post("Contacts/ContactDetail/contactInfoRestore", restore)
+        const again = post("Contacts/ContactDetail/contactInfoRestore", { ...restore, partyContactMechId: current(link, billing)[0]?.partyContactMechId })
+        return { other, restored, again, back: current(link, billing) }
+    },
+    then({ other, restored, again, back }) {
+        other.errors != ""
+        restored.errors == ""
+        back.length == 1
+        again.errors.includes("Contact information changed")
+    },
+})
+
 feature("the contact info shows each kind's primary first, as Mantle's get#PartyContactInfo has it, with a phone of the primary address; never to another user", {
     when() {
         const ID = "BOSS_TEST_PRIMARY"

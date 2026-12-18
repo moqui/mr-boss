@@ -59,6 +59,11 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.commons.ContactServices.store#ContactInfoPurpose"/>
         <default-response url="."/>
     </transition>
+    <!-- Big-Reviews1 6.11 (Easy-Wins C2-8): an expired email, phone, website or address back, by its latest period -->
+    <transition name="contactInfoRestore">
+        <service-call name="ironstone.commons.ContactServices.restore#ContactInfo"/>
+        <default-response url="."/>
+    </transition>
     <transition name="contactRelationshipAdd">
         <service-call name="ironstone.commons.ContactServices.add#ContactRelationship" in-map="{partyId:partyId, otherPartyId:otherPartyId,
                 relationshipTypeEnumId:relationshipTypeEnumId, relationshipName:relationshipName, reverse:(direction == 'from')}"/>
@@ -551,6 +556,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <link url="contactInfoPurpose" link-type="hidden-form-link" icon="sym_o_delete" text="" tooltip="Remove" style="m-btn-flat"
                                                                     confirmation="Remove ${value}?" parameter-map="{partyId:recordPartyId, contactMechId:contactMechId, currentPeriodIds:currentPeriodIds, remove:'true'}"/>
                                                         </container>
+                                                    </conditional-field><conditional-field condition="canEditIdentity &amp;&amp; expired &amp;&amp; !readOnly" title="">
+                                                        <link url="contactInfoRestore" link-type="hidden-form-link" icon="sym_o_restore" text="" tooltip="Restore"
+                                                                style="m-btn-flat" confirmation="Restore ${value}?"
+                                                                parameter-map="{partyId:recordPartyId, contactMechId:contactMechId, partyContactMechId:purposeList.filter((p) =&gt; p.expired)
+                                                                    .sort((a, b) =&gt; (b.fromDate || 0) - (a.fromDate || 0))[0]?.partyContactMechId}"/>
                                                     </conditional-field><default-field title=""><display text=""/></default-field></field>
                                                     <form-list-column><field-ref name="value"/><field-ref name="detailText"/></form-list-column>
                                                     <form-list-column><field-ref name="rowActions"/></form-list-column>
@@ -639,6 +649,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <link url="contactInfoPurpose" link-type="hidden-form-link" icon="sym_o_delete" text="" tooltip="Remove" style="m-btn-flat"
                                                                     confirmation="Remove this address?" parameter-map="{partyId:recordPartyId, contactMechId:contactMechId, currentPeriodIds:currentPeriodIds, remove:'true'}"/>
                                                         </container>
+                                                    </conditional-field><conditional-field condition="canEditIdentity &amp;&amp; expired" title="">
+                                                        <link url="contactInfoRestore" link-type="hidden-form-link" icon="sym_o_restore" text="" tooltip="Restore"
+                                                                style="m-btn-flat" confirmation="Restore the address ${oneLine}?"
+                                                                parameter-map="{partyId:recordPartyId, contactMechId:contactMechId, partyContactMechId:purposeList.filter((p) =&gt; p.expired)
+                                                                    .sort((a, b) =&gt; (b.fromDate || 0) - (a.fromDate || 0))[0]?.partyContactMechId}"/>
                                                     </conditional-field><conditional-field condition="!expired" title="">
                                                         <container style="row no-wrap justify-end items-center">
                                                             <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${record.name}" width="760"

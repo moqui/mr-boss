@@ -1054,6 +1054,32 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
+    <service verb="restore" noun="ContactInfo">
+        <description>Restore an expired email, phone, website or address of a contact the user may change (check#ContactAccess
+            need identity; Big-Reviews1 6.11, C2-8): the period named by partyContactMechId, of this party and contact mechanism
+            and ended, comes back through Mantle's undelete#PartyContactMech (reopened when it ended only now, else in a new
+            period from now, whose id is answered). A period that is not the party's, or not ended, is refused as changed.</description>
+        <in-parameters>
+            <parameter name="partyId" required="true"/>
+            <parameter name="contactMechId" required="true"/>
+            <parameter name="partyContactMechId" required="true"/>
+        </in-parameters>
+        <out-parameters><parameter name="restoredPartyContactMechId"/></out-parameters>
+        <actions><script><![CDATA[
+            ec.service.sync().name('ironstone.commons.ContactServices.check#ContactAccess').parameters({partyId: partyId, need: 'identity'}).call()
+            if (ec.message.hasError()) return
+            const row = ec.entity.find('mantle.party.contact.PartyContactMech').condition('partyContactMechId', partyContactMechId)
+                .condition('partyId', partyId).condition('contactMechId', contactMechId).disableAuthz().one()
+            if (!row || row.thruDate == null || Number(row.thruDate) > Date.now()) {
+                ec.message.addError(ec.l10n.localize('Contact information changed. Refresh before restoring.'))
+                return
+            }
+            const out = ec.service.sync().name('mantle.party.ContactServices.undelete#PartyContactMech').parameters({partyId: partyId,
+                contactMechId: contactMechId, partyContactMechId: partyContactMechId, contactMechPurposeId: row.contactMechPurposeId}).call()
+            restoredPartyContactMechId = out?.partyContactMechId ?? null
+        ]]></script></actions>
+    </service>
+
     <service verb="upload" noun="ContactAvatar">
         <description>The photo of a contact the user may change (check#ContactAccess need edit: the owner of a personal contact,
             a contact admin for the directory; impl R7): a PNG, JPEG, GIF or WebP file of at most 5 MB, stored by
