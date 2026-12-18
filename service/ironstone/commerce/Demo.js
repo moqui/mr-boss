@@ -266,13 +266,17 @@ function ensurePaidCategory() {
     // a database loaded before P15 bound the resource to the whole site (Shop F107); a bound resource keeps its scope, so the
     // demo moves its own binding while no subscriber's grant names it yet
     else if (
-        binding.targetType === "site" &&
-        !lib.rows("mantle.public.PublicAccessGrant", {siteId, targetType: "site", sourceType: "subscription"}).length
+        binding.targetRecordEntityName === "mantle.public.PublicSite" &&
+        !lib.rows("mantle.public.PublicAccessGrant", {
+            siteId,
+            targetRecordEntityName: "mantle.public.PublicSite",
+            sourceKindCode: "subscription"
+        }).length
     )
         call("update#mantle.public.PublicSubscriptionBinding", {
             subscriptionResourceId,
-            targetType: "category",
-            targetId: category.contactListId
+            targetRecordEntityName: "mantle.marketing.contact.ContactList",
+            targetRecordId: category.contactListId
         })
 }
 function ensureSubscriptionOffer() {

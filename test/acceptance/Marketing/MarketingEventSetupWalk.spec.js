@@ -88,7 +88,7 @@ feature("an events manager makes an event through New event, and the campaign's 
         one("mantle.work.registration.RegistrationEvent", {workEffortId: state.workEffortId}).organizationPartyId ==
             ids.organizationId
         !!linked.campaignAssociationId
-        all("mantle.marketing.campaign.CampaignAssociation", {sourceId: state.workEffortId, associationKindEnumId: "CakEvent"})[0]
+        all("mantle.marketing.campaign.CampaignAssociation", {recordId: state.workEffortId, associationKindEnumId: "CakEvent"})[0]
             .marketingCampaignId == ids.runningCampaignId
     }
 })

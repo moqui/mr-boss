@@ -629,7 +629,7 @@ function callerParty(number) {
 function caseForumTopic(p) {
     const userScope = cs.required()
     cs.recordOf(userScope, "case", p.requestId)
-    const link = rows("mantle.public.PublicDiscussionLink", {sourceType: "case", sourceId: p.requestId}).find(
+    const link = rows("mantle.public.PublicDiscussionLink", {sourceKindCode: "case", recordId: p.requestId}).find(
         row => !row.detachedDate
     )
     if (!link) return {topic: null}
