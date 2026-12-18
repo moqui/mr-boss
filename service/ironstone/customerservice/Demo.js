@@ -214,13 +214,15 @@ function loadCases() {
 function loadHours() {
     return asDemoAdministrator(() => {
         try {
-            lib.probe("mantle.work.CalendarServices.store#WorkingHours", {
-                partyId: "BOSS_CS_TEAM_SUPPORT",
-                workDays: "1,2,3,4,5",
-                workStart: "09:00",
-                workEnd: "17:00",
-                timeZone: "America/Chicago"
-            })
+            // the Support team's hours, and Retail's own on its working-hours calendar (BOSS_ZIRET_HOURS, 24Manufacturing.xml)
+            for (const partyId of ["BOSS_CS_TEAM_SUPPORT", "ORG_ZIZI_RETAIL"])
+                lib.probe("mantle.work.CalendarServices.store#WorkingHours", {
+                    partyId,
+                    workDays: "1,2,3,4,5",
+                    workStart: "09:00",
+                    workEnd: "17:00",
+                    timeZone: "America/Chicago"
+                })
             return {complete: true, errors: []}
         } catch (error) {
             ec.logger.error("Customer Service demo working hours were not stored: " + error.message)

@@ -22,9 +22,14 @@ along with this software (see the LICENSE.md file). If not, see
         42Users.xml. Later phases add what their walks need, each in a block named for its phase: P3 line A's
         calendar, capacities, alternate and rate. -->
 
+    <!-- Retail's own working-hours calendar (its business clock: a party's oldest resource calendar, TimeZones.js), dated
+        before line A's so line A's stays the line's; its hours are stored by 50ServiceHours.xml through store#WorkingHours -->
+    <mantle.work.calendar.Calendar calendarId="BOSS_ZIRET_HOURS" ownerPartyId="ORG_ZIZI_RETAIL" calendarName="Retail working hours"
+            calendarKindEnumId="CalkResource" timeZone="America/Chicago" createdDate="2020-01-01 00:00:00"/>
+
     <!-- P3: line A's calendar, before the line that names it -->
     <mantle.work.calendar.Calendar calendarId="BOSS_MFG_CAL_LINE_A" ownerPartyId="ORG_ZIZI_RETAIL" calendarName="Line A shifts"
-            calendarKindEnumId="CalkResource" color="#2e7d32"/>
+            calendarKindEnumId="CalkResource" color="#2e7d32" createdDate="2020-01-02 00:00:00"/>
 
     <!-- P1: Retail's lines, under its warehouse -->
     <mantle.facility.Facility facilityId="BOSS_MFG_LINE_A" facilityTypeEnumId="FcTpLine" parentFacilityId="ZIRET_WH"

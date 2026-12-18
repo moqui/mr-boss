@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
     <service verb="load" noun="WorkingHoursDemo" transaction="ignore" authenticate="anonymous-all" allow-remote="false">
-        <description>P4: the Retail support team's working hours (Monday to Friday 9:00-17:00, America/Chicago) through Mantle's
+        <description>P4: the Retail support team's working hours, and Retail's own (Monday to Friday 9:00-17:00, America/Chicago) through Mantle's
             store#WorkingHours, from demo/50ServiceHours.xml, before the demo requests become cases. Idempotent.
             Only data loading or a system administrator may run it.</description>
         <out-parameters>
