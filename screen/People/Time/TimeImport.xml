@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </drop-down>
                                 </default-field>
                             </field>
-                            <field name="importFile"><default-field title="File" tooltip="CSV with a header line"><file/></default-field></field>
+                            <field name="importFile"><default-field title="File" tooltip="CSV, or an xlsx or ods workbook (its first sheet), with a header line"><file/></default-field></field>
                             <field name="importText"><default-field title="Or paste the rows" tooltip="With the header line"><text-area rows="3"/></default-field></field>
                             <field name="sourceSystem">
                                 <default-field title="Device or system" tooltip="Where the file comes from, such as Front door clock"><text-line size="30"/></default-field>

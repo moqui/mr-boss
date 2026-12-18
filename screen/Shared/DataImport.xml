@@ -41,7 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
             <script>if (!importMount.canRun) throw new Error(importMount.runRefusal)</script>
             <service-call name="org.moqui.admin.DataTransferServices.stage#Import" out-map="result"
                     in-map="{targetId:targetId, organizationPartyId:organizationPartyId, kindId:kindId, importFile:importFile,
-                        sourceText:sourceText, delimiter:delimiter, updateMode:updateMode, forceNew:(forceNew == 'true' || forceNew === true)}"/>
+                        sheetName:(sheetName || null), sourceText:sourceText, delimiter:delimiter, updateMode:updateMode,
+                        forceNew:(forceNew == 'true' || forceNew === true)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; result?.refused"><script>ec.message.addMessage(result.reason, 'warning')</script></if>
         </actions>
         <default-response url=".">
@@ -173,6 +174,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     <file accept=".csv,.txt,.tsv,.xlsx,.xlsm,.xlsb,.ods,text/csv,text/plain,text/tab-separated-values,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-excel.sheet.binary.macroEnabled.12,application/vnd.oasis.opendocument.spreadsheet"/>
                                 </default-field>
                             </field>
+                            <field name="sheetName">
+                                <default-field title="Sheet" tooltip="For a workbook: the sheet to read; empty reads the first">
+                                    <text-line size="30"/>
+                                </default-field>
+                            </field>
                             <field name="sourceText">
                                 <default-field title="Or paste CSV text">
                                     <text-area rows="5"/>
@@ -255,6 +261,54 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${organizationName ? organizationName + ' · ' : ''}${rowCount} rows · ${validCount} ready · ${appliedCount} applied · ${errorCount} need attention${skippedCount ? ' · ' + skippedCount + ' skipped' : ''}" type="p"/>
                 <label text="The staged rows of this import were removed after its retention; its outcomes are kept." type="p" style="m-muted" condition="!!purged"/>
                 <label text="${lastError || &quot;&quot;}" type="p" condition="!!lastError"/>
+                <!-- a file read from a workbook: the sheet read and what to check, and the choice of another of its sheets -->
+                <label text="${sourceNote}" type="p" style="text-caption m-muted" condition="!!sourceNote"/>
+                <section name="ImportSheet" condition="canStage &amp;&amp; sheetOptions.length &gt; 1">
+                    <widgets>
+                        <container-dialog id="ImportSheetDialog" button-text="Read another sheet" title="Read another sheet of the workbook" width="600">
+                            <label text="Choose the workbook again: its file is not kept, only the rows read from it. The sheet is read as a new import." type="p" style="text-caption m-muted"/>
+                            <form-single name="ImportSheet" transition="stage" map="sheetForm">
+                                <field name="targetId" from="urlTargetId">
+                                    <default-field title="">
+                                        <hidden/>
+                                    </default-field>
+                                </field>
+                                <field name="organizationPartyId">
+                                    <default-field title="">
+                                        <hidden/>
+                                    </default-field>
+                                </field>
+                                <field name="kindId">
+                                    <default-field title="">
+                                        <hidden/>
+                                    </default-field>
+                                </field>
+                                <field name="updateMode">
+                                    <default-field title="">
+                                        <hidden/>
+                                    </default-field>
+                                </field>
+                                <field name="sheetName">
+                                    <default-field title="Sheet">
+                                        <drop-down>
+                                            <list-options list="sheetOptions" key="${value}" text="${label}"/>
+                                        </drop-down>
+                                    </default-field>
+                                </field>
+                                <field name="importFile">
+                                    <default-field title="The same workbook">
+                                        <file accept=".xlsx,.xlsm,.xlsb,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12,application/vnd.ms-excel.sheet.binary.macroEnabled.12,application/vnd.oasis.opendocument.spreadsheet"/>
+                                    </default-field>
+                                </field>
+                                <field name="submitButton">
+                                    <default-field title="Read this sheet">
+                                        <submit/>
+                                    </default-field>
+                                </field>
+                            </form-single>
+                        </container-dialog>
+                    </widgets>
+                </section>
                 <section name="ImportMappingEditor" condition="canEdit">
                     <widgets>
                         <container-box>

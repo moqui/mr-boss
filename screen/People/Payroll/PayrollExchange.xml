@@ -213,7 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <text-line size="30"/></default-field>
                             </field>
                             <field name="importFile">
-                                <conditional-field condition="kind != 'export'" title="File" tooltip="CSV with a header line"><file/></conditional-field>
+                                <conditional-field condition="kind != 'export'" title="File" tooltip="CSV, or an xlsx or ods workbook (its first sheet), with a header line"><file/></conditional-field>
                                 <default-field><ignored/></default-field>
                             </field>
                             <field name="importText">
