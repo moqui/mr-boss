@@ -312,7 +312,8 @@ function callContext(p) {
             recordList.push({
                 title: row.typeText + ": " + row.opportunityName + (row.accountName ? " · " + row.accountName : ""),
                 status: row.stageText || row.statusText,
-                url: urlOf(row.salesOpportunityId)
+                url: urlOf(row.salesOpportunityId),
+                salesOpportunityId: row.salesOpportunityId
             })
         }
     }
@@ -367,6 +368,55 @@ function dealOptions(p) {
         }))
     }
 }
+// ===== Log call from a call (Big-Reviews1 6.11, Easy-Wins B-7) =====
+// The framework's call services check the signed-in user themselves (a call the user is no participant of is notFound, a
+// live transcript is its hosts' alone), so they are called with authorization off; null when one refuses.
+function callService(name, parameters) {
+    ec.message.pushErrors()
+    try {
+        const out = ec.service.sync().name(name).parameters(parameters).disableAuthz().call() || {}
+        return ec.message.hasError() || out.reasonCode ? null : out
+    } catch (error) {
+        return null
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+// A call of the user's (one they are a participant of), else RECORD_UNAVAILABLE.
+function callOf(callSessionId) {
+    const found = callService("org.moqui.call.CallServices.get#Call", {callSessionId})?.call
+    if (!found) denied("RECORD_UNAVAILABLE", "Call " + callSessionId + " is not available")
+    return found
+}
+const callMinutes = found =>
+    found.answeredDate ? Math.max(Math.round((Number(found.endedDate || Date.now()) - Number(found.answeredDate)) / 60000), 0) : 0
+// get#CallLogValues: what Log call starts with for a call of the user's: the far end's number, the direction (the user
+// started it: out), its minutes, the caller's open deal the user sees (the first; Sales' own call context), and whether its
+// live transcript may be filed (the user a host of an ended call that kept one) and summarized (a model set up to summarize,
+// with whether it is local and its name, which the form says).
+function callLogValues(p) {
+    salesScope()
+    const found = callOf(p.callSessionId)
+    const number = callService("org.moqui.call.CallServices.get#CallContext", {callSessionId: p.callSessionId})?.number || null
+    const deal = number ? callContext({number}).recordList[0] || null : null
+    const transcript = found.transcriptSavable
+        ? callService("org.moqui.call.CallTranscriptServices.get#TranscriptOptions", {callSessionId: p.callSessionId})?.options
+        : null
+    return {
+        values: {
+            number,
+            direction: found.startedByUserId === ec.user.userId ? "out" : "in",
+            durationMinutes: callMinutes(found),
+            salesOpportunityId: deal?.salesOpportunityId || null,
+            dealLabel: deal?.title || null,
+            transcriptAvailable: !!transcript,
+            summaryAvailable: !!transcript?.summary?.available,
+            summaryLocal: !!transcript?.summary?.local,
+            summaryProvider: transcript?.summary?.providerLabel || null
+        }
+    }
+}
 function logCall(p) {
     salesScope()
     let summary = text(p.summary)
@@ -380,6 +430,31 @@ function logCall(p) {
         occurredDate = voicemail.receivedDate ? new Date(Number(voicemail.receivedDate)) : null
         if (durationMinutes == null) durationMinutes = Math.round(Number(voicemail.durationMs || 0) / 60000)
         if (!summary) summary = voicemail.transcriptText || L("Voicemail from") + " " + (voicemail.fromNumber || "")
+    } else if (!blank(p.callSessionId)) {
+        // a call of the user's: its time and length; its transcript or its summary filed with the summary only when asked, and
+        // only from a host of the call (get#TranscriptDocument's own rule); the deal is checked by Mantle's log#OpportunityCall
+        const found = callOf(p.callSessionId)
+        occurredDate = found.answeredDate || found.startedDate ? new Date(Number(found.answeredDate || found.startedDate)) : null
+        if (durationMinutes == null) durationMinutes = callMinutes(found)
+        if (p.attach === "transcript" || p.attach === "summary") {
+            const read = ec.service
+                .sync()
+                .name("org.moqui.call.CallTranscriptServices.get#TranscriptDocument")
+                .parameters({
+                    callSessionId: p.callSessionId,
+                    summary: p.attach === "summary",
+                    summaryNoticeSeen: p.attach === "summary"
+                })
+                .disableAuthz()
+                .call()
+            if (ec.message.hasError() || read?.reasonCode || (p.attach === "summary" && !read?.summaryText)) {
+                const why = ec.message.hasError() ? ec.message.getErrorsString() : read?.summaryError || ""
+                ec.message.clearErrors()
+                denied("TRANSCRIPT_UNAVAILABLE", L("The call's transcript cannot be filed") + (why ? ": " + why : ""))
+            }
+            const filed = p.attach === "summary" ? read.summaryText : read.document
+            summary = [summary, filed].filter(Boolean).join("\n\n")
+        }
     }
     const out = asUser("mantle.sales.OpportunityServices.log#OpportunityCall", {
         salesOpportunityId: p.salesOpportunityId,
@@ -429,7 +504,16 @@ function quoteRequestFromMessage(p) {
     }
 }
 
-const operations = {leadFromMessage, lookup, callContext, contactCard, dealOptions, logCall, quoteRequestFromMessage}
+const operations = {
+    leadFromMessage,
+    lookup,
+    callContext,
+    contactCard,
+    dealOptions,
+    callLogValues,
+    logCall,
+    quoteRequestFromMessage
+}
 ;({
     execute: (op, parameters) => {
         if (!Object.hasOwn(operations, op)) throw new Error("Unknown Sales Comms operation " + op)

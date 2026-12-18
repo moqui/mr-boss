@@ -269,10 +269,28 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="options" from="ec.resource.script('component://mr-boss/service/ironstone/sales/SalesComms.js').execute('dealOptions', context).options"/>
         </actions>
     </service>
+    <service verb="get" noun="CallLogValues" allow-remote="false" read-only="true">
+        <description>What Log call starts with for a call of the user's (Big-Reviews1 6.11, B-7): the far end's number, the
+            direction (out when the user started it), its minutes, the caller's first open deal the user sees (Sales' own call
+            context: a caller id can be faked, so only a deal the user reads anyway), and whether its live transcript may be
+            filed (the user a host of an ended call that kept one) and summarized (a model set up to summarize; whether it is
+            local and its name). A call the user is no participant of is RECORD_UNAVAILABLE; a user without Sales
+            SALES_UNAVAILABLE.</description>
+        <in-parameters><parameter name="callSessionId" required="true"/></in-parameters>
+        <out-parameters><parameter name="values" type="Map"/></out-parameters>
+        <actions>
+            <set field="values" from="ec.resource.script('component://mr-boss/service/ironstone/sales/SalesComms.js').execute('callLogValues', context).values"/>
+        </actions>
+    </service>
     <service verb="log" noun="Call" allow-remote="false">
-        <description>"Log call on opportunity" from Comms' call (callSessionId) or voicemail (voicemailId: an inbound call when it was
-            left, its length, its transcript as the summary unless one is given; never its audio): Mantle's log#OpportunityCall as the
-            user on a deal they edit (RECORD_UNAVAILABLE, PERMISSION_DENIED). Refuses a user without Sales (SALES_UNAVAILABLE).</description>
+        <description>"Log call on opportunity" from Comms' call (callSessionId: a call the user is a participant of, else
+            RECORD_UNAVAILABLE; its time and length) or voicemail (voicemailId: an inbound call when it was left, its length, its
+            transcript as the summary unless one is given; never its audio): Mantle's log#OpportunityCall as the user on a deal they
+            edit (RECORD_UNAVAILABLE, PERMISSION_DENIED). Big-Reviews1 6.11 (B-7): with attach transcript or summary, a call's live
+            transcript, or its summary by the install's set-up summarize model (the user chose it knowing where it goes), is
+            filed after the summary, only for a host of the call (the framework's get#TranscriptDocument rule;
+            TRANSCRIPT_UNAVAILABLE otherwise, or with no model to summarize). Refuses a user without Sales
+            (SALES_UNAVAILABLE).</description>
         <in-parameters>
             <parameter name="salesOpportunityId" required="true"/>
             <parameter name="summary"/>
@@ -280,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="durationMinutes"/>
             <parameter name="voicemailId"/>
             <parameter name="callSessionId"/>
+            <parameter name="attach"><description>transcript or summary, with callSessionId; nothing else is filed</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="communicationEventId"/>

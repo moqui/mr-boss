@@ -253,3 +253,87 @@ feature(
         }
     }
 )
+
+// Big-Reviews1 6.11 (Easy-Wins B-7): Log call from a call files its time and, when asked, its live transcript, only for a host
+// of the call; another Sales user, no participant, is refused the call; a summary with no model set up files nothing
+feature("Log call from a call files the host's transcript on the deal; no participant is refused; no model, no summary", {
+    when() {
+        const S = "BOSS_SAL_SPEC_CALL"
+        const at = seconds => new Date(Date.now() + seconds * 1000)
+        const rep = system(() => ec.entity.find("moqui.security.UserAccount").condition("username", users.rep).one().userId)
+        system(() => {
+            const make = (entity, fields) => ec.entity.makeValue(entity).setAll(fields).create()
+            make("moqui.call.CallSession", {
+                callSessionId: S,
+                statusId: "CssEnded",
+                kindEnumId: "CskDirect",
+                startedByUserId: rep,
+                startedDate: at(-200),
+                answeredDate: at(-180),
+                endedDate: at(-60)
+            })
+            make("moqui.call.CallParticipant", {
+                callParticipantId: S,
+                callSessionId: S,
+                userId: rep,
+                roleEnumId: "CprHost",
+                admissionStatusId: "CasAdmitted"
+            })
+            make("moqui.call.CallCaptions", {callSessionId: S, transcriptStartedDate: at(-180)})
+            make("moqui.call.CallTranscript", {
+                callTranscriptId: S,
+                callSessionId: S,
+                speaker: "Sales Representative",
+                text: "We can ship the refit in March.",
+                statusId: "CtsDone",
+                createdDate: at(-170),
+                transcriptStartedDate: at(-180)
+            })
+        })
+        const service = "ironstone.sales.ContextServices."
+        const log = attach => ({salesOpportunityId: ids.deals.wingtip, summary: "Refit timing", callSessionId: S, attach})
+        const run = (username, name, parameters) =>
+            asUser(username, () => {
+                ec.message.pushErrors()
+                try {
+                    const out =
+                        ec.service
+                            .sync()
+                            .name(service + name)
+                            .parameters(parameters)
+                            .requireNewTransaction(true)
+                            .call() || {}
+                    return Object.assign({error: ec.message.hasError() ? ec.message.getErrorsString() : ""}, out)
+                } catch (error) {
+                    return {error: String(error.message || error)}
+                } finally {
+                    ec.message.clearErrors()
+                    ec.message.popErrors()
+                }
+            })
+        const values = run(users.rep, "get#CallLogValues", {callSessionId: S}).values
+        const filed = run(users.rep, "log#Call", log("transcript"))
+        const body = system(
+            () =>
+                ec.entity
+                    .find("mantle.party.communication.CommunicationEvent")
+                    .condition("communicationEventId", filed.communicationEventId || "-")
+                    .one()?.body
+        )
+        return {
+            values,
+            filed,
+            body,
+            stranger: run(users.rep2, "log#Call", log("transcript")),
+            summary: run(users.rep, "log#Call", log("summary"))
+        }
+    },
+    then({values, filed, body, stranger, summary}) {
+        values.direction == "out" && values.durationMinutes == 2
+        values.transcriptAvailable == true && values.summaryAvailable == false
+        filed.error == ""
+        body.includes("Refit timing") && body.includes("We can ship the refit in March.")
+        stranger.error.includes("RECORD_UNAVAILABLE")
+        summary.error.includes("TRANSCRIPT_UNAVAILABLE")
+    }
+})

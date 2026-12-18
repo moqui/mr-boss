@@ -18,7 +18,9 @@ along with this software (see the LICENSE.md file). If not, see
     The deal is one the user sees and edits (ironstone.sales.ContextServices get#DealOptions, Mantle's find#Opportunities as the
     user); log#Call hands it to Mantle's log#OpportunityCall, which checks the deal again; a voicemail's call is inbound, at its time
     and length, with its transcript as the summary unless one is written. The transition answers JSON, so the dialog closes, with a
-    link to the deal. -->
+    link to the deal. Big-Reviews1 6.11 (B-7): from a call the form starts with its number, direction, minutes and the caller's
+    open deal the user sees (get#CallLogValues), and a host of an ended call that kept a transcript may file the transcript, or
+    its summary by the set-up model, with what they write; the option says where a summary is made. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Log call on opportunity" default-menu-include="false" server-static="qvt">
     <parameter name="voicemailId"/>
@@ -35,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 const out = ec.service.sync().name('ironstone.sales.ContextServices.log#Call').parameters({salesOpportunityId: salesOpportunityId || '',
                     summary: summary || null, direction: direction || null, durationMinutes: durationMinutes || null,
-                    voicemailId: voicemailId || null, callSessionId: callSessionId || null}).call() || {}
+                    voicemailId: voicemailId || null, callSessionId: callSessionId || null, attach: attach || null}).call() || {}
                 ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId, url: out.url,
                     messageInfos: [{type: 'success', link: out.url, linkText: ec.l10n.localize('Open'), message: out.message}]})
             ]]></script>
@@ -44,16 +46,32 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <actions>
         <set field="callValues" from="{voicemailId:voicemailId, callSessionId:callSessionId, direction:(voicemailId ? 'in' : 'out')}"/>
+        <!-- Big-Reviews1 6.11 (B-7): a call's number, direction, minutes, the caller's deal, and what of its transcript may be filed -->
+        <if condition="callSessionId &amp;&amp; !voicemailId">
+            <service-call name="ironstone.sales.ContextServices.get#CallLogValues" out-map="callOut" in-map="{callSessionId:callSessionId}"
+                    transaction="force-new" ignore-error="true"/>
+            <script>ec.message.clearErrors()</script>
+            <set field="fromCall" from="callOut?.values || null"/>
+            <if condition="fromCall">
+                <set field="callValues" from="Object.assign({}, callValues, {direction:fromCall.direction, durationMinutes:String(fromCall.durationMinutes ?? ''),
+                        salesOpportunityId:fromCall.salesOpportunityId, attach:''})"/>
+            </if>
+        </if>
+        <set field="summaryOptionText" from="fromCall?.summaryAvailable ? (fromCall.summaryLocal
+                ? ec.l10n.localize('A summary of the transcript, by this organization\'s own model')
+                : ec.resource.expand('A summary of the transcript, made by ${provider} outside this organization\'s own servers', '',
+                    {provider: fromCall.summaryProvider || ec.l10n.localize('a model')})) : null"/>
     </actions>
     <widgets>
         <label text="From the voicemail: an inbound call, its transcript the summary unless you write one." type="p"
                 style="text-caption m-muted" condition="voicemailId"/>
+        <label text="From the call with ${fromCall.number}" type="p" style="text-caption m-muted" condition="fromCall?.number"/>
         <form-single name="LogCall" transition="logCall" map="callValues" focus-field="salesOpportunityId">
             <field name="voicemailId"><default-field><hidden/></default-field></field>
             <field name="callSessionId"><default-field><hidden/></default-field></field>
             <field name="salesOpportunityId">
                 <default-field title="Lead or opportunity">
-                    <drop-down allow-empty="false">
+                    <drop-down allow-empty="false" current-description="${fromCall?.dealLabel || ''}">
                         <dynamic-options transition="deals" server-search="true" min-length="0"/>
                     </drop-down>
                 </default-field>
@@ -69,6 +87,16 @@ along with this software (see the LICENSE.md file). If not, see
                 <default-field title="Minutes"><text-line size="5" input-type="number"/></default-field>
             </field>
             <field name="summary"><default-field title="What it was about"><text-area rows="3" cols="50"/></default-field></field>
+            <field name="attach">
+                <conditional-field condition="fromCall?.transcriptAvailable &amp;&amp; summaryOptionText" title="With it">
+                    <radio><option key="" text="Nothing more"/><option key="transcript" text="The call's transcript"/>
+                        <option key="summary" text="${summaryOptionText}"/></radio>
+                </conditional-field>
+                <conditional-field condition="fromCall?.transcriptAvailable" title="With it">
+                    <radio><option key="" text="Nothing more"/><option key="transcript" text="The call's transcript"/></radio>
+                </conditional-field>
+                <default-field><ignored/></default-field>
+            </field>
             <field name="submitButton"><default-field title="Log call"><submit/></default-field></field>
         </form-single>
     </widgets>
