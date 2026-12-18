@@ -56,7 +56,10 @@ every so many, ending never, after a number of times or on a day. A change to on
 and following events** or **All events**, and whether to tell the attendees; a changed repeat rule applies to the whole
 series. An occurrence changed on its own says so, with **Open the series**. A repeating event keeps its time of day in
 its own time zone (shown in its caption), across daylight-saving changes; people in other zones see it in theirs. An
-all-day occurrence changed on its own is a change of that day for everyone, whatever their zone.
+all-day occurrence changed on its own is a change of that day for everyone, whatever their zone. Moving all of a monthly
+event (or this and the following) by one occurrence keeps it on the day that occurrence lands on: the second Tuesday
+moved to the next Monday is the third Monday, and the 1st moved back to the 31st is the last day of each month. A day
+some months lack, such as the 31st, leaves those months out.
 
 ### Rooms and equipment
 
