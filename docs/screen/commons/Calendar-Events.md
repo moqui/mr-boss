@@ -58,8 +58,9 @@ series. An occurrence changed on its own says so, with **Open the series**. A re
 its own time zone (shown in its caption), across daylight-saving changes; people in other zones see it in theirs. An
 all-day occurrence changed on its own is a change of that day for everyone, whatever their zone. Moving all of a monthly
 event (or this and the following) by one occurrence keeps it on the day that occurrence lands on: the second Tuesday
-moved to the next Monday is the third Monday, and the 1st moved back to the 31st is the last day of each month. A day
-some months lack, such as the 31st, leaves those months out.
+moved to the next Monday is the third Monday, a day past the 28th is counted from the month's end (the 30th moved to the
+31st is the last day of each month, February's too), and the 1st moved back to the 25th is the 25th. Its cancelled
+occurrences, those changed on their own and its last one go along by their place in the series.
 
 ### Rooms and equipment
 
