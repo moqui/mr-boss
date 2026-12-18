@@ -560,7 +560,7 @@ Every write transition calls `ironstone.warehouse.AccessServices.check#Record` w
 **Labels and printing.** Label requests, refunds, tracking and delivery take only a shipment leaving the user's facility and its own packages (`mantle/shipment/Shipping.js:69-103`), and `validateAddress` only the shipment's own addresses and gateway (`WarehouseShipParts.xml:29-32`); the gateway is one the shipment offers ([Integrations](#integrations-and-stored-credentials)). Carrier credentials are shown as set or not set and the account id masked to four characters (`ironstone/warehouse/Shipping.js:406`, `:464-473`). Facility printing is `mantle.facility.PrintServices.dispatch#Document` over `Printing.js`, from `printLabels`, `reprintLabel`, `testPrinter` and `storeFacilityPrinter` (`Shared/FacilityDetail/Printers.xml`); it prints a label's stored bytes of the shipment's facility, never a URL (`Printing.js:211-236`). `NetworkPrinter` rows have no owner; a printer serves one organization's facilities, with those of organizations in the same `PrtOrgRollup` family or that the binder works in (`:123-124`), and a reprint sends only a job made on a binding in effect since it began, and a label only for a shipment of that facility (`:160-168`; SEC-BAP-103). `finish#PendingLabelRequests` signs in as each request's user and refuses a web request (`Shipping.js:1201-1202`, `:1246-1256`); it runs from the ServiceJob and a gateway webhook's consume.
 
 **Assist's order and contact tools** (Big-Reviews1 B-4, `BossSetupSalesData.xml`, after every group they name): `order_approve`
-(`mantle.order.OrderServices.approve#Order`), `order_release_hold` (`release#OrderHold`) and `party_store_contact_info`
+(`mantle.order.OrderServices.approve#Order`), `order_release_hold` (`release#PersonOrderHold`) and `party_store_contact_info`
 (`mantle.party.ContactServices.store#PartyContactInfo`), the services Mantle's `approve-placed-order` and `contact-info` skills
 name. Each is AgclWrite for the Assistant alone (no MCP), asked of the user on its card before it runs; no seeded agent's policy
 runs a write by policy. A tool runs as the user outside the screens, so the services are granted with the screens' filters to
@@ -569,7 +569,10 @@ the groups that do this work there: the two order services to `BOSS_SALES_APPROV
 administrator groups and Purchasing's buyer and administrator groups (`BOSS_ASSIST_CONTACT_TOOLS`). What they newly allow is that
 reach without the page open; each service decides: `approve#Order` the approver's permission of the part's side, the approval
 gate's decision for the revision and, for a person's call, the order's organization (`PurchaseOrders.js approveScopeRefusal`,
-`ORDER_UNAVAILABLE`, added for this join); `release#OrderHold` the hold type's permission and the organization; `store#PartyContactInfo`
+`ORDER_UNAVAILABLE`, added for this join); `release#PersonOrderHold` only a Manual, Change or Purchase hold, through
+`release#OrderHold`'s type permission and organization. `release#OrderHold` itself now refuses a person's call on a Credit hold
+(`HOLD_TYPE_DENIED`: `release#CreditHold` is its owner, with the approval record and its approver checks) and checks the
+organization of a Payment hold, as of the other types; `store#PartyContactInfo`
 the right to change that party (`PartyNotes.js requirePartyEdit`, Big-Reviews1 2.1). `get#PartyContactInfo`, which checks no
 access of its own, is not exposed.
 

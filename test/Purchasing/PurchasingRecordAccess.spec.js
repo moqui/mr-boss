@@ -695,6 +695,10 @@ feature("Assist's order and contact tools are the approver's and the buyer's, an
             if (tool.classificationEnumId !== "AgclWrite" || tool.exposeAssistant !== "Y" || tool.exposeMcp !== "N")
                 problems.push(`${tool.toolName} is not a write for the Assistant alone`)
         if (tools.length !== 3) problems.push(`${tools.length} of the three tools are seeded`)
+        // a person's hold alone: never release#OrderHold itself, which a Credit hold's owner calls (Big-Reviews1 B-4 review)
+        const release = tools.find(tool => tool.toolName === "order_release_hold")
+        if (release?.serviceName !== "mantle.order.OrderServices.release#PersonOrderHold")
+            problems.push(`order_release_hold calls ${release?.serviceName}`)
         return {problems}
     },
     then({problems}) {
