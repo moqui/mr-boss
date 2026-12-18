@@ -151,7 +151,7 @@ feature("label resource navigation names unavailable artifacts and actor refusal
             const location = "dbresource://mantle/labels/" + prepared.operationKey.replace(/^@scoped:/, "") + "/artifact-fixture.txt"
             ec.resource.getLocationReference(location).putText("Authorized label artifact fixture bytes")
             call("update#mantle.product.ProductCatalogOperation", {
-                operationKey: prepared.operationKey, state: "rendered", outputContentLocation: location
+                operationKey: prepared.operationKey, stateCode: "rendered", outputContentLocation: location
             })
         })
         return {unrendered, deniedPrint, holder: resource("download"), denied: resource("download", "catalog.edit"),

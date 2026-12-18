@@ -117,7 +117,7 @@ spec({
                 productStandardCostId: "BOSS_PCC_STD",
                 productId: "BOSS_PCC_FIN",
                 organizationPartyId: org,
-                state: "approved",
+                statusId: "PscApproved",
                 fromDate: "2000-01-01 00:00:00",
                 quantity: 1,
                 quantityUomId: "OTH_ea",

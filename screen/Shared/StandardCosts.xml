@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="facilityId"/>
     <parameter name="productStandardCostId"/>
     <parameter name="selectedComponentId"/>
-    <parameter name="state"/>
+    <parameter name="statusId"/>
     <parameter name="priceUomId"/>
     <parameter name="asOfDate"/>
     <parameter name="fromDate"/>
@@ -121,11 +121,11 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="state">
+                    <field name="statusId">
                         <default-field title="State">
                             <drop-down allow-empty="true">
-                                <option key="draft" text="Draft"/>
-                                <option key="approved" text="Approved"/>
+                                <option key="PscDraft" text="Draft"/>
+                                <option key="PscApproved" text="Approved"/>
                             </drop-down>
                         </default-field>
                     </field>
@@ -206,10 +206,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <display/>
                         </default-field>
                     </field>
-                    <field name="state">
+                    <field name="statusId">
                         <default-field title="State">
-                            <status-chip text="${String(state ?? '')}"
-                                color="${({effective:'positive',published:'positive',approved:'positive',active:'positive',scheduled:'info',draft:'warning',pending:'warning',ended:'grey-7',retired:'grey-7',superseded:'grey-7'})[String(state ?? '').toLowerCase()] || 'primary'}"/>
+                            <status-chip text="${statusId == 'PscApproved' ? 'Approved' : 'Draft'}" color="${statusId == 'PscApproved' ? 'positive' : 'warning'}"/>
                         </default-field>
                     </field>
                     <field name="fromDateText">
@@ -274,12 +273,12 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <columns type="mobile">
                         <column><field-ref name="productId"/></column>
-                        <column><field-ref name="state"/></column>
+                        <column><field-ref name="statusId"/></column>
                     </columns>
                 </form-list>
                 <section name="SelectedEstimate" condition="!!standardCost">
                     <widgets>
-                        <label text="Estimate ${standardCost.productStandardCostId} · ${standardCost.state}" type="h6"/>
+                        <label text="Estimate ${standardCost.productStandardCostId} · ${standardCost.statusId == 'PscApproved' ? 'Approved' : 'Draft'}" type="h6"/>
                         <label text="${standardCost.changeReason || &quot;&quot;}" type="p"/>
                         <form-list name="StandardCostComponents" list="componentRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="componentTypeText">
@@ -334,7 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="edit">
                                 <default-field>
-                                    <link url="." text="Edit component" condition="costAccess.edit &amp;&amp; standardCost.state === 'draft' &amp;&amp; !standardCost.calculationId &amp;&amp; !sourceRestricted" parameter-map="{productId:standardCost.productId,productStandardCostId:standardCost.productStandardCostId,selectedComponentId:productStandardCostComponentId,_openDialog:'ComponentDialog'}"/>
+                                    <link url="." text="Edit component" condition="costAccess.edit &amp;&amp; standardCost.statusId === 'PscDraft' &amp;&amp; !standardCost.calculationId &amp;&amp; !sourceRestricted" parameter-map="{productId:standardCost.productId,productStandardCostId:standardCost.productStandardCostId,selectedComponentId:productStandardCostComponentId,_openDialog:'ComponentDialog'}"/>
                                 </default-field>
                             </field>
                             <field name="costAllocationFactor">
@@ -347,7 +346,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <column><field-ref name="amount"/></column>
                             </columns>
                         </form-list>
-                        <container-dialog id="ComponentDialog" button-text="Add or edit component" title="Manual estimate component" condition="costAccess.edit &amp;&amp; standardCost.state === 'draft' &amp;&amp; !standardCost.calculationId" width="640">
+                        <container-dialog id="ComponentDialog" button-text="Add or edit component" title="Manual estimate component" condition="costAccess.edit &amp;&amp; standardCost.statusId === 'PscDraft' &amp;&amp; !standardCost.calculationId" width="640">
                             <form-single name="StandardCostComponent" transition="component" map="componentDraft">
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
                                     <default-field>
@@ -405,7 +404,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                             </form-single>
                         </container-dialog>
-                        <container-dialog id="ApproveCostDialog" button-text="Approve estimate" title="Approve standard estimate" condition="costAccess.approve &amp;&amp; standardCost.state === 'draft'" width="640">
+                        <container-dialog id="ApproveCostDialog" button-text="Approve estimate" title="Approve standard estimate" condition="costAccess.approve &amp;&amp; standardCost.statusId === 'PscDraft'" width="640">
                             <label text="Approval freezes this estimate and stores its PDF. Stock values and the ledger remain unchanged." type="p"/>
                             <form-single name="ApproveStandardCost" transition="approve">
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
@@ -464,9 +463,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                             </form-single>
                         </container-dialog>
-                        <link url="approvedPdf" text="Approved PDF" link-type="anchor-button" condition="standardCost.state === 'approved'" parameter-map="{productStandardCostId:standardCost.productStandardCostId}"/>
+                        <link url="approvedPdf" text="Approved PDF" link-type="anchor-button" condition="standardCost.statusId === 'PscApproved'" parameter-map="{productStandardCostId:standardCost.productStandardCostId}"/>
                         <link url="estimatePrint" text="Print estimate" link-type="anchor-button" parameter-map="{productStandardCostId:standardCost.productStandardCostId}"/>
-                        <link url="${sharedLinks['InventoryValuation']}" text="Request revaluation" link-type="anchor-button" condition="costAccess.glPost &amp;&amp; standardCost.state === 'approved'" parameter-map="{productStandardCostId:standardCost.productStandardCostId,productId:standardCost.productId,organizationPartyId:standardCost.organizationPartyId,facilityId:standardCost.facilityId}"/>
+                        <link url="${sharedLinks['InventoryValuation']}" text="Request revaluation" link-type="anchor-button" condition="costAccess.glPost &amp;&amp; standardCost.statusId === 'PscApproved'" parameter-map="{productStandardCostId:standardCost.productStandardCostId,productId:standardCost.productId,organizationPartyId:standardCost.organizationPartyId,facilityId:standardCost.facilityId}"/>
                         <section name="StandardCostFindingsAvailable" condition="(findings).length &gt; 0">
                             <widgets>
                                 <form-list name="StandardCostFindings" list="findings" skip-form="true" paginate="false" show-csv-button="true">

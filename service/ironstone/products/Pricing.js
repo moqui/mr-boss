@@ -98,7 +98,7 @@ function run(op, parameters) {
                     ? "Scheduled"
                     : ms(r.thruDate) != null && ms(r.thruDate) <= ms(ec.user.nowTimestamp)
                       ? "Ended"
-                      : r.state
+                      : lib.statusText(r.statusId)
         })
     }
     function lists(p) {

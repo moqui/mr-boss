@@ -255,7 +255,8 @@ feature("the data operator exports a contact book as vCard and sees it in Export
         assert(!out.elsewhere.output.includes("BEGIN:VCARD"), "an unregistered field was accepted")
         // Exports lists the two exports made, with their rows, and nothing to open
         assert(
-            out.records.length === 2 && out.records.every(record => record.state === "exported" && Number(record.rowCount) === 1)
+            out.records.length === 2 &&
+                out.records.every(record => record.statusId === "TbsExported" && Number(record.rowCount) === 1)
         )
         assert(!JSON.stringify(out.records).includes("Usable private note"), "a record holds content")
         assert(

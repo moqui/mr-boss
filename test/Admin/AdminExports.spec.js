@@ -191,7 +191,7 @@ feature("a contact book's vCard through Admin: its viewer's export, to them alon
         // one record of each export made, the exporter's own, with no content
         assert(
             out.records.length === 2 &&
-                out.records.every(record => record.userId === exporter.userId && record.state === "exported"),
+                out.records.every(record => record.userId === exporter.userId && record.statusId === "TbsExported"),
             out.records.length
         )
         assert(out.records.some(record => record.transferBatchId === "SPEC_ADM_X1" && Number(record.rowCount) === 1))

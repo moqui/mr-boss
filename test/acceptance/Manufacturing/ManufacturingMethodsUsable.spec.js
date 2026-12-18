@@ -141,13 +141,13 @@ feature("the approver finds the request in Approvals and releases the routing, w
         notices.length == 1
         unread.length == 0
         bom.requested.notified == true
-        line.state == "released"
+        line.statusId == "PbiReleased"
         line.operationWorkEffortId == bom.second
     }
 })
 feature("released lines are kept: a change is a draft replacement that the next release stamps", {
     when() {
-        const released = find("mantle.product.bom.ProductBomItem", {productBomId: built.productBomId, state: "released"})[0]
+        const released = find("mantle.product.bom.ProductBomItem", {productBomId: built.productBomId, statusId: "PbiReleased"})[0]
         const staged = as(users.method, () =>
             shared("store#BomItem", {
                 productBomId: built.productBomId,

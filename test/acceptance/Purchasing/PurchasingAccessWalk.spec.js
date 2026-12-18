@@ -372,7 +372,7 @@ spec({
                 quantity: 1,
                 quantityUomId: "OTH_ea",
                 priceUomId: "USD",
-                state: "draft",
+                statusId: "PscDraft",
                 materialCost: "6666.66",
                 laborCost: 0,
                 machineCost: 0,
