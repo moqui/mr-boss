@@ -112,6 +112,61 @@ feature("labels are bought, a failed print keeps them and offers a reprint, and 
         trackingRows.trackingRows.every(row => row.carrierName == "Test Carrier" && row.shipped)
     }
 })
+// Big-Reviews1 E:C1-6: Un-ship on ShipmentDetail is the Warehouse administrator's (SHIPMENT_UNSHIP); the shipping manager,
+// who ships, is refused by the screen's check and by Mantle's unship#Shipment itself, and another organization's shipment is
+// not available. The shipment shipped above goes back to packed and ships again through the usual service.
+feature(
+    "the Warehouse admin un-ships the shipped shipment; the shipping manager and another organization's shipment are refused",
+    {
+        when() {
+            const post = (path, parameters) => lib.page(path, parameters, "qvt").errors.join(" | ")
+            const statusOf = () =>
+                ec.entity
+                    .find("mantle.shipment.Shipment")
+                    .condition("shipmentId", shipmentId)
+                    .useCache(false)
+                    .disableAuthz()
+                    .one().statusId
+            const unship = {shipmentId, reason: "Left on the dock"}
+            const manager = asUser("warehouse.shippingmanager", () =>
+                post("Shipping/ShipmentDetail/unshipShipment", Object.assign({operationKey: "c16-spec-manager"}, unship))
+            )
+            const managerService = asUser(
+                "warehouse.shippingmanager",
+                () => refusal(task + "unship#Shipment", Object.assign({operationKey: "c16-spec-manager-service"}, unship)),
+                false
+            )
+            const other = asUser("warehouse.admin", () =>
+                post("Shipping/ShipmentDetail/unshipShipment", {
+                    shipmentId: ids.otherShipmentId,
+                    reason: "Not ours",
+                    operationKey: "c16-spec-other"
+                })
+            )
+            const before = statusOf()
+            const admin = asUser("warehouse.admin", () =>
+                post("Shipping/ShipmentDetail/unshipShipment", Object.assign({operationKey: "c16-spec-admin"}, unship))
+            )
+            const unshipped = statusOf()
+            const again = asUser(
+                "warehouse.ship",
+                () => refusalOrResult(task + "ship#OutgoingShipment", {operationKey: "c16-spec-ship-again", shipmentId}),
+                false
+            )
+            return {manager, managerService, other, before, admin, unshipped, again, after: statusOf()}
+        },
+        then(r) {
+            r.manager.includes("PERMISSION_DENIED")
+            r.managerService.includes("PERMISSION_DENIED")
+            r.other.includes("RECORD_UNAVAILABLE")
+            r.before == "ShipShipped"
+            r.admin == ""
+            r.unshipped == "ShipPacked"
+            r.again.error == ""
+            r.after == "ShipShipped"
+        }
+    }
+)
 feature("the label preview opens a stored label URL only when the server would fetch it (SEC-BAP-126)", {
     when() {
         const already = ec.artifactExecution.disableAuthz()
