@@ -439,6 +439,11 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0813" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPPING_CARRIER_EDIT"
             fromDate="0"/>
+    <!-- Big-Reviews1 E:C1-6: un-ship and un-deliver (mantle.shipment.WarehouseTaskServices.unship#Shipment) are the Warehouse
+        administrator's, the application's full-access group, as Mantle's seed of SHIPMENT_UNSHIP asks: not held with
+        SHIPMENT_SHIP, as it undoes a dispatch the carrier and the customer may already know of -->
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_1210" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="SHIPMENT_UNSHIP"
+            fromDate="0"/>
     <!-- the administrator works in its own organizations' facilities; every organization's is ADMIN's alone
         (FACILITY_ALL_ORGANIZATIONS, 15-seed-initial/Access.xml; the owner's call of Nov 19, 2026, SEC-BAP-86) -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0821" userGroupId="BOSS_WAREHOUSE_ADMIN" userPermissionId="STOCK_RECEIVE" fromDate="0"/>

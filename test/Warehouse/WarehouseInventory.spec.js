@@ -146,6 +146,9 @@ feature("an asset's detail offers an adjuster only its name and comments, and th
         // AssetDetail's Record adjustment opens Adjustments for an adjuster only
         !reader.page.output.includes("Record adjustment")
         reader.save.includes("PERMISSION_DENIED")
+        // Change status (Big-Reviews1 E:C1-1) for an adjuster only
+        !reader.page.output.includes("Change status")
+        adjuster.page.output.includes("Change status")
         adjuster.page.output.includes("Edit details")
         adjuster.page.output.includes("Record adjustment")
         // the edit form has the name and comments, and nothing for quantity, location, status, owner or cost
@@ -318,3 +321,106 @@ feature("EquipmentDetail shows the equipment's files and notes once under Wareho
         notes == 1
     }
 })
+
+// Big-Reviews1 E:C1-1: hold, release or quarantine through Mantle's change#StockStatuses (STOCK_ADJUST, the user's facilities),
+// on a fixture asset of its own product so no demo reservation is moved; Mantle's StockStatus spec has the status rules
+feature(
+    "an adjuster holds and releases stock from Assets and AssetDetail; a reader and another organization's asset are refused",
+    {
+        when() {
+            const productId = "BOSS_WH_C11_ITEM"
+            const assetId = "BOSS_WH_C11_A"
+            const wasDisabled = ec.artifactExecution.disableAuthz()
+            try {
+                call("create#mantle.product.Product", {
+                    productId,
+                    productName: "C1-1 hold fixture",
+                    productTypeEnumId: "PtAsset",
+                    assetTypeEnumId: "AstTpInventory",
+                    ownerPartyId: "ORG_ZIZI_RETAIL",
+                    amountUomId: "OTH_ea"
+                })
+                call("create#mantle.product.asset.Asset", {
+                    assetId,
+                    assetTypeEnumId: "AstTpInventory",
+                    statusId: "AstAvailable",
+                    productId,
+                    facilityId: "ZIRET_WH",
+                    locationSeqId: "01020302",
+                    ownerPartyId: "ORG_ZIZI_RETAIL",
+                    hasQuantity: "Y",
+                    quantityOnHandTotal: 0,
+                    availableToPromiseTotal: 0,
+                    receivedDate: "2026-09-01 00:00:00"
+                })
+                call("create#mantle.product.asset.AssetDetail", {
+                    assetId,
+                    productId,
+                    effectiveDate: "2026-09-01 00:00:00",
+                    quantityOnHandDiff: 3,
+                    availableToPromiseDiff: 3
+                })
+            } finally {
+                if (!wasDisabled) ec.artifactExecution.enableAuthz()
+            }
+            const statusOf = id =>
+                ec.entity.find("mantle.product.asset.Asset").condition("assetId", id).useCache(false).disableAuthz().one()
+                    .statusId
+            const post = (path, parameters) => page(path, parameters, "qvt").errors.join(" | ")
+            const otherBefore = statusOf(ids.otherAssetId)
+            const hold = {assetIdList: [assetId, ids.otherAssetId], toStatusId: "AstOnHold", reason: "Damaged pallet"}
+            const held = asUser("warehouse.adjust", () =>
+                post("Inventory/Assets/changeStockStatus", Object.assign({operationKey: "c11-spec-hold"}, hold))
+            )
+            const heldStatus = statusOf(assetId)
+            // the reader's rows are refused by the screen's check, and Mantle's service refuses the reader by itself (artifact
+            // authorization off, so the refusal is the service's own)
+            const reader = asUser("warehouse.read", () =>
+                post(
+                    "Inventory/Assets/changeStockStatus",
+                    Object.assign({operationKey: "c11-spec-reader"}, hold, {toStatusId: "AstAvailable"})
+                )
+            )
+            const readerService = asUser(
+                "warehouse.read",
+                () =>
+                    refusal("mantle.shipment.WarehouseTaskServices.change#StockStatuses", {
+                        operationKey: "c11-spec-reader-service",
+                        assetIds: [assetId],
+                        statusId: "AstAvailable"
+                    }),
+                false
+            )
+            const readerStatus = statusOf(assetId)
+            const released = asUser("warehouse.adjust", () =>
+                post("Inventory/AssetDetail/changeStockStatus", {
+                    assetId,
+                    toStatusId: "AstAvailable",
+                    operationKey: "c11-spec-release"
+                })
+            )
+            return {
+                held,
+                heldStatus,
+                reader,
+                readerService,
+                readerStatus,
+                released,
+                other: statusOf(ids.otherAssetId),
+                otherBefore,
+                after: statusOf(assetId)
+            }
+        },
+        then(r) {
+            // another organization's asset is a row that does not change, not an error of the whole change
+            r.held == ""
+            r.heldStatus == "AstOnHold"
+            r.other == r.otherBefore
+            r.reader == ""
+            r.readerStatus == "AstOnHold"
+            r.readerService.includes("PERMISSION_DENIED")
+            r.released == ""
+            r.after == "AstAvailable"
+        }
+    }
+)

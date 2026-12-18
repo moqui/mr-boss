@@ -1,0 +1,78 @@
+{
+  "id": "boss-warehouse-stock-expiring",
+  "type": "alert",
+  "title": "Stock expiring",
+  "body": {
+    "description": "Fires when stock with some on hand, available or on hold, expires within the next 30 days, by facility, among the organizations its owner reads (Mantle's stock by expiry dataset, admitted by the Insights steward). A template: copy it in Insights › Business alerts, set the days (the query's thru, now+30d), the threshold and the audience, then activate it; it tells its subscribers when it starts firing, not at every check.",
+    "query": {
+      "datasetId": "mantle-inventory-expiring",
+      "from": "now",
+      "thru": "now+30d",
+      "aggregations": [
+        {
+          "id": "facility",
+          "type": "terms",
+          "role": "split-rows",
+          "params": {
+            "field": "facilityId",
+            "size": 50
+          }
+        },
+        {
+          "id": "assets",
+          "type": "cardinality",
+          "role": "metric",
+          "params": {
+            "field": "assetId"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "type": "organize",
+          "hide": [
+            "count"
+          ]
+        }
+      ],
+      "filters": [
+        {
+          "query": {
+            "field": {
+              "name": "statusId",
+              "op": "in",
+              "values": [
+                "AstAvailable",
+                "AstOnHold"
+              ]
+            }
+          },
+          "label": "Available or on hold"
+        },
+        {
+          "query": {
+            "field": {
+              "name": "quantityOnHandTotal",
+              "op": "range",
+              "gt": 0
+            }
+          },
+          "label": "Some on hand"
+        }
+      ]
+    },
+    "field": "assets",
+    "reduce": "last",
+    "condition": {
+      "type": "above",
+      "threshold": 0
+    },
+    "intervalSeconds": 3600,
+    "pendingSeconds": 0,
+    "keepFiringSeconds": 0,
+    "labels": {
+      "team": "warehouse",
+      "severity": "warning"
+    }
+  }
+}

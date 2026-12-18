@@ -129,5 +129,7 @@ feature("the Pick task lists the picklist's line at its reserved location, and S
         page.output.includes("Short")
         sheet.errors == []
         sheet.output.includes("Pick and pack")
+        // each shipment's id as a code for the handheld's Scan the shipment (Big-Reviews1 E:A1-10)
+        sheet.output.match(/<svg[\s\S]*?<\/svg>/g).some(code => code.includes("BOSS_WH_SHIP_PICK"))
     }
 })

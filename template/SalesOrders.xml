@@ -19,7 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     OrderDetail's sales-order context: salesStoreOrderLine and salesDeleteOrderLine (a direct draft's lines), salesPlaceOrder,
     salesApproveOrder (with an operation key the form makes, so a double submit answers the first), salesHoldOrder and
     salesReleaseHold (a Manual or a Change hold), salesCancelRemainder and salesCloneOrder; follow-up 5's salesUpdateOrderFacility (the
-    facility a quote draft or an order ships from, its quote context's too). NewSalesOrderForm is the dialog's form,
+    facility a quote draft or an order ships from, its quote context's too); salesCheckAddress (Big-Reviews1 E:C1-9: the order's
+    ship-to checked by its own carrier gateway when the order is taken, mantle.order.SalesOrderServices.check#SalesOrderAddress,
+    which changes nothing of the order: a correction the carrier answers opens salesConfirmAddress's dialog, and only the
+    confirmation, confirm#SalesOrderAddress, puts it on the order and its unshipped shipments).
+    NewSalesOrderForm is the dialog's form,
     reading newOrderDefaults. A screen includes each transition and section it uses by name. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createSalesOrder">
@@ -91,6 +95,34 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.SalesOrderServices.update#SalesOrderFacility"
                     in-map="{orderId:orderId, orderRevision:orderRevision, facilityId:(facilityId || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">${orderId} ships from the facility chosen</message></if>
+        </actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesCheckAddress">
+        <actions>
+            <service-call name="mantle.order.SalesOrderServices.check#SalesOrderAddress" out-map="checked"
+                    in-map="{orderId:orderId}"/>
+            <if condition="!ec.message.hasError()">
+                <message type="${checked.trustLevelEnumId == 'CmtlInvalid' || checked.correction ? 'warning' : 'success'}">Ship-to of
+                    order ${orderId}: ${checked.trustText}${checked.validateMessage ? ' · ' + checked.validateMessage : ''}${checked.correction
+                    ? ' · the carrier suggests ' + checked.correction.text + '; the order keeps its address until you confirm it' : ''}</message>
+            </if>
+            <!-- a correction opens its confirmation -->
+            <set field="openedDialog" from="checked?.correction ? 'SalesOrderAddressConfirm' : null"/>
+        </actions>
+        <default-response url=".">
+            <parameter name="orderId"/>
+            <parameter name="_openDialog" from="openedDialog"/>
+        </default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesConfirmAddress">
+        <actions>
+            <service-call name="mantle.order.SalesOrderServices.confirm#SalesOrderAddress" out-map="confirmed"
+                    in-map="{orderId:orderId, contactMechId:contactMechId}"/>
+            <if condition="!ec.message.hasError()"><message type="success">Order ${orderId} ships to the corrected address${
+                    confirmed.shipmentIds.length ? ', and so does shipment ' + confirmed.shipmentIds.join(', ') : ''}</message></if>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>

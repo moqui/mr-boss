@@ -596,7 +596,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 ['Seller', so.organizationName], ['Store', so.storeless ? ec.l10n.localize('None: taxed through the seller') : so.storeName],
                                 ['Kind', so.kindText], ['Quote', so.acceptedText], ['Owner', so.ownerName], ['Team', so.teamName],
                                 ['Opportunity', so.opportunityName], ['Entered', so.entryText], ['Placed', so.placedText], ['Approved', so.approvedText],
-                                ['Required by', so.requiredText], ['Ships from', so.facilityName], ['Currency', so.currencyUomId], ['Revision', String(so.orderRevision)]]
+                                ['Required by', so.requiredText], ['Ships from', so.facilityName],
+                                ['Ship to', so.shipTo ? [so.shipTo.text, so.shipTo.trustText, so.shipTo.validateMessage].filter(Boolean).join(' · ') : ''],
+                                ['Carrier suggests', so.shipTo?.correction ? so.shipTo.correction.text + ' · ' + ec.l10n.localize('not on the order until confirmed') : ''],
+                                ['Currency', so.currencyUomId], ['Revision', String(so.orderRevision)]]
                                 .filter(pair =&gt; pair[1]).map(pair =&gt; ({label: ec.l10n.localize(pair[0]), value: pair[1]}))"/>
                     </actions>
                     <widgets>
@@ -782,6 +785,26 @@ along with this software (see the LICENSE.md file). If not, see
                             <row-col md="6">
                                 <container-box>
                                     <box-header title="Overview"/>
+                                    <!-- Big-Reviews1 E:C1-9: the ship-to checked by the order's own carrier gateway while it is taken -->
+                                    <box-toolbar>
+                                        <link url="salesCheckAddress" link-type="hidden-form" text="Check address" icon="sym_o_fact_check"
+                                                condition="soCan.checkAddress" parameter-map="{orderId:orderId}"/>
+                                        <!-- the carrier's correction, a draft: on the order and its unshipped shipments only once confirmed -->
+                                        <container-dialog id="SalesOrderAddressConfirm" button-text="Review correction" icon="sym_o_edit_location"
+                                                width="560" type="default" title="Confirm the carrier's correction of order ${orderId}'s ship-to"
+                                                condition="soCan.confirmAddress">
+                                            <label type="p" text="Now: ${so.shipTo?.text}"/>
+                                            <label type="p" text="The carrier suggests: ${so.shipTo?.correction?.text}"/>
+                                            <label type="p" style="m-muted"
+                                                    text="Confirming puts it on the order and on its shipments not yet shipped. A shipped shipment keeps the address it went to."/>
+                                            <form-single name="SalesOrderAddressConfirmForm" transition="salesConfirmAddress"
+                                                    map="{orderId:orderId, contactMechId:so.shipTo?.correction?.contactMechId}">
+                                                <field name="orderId"><default-field><hidden/></default-field></field>
+                                                <field name="contactMechId"><default-field><hidden/></default-field></field>
+                                                <field name="submitButton"><default-field title="Confirm the correction"><submit/></default-field></field>
+                                            </form-single>
+                                        </container-dialog>
+                                    </box-toolbar>
                                     <box-body-nopad>
                                         <form-list name="SalesOrderOverview" list="soOverview" skip-form="true" skip-header="true" paginate="false">
                                             <field name="label"><default-field><display/></default-field></field>

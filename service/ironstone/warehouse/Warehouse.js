@@ -36,6 +36,8 @@ const capabilityPermissions = {
     policyManage: "STOCK_POLICY_MANAGE",
     // P13: carrier methods and gateway bindings (Carriers)
     carrierEdit: "SHIPPING_CARRIER_EDIT",
+    // Big-Reviews1 E:C1-6: taking a shipped shipment back to packed, or a delivered one to shipped (unship#Shipment)
+    unship: "SHIPMENT_UNSHIP",
     financialRead: "ACCOUNTING_VIEW"
 }
 

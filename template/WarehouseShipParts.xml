@@ -40,6 +40,24 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- Un-ship (Big-Reviews1 E:C1-6): a shipped shipment back to packed, a delivered one back to shipped, with the reason,
+        through mantle.shipment.WarehouseTaskServices.unship#Shipment, which checks SHIPMENT_UNSHIP and the shipment's facility
+        in the user's organizations itself; the invoice, the carrier's label and the email sent stay as they were -->
+    <transition name="unshipShipment">
+        <actions>
+            <script>if (appRoot !== 'Warehouse') throw new Error('Un-ship requires the Warehouse context')</script>
+            <service-call name="ironstone.warehouse.AccessServices.check#Record"
+                    in-map="{recordType:'shipment', recordId:shipmentId, capability:'unship'}"/>
+            <service-call name="mantle.shipment.WarehouseTaskServices.unship#Shipment" out-map="unshipped"
+                    in-map="{operationKey:operationKey, shipmentId:shipmentId, reason:reason}"/>
+            <message type="success">${unshipped.result.resultCode == 'UNDELIVERED' ? 'Taken back to shipped' :
+                    'Taken back to packed'}: shipment ${shipmentId}</message>
+        </actions>
+        <default-response url=".">
+            <parameter name="shipmentId"/>
+        </default-response>
+        <error-response url="."/>
+    </transition>
     <!-- Labels: buy the packages' labels (or one's, or the return labels) through the gateway -->
     <transition name="requestLabels">
         <actions>

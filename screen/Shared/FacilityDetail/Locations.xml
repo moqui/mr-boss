@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- FacilityDetail's Locations tab (design-warehouse §12; F8, F43): each location type with the asset status stock put
     there takes (FacilityLocationType.autoStatusId, which receive#Asset and move#Asset apply), and the facility's locations in
-    pick order with their place, capacity and state (ironstone.warehouse.FacilityServices.get#FacilityLocations). A facility
+    pick order with their place, capacity, how much of it is used and free (Mantle's get#Capacity, Big-Reviews1 E:C1-8) and
+    state (ironstone.warehouse.FacilityServices.get#FacilityLocations). A facility
     administrator adds and edits locations, sets a type's status, and closes a location (Mantle's close#FacilityLocation,
     which refuses while stock or open work is there, naming each) or reopens it. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -353,6 +354,16 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="capacityText" align="right">
                                 <default-field title="Capacity">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="usedText" align="right">
+                                <default-field title="Used" tooltip="On hand there, and what is waiting to be put away there">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="freeText" align="right">
+                                <default-field title="Free" tooltip="Capacity less what is used and incoming; Not measured when some stock there has no measure in the location's unit">
                                     <display/>
                                 </default-field>
                             </field>

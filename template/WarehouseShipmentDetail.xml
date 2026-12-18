@@ -18,11 +18,18 @@ along with this software (see the LICENSE.md file). If not, see
     items and sources with reserved, picked, packed, short and put back, packages, routes and tracking, files and
     conversation. Unit prices and freight cost are in the answer only with financial read. A drop shipment is read only.
     Pack and the packing slip open from the header (P12: Pack until the shipment ships, where a package is reopened);
-    shipping comes with P13. -->
+    shipping comes with P13. Un-ship and Un-deliver (Big-Reviews1 E:C1-6) take a shipped shipment back to packed or a delivered
+    one back to shipped, with a reason, for a holder of SHIPMENT_UNSHIP (the Warehouse administrator; shown disabled to
+    others); its dialog says what stays as it was. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
         <section name="WarehouseOutbound" condition="appRoot == 'Warehouse' &amp;&amp; outboundFound">
+            <actions>
+                <!-- Un-ship's operation key: a render token, so a double submit answers the first -->
+                <set field="unshipOperationKey" from="'unship-' + ec.user.randomString(24)"/>
+                <set field="unshipDelivered" from="outbound.statusId == 'ShipDelivered'"/>
+            </actions>
             <widgets>
                 <context record-entity="mantle.shipment.Shipment" record-id="${shipmentId}"
                         title="${outbound.typeText} ${shipmentId} · ${outbound.toName}"/>
@@ -62,6 +69,42 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="${sharedLinks['Shipping/PackageTracking']}" text="Tracking" link-type="anchor-button"
                                 icon="sym_o_track_changes" parameter-map="{shipmentId:shipmentId, show:'all'}"
                                 condition="['ShipShipped', 'ShipDelivered'].includes(outbound.statusId)"/>
+                        <!-- Big-Reviews1 E:C1-6: Un-ship or Un-deliver, a step back by the status flow and nothing more -->
+                        <container-dialog id="UnshipDialog" button-text="${unshipDelivered ? 'Un-deliver' : 'Un-ship'}"
+                                icon="sym_o_undo" width="560" type="default"
+                                title="${unshipDelivered ? 'Take shipment ' + shipmentId + ' back to shipped' :
+                                    'Take shipment ' + shipmentId + ' back to packed'}"
+                                condition="['ShipShipped', 'ShipDelivered'].includes(outbound.statusId) &amp;&amp; !outbound.dropShip"
+                                disable-condition="!warehouse.capabilities.unship"
+                                disable-message="Taking a shipment back is the Warehouse administrator's">
+                            <label type="p" condition="!unshipDelivered"
+                                    text="Only the shipment's status goes back to packed. Its invoice, the carrier's label, the Shipped email the customer got and the EDI ship notice stay as they were. Shipping it again sends the EDI ship notice again, and the Shipped email only if none was sent."/>
+                            <label type="p" condition="unshipDelivered"
+                                    text="Only the shipment's status goes back to shipped. Its invoice, the carrier's label, the emails the customer got, the EDI ship notice and the review requests stay as they were, and nothing is sent now. Delivering it again sends no Delivered email and asks for no reviews."/>
+                            <form-single name="UnshipShipment" transition="unshipShipment"
+                                    map="{shipmentId:shipmentId, operationKey:unshipOperationKey}">
+                                <field name="shipmentId">
+                                    <default-field>
+                                        <hidden/>
+                                    </default-field>
+                                </field>
+                                <field name="operationKey">
+                                    <default-field>
+                                        <hidden/>
+                                    </default-field>
+                                </field>
+                                <field name="reason">
+                                    <default-field title="Reason">
+                                        <text-line size="40"/>
+                                    </default-field>
+                                </field>
+                                <field name="submitButton">
+                                    <default-field title="${unshipDelivered ? 'Un-deliver' : 'Un-ship'}">
+                                        <submit confirmation="Take shipment ${shipmentId} back a step?"/>
+                                    </default-field>
+                                </field>
+                            </form-single>
+                        </container-dialog>
                         <link url="${sharedLinks['Shipping/PackingSlip']}" text="Packing slip" link-type="anchor-button"
                                 icon="sym_o_print" target-window="_blank" condition="packageRows.length"
                                 parameter-map="{shipmentId:shipmentId, renderMode:'html-print'}"/>

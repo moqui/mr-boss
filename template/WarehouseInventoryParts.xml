@@ -14,7 +14,11 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Parts of the Warehouse Inventory screens (impl-warehouse P4). A screen includes each transition it uses by name.
     - inventoryChoices: the Inventory drop-downs (ironstone.warehouse.InventoryServices.get#InventoryChoices): products,
-      lots, locations of a facility, container types, variance reasons and asset statuses. -->
+      lots, locations of a facility, container types, variance reasons and asset statuses.
+    - changeStockStatus: hold available stock, release a hold or quarantine (Assets' selection, assetIdList, and AssetDetail,
+      assetId) through mantle.shipment.WarehouseTaskServices.change#StockStatuses, which checks STOCK_ADJUST and each asset in
+      the user's facilities, and keeps quarantine for its inspection to release (HELD_STOCK); every asset's result is a
+      message of its own, so one that cannot change is named and the others change (Big-Reviews1 E:C1-1). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="inventoryChoices" read-only="true">
@@ -23,6 +27,41 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
+    </transition>
+    <transition name="changeStockStatus">
+        <actions>
+            <script>if (appRoot !== 'Warehouse') throw new Error('Stock status changes require the Warehouse context')</script>
+            <set field="selectedIds" from="[...new Set(Array.from(assetIdList || (assetId ? [assetId] : []))
+                    .flatMap(id =&gt; String(id).split(',')).map(id =&gt; id.trim()).filter(Boolean))]"/>
+            <set field="changeableIds" from="[]"/>
+            <iterate list="selectedIds" entry="selectedId">
+                <service-call name="ironstone.warehouse.AccessServices.check#Record" out-map="checked"
+                        out-map-add-to-existing="false" transaction="force-new" ignore-error="true"
+                        in-map="{recordType:'asset', recordId:selectedId, capability:'adjust'}"/>
+                <if condition="checked?.recordId">
+                    <then><script>changeableIds.push(selectedId)</script></then>
+                    <else><message type="warning">${selectedId}: not changed, it is not available to you to adjust</message></else>
+                </if>
+            </iterate>
+            <if condition="!changeableIds.length"><return/></if>
+            <service-call name="mantle.shipment.WarehouseTaskServices.change#StockStatuses" out-map="changed"
+                    in-map="{operationKey:operationKey, assetIds:changeableIds, statusId:toStatusId, reason:reason || null}"/>
+            <iterate list="changed.results" entry="row">
+                <!-- each order item that was reserved on the asset: reserved again on other stock, or backordered -->
+                <set field="movedText" from="Array.from(row.result?.reservations || []).map(item =&gt; 'order ' + item.orderId +
+                        ' item ' + item.orderItemSeqId + (item.outcome == 'backordered' ? ' is backordered' : ' is reserved on other stock'))
+                        .join('; ')"/>
+                <if condition="row.ok">
+                    <then><message type="${movedText.includes('backordered') ? 'warning' : 'success'}">${row.key}:
+                            ${row.result.alreadyApplied ? 'already changed' :
+                            ({AstOnHold: 'on hold', AstAvailable: 'released', AstQuarantine: 'quarantined'})[row.result.statusId]
+                            || row.result.statusId}${movedText ? '; ' + movedText : ''}</message></then>
+                    <else><message type="warning">${row.key}: not changed, ${row.message}</message></else>
+                </if>
+            </iterate>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
     </transition>
     <widgets/>
 </screen>

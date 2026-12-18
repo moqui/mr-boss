@@ -16,7 +16,9 @@ along with this software (see the LICENSE.md file). If not, see
     (ironstone.warehouse.InventoryServices.get#AssetDetail). The header shows its product, lot or serial, status, location,
     owner and quantities, read only, with its unit cost for a user with financial read; Edit details changes only its
     name and comments (the metadata allowlist, mantle.product.AssetRecordServices.update#AssetMetadata, audit-logged) for
-    a user with adjust. Quantity, location, status, owner and cost change only through their guarded tasks. Tabs: the
+    a user with adjust. Quantity, location, status, owner and cost change only through their guarded tasks: Change status
+    holds available stock, releases a hold or quarantines it with a reason, for a user with adjust (Big-Reviews1 E:C1-1,
+    template/WarehouseInventoryParts.xml changeStockStatus); quarantine is released by its inspection. Tabs: the
     ledger, reservations, the audit trail, files (AssetContent) and notes. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Asset" default-menu-include="false">
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="assetId"/>
         </error-response>
     </transition>
+    <transition-include name="changeStockStatus" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <subscreens default-item="Ledger"/>
     <actions>
         <service-call name="ironstone.warehouse.InventoryServices.get#AssetDetail" in-map="{assetId:assetId}" out-map="context"
@@ -42,6 +45,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="factsText" from="recordFound ? [asset.serialNumber ? 'Serial ' + asset.serialNumber : '',
                 asset.lotNumber ? 'Lot ' + asset.lotNumber : '', asset.typeText, asset.ownerName]
                 .filter(Boolean).join(' · ') : ''"/>
+        <!-- Change status: from available or on hold only, for a user with adjust; the moves its status allows -->
+        <set field="statusChanges" from="recordFound &amp;&amp; warehouse?.capabilities?.adjust &amp;&amp; !asset.equipment
+                ? ({AstAvailable: [{key: 'AstOnHold', text: 'Hold'}, {key: 'AstQuarantine', text: 'Quarantine'}],
+                    AstOnHold: [{key: 'AstAvailable', text: 'Release the hold'}, {key: 'AstQuarantine', text: 'Quarantine'}]})
+                    [asset.statusId] || [] : []"/>
+        <set field="statusOperationKey" from="'status-' + ec.user.randomString(24)"/>
     </actions>
     <widgets>
         <section name="AssetNotAvailable" condition="!recordFound">
@@ -107,6 +116,45 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="../Adjustments" text="Scrap" link-type="anchor-button" icon="sym_o_delete"
                                     condition="warehouse.capabilities.adjust &amp;&amp; !asset.equipment"
                                     parameter-map="{assetId:assetId, _openDialog:'ScrapDialog'}"/>
+                            <container-dialog id="ChangeStatusDialog" condition="statusChanges.length" button-text="Change status"
+                                    icon="sym_o_pause_circle" title="Hold, release or quarantine ${assetId}" width="560" type="default">
+                                <form-single name="ChangeAssetStatus" transition="changeStockStatus"
+                                        map="{assetId:assetId, operationKey:statusOperationKey}">
+                                    <field name="assetId">
+                                        <default-field>
+                                            <hidden/>
+                                        </default-field>
+                                    </field>
+                                    <field name="operationKey">
+                                        <default-field>
+                                            <hidden/>
+                                        </default-field>
+                                    </field>
+                                    <field name="toStatusId">
+                                        <default-field title="Status">
+                                            <drop-down>
+                                                <list-options list="statusChanges" key="${key}" text="${text}"/>
+                                            </drop-down>
+                                        </default-field>
+                                    </field>
+                                    <field name="reason">
+                                        <default-field title="Reason" tooltip="Required to hold or quarantine">
+                                            <text-line size="40"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="note">
+                                        <default-field title="">
+                                            <label text="Orders reserved on this stock are reserved again on available stock, or backordered where there is none; the result names each. Quarantined stock is released by its inspection."
+                                                    type="p" style="m-muted"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="submitButton">
+                                        <default-field title="Change status">
+                                            <submit/>
+                                        </default-field>
+                                    </field>
+                                </form-single>
+                            </container-dialog>
                             <container-dialog id="EditAssetDialog" condition="canEditMetadata" button-text="Edit details"
                                     icon="sym_o_edit" title="Edit the details of ${assetId}" width="640">
                                 <form-single name="EditAsset" transition="storeMetadata"

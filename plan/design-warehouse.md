@@ -107,6 +107,7 @@ The Roles column of §2 uses the capability names on the left.
 | quality manager | `BOSS_WAREHOUSE_QUALITY_MANAGER` | Verify and dispose inspections, edit InspectionTemplates and extend expiry |
 | facility admin | `BOSS_WAREHOUSE_FACILITY_ADMIN` | Edit FacilityDetail, PutawayRules, BoxTypes and printer bindings |
 | integration operator | `BOSS_WAREHOUSE_INTEGRATION_OPERATOR` | Review and apply ExternalStockSync batches |
+| un-ship | `BOSS_WAREHOUSE_ADMIN` | Take a shipped shipment back to packed, or a delivered one to shipped, on ShipmentDetail (`SHIPMENT_UNSHIP`, Big-Reviews1 E:C1-6); not the shipping manager's, as it undoes a dispatch the carrier and the customer may know of |
 
 Financial-read is not a Warehouse grant. It is Accounting's `BOSS_ACCOUNTING_READ` group
 (design-accounting §1), and every cost, value or invoice amount on a Warehouse screen checks it. Customer

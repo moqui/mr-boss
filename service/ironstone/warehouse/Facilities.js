@@ -17,7 +17,7 @@ const capacityUomTypes = ["UT_VOLUME_DRY_MEAS", "UT_VOLUME_LIQ_MEAS", "UT_WEIGHT
 const scheduleDays = 14
 
 const factory = () => ec.entity.conditionFactory
-const {blank, statusText, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {blank, statusText, enumText, quantityText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // a LIKE pattern of the text matched literally, ignoring case
 const like = (field, text) =>
     factory()
@@ -173,8 +173,26 @@ function facilityDetail(p) {
     })
 }
 
+// How full the page's open locations with a capacity are (Mantle's get#Capacity, which checks the facility in the user's
+// scope again), by location: occupied, incoming, remaining and the stock it cannot measure in the location's unit. A
+// failure is logged and leaves the columns empty, as the list stands without them (Big-Reviews1 E:C1-8).
+function capacityFills(facilityId, locations) {
+    const locationSeqIds = locations
+        .filter(location => location.capacity != null && !isClosed(location))
+        .map(row => row.locationSeqId)
+    if (!locationSeqIds.length) return new Map()
+    try {
+        const found = lib.probe("mantle.facility.PutawayServices.get#Capacity", {facilityId, locationSeqIds})
+        return new Map(Array.from(found.capacityRows || []).map(row => [row.locationSeqId, row]))
+    } catch (error) {
+        ec.logger.error("Capacity of the locations of facility " + facilityId + " not read: " + error.message)
+        return new Map()
+    }
+}
+
 // get#FacilityLocations: the facility's locations (open ones, or every one with includeClosed), searched by id or
-// description and filtered by type, in pick order a page at a time, with each location type's asset status.
+// description and filtered by type, in pick order a page at a time, with each location type's asset status and, for one
+// with a capacity, how much of it is used and free.
 function facilityLocations(p) {
     const {userScope, facility} = facilityOf(p)
     const includeClosed = p.includeClosed === true || p.includeClosed === "true" || p.includeClosed === "Y"
@@ -196,8 +214,10 @@ function facilityLocations(p) {
         return query
     }
     const paged = lib.page(build(), p, "locationList", build().count())
+    const fills = capacityFills(facility.facilityId, paged.rows)
     const locationList = paged.rows.map(location => {
         const closed = isClosed(location)
+        const fill = fills.get(location.locationSeqId)
         const place = [
             ["Area", location.areaId],
             ["Aisle", location.aisleId],
@@ -233,6 +253,17 @@ function facilityLocations(p) {
                           ? " " +
                             (one("moqui.basic.Uom", {uomId: location.capacityUomId})?.abbreviation || location.capacityUomId)
                           : ""),
+            // used: on hand there, and what the putaway queue brings; free: the capacity less both, unless some stock there has no
+            // measure in the location's unit
+            usedText: fill
+                ? quantityText(fill.occupied) +
+                  (Number(fill.incoming) ? " · " + L("incoming") + " " + quantityText(fill.incoming) : "")
+                : "",
+            freeText: fill
+                ? fill.unmeasured.length
+                    ? L("Not measured")
+                    : quantityText(fill.remaining) + " " + (fill.capacityUnitText || "")
+                : "",
             sequenceNum: location.sequenceNum,
             closed,
             stateText: closed ? "Closed " + dateText(location.thruDate) : "Open",
