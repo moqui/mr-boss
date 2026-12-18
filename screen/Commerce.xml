@@ -56,6 +56,9 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P8: the caller's open store orders and carts in Comms' ring bar and call (Comms' own provider answers the contacts;
             design §1.4); store orders and carts in the palette through the source above (searchFinds) -->
         <call-context name="boss.commerce" service="ironstone.commerce.ContextServices.get#CallContext"/>
+        <!-- Big-Reviews1 (Easy-Wins A1-9): the stores' work a Commerce user may act on (checkouts waiting for staff, reviews to
+            decide, channel errors), each a count opening its list -->
+        <today-source service="ironstone.commerce.ContextServices.get#TodayItems" label="Commerce"/>
         <!-- P8: the Assist prompts of design §1.4 for the screens built so far (IntegrationDetail's with P13, Product360's
             reviews with P9) -->
         <assist-prompt label="Store readiness" text="Explain this store's readiness findings" screen="Commerce/Stores/StoreDetail"

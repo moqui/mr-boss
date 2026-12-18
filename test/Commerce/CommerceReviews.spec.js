@@ -82,3 +82,31 @@ feature("Reviews shows the store's pending reviews with the bulk decision and th
         result.output.includes("Spec R.")
     }
 })
+
+// Big-Reviews1 (Easy-Wins A1-9): the Commerce today-source counts the reviews to decide for a merchandiser, who decides them,
+// and none for a reader, who may not; another user's Today gets nothing
+feature("Today counts the reviews to decide for the merchandiser, none for a reader or another user's Today", {
+    when() {
+        const today = (username, userId) =>
+            asUser(username, () =>
+                Array.from(
+                    invoke("ironstone.commerce.ContextServices.get#TodayItems", {userId: userId || ec.user.userId}).items || []
+                )
+            )
+        const merchandiser = today(users.merchandiser)
+        return {
+            merchandiser: merchandiser.map(item => item.kind),
+            reviews: merchandiser.find(item => item.kind == "commercereviews") || {},
+            counted: merchandiser.some(item => /^\d+ Product reviews to decide$/.test(item.title)),
+            reader: today(users.read).map(item => item.kind),
+            other: today(users.merchandiser, "EX_JOHN_DOE").length
+        }
+    },
+    then(r) {
+        r.merchandiser.includes("commercereviews")
+        r.counted == true
+        r.reviews.url == "/qapps/Commerce/Merchandising/Reviews?statusId=PrvwPending"
+        !r.reader.includes("commercereviews")
+        r.other == 0
+    }
+})
