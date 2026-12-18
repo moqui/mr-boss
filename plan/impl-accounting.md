@@ -1495,9 +1495,7 @@ Designed, not in this build:
 - **Chargebacks (design §6 PaymentDetail; review X5, R-SC-04):** `mantle.account.PaymentServices.record#Chargeback`
   (payment, amount, reason, gateway reference, operation key), its reversing payment linked to the original, the
   `OhtPayment` hold on an unfulfilled order, and its call to Shop's `reconcile#RefundedItem`.
-- **Banking (P9):** reopening a finished statement (finance admin, with a reason); creating a bank fee or payment from
-  a bank line through a reviewed dialog (`create#TransPayment`); BankAccountDetail's bank files box (P8 shows NACHA and
-  Positive Pay on PaymentRunDetail); dated bank statement and stored-value statement prints by month (the record
+- **Banking (P9):** reopening a finished statement (finance admin, with a reason); dated bank statement and stored-value statement prints by month (the record
   screens print themselves since P21; Mantle's `get#StatementPrintInfo` needs an access check first, F432); financial account
   transfer and reversal; a deposit of receipts recorded without a bank method, which needs a posting from undeposited
   funds to the bank; a rule's ledger account suggestion; `preview#CsvStatement` on the screen (the review step shows
@@ -1733,8 +1731,11 @@ Built:
 For later phases:
 - P11's close can read a period's finished statements (`BankReconciliation.statusId` BrecFinished).
 - P19's readiness names mapped accounts an organization does not have, such as the stored-value ones (F190).
-- §7 holds reopening a statement, a fee or payment from a bank line, the bank files box, the statement prints, deposits
+- §7 holds reopening a statement, the statement prints, deposits
   of receipts without a bank method and camt.053/MT940.
+- Built after the security review (Big-Reviews1 C1-10, C1-3): the bank files box on BankAccountDetail (list, send,
+  cancel, download, a Positive Pay file) for a payment run approver, and a fee, interest or receipt recorded from an open
+  line on UnmatchedTransactions through Mantle's reviewed `preview#` and `record#BankLinePayment`.
 
 Review fixes (F197–F203 and the §4 rows of Oct 31): mr-mantle `470f3393`, mr-boss `b976bea`. After them,
 AccountingBankReconciliation has 11 features, and the Mantle set above with AccountingControls and AccountingReceivables

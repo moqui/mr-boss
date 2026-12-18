@@ -63,7 +63,20 @@ function depositReceipts(parameters) {
         }).receiptRows
     ).map(row => ({value: row.receiptKey, label: row.label}))
 }
-const sources = {bankAccounts, bankLineCandidates, depositReceipts}
+// The accounts a fee (expense) or interest (income) recorded from a bank line may post to (Big-Reviews1 C1-3); none for a
+// receipt or before a kind is chosen.
+function bankLineAccounts(parameters) {
+    if (!["fee", "interest"].includes(parameters.kind) || !parameters.paymentMethodId) return []
+    return Array.from(
+        policy.call("mantle.account.ReconciliationServices.find#BankLinePaymentAccounts", {
+            paymentMethodId: parameters.paymentMethodId,
+            kind: parameters.kind,
+            text: term(parameters),
+            glAccountId: selectedIds(parameters.selected)[0] || null
+        }).accountRows
+    ).map(row => ({value: row.glAccountId, label: row.label}))
+}
+const sources = {bankAccounts, bankLineCandidates, depositReceipts, bankLineAccounts}
 
 // Rows of stored-value accounts for a list or a header: the owner's and type's names, the status chip and the link.
 const statusColors = {FaActive: "positive", FaNegPendRepl: "warning", FaManFrozen: "negative", FaCancelled: "grey"}
