@@ -64,10 +64,10 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.Product productId="BOSS_WH_SERIAL" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Serialized scanner" ownerPartyId="ORG_ZIZI_RETAIL"
             amountUomId="OTH_ea"/>
-    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_TRACK_LOTTED" organizationPartyId="ORG_ZIZI_RETAIL" policyType="tracking" facilityId="_NA_"
+    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_TRACK_LOTTED" organizationPartyId="ORG_ZIZI_RETAIL" policyType="tracking"
             productId="BOSS_WH_LOTTED" fromDate="2026-01-01 00:00:00" lotRequired="Y" shelfLifeDays="540"
             nearExpiryDays="30" changeReason="Warehouse demo: sealant is lot-tracked"/>
-    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_TRACK_SERIAL" organizationPartyId="ORG_ZIZI_RETAIL" policyType="tracking" facilityId="_NA_"
+    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_TRACK_SERIAL" organizationPartyId="ORG_ZIZI_RETAIL" policyType="tracking"
             productId="BOSS_WH_SERIAL" fromDate="2026-01-01 00:00:00" serialRequired="Y"
             changeReason="Warehouse demo: scanners are serialized"/>
     <mantle.product.asset.Lot lotId="BOSS_WH_LOT_A" lotNumber="SEAL-2026-A" mfgPartyId="ZiddlemanInc"
@@ -170,8 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
             assetIssuanceId="BOSS_WH_ISS_A" shipmentId="BOSS_WH_SHIP_OUT"/>
     <!-- Warehouse P3 policies: Retail's organization operation policy (pick, pack and ship), and a pool of key-account
         stock for a customer and the Retail store; the walk sets ZIRET_WH to two-step receipt -->
-    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_OP_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL" policyType="operation" facilityId="_NA_"
-            productId="_NA_" fromDate="2026-01-01 00:00:00" deliverySteps="3" backorderEnumId="WhBoBackorder"
+    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_OP_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL" policyType="operation" fromDate="2026-01-01 00:00:00" deliverySteps="3" backorderEnumId="WhBoBackorder"
             inventoryRequestCheck="Y"
             changeReason="Warehouse demo: every order is picked, packed and shipped; stock requests name a facility"/>
     <mantle.product.asset.AssetPool assetPoolId="BOSS_WH_POOL" pseudoId="KEY-ACCOUNTS" ownerPartyId="ORG_ZIZI_RETAIL"
@@ -281,8 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.shipment.carrier.CarrierShipmentBoxType carrierPartyId="UPS" shipmentBoxTypeId="BOSS_WH_BOX_M"
             packagingTypeCode="02"/>
     <!-- the company's kits assembled at pack are received at their components' cost, its organizations' with it (R42) -->
-    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_OP_CORP" organizationPartyId="ORG_ZIZI_CORP" policyType="operation"
-            facilityId="_NA_" productId="_NA_" fromDate="2026-01-01 00:00:00" kitCostFromComponents="Y"
+    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_WH_OP_CORP" organizationPartyId="ORG_ZIZI_CORP" policyType="operation" fromDate="2026-01-01 00:00:00" kitCostFromComponents="Y"
             changeReason="Warehouse demo: kits are received at their components' cost"/>
     <mantle.product.Product productId="BOSS_WH_PACKED" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Pack demo hinge" ownerPartyId="ORG_ZIZI_RETAIL"
@@ -429,11 +427,13 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.Product productId="BOSS_WH_COATED" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Coated filter" ownerPartyId="ORG_ZIZI_RETAIL" amountUomId="OTH_ea"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_WH_RUN" workEffortTypeEnumId="WetTask" purposeEnumId="WepProductionRun"
-            statusId="WeApproved" facilityId="ZIRET_WH" workEffortName="Coated filters" ownerPartyId="ORG_ZIZI_RETAIL"
-            productionRevision="2" productionMethodDate="2026-10-25 00:00:00" productionReleaseDate="2026-10-25 00:00:00"/>
+            statusId="WeApproved" facilityId="ZIRET_WH" workEffortName="Coated filters" ownerPartyId="ORG_ZIZI_RETAIL"/>
+    <mantle.work.production.ProductionRun workEffortId="BOSS_WH_RUN" revision="2" methodDate="2026-10-25 00:00:00"
+            releaseDate="2026-10-25 00:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_WH_RUN_OP" workEffortTypeEnumId="WetTask" parentWorkEffortId="BOSS_WH_RUN"
             rootWorkEffortId="BOSS_WH_RUN" statusId="WeApproved" workEffortName="Coating at Ziddleman"
-            ownerPartyId="ORG_ZIZI_RETAIL" sequenceNum="1" operationSequenceNum="10"/>
+            ownerPartyId="ORG_ZIZI_RETAIL" sequenceNum="1"/>
+    <mantle.work.production.ProductionOperation workEffortId="BOSS_WH_RUN_OP" sequenceNum="10"/>
     <mantle.work.production.ProductionRunLine productionRunLineId="BOSS_WH_RUN_OUT" workEffortId="BOSS_WH_RUN"
             lineRoleEnumId="PrlrOutput" lineSeqNum="10" productId="BOSS_WH_COATED" quantity="4" quantityUomId="OTH_ea"
             stockQuantity="4" stockUomId="OTH_ea" conversionFactor="1" operationWorkEffortId="BOSS_WH_RUN_OP"

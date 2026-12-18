@@ -16,6 +16,11 @@ const ROUTE = "mantle.request.support.ServiceRoute"
 const L = text => ec.l10n.localize(text)
 const {blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const stampText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy HH:mm"))
+// the last error an intake met on a route, with when
+const routeErrorText = serviceRouteId => {
+    const state = one(ROUTE + "State", {serviceRouteId})
+    return state?.lastErrorText ? stampText(state.lastErrorDate) + ": " + state.lastErrorText : ""
+}
 const dayText = value => (value == null ? "" : ec.l10n.format(new Date(ms(value)), "d MMM yyyy"))
 const enumOptions = enumTypeId =>
     rows("moqui.basic.Enumeration", {enumTypeId})
@@ -76,7 +81,7 @@ function findRoutes(p) {
             replyEmailIdentityId: row.replyEmailIdentityId || "",
             rateLimitPerHour: row.rateLimitPerHour != null ? String(row.rateLimitPerHour) : "",
             tokenValidDays: row.tokenValidDays != null ? String(row.tokenValidDays) : "",
-            lastErrorText: row.lastErrorText ? stampText(row.lastErrorDate) + ": " + row.lastErrorText : "",
+            lastErrorText: routeErrorText(row.serviceRouteId),
             fromText: dayText(row.fromDate)
         }))
     // the Comms rules that file mail into a queue (ErActCreateRequest's value), each named with its account
@@ -624,7 +629,7 @@ function callerParty(number) {
 function caseForumTopic(p) {
     const userScope = cs.required()
     cs.recordOf(userScope, "case", p.requestId)
-    const link = rows("mantle.public.PublicDiscussionLink", {sourceType: "case", sourceId: p.requestId}).find(
+    const link = rows("mantle.public.PublicDiscussionLink", {sourceKindCode: "case", recordId: p.requestId}).find(
         row => !row.detachedDate
     )
     if (!link) return {topic: null}

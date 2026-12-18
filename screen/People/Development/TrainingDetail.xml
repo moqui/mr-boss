@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.humanres.DevelopmentServices.enroll#Training" out-map="enrolled"
                     in-map="{workEffortId:workEffortId, partyId:(partyId || null), reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()">
-                <message type="success">${enrolled.statusEnumId == 'PtsRequested' ? 'Place asked for: it waits for approval' : 'Enrolled'}</message></if>
+                <message type="success">${enrolled.statusId == 'PtsRequested' ? 'Place asked for: it waits for approval' : 'Enrolled'}</message></if>
         </actions>
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
@@ -279,7 +279,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="personName"><default-field title="Person"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="Place">
-                                            <status-chip text="${statusText}" color="${placeColors[statusEnumId] || 'grey-8'}"/>
+                                            <status-chip text="${statusText}" color="${placeColors[statusId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="waitingText"><default-field title="Approval"><display text="${waitingText || decisionReason}"/></default-field></field>

@@ -282,7 +282,6 @@ function makeRecords(s) {
             channelEnumId: "MdcEmail",
             contactListId: s.listId,
             purposeEnumId: "PcpMarketingEmail",
-            audienceJson: "{}",
             subject: s.secrets.send,
             localeId: "en",
             statusId: "CsDraft",

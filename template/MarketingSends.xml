@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="prepareSend">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.prepare#Send" out-map="prepared"
-                    in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, resultDigest:(resultDigest || null)}"/>
+                    in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, resultHash:(resultHash || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Prepared: ${prepared.eligibleCount} eligible recipients</message></if>
         </actions>
         <default-response url="."/>
@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.marketing.CampaignSendServices.test#Send" out-map="tested"
                     in-map="{campaignSendId:campaignSendId, toAddress:toAddress, note:(note || null),
                         campaignExperimentVariantId:(campaignExperimentVariantId || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="${tested?.stateEnumId == 'MdsSent' ? 'success' : 'warning'}">Test to ${toAddress}: ${tested?.stateText}</message></if>
+            <if condition="!ec.message.hasError()"><message type="${tested?.statusId == 'MdsSent' ? 'success' : 'warning'}">Test to ${toAddress}: ${tested?.stateText}</message></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>

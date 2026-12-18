@@ -371,7 +371,7 @@ feature("a fee-bearing transfer from the demo cash, its fee paid to a chosen par
                 }),
                 confirmed = transferNative("create#InternalTransfer", {
                     previewId: preview.previewId,
-                    inputFingerprint: preview.inputFingerprint,
+                    inputHash: preview.inputHash,
                     operationKey
                 }),
                 retained = transferNative("get#InternalTransferPreview", {
@@ -380,7 +380,7 @@ feature("a fee-bearing transfer from the demo cash, its fee paid to a chosen par
                 }),
                 retried = transferNative("create#InternalTransfer", {
                     previewId: preview.previewId,
-                    inputFingerprint: preview.inputFingerprint,
+                    inputHash: preview.inputHash,
                     operationKey
                 }),
                 parameters = {organizationPartyId: selection.organizationPartyId, previewId: preview.previewId},

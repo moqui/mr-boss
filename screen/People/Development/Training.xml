@@ -202,7 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <render-mode>
                                         <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stateColors[state] || 'grey-8'}">${
                                     WebUtilities.encodeHtml(stateText)}</q-chip>${myStatusText ? '<q-chip dense square class="q-ma-none q-ml-xs m-tonal text-' +
-                                    (myStatusEnumId == 'PtsEnrolled' || myStatusEnumId == 'PtsCompleted' ? 'positive' : 'grey-8') + '">' +
+                                    (myStatusId == 'PtsEnrolled' || myStatusId == 'PtsCompleted' ? 'positive' : 'grey-8') + '">' +
                                     WebUtilities.encodeHtml('You: ' + myStatusText) + '</q-chip>' : ''}${isTrainer ? '<q-chip dense square class="q-ma-none q-ml-xs m-tonal text-primary">You train</q-chip>' : ''}]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stateText + (myStatusText ? " · You: " + myStatusText : "") + (isTrainer ? " · You train" : "")})}]]></text>
                                         <text type="html">${stateText}${myStatusText ? ' · You: ' + myStatusText : ''}${isTrainer ? ' · You train' : ''}</text>

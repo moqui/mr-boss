@@ -3,7 +3,7 @@
 const CATALOG = "ironstone.products.CatalogServices."
 
 // Entity reads: every Products script checks access itself, before any value reaches a response.
-const {find, one, rows, map} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {find, one, rows, map, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // The rows whose field is one of the values, in one query.
 function rowsIn(entityName, fieldName, values, conditions) {
     const distinct = [...new Set((values || []).filter(value => value != null && value !== ""))]
@@ -98,4 +98,4 @@ function forCall(appRoot) {
     return {route, call, access, readableProduct, visibleProductIds}
 }
 
-;({find, one, rows, rowsIn, map, ms, dateText, blankToNull, ids, page, enumOptions, forCall})
+;({find, one, rows, rowsIn, map, ms, dateText, blankToNull, ids, page, enumOptions, statusText, forCall})

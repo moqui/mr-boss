@@ -368,7 +368,7 @@ feature("a store whose recovery sender is the cart automation sends one recovery
                 productStoreId: store,
                 currencyUomId: "USD",
                 customerPartyId: state.sam,
-                capabilityDigest: ec.user.singleUseCodeHash(orderId + "-capability"),
+                capabilityHash: ec.user.singleUseCodeHash(orderId + "-capability"),
                 lastActivityDate: new Date(Date.now() - 180 * 60000),
                 expireDate: new Date(Date.now() + 30 * dayMs),
                 createdDate: ec.user.nowTimestamp

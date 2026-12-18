@@ -44,7 +44,12 @@ spec({
             channelEnumId: "MdcEmail",
             statusId: "CsCompleted",
             releasedDate: ago(3),
-            preparedRevision: 1
+            campaignSendPreparationId: prefix + "_PREP"
+        })
+        make("mantle.marketing.campaign.CampaignSendPreparation", {
+            campaignSendPreparationId: prefix + "_PREP",
+            campaignSendId: prefix + "_SEND",
+            sendRevision: 1
         })
         for (const [n, state, receipt, tracked] of [
             ["1", "MdsSent", "MdrDelivered", "Y"],
@@ -58,7 +63,7 @@ spec({
                 recipientPartyId: n === "1" ? ids.acceptedPartyId : ids.legacyPartyId,
                 channelEnumId: "MdcEmail",
                 organizationPartyId: ids.organizationId,
-                stateEnumId: state,
+                statusId: state,
                 receiptEnumId: receipt,
                 createdDate: ago(3),
                 sentDate: state === "MdsSent" ? ago(3) : null
@@ -66,7 +71,7 @@ spec({
             make("mantle.marketing.campaign.CampaignRecipient", {
                 campaignRecipientId: prefix + "_R" + n,
                 campaignSendId: prefix + "_SEND",
-                preparedRevision: 1,
+                campaignSendPreparationId: prefix + "_PREP",
                 partyId: n === "1" ? ids.acceptedPartyId : ids.legacyPartyId,
                 channelEnumId: "MdcEmail",
                 tracked,

@@ -604,7 +604,7 @@ PicFailed. `quantityOnHand` is the observation.
 | `record#CountLine` | An observation or a skip with its reason of a line of the count named (another count's: RECORD_UNAVAILABLE), or stock found (`LINE_EXISTS` for stock the snapshot holds); `increment` with an operation key; LINE_REVIEWED for a reviewed line, COUNT_DATE_INVALID outside snapshot..now |
 | `submit#Count` | To review; entry stops |
 | `review#Count`, `recount#Count`, `resolve#CountConflict` | STOCK_COUNT_REVIEW: approve or name the conflict (movements or a move since the snapshot), skip the uncounted; recount re-snapshots; carry posts observed less the balance when counted, with a reason |
-| `post#Count` | STOCK_ADJUST through StockPosting.js: each bucket (an asset, or stock found) in its own transaction (`post#CountLines`), its summed delta once through `change#AssetQuantity` (found: a new asset); `STOCK_MOVED` returns a line to conflict, other failures are named; successes skipped by a later attempt; `lastCountDate` on the location and product facility; complete when every line is posted or skipped. A closed fiscal period refuses the whole post first (PostingGuard.js `fiscal`, the date a Timestamp); each bucket checks again with StockPosting.js's `posting.period` under its lock (F240, F246); the asset's quantity must be its snapshot plus the movements the review saw (STOCK_MOVED); once a line posts the count's date is fixed (DATE_FIXED); `post#CountLines` and `fail#CountLines` are internal to it |
+| `post#Count` | STOCK_ADJUST through StockPosting.js: each bucket (an asset, or stock found) in its own transaction (`post#CountLines`), its summed delta once through `change#AssetQuantity` (found: a new asset); `STOCK_MOVED` returns a line to conflict, other failures are named; successes skipped by a later attempt; `lastCountDate` on the location (a product's at a facility is read from its counts, `ProductLastCount`); complete when every line is posted or skipped. A closed fiscal period refuses the whole post first (PostingGuard.js `fiscal`, the date a Timestamp); each bucket checks again with StockPosting.js's `posting.period` under its lock (F240, F246); the asset's quantity must be its snapshot plus the movements the review saw (STOCK_MOVED); once a line posts the count's date is fixed (DATE_FIXED); `post#CountLines` and `fail#CountLines` are internal to it |
 | `get#Count`, `find#Counts`, `find#CountVariance` | Reads with `facilityIds`; expected quantities only for a count not blind, or a submitted blind one to reviewers and adjusters; values with ACCOUNTING_VIEW; the variance report needs count review or adjust |
 | `find#DueCounts` | Each location or product at the earliest next date of the schedule rows reaching it (periodic, annual, zero confirmation), and the planned ad hoc counts |
 | `request#Count` | Request a count (STOCK_COUNT) and the short-pick recount (`CntSrcShortPick`, STOCK_COUNT or SHIPMENT_PICK; joins an open one) |
@@ -1028,15 +1028,16 @@ Manufacturing's runs and production stock guards (design-manufacturing §12 M2 a
 (PUR-RECEIPT), built in Mantle for every app; Warehouse's context on MaterialIssueReceipt and SubcontractShipmentDetail.
 Manufacturing's own screens and its transition, change, loss and cost services stay Manufacturing's.
 
-**Records** (mr-mantle `entity/ProductionEntities.xml`, seed `data/10-seed/Production.xml`): the run's audit-logged fields on
-WorkEffort (`productionRevision`, `productionMethodDate`, `productionReleaseDate`, `productBomId`, `productionRoutingId`,
-`productStandardCostId`, `demandOrderId`, `demandOrderItemSeqId`, `demandRequirementId`; on an operation child
-`routingOperationWorkEffortId`, `operationSequenceNum`, `workCenterFacilityId`); `mantle.work.production.ProductionRunLine` (a
+**Records** (mr-mantle `entity/work/ProductionEntities.xml`, seed `data/10-seed/Production.xml`): the run's audit-logged
+fields in `mantle.work.production.ProductionRun` (`revision`, `methodDate`, `releaseDate`, `productBomId`,
+`routingWorkEffortId`, `productStandardCostId`, `demandOrderId`, `demandOrderItemSeqId`, `demandRequirementId`) and an
+operation child's in `ProductionOperation` (`routingOperationWorkEffortId`, `sequenceNum`, `workCenterFacilityId`), both by the
+work effort's id, read with it in `WorkEffortAndProduction` and written through `RunRecords.js`; `mantle.work.production.ProductionRunLine` (a
 stable id, role PrlrOutput, PrlrMaterial or PrlrByproduct, product, quantity and unit, `stockQuantity` in the stock unit with the
 exact `conversionFactor`, scrap factor, source `bomItemId` and BOM, the routing operation, the operation child from release,
 `frozenDate`); the CX-PRODUCTION fields `AssetIssuance.productionMaterialLineId`, `AssetReceipt.productionOutputLineId`,
 `operationWorkEffortId` on both and `AssetReceipt.costProvisional`; `mantle.order.purchase.ServiceAcceptance`;
-`WorkEffort.productionMethodRefs` (the BOMs and routings a run was read from). No unrelease transition is seeded: the framework
+`ProductionRunMethod` (the BOMs and routings a run was read from). No unrelease transition is seeded: the framework
 accepts any flow's transition on any WorkEffort, so it comes with Manufacturing's guard (F366). Permissions PRODUCTION_VIEW and PRODUCTION_PLAN
 (15-seed-initial/Access.xml, ADMIN; Manufacturing P1 grants them).
 

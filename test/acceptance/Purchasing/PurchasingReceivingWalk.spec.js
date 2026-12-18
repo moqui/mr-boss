@@ -46,7 +46,7 @@ spec({
                 invoke("create#mantle.facility.WarehousePolicy", {
                     organizationPartyId: ids.organizationId,
                     policyType: "tracking",
-                    facilityId: "_NA_",
+                    facilityId: null,
                     productId: product.productId,
                     fromDate: "2026-01-01 00:00:00",
                     inspectionRequired: "Y",

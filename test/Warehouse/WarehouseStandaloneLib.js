@@ -196,10 +196,10 @@ function setup() {
         description: "P18 secret rule", productId: PRODUCT, toLocationSeqId: "PICK1", priority: 1, fromDate: since})
     // receipts go to quarantine for inspection (receipt step 3), and the gasket needs one
     store("mantle.facility.WarehousePolicy", {warehousePolicyId: "BOSS_P18_OPERATION", organizationPartyId: ORG,
-        policyType: "operation", facilityId: FACILITY, productId: "_NA_", fromDate: since, receiptSteps: 3,
+        policyType: "operation", facilityId: FACILITY, productId: null, fromDate: since, receiptSteps: 3,
         receivingLocationSeqId: "RECV", quarantineLocationSeqId: "QUAR"})
     store("mantle.facility.WarehousePolicy", {warehousePolicyId: "BOSS_P18_TRACKING", organizationPartyId: ORG,
-        policyType: "tracking", facilityId: "_NA_", productId: PRODUCT, fromDate: since, inspectionRequired: "Y"})
+        policyType: "tracking", facilityId: null, productId: PRODUCT, fromDate: since, inspectionRequired: "Y"})
     ec.artifactExecution.enableAuthz()
 }
 // Receive to ship by the organization's users, each step by the user of its capability: the receipt through Receive's

@@ -606,7 +606,7 @@ const choiceSources = {
         if (type === "SdtPage") return choiceSources.sitePages(userScope, term, selected, p)
         if (type === "SdtMount")
             return rows("mantle.public.PublicSiteApp", {siteId: p.siteId})
-                .filter(row => row.enabled === "Y")
+                .filter(row => row.disabled !== "Y")
                 .map(row => ({value: row.appMountId, label: row.appCode + " (" + row.pathPrefix + ")"}))
         return []
     }

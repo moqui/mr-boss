@@ -73,7 +73,7 @@ feature(
                 return result
             })
             const revision = Number(
-                ec.entity.find("mantle.request.Request").condition("requestId", made.requestId).disableAuthz().one().claimRevision
+                ec.entity.find("mantle.request.support.WarrantyClaim").condition("requestId", made.requestId).disableAuthz().one().revision
             )
             return {
                 unlinked,
@@ -152,10 +152,10 @@ feature("a chargeable decision for an organization with no accounting currency i
         const decide = parameters =>
             asUser(users.agent, () => {
                 const claimRevision = ec.entity
-                    .find("mantle.request.Request")
+                    .find("mantle.request.support.WarrantyClaim")
                     .condition("requestId", state.requestId)
                     .disableAuthz()
-                    .one().claimRevision
+                    .one().revision
                 const posted = ec.screen
                     .makeTest()
                     .rootScreen("component://webroot/screen/webroot.xml")

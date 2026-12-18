@@ -30,7 +30,7 @@ function scopeFor(parameters) {
                     .singleUseCodeHash(
                         p.operationKey +
                             "|" +
-                            p.inputFingerprint +
+                            p.inputHash +
                             "|" +
                             imported.appliedCount +
                             "|" +

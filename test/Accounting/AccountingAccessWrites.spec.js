@@ -60,7 +60,7 @@ feature(
                 invoiceId: "BOSS_ACCT_BILL_FREIGHT",
                 invoiceItemSeqId: "01",
                 assetReceiptIds: "_NA_",
-                inputFingerprint: "stale",
+                inputHash: "stale",
                 operationKey: "ACCESS-P13",
                 changeReason: "Access spec"
             }

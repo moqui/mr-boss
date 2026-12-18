@@ -32,9 +32,17 @@ const views = {
     held: {label: ec.l10n.localize("On hold"), statuses: ["OrderHold"]},
     closed: {label: ec.l10n.localize("Closed"), statuses: closedStatuses},
     // P6: an order with an accepted receipt no bill covers yet (the receipt names no bill)
-    unbilled: {label: ec.l10n.localize("Received, not billed"), statuses: openStatuses.concat(["OrderCompleted"]), unbilledReceipts: true},
+    unbilled: {
+        label: ec.l10n.localize("Received, not billed"),
+        statuses: openStatuses.concat(["OrderCompleted"]),
+        unbilledReceipts: true
+    },
     // P7: the drop-ship orders whose supplier's delivery is still to be confirmed (open, with a line linked to a customer line)
-    dropship: {label: ec.l10n.localize("Drop-ship, delivery pending"), statuses: ["OrderPlaced"].concat(openStatuses), dropShip: true}
+    dropship: {
+        label: ec.l10n.localize("Drop-ship, delivery pending"),
+        statuses: ["OrderPlaced"].concat(openStatuses),
+        dropShip: true
+    }
 }
 const statusColors = {
     OrderOpen: "grey-8",
@@ -88,6 +96,17 @@ function purchaseFind(buyers) {
     )
 }
 
+// The orders of the newest 500 of a find's lines by a date: an id's order is not the orders' order once the ids grow a digit.
+function newestOrderIds(query, dateField) {
+    const lines = Array.from(
+        query
+            .selectField("orderId," + dateField)
+            .orderBy("-" + dateField + ",-orderId")
+            .limit(2500)
+            .list()
+    )
+    return [...new Set(lines.map(row => row.orderId))].slice(0, 500)
+}
 // ===== the list =====
 // find#PurchaseOrders: one page of the purchase orders of the user's organizations, by view, supplier, status, facility and
 // text, newest first, each with its supplier, due date, total, ordered and received quantities, billed and balance.
@@ -96,7 +115,8 @@ function findOrders(p) {
     if (!userScope.capabilities.listRead) denied("PERMISSION_DENIED", ec.l10n.localize("Purchase orders are not available"))
     let buyers = buyerIdsOf(userScope)
     if (!blank(p.organizationPartyId)) {
-        if (!purchasing.owns(userScope, p.organizationPartyId)) denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
+        if (!purchasing.owns(userScope, p.organizationPartyId))
+            denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
         buyers = [String(p.organizationPartyId)]
     }
     const factory = ec.entity.conditionFactory
@@ -106,29 +126,17 @@ function findOrders(p) {
         : null
     // P6: the orders of the buyers' accepted receipts that name no bill (the newest 500)
     const unbilled = view?.unbilledReceipts
-        ? Array.from(
+        ? newestOrderIds(
               find("mantle.product.receipt.AssetReceipt")
                   .condition("invoiceId", "is-null", null)
                   .condition("orderId", "is-not-null", null)
-                  .condition("quantityAccepted", "greater", 0)
-                  .selectField("orderId")
-                  .distinct(true)
-                  .orderBy("-orderId")
-                  .limit(500)
-                  .list()
-          ).map(row => row.orderId)
+                  .condition("quantityAccepted", "greater", 0),
+              "receivedDate"
+          )
         : []
     // P7: the orders with a drop-ship line (OrderItem.salesOrderId), the newest 500
     const dropShipIds = view?.dropShip
-        ? Array.from(
-              find(ITEM)
-                  .condition("salesOrderId", "is-not-null", null)
-                  .selectField("orderId")
-                  .distinct(true)
-                  .orderBy("-orderId")
-                  .limit(500)
-                  .list()
-          ).map(row => row.orderId)
+        ? newestOrderIds(find(ITEM).condition("salesOrderId", "is-not-null", null), "lastUpdatedStamp")
         : null
     // a find for the count and another for the page (a find is used once)
     const build = () => {
@@ -260,9 +268,13 @@ function auditRows(logs, showAmounts) {
         whatText:
             (row.changedEntityName === ITEM ? "Line " + row.pkSecondaryValue + " " : "") + fieldLabels[row.changedFieldName],
         fromText:
-            row.changedFieldName === "unitAmount" && !showAmounts ? ec.l10n.localize("Withheld") : valueOf(row.changedFieldName, row.oldValueText),
+            row.changedFieldName === "unitAmount" && !showAmounts
+                ? ec.l10n.localize("Withheld")
+                : valueOf(row.changedFieldName, row.oldValueText),
         toText:
-            row.changedFieldName === "unitAmount" && !showAmounts ? ec.l10n.localize("Withheld") : valueOf(row.changedFieldName, row.newValueText),
+            row.changedFieldName === "unitAmount" && !showAmounts
+                ? ec.l10n.localize("Withheld")
+                : valueOf(row.changedFieldName, row.newValueText),
         byText: users[row.changedByUserId] || ""
     }))
 }
@@ -319,6 +331,7 @@ function detail(p) {
         const open = dec(item.quantity).subtract(done)
         return {
             orderItemSeqId: item.orderItemSeqId,
+            lastUpdatedStamp: item.lastUpdatedStamp,
             productId: item.productId || "",
             productText: product ? (product.pseudoId || product.productId) + " · " + (product.productName || "") : "",
             // the description when it says more than the product's name (create#OrderItem copies the name)
@@ -337,7 +350,9 @@ function detail(p) {
             openText: quantityText(open.compare(0) > 0 ? open : 0),
             unitAmount: showAmounts ? item.unitAmount : null,
             priceText: showAmounts ? money(item.unitAmount, currency) : ec.l10n.localize("Withheld"),
-            amountText: showAmounts ? money(dec(item.quantity).multiply(dec(item.unitAmount)), currency) : ec.l10n.localize("Withheld"),
+            amountText: showAmounts
+                ? money(dec(item.quantity).multiply(dec(item.unitAmount)), currency)
+                : ec.l10n.localize("Withheld"),
             requiredText: item.requiredByDate ? lib.dateText(item.requiredByDate) : "",
             requiredByDate: item.requiredByDate || null,
             costCenterId: item.costCenterId || "",
@@ -446,6 +461,8 @@ function detail(p) {
             estimatedDeliveryDate: part.estimatedDeliveryDate ? lib.dateText(part.estimatedDeliveryDate) : "",
             settlementTermId: part.settlementTermId || "",
             tradeTermEnumId: part.tradeTermEnumId || "",
+            // the part's, which the draft's edit form sends back (update#PurchaseOrder)
+            lastUpdatedStamp: part.lastUpdatedStamp,
             termsText: [
                 part.estimatedDeliveryDate ? "Delivery by " + lib.dateText(part.estimatedDeliveryDate) : "",
                 part.settlementTermId
@@ -509,8 +526,10 @@ function bulk(p) {
     const action = String(p.action || "")
     if (!["approve", "close"].includes(action)) denied("ACTION_INVALID", ec.l10n.localize("Choose approve or close"))
     const orderIds = [...new Set(Array.from(p.orderIds || []).map(String))].filter(Boolean)
-    if (!orderIds.length || orderIds.length > 100) denied("SELECTION_INVALID", ec.l10n.localize("Select between one and 100 purchase orders"))
-    if (action === "close" && blank(p.reason)) denied("REASON_REQUIRED", ec.l10n.localize("Give a reason for closing the remainders"))
+    if (!orderIds.length || orderIds.length > 100)
+        denied("SELECTION_INVALID", ec.l10n.localize("Select between one and 100 purchase orders"))
+    if (action === "close" && blank(p.reason))
+        denied("REASON_REQUIRED", ec.l10n.localize("Give a reason for closing the remainders"))
     const results = []
     for (const orderId of orderIds) {
         ec.message.pushErrors()

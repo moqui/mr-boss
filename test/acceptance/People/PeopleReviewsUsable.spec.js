@@ -112,7 +112,7 @@ feature("Tomas submits his self assessment from his reviews; Hannah keeps a priv
         self.status == 302 && self.errors == "" && note.status == 302 && note.errors == ""
         managerDetail.output.includes("I opened the store alone on Sundays") && managerDetail.output.includes(NOTE)
         assessed.status == 302 && assessed.errors == "" && finalized.status == 302 && finalized.errors == ""
-        review.statusEnumId == "PrvApproval"
+        review.statusId == "PrvApproval"
     }
 })
 
@@ -161,7 +161,7 @@ feature("the HR officer approves it; Hannah releases it; Tomas reads and prints 
             tomasDetail.output.includes("Frequently exceeds")
         !tomasDetail.output.includes(NOTE)
         print.status == 200 && print.output.includes("Reliable and calm") && !print.output.includes(NOTE)
-        acknowledged.status == 302 && acknowledged.errors == "" && review.statusEnumId == "PrvAcknowledged"
+        acknowledged.status == 302 && acknowledged.errors == "" && review.statusId == "PrvAcknowledged"
         goal.status == 302 && goal.errors == "" && goals.some(row => row.title == "Lead the Sunday shift")
     }
 })

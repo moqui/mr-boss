@@ -563,11 +563,11 @@ const choiceSources = {
     // P2: the operation templates and the other routings' operations a routing may copy (not archived templates)
     operationSources: (userScope, term, selected, p) => {
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.work.effort.WorkEffort", {purposeEnumId: "WepRoutingTask"}).condition(
+        let query = find("mantle.work.method.WorkEffortAndMethod", {purposeEnumId: "WepRoutingTask"}).condition(
             factory.makeCondition(
                 [
-                    factory.makeCondition("methodArchived", "is-null", null),
-                    factory.makeCondition("methodArchived", "equals", "N")
+                    factory.makeCondition("archived", "is-null", null),
+                    factory.makeCondition("archived", "equals", "N")
                 ],
                 "or"
             )
@@ -596,7 +596,7 @@ const choiceSources = {
         const label = row =>
             (row.workEffortName || row.workEffortId) + (row.parentWorkEffortId ? " · " + row.parentWorkEffortId : " · template")
         const options = Array.from(query.orderBy("workEffortName").limit(choiceLimit).list())
-            .filter(row => row.methodRemoved !== "Y")
+            .filter(row => row.removed !== "Y")
             .map(row => ({value: row.workEffortId, label: label(row)}))
         if (selected && !options.some(option => option.value === selected)) {
             const row = one("mantle.work.effort.WorkEffort", {workEffortId: selected})

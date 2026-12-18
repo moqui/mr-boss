@@ -60,7 +60,7 @@ feature("dated cost demonstration approvals store their PDF through the owner se
                     expectedRevision: d.estimateRevision,
                     changeReason: "Approved demonstration standard"
                 })
-            a.standardCost.state == "approved"
+            a.standardCost.statusId == "PscApproved"
             toDecimal(a.standardCost.unitCost).compare("6.25") === 0
         })
         const draft = as("catalog.cost.estimate", () => {

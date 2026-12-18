@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.cancel#Registration" out-map="cancelled"
                     in-map="{registrationId:registrationId, expectedRevision:expectedRevision, reason:reason, refundPercent:(refundPercent || null)}"/>
-            <if condition="!ec.message.hasError()"><message type="success">${cancelled.refundStatusEnumId == 'ErfRequested' ? 'Registration cancelled; its refund (' + cancelled.refundPercent + '%) is handed to Accounting' : 'Registration cancelled'}</message></if>
+            <if condition="!ec.message.hasError()"><message type="success">${cancelled.refundStatusId == 'ErfRequested' ? 'Registration cancelled; its refund (' + cancelled.refundPercent + '%) is handed to Accounting' : 'Registration cancelled'}</message></if>
         </actions>
         <default-response url="."><parameter name="registrationId"/></default-response>
         <error-response url="."/>

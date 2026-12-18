@@ -117,20 +117,20 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.support.ServiceLevelPolicy serviceLevelPolicyId="BOSS_CS_SLA_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL"
             policyName="Retail standard" holdPauses="N" maxPauseMinutes="4800" reopenEnumId="SrpNewEpisode" fromDate="0"/>
     <mantle.request.support.ServiceLevelTarget serviceLevelTargetId="BOSS_CS_SLT_RETAIL_U" serviceLevelPolicyId="BOSS_CS_SLA_RETAIL"
-            priorityBandEnumId="CpbUrgent" firstResponseMinutes="60" resolutionMinutes="480" warningMinutes="15" fromDate="0"/>
+            priorityBandEnumId="CpbUrgent" firstResponseMinutes="60" resolutionMinutes="480" warningMinutes="15"/>
     <mantle.request.support.ServiceLevelTarget serviceLevelTargetId="BOSS_CS_SLT_RETAIL_H" serviceLevelPolicyId="BOSS_CS_SLA_RETAIL"
-            priorityBandEnumId="CpbHigh" firstResponseMinutes="120" resolutionMinutes="960" warningMinutes="30" fromDate="0"/>
+            priorityBandEnumId="CpbHigh" firstResponseMinutes="120" resolutionMinutes="960" warningMinutes="30"/>
     <mantle.request.support.ServiceLevelTarget serviceLevelTargetId="BOSS_CS_SLT_RETAIL_N" serviceLevelPolicyId="BOSS_CS_SLA_RETAIL"
-            priorityBandEnumId="CpbNormal" firstResponseMinutes="240" resolutionMinutes="1440" warningMinutes="60" fromDate="0"/>
+            priorityBandEnumId="CpbNormal" firstResponseMinutes="240" resolutionMinutes="1440" warningMinutes="60"/>
     <mantle.request.support.ServiceLevelTarget serviceLevelTargetId="BOSS_CS_SLT_RETAIL_L" serviceLevelPolicyId="BOSS_CS_SLA_RETAIL"
-            priorityBandEnumId="CpbLow" firstResponseMinutes="480" resolutionMinutes="2400" warningMinutes="120" fromDate="0"/>
+            priorityBandEnumId="CpbLow" firstResponseMinutes="480" resolutionMinutes="2400" warningMinutes="120"/>
     <mantle.request.support.ServiceLevelPolicy serviceLevelPolicyId="BOSS_CS_SLA_PRIVACY" organizationPartyId="ORG_ZIZI_RETAIL"
             policyName="Privacy requests" requestCategoryId="BOSS_CS_Q_PRIVACY" timeZone="America/Chicago" holdPauses="N"
             reopenEnumId="SrpNewEpisode" fromDate="0"/>
     <mantle.request.support.ServiceLevelTarget serviceLevelTargetId="BOSS_CS_SLT_PRIVACY_H" serviceLevelPolicyId="BOSS_CS_SLA_PRIVACY"
-            priorityBandEnumId="CpbHigh" firstResponseMinutes="1440" resolutionMinutes="43200" warningMinutes="240" fromDate="0"/>
+            priorityBandEnumId="CpbHigh" firstResponseMinutes="1440" resolutionMinutes="43200" warningMinutes="240"/>
     <mantle.request.support.ServiceLevelTarget serviceLevelTargetId="BOSS_CS_SLT_PRIVACY_N" serviceLevelPolicyId="BOSS_CS_SLA_PRIVACY"
-            priorityBandEnumId="CpbNormal" firstResponseMinutes="1440" resolutionMinutes="43200" warningMinutes="240" fromDate="0"/>
+            priorityBandEnumId="CpbNormal" firstResponseMinutes="1440" resolutionMinutes="43200" warningMinutes="240"/>
 
     <!-- P7: Ziziwork Retail's "Defective product" case template on the Support queue (impl-customer-service P7, CS-TEMPLATES): a
         dated DbForm whose serial number shows and is required when the product is equipment (the demo thermostat), with the

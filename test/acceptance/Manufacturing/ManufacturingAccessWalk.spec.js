@@ -548,7 +548,7 @@ feature("without financial read no cost shows, and the cost close and Accounting
                 run(username, "mantle.ledger.ProductionCostServices.post#CostClose", {
                     operationKey: key(),
                     workEffortId: p17.runId,
-                    inputFingerprint: "x"
+                    inputHash: "x"
                 }).error,
                 run(username, "ironstone.accounting.ProductionCostServices.find#CostCloseQueue", {organizationPartyId: ORG}).error
             ]

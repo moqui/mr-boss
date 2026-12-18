@@ -19,6 +19,19 @@ function post(path, parameters) {
     ec.message.clearErrors()
     return {status: result.status, errors}
 }
+// what the send was last prepared as: its audience counts are of the preparation
+const preparationOf = id =>
+    system(
+        () =>
+            Array.from(
+                ec.entity
+                    .find(SEND + "Preparation")
+                    .condition("campaignSendId", id)
+                    .orderBy("-preparedDate")
+                    .limit(1)
+                    .list()
+            )[0]
+    )
 const sendRow = id => system(() => ec.entity.find(SEND).condition("campaignSendId", id).one())
 const revision = id => entityLib.ms(sendRow(id).lastUpdatedStamp)
 // the send's approvals (the one approval model, kind MakSend)
@@ -137,20 +150,20 @@ feature("the author tests the send to an allowed address, prepares it and asks f
         )
         const message = Array.from(capture.getMessages()).find(m => Array.from(m.toList || []).includes(testAddress)) || {}
         const prepared = asUser(users.author, () =>
-            post("Sends/SendDetail/prepareSend", {campaignSendId: sendId, expectedRevision: revision(sendId), resultDigest: ""})
+            post("Sends/SendDetail/prepareSend", {campaignSendId: sendId, expectedRevision: revision(sendId), resultHash: ""})
         )
         const asked = asUser(users.author, () =>
             post("Sends/SendDetail/requestSendApproval", {campaignSendId: sendId, targetRevision: sendRow(sendId).sendRevision})
         )
-        return {outside, tested, message, prepared, asked, row: sendRow(sendId)}
+        return {outside, tested, message, prepared, asked, preparation: preparationOf(sendId), row: sendRow(sendId)}
     },
-    then({outside, tested, message, prepared, asked, row}) {
+    then({outside, tested, message, prepared, asked, preparation, row}) {
         outside.errors.includes("TEST_ADDRESS_NOT_ALLOWED")
         tested.errors == ""
         String(message.subject).startsWith("[TEST] Garden news for Alex")
         String(message.body).includes("TEST: not sent to the audience")
         prepared.errors == ""
-        row.eligibleCount == 1
+        preparation.eligibleCount == 1
         asked.errors == ""
         row.statusId == "CsAwaitingApproval"
     }

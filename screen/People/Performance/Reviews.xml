@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="todoText"><default-field title="To do"><display/></default-field></field>
                             <field name="statusText">
                                 <default-field title="State">
-                                    <status-chip text="${statusText}" color="${stateColors[statusEnumId] || 'grey-8'}"/>
+                                    <status-chip text="${statusText}" color="${stateColors[statusId] || 'grey-8'}"/>
                                 </default-field>
                             </field>
                             <columns type="mobile">

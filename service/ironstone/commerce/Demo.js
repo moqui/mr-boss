@@ -70,23 +70,15 @@ function ensureSite(site) {
         ["billing", site.organizationPartyId],
         ["support", site.organizationPartyId]
     ])
-        createOnce(
-            "mantle.public.PublicSiteApp",
-            {siteId, appMountId: app},
-            {appCode: app, pathPrefix: "/" + app, enabled: "Y", targetId}
-        )
+        createOnce("mantle.public.PublicSiteApp", {siteId, appMountId: app}, {appCode: app, pathPrefix: "/" + app, targetId})
     // the Shop mount (Shop P1, F-SP1-3): ZIZI_SHOP's at its root, ZIZI_DIGITAL's at /shop, each targeting its store
     createOnce(
         "mantle.public.PublicSiteApp",
         {siteId, appMountId: "shop"},
-        {appCode: "shop", pathPrefix: site.shopPath, enabled: "Y", targetId: site.productStoreId}
+        {appCode: "shop", pathPrefix: site.shopPath, targetId: site.productStoreId}
     )
     if (site.forum)
-        createOnce(
-            "mantle.public.PublicSiteApp",
-            {siteId, appMountId: "forum"},
-            {appCode: "forum", pathPrefix: "/forum", enabled: "Y"}
-        )
+        createOnce("mantle.public.PublicSiteApp", {siteId, appMountId: "forum"}, {appCode: "forum", pathPrefix: "/forum"})
 }
 
 // P4: ZIZI_SHOP's returns policy page, published, and its main menu linking the page and the office category
@@ -173,13 +165,13 @@ function ensureTheme() {
         sectionId: "main",
         settings: {showSku: true}
     })
-    const {ok, diagnostics, validationDigest} = call(service + "validate#Theme", {themeId})
+    const {ok, diagnostics, validationHash} = call(service + "validate#Theme", {themeId})
     if (!ok) throw new Error("Ziziwork theme validation failed: " + JSON.stringify(diagnostics))
     call(service + "publish#Theme", {
         themeId,
         siteId,
         expectedActiveRevision: 0,
-        validationDigest,
+        validationHash,
         operationKey: "demo-theme-" + themeId
     })
 }
@@ -274,13 +266,17 @@ function ensurePaidCategory() {
     // a database loaded before P15 bound the resource to the whole site (Shop F107); a bound resource keeps its scope, so the
     // demo moves its own binding while no subscriber's grant names it yet
     else if (
-        binding.targetType === "site" &&
-        !lib.rows("mantle.public.PublicAccessGrant", {siteId, targetType: "site", sourceType: "subscription"}).length
+        binding.targetRecordEntityName === "mantle.public.PublicSite" &&
+        !lib.rows("mantle.public.PublicAccessGrant", {
+            siteId,
+            targetRecordEntityName: "mantle.public.PublicSite",
+            sourceKindCode: "subscription"
+        }).length
     )
         call("update#mantle.public.PublicSubscriptionBinding", {
             subscriptionResourceId,
-            targetType: "category",
-            targetId: category.contactListId
+            targetRecordEntityName: "mantle.marketing.contact.ContactList",
+            targetRecordId: category.contactListId
         })
 }
 function ensureSubscriptionOffer() {

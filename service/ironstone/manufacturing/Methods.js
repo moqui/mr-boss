@@ -205,7 +205,7 @@ function templateList(p) {
             Object.assign({}, row, {
                 fromText: dateText(row.fromDate, "yyyy-MM-dd HH:mm"),
                 thruText: row.thruDate ? dateText(row.thruDate, "yyyy-MM-dd HH:mm") : "",
-                checksumText: String(row.contentChecksum || "").slice(0, 12)
+                checksumText: String(row.contentHash || "").slice(0, 12)
             })
         )
     }

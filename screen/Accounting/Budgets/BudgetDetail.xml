@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <econdition field-name="subTimePeriodId" operator="is-null"/></entity-find>
                 <service-call name="mantle.other.BudgetServices.store#BudgetItem"
                         in-map="{budgetId:budgetId, budgetItemSeqId:mainItems[0]?.budgetItemSeqId, glAccountId:glAccountId,
-                            amount:amountMain}"/>
+                            amount:amountMain, lastUpdatedStamp:(mainItems[0] ? itemLastUpdatedStamp : null) || null}"/>
             </else-if><else>
                 <return error="true" message="This budget's amounts cannot be changed"/>
             </else></if>
@@ -421,6 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             width="760"
                                             condition="canChangeAmounts">
                                         <form-single name="AccountAmounts" transition="saveAccount">
+                                            <field name="itemLastUpdatedStamp"><default-field><hidden/></default-field></field>
                                             <field name="organizationPartyId" from="organizationPartyId">
                                                 <default-field>
                                                     <hidden/>

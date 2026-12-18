@@ -124,7 +124,7 @@ function seller(key, approvalOn) {
             appMountId: "marketing",
             appCode: "marketing",
             pathPrefix: "/marketing",
-            enabled: "Y",
+            disabled: "N",
             targetId: org
         })
         mantle.make("moqui.basic.email.EmailAccount", {
@@ -149,7 +149,7 @@ function seller(key, approvalOn) {
             organizationPartyId: org,
             paymentGatewayConfigId: prefix + "_HOSTED",
             fromDate: 0,
-            isEnabled: "Y"
+            disabled: "N"
         })
         mantle.make("mantle.product.Product", {
             productId: prefix + "_SEAT_" + key,
@@ -346,7 +346,7 @@ feature(
         },
         then(r) {
             r.cancelled.errors == ""
-            r.after.statusId == "EvrCancelled" && ["ErfRequested", "ErfRefunded"].includes(r.after.refundStatusEnumId)
+            r.after.statusId == "EvrCancelled" && ["ErfRequested", "ErfRefunded"].includes(r.after.refundStatusId)
             r.offered.statusId == "EvrHeld"
             r.page.registration.state == "cancelled" && r.page.registration.places[0].refundText != ""
         }

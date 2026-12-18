@@ -78,7 +78,8 @@ function requireLists(userScope) {
 function rfqsInScope(userScope, p = {}) {
     let buyers = buyerIdsOf(userScope)
     if (!blank(p.organizationPartyId)) {
-        if (!purchasing.owns(userScope, p.organizationPartyId)) denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
+        if (!purchasing.owns(userScope, p.organizationPartyId))
+            denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
         buyers = [String(p.organizationPartyId)]
     }
     const factory = ec.entity.conditionFactory
@@ -134,7 +135,13 @@ function invitationRows(requestId, revision, can) {
             statusColor: quoteColors[invitation.order.statusId] || "grey-8",
             sentText: sentAt ? dateText(sentAt) : ec.l10n.localize("Not sent"),
             wasSent: !!sentAt,
-            sendState: !live ? "" : !sentAt ? ec.l10n.localize("Not sent") : sentAt < revision ? ec.l10n.localize("Changed since sent") : ec.l10n.localize("Sent"),
+            sendState: !live
+                ? ""
+                : !sentAt
+                  ? ec.l10n.localize("Not sent")
+                  : sentAt < revision
+                    ? ec.l10n.localize("Changed since sent")
+                    : ec.l10n.localize("Sent"),
             needsSend: live && (sentAt ?? -1) < revision,
             proposed: invitation.order.statusId === "OrderProposed",
             receivedText: part.otherPartyOrderDate ? dateText(part.otherPartyOrderDate) : "",
@@ -199,7 +206,11 @@ function findRfqs(p) {
                 : ""
         })
     }
-    if (truncated) ec.message.addMessage(ec.resource.expand("Only the newest ${count} RFQs were read; narrow the filters", "", {count: readLimit}), "warning")
+    if (truncated)
+        ec.message.addMessage(
+            ec.resource.expand("Only the newest ${count} RFQs were read; narrow the filters", "", {count: readLimit}),
+            "warning"
+        )
     return Object.assign({viewLabel: definition.label, view}, lib.pageList(rowsOut, p, "rfqRows"))
 }
 
@@ -234,8 +245,13 @@ function rfqDetail(p) {
     const invitations = invitationRows(rfq.requestId, revision, can)
     const closed = ["ReqCompleted", "ReqCancelled"].includes(request.statusId)
     const facility = request.facilityId ? one("mantle.facility.Facility", {facilityId: request.facilityId}) : null
-    const published = Array.from(ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
-        .find("mantle.request.Request", rfq.requestId).condition("contentTypeEnumId", "RqCntRfqPublished").list())
+    const published = Array.from(
+        ec.resource
+            .script("component://mr-mantle/service/mantle/record/RecordContent.js")
+            .find("mantle.request.Request", rfq.requestId)
+            .condition("contentTypeEnumId", "RqCntRfqPublished")
+            .list()
+    )
         .sort((a, b) => ms(b.contentDate) - ms(a.contentDate))
         .map(row => ({
             requestContentId: row.recordContentId,
@@ -249,6 +265,7 @@ function rfqDetail(p) {
         rfq: {
             requestId: rfq.requestId,
             requestName: request.requestName || rfq.requestId,
+            lastUpdatedStamp: request.lastUpdatedStamp,
             description: request.description || "",
             organizationPartyId: rfq.organizationPartyId,
             organizationName: lib.partyNames([rfq.organizationPartyId])[rfq.organizationPartyId] || rfq.organizationPartyId,
@@ -339,7 +356,8 @@ function findQuotes(p) {
     const definition = quoteViews[view]
     let buyers = buyerIdsOf(userScope)
     if (!blank(p.organizationPartyId)) {
-        if (!purchasing.owns(userScope, p.organizationPartyId)) denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
+        if (!purchasing.owns(userScope, p.organizationPartyId))
+            denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
         buyers = [String(p.organizationPartyId)]
     }
     const factory = ec.entity.conditionFactory
@@ -348,7 +366,7 @@ function findQuotes(p) {
         .condition("customerPartyId", "in", buyers.length ? buyers : ["_NA_"])
         .condition("vendorPartyId", "not-in", internal)
         .condition("statusId", "in", definition.statuses)
-        .orderBy("-orderId")
+        .orderBy("-entryDate,-orderId")
         .limit(readLimit + 1)
     if (!blank(p.vendorPartyId)) query = query.condition("vendorPartyId", String(p.vendorPartyId))
     if (!blank(p.requestId)) {
@@ -399,10 +417,18 @@ function findQuotes(p) {
                 rfqId: rfqIdOf(row.orderId) || "",
                 channelText: enumText(row.salesChannelEnumId),
                 amountText:
-                    row.statusId !== "OrderProposed" ? "" : showAmounts ? money(row.grandTotal, row.currencyUomId) : ec.l10n.localize("Withheld")
+                    row.statusId !== "OrderProposed"
+                        ? ""
+                        : showAmounts
+                          ? money(row.grandTotal, row.currencyUomId)
+                          : ec.l10n.localize("Withheld")
             }
         })
-    if (truncated) ec.message.addMessage(ec.resource.expand("Only the newest ${count} quotes were read; narrow the filters", "", {count: readLimit}), "warning")
+    if (truncated)
+        ec.message.addMessage(
+            ec.resource.expand("Only the newest ${count} quotes were read; narrow the filters", "", {count: readLimit}),
+            "warning"
+        )
     return Object.assign({viewLabel: definition.label, view}, lib.pageList(rowsOut, p, "quoteRows"))
 }
 // get#SupplierQuote: QuoteDetail's read of a quote the user may work with: its header and terms, lines with each one's price
@@ -538,6 +564,7 @@ function quoteDetail(p) {
             expired,
             awarded,
             reference: part.otherPartyOrderId || "",
+            lastUpdatedStamp: part.lastUpdatedStamp,
             quoteDateText: dateText(part.otherPartyOrderDate),
             validFromDate: part.validFromDate,
             validThruDate: part.validThruDate,

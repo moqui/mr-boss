@@ -774,7 +774,7 @@ feature("Mantle's sales services, called as the user, read and change nothing of
                 quoteLines: rows("mantle.order.OrderItem", {orderId: s.quoteId}).length,
                 rfqLines: rows("mantle.request.RequestItem", {requestId: s.requestId}).length,
                 holds: rows("mantle.order.OrderHoldReason", {orderId: s.orderId}).length,
-                changes: rows(REQUEST, {orderId: s.orderId, requestTypeEnumId: "RqtOrderChange"}).length
+                changes: rows("mantle.order.RequestAndOrderChange", {orderId: s.orderId, requestTypeEnumId: "RqtOrderChange"}).length
             }
             for (const viewer of Object.keys(forbidden[s.name])) {
                 const kinds = forbidden[s.name][viewer]
@@ -869,7 +869,7 @@ feature("Mantle's sales services, called as the user, read and change nothing of
                 quoteLines: rows("mantle.order.OrderItem", {orderId: s.quoteId}).length,
                 rfqLines: rows("mantle.request.RequestItem", {requestId: s.requestId}).length,
                 holds: rows("mantle.order.OrderHoldReason", {orderId: s.orderId}).length,
-                changes: rows(REQUEST, {orderId: s.orderId, requestTypeEnumId: "RqtOrderChange"}).length
+                changes: rows("mantle.order.RequestAndOrderChange", {orderId: s.orderId, requestTypeEnumId: "RqtOrderChange"}).length
             }
             if (after.deal.statusId !== before.deal.statusId || after.deal.opportunityStageId !== before.deal.opportunityStageId)
                 problems.push(`${s.name}'s deal changed`)

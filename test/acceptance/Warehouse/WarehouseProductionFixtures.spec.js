@@ -36,7 +36,7 @@ feature("the demo run of DEMO_1_1 is created from the released BOM and released 
         const approved = find("mantle.product.cost.ProductStandardCost", {
             productId: "DEMO_1_1",
             organizationPartyId: "ORG_ZIZI_RETAIL",
-            state: "approved"
+            statusId: "PscApproved"
         }).count()
         const withStandard = approved > 0 || pdfAvailable()
         if (!approved && withStandard) {
@@ -63,12 +63,12 @@ feature("the demo run of DEMO_1_1 is created from the released BOM and released 
                     changeReason: "Approved production demo standard"
                 })
             )
-            done.standardCost.state == "approved"
+            done.standardCost.statusId == "PscApproved"
         }
         if (!withStandard) ec.logger.warn("No PDF renderer: the demo run of DEMO_1_1 has no frozen standard")
         const loaded = as("john.doe", () => call("ironstone.warehouse.DemoServices.load#ProductionDemo", {}))
         loaded.skipped == false
-        const run = find("mantle.work.effort.WorkEffort", {workEffortId: loaded.workEffortId}).one()
+        const run = find("mantle.work.production.WorkEffortAndProduction", {workEffortId: loaded.workEffortId}).one()
         run.statusId == "WeApproved"
         run.ownerPartyId == "ORG_ZIZI_RETAIL"
         withStandard ? !!run.productStandardCostId : true

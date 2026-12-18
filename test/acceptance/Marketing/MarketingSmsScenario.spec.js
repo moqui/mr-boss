@@ -236,9 +236,7 @@ feature("a text send to the consenting members shows its segment estimate at app
         recipients.every(r => r.partyId != members[2].partyId)
         // each consenting member's text was handed to the framework (the closed port refuses it, so it waits to be tried again)
         handedOff.length == 2
-        handedOff.every(
-            d => d.channelEnumId == "MdcSms" && d.attemptCount == 1 && ["MdsRetry", "MdsSent"].includes(d.stateEnumId)
-        )
+        handedOff.every(d => d.channelEnumId == "MdcSms" && d.attemptCount == 1 && ["MdsRetry", "MdsSent"].includes(d.statusId))
     }
 })
 

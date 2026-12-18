@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="paymentId"><default-field><hidden/></default-field></field>
                                     <field name="previewId"><default-field><hidden/></default-field></field>
                                     <field name="previewKind"><default-field><hidden/></default-field></field>
-                                    <field name="inputFingerprint"><default-field><hidden/></default-field></field>
+                                    <field name="inputHash"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                     <field name="submit">
                                         <default-field title="">

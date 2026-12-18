@@ -40,7 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
                     'evidenceText', 'changeReason'].filter((name) =&gt; context[name] !== undefined).map((name) =&gt;
                     [name, context[name] === '' ? null : context[name]]))"/>
             <service-call name="mantle.order.SourcingServices.store#SupplierQuote" out-map="stored"
-                    in-map="Object.assign({orderId:orderId, contentFile:(contentFile || null)}, quoteValues)"/>
+                    in-map="Object.assign({orderId:orderId, contentFile:(contentFile || null),
+                        lastUpdatedStamp:(lastUpdatedStamp || null)}, quoteValues)"/>
             <message type="success">Saved quote ${orderId}</message>
         </actions>
         <default-response url="."><parameter name="orderId"/></default-response>
@@ -106,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <script>ec.message.clearErrors()</script>
         <set field="found" from="!!quote"/>
         <if condition="found">
-            <set field="answerValue" from="{orderId:orderId, otherPartyOrderId:quote.reference, validFromDate:quote.validFromDate,
+            <set field="answerValue" from="{orderId:orderId, lastUpdatedStamp:quote.lastUpdatedStamp, otherPartyOrderId:quote.reference, validFromDate:quote.validFromDate,
                     validThruDate:quote.validThruDate, salesChannelEnumId:quote.salesChannelEnumId || 'ScEmail',
                     estimatedDeliveryDate:quote.estimatedDeliveryDate, settlementTermId:quote.settlementTermId,
                     tradeTermEnumId:quote.tradeTermEnumId}"/>
@@ -167,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="primaryAction">
                             <form-single name="QuoteHeaderForm" transition="storeQuote" map="answerValue">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
+                                <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                 <field name="otherPartyOrderId"><default-field title="Their reference"><text-line/></default-field></field>
                                 <field name="validFromDate"><default-field title="Valid from"><date-time type="date"/></default-field></field>
                                 <field name="validThruDate"><default-field title="Valid through"><date-time type="date"/></default-field></field>

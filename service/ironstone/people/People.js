@@ -1428,7 +1428,7 @@ choiceSources.payAdvances = (userScope, term, selected, p) => {
     const employment = one("mantle.party.PartyRelationship", {partyRelationshipId: p.partyRelationshipId})
     if (!employment || !employerIds(userScope).includes(employment.toPartyId)) return []
     const A = "mantle.humanres.expense.EmployeeAdvance"
-    const base = () => find(A).condition({partyRelationshipId: p.partyRelationshipId, statusEnumId: "EasApproved"})
+    const base = () => find(A).condition({partyRelationshipId: p.partyRelationshipId, statusId: "EasApproved"})
     const label = row =>
         [row.employeeAdvanceId, row.purpose, row.requiredDate ? "needed " + lib.calendarDateText(row.requiredDate) : ""]
             .filter(Boolean)

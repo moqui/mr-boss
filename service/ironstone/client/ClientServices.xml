@@ -316,7 +316,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (!(unpaid > 0)) continue
                     due++
                     if (home.invoiceList.length < 6) home.invoiceList.push({invoiceId: row.invoiceId, description: row.description || '',
-                        dueText: row.dueDate ? fmt(row.dueDate) : '', overdue: !!overdue[row.invoiceId],
+                        dueText: row.dueDate ? ec.l10n.format(row.dueDate, 'MMM d, yyyy', null, 'UTC') : '', overdue: !!overdue[row.invoiceId],
                         unpaidText: ec.l10n.formatCurrency(unpaid, row.currencyUomId || 'USD'),
                         url: '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(row.invoiceId)})
                 }

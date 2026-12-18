@@ -120,8 +120,13 @@ feature(
                     amount: "40",
                     amountUomId: invoiceRow(bill).currencyUomId,
                     paymentInstrumentEnumId: "PiCompanyCheck",
-                    statusId: "PmntDelivered",
+                    statusId: "PmntPromised",
                     effectiveDate: ec.user.nowTimestamp
+                })
+                invoke("update#mantle.account.payment.Payment", {
+                    paymentId: payment.paymentId,
+                    statusId: "PmntDelivered",
+                    lastUpdatedStamp: ec.entity.find("mantle.account.payment.Payment").condition("paymentId", payment.paymentId).one().lastUpdatedStamp
                 })
                 invoke("mantle.account.PaymentServices.apply#InvoicePayment", {paymentId: payment.paymentId, invoiceId: bill})
             }))
@@ -197,7 +202,7 @@ feature("Tomas makes a claim on his phone, adds an expense with its receipt phot
         made == "" && state.claim
         page.status == 200 && page.errors == "" && page.output.includes("Trade fair")
         line && read == "" && second == ""
-        submitted == "" && claimRow(state.claim).statusEnumId == "EcsSubmitted"
+        submitted == "" && claimRow(state.claim).statusId == "EcsSubmitted"
         invoiceRow(state.claim).statusId == "InvoiceReceived"
     }
 })
@@ -251,7 +256,7 @@ feature(
             return out
         },
         then({businessOnly, queue, financeApproved, applied, claim, advance, advancesPage}) {
-            businessOnly == "InvoiceReceived" && claimRow(state.claim).statusEnumId == "EcsApproved"
+            businessOnly == "InvoiceReceived" && claimRow(state.claim).statusId == "EcsApproved"
             queue.status == 200 && queue.errors == "" && queue.output.includes(state.claim)
             financeApproved == "" && invoiceRow(state.claim).statusId == "InvoiceApproved"
             applied == ""

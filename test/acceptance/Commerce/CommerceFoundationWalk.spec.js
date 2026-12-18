@@ -178,7 +178,7 @@ feature("the demo: POPC_DEFAULT completed, the digital store, and two disabled s
         members.visibilityEnumId == "FcvCategory"
         members.qualifyingSources == "subscription,manual"
         binding.siteId == ids.otherSiteId
-        binding.targetType == "category"
-        binding.targetId == members.contactListId
+        binding.targetRecordEntityName == "mantle.marketing.contact.ContactList"
+        binding.targetRecordId == members.contactListId
     }
 })

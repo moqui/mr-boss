@@ -104,7 +104,7 @@ spec({
                 purpose: "Spec trade fair",
                 currencyUomId: "USD",
                 amount: "300",
-                statusEnumId: "EasApproved"
+                statusId: "EasApproved"
             })
         })
         const asPayroll = (service, parameters) => asUser(users.payroll, () => system(() => invoke(service, parameters)))

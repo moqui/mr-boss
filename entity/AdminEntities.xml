@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             parameters after a "?" (People's Reports: ?reportId=headcount); empty for a report opened from a record (Customer
             Service's CaseAnalytics)</description></field>
         <field name="definitionId" type="id-long"><description>Or the report engine definition it opens</description></field>
-        <field name="parameterContract" type="text-medium"><description>The shared parameters the route takes from Insights
+        <field name="parameterContract" type="text-long"><description>The shared parameters the route takes from Insights
             (comma separated: organizationPartyId, fromDate, thruDate, timePeriodId); any other is never passed. A route with a
             date-period field names its range by the field's &lt;base&gt;_from and &lt;base&gt;_thru, which get the same days
             as fromDate and thruDate (thru inclusive)</description></field>
@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <field name="description" type="text-long"><description>What the count holds, in the owner's words</description></field>
         <field name="countService" type="text-medium"><description>The owner's service whose answer holds the count, called as
             the viewer; several providers may share one call</description></field>
-        <field name="countParameters" type="text-medium"><description>Fixed parameters of the count call, as a JSON map
+        <field name="countParameters" type="text-very-long"><description>Fixed parameters of the count call, as a JSON map
             ({"appRoot":"Purchasing"})</description></field>
         <field name="countField" type="text-medium"><description>The count's path in the answer (counters.draftCount;
             queueRows[operation=receiving].waitingCount; paths joined by + are added); a null value means the owner gives the
@@ -131,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
         <field name="organizationScope" type="text-medium"><description>The scope the count honors, as the card says it (Your
             active organization; The selected plant)</description></field>
         <field name="routePath" type="text-medium"><description>The worklist's canonical owner route, a path under /qapps</description></field>
-        <field name="routeParameters" type="text-medium"><description>The worklist's filter, as a query string
+        <field name="routeParameters" type="text-very-long"><description>The worklist's filter, as a query string
             (view=draft); a value {path} is the count's answer at that path, left out when it has none (facilityId={plantId})</description></field>
         <field name="requiredPermission" type="id-long"><description>A permission the worklist needs beyond its route (the
             owner's card shows only to its holders)</description></field>
@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
         <field name="title" type="text-medium"><description>The worklist's name, the owner's own (Store orders)</description></field>
         <field name="description" type="text-long"><description>What opening it shows, in the owner's words</description></field>
         <field name="routePath" type="text-medium"><description>The worklist's canonical owner route, a path under /qapps</description></field>
-        <field name="parameterContract" type="text-long"><description>The parameters a step may set, as a JSON map of the
+        <field name="parameterContract" type="text-very-long"><description>The parameters a step may set, as a JSON map of the
             route's parameter name to its type: {"type":"choice","values":[...]} (one of the listed values) or
             {"type":"organization"} (the organization in the map's scope, set when the map is read, never stored on a
             step). A parameter not listed is refused.</description></field>

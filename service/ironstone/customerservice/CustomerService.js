@@ -439,7 +439,7 @@ function readCase(requestId) {
 // P10: an order change, the RqtOrderChange Request of a sales order: its organization the seller, its customers
 // the Customer parties (mantle.order.OrderChangeServices checks the order and the permission of the change's kind again).
 function readOrderChange(requestId) {
-    const request = one("mantle.request.Request", {requestId})
+    const request = one("mantle.order.RequestAndOrderChange", {requestId})
     if (!request || request.requestTypeEnumId !== "RqtOrderChange" || !request.orderId) return null
     const order = readOrder(request.orderId)
     if (!order) return null
@@ -691,7 +691,7 @@ const searchFinds = [
     {
         kind: "orderChange",
         query: (userScope, condition) =>
-            find("mantle.request.Request")
+            find("mantle.order.RequestAndOrderChange")
                 .condition("requestTypeEnumId", "RqtOrderChange")
                 .condition(condition(["requestId", "requestName", "orderId"]))
                 .selectField("requestId")
@@ -948,9 +948,9 @@ choiceSources.customerOrders = (userScope, term, selected, p) => {
         .condition("customerPartyId", p.customerPartyId)
         .condition("vendorPartyId", "in", vendorIds(userScope))
         .condition(termCondition(term, ["orderId", "orderName"]))
-        .selectField("orderId,orderName")
+        .selectField("orderId,orderName,entryDate")
         .distinct(true)
-        .orderBy("-orderId")
+        .orderBy("-entryDate,-orderId")
         .limit(choiceLimit)
         .list())
         options.push({value: row.orderId, label: row.orderId + (row.orderName ? " · " + row.orderName : "")})

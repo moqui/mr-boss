@@ -71,6 +71,7 @@ function message(requestId, typeId, mailStatusId) {
         const communicationEventId = call("create#mantle.party.communication.CommunicationEvent", {
             communicationEventTypeId: typeId,
             statusId: mailStatusId === "ES_SENT" ? "CeSent" : "CeReady",
+            audienceEnumId: typeId === "Email" ? "RecExternal" : "RecInternal",
             fromPartyId: agent,
             toPartyId: ids.customerId,
             entryDate: ec.user.nowTimestamp,
@@ -151,14 +152,14 @@ feature("an internal note and a failed send do not meet first response; a sent r
         now("2026-11-10", "09:10")
         message(state.caseA, "Comment")
         message(state.caseA, "Email", "ES_READY")
-        const before = clock(state.caseA, "SlcFirstResponse").stateEnumId
+        const before = clock(state.caseA, "SlcFirstResponse").statusId
         now("2026-11-10", "09:30")
         message(state.caseA, "Email", "ES_SENT")
         return {before, after: clock(state.caseA, "SlcFirstResponse")}
     },
     then({before, after}) {
         before == "SlsRunning"
-        after.stateEnumId == "SlsMet"
+        after.statusId == "SlsMet"
         at(after.actualDate) == chicago("2026-11-10", "09:30")
     }
 })
@@ -171,7 +172,7 @@ feature("waiting for the customer pauses resolution from CaseDetail; an internal
             toStatusId: "ReqWaitingCustomer",
             reason: "Asked for a photo of the display"
         })
-        const paused = clock(state.caseA, "SlcResolution").stateEnumId
+        const paused = clock(state.caseA, "SlcResolution").statusId
         now("2026-11-11", "10:00")
         post(users.manager, "Cases/CaseDetail/transitionCase", {requestId: state.caseA, toStatusId: "ReqInProgress"})
         const resumed = clock(state.caseA, "SlcResolution")
@@ -180,12 +181,12 @@ feature("waiting for the customer pauses resolution from CaseDetail; an internal
             toStatusId: "ReqOnHold",
             reason: "Waiting on the warehouse"
         })
-        return {waiting, paused, resumed, held: clock(state.caseA, "SlcResolution").stateEnumId}
+        return {waiting, paused, resumed, held: clock(state.caseA, "SlcResolution").statusId}
     },
     then({waiting, paused, resumed, held}) {
         waiting.errors == ""
         paused == "SlsPaused"
-        resumed.stateEnumId == "SlsRunning"
+        resumed.statusId == "SlsRunning"
         resumed.pausedMinutes == 480
         held == "SlsRunning"
     }
@@ -261,10 +262,10 @@ feature("a reopen starts a new resolution episode and keeps the first breach", {
     then({breached, reopened, first, resolved, second}) {
         breached.breachedDate != null
         reopened.errors == ""
-        first.stateEnumId == "SlsUnmet"
+        first.statusId == "SlsUnmet"
         at(first.breachedDate) == at(breached.breachedDate)
-        resolved.stateEnumId != "SlsRunning"
-        second.stateEnumId == "SlsRunning"
+        resolved.statusId != "SlsRunning"
+        second.statusId == "SlsRunning"
         at(second.startDate) == chicago("2026-11-12", "16:00")
     }
 })
@@ -283,7 +284,7 @@ feature("a scan with one failing clock names it and warns the rest", {
                 requestId: "BOSS_CS_SLA_NOT_A_CASE",
                 clockEnumId: "SlcResolution",
                 sequenceNum: 1,
-                stateEnumId: "SlsRunning",
+                statusId: "SlsRunning",
                 startDate: new Date(chicago("2026-11-02", "09:00")),
                 dueDate: new Date(chicago("2026-11-03", "09:00"))
             }).caseSlaEpisodeId

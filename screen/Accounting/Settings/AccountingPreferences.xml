@@ -405,7 +405,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <hidden/>
                                         </default-field>
                                     </field>
-                                    <field name="inputFingerprint" from="clonePreview.inputFingerprint">
+                                    <field name="inputHash" from="clonePreview.inputHash">
                                         <default-field>
                                             <hidden/>
                                         </default-field>

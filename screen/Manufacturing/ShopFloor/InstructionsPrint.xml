@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <label text="Step ${step.stepNumber}: ${step.title}" type="h5"/>
                         <label text="${step.body}" type="pre" condition="step.body"/>
-                        <label text="File ${step.fileName} · checksum ${step.contentChecksum || 'none'} · published ${step.fromText}" type="p"/>
+                        <label text="File ${step.fileName} · checksum ${step.contentHash || 'none'} · published ${step.fromText}" type="p"/>
                     </widgets>
                 </section-iterate>
                 <label text="Evidence required: ${instructions.evidence.text}" type="p" condition="instructions.evidence?.required"/>

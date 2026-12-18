@@ -689,7 +689,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="statusText">
                                         <default-field title="State">
                                             <status-chip text="${statusText}"
-                                                color="${reviewStateColors[statusEnumId] || 'grey-8'}"/>
+                                                color="${reviewStateColors[statusId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="resultText"><default-field title="Result"><display/></default-field></field>

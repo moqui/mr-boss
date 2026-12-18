@@ -238,7 +238,7 @@ feature(
                 invoke(T + "validate#Import", {targetId: "employees", operationKey: key, mappingRevision: get().mappingRevision})
             )
             out.validCount = validated.validCount
-            post("apply", {operationKey: key, inputFingerprint: validated.inputFingerprint})
+            post("apply", {operationKey: key, inputHash: validated.inputHash})
             const applied = get()
             out.applied = [applied.appliedCount, applied.state]
             const repeated = Array.from(applied.importRows || []).find(row => Number(row.itemSeqId) === 3)

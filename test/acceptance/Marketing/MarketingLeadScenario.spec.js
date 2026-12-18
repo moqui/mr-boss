@@ -180,7 +180,7 @@ feature("with Sales' intake failing the answer is kept, and the author's Try aga
         const failed = all(CAPTURE, {formPublicationId: state.publicationId}).filter(row => row.statusId === "MlcFailed")
         const kept = failed[0] ? one("moqui.screen.form.FormResponse", {formResponseId: failed[0].formResponseId}) : null
         update("mantle.party.PartyRelationship", {partyRelationshipId: "BOSS_SAL_TEAM_EAST_OF", thruDate: null})
-        const rule = all("mantle.marketing.lead.MarketingLeadRule", {sourceId: state.publicationId})[0]
+        const rule = all("mantle.marketing.lead.MarketingLeadRule", {recordId: state.publicationId})[0]
         const retried = asUser(users.author, () =>
             post("Leads/LeadRuleDetail/processLeadCaptures", {
                 leadRuleId: rule.marketingLeadRuleId,

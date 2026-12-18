@@ -110,10 +110,10 @@ feature("compliance, response times, the export, return amounts, the catalogue a
     when() {
         const before = compliance(users.manager)
         const timesBefore = asUser(users.manager, () => invoke(R + "get#ResponseTimes", {appRoot: "CustomerService"}).answer)
-        clock("BOSS_CS_SPEC_RPT_MERGED", () => ({stateEnumId: "SlsMerged"}))
-        clock("BOSS_CS_SPEC_RPT_CANCELLED", () => ({stateEnumId: "SlsCancelled"}))
-        clock("BOSS_CS_SPEC_RPT_OPEN", () => ({stateEnumId: "SlsRunning", clockEnumId: "SlcResolution"}))
-        clock("BOSS_CS_SPEC_RPT_MET", at => ({stateEnumId: "SlsMet", actualDate: at(3600000)}))
+        clock("BOSS_CS_SPEC_RPT_MERGED", () => ({statusId: "SlsMerged"}))
+        clock("BOSS_CS_SPEC_RPT_CANCELLED", () => ({statusId: "SlsCancelled"}))
+        clock("BOSS_CS_SPEC_RPT_OPEN", () => ({statusId: "SlsRunning", clockEnumId: "SlcResolution"}))
+        clock("BOSS_CS_SPEC_RPT_MET", at => ({statusId: "SlsMet", actualDate: at(3600000)}))
         const after = compliance(users.manager)
         const exported = asUser(
             users.manager,
@@ -212,10 +212,10 @@ feature("response times by hand: median and p90 in business time (the clock's ca
     when() {
         calendar()
         const band = {priorityBandEnumId: "BOSS_CS_SPEC_RPT_BAND", calendarId, timeZone: "America/Chicago"}
-        const timed = (id, stateEnumId, start, actual, pausedMinutes = 0) =>
+        const timed = (id, statusId, start, actual, pausedMinutes = 0) =>
             clock(id, () =>
                 Object.assign({}, band, {
-                    stateEnumId,
+                    statusId,
                     startDate: chicago(start),
                     dueDate: chicago(start),
                     actualDate: chicago(actual),
@@ -236,7 +236,7 @@ feature("response times by hand: median and p90 in business time (the clock's ca
         )
         clock("BOSS_CS_SPEC_RPT_T5", () =>
             Object.assign({}, band, {
-                stateEnumId: "SlsMet",
+                statusId: "SlsMet",
                 startDate: new Date(thruMs - 1800000),
                 dueDate: new Date(thruMs),
                 actualDate: new Date(thruMs),

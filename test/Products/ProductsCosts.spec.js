@@ -92,7 +92,7 @@ feature("roll-up saves and clones use native totals and preserve the reviewed so
                 }),
                 saved = call(C + "save#CostRollup", {
                     calculationId: p.calculationId,
-                    inputFingerprint: p.inputFingerprint,
+                    inputHash: p.inputHash,
                     changeReason: "Reviewed four-unit estimate"
                 }),
                 clone = call(C + "clone#StandardCost", {
@@ -106,7 +106,7 @@ feature("roll-up saves and clones use native totals and preserve the reviewed so
     then({p, saved, clone}) {
         p.complete == true
         p.standardCost.totalCost == 25
-        saved.standardCost.state == "draft"
+        saved.standardCost.statusId == "PscDraft"
         clone.standardCost.productStandardCostId != saved.productStandardCostId
         clone.standardCost.unitCost == 6.25
         clone.componentRows.length == saved.componentRows.length

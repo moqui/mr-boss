@@ -203,7 +203,7 @@ feature("the HR officer changes Tomas's Friday from the terminal: Shift, its pre
     then({previewed, saved, after, notices}) {
         previewed.status == 200 && previewed.output.includes("Shift preview") && previewed.output.includes("Save shift")
         saved.errors == ""
-        after.startText.endsWith("10:00") && after.endText.endsWith("18:00") && after.statusEnumId == "ShsPublished"
+        after.startText.endsWith("10:00") && after.endText.endsWith("18:00") && after.statusId == "ShsPublished"
         notices.length == 2 && notices.some(row => String(row.titleText).includes("a shift changed"))
     }
 })

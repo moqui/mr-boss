@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
             <script>if (!importMount.canRun) throw new Error(importMount.runRefusal)</script>
             <service-call name="org.moqui.admin.DataTransferServices.apply#Import" out-map="result"
-                    in-map="{targetId:targetId, operationKey:operationKey, inputFingerprint:inputFingerprint,
+                    in-map="{targetId:targetId, operationKey:operationKey, inputHash:inputHash,
                         selectedRowIds:(selectedRowIds ? [selectedRowIds] : null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; result?.refused"><script>ec.message.addMessage(result.reason, 'warning')</script></if>
         </actions>
@@ -671,7 +671,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <section name="ImportApply" condition="canEdit &amp;&amp; !!inputFingerprint &amp;&amp; validCount &gt; 0">
+                <section name="ImportApply" condition="canEdit &amp;&amp; !!inputHash &amp;&amp; validCount &gt; 0">
                     <widgets>
                         <container-box>
                             <box-header title="4. Review and apply"/>
@@ -687,7 +687,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <hidden/>
                                         </default-field>
                                     </field>
-                                    <field name="inputFingerprint">
+                                    <field name="inputHash">
                                         <default-field title="">
                                             <hidden/>
                                         </default-field>

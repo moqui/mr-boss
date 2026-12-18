@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="builds" from="(found?.builds || []).map(row => Object.assign({}, row, {
                 activeText: feed &amp;&amp; feed.activeBuild &amp;&amp; feed.activeBuild.feedBuildId == row.feedBuildId ? 'Serving' : '',
                 countsText: row.complete ? row.rowCount + ' rows, ' + row.skipCount + ' skipped, ' + row.errorCount + ' errors' : row.failureText,
-                digestText: row.artifactDigest ? row.artifactDigest.slice(0, 12) : ''}))"/>
+                digestText: row.artifactHash ? row.artifactHash.slice(0, 12) : ''}))"/>
         <set field="shownBuildId" from="feedBuildId || builds[0]?.feedBuildId || null"/>
         <if condition="feed &amp;&amp; shownBuildId">
             <service-call name="mantle.product.StoreChannelServices.get#FeedBuild" in-map="{feedBuildId:shownBuildId}" out-map="shown"

@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="sheetOptions" type="List"/>
             <parameter name="sourceNote"/>
             <parameter name="mappingRevision"/>
-            <parameter name="inputFingerprint"/>
+            <parameter name="inputHash"/>
             <parameter name="updateMode"/>
             <parameter name="dateFormat"/>
             <parameter name="kindOptions" type="List"/>

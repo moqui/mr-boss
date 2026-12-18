@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const refused = []
                 for (const dayId of dayIds) {
                     const waiting = Array.from(ec.entity.find('mantle.humanres.attendance.AttendanceCorrection')
-                        .condition({attendanceDayId: dayId, statusEnumId: 'AcsRequested'}).disableAuthz().limit(1).list())[0]
+                        .condition({attendanceDayId: dayId, statusId: 'AcsRequested'}).disableAuthz().limit(1).list())[0]
                     if (!waiting) continue
                     ec.message.pushErrors()
                     try {
@@ -336,7 +336,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="statusText">
                                         <default-field title="State">
                                             <status-chip text="${statusText}"
-                                                color="${correctionColors[statusEnumId] || 'grey-8'}"/>
+                                                color="${correctionColors[statusId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="waitingText"><default-field title="Waiting for"><display text="${approval?.waitingText || ''}"/></default-field></field>
@@ -405,7 +405,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="statusText">
                                         <default-field title="State">
                                             <render-mode>
-                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColors[statusEnumId] || 'grey-8'}">${
+                                                <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColors[statusId] || 'grey-8'}">${
                                             WebUtilities.encodeHtml(statusText)}</q-chip>${toDecide ? '<q-chip dense square class="q-ma-none q-ml-xs m-tonal text-primary">' +
                                             WebUtilities.encodeHtml(ec.l10n.localize('To decide')) + '</q-chip>' : ''}]]></text>
                                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText + (toDecide ? " · to decide" : "")})}]]></text>

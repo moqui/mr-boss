@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="dateFormat" type="String" />
             <parameter name="decimalSeparator" type="String" />
             <parameter name="groupSeparator" type="String" />
-            <parameter name="inputFingerprint" type="String" />
+            <parameter name="inputHash" type="String" />
             <parameter name="pageIndex" type="Integer" />
             <parameter name="removeValue" type="Boolean" />
             <parameter name="clearFields" type="List" />
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="filename" type="String" />
             <parameter name="fileHash" type="String" />
             <parameter name="mappingRevision" type="String" />
-            <parameter name="inputFingerprint" type="String" />
+            <parameter name="inputHash" type="String" />
             <parameter name="updateMode" type="String" />
             <parameter name="dateFormat" type="String" />
             <parameter name="kindOptions" type="List" />

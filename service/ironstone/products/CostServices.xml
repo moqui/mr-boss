@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="methodMode" type="String" />
             <parameter name="productFeatureIds" type="List" />
             <parameter name="calculationId" type="String" />
-            <parameter name="inputFingerprint" type="String" />
+            <parameter name="inputHash" type="String" />
             <parameter name="price" type="BigDecimal" />
             <parameter name="productIds" type="List" />
             <parameter name="appRoot" type="String" />
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="request" type="Map" />
             <parameter name="findings" type="List" />
             <parameter name="complete" type="Boolean" />
-            <parameter name="inputFingerprint" type="String" />
+            <parameter name="inputHash" type="String" />
             <parameter name="calculationId" type="String" />
             <parameter name="costHistoryRows" type="List" />
             <parameter name="marginAvailable" type="Boolean" />

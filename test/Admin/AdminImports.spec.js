@@ -141,7 +141,7 @@ feature("the catalog target through Admin's DataImport gives what Products' moun
                     operationKey: key,
                     mappingRevision: staged.mappingRevision
                 })
-                render(base + "apply", {targetId: "catalog", operationKey: key, inputFingerprint: validated.inputFingerprint})
+                render(base + "apply", {targetId: "catalog", operationKey: key, inputHash: validated.inputHash})
                 const applied = invoke(T + "get#Transfer", {targetId: "catalog", operationKey: key})
                 return {
                     key,
@@ -297,7 +297,7 @@ feature("a bulk invite with a password column is refused, and its accepted rows 
         post(importer.username, "Data/DataImport/apply", {
             targetId: "staffInvitations",
             operationKey: key,
-            inputFingerprint: out.validated.inputFingerprint
+            inputHash: out.validated.inputHash
         })
         out.applied = get()
         out.detail = asUser(importer.username, () => page("Data/ImportDetail", {targetId: "staffInvitations", operationKey: key}))

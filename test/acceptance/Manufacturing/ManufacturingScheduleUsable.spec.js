@@ -35,7 +35,7 @@ function call(user, path, parameters, method = "post") {
         return {status: result.status, json, output, errors: Array.from(result.errorMessages || []).join(" | ")}
     })
 }
-const operation = workEffortId => one("mantle.work.effort.WorkEffort", {workEffortId})
+const operation = workEffortId => one("mantle.work.production.WorkEffortAndProduction", {workEffortId})
 const wall = (user, value) => asUser(user, () => ec.l10n.format(value, "yyyy-MM-dd HH:mm"))
 const codes = list => (list || []).map(row => row.code)
 // the Move dialog's post for an operation at its current revisions
@@ -304,7 +304,7 @@ feature("Reschedule on WorkOrderDetail's Operations previews a move of an operat
     when() {
         const run3 = state.runs[2]
         // an hour into line A's day shift (its demo calendar, in the scheduler's zone)
-        const shift = one("mantle.work.effort.WorkEffort", {workEffortId: "BOSS_MFG_LINE_A_SHIFT"})
+        const shift = one("mantle.work.production.WorkEffortAndProduction", {workEffortId: "BOSS_MFG_LINE_A_SHIFT"})
         const clock = asUser(users.schedule, () => ec.l10n.format(shift.estimatedStartDate, "HH:mm"))
         const start = String(Number(clock.slice(0, 2)) + 1).padStart(2, "0") + clock.slice(2)
         return asUser(users.schedule, () =>

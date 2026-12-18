@@ -98,7 +98,7 @@ feature("a CSV of five deals, one with an unknown stage, imports four through th
                 })
             )
         )
-        post("apply", {operationKey: key, inputFingerprint: validated.inputFingerprint})
+        post("apply", {operationKey: key, inputHash: validated.inputHash})
         const applied = get()
         return {
             staged: staged.errors.length === 0,

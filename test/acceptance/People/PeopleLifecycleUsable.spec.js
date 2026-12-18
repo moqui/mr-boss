@@ -310,7 +310,7 @@ feature(
                     })
                 )
             )
-            post("apply", {operationKey: key, inputFingerprint: validated.inputFingerprint})
+            post("apply", {operationKey: key, inputHash: validated.inputHash})
             const applied = get()
             out.applied = [applied.appliedCount, applied.errorCount]
             out.named = Array.from(applied.importRows || [])

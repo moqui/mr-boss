@@ -741,7 +741,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js').isCase(requestId)) {
                 ec.message.addError('REQUEST_IS_CASE: ' + ec.l10n.localize('A support case is not converted to a project; link its work to a project instead')); return }
             const customer = Array.from(ec.entity.find('mantle.request.RequestParty').condition('requestId', requestId).condition('roleTypeId', 'Customer')
-                    .conditionDate('fromDate', 'thruDate', null).list())[0]?.partyId || null
+                    .conditionDate('fromDate', 'thruDate', null).orderBy('fromDate,partyId').list())[0]?.partyId || null
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.create#QuickProject').parameters({workEffortId: workEffortId,
                 workEffortName: workEffortName || access.request.requestName || requestId, clientPartyId: customer, templateWorkEffortId: templateWorkEffortId || null}).call() || {}
             if (ec.message.hasError()) return

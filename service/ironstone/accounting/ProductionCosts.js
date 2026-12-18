@@ -26,7 +26,7 @@ function queue(parameters) {
     const organizationIds = scope.organizationPartyId ? [scope.organizationPartyId] : scope.allowedOrganizationPartyIds
     if (!organizationIds.length) return {queueRows: [], queueCount: 0, counts: {review: 0, complete: 0, adjustment: 0}}
     const runs = kind => {
-        let query = policy.find(WORK, {purposeEnumId: "WepProductionRun"}).condition("ownerPartyId", "in", organizationIds)
+        let query = policy.find("mantle.work.production.WorkEffortAndProduction", {purposeEnumId: "WepProductionRun"}).condition("ownerPartyId", "in", organizationIds)
         if (kind === "review") query = query.condition("productionCostReviewStatusId", "PcrRequested")
         else if (kind === "complete")
             query = query
@@ -49,7 +49,7 @@ function queue(parameters) {
               lib
                   .array(
                       policy
-                          .find(EVENT, {ledgerStatusEnumId: "PclAwaitingClose"})
+                          .find(EVENT, {ledgerStatusId: "PclAwaitingClose"})
                           .condition("workEffortId", "in", closedIds)
                           .selectField("workEffortId")
                           .distinct(true)
@@ -78,10 +78,10 @@ function rowOf(run, kind) {
     const output = policy.find(LINE, {workEffortId: run.workEffortId, lineRoleEnumId: "PrlrOutput"}).limit(1).list()[0]
     const product = output ? policy.one("mantle.product.Product", {productId: output.productId}) : null
     const events = lib.array(
-        policy.find(EVENT, {workEffortId: run.workEffortId}).selectField("valuationStatusEnumId,ledgerStatusEnumId").list()
+        policy.find(EVENT, {workEffortId: run.workEffortId}).selectField("valuationStatusId,ledgerStatusId").list()
     )
-    const unvalued = events.filter(event => event.valuationStatusEnumId === "PcvUnvalued").length
-    const awaiting = events.filter(event => event.ledgerStatusEnumId === "PclAwaitingClose").length
+    const unvalued = events.filter(event => event.valuationStatusId === "PcvUnvalued").length
+    const awaiting = events.filter(event => event.ledgerStatusId === "PclAwaitingClose").length
     return {
         workEffortId: run.workEffortId,
         workEffortName: run.workEffortName || run.workEffortId,

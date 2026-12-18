@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                 .orderBy('sequenceNum').disableAuthz().list()).map(row => ({key: row.enumId, text: row.description || row.enumId}))
             selfStep = stepRows.find(row => row.stepKindEnumId == 'RskSelf') || null
             managerStep = stepRows.find(row => row.stepKindEnumId == 'RskManager') || null
-            readsFiles = !!(found?.isReviewer || found?.isDevelop || (found?.isSelf && ['PrvReleased', 'PrvAcknowledged'].includes(review?.statusEnumId)))
+            readsFiles = !!(found?.isReviewer || found?.isDevelop || (found?.isSelf && ['PrvReleased', 'PrvAcknowledged'].includes(review?.statusId)))
             reviewsUrl = sharedLinks?.['Performance/Reviews'] || '//People/Performance/Reviews'
             goalsUrl = sharedLinks?.['Performance/Goals'] || '//People/Performance/Goals'
             revisionMap = {performanceReviewId: performanceReviewId, expectedRevision: review?.revision}
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <status-chip text="${review.statusText}" color="${stateColors[review.statusEnumId] || 'grey-8'}"/>
+                            <status-chip text="${review.statusText}" color="${stateColors[review.statusId] || 'grey-8'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -368,7 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="assigneeName"><default-field title="By"><display/></default-field></field>
                                     <field name="statusText">
                                         <default-field title="State">
-                                            <status-chip text="${statusText}" color="${stepColors[statusEnumId] || 'grey-8'}"/>
+                                            <status-chip text="${statusText}" color="${stepColors[statusId] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="dueText"><default-field title="Due"><display/></default-field></field>
@@ -381,7 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="Withdraw_${performanceReviewStepId}" button-text="Withdraw" icon="sym_o_undo" width="480"
                                                     title="Withdraw the feedback asked of ${assigneeName}"
-                                                    condition="stepKindEnumId == 'RskFeedback' &amp;&amp; statusEnumId == 'RssWaiting' &amp;&amp; (found.isReviewer || found.isDevelop) &amp;&amp; !isOwn">
+                                                    condition="stepKindEnumId == 'RskFeedback' &amp;&amp; statusId == 'RssWaiting' &amp;&amp; (found.isReviewer || found.isDevelop) &amp;&amp; !isOwn">
                                                 <form-single name="WithdrawFeedback" transition="changeState"
                                                         map="{performanceReviewId:performanceReviewId, performanceReviewStepId:performanceReviewStepId}">
                                                     <field name="performanceReviewId"><default-field><hidden/></default-field></field>

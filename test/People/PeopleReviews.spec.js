@@ -180,7 +180,7 @@ feature(
             agent.status == 200 && !agent.output.includes(NOTE) && !agent.output.includes("I trained two new starters")
             agent.output.includes("Not shared with AI") || !agent.output.includes("Your private notes")
             posted.status == 302 && posted.errors == ""
-            step.statusEnumId == "RssSubmitted" && step.ratingEnumId == "PrfRtFulfill" && !!step.formResponseId
+            step.statusId == "RssSubmitted" && step.ratingEnumId == "PrfRtFulfill" && !!step.formResponseId
         }
     }
 )

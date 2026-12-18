@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="direction"/>
     <parameter name="priceUomId"/>
     <parameter name="pricePurposeEnumId"/>
-    <parameter name="state"/>
+    <parameter name="statusId"/>
     <parameter name="asOfDate"/>
     <parameter name="includeHistory"/>
     <always-actions>
@@ -76,11 +76,11 @@ along with this software (see the LICENSE.md file). If not, see
                             </drop-down>
                         </default-field>
                     </field>
-                    <field name="state">
+                    <field name="statusId">
                         <default-field title="State">
                             <drop-down allow-empty="true">
-                                <option key="draft" text="Draft"/>
-                                <option key="published" text="Published"/>
+                                <option key="PplDraft" text="Draft"/>
+                                <option key="PplPublished" text="Published"/>
                             </drop-down>
                         </default-field>
                     </field>

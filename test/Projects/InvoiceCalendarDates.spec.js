@@ -39,7 +39,7 @@ spec({
             currencyUomId: "USD",
             statusId: "InvoiceInProcess",
             invoiceDate: Date.UTC(2026, 10, 8, 23),
-            dueDate: Date.UTC(2026, 11, 8, 23),
+            dueDate: "2026-12-09",
             accountingDate: "2026-11-09"
         }).invoiceId
         call("create#mantle.work.effort.WorkEffortInvoice", {workEffortId: project, invoiceId: made.id})

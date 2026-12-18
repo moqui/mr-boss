@@ -103,7 +103,7 @@ spec({
             ["shop", "/shop", ids.storeId],
             ["account", "/account", ids.organizationId]
         ])
-            make("mantle.public.PublicSiteApp", {siteId: SITE, appMountId: app, appCode: app, pathPrefix, enabled: "Y", targetId})
+            make("mantle.public.PublicSiteApp", {siteId: SITE, appMountId: app, appCode: app, pathPrefix, disabled: "N", targetId})
         // the shopper: a verified account of the site
         walk.shopper = "BOSS_REC_SHOPPER_" + stamp
         make("mantle.party.Party", {partyId: walk.shopper, partyTypeEnumId: "PtyPerson"})
@@ -242,7 +242,7 @@ feature("past the delay the job sends the shopper one notice and the guest none;
         r.mails[0].toList.includes(walk.email)
         r.mails[0].body.includes("/account/EmailPreferences")
         walk.token.length == 48
-        r.shopperSends.length == 1 && r.shopperSends[0].stateEnumId == "MdsSent"
+        r.shopperSends.length == 1 && r.shopperSends[0].statusId == "MdsSent"
         r.guestSends.length == 0
         r.guestReason == "GUEST"
         r.second.queued == 0
@@ -273,7 +273,7 @@ feature("in a fresh session the link asks the visitor to sign in, then restores 
         r.signedIn.html.includes('id="RecoverCart"')
         r.restored.errors.length == 0
         r.capability != null && r.capability.length == 48
-        r.access.capabilityDigest == ec.user.singleUseCodeHash(r.capability)
+        r.access.capabilityHash == ec.user.singleUseCodeHash(r.capability)
         r.access.recoveryUsedDate != null
         Number(r.cart.result.cart.items[0].unitPrice.amount) == Number(String(walk.price))
         r.again.error.kind == "NotFound"

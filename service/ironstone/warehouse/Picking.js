@@ -453,7 +453,7 @@ function shipmentQuery(userScope, p) {
 function shipmentList(p) {
     const userScope = warehouse.required(warehouse.scope())
     // the newest candidates when more match than are read (P11 review C)
-    const candidates = Array.from(shipmentQuery(userScope, p).selectField("shipmentId").distinct(true).orderBy("-shipmentId")
+    const candidates = Array.from(shipmentQuery(userScope, p).selectField("shipmentId,entryDate").distinct(true).orderBy("-entryDate,-shipmentId")
         .limit(candidateLimit).list()).map(row => row.shipmentId)
     // the first route segment is the shipment's origin (F55): keep those that leave from the user's facilities
     const ids = facilityIdsOf(userScope, p)

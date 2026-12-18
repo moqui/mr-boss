@@ -59,7 +59,7 @@ function link(invitationId, value, thruMs = 7 * 86400000, revoked = false) {
                 recordType: "FormInvitation",
                 recordId: invitationId,
                 scopes: "CaseFeedback",
-                tokenDigest: ec.user.singleUseCodeHash(value),
+                tokenHash: ec.user.singleUseCodeHash(value),
                 fromDate: new Date(Date.now() - 86400000),
                 thruDate: new Date(Date.now() + thruMs),
                 revokedDate: revoked ? ec.user.nowTimestamp : null
@@ -194,7 +194,7 @@ feature("resolving Joe's case makes one invitation, mailed only after the delay 
         early.sent == 0
         due.sent == 1
         again.sent == 0
-        sent.statusEnumId == "FinSent"
+        sent.statusId == "FinSent"
         deliveries.length == 1
         deliveries[0].sourceEnumId == "MdsrcFormInvitation"
         deliveries[0].toAddress == "joe@public.com"
@@ -247,7 +247,7 @@ feature(
             const recorded = post(users.manager, "Reports/ResponseDetail/recordFollowUp", {
                 formResponseId: state.formResponseId,
                 actionEnumId: "FfaCall",
-                statusEnumId: "FfsDone",
+                statusId: "FfsDone",
                 note: "Called Joe; a cover ships today"
             })
             const after = one("mantle.request.support.FeedbackFollowUp", {feedbackFollowUpId: followUp.feedbackFollowUpId})
@@ -268,8 +268,8 @@ feature(
             detail.output.includes("Three days for a reply")
             detail.output.includes("Follow up")
             recorded.errors == ""
-            after.statusEnumId == "FfsDone"
-            String(after.note).includes("a cover ships today")
+            after.statusId == "FfsDone"
+            String(after.comments).includes("a cover ships today")
             update.includes("RESPONSE_LOCKED")
             remove.includes("RESPONSE_LOCKED")
         }

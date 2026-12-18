@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
             // P20: the reviews the manager gives that are still open, the earliest due first (as find#Reviews orders them)
             showsReviews = !!sharedLinks?.['Performance/ReviewDetail']
             reviewRows = Array.from(reviewsFound?.reviews || []).filter(row =>
-                ['PrvInProgress', 'PrvApproval', 'PrvFinalized'].includes(row.statusEnumId)).map(row => Object.assign({}, row, {
+                ['PrvInProgress', 'PrvApproval', 'PrvFinalized'].includes(row.statusId)).map(row => Object.assign({}, row, {
                 waitsText: row.todoText || row.statusText}))
             decisionsMoreText = decisionsFound && decisionsFound.dueWorkCount > decisionRows.length
                 ? 'The first ' + decisionRows.length + ' of ' + decisionsFound.dueWorkCount + '.' : ''

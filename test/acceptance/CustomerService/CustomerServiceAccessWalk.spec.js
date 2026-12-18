@@ -186,7 +186,7 @@ spec({
                 quantity: 1,
                 quantityUomId: "OTH_ea",
                 priceUomId: "USD",
-                state: "draft",
+                statusId: "PscDraft",
                 materialCost: "6666.66",
                 laborCost: 0,
                 machineCost: 0,
@@ -224,7 +224,7 @@ spec({
             }
             if (state.costId) find("mantle.product.cost.ProductStandardCost", {productStandardCostId: state.costId}).deleteAll()
             if (state.priceId) find("mantle.product.ProductPrice", {productPriceId: state.priceId}).deleteAll()
-            if (state.billId) find("mantle.account.invoice.Invoice", {invoiceId: state.billId}).deleteAll()
+            // the bill stays: only the invoice workflow changes an invoice with a book, and its id is this run's own
         })
         login("john.doe")
         ec.artifactExecution.enableAuthz()

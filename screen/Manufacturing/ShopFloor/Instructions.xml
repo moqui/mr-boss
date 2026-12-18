@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Step ${step.stepNumber} of ${stepRows.length}: ${step.title}"/>
                             <box-body>
                                 <label text="${step.body}" type="pre" condition="step.body"/>
-                                <label text="File ${step.fileName} · checksum ${step.contentChecksum || 'none'} · published ${step.fromText}" type="p"
+                                <label text="File ${step.fileName} · checksum ${step.contentHash || 'none'} · published ${step.fromText}" type="p"
                                         style="text-caption m-muted"/>
                                 <label text="${step.acknowledgedText}" type="p" style="${step.acknowledged ? 'text-positive' : 'text-caption'}"/>
                                 <section name="AcknowledgeStep"

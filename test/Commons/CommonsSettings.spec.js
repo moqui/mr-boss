@@ -432,7 +432,7 @@ feature("Outside links lists the pay link finance.ar made and ends it; All lists
         // another organization's link, which no user of BOSS_ACCT_ORG may issue
         const foreign = sys(() => call("create#mantle.party.ExternalAccessCapability", { organizationPartyId: "ORG_ZIZI_SERVICES",
             partyId: "ORG_ACME", recordType: "Invoice", recordId: "BOSS_SPEC_FOREIGN_INVOICE", scopes: "InvoicePay",
-            tokenDigest: "spec-foreign-" + ec.user.nowTimestamp, issuerKind: "organization", fromDate: ec.user.nowTimestamp,
+            tokenHash: "spec-foreign-" + ec.user.nowTimestamp, issuerKind: "organization", fromDate: ec.user.nowTimestamp,
             thruDate: new Date(Number(ec.user.nowTimestamp) + 86400000), createdByUserId: "BOSS_ACCT_ADMIN" }))
         const listed = (username, all) => as(username, () => sys(() => Array.from(call("mantle.party.ExternalAccessServices.find#AccessCapabilities",
             { all }).capabilityList || []).map((row) => row.capabilityId)))

@@ -89,7 +89,7 @@ spec({
                 appMountId: "shop",
                 appCode: "shop",
                 pathPrefix: "/",
-                enabled: "Y",
+                disabled: "N",
                 targetId: ids.storeId
             })
         })
@@ -101,11 +101,12 @@ spec({
         // the walk's feed, builds and site removed, so the demo store's sites are as they were
         system(() => {
             const remove = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz().deleteAll()
-            ec.entity
+            for (const {productStoreFeedId} of ec.entity
                 .find("mantle.product.store.ProductStoreFeed")
                 .condition({siteId: SITE})
                 .disableAuthz()
-                .updateAll({activeBuildId: null})
+                .list())
+                remove("mantle.product.store.ProductStoreFeedState", {productStoreFeedId})
             remove("mantle.product.store.ProductStoreFeedBuild", {siteId: SITE})
             remove("mantle.product.store.ProductStoreFeed", {siteId: SITE})
             remove("mantle.public.PublicSiteApp", {siteId: SITE})

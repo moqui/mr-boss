@@ -343,11 +343,7 @@ function run(op, parameters) {
                 valueText: r.value == null ? "Not set" : r.value === "Y" ? "Yes" : r.value === "N" ? "No" : String(r.value),
                 sourceText:
                     r.source ||
-                    r.organizationPartyId +
-                        " · " +
-                        (r.facilityId === "_NA_" ? "all facilities" : r.facilityId) +
-                        " · " +
-                        (r.productId === "_NA_" ? "all products" : r.productId),
+                    r.organizationPartyId + " · " + (r.facilityId || "all facilities") + " · " + (r.productId || "all products"),
                 fromDateText: dateText(r.fromDate)
             })),
             trackingHistory: edited.history.map(r =>

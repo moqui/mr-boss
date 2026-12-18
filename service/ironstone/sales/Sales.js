@@ -796,7 +796,7 @@ recordKinds.orderChange = {
     destination: "Orders/OrderChangeDetail",
     parameter: "requestId",
     read: (userScope, requestId) => {
-        const request = one("mantle.request.Request", {requestId})
+        const request = one("mantle.order.RequestAndOrderChange", {requestId})
         if (!request || request.requestTypeEnumId !== "RqtOrderChange" || !request.orderId) return null
         if (["OckCancel", "OckSubstitute"].includes(request.orderChangeKindEnumId)) return null
         const part = Array.from(

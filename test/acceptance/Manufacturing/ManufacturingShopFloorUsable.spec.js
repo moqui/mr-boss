@@ -61,7 +61,9 @@ function fixture() {
                 invoke(production + "store#ProductionParty", {
                     operationKey: key(),
                     workEffortId: f.runId,
-                    expectedRevision: Number(one(WORK, {workEffortId: f.runId}).productionRevision || 0),
+                    expectedRevision: Number(
+                        one("mantle.work.production.WorkEffortAndProduction", {workEffortId: f.runId}).productionRevision || 0
+                    ),
                     partyId,
                     roleTypeId: "Assignee"
                 }),
@@ -154,7 +156,7 @@ feature("the handler finds Assemble on the board and by a scan, acknowledges its
         x.asked.json.message.includes("Sweeping") || x.asked.json.message.includes("other work")
         x.started.json.result.resultCode == "STARTED"
         x.started.json.result.switched == true
-        one(WORK, {workEffortId: x.f.assemble}).statusId == "WeInProgress"
+        one("mantle.work.production.WorkEffortAndProduction", {workEffortId: x.f.assemble}).statusId == "WeInProgress"
         x.executionAfter.output.includes("Your timer runs on this operation")
         x.executionAfter.output.includes("Complete")
     }
@@ -277,12 +279,12 @@ feature("completion waits for its predecessor, naming it; the output operation c
         x.early.errors.includes("Assemble")
         x.evidence.errors == ""
         x.assembled.errors == ""
-        one(WORK, {workEffortId: x.f.assemble}).statusId == "WeComplete"
+        one("mantle.work.production.WorkEffortAndProduction", {workEffortId: x.f.assemble}).statusId == "WeComplete"
         Number(String(x.entry.pieceCount)) == 6
         x.testEvidence.errors == ""
         x.noStock.errors.includes("STOCK_ISSUE_REQUIRED")
         x.packed.errors == ""
-        one(WORK, {workEffortId: x.f.test}).statusId == "WeComplete"
+        one("mantle.work.production.WorkEffortAndProduction", {workEffortId: x.f.test}).statusId == "WeComplete"
         x.receipts == 1
         x.retried.result.alreadyApplied == true
         x.receiptsAfter == 1

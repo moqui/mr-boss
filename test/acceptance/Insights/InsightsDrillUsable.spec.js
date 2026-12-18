@@ -185,7 +185,7 @@ feature("a price list published for ORG_ZIZI_RETAIL is a marker on the suite's o
                     listName: "Usable spring list",
                     organizationPartyId: ids.organizationId,
                     direction: "sales",
-                    state: "published",
+                    statusId: "PplPublished",
                     fromDate: ec.user.nowTimestamp
                 },
                 true,

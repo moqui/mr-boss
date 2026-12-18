@@ -489,7 +489,7 @@ along with this software (see the LICENSE.md file). If not, see
                     kindText: L(kindLabels[entry.kind]), projectText: entry.projectIds.map(projectName).join(', '), projectIds: entry.projectIds,
                     fromName: nameOf(inv.fromPartyId), toName: nameOf(inv.toPartyId), invoiceDate: invoiceMillis,
                     dateText: invoiceDays[inv.invoiceId]?.invoiceDay || (invoiceMillis == null ? '' : ec.l10n.format(new Date(invoiceMillis), 'MMM d, yyyy')),
-                    dueText: invoiceDays[inv.invoiceId]?.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(inv.dueDate, 'MMM d, yyyy')), overdue: overdue,
+                    dueText: invoiceDays[inv.invoiceId]?.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(inv.dueDate, 'MMM d, yyyy', null, 'UTC')), overdue: overdue,
                     totalText: ec.l10n.formatCurrency(toDecimal(inv.invoiceTotal ?? 0), uom), unpaidText: ['InvoiceCancelled'].includes(inv.statusId) ? '' : ec.l10n.formatCurrency(unpaidOf(inv), uom),
                     statusId: inv.statusId, statusLabel: overdue ? statusOf(inv.statusId) + ' · ' + L('Overdue') : statusOf(inv.statusId),
                     statusColor: overdue ? 'negative' : (colors[inv.statusId] || 'grey-8'), description: inv.description || ''}
@@ -606,11 +606,11 @@ along with this software (see the LICENSE.md file). If not, see
                 let sendTo = ''
                 if (isClient && !clientView && inv.toPartyId) {
                     const billing = Array.from(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', inv.toPartyId)
-                            .condition('contactMechPurposeId', 'EmailBilling').conditionDate('fromDate', 'thruDate', null).list())[0]
+                            .condition('contactMechPurposeId', 'EmailBilling').conditionDate('fromDate', 'thruDate', null).orderBy('-fromDate,contactMechId').list())[0]
                     sendTo = billing?.infoString || ''
                     if (!sendTo && projects.length) {
                         const contact = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', projects[0].workEffortId)
-                                .condition('roleTypeId', 'ClientBilling').conditionDate('fromDate', 'thruDate', null).list())[0]
+                                .condition('roleTypeId', 'ClientBilling').conditionDate('fromDate', 'thruDate', null).orderBy('fromDate,workEffortPartyId').list())[0]
                         if (contact) sendTo = ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameters({partyId: contact.partyId}).call()?.emailAddress || ''
                     }
                     if (!sendTo) sendTo = ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameters({partyId: inv.toPartyId}).call()?.emailAddress || ''
@@ -627,7 +627,7 @@ along with this software (see the LICENSE.md file). If not, see
                     statusId: status, statusLabel: statusOf(status), isDraft: isDraft, isClient: isClient, overdue: overdue,
                     fromPartyId: inv.fromPartyId, fromName: nameOf(inv.fromPartyId), toPartyId: inv.toPartyId, toName: nameOf(inv.toPartyId),
                     invoiceDateText: calendarDays.invoiceDay || day(inv.invoiceDate), invoiceDateValue: calendarDays.invoiceDay || (inv.invoiceDate == null ? '' : ec.l10n.format(inv.invoiceDate, 'yyyy-MM-dd')),
-                    dueDateText: calendarDays.dueDay || day(inv.dueDate), termText: term ? (term.description || term.settlementTermId) : '', settlementTermId: inv.settlementTermId || '',
+                    dueDateText: calendarDays.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(inv.dueDate, 'MMM d, yyyy', null, 'UTC')), termText: term ? (term.description || term.settlementTermId) : '', settlementTermId: inv.settlementTermId || '',
                     referenceNumber: inv.referenceNumber || '', description: inv.description || '', invoiceMessage: inv.invoiceMessage || '',
                     currencyUomId: uom, totalText: money(total), unpaidText: money(unpaid), paidText: money(total.subtract(unpaid)),
                     hoursText: hoursText(clientView ? shownEntries.reduce((sum, entry) => sum.add(entry.hours), toDecimal(0)) : (time.hours ?? toDecimal(0))),
@@ -950,7 +950,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // (SEC-BOS-101); an employee's pay rate is payroll's either way
                 const sharedLocked = !rate.workEffortId && !rate.organizationPartyId && !all && rate.ratePurposeEnumId !== 'RaprCost'
                         && !(isPay && employees.has(rate.partyId))
-                rowList.push({rateAmountId: rate.rateAmountId, ratePurposeEnumId: rate.ratePurposeEnumId, rateTypeEnumId: rate.rateTypeEnumId, rateTypeText: enumText(rate.rateTypeEnumId),
+                rowList.push({rateAmountId: rate.rateAmountId, lastUpdatedStamp: rate.lastUpdatedStamp, ratePurposeEnumId: rate.ratePurposeEnumId, rateTypeEnumId: rate.rateTypeEnumId, rateTypeText: enumText(rate.rateTypeEnumId),
                     workEffortId: rate.workEffortId || null, organizationPartyId: rate.organizationPartyId || null,
                     projectName: rate.workEffortId ? projectName(rate.workEffortId) : rate.organizationPartyId
                         ? ec.resource.expand('Any project of ${name}', '', {name: nameOf(rate.organizationPartyId)})
@@ -987,6 +987,7 @@ along with this software (see the LICENSE.md file). If not, see
             payroll stays as it was.</description>
         <in-parameters>
             <parameter name="rateAmountId"/>
+            <parameter name="lastUpdatedStamp" type="Timestamp"><description>Of the rate changed, as the form read it (update#RateAmount)</description></parameter>
             <parameter name="ratePurposeEnumId"/>
             <parameter name="rateTypeEnumId"/>
             <parameter name="workEffortId"/>
@@ -1043,7 +1044,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (refusal === 'unavailable') { ec.message.addError(ec.resource.expand('Rate ${rateAmountId} is not available', '', {rateAmountId})); return }
                     if (refusal === 'shared') { ec.message.addError(sharedText); return }
                     if (payLocked(rate.ratePurposeEnumId, rate.partyId)) { ec.message.addError(L('The worker pay rate of an employee is their pay: only payroll sets it')); return }
-                    ec.service.sync().name('mantle.humanres.RateServices.update#RateAmount').parameters({rateAmountId: rateAmountId, rateAmount: toDecimal(text),
+                    ec.service.sync().name('mantle.humanres.RateServices.update#RateAmount').parameters({rateAmountId: rateAmountId, lastUpdatedStamp: lastUpdatedStamp, rateAmount: toDecimal(text),
                         fromDate: from ?? rate.fromDate, thruDate: thru}).call()
                     if (!ec.message.hasError()) message = L('Rate saved')
                     return
@@ -1322,7 +1323,7 @@ along with this software (see the LICENSE.md file). If not, see
                 dueText: day(share.dueDate), statusText: statusOf(share), statusColor: share.billed ? 'positive' : share.due ? 'warning' : share.awaiting ? 'info' : 'grey-7',
                 due: share.due, invoiceUrl: share.invoiceId ? '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(share.invoiceId) : null}))
             const invoiceRow = (inv) => ({invoiceId: inv.invoiceId, url: '/qapps/Projects/Billing/InvoiceDetail?invoiceId=' + encodeURIComponent(inv.invoiceId),
-                partyName: inv.kind === 'client' ? inv.toName : inv.fromName, dateText: invoiceDays[inv.invoiceId]?.invoiceDay || day(inv.invoiceDate), dueText: invoiceDays[inv.invoiceId]?.dueDay || day(inv.dueDate), statusText: inv.statusText,
+                partyName: inv.kind === 'client' ? inv.toName : inv.fromName, dateText: invoiceDays[inv.invoiceId]?.invoiceDay || day(inv.invoiceDate), dueText: invoiceDays[inv.invoiceId]?.dueDay || (inv.dueDate == null ? '' : ec.l10n.format(String(Number(inv.dueDate)), 'MMM d, yyyy', null, 'UTC')), statusText: inv.statusText,
                 statusId: inv.statusId, totalText: cash(inv.total, inv.currencyUomId), unpaidText: cash(inv.unpaid, inv.currencyUomId)})
             const lineRows = Array.from(sm.lineList || []).map((line) => ({orderId: line.orderId, orderItemSeqId: line.orderItemSeqId, description: line.description || line.orderId,
                 url: '/qapps/Projects/Billing/OrderDetail?orderId=' + encodeURIComponent(line.orderId), statusText: line.orderStatusText, totalText: cash(line.total, line.currencyUomId),
@@ -1396,7 +1397,7 @@ along with this software (see the LICENSE.md file). If not, see
                         .call()?.vendorPartyIdList || [])
                 if (!vendors.length) return
                 const parts = Array.from(ec.entity.find('mantle.order.OrderPart').condition('customerPartyId', 'in', clients).condition('vendorPartyId', 'in', vendors)
-                        .condition('statusId', 'not-in', ['OrderCancelled', 'OrderRejected', 'OrderCompleted']).orderBy('-orderId').limit(200).list())
+                        .condition('statusId', 'not-in', ['OrderCancelled', 'OrderRejected', 'OrderCompleted']).orderBy('-lastUpdatedStamp,-orderId').limit(200).list())
                 const linked = new Set(Array.from(ec.entity.find('mantle.order.OrderItemWorkEffort').condition('workEffortId', workEffortId).list()).map((row) => row.orderId + ':' + row.orderItemSeqId))
                 const words = String(term || '').trim().toLowerCase()
                 for (const part of parts) {

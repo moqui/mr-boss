@@ -361,7 +361,7 @@ along with this software (see the LICENSE.md file). If not, see
             profileName="Retail notices" channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="hello@retail.example"
             fromName="Ziziwork Retail" purposeEnumId="MtpTransactional" trackingPolicyEnumId="MtrNone" bounceDomain="bounce.retail.example"
             fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
-    <mantle.public.PublicSiteApp siteId="ZIZI_SHOP" appMountId="marketing" appCode="marketing" pathPrefix="/marketing" enabled="Y"
+    <mantle.public.PublicSiteApp siteId="ZIZI_SHOP" appMountId="marketing" appCode="marketing" pathPrefix="/marketing" disabled="N"
             targetId="ORG_ZIZI_RETAIL"/>
     <mantle.marketing.contact.ContactListPolicy contactListPolicyId="BOSS_MKT_GARDEN_POLICY" contactListId="BOSS_MKT_LIST_GARDEN" fromDate="2026-10-01 09:00:00" publicOffer="Y"
             siteId="ZIZI_SHOP" offerFromDate="2026-10-01 09:00:00" confirmEmailTemplateId="MT_BOSS_MKT_TPL_CONFIRM"/>
@@ -377,27 +377,31 @@ along with this software (see the LICENSE.md file). If not, see
         files, an edit writing a file of its own. Nothing is released (P9). -->
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_PREVIEW" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Spring preview invitation" channelEnumId="MdcEmail"
-            contactListId="BOSS_MKT_LIST_VIP" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_SPRING"
+            contactListId="BOSS_MKT_LIST_VIP" purposeEnumId="PcpMarketingEmail" messageTemplateId="BOSS_MKT_TPL_SPRING"
             messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="You are invited, ${firstName}"
             bodyLocation="component://mr-boss/template/marketing/DemoSpringPreview.html.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;friend&quot;,&quot;required&quot;:false}]" localeId="en"
             statusId="CsDraft" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
             createdDate="2026-11-12 10:00:00"/>
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_NOV" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Garden newsletter, November" channelEnumId="MdcEmail"
-            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS"
+            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" messageTemplateId="BOSS_MKT_TPL_NEWS"
             messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="Garden news for ${firstName}" preheader="Autumn planting days"
             bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
             statusId="CsApproved" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
-            createdDate="2026-11-03 09:00:00" preparedRevision="1" preparedDate="2026-11-04 10:00:00" preparedByUserId="BOSS_MKT_AUTHOR"
-            contentDate="2026-11-04 10:00:00" marketingPolicyId="BOSS_MKT_POLICY_RETAIL" policyFromDate="2026-01-01 00:00:00"
-            preparedSubject="Garden news for ${firstName}" preparedPreheader="Autumn planting days"
-            preparedBodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
-            preparedTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" preparedVariablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
+            createdDate="2026-11-03 09:00:00"
+            campaignSendPreparationId="BOSS_MKT_SEND_NOV_P1"/>
+    <mantle.marketing.campaign.CampaignSendPreparation campaignSendPreparationId="BOSS_MKT_SEND_NOV_P1" campaignSendId="BOSS_MKT_SEND_NOV"
+            sendRevision="1" preparedDate="2026-11-04 10:00:00" preparedByUserId="BOSS_MKT_AUTHOR"
+            contentDate="2026-11-04 10:00:00" marketingPolicyId="BOSS_MKT_POLICY_RETAIL" subject="Garden news for ${firstName}"
+            preheader="Autumn planting days"
+            bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
+            bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked"
+            variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
             eligibleCount="1" untrackedCount="1"
             bucketCountsJson="{&quot;unavailable&quot;:0,&quot;destination&quot;:0,&quot;suppressed&quot;:1,&quot;withdrawn&quot;:1,&quot;evidence&quot;:1,&quot;duplicate&quot;:0,&quot;eligible&quot;:1}"/>
     <mantle.marketing.campaign.CampaignRecipient campaignRecipientId="BOSS_MKT_RCPT_NOV_MAYA" campaignSendId="BOSS_MKT_SEND_NOV"
-            preparedRevision="1" partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM"
+            campaignSendPreparationId="BOSS_MKT_SEND_NOV_P1" partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM"
             destinationKey="maya.lindqvist@zizi-customers.example" channelEnumId="MdcEmail" selectedDate="2026-11-04 10:00:00" tracked="N"
             executionKey="demoNovMayaExecution01" statusId="CrsSelected"/>
     <!-- its approval (the one approval model, kind MakSend): asked by the author, approved by the approver at revision 1 -->
@@ -414,21 +418,24 @@ along with this software (see the LICENSE.md file). If not, see
             reason="Content and audience as planned"/>
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_DEC" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Garden newsletter, December" channelEnumId="MdcEmail"
-            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS"
+            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" messageTemplateId="BOSS_MKT_TPL_NEWS"
             messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="Garden news for ${firstName}" preheader="Winter care"
             bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
             scheduleTimeZone="America/Chicago"
             statusId="CsApproved" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
-            createdDate="2026-11-10 09:00:00" preparedRevision="1" preparedDate="2026-11-11 10:00:00" preparedByUserId="BOSS_MKT_AUTHOR"
-            contentDate="2026-11-11 10:00:00" marketingPolicyId="BOSS_MKT_POLICY_RETAIL" policyFromDate="2026-01-01 00:00:00"
-            preparedSubject="Garden news for ${firstName}" preparedPreheader="Winter care"
-            preparedBodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
-            preparedTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" preparedVariablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
+            createdDate="2026-11-10 09:00:00"
+            campaignSendPreparationId="BOSS_MKT_SEND_DEC_P1"/>
+    <mantle.marketing.campaign.CampaignSendPreparation campaignSendPreparationId="BOSS_MKT_SEND_DEC_P1" campaignSendId="BOSS_MKT_SEND_DEC"
+            sendRevision="1" preparedDate="2026-11-11 10:00:00" preparedByUserId="BOSS_MKT_AUTHOR"
+            contentDate="2026-11-11 10:00:00" marketingPolicyId="BOSS_MKT_POLICY_RETAIL" subject="Garden news for ${firstName}"
+            preheader="Winter care" bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
+            bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked"
+            variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
             eligibleCount="1" untrackedCount="1"
             bucketCountsJson="{&quot;unavailable&quot;:0,&quot;destination&quot;:0,&quot;suppressed&quot;:1,&quot;withdrawn&quot;:1,&quot;evidence&quot;:1,&quot;duplicate&quot;:0,&quot;eligible&quot;:1}"/>
     <mantle.marketing.campaign.CampaignRecipient campaignRecipientId="BOSS_MKT_RCPT_DEC_MAYA" campaignSendId="BOSS_MKT_SEND_DEC"
-            preparedRevision="1" partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM"
+            campaignSendPreparationId="BOSS_MKT_SEND_DEC_P1" partyId="BOSS_MKT_CON_MAYA" contactMechId="BOSS_MKT_CON_MAYA_EM"
             destinationKey="maya.lindqvist@zizi-customers.example" channelEnumId="MdcEmail" selectedDate="2026-11-11 10:00:00" tracked="N"
             executionKey="demoDecMayaExecution01" statusId="CrsSelected"/>
     <!-- its approval (the one approval model, kind MakSend): asked by the author, approved by the approver at revision 1 -->
@@ -457,7 +464,7 @@ along with this software (see the LICENSE.md file). If not, see
         variant B, "Urgent", whose subject alone differs; observed for a day once its sample goes out. Not prepared yet. -->
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_ABTEST" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Spring sale subject test" channelEnumId="MdcEmail"
-            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS"
+            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" messageTemplateId="BOSS_MKT_TPL_NEWS"
             messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" subject="The spring sale is on, ${firstName}" preheader="Seeds and tools"
             bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
@@ -500,27 +507,37 @@ along with this software (see the LICENSE.md file). If not, see
             activationDecisionId="BOSS_MKT_DEC_AUTO_OK" admissionCursorDate="2026-11-12 09:00:00" lastAdmissionDate="2026-11-12 09:00:00"/>
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_AUTO_WELCOME" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Welcome" channelEnumId="MdcEmail" contactListId="BOSS_MKT_LIST_GARDEN"
-            purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
+            purposeEnumId="PcpMarketingEmail" messageTemplateId="BOSS_MKT_TPL_NEWS" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
             subject="Welcome to the garden newsletter, ${firstName}"
             bodyLocation="component://mr-boss/template/marketing/DemoWelcome.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoWelcome.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
             statusId="CsAutomation" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
-            createdDate="2026-10-02 09:00:00" preparedRevision="1" preparedDate="2026-10-02 09:00:00" preparedByUserId="BOSS_MKT_AUTHOR"
-            contentDate="2026-10-02 09:00:00" preparedSubject="Welcome to the garden newsletter, ${firstName}"
-            preparedBodyLocation="component://mr-boss/template/marketing/DemoWelcome.html.fancy-locked"
-            preparedTextLocation="component://mr-boss/template/marketing/DemoWelcome.fancy-locked" preparedVariablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
-            preparedAttachmentsJson="[]" marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_1"/>
+            createdDate="2026-10-02 09:00:00"
+            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_1"
+            campaignSendPreparationId="BOSS_MKT_SEND_AUTO_WELCOME_P1"/>
+    <mantle.marketing.campaign.CampaignSendPreparation campaignSendPreparationId="BOSS_MKT_SEND_AUTO_WELCOME_P1" campaignSendId="BOSS_MKT_SEND_AUTO_WELCOME"
+            sendRevision="1" preparedDate="2026-10-02 09:00:00" preparedByUserId="BOSS_MKT_AUTHOR"
+            contentDate="2026-10-02 09:00:00" subject="Welcome to the garden newsletter, ${firstName}"
+            bodyLocation="component://mr-boss/template/marketing/DemoWelcome.html.fancy-locked"
+            bodyTextLocation="component://mr-boss/template/marketing/DemoWelcome.fancy-locked"
+            variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
+            attachmentsJson="[]"/>
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_AUTO_TIPS" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Garden tips" channelEnumId="MdcEmail" contactListId="BOSS_MKT_LIST_GARDEN"
-            purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageTemplateId="BOSS_MKT_TPL_NEWS" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
+            purposeEnumId="PcpMarketingEmail" messageTemplateId="BOSS_MKT_TPL_NEWS" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
             subject="Garden news for ${firstName}" bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
             bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]" localeId="en"
             statusId="CsAutomation" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR" revisedByUserId="BOSS_MKT_AUTHOR"
-            createdDate="2026-10-02 09:00:00" preparedRevision="1" preparedDate="2026-10-02 09:00:00" preparedByUserId="BOSS_MKT_AUTHOR"
-            contentDate="2026-10-02 09:00:00" preparedSubject="Garden news for ${firstName}"
-            preparedBodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
-            preparedTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked" preparedVariablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
-            preparedAttachmentsJson="[]" marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_3"/>
+            createdDate="2026-10-02 09:00:00"
+            marketingAutomationId="BOSS_MKT_AUTO_WELCOME" marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_3"
+            campaignSendPreparationId="BOSS_MKT_SEND_AUTO_TIPS_P1"/>
+    <mantle.marketing.campaign.CampaignSendPreparation campaignSendPreparationId="BOSS_MKT_SEND_AUTO_TIPS_P1" campaignSendId="BOSS_MKT_SEND_AUTO_TIPS"
+            sendRevision="1" preparedDate="2026-10-02 09:00:00" preparedByUserId="BOSS_MKT_AUTHOR"
+            contentDate="2026-10-02 09:00:00" subject="Garden news for ${firstName}"
+            bodyLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.html.fancy-locked"
+            bodyTextLocation="component://mr-boss/template/marketing/DemoGardenNewsletter.fancy-locked"
+            variablesJson="[{&quot;name&quot;:&quot;firstName&quot;,&quot;label&quot;:&quot;First name&quot;,&quot;fallback&quot;:&quot;gardener&quot;,&quot;required&quot;:false}]"
+            attachmentsJson="[]"/>
     <mantle.marketing.automation.MarketingAutomationStep marketingAutomationStepId="BOSS_MKT_STEP_WELCOME_1" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
             sequenceNum="10" stepKindEnumId="AskSendEmail" stepName="Welcome" campaignSendId="BOSS_MKT_SEND_AUTO_WELCOME"
             messageTemplateId="BOSS_MKT_TPL_NEWS" automationRevision="1" fromDate="2026-10-02 09:00:00"/>
@@ -532,7 +549,8 @@ along with this software (see the LICENSE.md file). If not, see
             messageTemplateId="BOSS_MKT_TPL_NEWS" automationRevision="1" fromDate="2026-10-02 09:00:00"/>
     <!-- Maya: admitted on her confirmed subscription, welcomed, waiting three days (her next step later on) -->
     <mantle.marketing.automation.AutomationSourceEvent automationSourceEventId="BOSS_MKT_AEV_MAYA" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
-            triggerEnumId="AtrSubscription" sourceKey="subscription:BOSS_MKT_SR_MAYA" sourceId="BOSS_MKT_SR_MAYA" partyId="BOSS_MKT_CON_MAYA"
+            triggerEnumId="AtrSubscription" sourceKey="subscription:BOSS_MKT_SR_MAYA"
+            recordEntityName="mantle.marketing.contact.SubscriptionRequest" recordId="BOSS_MKT_SR_MAYA" partyId="BOSS_MKT_CON_MAYA"
             eventDate="2026-10-06 11:00:00" filedDate="2026-10-06 11:05:00" statusId="AseAdmitted"
             automationEnrollmentId="BOSS_MKT_ENR_MAYA" processedDate="2026-10-06 11:05:00"/>
     <mantle.marketing.automation.AutomationEnrollment automationEnrollmentId="BOSS_MKT_ENR_MAYA" marketingAutomationId="BOSS_MKT_AUTO_WELCOME"
@@ -599,15 +617,17 @@ along with this software (see the LICENSE.md file). If not, see
             publishedDate="2026-11-05 09:00:00" publishedByUserId="BOSS_MKT_AUTHOR" createdDate="2026-11-05 08:30:00"
             createdByUserId="BOSS_MKT_AUTHOR"/>
     <mantle.marketing.campaign.CampaignAssociation campaignAssociationId="BOSS_MKT_CAS_VISIT" marketingCampaignId="BOSS_MKT_CMP_SPRING"
-            associationKindEnumId="CakForm" sourceId="BOSS_MKT_PUB_VISIT" purpose="Survey" fromDate="2026-10-10 08:30:00"
+            associationKindEnumId="CakForm" recordEntityName="mantle.party.FormPublication"
+            recordId="BOSS_MKT_PUB_VISIT" purpose="Survey" fromDate="2026-10-10 08:30:00"
             createdByUserId="BOSS_MKT_AUTHOR"/>
     <mantle.marketing.campaign.CampaignAssociation campaignAssociationId="BOSS_MKT_CAS_VISIT_INV" marketingCampaignId="BOSS_MKT_CMP_SPRING"
-            associationKindEnumId="CakForm" sourceId="BOSS_MKT_PUB_VISIT_INVITED" purpose="Survey" fromDate="2026-11-05 08:30:00"
+            associationKindEnumId="CakForm" recordEntityName="mantle.party.FormPublication"
+            recordId="BOSS_MKT_PUB_VISIT_INVITED" purpose="Survey" fromDate="2026-11-05 08:30:00"
             createdByUserId="BOSS_MKT_AUTHOR"/>
     <!-- the invitation send to the garden newsletter (sent; Maya its one invited recipient) -->
     <mantle.marketing.campaign.CampaignSend campaignSendId="BOSS_MKT_SEND_SURVEY" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" sendName="Invitation: visit survey" channelEnumId="MdcEmail"
-            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" audienceJson="{}" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
+            contactListId="BOSS_MKT_LIST_GARDEN" purposeEnumId="PcpMarketingEmail" messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL"
             subject="How was your visit, ${firstName}?" statusId="CsCompleted" sendRevision="1" createdByUserId="BOSS_MKT_AUTHOR"
             revisedByUserId="BOSS_MKT_AUTHOR" createdDate="2026-11-05 10:00:00" formPublicationId="BOSS_MKT_PUB_VISIT_INVITED"/>
     <!-- an anonymous answer on 20 October ("Good", before the change) -->
@@ -625,16 +645,16 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.FormInvitation formInvitationId="BOSS_MKT_FIN_VISIT_MAYA" formPublicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT"
             organizationPartyId="ORG_ZIZI_RETAIL" partyId="BOSS_MKT_CON_MAYA" contactPartyId="BOSS_MKT_CON_MAYA"
             emailAddress="maya.lindqvist@zizi-customers.example" recordEntityName="mantle.marketing.campaign.CampaignSend"
-            recordId="BOSS_MKT_SEND_SURVEY" invitationKey="mkt-send:BOSS_MKT_SEND_SURVEY:BOSS_MKT_CON_MAYA" statusEnumId="FinResponded"
+            recordId="BOSS_MKT_SEND_SURVEY" invitationKey="mkt-send:BOSS_MKT_SEND_SURVEY:BOSS_MKT_CON_MAYA" statusId="FinResponded"
             scheduledDate="2026-11-05 10:30:00" sentDate="2026-11-05 10:30:00" lastSentDate="2026-11-05 10:30:00" expireDate="2026-12-05 10:30:00"
             attemptCount="1" reminderCount="0" formResponseId="BOSS_MKT_FR_VISIT_2" responseDate="2026-11-08 18:00:00" createdDate="2026-11-05 10:30:00"/>
     <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_VISIT_1" formPublicationId="BOSS_MKT_PUB_VISIT" formId="BOSS_MKT_FORM_VISIT"
             organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_VISIT_1" siteId="ZIZI_SHOP" requestKey="demo-visit-1"
-            payloadDigest="demo" submittedDate="2026-10-20 15:00:00" statusEnumId="FsbApplied"/>
+            payloadHash="demo" submittedDate="2026-10-20 15:00:00" statusId="FsbApplied"/>
     <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_VISIT_2" formPublicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT"
             organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_VISIT_2" formInvitationId="BOSS_MKT_FIN_VISIT_MAYA"
-            partyId="BOSS_MKT_CON_MAYA" siteId="ZIZI_SHOP" requestKey="demo-visit-2" payloadDigest="demo"
-            submittedDate="2026-11-08 18:00:00" statusEnumId="FsbApplied"/>
+            partyId="BOSS_MKT_CON_MAYA" siteId="ZIZI_SHOP" requestKey="demo-visit-2" payloadHash="demo"
+            submittedDate="2026-11-08 18:00:00" statusId="FsbApplied"/>
     <!-- ===== end of Marketing P12 ===== -->
 
     <!-- ===== Marketing P13: leads and the Sales handoff (impl-marketing P13; design-marketing §10 Leads, LeadRules) ===== -->
@@ -663,10 +683,12 @@ along with this software (see the LICENSE.md file). If not, see
             completionMessage="Thank you: a garden adviser will contact you." fromDate="2026-11-02 09:00:00" publishedDate="2026-11-02 09:00:00"
             publishedByUserId="BOSS_MKT_AUTHOR" createdDate="2026-11-01 10:00:00" createdByUserId="BOSS_MKT_AUTHOR"/>
     <mantle.marketing.campaign.CampaignAssociation campaignAssociationId="BOSS_MKT_CAS_QUOTE" marketingCampaignId="BOSS_MKT_CMP_SPRING"
-            associationKindEnumId="CakForm" sourceId="BOSS_MKT_PUB_QUOTE" purpose="Survey" fromDate="2026-11-01 10:00:00"
+            associationKindEnumId="CakForm" recordEntityName="mantle.party.FormPublication"
+            recordId="BOSS_MKT_PUB_QUOTE" purpose="Survey" fromDate="2026-11-01 10:00:00"
             createdByUserId="BOSS_MKT_AUTHOR"/>
     <mantle.marketing.lead.MarketingLeadRule marketingLeadRuleId="BOSS_MKT_LRULE_QUOTE" organizationPartyId="ORG_ZIZI_RETAIL" ruleName="Garden plans to Retail East"
-            sourceKindEnumId="MlsFormPublication" sourceId="BOSS_MKT_PUB_QUOTE" triggerEnumId="MltFormSubmitted" marketingCampaignId="BOSS_MKT_CMP_SPRING"
+            sourceKindEnumId="MlsFormPublication" recordEntityName="mantle.party.FormPublication"
+            recordId="BOSS_MKT_PUB_QUOTE" triggerEnumId="MltFormSubmitted" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             dataSourceId="BOSS_SAL_SRC_WEB" teamPartyId="BOSS_SAL_TEAM_EAST" nameFieldName="fullName" organizationFieldName="company"
             emailFieldName="email" noteFieldNames="wish" noticeText="A garden adviser from our Retail East team will contact you about your plan."
             fromDate="2026-11-01 11:00:00" createdDate="2026-11-01 11:00:00" createdByUserId="BOSS_MKT_AUTHOR"/>
@@ -683,9 +705,10 @@ along with this software (see the LICENSE.md file). If not, see
             formId="BOSS_MKT_FORM_QUOTE" fieldName="wish" valueText="design"/>
     <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_QUOTE_1" formPublicationId="BOSS_MKT_PUB_QUOTE" formId="BOSS_MKT_FORM_QUOTE"
             organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_QUOTE_1" siteId="ZIZI_SHOP" requestKey="demo-quote-1"
-            payloadDigest="demo" submittedDate="2026-11-10 11:00:00" statusEnumId="FsbApplied" effectsText="lead: handed to the capture"/>
+            payloadHash="demo" submittedDate="2026-11-10 11:00:00" statusId="FsbApplied" effectsText="lead: handed to the capture"/>
     <mantle.marketing.lead.MarketingLeadCapture marketingLeadCaptureId="BOSS_MKT_LCAP_QUOTE_1" marketingLeadRuleId="BOSS_MKT_LRULE_QUOTE"
-            organizationPartyId="ORG_ZIZI_RETAIL" sourceKindEnumId="MlcsFormSubmission" sourceId="BOSS_MKT_FSB_QUOTE_1"
+            organizationPartyId="ORG_ZIZI_RETAIL" sourceKindEnumId="MlcsFormSubmission" recordEntityName="mantle.party.FormSubmission"
+            recordId="BOSS_MKT_FSB_QUOTE_1"
             formPublicationId="BOSS_MKT_PUB_QUOTE" formResponseId="BOSS_MKT_FR_QUOTE_1" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             statusId="MlcFailed" operationKey="mkt-lead:BOSS_MKT_LCAP_QUOTE_1" attemptCount="8" lastAttemptDate="2026-11-12 11:00:00"
             errorText="TEAM_UNAVAILABLE: Choose a current team of the organization as the queue" capturedDate="2026-11-10 11:00:00"/>
@@ -745,9 +768,11 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.work.registration.RegistrationEvent workEffortId="BOSS_MKT_EV_WORKSHOP" organizationPartyId="ORG_ZIZI_RETAIL"
             createdByUserId="BOSS_MKT_EVENTS" createdDate="2026-11-01 10:00:00"/>
     <mantle.marketing.campaign.CampaignAssociation campaignAssociationId="BOSS_MKT_CA_WEBINAR" marketingCampaignId="BOSS_MKT_CMP_SPRING"
-            associationKindEnumId="CakEvent" sourceId="BOSS_MKT_EV_WEBINAR" purpose="Event" fromDate="2026-11-01 10:00:00" createdByUserId="BOSS_MKT_EVENTS"/>
+            associationKindEnumId="CakEvent" recordEntityName="mantle.work.effort.WorkEffort"
+            recordId="BOSS_MKT_EV_WEBINAR" purpose="Event" fromDate="2026-11-01 10:00:00" createdByUserId="BOSS_MKT_EVENTS"/>
     <mantle.marketing.campaign.CampaignAssociation campaignAssociationId="BOSS_MKT_CA_WORKSHOP" marketingCampaignId="BOSS_MKT_CMP_SPRING"
-            associationKindEnumId="CakEvent" sourceId="BOSS_MKT_EV_WORKSHOP" purpose="Event" fromDate="2026-11-01 10:00:00" createdByUserId="BOSS_MKT_EVENTS"/>
+            associationKindEnumId="CakEvent" recordEntityName="mantle.work.effort.WorkEffort"
+            recordId="BOSS_MKT_EV_WORKSHOP" purpose="Event" fromDate="2026-11-01 10:00:00" createdByUserId="BOSS_MKT_EVENTS"/>
     <mantle.product.Product productId="BOSS_MKT_TICKET_STD" pseudoId="MKT-ROSE-STD" productName="Rose pruning workshop: standard place"
             productTypeEnumId="PtService" ownerPartyId="ORG_ZIZI_RETAIL" taxable="Y"/>
     <mantle.product.Product productId="BOSS_MKT_TICKET_MEMBER" pseudoId="MKT-ROSE-MEM" productName="Rose pruning workshop: member place"

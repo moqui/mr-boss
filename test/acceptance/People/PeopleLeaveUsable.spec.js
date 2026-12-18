@@ -145,7 +145,7 @@ feature("Hannah approves both from Approvals; the team calendar shows Tomas out 
                 "post"
             ).errors
         out.states = [state.morning, state.afternoon].map(
-            id => read(users.employee, L + "get#Request", {leaveRequestId: id}).request?.statusEnumId
+            id => read(users.employee, L + "get#Request", {leaveRequestId: id}).request?.statusId
         )
         out.calendar = request(users.manager, "apps/People/Time/TeamCalendar/calendarEvents", {
             start: state.day,

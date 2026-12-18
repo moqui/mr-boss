@@ -104,7 +104,7 @@ feature(
             return {rendered, notice, tray, approved, after}
         },
         then({rendered, notice, tray, after}) {
-            state.submitted.statusEnumId == "EcsSubmitted" && state.submitted.receiptsMissing == 1
+            state.submitted.statusId == "EcsSubmitted" && state.submitted.receiptsMissing == 1
             rendered.status == 200 && rendered.errors.length == 0
             rendered.output.includes("Claim " + state.claim + ": Store opening visit")
             // Print is a screen link to the claim's print view in a new window, not a literal /apps URL
@@ -122,7 +122,7 @@ feature(
                 !String(notice.titleText).includes("$") &&
                 !String(notice.messageJson).includes("64.2")
             JSON.parse(String(notice.messageJson)).amount == "100.00" && tray.summary.includes("100.00")
-            after.claim.statusEnumId == "EcsApproved" && after.invoice.statusId == "InvoiceReceived"
+            after.claim.statusId == "EcsApproved" && after.invoice.statusId == "InvoiceReceived"
         }
     }
 )

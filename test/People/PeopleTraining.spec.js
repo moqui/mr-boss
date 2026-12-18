@@ -182,7 +182,7 @@ feature("TrainingDetail as the trainer: Tomas's place to assess over the form's 
         rendered.output.includes("Record a result for Tomas Lindqvist") && rendered.output.includes("Evacuation drill")
         !rendered.output.includes("Enroll a person")
         posted.status == 302 && posted.errors == ""
-        place.statusEnumId == "PtsCompleted" && place.partyQualificationId && place.certificateHtmlLocation
+        place.statusId == "PtsCompleted" && place.partyQualificationId && place.certificateHtmlLocation
     }
 })
 

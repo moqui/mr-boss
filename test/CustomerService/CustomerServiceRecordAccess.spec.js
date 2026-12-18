@@ -757,7 +757,7 @@ feature(
                     Array.from(
                         ec.entity
                             .find("mantle.party.FormInvitation")
-                            .condition({organizationPartyId: ids.organizationId, statusEnumId: "FinResponded"})
+                            .condition({organizationPartyId: ids.organizationId, statusId: "FinResponded"})
                             .list()
                     )[0]
             )

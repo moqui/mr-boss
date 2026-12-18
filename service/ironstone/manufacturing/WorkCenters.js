@@ -484,7 +484,7 @@ function calendarEvents(p) {
     attempt("operations", () => {
         if (!centers.length) return
         const operations = Array.from(
-            find("mantle.work.effort.WorkEffort")
+            find("mantle.work.production.WorkEffortAndProduction")
                 .condition(
                     "workCenterFacilityId",
                     "in",
@@ -501,7 +501,7 @@ function calendarEvents(p) {
         const names = new Map(centers.map(center => [center.facilityId, facilityName(center)]))
         for (const operation of operations) {
             const runId = operation.rootWorkEffortId || operation.parentWorkEffortId
-            const run = runId ? one("mantle.work.effort.WorkEffort", {workEffortId: runId}) : null
+            const run = runId ? one("mantle.work.production.WorkEffortAndProduction", {workEffortId: runId}) : null
             if (!run || run.purposeEnumId !== "WepProductionRun" || run.productionReleaseDate == null) continue
             if (!manufacturing.owns(userScope, run.ownerPartyId)) continue
             eventList.push({

@@ -191,7 +191,7 @@ function user(username, groups, root = "BOSS_MANUFACTURING") {
         fromDate: since
     })
 }
-const runOf = workEffortId => one("mantle.work.effort.WorkEffort", {workEffortId})
+const runOf = workEffortId => one("mantle.work.production.WorkEffortAndProduction", {workEffortId})
 const revisionOf = workEffortId => Number(runOf(workEffortId)?.productionRevision || 0)
 
 // The organization, its plant and line, products, users, more of the component's stock and a sales demand of a new made
@@ -310,7 +310,7 @@ function setup() {
         methodWorkCenterId: LINE,
         changeReason: "P17 walk operation"
     })
-    const operationId = rows("mantle.work.effort.WorkEffort", {parentWorkEffortId: routingId})[0]?.workEffortId
+    const operationId = rows("mantle.work.production.WorkEffortAndProduction", {parentWorkEffortId: routingId})[0]?.workEffortId
     const routing = run("p17.method", R + "get#RoutingDetail", {workEffortId: routingId})
     const routingReleased = run("p17.methodapprove", R + "release#RoutingDraft", {
         workEffortId: routingId,
@@ -383,7 +383,9 @@ function planToStock() {
         })
     steps.release = lifecycle("p17.plan", "release")
     steps.start = lifecycle("p17.supervise", "start")
-    p17.operationId = rows("mantle.work.effort.WorkEffort", {parentWorkEffortId: p17.runId || "_NA_"})[0]?.workEffortId
+    p17.operationId = rows("mantle.work.production.WorkEffortAndProduction", {
+        parentWorkEffortId: p17.runId || "_NA_"
+    })[0]?.workEffortId
     const lines = rows("mantle.work.production.ProductionRunLine", {workEffortId: p17.runId || "_NA_"})
     const material = lines.find(line => line.lineRoleEnumId === "PrlrMaterial")
     const output = lines.find(line => line.lineRoleEnumId === "PrlrOutput")

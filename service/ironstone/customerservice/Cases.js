@@ -121,7 +121,7 @@ function clockCondition(kind) {
     if (kind === "risk")
         return cf.makeCondition(
             [
-                cf.makeCondition("clockStateEnumId", "equals", "SlsRunning"),
+                cf.makeCondition("clockStatusId", "equals", "SlsRunning"),
                 cf.makeCondition(
                     [
                         cf.makeCondition("clockWarningDate", "less-equals", now),
@@ -136,7 +136,7 @@ function clockCondition(kind) {
     if (kind === "breached")
         return cf.makeCondition(
             [
-                cf.makeCondition("clockStateEnumId", "equals", "SlsRunning"),
+                cf.makeCondition("clockStatusId", "equals", "SlsRunning"),
                 cf.makeCondition(
                     [
                         cf.makeCondition("clockDueDate", "less-equals", now),
@@ -154,7 +154,7 @@ function clockCondition(kind) {
             cf.makeCondition(
                 [
                     cf.makeCondition("clockEnumId", "equals", "SlcFirstResponse"),
-                    cf.makeCondition("clockStateEnumId", "in", ["SlsRunning", "SlsPaused"])
+                    cf.makeCondition("clockStatusId", "in", ["SlsRunning", "SlsPaused"])
                 ],
                 "and"
             ),
@@ -254,7 +254,7 @@ function decorate(list) {
         ? Array.from(
               find(EPISODE)
                   .condition("requestId", "in", ids)
-                  .condition("stateEnumId", "in", ["SlsRunning", "SlsPaused"])
+                  .condition("statusId", "in", ["SlsRunning", "SlsPaused"])
                   .orderBy("dueDate")
                   .list()
           )
@@ -262,7 +262,7 @@ function decorate(list) {
     const nowMs = Number(ms(ec.user.nowTimestamp))
     const clockOf = requestId => {
         const open = clocks.filter(row => row.requestId === requestId)
-        const running = open.find(row => row.stateEnumId === "SlsRunning")
+        const running = open.find(row => row.statusId === "SlsRunning")
         if (!running)
             return open.length
                 ? {slaText: L("Paused"), slaColor: "grey-7", slaRisk: false}
@@ -1022,7 +1022,7 @@ function slaMeasures(p) {
             )
         const of = clockEnumId => {
             const counted = (states, field) => {
-                let query = scoped().condition("stateEnumId", "in", states).condition(inPeriod(field))
+                let query = scoped().condition("statusId", "in", states).condition(inPeriod(field))
                 if (clockEnumId) query = query.condition("clockEnumId", clockEnumId)
                 return query.count()
             }

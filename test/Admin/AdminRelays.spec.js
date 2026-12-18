@@ -154,7 +154,7 @@ feature(
             out.movedState == "incomplete"
             out.otherMount == "smtp.elsewhere.example.net"
             out.owned.smtpHost == "mail.example.com" && out.owned.mailPassword == secret && out.owned.disabled == null
-            out.own != null && out.own.isEnabled == "Y" && out.own.thruDate == null
+            out.own != null && out.own.disabled == "N" && out.own.thruDate == null
             out.other == null
             out.readers == null
         }

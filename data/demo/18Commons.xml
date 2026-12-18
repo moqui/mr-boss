@@ -149,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
             contactBookId="BOSS_DEMO_BOOK_JD" partyId="ORG_ACME_BA" fromDate="2026-10-01 09:00:00" isFavorite="Y"/>
     <mantle.party.contact.ContactBookGroupParty contactBookGroupId="BOSS_DEMO_GRP_CLIENTS" partyId="ORG_ACME_BA" fromDate="2026-10-01 09:00:00"/>
 
-    <mantle.party.contact.ContactBook contactBookId="BOSS_DEMO_BOOK_TEAM" contactBookName="Team Contacts" ownerPartyId="ORG_ZIZI_SERVICES"
+    <mantle.party.contact.ContactBook contactBookId="BOSS_DEMO_BOOK_TEAM" contactBookName="Team Contacts" organizationPartyId="ORG_ZIZI_SERVICES"
             visibilityEnumId="CbvShared" isDefault="N" color="#43a047" createdDate="2026-10-01 09:00:00"
             description="The customers and vendors the team works with."/>
     <mantle.party.contact.ContactBookShare contactBookShareId="BOSS_DEMO_SHARE_TEAM_JD" contactBookId="BOSS_DEMO_BOOK_TEAM" userId="EX_JOHN_DOE"

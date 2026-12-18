@@ -265,8 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.ledger.config.PartyAcctgPreference organizationPartyId="ORG_ZIZI_SALES" baseCurrencyUomId="USD"/>
     <mantle.ledger.config.AccountingPolicy accountingPolicyId="BOSS_SAL_ACCTG_POLICY" organizationPartyId="ORG_ZIZI_SALES"
             fromDate="2026-01-01 00:00:00" taxGatewayConfigId="LOCAL" changeReason="Storeless orders are taxed through the local gateway"/>
-    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_SAL_WH_OPERATION" organizationPartyId="ORG_ZIZI_SALES" policyType="operation"
-            facilityId="_NA_" productId="_NA_" fromDate="2026-01-01 00:00:00" kitCostFromComponents="Y"
+    <mantle.facility.WarehousePolicy warehousePolicyId="BOSS_SAL_WH_OPERATION" organizationPartyId="ORG_ZIZI_SALES" policyType="operation" fromDate="2026-01-01 00:00:00" kitCostFromComponents="Y"
             changeReason="Kits assembled at pack are received at their components' cost"/>
     <mantle.other.tax.TaxAuthority taxAuthorityId="BOSS_SAL_TAX_UT" taxAuthorityTypeEnumId="TatState" taxAuthGeoId="USA_UT"
             description="Utah"/>

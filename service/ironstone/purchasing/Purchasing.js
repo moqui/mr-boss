@@ -603,9 +603,9 @@ const searchFinds = [
             find("mantle.request.Request", {requestTypeEnumId: purchaseRequestType})
                 .condition("organizationPartyId", "in", buyerIds(userScope))
                 .condition(condition(["requestId", "requestName"]))
-                .selectField("requestId")
+                .selectField("requestId,requestDate")
                 .distinct(true)
-                .orderBy("-requestId"),
+                .orderBy("-requestDate,-requestId"),
         idField: "requestId"
     },
     // P11: an RFQ by its id or name, of the user's organizations (its organizationPartyId)
@@ -615,9 +615,9 @@ const searchFinds = [
             find("mantle.request.Request", {requestTypeEnumId: rfqRequestType})
                 .condition("organizationPartyId", "in", buyerIds(userScope))
                 .condition(condition(["requestId", "requestName"]))
-                .selectField("requestId")
+                .selectField("requestId,requestDate")
                 .distinct(true)
-                .orderBy("-requestId"),
+                .orderBy("-requestDate,-requestId"),
         idField: "requestId"
     },
     // P8: a supplier return by its id, the supplier's RMA or their reference
@@ -628,7 +628,7 @@ const searchFinds = [
                 .condition("customerPartyId", "in", buyerIds(userScope))
                 .condition(condition(["returnId", "supplierRmaId", "displayId"]))
                 .selectField("returnId")
-                .orderBy("-returnId"),
+                .orderBy("-entryDate,-returnId"),
         idField: "returnId"
     },
     // P13: a purchase agreement by its id or description
@@ -639,7 +639,7 @@ const searchFinds = [
                 .condition("organizationPartyId", "in", buyerIds(userScope))
                 .condition(condition(["agreementId", "description"]))
                 .selectField("agreementId")
-                .orderBy("-agreementId"),
+                .orderBy("-agreementDate,-agreementId"),
         idField: "agreementId"
     },
     {

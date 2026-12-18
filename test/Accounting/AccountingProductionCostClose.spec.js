@@ -37,7 +37,8 @@ const call = (name, parameters) => {
     if (ec.message.hasError()) throw new Error(name + ": " + ec.message.getErrorsString())
     return out
 }
-const revision = workEffortId => Number(one("mantle.work.effort.WorkEffort", {workEffortId}).productionRevision || 0)
+const revision = workEffortId =>
+    Number(one("mantle.work.production.WorkEffortAndProduction", {workEffortId}).productionRevision || 0)
 const transition = (user, workEffortId, action) =>
     asUser(
         user,
@@ -116,7 +117,7 @@ spec({
                 productStandardCostId: "BOSS_PCC_STD",
                 productId: "BOSS_PCC_FIN",
                 organizationPartyId: org,
-                state: "approved",
+                statusId: "PscApproved",
                 fromDate: "2000-01-01 00:00:00",
                 quantity: 1,
                 quantityUomId: "OTH_ea",
@@ -229,8 +230,8 @@ spec({
                 quantityUomId: "TF_hr",
                 amount: 24,
                 amountUomId: "USD",
-                valuationStatusEnumId: "PcvValued",
-                ledgerStatusEnumId: "PclAwaitingClose",
+                valuationStatusId: "PcvValued",
+                ledgerStatusId: "PclAwaitingClose",
                 eventDate: ec.user.nowTimestamp,
                 afterClose: "N"
             })
@@ -292,7 +293,7 @@ feature("the finance approver previews and posts the close from Accounting, whic
             refusal(C + "post#CostClose", {
                 operationKey: key(),
                 workEffortId: state.runId,
-                inputFingerprint: previewed.inputFingerprint
+                inputHash: previewed.inputHash
             })
         )
         const posted = accounting(
@@ -302,12 +303,12 @@ feature("the finance approver previews and posts the close from Accounting, whic
                 operationKey: key(),
                 workEffortId: state.runId,
                 accountingDate: previewed.accountingDate,
-                inputFingerprint: previewed.inputFingerprint,
+                inputHash: previewed.inputHash,
                 changeReason: "Month end"
             },
             "post"
         )
-        const after = one("mantle.work.effort.WorkEffort", {workEffortId: state.runId})
+        const after = one("mantle.work.production.WorkEffortAndProduction", {workEffortId: state.runId})
         const closedPage = accounting(approver, "Inventory/ProductionCostClose", {workEffortId: state.runId})
         return {page, glPage, previewed, glPost, posted, after, closedPage}
     },

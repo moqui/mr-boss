@@ -859,7 +859,7 @@ function invoiceEvidence(p) {
             toName: names[invoice.toPartyId] || invoice.toPartyId || "",
             // an invoice's days are its books' days: in its organization's zone (EntityLib.bookDay)
             invoiceDateText: invoice.invoiceDate ? lib.bookDay(null, invoice.invoiceDate, lib.internalOrganizationOf(invoice)) : "",
-            dueDateText: invoice.dueDate ? lib.bookDay(null, invoice.dueDate, lib.internalOrganizationOf(invoice)) : "",
+            dueDateText: lib.calendarDateText(invoice.dueDate),
             postedText: !book ? L("Posting unavailable") : posted.some(row => row.isPosted === "Y") ? L("Posted") : posted.length ? L("Not posted yet") : L("No posting")
         },
         lineRows,

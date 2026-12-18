@@ -34,7 +34,7 @@ function payrollInvoice(id, amount) {
         statusId: "InvoiceIncoming",
         invoiceDate: ec.user.nowTimestamp,
         accountingDate: today(),
-        dueDate: ec.user.nowTimestamp,
+        dueDate: today(),
         currencyUomId: "USD",
         description: "Pay of the month",
         payrollOrigin: "Y"

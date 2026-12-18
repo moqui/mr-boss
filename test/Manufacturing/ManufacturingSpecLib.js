@@ -438,13 +438,15 @@ function scheduleFixture(prefix) {
     system(() => {
         for (const old of Array.from(
             ec.entity
-                .find("mantle.work.effort.WorkEffort")
+                .find("mantle.work.production.WorkEffortAndProduction")
                 .condition("purposeEnumId", "WepProductionRun")
                 .condition("workEffortName", "like", prefix + " %")
                 .disableAuthz()
                 .list()
         ))
-            for (const op of Array.from(find("mantle.work.effort.WorkEffort", {rootWorkEffortId: old.workEffortId}).list()))
+            for (const op of Array.from(
+                find("mantle.work.production.WorkEffortAndProduction", {rootWorkEffortId: old.workEffortId}).list()
+            ))
                 invoke("update#mantle.work.effort.WorkEffort", {
                     workEffortId: op.workEffortId,
                     estimatedStartDate: null,
@@ -514,23 +516,28 @@ function scheduleFixture(prefix) {
                             workEffortId: runId,
                             action: "release",
                             expectedRevision: Number(
-                                find("mantle.work.effort.WorkEffort", {workEffortId: runId}).one().productionRevision || 0
+                                find("mantle.work.production.WorkEffortAndProduction", {workEffortId: runId}).one()
+                                    .productionRevision || 0
                             )
                         }),
                     false
                 )
-                const children = Array.from(find("mantle.work.effort.WorkEffort", {rootWorkEffortId: runId}).list()).sort(
-                    (a, b) => Number(a.operationSequenceNum) - Number(b.operationSequenceNum)
-                )
+                const children = Array.from(
+                    find("mantle.work.production.WorkEffortAndProduction", {rootWorkEffortId: runId}).list()
+                ).sort((a, b) => Number(a.operationSequenceNum) - Number(b.operationSequenceNum))
                 system(() =>
-                    placement.forEach(([facilityId, from, thru], i) =>
+                    placement.forEach(([facilityId, from, thru], i) => {
+                        const workEffortId = children[i].workEffortId
                         invoke("update#mantle.work.effort.WorkEffort", {
-                            workEffortId: children[i].workEffortId,
-                            workCenterFacilityId: facilityId,
+                            workEffortId,
                             estimatedStartDate: from,
                             estimatedCompletionDate: thru
                         })
-                    )
+                        invoke("update#mantle.work.production.ProductionOperation", {
+                            workEffortId,
+                            workCenterFacilityId: facilityId
+                        })
+                    })
                 )
                 return {
                     runId,
@@ -552,7 +559,8 @@ function scheduleFixture(prefix) {
 function shopFloorFixture(prefix) {
     const P = "mantle.work.ProductionServices."
     const find = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz()
-    const revision = runId => Number(find("mantle.work.effort.WorkEffort", {workEffortId: runId}).one().productionRevision || 0)
+    const revision = runId =>
+        Number(find("mantle.work.production.WorkEffortAndProduction", {workEffortId: runId}).one().productionRevision || 0)
     const templateId = ids.templateIds[0]
     const fasten = "fasten the four screws"
     // the instruction in effect; ManufacturingMethodsUsable publishes its own on the same template, so publish again when that
@@ -655,7 +663,7 @@ function shopFloorFixture(prefix) {
         false
     )
     const children = system(() =>
-        Array.from(find("mantle.work.effort.WorkEffort", {parentWorkEffortId: runId}).list()).sort(
+        Array.from(find("mantle.work.production.WorkEffortAndProduction", {parentWorkEffortId: runId}).list()).sort(
             (a, b) => Number(a.operationSequenceNum) - Number(b.operationSequenceNum)
         )
     )

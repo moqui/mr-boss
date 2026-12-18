@@ -331,7 +331,7 @@ feature("the retained native review owns mixed amounts and versions even when cl
             )
             const refusal = helper.refusal("mantle.account.PaymentServices.apply#Settlement", {
                 previewId: preview.previewId,
-                inputFingerprint: preview.inputFingerprint + "-changed",
+                inputHash: preview.inputHash + "-changed",
                 operationKey: context.settlementReview.operationKey
             })
             const afterRefusal = helper.call(
@@ -372,7 +372,7 @@ feature("the retained native review owns mixed amounts and versions even when cl
     },
     then({preview, context, unchanged, staleConfirm, currentConfirm, reloaded, afterRefusal, nextContext, refusal, original, retained, outputs}) {
         !!preview.previewId
-        !!preview.inputFingerprint
+        !!preview.inputHash
         context.reviewFound == true
         context.settlementReview.hasResults == false
         context.settlementReview.canConfirm == false && context.settlementReview.staleSelection == true
@@ -387,7 +387,7 @@ feature("the retained native review owns mixed amounts and versions even when cl
         reloaded.settlementReview.operationKey == context.settlementReview.operationKey
         refusal.includes("SETTLEMENT_PREVIEW_MISMATCH")
         afterRefusal.settlementReview.operationKey == context.settlementReview.operationKey
-        afterRefusal.settlementReview.inputFingerprint == context.settlementReview.inputFingerprint
+        afterRefusal.settlementReview.inputHash == context.settlementReview.inputHash
         nextContext.settlementReview.operationKey != context.settlementReview.operationKey
         retained.sourceVersions == original.sourceVersions
         retained.allocations.every(

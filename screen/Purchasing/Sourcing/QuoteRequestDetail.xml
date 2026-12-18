@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.SourcingServices.store#QuoteRequest"
                     in-map="{requestId:requestId, requestName:requestName, description:(description || null),
                         responseRequiredDate:(responseRequiredDate || null), facilityId:(facilityId || null),
-                        changeReason:(changeReason || null)}"/>
+                        changeReason:(changeReason || null), lastUpdatedStamp:(lastUpdatedStamp || null)}"/>
             <message type="success">Saved RFQ ${requestId}</message>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>
@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="found" from="!!rfq"/>
         <if condition="found">
             <set field="historyRows" from="detail.historyRows || []"/>
-            <set field="headerValue" from="{requestId:requestId, requestName:rfq.requestName, description:rfq.description,
+            <set field="headerValue" from="{requestId:requestId, lastUpdatedStamp:rfq.lastUpdatedStamp, requestName:rfq.requestName, description:rfq.description,
                     responseRequiredDate:rfq.responseRequiredDate, facilityId:rfq.facilityId}"/>
             <set field="sendValue" from="{requestId:requestId, operationKey:'rfq-send-' + requestId + '-' + ec.user.randomString(16)}"/>
             <set field="printUrl" from="sri.buildUrl('printRfq').addParameters({requestId:requestId}).getUrlWithParams()"/>
@@ -223,6 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Edit RFQ ${requestId}" condition="rfq.canEdit">
                                 <form-single name="EditQuoteRequestForm" transition="updateRfq" map="headerValue">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
+                                    <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                     <field name="requestName"><default-field title="Name"><text-line/></default-field></field>
                                     <field name="facilityId">
                                         <default-field title="Deliver to">

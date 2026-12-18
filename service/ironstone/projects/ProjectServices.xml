@@ -229,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const client = parties(id, ['Customer'])[0]
                 const managers = parties(id, ['ProjectManager', 'Manager'])
                 const manager = managers.find((row) => row.roleTypeId === 'ProjectManager') || managers[0]
-                const managerUser = manager ? ec.entity.find('moqui.security.UserAccount').condition('partyId', manager.partyId).selectField('userId').disableAuthz().list()[0] : null
+                const managerUser = manager ? ec.entity.find('moqui.security.UserAccount').condition('partyId', manager.partyId).selectField('userId').orderBy('userId').disableAuthz().list()[0] : null
                 const milestone = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', id).condition('workEffortTypeEnumId', 'WetMilestone')
                         .condition(cf.makeCondition('statusId', 'not-in', ['WeComplete', 'WeClosed', 'WeCancelled'], true))
                         .condition('estimatedCompletionDate', 'is-not-null', null).orderBy('estimatedCompletionDate').limit(1).list())[0]
@@ -557,7 +557,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (['Customer', 'CustomerBillTo', 'ClientManager', 'ClientBilling', 'Vendor', 'VendorBillFrom'].includes(row.roleTypeId)) continue
                     const role = ec.entity.find('mantle.party.RoleType').condition('roleTypeId', row.roleTypeId).useCache(true).one()?.description || row.roleTypeId
                     if (!people.has(row.partyId)) {
-                        const user = ec.entity.find('moqui.security.UserAccount').condition('partyId', row.partyId).selectField('userId').disableAuthz().list()[0]
+                        const user = ec.entity.find('moqui.security.UserAccount').condition('partyId', row.partyId).selectField('userId').orderBy('userId').disableAuthz().list()[0]
                         people.set(row.partyId, {partyId: row.partyId, name: nameOf(row.partyId), userId: user?.userId || null, roles: []})
                     }
                     people.get(row.partyId).roles.push(role)
@@ -645,7 +645,7 @@ along with this software (see the LICENSE.md file). If not, see
                     .condition(ec.entity.conditionFactory.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate').list()) {
                 const party = ec.entity.find('mantle.party.PartyDetail').condition('partyId', row.partyId).one()
                 const name = party ? (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || row.partyId) : row.partyId
-                const user = ec.entity.find('moqui.security.UserAccount').condition('partyId', row.partyId).selectField('userId').selectField('username').disableAuthz().list()[0]
+                const user = ec.entity.find('moqui.security.UserAccount').condition('partyId', row.partyId).selectField('userId').selectField('username').orderBy('userId').disableAuthz().list()[0]
                 const entry = {workEffortPartyId: row.workEffortPartyId, partyId: row.partyId, name: name, roleTypeId: row.roleTypeId, roleText: roleText(row.roleTypeId), fromText: day(row.fromDate),
                     fromDate: row.fromDate, userId: user?.userId || null, hasUser: !!user, statusText: row.statusId ? (ec.entity.find('moqui.basic.StatusItem')
                         .condition('statusId', row.statusId).useCache(true).one()?.description || row.statusId) : ''}
@@ -653,7 +653,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (row.roleTypeId === 'OrgTeam') teamList.push(entry)
                 else if (clientRoles.includes(row.roleTypeId)) {
                     const email = ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', row.partyId)
-                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').conditionDate('fromDate', 'thruDate', null).list()[0]
+                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').conditionDate('fromDate', 'thruDate', null).orderBy('-fromDate,contactMechId').list()[0]
                     entry.email = email?.infoString || ''
                     entry.signInText = user ? ec.l10n.localize('Has a user') : ''
                     clientList.push(entry)
@@ -723,7 +723,7 @@ along with this software (see the LICENSE.md file). If not, see
             const day = (value) => value == null ? '' : ec.l10n.format(value, 'yyyy-MM-dd')
             const cf = ec.entity.conditionFactory
             const client = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId).condition('roleTypeId', 'Customer')
-                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list())[0]
+                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate,workEffortPartyId').list())[0]
             const clientParty = client ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', client.partyId).one() : null
             const program = project.parentWorkEffortId ? ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', project.parentWorkEffortId).one() : null
             const types = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: workEffortId}).call() || {}

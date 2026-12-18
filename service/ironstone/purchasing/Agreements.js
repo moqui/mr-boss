@@ -21,7 +21,12 @@ const views = {
     active: {label: ec.l10n.localize("Active"), statuses: ["AgmStActive"], templates: false},
     expiring: {label: ec.l10n.localize("Expiring in 30 days"), statuses: ["AgmStActive"], templates: false, expiring: true},
     exhausted: {label: ec.l10n.localize("Exhausted"), statuses: ["AgmStActive"], templates: false, exhausted: true},
-    approval: {label: ec.l10n.localize("Draft and awaiting approval"), statuses: ["AgmStDraft", "AgmStActive"], templates: false, pending: true},
+    approval: {
+        label: ec.l10n.localize("Draft and awaiting approval"),
+        statuses: ["AgmStDraft", "AgmStActive"],
+        templates: false,
+        pending: true
+    },
     templates: {label: ec.l10n.localize("Templates"), statuses: null, templates: true},
     closed: {label: ec.l10n.localize("Ended: expired, closed and cancelled"), statuses: closedStatuses, templates: false}
 }
@@ -40,7 +45,8 @@ const amountsVisible = can => !!(can.buy || can.approve || can.orderApprove || c
 const internalIds = () => rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
 function buyersFor(userScope, organizationPartyId) {
     if (blank(organizationPartyId)) return userScope.ownerIds || internalIds()
-    if (!purchasing.owns(userScope, organizationPartyId)) denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
+    if (!purchasing.owns(userScope, organizationPartyId))
+        denied("RECORD_UNAVAILABLE", ec.l10n.localize("The organization is not available"))
     return [String(organizationPartyId)]
 }
 function listScope() {
@@ -211,6 +217,7 @@ function agreementDetail(p) {
             const itemBalance = balance.itemBalances.find(row => row.agreementItemSeqId === item.agreementItemSeqId) || {}
             return {
                 agreementItemSeqId: item.agreementItemSeqId,
+                lastUpdatedStamp: item.lastUpdatedStamp,
                 productId: item.productId,
                 productText: itemBalance.productText || item.productId || "",
                 itemText: item.itemText || "",
@@ -280,8 +287,12 @@ function agreementDetail(p) {
                 ? Object.assign({}, row, {fromText: withheld, toText: withheld})
                 : row
         )
-    const contentRows = Array.from(ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
-        .find("mantle.party.agreement.Agreement", pa.agreementId).list())
+    const contentRows = Array.from(
+        ec.resource
+            .script("component://mr-mantle/service/mantle/record/RecordContent.js")
+            .find("mantle.party.agreement.Agreement", pa.agreementId)
+            .list()
+    )
         .sort((a, b) => lib.ms(b.contentDate) - lib.ms(a.contentDate))
         .map(row => ({
             agreementContentId: row.recordContentId,
@@ -313,6 +324,7 @@ function agreementDetail(p) {
             statusText: pa.template ? "Template" : statusText(agreement.statusId),
             statusColor: pa.template ? "info" : statusColors[agreement.statusId] || "grey-8",
             template: pa.template,
+            lastUpdatedStamp: agreement.lastUpdatedStamp,
             templateAgreementId: agreement.templateAgreementId || "",
             organizationPartyId: agreement.organizationPartyId,
             organizationName: names[agreement.organizationPartyId] || agreement.organizationPartyId,
@@ -468,8 +480,7 @@ function itemChoices(userScope, term, selected, p) {
 // The term types (TermType) and the payment terms (SettlementTerm), closed lists.
 function termTypeChoices(term) {
     let query = find("moqui.basic.Enumeration", {enumTypeId: "TermType"}).orderBy("description").limit(100)
-    if (term)
-        query = query.condition(ec.entity.conditionFactory.makeCondition("description", "contains", term).ignoreCase())
+    if (term) query = query.condition(ec.entity.conditionFactory.makeCondition("description", "contains", term).ignoreCase())
     return Array.from(query.list()).map(row => ({value: row.enumId, label: row.description || row.enumId}))
 }
 function settlementTermChoices() {
@@ -503,9 +514,7 @@ function signerChoices(userScope, term, selected, p) {
     if (term)
         query = query.condition(
             factory.makeCondition(
-                ["firstName", "lastName", "partyId"].map(field =>
-                    factory.makeCondition(field, "contains", term).ignoreCase()
-                ),
+                ["firstName", "lastName", "partyId"].map(field => factory.makeCondition(field, "contains", term).ignoreCase()),
                 "or"
             )
         )

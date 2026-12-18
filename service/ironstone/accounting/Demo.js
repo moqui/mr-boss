@@ -201,7 +201,7 @@ function configuration() {
         createOnce(
             "mantle.account.method.PaymentGatewayOrganization",
             {organizationPartyId, paymentGatewayConfigId},
-            {fromDate: 0, isEnabled: "Y"}
+            {fromDate: 0, disabled: "N"}
         )
 }
 
@@ -609,7 +609,7 @@ function paymentDocuments(currency) {
             })
             policy.call(native + "change#PaymentState", {
                 previewId: preview.previewId,
-                inputFingerprint: preview.inputFingerprint,
+                inputHash: preview.inputHash,
                 operationKey: key(deliver ? "deliver" : "validate", paymentId)
             })
         }
@@ -687,7 +687,7 @@ function paymentDocuments(currency) {
         })
         policy.call(native + "apply#Settlement", {
             previewId: preview.previewId,
-            inputFingerprint: preview.inputFingerprint,
+            inputHash: preview.inputHash,
             operationKey: key("apply", paymentId)
         })
     }
@@ -719,7 +719,7 @@ function gatewaySetup(currency) {
         {organizationPartyId, paymentGatewayConfigId: gatewayId},
         {
             fromDate: "1970-01-01T00:00:00Z",
-            isEnabled: "Y"
+            disabled: "N"
         }
     )
     for (const [paymentMethodId, ownerPartyId, accountNumber] of [
@@ -1664,7 +1664,7 @@ function portal() {
         // Customer Service P13: the Support app (its Feedback page), for Retail's service desk
         ["support", org]
     ])
-        createOnce("mantle.public.PublicSiteApp", {siteId, appMountId: app}, {appCode: app, pathPrefix: "/" + app, enabled: "Y", targetId})
+        createOnce("mantle.public.PublicSiteApp", {siteId, appMountId: app}, {appCode: app, pathPrefix: "/" + app, targetId})
     createOnce(
         "mantle.account.method.PaymentGatewayConfig",
         {paymentGatewayConfigId: "ZIZI_PORTAL_HOSTED"},
@@ -1679,7 +1679,7 @@ function portal() {
     createOnce(
         "mantle.account.method.PaymentGatewayOrganization",
         {organizationPartyId: org, paymentGatewayConfigId: "ZIZI_PORTAL_HOSTED"},
-        {fromDate: ec.user.nowTimestamp, isEnabled: "Y"}
+        {fromDate: ec.user.nowTimestamp, disabled: "N"}
     )
     // the gateway for invoice payment. ORG_ZIZI_RETAIL has no preferences of its own and inherits ORG_ZIZI_CORP's:
     // store#Preferences on ORG_ZIZI_RETAIL would give it a row without the corporation's term and summaries, which
@@ -1687,7 +1687,7 @@ function portal() {
     createOnce(
         "mantle.account.method.PaymentGatewayOrganization",
         {organizationPartyId: "ORG_ZIZI_CORP", paymentGatewayConfigId: "ZIZI_PORTAL_HOSTED"},
-        {fromDate: ec.user.nowTimestamp, isEnabled: "Y"}
+        {fromDate: ec.user.nowTimestamp, disabled: "N"}
     )
     const corpPreference = policy.one("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId: "ORG_ZIZI_CORP"})
     // without the corporation's preferences, or its error journal, the demo sets nothing rather than make them
@@ -1769,7 +1769,7 @@ function portal() {
                 recordType,
                 recordId,
                 scopes,
-                tokenDigest: ec.user.singleUseCodeHash(token),
+                tokenHash: ec.user.singleUseCodeHash(token),
                 fromDate: ec.user.nowTimestamp,
                 thruDate: new Date(Date.now() + 366 * 86400000),
                 createdByUserId: ec.user.userId
@@ -2087,7 +2087,7 @@ function overdueReceivable(currency, invoiceId, customerPartyId, amount, daysOve
         String(dueAt.getUTCMonth() + 1).padStart(2, "0"),
         String(dueAt.getUTCDate()).padStart(2, "0")
     ].join("-")
-    policy.call("update#mantle.account.invoice.Invoice", {invoiceId, dueDate: policy.dayStartOf(dueDay, organizationPartyId)})
+    policy.call("update#mantle.account.invoice.Invoice", {invoiceId, dueDate: dueDay})
     for (const row of policy.rows("mantle.account.invoice.InvoiceDueSchedule", {invoiceId}))
         policy.call("update#mantle.account.invoice.InvoiceDueSchedule", {
             invoiceId,

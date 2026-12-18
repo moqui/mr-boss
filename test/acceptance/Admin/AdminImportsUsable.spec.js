@@ -160,7 +160,7 @@ feature(
             out.preview = screen("Admin", importer.username, base, Object.assign({operationKey}, target), "qvt")
             out.validated = current()
             out.sentByPreview = rows(INVITATION, {emailAddress: email("ana")}).length
-            const apply = Object.assign({operationKey, inputFingerprint: out.validated.inputFingerprint}, target)
+            const apply = Object.assign({operationKey, inputHash: out.validated.inputHash}, target)
             screen("Admin", importer.username, base + "/apply", apply)
             out.applied = current()
             // the same apply posted again, and a retry of an applied row
@@ -291,7 +291,7 @@ feature("a catalog price import through Admin gives the result Products' mount g
                 root,
                 username,
                 base + "/apply",
-                Object.assign({operationKey, inputFingerprint: validated.inputFingerprint}, target)
+                Object.assign({operationKey, inputHash: validated.inputHash}, target)
             )
             const applied = current()
             return {

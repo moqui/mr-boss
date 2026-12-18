@@ -137,7 +137,7 @@ spec({
         system(() => {
             const intake = ec.resource.script("component://mr-boss/service/ironstone/customerservice/SupportDemo.js")
                 .SUPPORT_TOKENS.intake
-            const demo = one("mantle.party.ExternalAccessCapability", {tokenDigest: ec.user.singleUseCodeHash(intake)})
+            const demo = one("mantle.party.ExternalAccessCapability", {tokenHash: ec.user.singleUseCodeHash(intake)})
             if (demo?.revokedDate)
                 invoke("update#mantle.party.ExternalAccessCapability", {
                     externalAccessCapabilityId: demo.externalAccessCapabilityId,
@@ -186,7 +186,7 @@ feature("mail to the support address is a case in Support timed by its received 
         profile != null
         ms(profile.intakeDate) == receivedAt
         ms(clock.startDate) == receivedAt
-        clock.stateEnumId == "SlsRunning"
+        clock.statusId == "SlsRunning"
         sent.length == 1
         sent[0].bodyText.includes("Your case " + request.requestId)
         replyRequest == request.requestId

@@ -77,11 +77,11 @@ feature("the BOSS mapping form configures native work and emits one aggregate re
                 }),
                 applied = call(S + "apply#CatalogImport", {
                     operationKey: staged.operationKey,
-                    inputFingerprint: validated.inputFingerprint
+                    inputHash: validated.inputHash
                 }),
                 repeated = call(S + "apply#CatalogImport", {
                     operationKey: staged.operationKey,
-                    inputFingerprint: validated.inputFingerprint
+                    inputHash: validated.inputHash
                 }),
                 context = call(B + "get#ImportContext", {appRoot: "Products", operationKey: staged.operationKey}),
                 notices = ec.entity
@@ -191,7 +191,7 @@ feature("a price import sends its aggregate notice while suppressing per-row pri
                 }),
                 applied = call(S + "apply#CatalogImport", {
                     operationKey: staged.operationKey,
-                    inputFingerprint: valid.inputFingerprint
+                    inputHash: valid.inputHash
                 })
             for (const mode of ["qvt", "html", "tui"]) {
                 const r = ec.screen
@@ -237,9 +237,9 @@ feature("an import applied in two parts sends the pricing staff a summary for ea
                 Array.from(ec.entity.find("mantle.product.ProductCatalogOperation").disableAuthz().list())
                     .filter(r => r.operationType === "price-import-notice" && JSON.parse(r.requestJson).operationKey === staged.operationKey)
                     .length
-            call(S + "apply#CatalogImport", {operationKey: staged.operationKey, inputFingerprint: valid.inputFingerprint, selectedRowIds: "1"})
+            call(S + "apply#CatalogImport", {operationKey: staged.operationKey, inputHash: valid.inputHash, selectedRowIds: "1"})
             const afterFirst = summaries()
-            call(S + "apply#CatalogImport", {operationKey: staged.operationKey, inputFingerprint: valid.inputFingerprint, selectedRowIds: "2"})
+            call(S + "apply#CatalogImport", {operationKey: staged.operationKey, inputHash: valid.inputHash, selectedRowIds: "2"})
             return {afterFirst, afterSecond: summaries()}
         })
     },

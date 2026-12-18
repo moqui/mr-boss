@@ -14,7 +14,8 @@ const asService = (user, action) => asUser(user, action, false)
 const state = {}
 let keySeq = 0
 const key = () => "spec-wo-" + Date.now() + "-" + ++keySeq
-const runOf = workEffortId => system(() => ec.entity.find("mantle.work.effort.WorkEffort").condition({workEffortId}).one())
+const runOf = workEffortId =>
+    system(() => ec.entity.find("mantle.work.production.WorkEffortAndProduction").condition({workEffortId}).one())
 const revisionOf = workEffortId => Number(runOf(workEffortId).productionRevision || 0)
 function draft(quantity) {
     return asService(users.plan, () =>

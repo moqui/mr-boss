@@ -14,7 +14,8 @@ const asService = (user, action) => asUser(user, action, false)
 const state = {}
 let keySeq = 0
 const key = () => "spec-mat-" + Date.now() + "-" + ++keySeq
-const runOf = workEffortId => system(() => ec.entity.find("mantle.work.effort.WorkEffort").condition({workEffortId}).one())
+const runOf = workEffortId =>
+    system(() => ec.entity.find("mantle.work.production.WorkEffortAndProduction").condition({workEffortId}).one())
 const revisionOf = workEffortId => Number(runOf(workEffortId).productionRevision || 0)
 const linesOf = workEffortId =>
     system(() => Array.from(ec.entity.find("mantle.work.production.ProductionRunLine").condition({workEffortId}).list()))
