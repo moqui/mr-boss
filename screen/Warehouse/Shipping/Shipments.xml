@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Outgoing shipments"/>
             <box-body-nopad>
                 <form-list name="ShipmentList" list="shipmentRows" skip-form="true" paginate="true" header-dialog="true"
-                        select-columns="true">
+                        saved-finds="true" select-columns="true">
                     <field name="text">
                         <header-field title="Shipment id">
                             <text-line/>
