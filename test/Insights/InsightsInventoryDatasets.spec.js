@@ -82,6 +82,39 @@ feature(
     }
 )
 
+// the expiring-stock alert template's filters (report/boss-warehouse-stock-expiring.json): stock available or on hold with
+// some on hand, so a depleted asset the index keeps is left out
+feature("the Stock expiring template's filters leave out an expiring asset with nothing on hand", {
+    when() {
+        system(() => {
+            make("mantle.product.asset.Asset", {
+                assetId: prefix + "EMPTY",
+                assetTypeEnumId: "AstTpInventory",
+                statusId: "AstAvailable",
+                ownerPartyId: ids.organizationId,
+                hasQuantity: "Y",
+                quantityOnHandTotal: 0,
+                availableToPromiseTotal: 0,
+                expectedEndOfLife: dayText(10)
+            })
+            ec.search.indexDocuments(ec.entity.getDataDocuments("MantleInventoryAsset", {assetId: prefix + "EMPTY"}))
+        })
+        // the shipped definition as its file has it
+        const template = JSON.parse(
+            String(ec.resource.getLocationReference("component://mr-boss/report/boss-warehouse-stock-expiring.json").getText())
+        )
+        const {datasetId, from, thru, filters} = template.body.query
+        return {
+            all: idsOf(users.reader, datasetId, "assetId", {from, thru}),
+            alerted: idsOf(users.reader, datasetId, "assetId", {from, thru, filters})
+        }
+    },
+    then({all, alerted}) {
+        all == prefix + "EMPTY," + prefix + "SOON"
+        alerted == prefix + "SOON"
+    }
+})
+
 feature("order item demand, material use and output wait for the steward; then each reader reads their own, over MCP too", {
     when() {
         system(() => {

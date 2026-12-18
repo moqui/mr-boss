@@ -3,7 +3,7 @@
   "type": "alert",
   "title": "Stock expiring",
   "body": {
-    "description": "Fires when stock on hand, available or on hold, expires within the next 30 days, by facility, among the organizations its owner reads (Mantle's stock by expiry dataset, admitted by the Insights steward). A template: copy it in Insights › Business alerts, set the days (the query's thru, now+30d), the threshold and the audience, then activate it; it tells its subscribers when it starts firing, not at every check.",
+    "description": "Fires when stock with some on hand, available or on hold, expires within the next 30 days, by facility, among the organizations its owner reads (Mantle's stock by expiry dataset, admitted by the Insights steward). A template: copy it in Insights › Business alerts, set the days (the query's thru, now+30d), the threshold and the audience, then activate it; it tells its subscribers when it starts firing, not at every check.",
     "query": {
       "datasetId": "mantle-inventory-expiring",
       "from": "now",
@@ -47,7 +47,17 @@
               ]
             }
           },
-          "label": "On hand"
+          "label": "Available or on hold"
+        },
+        {
+          "query": {
+            "field": {
+              "name": "quantityOnHandTotal",
+              "op": "range",
+              "gt": 0
+            }
+          },
+          "label": "Some on hand"
         }
       ]
     },
