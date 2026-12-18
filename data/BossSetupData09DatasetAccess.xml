@@ -34,6 +34,9 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="org.moqui.report.dataset.mantle-sales-orders" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.mantle-sales-lines" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.mantle-inventory" artifactTypeEnumId="AT_SERVICE"/>
+        <!-- Mantle's stock by expiry (Big-Reviews1 E:D-5), over the same asset document; it waits for the steward's Admit, as
+            the inventory dataset does -->
+        <artifacts artifactName="org.moqui.report.dataset.mantle-inventory-expiring" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.boss-commerce-checkouts" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.boss-commerce-payment-attempts" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.boss-commerce-feed-builds" artifactTypeEnumId="AT_SERVICE"/>
@@ -279,6 +282,11 @@ along with this software (see the LICENSE.md file). If not, see
             healthGroupEnumId="AdmHgObservability" scopeEnumId="AdmScInstance"
             serviceName="ironstone.insights.DatasetServices.check#DatasetReadiness" requiredPermission="INSIGHTS_VIEW"
             fixRoute="insightsDataset" fixId="mantle-inventory" expectedFrequencyMinutes="1440" sequenceNum="70"/>
+    <moqui.server.ReadinessProvider providerKey="insights.dataset.mantle-inventory-expiring" version="1" ownerApp="Insights"
+            title="Stock by expiry index" description="The stock by expiry dataset's admission and its index's last build"
+            healthGroupEnumId="AdmHgObservability" scopeEnumId="AdmScInstance"
+            serviceName="ironstone.insights.DatasetServices.check#DatasetReadiness" requiredPermission="INSIGHTS_VIEW"
+            fixRoute="insightsDataset" fixId="mantle-inventory-expiring" expectedFrequencyMinutes="1440" sequenceNum="70"/>
     <moqui.server.ReadinessProvider providerKey="insights.dataset.boss-commerce-checkouts" version="1" ownerApp="Insights"
             title="Store checkouts index" description="The store checkouts dataset's admission and its index's last build"
             healthGroupEnumId="AdmHgObservability" scopeEnumId="AdmScInstance"
@@ -320,6 +328,10 @@ along with this software (see the LICENSE.md file). If not, see
             title="Rebuild the inventory index" serviceName="ironstone.insights.DatasetServices.refresh#DatasetIndex"
             sourceKindEnumId="AdmRsIndex" sourceName="mantle-inventory" requiredPermission="INSIGHTS_DATASET_EDIT"
             providerKey="insights.dataset.mantle-inventory"/>
+    <moqui.server.RefreshOperation refreshKey="insights.dataset.mantle-inventory-expiring.index" version="1" ownerApp="Insights"
+            title="Rebuild the stock by expiry index" serviceName="ironstone.insights.DatasetServices.refresh#DatasetIndex"
+            sourceKindEnumId="AdmRsIndex" sourceName="mantle-inventory-expiring" requiredPermission="INSIGHTS_DATASET_EDIT"
+            providerKey="insights.dataset.mantle-inventory-expiring"/>
     <moqui.server.RefreshOperation refreshKey="insights.dataset.boss-commerce-checkouts.index" version="1" ownerApp="Insights"
             title="Rebuild the store checkouts index" serviceName="ironstone.insights.DatasetServices.refresh#DatasetIndex"
             sourceKindEnumId="AdmRsIndex" sourceName="boss-commerce-checkouts" requiredPermission="INSIGHTS_DATASET_EDIT"

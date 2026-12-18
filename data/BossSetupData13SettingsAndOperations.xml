@@ -85,6 +85,8 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.insights.DatasetClass datasetId="mantle-sales-items" descriptorRevision="1" domainOwner="Sales" classEnumId="InsDcCost"/>
     <ironstone.insights.DatasetClass datasetId="mantle-sales-lines" descriptorRevision="1" domainOwner="Sales" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="mantle-inventory" descriptorRevision="1" domainOwner="Warehouse" classEnumId="InsDcOperations"/>
+    <!-- Big-Reviews1 E:D-5: business operations, read by Assist and MCP once admitted -->
+    <ironstone.insights.DatasetClass datasetId="mantle-inventory-expiring" descriptorRevision="1" domainOwner="Warehouse" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="boss-commerce-checkouts" descriptorRevision="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="boss-commerce-payment-attempts" descriptorRevision="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="boss-commerce-feed-builds" descriptorRevision="1" domainOwner="Commerce" classEnumId="InsDcOperations"/>
