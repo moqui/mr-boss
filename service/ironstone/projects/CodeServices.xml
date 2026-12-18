@@ -1832,7 +1832,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="lineText"/>
             <parameter name="parentCommEventId"/>
             <parameter name="operationKey"><description>The form's key: the same comment sent again is answered by the first
-                post on a merge request with a public conversation, not posted twice</description></parameter>
+                (create#ReviewComment), not posted twice and told no one again</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="communicationEventId"/><parameter name="held" type="Boolean"/></out-parameters>
         <actions><script><![CDATA[
