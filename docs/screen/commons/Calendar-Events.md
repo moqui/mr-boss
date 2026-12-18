@@ -55,7 +55,12 @@ who is told of each answer.
 every so many, ending never, after a number of times or on a day. A change to one occurrence asks **This event**, **This
 and following events** or **All events**, and whether to tell the attendees; a changed repeat rule applies to the whole
 series. An occurrence changed on its own says so, with **Open the series**. A repeating event keeps its time of day in
-its own time zone (shown in its caption), across daylight-saving changes; people in other zones see it in theirs.
+its own time zone (shown in its caption), across daylight-saving changes; people in other zones see it in theirs. An
+all-day occurrence changed on its own is a change of that day for everyone, whatever their zone. Moving all of a monthly
+event (or this and the following) by one occurrence keeps it on the day that occurrence lands on: the second Tuesday
+moved to the next Monday is the third Monday, a day past the 28th is counted from the month's end (the 30th moved to the
+31st is the last day of each month, February's too), and the 1st moved back to the 25th is the 25th. Its cancelled
+occurrences, those changed on their own and its last one go along by their place in the series.
 
 ### Rooms and equipment
 
@@ -67,7 +72,9 @@ Rooms and equipment shows the schedules of the rooms and equipment and books the
 
 Assist works this calendar with you: ask what is on, when three people and a room are free for an hour, or to make,
 move or answer an event. It shows you first what it would do, at what time, in which zone, and who is told of it and how;
-nothing is made or sent until you approve that. Of events that you see only as busy it knows no more than you do. On a
+nothing is made or sent until you approve that. A new event with a long description or many people is told in short when
+it would not fit on the card whole: the first few people of each kind with how many there are, and the description's
+start with how much more there is; the card says so, and its Details have the whole. Of events that you see only as busy it knows no more than you do. On a
 repeating event it asks whether you mean one, this and the following, or all. The open calendar shows a change when
 it reads its events again (another day or view, or the page loaded anew).
 

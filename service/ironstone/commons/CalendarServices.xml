@@ -763,7 +763,13 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const status = excluded ? statusLabels.WeCancelled : (statusLabels[row.statusId] || [row.statusId || '', 'grey-7'])
             const visibilityLabels = {WevAllUsers: 'Everyone', WevWorkGroup: 'Work group', WevRestricted: "Private: the people on it and its calendar's editors"}
-            event = {workEffortId: workEffortId, seriesId: seriesId, isInstance: !!instanceLink, instanceStart: instanceLink ? fmt(toMillis(instanceLink.recurrenceDate), allDay ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm')
+            // an instance changed on its own: the start the series' rule gives it, a day for an all-day series (mr-mantle RecurrenceKeys.js)
+            const linkedStart = () => {
+                const keys = ec.resource.script('component://mr-mantle/service/mantle/work/RecurrenceKeys.js')
+                const seriesAllDay = keys.isAllDay(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', seriesId).one())
+                return fmt(keys.startOf(instanceLink.recurrenceDate, seriesAllDay), seriesAllDay ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm')
+            }
+            event = {workEffortId: workEffortId, seriesId: seriesId, isInstance: !!instanceLink, instanceStart: instanceLink ? linkedStart()
                     : (instanceText ? instanceText.substring(0, allDay ? 10 : 16) : null),
                 name: row.workEffortName || L('(no title)'), statusId: excluded ? 'WeCancelled' : (row.statusId || null), statusLabel: L(status[0]), statusColor: status[1],
                 cancelled: row.statusId === 'WeCancelled' || excluded, excluded: excluded, allDay: allDay, startText: startText, endText: endText, whenText: whenText,

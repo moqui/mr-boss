@@ -233,8 +233,10 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="instanceStart"><script><![CDATA[
             const match = /^(\d{4}-\d{2}-\d{2})([ T](\d{2}):(\d{2}))?/.exec(String(instanceStart))
             const keyTs = match ? ec.l10n.parseTimestamp(match[1] + ' ' + (match[3] ? match[3] + ':' + match[4] : '00:00') + ':00.000', 'yyyy-MM-dd HH:mm:ss.SSS') : null
-            const changed = keyTs == null ? null : ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance')
-                    .condition({seriesWorkEffortId: workEffortId, recurrenceDate: keyTs}).list()[0]
+            // the key is the series' (a day for an all-day series: mr-mantle RecurrenceKeys.js)
+            const keys = ec.resource.script('component://mr-mantle/service/mantle/work/RecurrenceKeys.js')
+            const changed = keyTs == null ? null : keys.changedAt(workEffortId, keyTs, keys.isAllDay(ec.entity.find('mantle.work.effort.WorkEffort')
+                    .condition('workEffortId', workEffortId).one()))
             if (changed) { workEffortId = changed.workEffortId; instanceStart = null }
         ]]></script></if>
         <service-call name="ironstone.commons.EventServices.get#EventDetail" in-map="{workEffortId:workEffortId, instanceStart:instanceStart}" out-map="detail"/>
