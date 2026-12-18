@@ -231,6 +231,32 @@ feature("a reader of one organization sees no other organization's balances thro
     }
 })
 
+// Big-Reviews1 D-1: the sales invoiced panel (report/boss-accounting-revenue.json over Mantle's mantle-sales-invoices) is on Reports
+// for an accounting reader, who reads its dataset; treasury reads no invoice dataset, so no panel is offered (the datasets' rows
+// and refusals are mr-mantle's InvoiceDatasets)
+feature("an accounting reader has the sales invoiced panel on Reports; treasury, who reads no invoice dataset, has none", {
+    when() {
+        // as the page's actions call it, under the screen's grant: the service reads the viewer's own datasets
+        const panels = user =>
+            helper().asUser(
+                user,
+                () => helper().call("ironstone.shared.ReportEmbedServices.get#EmbeddablePanels", {definitionId: "boss-accounting-revenue"}),
+                false
+            )
+        return {
+            reader: panels("finance.read"),
+            treasury: panels("finance.treasury"),
+            page: as("finance.read", () => helper().page("Reports/Reports", {organizationPartyId: org}, "qvt"))
+        }
+    },
+    then({reader, treasury, page}) {
+        Array.from(reader.panelIds).join() == "revenue"
+        Array.from(treasury.panelIds || []).length == 0
+        page.errors == []
+        page.output.includes("Sales invoiced") && page.output.includes("Balance sheet")
+    }
+})
+
 feature("Home shows the money cards and the work waiting for the user", {
     when() {
         return {

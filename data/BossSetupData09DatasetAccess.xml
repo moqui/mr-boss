@@ -86,6 +86,32 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_PRODUCTS_ADMIN"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_MANUFACTURING_COST"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesOrderItem" userGroupId="BOSS_MANUFACTURING_ADMIN"/>
+    <!-- The invoice datasets (Big-Reviews1 D-1; mr-mantle report/mantle-sales-invoices.json and mantle-sales-invoices-due.json
+        over the MantleSalesInvoice document): the sales invoices the books count, by invoice date, and the open ones by due date,
+        each reader's own organizations' (the issuing organization), never a draft, a credit memo or a pay run's invoice. Read by
+        Accounting's revenue panel (report/boss-accounting-revenue.json, on Reports) and the overdue alert template
+        (report/boss-accounting-overdue.json). Granted to the accounting readers only, the groups that hold ACCOUNTING_VIEW or
+        RECEIVABLE_VIEW: no Insights group, and of class Finance, which neither Assist nor an MCP client is answered over
+        (BossSetupData13), so they open no new reader and no agent path. -->
+    <artifactGroups artifactGroupId="BOSS_ACCT_INVOICE_DATASETS" description="Accounting: the sales invoice datasets">
+        <artifacts artifactName="org.moqui.report.dataset.mantle-sales-invoices" artifactTypeEnumId="AT_SERVICE"/>
+        <artifacts artifactName="org.moqui.report.dataset.mantle-sales-invoices-due" artifactTypeEnumId="AT_SERVICE"/>
+        <authz artifactAuthzId="BOSS_ACCT_INVDS_READ" userGroupId="BOSS_ACCOUNTING_READ"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_ACCT_INVDS_AR" userGroupId="BOSS_ACCOUNTING_AR"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_ACCT_INVDS_GL" userGroupId="BOSS_ACCOUNTING_GL"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_ACCT_INVDS_APPROVE" userGroupId="BOSS_ACCOUNTING_APPROVE"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+        <authz artifactAuthzId="BOSS_ACCT_INVDS_ADMIN" userGroupId="BOSS_ACCOUNTING_ADMIN"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+    </artifactGroups>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesInvoice" userGroupId="BOSS_ACCOUNTING_READ"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesInvoice" userGroupId="BOSS_ACCOUNTING_AR"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesInvoice" userGroupId="BOSS_ACCOUNTING_GL"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesInvoice" userGroupId="BOSS_ACCOUNTING_APPROVE"/>
+    <moqui.entity.document.DataDocumentUserGroup dataDocumentId="MantleSalesInvoice" userGroupId="BOSS_ACCOUNTING_ADMIN"/>
     <!-- The framework's dataset calcgrid (mr-moqui tools/report/calcgrid.json; docs/tools/Database.md, CalcGrid and access
         profiles): a range of a saved CalcGrid document as a panel's table, read as the viewer under their CalcGrid access.
         The report engine asks the dataset's own artifact and then the service it names, get#CalcFrame, each as the viewer's
@@ -192,6 +218,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.report.BusinessDataset datasetId="boss-service-clocks" admittedDate="2026-11-07 00:00:00" versionNumber="1"/>
     <moqui.report.BusinessDataset datasetId="boss-service-breaches" admittedDate="2026-11-07 00:00:00" versionNumber="1"/>
     <moqui.report.BusinessDataset datasetId="mantle-sales-items" admittedDate="2026-12-05 00:00:00" versionNumber="1"/>
+    <!-- the invoice datasets (Big-Reviews1 D-1), admitted by setup as the sales items with costs are: no Insights steward reads them,
+        and their organization filter is Mantle's, bound in their definitions -->
+    <moqui.report.BusinessDataset datasetId="mantle-sales-invoices" admittedDate="2026-12-17 00:00:00" versionNumber="1"/>
+    <moqui.report.BusinessDataset datasetId="mantle-sales-invoices-due" admittedDate="2026-12-17 00:00:00" versionNumber="1"/>
     <!-- The dataset operations: every Insights reader of datasets lists them (find#BusinessDatasets), the steward manages them;
         ALWAYS so they pass BOSS_INS_REPORT_ENGINE's deny, and each also checks the dataset's own artifact in the engine. -->
     <artifactGroups artifactGroupId="BOSS_INS_DATASET_READ" description="Insights: listing business datasets">

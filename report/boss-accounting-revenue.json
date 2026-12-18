@@ -1,0 +1,100 @@
+{
+  "id": "boss-accounting-revenue",
+  "type": "dashboard",
+  "title": "Sales invoiced",
+  "body": {
+    "folder": "Accounting",
+    "description": "What the organization invoiced, by month and in each invoice's own currency, never added across currencies: the sales invoices the books count (issued, paid or written off), of the viewer's own organizations, never a credit memo or a pay run's invoice (Mantle's mantle-sales-invoices dataset). An accounting reader's; the open ones past due are the overdue alert's.",
+    "panels": {
+      "revenue": {
+        "title": "Invoiced by month",
+        "visualization": "table",
+        "queries": [
+          {
+            "datasetId": "mantle-sales-invoices",
+            "aggregations": [
+              {
+                "id": "month",
+                "type": "date_histogram",
+                "role": "split-rows",
+                "params": {
+                  "field": "invoiceDate",
+                  "calendar_interval": "1M"
+                }
+              },
+              {
+                "id": "currency",
+                "type": "terms",
+                "role": "split-rows",
+                "params": {
+                  "field": "currencyUomId",
+                  "size": 20
+                }
+              },
+              {
+                "id": "invoiced",
+                "type": "sum",
+                "role": "metric",
+                "params": {
+                  "field": "invoiceTotal"
+                }
+              },
+              {
+                "id": "unpaid",
+                "type": "sum",
+                "role": "metric",
+                "params": {
+                  "field": "unpaidTotal"
+                }
+              }
+            ],
+            "transformations": [
+              {
+                "type": "organize",
+                "hide": [
+                  "count"
+                ]
+              }
+            ]
+          }
+        ],
+        "fieldConfig": {
+          "overrides": [
+            {
+              "match": {
+                "name": "month"
+              },
+              "config": {
+                "displayName": "Month"
+              }
+            },
+            {
+              "match": {
+                "name": "currency"
+              },
+              "config": {
+                "displayName": "Currency"
+              }
+            },
+            {
+              "match": {
+                "name": "invoiced"
+              },
+              "config": {
+                "displayName": "Invoiced"
+              }
+            },
+            {
+              "match": {
+                "name": "unpaid"
+              },
+              "config": {
+                "displayName": "Unpaid"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
