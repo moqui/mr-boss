@@ -466,7 +466,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="search" noun="Pages">
         <description>The Knowledge search line and the Notes search: WikiServices.search#WikiPages (the search documents on
             WikiPage when search is available, else the page paths; never a page the user may not view), in one space or
-            all; scope knowledge leaves every notes space out, notes keeps only the user's own notes.</description>
+            all; scope knowledge leaves every notes space out, notes keeps only the user's own notes. Knowledge's search
+            also finds pages by meaning where the install has an embedding model (search#WikiPages' hybrid retrieval;
+            usedMeaning), else by the words (mr-moqui plans/Big-Reviews1.md B-11).</description>
         <in-parameters>
             <parameter name="text"/>
             <parameter name="wikiSpaceId"/>
@@ -476,10 +478,12 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters>
             <parameter name="pageList" type="List"/>
             <parameter name="usedIndex" type="Boolean"/>
+            <parameter name="usedMeaning" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
             pageList = []
             usedIndex = false
+            usedMeaning = false
             const needle = String(text || '').trim()
             if (!needle) return
             const me = ec.user.userId
@@ -487,8 +491,9 @@ along with this software (see the LICENSE.md file). If not, see
             const spaceId = scope === 'notes' ? mine : (wikiSpaceId || null)
             if (scope === 'notes' && !mine) return
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.search#WikiPages').parameters({text: needle, wikiSpaceId: spaceId,
-                limit: Math.min(Number(limit) || 25, 100)}).call() || {}
+                limit: Math.min(Number(limit) || 25, 100), retrieval: scope === 'notes' ? 'lexical' : 'hybrid'}).call() || {}
             usedIndex = !!out.usedIndex
+            usedMeaning = !!out.usedMeaning
             const fmt = (millis, pattern) => ec.l10n.format(new Date(Number(millis)), pattern)
             for (const hit of Array.from(out.pageList || [])) {
                 const isNotes = String(hit.wikiSpaceId).startsWith('NOTES_')
