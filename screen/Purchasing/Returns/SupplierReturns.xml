@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, vendorPartyId:vendorPartyId, orderId:orderId, assetReceiptId:assetReceiptId,
                     statusId:statusId, organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex,
-                    pageSize:pageSize}"/>
+                    pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
         <set field="returnRows" from="found?.returnRows || []"/>
         <set field="returnRowsCount" from="found?.returnRowsCount"/>
         <set field="returnRowsPageIndex" from="found?.returnRowsPageIndex"/>
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-body-nopad>
                 <form-list name="SupplierReturnList" list="returnRows" skip-form="true" paginate="true" header-dialog="true"
-                        saved-finds="true" select-columns="true">
+                        saved-finds="true" select-columns="true" show-csv-button="true">
                     <field name="returnId">
                         <header-field title="Return" show-order-by="false"/>
                         <default-field title="Return">

@@ -182,7 +182,10 @@ function findRequests(p) {
     })
     if (truncated)
         ec.message.addMessage("Only the newest " + readLimit + " purchase requests were read; narrow the filters", "warning")
-    return Object.assign({viewLabel: definition.label, view}, lib.pageList(rowsOut, p, "requestRows"))
+    return Object.assign(
+        {viewLabel: definition.label, view},
+        lib.pageList(rowsOut, p, "requestRows", {noLimitCap: purchasing.exportCap})
+    )
 }
 
 // ===== the detail =====

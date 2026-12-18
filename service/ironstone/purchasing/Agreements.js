@@ -151,10 +151,10 @@ function findAgreements(p) {
             .filter(row =>
                 view.pending ? agreements().pending(row) : totalsOf(agreements().balanceOf(row.agreementId)).exhausted
             )
-        paged = lib.pageList(all, p, "agreementRows")
+        paged = lib.pageList(all, p, "agreementRows", {noLimitCap: purchasing.exportCap})
         found = paged.agreementRows
     } else {
-        const result = lib.page(build(), p, "agreementRows", build().count())
+        const result = lib.page(build(), p, "agreementRows", build().count(), {noLimitCap: purchasing.exportCap})
         found = Array.from(result.rows).filter(inScope)
         paged = Object.assign({}, result)
         delete paged.rows

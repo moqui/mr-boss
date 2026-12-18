@@ -843,8 +843,11 @@ function choices(p) {
 }
 
 const operations = {sharedContext, checkRecord, search, choices}
+// Big-Reviews1 (Easy-Wins A1-6): the most rows a list's export (its CSV, pageNoLimit) holds, as Sales' exports
+const exportCap = 2000
 ;({
     recordLink,
+    exportCap,
     orderKind,
     requestKind,
     // the scope for a phase's own module and the shared mounts' Purchasing branch: the user's scope, the same refusing a

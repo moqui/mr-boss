@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.purchasing.RequestServices.find#PurchaseRequests" out-map="found" transaction="force-new"
                 ignore-error="true"
                 in-map="{appRoot:appRoot, view:view, statusId:statusId, facilityId:facilityId,
-                    organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex, pageSize:pageSize}"/>
+                    organizationPartyId:organizationPartyId, text:text, pageIndex:pageIndex, pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
         <set field="requestRows" from="found?.requestRows || []"/>
         <set field="requestRowsCount" from="found?.requestRowsCount"/>
         <set field="requestRowsPageIndex" from="found?.requestRowsPageIndex"/>
@@ -136,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-body-nopad>
                 <form-list name="PurchaseRequestList" list="requestRows" skip-form="true" paginate="true" header-dialog="true"
-                        saved-finds="true" select-columns="true">
+                        saved-finds="true" select-columns="true" show-csv-button="true">
                     <row-selection id-field="requestId" parameter="selectedIds" list-mode="true" condition="can.buy">
                         <action>
                             <dialog button-text="Source" button-icon="sym_o_receipt_long"
@@ -181,7 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="dueText">
                         <default-field title="Due">
-                            <label text="${dueText}" type="span" style="${overdue ? 'text-negative' : ''}"/>
+                            <display text="${dueText}" style="${overdue ? 'text-negative' : ''}"/>
                         </default-field>
                     </field>
                     <field name="statusId">
@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </field>
                     <field name="remainingText" align="right">
                         <default-field title="To source">
-                            <label text="${remainingText}" type="span" style="text-weight-medium"/>
+                            <display text="${remainingText}" style="text-weight-medium"/>
                         </default-field>
                     </field>
                     <columns type="mobile">

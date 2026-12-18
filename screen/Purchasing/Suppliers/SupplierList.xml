@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true"
                 in-map="{organizationPartyId:organizationPartyId, text:text, partyClassificationId:partyClassificationId,
                     buyerPartyId:buyerPartyId, approvalStatusId:approvalStatusId, blocked:blocked, pageIndex:pageIndex,
-                    pageSize:pageSize}"/>
+                    pageSize:pageSize, pageNoLimit:ec.context.pageNoLimit}"/>
         <set field="supplierRows" from="found?.supplierRows || []"/>
         <set field="supplierRowsCount" from="found?.supplierRowsCount"/>
         <set field="supplierRowsPageIndex" from="found?.supplierRowsPageIndex"/>
@@ -286,7 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-body-nopad>
                 <form-list name="SupplierList" list="supplierRows" skip-form="true" paginate="true" header-dialog="true"
-                        saved-finds="true" select-columns="true">
+                        saved-finds="true" select-columns="true" show-csv-button="true">
                     <row-selection id-field="partyId" parameter="selectedIds" list-mode="true" condition="canCreate">
                         <action>
                             <dialog button-text="Assign buyer" button-icon="sym_o_person" title="Assign a buyer to the selected suppliers"/>
