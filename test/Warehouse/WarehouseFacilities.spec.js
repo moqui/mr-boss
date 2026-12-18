@@ -187,10 +187,21 @@ feature("the Locations tab leaves out a closed location until asked, and shows e
             open: invoke(facilities + "get#FacilityLocations", {facilityId: ids.facilityId, pageSize: 100}),
             all: invoke(facilities + "get#FacilityLocations", {facilityId: ids.facilityId, includeClosed: true, pageSize: 100}),
             choice: invoke(facilities + "get#FacilityChoices", {choice: "locations", facilityId: ids.facilityId, term: "0"})
-                .options
+                .options,
+            // Big-Reviews1 E:C1-8: the pick bin's fill as Mantle's get#Capacity measures it (called here with artifact
+            // authorization off; the tab calls it in the screen's service)
+            bin: asUser(
+                "warehouse.facility",
+                () =>
+                    invoke("mantle.facility.PutawayServices.get#Capacity", {
+                        facilityId: ids.facilityId,
+                        locationSeqIds: ["01020301"]
+                    }).capacityRows[0],
+                false
+            )
         }))
     },
-    then({open, all, choice}) {
+    then({open, all, choice, bin}) {
         !open.locationList.some(row => row.locationSeqId === "0199")
         all.locationList.find(row => row.locationSeqId === "0199").closed == true
         open.locationList.find(row => row.locationSeqId === "0601").typeText == "Shipping Dock"
@@ -199,6 +210,13 @@ feature("the Locations tab leaves out a closed location until asked, and shows e
         open.canEdit == true
         !choice.some(row => row.value === "0199")
         choice.some(row => row.value === "0601")
+        // a location with a capacity shows what is used and free there, one without none
+        open.locationList
+            .find(row => row.locationSeqId === "01020301")
+            .usedText.startsWith(ec.l10n.format(toDecimal(bin.occupied), "#,##0.###"))
+        open.locationList.find(row => row.locationSeqId === "01020301").freeText ==
+            ec.l10n.format(toDecimal(bin.remaining), "#,##0.###") + " " + bin.capacityUnitText
+        open.locationList.find(row => row.locationSeqId === "0601").usedText == ""
     }
 })
 
