@@ -34,13 +34,13 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="teamPartyId"/>
     <parameter name="customerPartyId"/>
     <parameter name="score"/>
-    <parameter name="statusEnumId"/>
+    <parameter name="statusId"/>
     <parameter name="publicationId"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <transition name="findResponses">
         <default-response url="."><parameter name="formId"/><parameter name="periodId"/><parameter name="requestCategoryId"/>
             <parameter name="teamPartyId"/><parameter name="customerPartyId"/><parameter name="score"/>
-            <parameter name="statusEnumId"/><parameter name="publicationId"/></default-response>
+            <parameter name="statusId"/><parameter name="publicationId"/></default-response>
     </transition>
     <actions>
         <set field="survey" from="ec.resource.script('component://mr-boss/service/ironstone/shared/SurveyApps.js').context(appRoot)"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="${survey.services.responses}" out-map="found"
                     transaction="force-new" ignore-error="true"
                     in-map="{appRoot:appRoot, formId:formId, periodId:periodId, requestCategoryId:requestCategoryId,
-                        teamPartyId:teamPartyId, customerPartyId:customerPartyId, score:score, statusEnumId:statusEnumId,
+                        teamPartyId:teamPartyId, customerPartyId:customerPartyId, score:score, statusId:statusId,
                         publicationId:publicationId}"/>
             <script>ec.message.clearErrors()</script>
         </if>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="stats" from="found?.stats || null"/>
         <set field="distribution" from="stats?.distribution || []"/>
         <set field="findValues" from="{formId: found?.formId || '', periodId: found?.periodId || '', requestCategoryId: requestCategoryId || '',
-                teamPartyId: teamPartyId || '', customerPartyId: customerPartyId || '', score: score || '', statusEnumId: statusEnumId || ''}"/>
+                teamPartyId: teamPartyId || '', customerPartyId: customerPartyId || '', score: score || '', statusId: statusId || ''}"/>
         <set field="formChoices" from="found?.formOptions || []"/>
         <set field="periodChoices" from="found?.periodOptions || []"/>
         <set field="scoreChoices" from="found?.scale ? Array.from({length: found.scale.high - found.scale.low + 1}, (x, i) =&gt;
@@ -210,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <drop-down allow-empty="true"><list-options list="scoreChoices" key="${value}" text="${label}"/></drop-down>
                                 </default-field>
                             </field>
-                            <field name="statusEnumId">
+                            <field name="statusId">
                                 <default-field title="State">
                                     <drop-down allow-empty="true">
                                         <option key="FinResponded" text="Answered"/><option key="FinSent" text="Sent, not answered"/>
@@ -224,7 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-row><field-ref name="formId"/><field-ref name="periodId"/></field-row>
                                 <field-row><field-ref name="requestCategoryId"/><field-ref name="teamPartyId"/></field-row>
                                 <field-row><field-ref name="customerPartyId"/><field-ref name="score"/></field-row>
-                                <field-row><field-ref name="statusEnumId"/><field-ref name="findButton"/></field-row>
+                                <field-row><field-ref name="statusId"/><field-ref name="findButton"/></field-row>
                             </field-layout>
                         </form-single>
                     </box-body>

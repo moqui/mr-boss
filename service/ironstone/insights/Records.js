@@ -68,7 +68,7 @@ const clocks = {
     title: "Service clocks",
     columns: [
         {field: "clockEnumId", label: "Clock"},
-        {field: "stateEnumId", label: "State"},
+        {field: "statusId", label: "State"},
         {field: "priorityBandEnumId", label: "Priority"},
         {field: "startDate", label: "Started", date: true},
         {field: "dueDate", label: "Due", date: true},

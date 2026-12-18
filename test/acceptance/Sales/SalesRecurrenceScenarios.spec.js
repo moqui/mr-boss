@@ -174,7 +174,7 @@ feature("Sales' Subscriptions shows a storeless subscription beside a store cont
                 priceAmount: 15,
                 currencyUomId: "USD",
                 autoRenew: "N",
-                stateEnumId: "ScsActive",
+                statusId: "ScsActive",
                 createdDate: ec.user.nowTimestamp
             })
         })

@@ -328,7 +328,7 @@ function clocksOf(scope, p, conditions, cap = readCap) {
     let query = find(CLOCK)
         .condition("requestCategoryId", "in", scope.queueIds)
         .condition("organizationPartyId", "in", scope.organizationPartyIds)
-        .condition("stateEnumId", "not-equals", "SlsMerged")
+        .condition("statusId", "not-equals", "SlsMerged")
     for (const [field, value] of [
         ["priorityBandEnumId", p.bandEnumId],
         ["serviceLevelPolicyId", p.serviceLevelPolicyId],
@@ -366,10 +366,10 @@ const clockFilters = (p, scope) => [
 // met over met, missed, unmet and open past due: a case still open past due counts against it (no survivor bias), one open
 // within its target is shown but not yet decided, and cancellations are left out of the rate and shown apart.
 function classify(row, asOf) {
-    if (row.stateEnumId === "SlsCancelled") return "cancelled"
+    if (row.statusId === "SlsCancelled") return "cancelled"
     const actual = msOf(row.actualDate)
-    if (actual != null && actual <= asOf && ["SlsMet", "SlsMissed", "SlsUnmet"].includes(row.stateEnumId))
-        return {SlsMet: "met", SlsMissed: "missed", SlsUnmet: "unmet"}[row.stateEnumId]
+    if (actual != null && actual <= asOf && ["SlsMet", "SlsMissed", "SlsUnmet"].includes(row.statusId))
+        return {SlsMet: "met", SlsMissed: "missed", SlsUnmet: "unmet"}[row.statusId]
     const due = msOf(row.dueDate)
     const breached = msOf(row.breachedDate)
     return (due != null && due < asOf) || (breached != null && breached <= asOf) ? "openPastDue" : "openInTarget"
@@ -469,7 +469,7 @@ function responseTimes(p) {
     const done = clocksOf(
         scope,
         params,
-        [inRange("actualDate", period.from, period.thru), query => query.condition("stateEnumId", "in", ["SlsMet", "SlsMissed"])],
+        [inRange("actualDate", period.from, period.thru), query => query.condition("statusId", "in", ["SlsMet", "SlsMissed"])],
         timedCap
     )
     if (done.truncated) omitted.push(L("Only the first") + " " + timedCap + " " + L("clocks were timed; narrow the period."))
@@ -479,13 +479,13 @@ function responseTimes(p) {
             query.condition(
                 ec.entity.conditionFactory.makeCondition(
                     [
-                        ec.entity.conditionFactory.makeCondition("stateEnumId", "in", ["SlsRunning", "SlsPaused"]),
+                        ec.entity.conditionFactory.makeCondition("statusId", "in", ["SlsRunning", "SlsPaused"]),
                         ec.entity.conditionFactory.makeCondition("actualDate", "greater-equals", new Date(period.asOf))
                     ],
                     "or"
                 )
             ),
-        query => query.condition("stateEnumId", "not-equals", "SlsCancelled")
+        query => query.condition("statusId", "not-equals", "SlsCancelled")
     ])
     if (open.truncated) omitted.push(L("Only the first") + " " + readCap + " " + L("open clocks were read."))
     const ctx = time().forCall()
@@ -1021,7 +1021,7 @@ function customerStatistics(p) {
             ...Array.from(
                 find(EPISODE)
                     .condition("requestId", "in", part)
-                    .condition("stateEnumId", "not-equals", "SlsMerged")
+                    .condition("statusId", "not-equals", "SlsMerged")
                     .condition("startDate", "less", new Date(nowMs))
                     .list()
             )
@@ -1029,11 +1029,11 @@ function customerStatistics(p) {
     const inPeriod = value => msOf(value) != null && msOf(value) >= fromMs && msOf(value) < nowMs
     const failed = clocks.filter(
         row =>
-            (["SlsMissed", "SlsUnmet"].includes(row.stateEnumId) && inPeriod(row.actualDate)) ||
-            (["SlsRunning", "SlsPaused"].includes(row.stateEnumId) && inPeriod(row.breachedDate))
+            (["SlsMissed", "SlsUnmet"].includes(row.statusId) && inPeriod(row.actualDate)) ||
+            (["SlsRunning", "SlsPaused"].includes(row.statusId) && inPeriod(row.breachedDate))
     )
     const decided = clocks.filter(
-        row => ["SlsMet", "SlsMissed", "SlsUnmet"].includes(row.stateEnumId) && inPeriod(row.actualDate)
+        row => ["SlsMet", "SlsMissed", "SlsUnmet"].includes(row.statusId) && inPeriod(row.actualDate)
     )
     const ctx = time().forCall()
     const businessOf = row =>
@@ -1056,7 +1056,7 @@ function customerStatistics(p) {
             .filter(
                 row =>
                     row.clockEnumId === clockEnumId &&
-                    ["SlsMet", "SlsMissed"].includes(row.stateEnumId) &&
+                    ["SlsMet", "SlsMissed"].includes(row.statusId) &&
                     inPeriod(row.actualDate)
             )
             .slice(0, timedCap)
@@ -1067,7 +1067,7 @@ function customerStatistics(p) {
     for (const part of chunks(ids))
         answers.push(
             ...Array.from(
-                find(INVITATION, {recordEntityName: REQUEST, statusEnumId: "FinResponded"})
+                find(INVITATION, {recordEntityName: REQUEST, statusId: "FinResponded"})
                     .condition("recordId", "in", part)
                     .condition("score", "is-not-null", null)
                     .condition("responseDate", "greater-equals", new Date(fromMs))

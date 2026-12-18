@@ -107,7 +107,7 @@ feature(
             // the approver reads the reason, in a section and field opted out of AI (no text actions, nothing in Assist's page state)
             detail.output.includes(REASON) && detail.output.includes('data-ai-opt-out="section"')
             agent.status == 200 && !agent.output.includes(REASON) && agent.output.includes("Not shared with AI")
-            approved.statusEnumId == "LrsApproved"
+            approved.statusId == "LrsApproved"
         }
     }
 )

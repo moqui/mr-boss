@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Leave requests" default-menu-index="4" menu-image="sym_o_event_busy" menu-image-type="icon">
     <parameter name="show"/>
     <parameter name="partyId"/>
-    <parameter name="statusEnumId"/>
+    <parameter name="statusId"/>
     <parameter name="leaveTypeEnumId"/>
     <parameter name="leaveDate_period"/>
     <parameter name="leaveDate_poffset"/>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             leaveLast = leaveRange.thru == null ? null : new Date(millis(leaveRange.thru) - 1)
         ]]></script>
         <service-call name="mantle.humanres.LeaveServices.find#Requests" out-map="found" transaction="force-new" ignore-error="true"
-                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), partyId:(partyId || null), statusEnumId:(statusEnumId || null),
+                in-map="{mine:(showing == 'mine'), toDecide:(showing == 'decide'), partyId:(partyId || null), statusId:(statusId || null),
                     leaveTypeEnumId:(leaveTypeEnumId || null), fromDate:leaveRange.from, thruDate:leaveLast, pageIndex:(pageIndex || 0)}"/>
         <script>ec.message.clearErrors()</script>
         <!-- the preview of the request's terms (the second step) -->
@@ -109,7 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
             ownEmployments = Array.from(people?.employments || []).filter(row => !row.thruDate || new Date(row.thruDate).getTime() > Date.now())
             employmentOptions = ownEmployments.map(row => ({key: row.partyRelationshipId,
                 text: (ec.entity.find('mantle.party.Organization').condition('partyId', row.organizationPartyId).disableAuthz().one()?.organizationName) || row.organizationPartyId}))
-            findValues = {show: showing, partyId: partyId || null, statusEnumId: statusEnumId || null, leaveTypeEnumId: leaveTypeEnumId || null}
+            findValues = {show: showing, partyId: partyId || null, statusId: statusId || null, leaveTypeEnumId: leaveTypeEnumId || null}
             termValues = {request: 'Y', rqOrganizationPartyId: rqOrganizationPartyId || null, rqEmploymentId: rqEmploymentId || null,
                 rqTypeEnumId: rqTypeEnumId || (leaveTypeOptions[0]?.key || null), rqFromDate: rqFromDate || null, rqThruDate: rqThruDate || null,
                 rqPartEnumId: rqPartEnumId || 'LdpFull'}
@@ -292,7 +292,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </radio>
                 </default-field>
             </field>
-            <field name="statusEnumId">
+            <field name="statusId">
                 <default-field title="State">
                     <drop-down allow-empty="true">
                         <option key="LrsRequested" text="Waiting for approval"/>
@@ -314,7 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field-layout>
                 <field-row-big>
                     <field-ref name="show"/>
-                    <field-ref name="statusEnumId"/>
+                    <field-ref name="statusId"/>
                     <field-ref name="leaveTypeEnumId"/>
                     <field-ref name="leaveDate"/>
                     <field-ref name="submitButton"/>
@@ -340,7 +340,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="statusText">
                                 <default-field title="State">
                                     <render-mode>
-                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColors[statusEnumId] || 'grey-8'}">${
+                                        <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColors[statusId] || 'grey-8'}">${
                                     WebUtilities.encodeHtml(statusText)}</q-chip>${toDecide ? '<q-chip dense square class="q-ma-none q-ml-xs m-tonal text-primary">' +
                                     WebUtilities.encodeHtml(ec.l10n.localize('To decide')) + '</q-chip>' : ''}]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: statusText + (toDecide ? " · to decide" : "")})}]]></text>

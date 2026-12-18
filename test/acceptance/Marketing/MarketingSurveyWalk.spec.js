@@ -283,7 +283,7 @@ feature(
                         recordEntityName: "mantle.request.Request",
                         recordId: "MKT_SURVEY_WALK_CASE",
                         invitationKey: "msw:case",
-                        statusEnumId: "FinResponded",
+                        statusId: "FinResponded",
                         formResponseId
                     })
                     .call()

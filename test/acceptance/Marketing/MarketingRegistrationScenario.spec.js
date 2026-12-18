@@ -346,7 +346,7 @@ feature(
         },
         then(r) {
             r.cancelled.errors == ""
-            r.after.statusId == "EvrCancelled" && ["ErfRequested", "ErfRefunded"].includes(r.after.refundStatusEnumId)
+            r.after.statusId == "EvrCancelled" && ["ErfRequested", "ErfRefunded"].includes(r.after.refundStatusId)
             r.offered.statusId == "EvrHeld"
             r.page.registration.state == "cancelled" && r.page.registration.places[0].refundText != ""
         }

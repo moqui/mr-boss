@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const cellOf = (lane, day) => {
                         const parts = shifts.filter((row) => row.partyRelationshipId === lane.partyRelationshipId && String(row.startText).substring(0, 10) === day)
                             .map((row) => String(row.startText).substring(11, 16) + '–' + String(row.endText).substring(11, 16)
-                                + (row.statusEnumId === 'ShsDraft' ? ' (' + ec.l10n.localize('draft') + ')' : '') + (row.facilityName ? ' ' + row.facilityName : ''))
+                                + (row.statusId === 'ShsDraft' ? ' (' + ec.l10n.localize('draft') + ')' : '') + (row.facilityName ? ' ' + row.facilityName : ''))
                         for (const row of Array.from(lane.leaveList || []).filter((item) => item.day === day))
                             parts.push(ec.l10n.localize('Leave') + (row.partText === 'Whole day' ? '' : ' (' + ec.l10n.localize(row.partText.toLowerCase()) + ')'))
                         for (const row of Array.from(lane.holidayList || []).filter((item) => item.day === day)) parts.push(row.name)

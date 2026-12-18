@@ -48,7 +48,7 @@ function contract(id, productStoreId, productId) {
         priceAmount: "9.00",
         currencyUomId: "USD",
         autoRenew: "Y",
-        stateEnumId: "ScsPastDue",
+        statusId: "ScsPastDue",
         paidThroughDate: new Date(Number(ec.user.nowTimestamp) - 86400000),
         nextRenewalDate: paidThrough,
         revision: 3,
@@ -84,7 +84,7 @@ spec({
                 storeRenewalOccurrenceId: prefix + "_OCC",
                 storeRecurringContractId: contractId,
                 periodStartDate: new Date(Number(ec.user.nowTimestamp) - 86400000),
-                stateEnumId: "SrsCharging",
+                statusId: "SrsCharging",
                 paymentId: prefix + "_PAY",
                 attemptCount: 1,
                 createdDate: ec.user.nowTimestamp

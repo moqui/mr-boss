@@ -89,7 +89,7 @@ feature(
         },
         then({rendered, notice, approved, day}) {
             state.imported.importedCount == 1 && state.imported.errorCount == 1
-            state.asked.statusEnumId == "AcsRequested"
+            state.asked.statusId == "AcsRequested"
             rendered.status == 200 && rendered.errors.length == 0
             rendered.output.includes("Tomas Lindqvist: Mon 2026-10-05")
             rendered.output.includes("Missing out-punch") &&
@@ -99,7 +99,7 @@ feature(
             // the notice names the person and the day, never the reason
             String(notice.titleText).includes("Tomas Lindqvist on 2026-10-05") && !String(notice.titleText).includes(REASON)
             !String(notice.messageJson).includes(REASON)
-            day.day.statusEnumId == "AdsCorrected" && day.day.workedText == "8:30" && day.punches.length == 1
+            day.day.statusId == "AdsCorrected" && day.day.workedText == "8:30" && day.punches.length == 1
         }
     }
 )

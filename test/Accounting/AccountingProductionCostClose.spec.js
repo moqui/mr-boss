@@ -230,8 +230,8 @@ spec({
                 quantityUomId: "TF_hr",
                 amount: 24,
                 amountUomId: "USD",
-                valuationStatusEnumId: "PcvValued",
-                ledgerStatusEnumId: "PclAwaitingClose",
+                valuationStatusId: "PcvValued",
+                ledgerStatusId: "PclAwaitingClose",
                 eventDate: ec.user.nowTimestamp,
                 afterClose: "N"
             })

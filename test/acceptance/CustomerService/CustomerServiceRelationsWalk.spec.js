@@ -182,7 +182,7 @@ feature(
             Number(r.keptAfter.dueDate) == Number(r.keptClock.dueDate) ||
                 String(r.keptAfter.dueDate) == String(r.keptClock.dueDate)
             r.sourceClock.breachedDate != null
-            r.sourceAfter.stateEnumId == "SlsMerged"
+            r.sourceAfter.statusId == "SlsMerged"
             r.sourceAfter.breachedDate != null
             r.carried.length == 1
             r.carried[0].breachedDate != null

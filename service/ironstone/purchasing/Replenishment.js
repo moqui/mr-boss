@@ -236,7 +236,7 @@ function shortfalls(userScope) {
             runs.map(row => row.planningRunId)
         )
         .condition("methodEnumId", "PsmBuy")
-        .condition("stateEnumId", "in", openStates)
+        .condition("statusId", "in", openStates)
         .condition("exceptionCode", "is-null", null)
         .count()
     return {shortfallCount: Number(count), planRunText: lib.dateText(runs[0].planDate)}

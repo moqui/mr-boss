@@ -242,7 +242,7 @@ feature("past the delay the job sends the shopper one notice and the guest none;
         r.mails[0].toList.includes(walk.email)
         r.mails[0].body.includes("/account/EmailPreferences")
         walk.token.length == 48
-        r.shopperSends.length == 1 && r.shopperSends[0].stateEnumId == "MdsSent"
+        r.shopperSends.length == 1 && r.shopperSends[0].statusId == "MdsSent"
         r.guestSends.length == 0
         r.guestReason == "GUEST"
         r.second.queued == 0

@@ -134,7 +134,7 @@ spec({
                 leaveTypeEnumId: "PltAnnual",
                 leavePolicyId: prefix + "_LP",
                 unitEnumId: "LuDays",
-                statusEnumId: "LrsApproved",
+                statusId: "LrsApproved",
                 fromDay: "2026-03-05",
                 thruDay: "2026-03-05",
                 decidedDate: "2026-03-01 08:00:00"

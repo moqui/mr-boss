@@ -150,7 +150,7 @@ feature(
             missing.flagsText == "Missing out-punch"
             list.status == 200 && list.output.includes("Missing out-punch")
             asked == "" && notices >= 1 && approved == ""
-            day.day.statusEnumId == "AdsCorrected" && day.day.workedText == "8:00"
+            day.day.statusId == "AdsCorrected" && day.day.workedText == "8:00"
             day.punches.length == 1 && day.punches[0].externalKey == "DOOR-ACC-1"
         }
     }

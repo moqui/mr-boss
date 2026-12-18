@@ -625,16 +625,16 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.FormInvitation formInvitationId="BOSS_MKT_FIN_VISIT_MAYA" formPublicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT"
             organizationPartyId="ORG_ZIZI_RETAIL" partyId="BOSS_MKT_CON_MAYA" contactPartyId="BOSS_MKT_CON_MAYA"
             emailAddress="maya.lindqvist@zizi-customers.example" recordEntityName="mantle.marketing.campaign.CampaignSend"
-            recordId="BOSS_MKT_SEND_SURVEY" invitationKey="mkt-send:BOSS_MKT_SEND_SURVEY:BOSS_MKT_CON_MAYA" statusEnumId="FinResponded"
+            recordId="BOSS_MKT_SEND_SURVEY" invitationKey="mkt-send:BOSS_MKT_SEND_SURVEY:BOSS_MKT_CON_MAYA" statusId="FinResponded"
             scheduledDate="2026-11-05 10:30:00" sentDate="2026-11-05 10:30:00" lastSentDate="2026-11-05 10:30:00" expireDate="2026-12-05 10:30:00"
             attemptCount="1" reminderCount="0" formResponseId="BOSS_MKT_FR_VISIT_2" responseDate="2026-11-08 18:00:00" createdDate="2026-11-05 10:30:00"/>
     <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_VISIT_1" formPublicationId="BOSS_MKT_PUB_VISIT" formId="BOSS_MKT_FORM_VISIT"
             organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_VISIT_1" siteId="ZIZI_SHOP" requestKey="demo-visit-1"
-            payloadDigest="demo" submittedDate="2026-10-20 15:00:00" statusEnumId="FsbApplied"/>
+            payloadDigest="demo" submittedDate="2026-10-20 15:00:00" statusId="FsbApplied"/>
     <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_VISIT_2" formPublicationId="BOSS_MKT_PUB_VISIT_INVITED" formId="BOSS_MKT_FORM_VISIT"
             organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_VISIT_2" formInvitationId="BOSS_MKT_FIN_VISIT_MAYA"
             partyId="BOSS_MKT_CON_MAYA" siteId="ZIZI_SHOP" requestKey="demo-visit-2" payloadDigest="demo"
-            submittedDate="2026-11-08 18:00:00" statusEnumId="FsbApplied"/>
+            submittedDate="2026-11-08 18:00:00" statusId="FsbApplied"/>
     <!-- ===== end of Marketing P12 ===== -->
 
     <!-- ===== Marketing P13: leads and the Sales handoff (impl-marketing P13; design-marketing §10 Leads, LeadRules) ===== -->
@@ -683,7 +683,7 @@ along with this software (see the LICENSE.md file). If not, see
             formId="BOSS_MKT_FORM_QUOTE" fieldName="wish" valueText="design"/>
     <mantle.party.FormSubmission formSubmissionId="BOSS_MKT_FSB_QUOTE_1" formPublicationId="BOSS_MKT_PUB_QUOTE" formId="BOSS_MKT_FORM_QUOTE"
             organizationPartyId="ORG_ZIZI_RETAIL" formResponseId="BOSS_MKT_FR_QUOTE_1" siteId="ZIZI_SHOP" requestKey="demo-quote-1"
-            payloadDigest="demo" submittedDate="2026-11-10 11:00:00" statusEnumId="FsbApplied" effectsText="lead: handed to the capture"/>
+            payloadDigest="demo" submittedDate="2026-11-10 11:00:00" statusId="FsbApplied" effectsText="lead: handed to the capture"/>
     <mantle.marketing.lead.MarketingLeadCapture marketingLeadCaptureId="BOSS_MKT_LCAP_QUOTE_1" marketingLeadRuleId="BOSS_MKT_LRULE_QUOTE"
             organizationPartyId="ORG_ZIZI_RETAIL" sourceKindEnumId="MlcsFormSubmission" sourceId="BOSS_MKT_FSB_QUOTE_1"
             formPublicationId="BOSS_MKT_PUB_QUOTE" formResponseId="BOSS_MKT_FR_QUOTE_1" marketingCampaignId="BOSS_MKT_CMP_SPRING"

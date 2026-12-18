@@ -80,7 +80,7 @@ feature("converting from the screen adds the suggestion to a draft purchase orde
     },
     then({converted, suggestion, part, header}) {
         converted.errors == []
-        suggestion.stateEnumId == "PssConverted"
+        suggestion.statusId == "PssConverted"
         suggestion.remainingQuantity == "0"
         header.statusId == "OrderOpen"
         part.vendorPartyId == ids.sharedSupplierId

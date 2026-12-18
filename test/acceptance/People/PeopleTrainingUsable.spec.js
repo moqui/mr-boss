@@ -111,11 +111,11 @@ feature("Tomas asks for a place, which waits for Hannah's approval; the learning
     then({opened, asked, waiting, forHannah, approved, enrolled, places}) {
         opened.status == 200 && opened.errors.length == 0 && opened.output.includes("Ask for a place")
         asked.status == 302 && asked.errors == ""
-        waiting.statusEnumId == "PtsRequested" && waiting.waitingText.includes("Hannah")
+        waiting.statusId == "PtsRequested" && waiting.waitingText.includes("Hannah")
         forHannah.canDecide && forHannah.reason == "I open the store on Saturdays"
         approved.status == 302 && approved.errors == ""
         enrolled.status == 302 && enrolled.errors == ""
-        places.length == 2 && places.every(row => row.statusEnumId == "PtsEnrolled")
+        places.length == 2 && places.every(row => row.statusId == "PtsEnrolled")
     }
 })
 
@@ -157,7 +157,7 @@ feature("after the session Hannah marks both attended and records the results: T
         marked.every(row => row.status == 302 && row.errors == "")
         assessPage.status == 200 && assessPage.output.includes("Led the evacuation drill")
         tomas.errors == "" && rafaelFails.errors == "" && rafaelPasses.errors == ""
-        session.enrollments.every(row => row.statusEnumId == "PtsCompleted")
+        session.enrollments.every(row => row.statusId == "PtsCompleted")
         session.results.length == 3 && session.results.filter(row => row.resultText == "Failed").length == 1
         session.results.every(row => row.answersText.startsWith("Led the evacuation drill"))
     }

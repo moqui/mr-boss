@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${headerCaption}" type="p" style="text-caption m-muted q-mb-none"/>
                         </container>
                         <container style="col-12 col-md-auto m-record-status">
-                            <status-chip text="${leave.statusText}" color="${statusColors[leave.statusEnumId] || 'grey-8'}"/>
+                            <status-chip text="${leave.statusText}" color="${statusColors[leave.statusId] || 'grey-8'}"/>
                         </container>
                     </container>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
                             <container-dialog id="ApproveDialog" button-text="Approve" icon="sym_o_check" type="primary" width="520"
                                     title="Approve ${leave.personName}'s leave" condition="found.canDecide">
-                                <label type="p" text="${leave.statusEnumId == 'LrsCancelRequested' ? 'Approving gives back what was taken and frees the days.' : 'The days are counted again and the balance checked with the other requests waiting; the leave is then taken.'}"/>
+                                <label type="p" text="${leave.statusId == 'LrsCancelRequested' ? 'Approving gives back what was taken and frees the days.' : 'The days are counted again and the balance checked with the other requests waiting; the leave is then taken.'}"/>
                                 <form-single name="ApproveLeave" transition="decide" map="decideValues">
                                     <field name="leaveRequestId"><default-field><hidden/></default-field></field>
                                     <field name="recordRevision"><default-field><hidden/></default-field></field>

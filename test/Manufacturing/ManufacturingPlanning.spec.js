@@ -94,7 +94,7 @@ feature("converting the make suggestion from the screen makes a draft work order
         first.errors.length == 0
         again.errors.length == 0
         supply.length == 1
-        make.stateEnumId == "PssConverted"
+        make.statusId == "PssConverted"
         make.remainingQuantity == "0"
         make.supplies[0].workEffortId == supply[0].workEffortId
         run.statusId == "WeInPlanning"

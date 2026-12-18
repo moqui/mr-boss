@@ -186,7 +186,7 @@ feature("mail to the support address is a case in Support timed by its received 
         profile != null
         ms(profile.intakeDate) == receivedAt
         ms(clock.startDate) == receivedAt
-        clock.stateEnumId == "SlsRunning"
+        clock.statusId == "SlsRunning"
         sent.length == 1
         sent[0].bodyText.includes("Your case " + request.requestId)
         replyRequest == request.requestId

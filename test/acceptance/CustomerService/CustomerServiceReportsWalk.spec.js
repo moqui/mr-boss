@@ -104,8 +104,8 @@ feature("compliance and volumes: a cancelled case apart, an open one past due co
     then(r) {
         r.cancel.errors == ""
         r.merged.errors == ""
-        r.clocks[r.source].every(row => row.stateEnumId == "SlsMerged")
-        r.clocks[r.cancelled].every(row => row.stateEnumId == "SlsCancelled")
+        r.clocks[r.source].every(row => row.statusId == "SlsMerged")
+        r.clocks[r.cancelled].every(row => row.statusId == "SlsCancelled")
         // counted: the kept case's two clocks and the two it carried from the source; never the source's own (merged)
         r.slaAfter.total.eligibleCount ==
             r.slaBefore.total.eligibleCount + 2 + r.clocks[r.kept].filter(row => row.carriedFromEpisodeId).length

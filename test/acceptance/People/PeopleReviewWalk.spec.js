@@ -477,7 +477,7 @@ feature(
             const leaveStatus = () =>
                 system(() =>
                     ec.entity.find("mantle.humanres.leave.LeaveRequest").condition("leaveRequestId", state.leaveRequestId).one()
-                )?.statusEnumId
+                )?.statusId
             const before = {caseStatus: caseStatus(), leaveStatus: leaveStatus()}
             for (const user of outsidersOf("private")) {
                 const posted = hit(

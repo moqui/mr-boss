@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <fields fieldSeqId="02" fieldPath="productStoreFeedId"/>
         <fields fieldSeqId="03" fieldPath="productStoreId"/>
         <fields fieldSeqId="04" fieldPath="siteId"/>
-        <fields fieldSeqId="05" fieldPath="buildStatusEnumId"/>
+        <fields fieldSeqId="05" fieldPath="statusId"/>
         <fields fieldSeqId="06" fieldPath="formatEnumId"/>
         <fields fieldSeqId="07" fieldPath="generation"/>
         <fields fieldSeqId="08" fieldPath="startedDate"/>
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <fields fieldSeqId="02" fieldPath="requestId"/>
         <fields fieldSeqId="03" fieldPath="clockEnumId"/>
         <fields fieldSeqId="04" fieldPath="sequenceNum"/>
-        <fields fieldSeqId="05" fieldPath="stateEnumId"/>
+        <fields fieldSeqId="05" fieldPath="statusId"/>
         <fields fieldSeqId="06" fieldPath="organizationPartyId"/>
         <fields fieldSeqId="07" fieldPath="priorityBandEnumId"/>
         <fields fieldSeqId="08" fieldPath="serviceLevelPolicyId"/>
@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
         <fields fieldSeqId="03" fieldPath="organizationPartyId"/>
         <fields fieldSeqId="04" fieldPath="channelEnumId"/>
         <fields fieldSeqId="05" fieldPath="messageSendingProfileId"/>
-        <fields fieldSeqId="06" fieldPath="stateEnumId"/>
+        <fields fieldSeqId="06" fieldPath="statusId"/>
         <fields fieldSeqId="07" fieldPath="receiptEnumId"/>
         <fields fieldSeqId="08" fieldPath="attemptCount"/>
         <fields fieldSeqId="09" fieldPath="createdDate"/>

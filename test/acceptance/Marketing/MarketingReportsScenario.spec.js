@@ -58,7 +58,7 @@ spec({
                 recipientPartyId: n === "1" ? ids.acceptedPartyId : ids.legacyPartyId,
                 channelEnumId: "MdcEmail",
                 organizationPartyId: ids.organizationId,
-                stateEnumId: state,
+                statusId: state,
                 receiptEnumId: receipt,
                 createdDate: ago(3),
                 sentDate: state === "MdsSent" ? ago(3) : null

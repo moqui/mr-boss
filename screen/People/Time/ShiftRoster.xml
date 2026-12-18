@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                         name: t('On leave') + ' · ' + row.partText})))}))
             const barList = shifts.map((row) => {
                 const conflicts = Array.from(row.conflicts || [])
-                const draft = row.statusEnumId === 'ShsDraft'
+                const draft = row.statusId === 'ShsDraft'
                 return {barId: row.shiftAssignmentId, laneId: row.partyRelationshipId, title: row.personName, startText: row.startText, endText: row.endText,
                     label: time(row.startText) + '–' + time(row.endText) + (draft ? ' · ' + t('Draft') : ''),
                     subtitle: row.statusText + (row.facilityName ? ' · ' + row.facilityName : ''),

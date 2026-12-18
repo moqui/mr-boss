@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="teamPartyId"/>
             <parameter name="customerPartyId"/>
             <parameter name="score"/>
-            <parameter name="statusEnumId"/>
+            <parameter name="statusId"/>
         </in-parameters>
         <out-parameters>
             <parameter name="formId"/>

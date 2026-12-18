@@ -188,7 +188,7 @@ feature("a stop after a hand-off leaves one delivery uncertain; the dispatcher r
         system(() =>
             call("update#" + DELIVERY, {
                 messageDeliveryId: first.messageDeliveryId,
-                stateEnumId: "MdsUncertain",
+                statusId: "MdsUncertain",
                 attemptCount: 1,
                 lastError: "The worker stopped after the hand-off"
             })
@@ -233,7 +233,7 @@ feature("a stop after a hand-off leaves one delivery uncertain; the dispatcher r
         uncertainMail == 0
         reconciled.errors == ""
         after == "CsCompleted"
-        all.filter(d => d.stateEnumId == "MdsSent").length == all.length
+        all.filter(d => d.statusId == "MdsSent").length == all.length
         new Set(all.map(d => d.eventKey)).size == all.length
         againMail == 0
         header.startsWith("<http")
@@ -243,7 +243,7 @@ feature("a stop after a hand-off leaves one delivery uncertain; the dispatcher r
 
 feature("a duplicate bounce report changes no count", {
     when() {
-        const delivery = deliveries(sendId).find(d => d.stateEnumId == "MdsSent")
+        const delivery = deliveries(sendId).find(d => d.statusId == "MdsSent")
         const account = one("moqui.basic.email.EmailAccount", {emailAddress: "bounces@bounce.retail.example"})
         const verp = "bounces+" + delivery.messageDeliveryId + "." + delivery.bounceKey + "@bounce.retail.example"
         const emailMessageId = prefix + "_DSN"
