@@ -141,4 +141,29 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="missingCount" from="found.missingCount"/>
         </actions>
     </service>
+
+    <!-- Big-Reviews1 (Easy-Wins A1-9): the Insights today-source -->
+    <service verb="get" noun="TodayItems" allow-remote="false">
+        <description>The Insights today-source (Insights.xml shell-providers; get#UserTodayItems calls it): the user's own
+            report failures to act on, never a KPI reading: the schedules they own whose last run failed or was incomplete,
+            and those paused until they resume them after a transfer, each opening the schedule. Read through the report
+            engine as the user, whose own grant of its operations decides. A user without Insights, or another user's Today,
+            gets none.</description>
+        <in-parameters>
+            <parameter name="userId"/>
+            <parameter name="partyId"/>
+            <parameter name="fromDate" type="Timestamp"/>
+            <parameter name="thruDate" type="Timestamp"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="items" type="List"/>
+            <parameter name="label"/>
+        </out-parameters>
+        <actions>
+            <set field="module" value="component://mr-boss/service/ironstone/insights/Delivery.js"/>
+            <set field="today" from="ec.resource.script(module).execute('todayItems', context)"/>
+            <set field="items" from="today.items"/>
+            <set field="label" from="today.label"/>
+        </actions>
+    </service>
 </services>
