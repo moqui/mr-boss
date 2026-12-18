@@ -275,7 +275,32 @@ feature("people outside are told apart: whom no email can reach, whose time is n
         answer.invited == [] && answer.warnings[0].includes("no email address of the organizer to send from")
         unheard.includes('Not told, as they have no user and no email address: "Bea Outside".') && !unheard.includes("The organizer is told")
         said.answered == "no" && said.warning.includes("The organizer was not told: no user and no email address of the organizer")
-        people.includes("more than its card can show whole")
+        // a description past the card's room is shortened, and the card says so
+        people.includes("told in short") && people.includes("characters of 3900 (") && people.endsWith("\n> …")
+    },
+})
+
+feature("a page of description and forty people outside are asked for on a card told in short, under its size, with the counts", {
+    when() {
+        const outside = sys(() => Array.from({ length: 40 }, (_, i) => {
+            const partyId = "CT_OUT_" + String(i + 1).padStart(2, "0")
+            if (!ec.entity.find("mantle.party.Party").condition({ partyId }).one()) {
+                call("mantle.party.PartyServices.create#Person", { partyId, firstName: "Guest" + (i + 1), lastName: "Outside" })
+                call("mantle.party.ContactServices.create#EmailAddress", { partyId, emailAddress: `guest${i + 1}@outside.example.com`, contactMechPurposeId: "EmailPrimary" })
+            }
+            return partyId
+        }))
+        const description = Array.from({ length: 60 }, (_, i) => `Line ${i + 1} of the plan for the open day: what each of us brings, and where we meet.`).join("\n")
+        const event = { title: "CT open day", start: day(13) + " 11:00", people: outside, description }
+        return { text: told("event_create", event), untold: tool("event_create", event, { untold: true }), length: description.length }
+    },
+    then({ text, untold, length }) {
+        text.length <= 3800 && text.startsWith('Makes the event "CT open day", ')
+        text.includes("This card is too long to show whole, so it is told in short: the whole of what is asked is under Details.")
+        text.includes('Invited at once by email, 40 people: "Guest1 Outside" (guest1@outside.example.com), ') && text.includes(" and 35 more.")
+        text.includes(`Description, shortened here: its first `) && text.includes(` characters of ${length} (`) && text.endsWith("\n> …")
+        text.includes("> Line 1 of the plan for the open day")
+        untold.includes("description") && untold.includes("people")
     },
 })
 
