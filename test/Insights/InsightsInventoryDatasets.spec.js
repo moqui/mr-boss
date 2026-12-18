@@ -1,6 +1,8 @@
-// Mantle's inventory datasets beside the inventory dataset, granted to the Insights groups (Big-Reviews1 E:D-5): stock by
-// expiry over the same asset document. It waits for the steward's Admit, as the inventory dataset does; once admitted a reader
-// reads their own organization's rows only; an app user with no Insights group reads none. Stock by expiry is the dataset of the expiring-stock alert template (report/boss-warehouse-stock-expiring.json).
+// Mantle's inventory datasets beside the inventory dataset, granted to the Insights groups (Big-Reviews1 E:D-5, D-7): stock by
+// expiry over the same asset document, and order item demand, production material use and output over the other documents
+// of its feed. Each waits for the steward's Admit, as the inventory dataset does; once admitted a reader reads their own
+// organization's rows only, through Insights and, being business operations, over MCP; an app user with no Insights group
+// reads none. Stock by expiry is the dataset of the expiring-stock alert template (report/boss-warehouse-stock-expiring.json).
 // The engine's admission and row filter are InsightsDatasets'.
 // Run: ./moq test mr-boss --spec InsightsInventoryDatasets
 const lib = ec.resource.script("component://mr-boss/test/Insights/InsightsSpecLib.js")
@@ -79,3 +81,94 @@ feature(
         }
     }
 )
+
+feature("order item demand, material use and output wait for the steward; then each reader reads their own, over MCP too", {
+    when() {
+        system(() => {
+            make("mantle.product.Product", {productId: prefix + "PRD", productName: "Insights inventory spec product"})
+            for (const [key, organizationPartyId] of [
+                ["R", ids.organizationId],
+                ["S", ids.otherOrganizationId]
+            ]) {
+                const orderId = prefix + "SO_" + key
+                make("mantle.order.OrderHeader", {
+                    orderId,
+                    statusId: "OrderApproved",
+                    currencyUomId: "USD",
+                    placedDate: ec.user.nowTimestamp
+                })
+                make("mantle.order.OrderPart", {
+                    orderId,
+                    orderPartSeqId: "01",
+                    vendorPartyId: organizationPartyId,
+                    statusId: "OrderApproved"
+                })
+                make("mantle.order.OrderItem", {
+                    orderId,
+                    orderItemSeqId: "01",
+                    orderPartSeqId: "01",
+                    productId: prefix + "PRD",
+                    quantity: 2,
+                    unitAmount: 10
+                })
+                ec.search.indexDocuments(ec.entity.getDataDocuments("MantleInventoryOrderItem", {orderId}))
+                const workEffortId = prefix + "RUN_" + key
+                make("mantle.work.effort.WorkEffort", {
+                    workEffortId,
+                    workEffortTypeEnumId: "WetTask",
+                    statusId: "WeApproved",
+                    ownerPartyId: organizationPartyId,
+                    estimatedStartDate: ec.user.nowTimestamp
+                })
+                for (const typeEnumId of ["WeptConsume", "WeptProduce"])
+                    make("mantle.work.effort.WorkEffortProduct", {
+                        workEffortProductId: workEffortId + "_" + typeEnumId,
+                        workEffortId,
+                        productId: prefix + "PRD",
+                        typeEnumId,
+                        estimatedQuantity: 3,
+                        fromDate: ec.user.nowTimestamp
+                    })
+                for (const documentId of ["MantleInventoryRunConsume", "MantleInventoryRunProduce"])
+                    ec.search.indexDocuments(ec.entity.getDataDocuments(documentId, {workEffortId}))
+            }
+        })
+        const range = {from: "now-1d", thru: "now+1d"}
+        const sources = {
+            "mantle-inventory-demand": "orderId",
+            "mantle-inventory-consume": "workEffortId",
+            "mantle-inventory-produce": "workEffortId"
+        }
+        const read = user => Object.entries(sources).map(([datasetId, field]) => idsOf(user, datasetId, field, range))
+        const before = asUser(users.reader, () =>
+            refusal(R + "query#Documents", Object.assign({datasetId: "mantle-inventory-demand"}, range))
+        )
+        const statuses = Object.keys(sources).map(admit)
+        const mcp = orderId =>
+            asUser(users.reader, () =>
+                invoke(
+                    A + "run#OperationsQuery",
+                    Object.assign(
+                        {datasetId: "mantle-inventory-demand", aggregate: "count", filterField: "orderId", filterValue: orderId},
+                        range
+                    )
+                )
+            )
+        return {
+            before,
+            statuses,
+            retail: read(users.reader),
+            services: read(users.services),
+            own: mcp(prefix + "SO_R"),
+            other: mcp(prefix + "SO_S")
+        }
+    },
+    then({before, statuses, retail, services, own, other}) {
+        before.includes("not admitted")
+        statuses == ["admitted", "admitted", "admitted"]
+        retail == [prefix + "SO_R", prefix + "RUN_R", prefix + "RUN_R"]
+        services == [prefix + "SO_S", prefix + "RUN_S", prefix + "RUN_S"]
+        own.available && own.sourceCount == 1
+        other.available && other.sourceCount == 0
+    }
+})
