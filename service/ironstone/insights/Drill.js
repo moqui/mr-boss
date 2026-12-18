@@ -22,7 +22,13 @@ const recordScreens = {
     MantleSalesOrderItem: {screen: "OrderDetail", parameter: "orderId", field: "orderId"},
     MantleSalesOrderLine: {screen: "OrderDetail", parameter: "orderId", field: "orderId"},
     MantleInventoryAsset: {screen: "Product360", parameter: "productId", field: "productId"},
-    BossServiceClock: {screen: "RequestDetail", parameter: "requestId", field: "requestId"}
+    BossServiceClock: {screen: "RequestDetail", parameter: "requestId", field: "requestId"},
+    // Big-Reviews1 (Easy-Wins D-4; impl-maintenance F311): the newer datasets' records, each on the screen of the record they
+    // are of: a maintenance work order's and an outage's equipment, a Shop checkout's and a payment attempt's order
+    BossMaintenanceWorkOrder: {screen: "EquipmentDetail", parameter: "assetId", field: "assetId"},
+    BossMaintenanceOutage: {screen: "EquipmentDetail", parameter: "assetId", field: "assetId"},
+    BossStoreCheckout: {screen: "OrderDetail", parameter: "orderId", field: "orderId"},
+    BossStorePaymentAttempt: {screen: "OrderDetail", parameter: "orderId", field: "orderId"}
 }
 // Costs and margins stay on the server (impl-insights §2 "Restricted values"; the P6 review, F-P6-9): a record's cost or margin
 // is not a drill column and not a breakdown dimension unless the viewer reads product costs (PRODUCT_COST_VIEW), whatever

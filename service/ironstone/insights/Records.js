@@ -76,6 +76,32 @@ const clocks = {
         {field: "breachedDate", label: "Breached", date: true}
     ]
 }
+// Big-Reviews1 (Easy-Wins D-4): an equipment's maintenance work orders and outages (Maintenance's admitted datasets, by the
+// asset), with no cost, rate or amount, which the datasets do not hold
+const workOrders = {
+    datasetId: "boss-maintenance-work-status",
+    title: "Maintenance work orders",
+    columns: [
+        {field: "workEffortId", label: "Work order"},
+        {field: "workEffortName", label: "Name"},
+        {field: "maintenanceKindEnumId", label: "Kind"},
+        {field: "statusId", label: "Status"},
+        {field: "severityEnumId", label: "Severity"},
+        {field: "estimatedStartDate", label: "Planned start", date: true},
+        {field: "actualCompletionDate", label: "Completed", date: true}
+    ]
+}
+const outages = {
+    datasetId: "boss-maintenance-outages",
+    title: "Outages",
+    columns: [
+        {field: "unavailabilityReasonEnumId", label: "Reason"},
+        {field: "plannedOutage", label: "Planned"},
+        {field: "fromDate", label: "From", date: true},
+        {field: "thruDate", label: "Restored", date: true},
+        {field: "workEffortId", label: "Work order"}
+    ]
+}
 const source = (base, keyField, title) => Object.assign({}, base, {keyField}, title ? {title} : {})
 const recordTypes = {
     OrderDetail: {
@@ -158,7 +184,7 @@ const recordTypes = {
     EquipmentDetail: {
         label: "Equipment",
         parameter: "assetId",
-        sources: [],
+        sources: [source(workOrders, "assetId"), source(outages, "assetId")],
         owners: [
             {label: "Accounting", path: "Accounting/FixedAssets/EquipmentDetail", parameter: "assetId"},
             {label: "Manufacturing", path: "Manufacturing/WorkCenters/EquipmentDetail", parameter: "assetId"},
