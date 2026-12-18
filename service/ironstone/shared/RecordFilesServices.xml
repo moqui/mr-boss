@@ -448,18 +448,30 @@ along with this software (see the LICENSE.md file). If not, see
                             file.drivePath = !file.isImmutable && path && folder.folderPath &&
                                 (path === folder.folderPath || path.startsWith(folder.folderPath + '/')) ? path : null
                         }
-                        if (folder.folderPath && (!content.recordEntityName || entityName === 'mantle.request.Request')) {
-                            filesUrl = `/qapps/Commons/Files?drive=${encodeURIComponent(folder.driveId)}&path=${encodeURIComponent(folder.folderPath)}`
+                        // The mapping is useful for uploads before the first write creates the folder. Only list and
+                        // link to a directory that exists, checking drive access before looking at the resource.
+                        const canListFolder = () => {
+                            if (!folder.folderPath || (content.recordEntityName && entityName !== 'mantle.request.Request')) return false
+                            const access = ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess')
+                                .parameters({driveId: folder.driveId, path: folder.folderPath}).call()
+                            if (!access.drive || access.level < 1) return false
+                            const change = ec.resource.getLastChange(`${folder.rootLocation}/${folder.folderPath}`)
+                            return change != null && !change.isFile
+                        }
+                        if (canListFolder()) {
                             const rowPaths = fileList.map((file) => file.drivePath).filter((path) => path)
                             const listing = ec.service.sync().name('ironstone.commons.DriveServices.list#FolderView').parameters({driveId: folder.driveId,
                                 path: folder.folderPath}).requireNewTransaction(true).call()
-                            if (!ec.message.hasError()) for (const child of Array.from(listing.fileList || [])) {
-                                if (rowPaths.includes(child.path)) continue
-                                if (content.recordEntityName && (child.isDirectory || !keptFiles.extra(content, folder.folderPath, child.path))) continue
-                                if (child.isDirectory && rowPaths.some((path) => path.startsWith(child.path + '/'))) continue
-                                extraList.push({name: child.name, drivePath: child.path, isDirectory: child.isDirectory === true, size: child.size ?? null,
-                                    sizeText: sizeText(child.size), byName: child.modifiedByName || null, dateText: whenText(child.modified), icon: child.icon || 'sym_o_draft',
-                                    url: child.isDirectory ? `/qapps/Commons/Files?drive=${encodeURIComponent(folder.driveId)}&path=${encodeURIComponent(child.path)}` : null})
+                            if (!ec.message.hasError()) {
+                                filesUrl = `/qapps/Commons/Files?drive=${encodeURIComponent(folder.driveId)}&path=${encodeURIComponent(folder.folderPath)}`
+                                for (const child of Array.from(listing.fileList || [])) {
+                                    if (rowPaths.includes(child.path)) continue
+                                    if (content.recordEntityName && (child.isDirectory || !keptFiles.extra(content, folder.folderPath, child.path))) continue
+                                    if (child.isDirectory && rowPaths.some((path) => path.startsWith(child.path + '/'))) continue
+                                    extraList.push({name: child.name, drivePath: child.path, isDirectory: child.isDirectory === true, size: child.size ?? null,
+                                        sizeText: sizeText(child.size), byName: child.modifiedByName || null, dateText: whenText(child.modified), icon: child.icon || 'sym_o_draft',
+                                        url: child.isDirectory ? `/qapps/Commons/Files?drive=${encodeURIComponent(folder.driveId)}&path=${encodeURIComponent(child.path)}` : null})
+                                }
                             }
                         }
                     }
