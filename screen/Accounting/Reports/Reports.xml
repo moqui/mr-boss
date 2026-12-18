@@ -15,7 +15,9 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The Reports catalog (design-accounting §13 Reports; style-guide §3.1): the reports the user may run
     (ironstone.accounting.ReportServices.get#Catalog leaves out those the user's role may not), each with what it
     answers, a link that opens it for the organization, and its quick options: the organization and, for a report of a
-    period, the fiscal period and the period to compare with. -->
+    period, the fiscal period and the period to compare with. Below, for an accounting reader, what the organizations invoiced
+    by month in each currency (Big-Reviews1 D-1, report/boss-accounting-revenue.json over Mantle's mantle-sales-invoices),
+    only when the viewer reads its dataset, so another sees no panel rather than "Not available". -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="All reports"
         default-menu-index="1"
@@ -41,6 +43,9 @@ along with this software (see the LICENSE.md file). If not, see
                 out-map="catalog"/>
         <set field="reportRows" from="Array.from(catalog.reports).map(row =&gt; Object.assign({}, row,
                 {reportPath: '../' + row.reportId, linkParameters: {organizationPartyId}}))"/>
+        <service-call name="ironstone.shared.ReportEmbedServices.get#EmbeddablePanels" in-map="{definitionId:'boss-accounting-revenue'}"
+                out-map="revenueEmbed"/>
+        <set field="revenuePanels" from="(revenueEmbed?.panelIds || []).map(id =&gt; ({panelId: id}))"/>
     </actions>
     <widgets>
         <label text="Accounting reports" type="h5"/>
@@ -127,5 +132,22 @@ along with this software (see the LICENSE.md file). If not, see
                 </column>
             </columns>
         </form-list>
+        <section name="RevenueDashboard" condition="revenuePanels.length">
+            <widgets>
+                <container-box>
+                    <box-header title="Sales invoiced"/>
+                    <box-body>
+                        <label text="The sales invoices your organizations issued, by month in each invoice's currency, never added across currencies."
+                                type="p"
+                                style="text-caption m-muted"/>
+                        <section-iterate name="RevenuePanels" list="revenuePanels" entry="panel">
+                            <widgets>
+                                <report-embed definition-id="boss-accounting-revenue" panel-id="${panel.panelId}" from="now-12M/M" thru="now"/>
+                            </widgets>
+                        </section-iterate>
+                    </box-body>
+                </container-box>
+            </widgets>
+        </section>
     </widgets>
 </screen>

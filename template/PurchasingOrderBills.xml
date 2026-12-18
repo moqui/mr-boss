@@ -44,9 +44,10 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.InvoiceServices.import#Bill" out-map="imported"
                     in-map="{organizationPartyId:organizationPartyId, supplierPartyId:supplierPartyId, orderId:orderId,
                         referenceNumber:referenceNumber, invoiceDate:invoiceDate || null, amount:amount || null,
-                        contentFile:contentFile, operationKey:operationKey}"/>
+                        contentFile:contentFile, operationKey:operationKey, readBill:readBill == 'true'}"/>
             <set field="invoiceId" from="imported.invoiceId"/>
             <message type="success">Bill ${imported.invoiceId} taken in for review</message>
+            <if condition="imported.readMessage"><message type="warning">${imported.readMessage}</message></if>
         </actions>
         <default-response url="${sharedLinks['Bills/InvoiceDetail']}">
             <parameter name="invoiceId"/>
@@ -75,6 +76,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="uploadValue" from="{orderId:orderId, organizationPartyId:ob?.organizationPartyId,
                         supplierPartyId:ob?.supplierPartyId, operationKey:billKey}"/>
                 <set field="prepaymentValue" from="{orderId:orderId, operationKey:'po-prepay-' + ec.user.randomString(20)}"/>
+                <!-- Big-Reviews1 B-3: whether a model is bound to read documents (extract), for the upload's Read the bill -->
+                <service-call name="mantle.account.InvoiceServices.get#BillReader" out-map="billReader" transaction="force-new"
+                        ignore-error="true"/>
             </actions>
             <widgets>
                 <section name="PurchasingOrderBillsFound" condition="ob">
@@ -108,6 +112,16 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="contentFile">
                                             <default-field title="Bill file">
                                                 <file/>
+                                            </default-field>
+                                        </field>
+                                        <field name="readBill">
+                                            <conditional-field title="Read the bill" condition="billReader?.available">
+                                                <check>
+                                                    <option key="true" text="Fill the empty values from the file, read by the documents model, to check before approval"/>
+                                                </check>
+                                            </conditional-field>
+                                            <default-field title="Read the bill">
+                                                <display text="${billReader?.message || ''}"/>
                                             </default-field>
                                         </field>
                                         <field name="submitButton">

@@ -1,0 +1,65 @@
+{
+  "id": "boss-accounting-overdue",
+  "type": "alert",
+  "title": "Sales invoices overdue",
+  "body": {
+    "description": "Fires when open sales invoices of the viewer's organizations were due before the start of today and are not yet paid, by currency, among the invoices its owner reads (Mantle's mantle-sales-invoices-due dataset: issued and unpaid, never a credit memo or a pay run's invoice; an invoice due today is not overdue, as the Aging report has it, which also counts an instalment schedule's earlier portion). A template for an accounting reader: copy it in Insights › Business alerts, set the threshold and the audience, then activate it; it tells its subscribers when it starts firing, not at every check.",
+    "query": {
+      "datasetId": "mantle-sales-invoices-due",
+      "from": "now-2y",
+      "thru": "now/d",
+      "aggregations": [
+        {
+          "id": "currency",
+          "type": "terms",
+          "role": "split-rows",
+          "params": {
+            "field": "currencyUomId",
+            "size": 20
+          }
+        },
+        {
+          "id": "invoices",
+          "type": "cardinality",
+          "role": "metric",
+          "params": {
+            "field": "invoiceId"
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "type": "organize",
+          "hide": [
+            "count"
+          ]
+        }
+      ],
+      "filters": [
+        {
+          "query": {
+            "field": {
+              "name": "unpaidTotal",
+              "op": "range",
+              "gt": 0
+            }
+          },
+          "label": "Unpaid"
+        }
+      ]
+    },
+    "field": "invoices",
+    "reduce": "last",
+    "condition": {
+      "type": "above",
+      "threshold": 0
+    },
+    "intervalSeconds": 3600,
+    "pendingSeconds": 0,
+    "keepFiringSeconds": 0,
+    "labels": {
+      "team": "accounting",
+      "severity": "warning"
+    }
+  }
+}

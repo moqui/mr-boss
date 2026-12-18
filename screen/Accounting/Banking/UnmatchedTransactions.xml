@@ -15,7 +15,11 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Open bank lines (style-guide §3.2 List): the bank lines of the organization's accounts that are not matched or left
     unreconciled, with what the bank rules and amounts suggest and whether the suggestion is ambiguous
     (mantle.account.ReconciliationServices.find#BankLines). Apply rules reconciles only the exact, unambiguous matches
-    (apply#Rules); each other line opens on its bank account to be matched by a person. -->
+    (apply#Rules); each other line opens on its bank account to be matched by a person. A line that matches nothing may be
+    recorded as a bank fee, interest or a receipt (Big-Reviews1 C1-3): the dialog chooses the kind, the party and a fee's or
+    interest's account, a review shows what Mantle's preview#BankLinePayment would record at the line's own amount and
+    day, and Record calls record#BankLinePayment, which checks bank reconciliation in the line's organization (and payment
+    edit for a receipt) itself, posts the payment and reconciles the line with it. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Open lines"
@@ -29,6 +33,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="postedDate_thru"/>
     <parameter name="text"/>
     <parameter name="pageIndex"/>
+    <parameter name="reviewPaymentMethodId"/>
+    <parameter name="reviewFitId"/>
+    <parameter name="reviewKind"/>
+    <parameter name="reviewPartyId"/>
+    <parameter name="reviewGlAccountId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition name="applyRules">
@@ -38,6 +47,26 @@ along with this software (see the LICENSE.md file). If not, see
             <message>${applied.appliedCount} lines reconciled by rules; ${applied.suggestedCount} keep a suggestion.</message>
         </actions>
         <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <transition name="reviewLinePayment">
+        <actions>
+            <service-call name="mantle.account.ReconciliationServices.preview#BankLinePayment"
+                    in-map="{paymentMethodId:paymentMethodId, fitId:fitId, kind:kind, partyId:partyId || null,
+                        glAccountId:glAccountId || null}"/>
+        </actions>
+        <default-response url="." parameter-map="{organizationPartyId:organizationPartyId, reviewPaymentMethodId:paymentMethodId,
+                reviewFitId:fitId, reviewKind:kind, reviewPartyId:partyId || null, reviewGlAccountId:glAccountId || null}"/>
+        <error-response url="."/>
+    </transition>
+    <transition name="recordLinePayment">
+        <actions>
+            <service-call name="mantle.account.ReconciliationServices.record#BankLinePayment" out-map="recorded"
+                    in-map="{paymentMethodId:paymentMethodId, fitId:fitId, kind:kind, partyId:partyId || null,
+                        glAccountId:glAccountId || null}"/>
+            <message type="success">${recorded.kindText} of ${ec.l10n.formatCurrency(recorded.amount, recorded.currencyUomId)} recorded as payment ${recorded.paymentId}, and the bank line reconciled with it.</message>
+        </actions>
+        <default-response url="." parameter-map="{organizationPartyId:organizationPartyId}"/>
         <error-response url="."/>
     </transition>
     <actions>
@@ -58,6 +87,15 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess" out-map="access"
                     in-map="{organizationPartyId:organizationPartyId}"/>
             <set field="canReconcile" from="access.canReconcile"/>
+        </if>
+        <!-- a line's payment under review: what record#BankLinePayment would record, checked again -->
+        <set field="linePayment" from="null"/>
+        <if condition="reviewFitId &amp;&amp; reviewPaymentMethodId">
+            <service-call name="mantle.account.ReconciliationServices.preview#BankLinePayment" out-map="linePayment"
+                    transaction="force-new" ignore-error="true"
+                    in-map="{paymentMethodId:reviewPaymentMethodId, fitId:reviewFitId, kind:reviewKind, partyId:reviewPartyId,
+                        glAccountId:reviewGlAccountId}"/>
+            <if condition="!linePayment?.kindText"><set field="linePayment" from="null"/></if>
         </if>
         <!-- last: a service is not run while the request has an error -->
         <script>ec.resource.script('component://mr-boss/template/FindDates.js').reportInvalid(postedRange)</script>
@@ -89,6 +127,38 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{organizationPartyId:organizationPartyId}"/>
                     </container>
                 </container>
+                <section name="LinePaymentReview" condition="linePayment">
+                    <widgets>
+                        <container-box type="info">
+                            <box-header title="Review: ${linePayment.kindText} from bank line ${reviewFitId}"/>
+                            <box-body>
+                                <label text="${linePayment.kindText} of ${ec.l10n.formatCurrency(linePayment.amount,
+                                        linePayment.currencyUomId)} on ${linePayment.effectiveDateText}, ${linePayment.toPartyId ==
+                                        linePayment.partyId ? 'to' : 'from'} ${linePayment.partyName}${linePayment.accountLabel ? ', posted to ' + linePayment.accountLabel :
+                                        ', posted as a payment to apply'}."
+                                        type="p"/>
+                                <label text="${linePayment.lineDescription}" type="p" style="m-muted" condition="linePayment.lineDescription"/>
+                                <label text="It is recorded delivered at the bank line's amount and day, and the line is reconciled with it."
+                                        type="p"
+                                        style="m-muted"/>
+                                <container style="row q-gutter-sm">
+                                    <link url="recordLinePayment"
+                                            text="Record"
+                                            link-type="hidden-form"
+                                            btn-type="primary"
+                                            parameter-map="{organizationPartyId:organizationPartyId,
+                                                paymentMethodId:reviewPaymentMethodId, fitId:reviewFitId, kind:reviewKind,
+                                                partyId:reviewPartyId, glAccountId:reviewGlAccountId}"/>
+                                    <link url="."
+                                            text="Cancel"
+                                            link-type="anchor-button"
+                                            btn-type="default"
+                                            parameter-map="{organizationPartyId:organizationPartyId}"/>
+                                </container>
+                            </box-body>
+                        </container-box>
+                    </widgets>
+                </section>
                 <container-box>
                     <box-header title="Open lines"/>
                     <box-body-nopad>
@@ -152,6 +222,79 @@ along with this software (see the LICENSE.md file). If not, see
                                     <status-chip text="${suggestionReason || ''}" color="${ambiguous ? 'warning' : 'positive'}"/>
                                 </default-field>
                             </field>
+                            <field name="actions">
+                                <default-field title="">
+                                    <container-dialog id="LinePayment_${fitId}"
+                                            button-text="Record as payment"
+                                            title="Record the bank line of ${postedDateText} as a payment"
+                                            width="640"
+                                            type="default"
+                                            condition="canReconcile">
+                                        <label text="${description} · ${ec.l10n.formatCurrency(transAmount, currencyUomId)}"
+                                                type="p"
+                                                style="m-muted"/>
+                                        <label text="A bank fee is money out; interest and a receipt are money in. The amount and day are the line's."
+                                                type="p"
+                                                style="m-muted"/>
+                                        <form-single name="LinePayment" transition="reviewLinePayment">
+                                            <field name="organizationPartyId">
+                                                <default-field>
+                                                    <hidden/>
+                                                </default-field>
+                                            </field>
+                                            <field name="paymentMethodId">
+                                                <default-field>
+                                                    <hidden/>
+                                                </default-field>
+                                            </field>
+                                            <field name="fitId">
+                                                <default-field>
+                                                    <hidden/>
+                                                </default-field>
+                                            </field>
+                                            <field name="kind" from="toDecimal(transAmount ?? 0).compare(0) &lt; 0 ? 'fee' : 'receipt'">
+                                                <default-field title="Kind" required="true">
+                                                    <drop-down>
+                                                        <option key="fee" text="Bank fee"/>
+                                                        <option key="interest" text="Interest"/>
+                                                        <option key="receipt" text="Receipt from a party"/>
+                                                    </drop-down>
+                                                </default-field>
+                                            </field>
+                                            <field name="partyId">
+                                                <default-field title="Party"
+                                                        tooltip="Who paid; for a fee or interest, empty for the bank's own party">
+                                                    <drop-down allow-empty="true">
+                                                        <dynamic-options transition="choices"
+                                                                server-search="true"
+                                                                min-length="0"
+                                                                parameter-map="{choice:'parties', organizationPartyId:organizationPartyId}"/>
+                                                    </drop-down>
+                                                </default-field>
+                                            </field>
+                                            <field name="glAccountId">
+                                                <default-field title="Account" tooltip="A fee's expense account or interest's income account">
+                                                    <drop-down allow-empty="true">
+                                                        <dynamic-options transition="choices"
+                                                                server-search="true"
+                                                                min-length="0"
+                                                                parameter-map="{choice:'bankLineAccounts',
+                                                                    organizationPartyId:organizationPartyId,
+                                                                    paymentMethodId:paymentMethodId}">
+                                                            <depends-on field="kind"/>
+                                                        </dynamic-options>
+                                                    </drop-down>
+                                                </default-field>
+                                            </field>
+                                            <field name="submit">
+                                                <default-field title="">
+                                                    <submit text="Review"/>
+                                                </default-field>
+                                            </field>
+                                        </form-single>
+                                    </container-dialog>
+                                </default-field>
+                            </field>
                             <columns type="mobile">
                                 <column>
                                     <field-ref name="postedDateText"/>
@@ -161,6 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <column>
                                     <field-ref name="transAmount"/>
                                     <field-ref name="ambiguous"/>
+                                    <field-ref name="actions"/>
                                 </column>
                             </columns>
                         </form-list>

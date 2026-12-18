@@ -81,6 +81,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.basic.Enumeration enumId="InsDcOperations" enumTypeId="InsightsDatasetClass" description="Business operations" sequenceNum="1"/>
     <moqui.basic.Enumeration enumId="InsDcCost" enumTypeId="InsightsDatasetClass" description="Costs and margins" sequenceNum="2"/>
     <moqui.basic.Enumeration enumId="InsDcPeople" enumTypeId="InsightsDatasetClass" description="People and payroll" sequenceNum="3"/>
+    <!-- Big-Reviews1 D-1: the accounting readers' invoice datasets. Assist and MCP answer only Business operations and, for a cost
+        reader, Costs and margins (Assist.js), so a Finance dataset reaches neither surface, as People's do not. -->
+    <moqui.basic.Enumeration enumId="InsDcFinance" enumTypeId="InsightsDatasetClass" description="Finance" sequenceNum="4"/>
+    <ironstone.insights.DatasetClass datasetId="mantle-sales-invoices" descriptorRevision="1" domainOwner="Accounting" classEnumId="InsDcFinance"/>
+    <ironstone.insights.DatasetClass datasetId="mantle-sales-invoices-due" descriptorRevision="1" domainOwner="Accounting" classEnumId="InsDcFinance"/>
     <ironstone.insights.DatasetClass datasetId="mantle-sales-orders" descriptorRevision="1" domainOwner="Sales" classEnumId="InsDcOperations"/>
     <ironstone.insights.DatasetClass datasetId="mantle-sales-items" descriptorRevision="1" domainOwner="Sales" classEnumId="InsDcCost"/>
     <ironstone.insights.DatasetClass datasetId="mantle-sales-lines" descriptorRevision="1" domainOwner="Sales" classEnumId="InsDcOperations"/>

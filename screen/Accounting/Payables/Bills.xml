@@ -41,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="recordId" from="imported.invoiceId"/>
             <message type="success">${imported.attached ? 'File attached to bill ' + imported.invoiceId
                 : 'Bill ' + imported.invoiceId + ' created'}</message>
+            <if condition="imported.readMessage"><message type="warning">${imported.readMessage}</message></if>
         </actions>
         <default-response url="${sharedLinks['Payables/BillDetail']}">
             <parameter name="recordId"/>
@@ -88,6 +89,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="thruDate" from="billRange.thru"/>
         <if condition="organizationPartyId">
             <service-call name="ironstone.accounting.PayableScreenServices.find#Bills" in-map="context" out-map="context"/>
+            <!-- Big-Reviews1 B-3: whether a model is bound to read documents (extract), for the upload's Read the bill -->
+            <service-call name="mantle.account.InvoiceServices.get#BillReader" out-map="billReader" transaction="force-new"
+                    ignore-error="true"/>
             <set field="queueTitle" from="queueTabs.find((tab) =&gt; tab.active)?.title || 'Bills'"/>
             <if condition="queue == 'held'">
                 <service-call name="ironstone.accounting.MatchServices.find#BillExceptions"
@@ -171,6 +175,16 @@ along with this software (see the LICENSE.md file). If not, see
                                         <file/>
                                     </default-field>
                                 </field>
+                                <field name="readBill">
+                                    <conditional-field title="Read the bill" condition="billReader?.available">
+                                        <check>
+                                            <option key="true" text="Fill the empty values from the file, read by the documents model, to check before approval"/>
+                                        </check>
+                                    </conditional-field>
+                                    <default-field title="Read the bill">
+                                        <display text="${billReader?.message || ''}"/>
+                                    </default-field>
+                                </field>
                                 <field name="submit">
                                     <default-field title="">
                                         <submit text="Upload bill"/>
@@ -188,6 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field-row>
                                     <field-ref name="orderId"/>
                                     <field-ref name="contentFile"/>
+                                    <field-ref name="readBill"/>
                                     <field-ref name="submit"/>
                                 </field-layout>
                             </form-single>

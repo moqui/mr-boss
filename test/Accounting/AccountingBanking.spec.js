@@ -94,24 +94,78 @@ feature("a statement session shows its figures and lines, and finishes at zero d
         listPage.output.includes("February screen statement")
     }
 })
-feature("open lines show the rules' suggestions, and a rule's test names what it would do", {
+// The bank account is read by the administrator, who also approves payment runs, so its bank files show (Big-Reviews1
+// C1-10): Mantle's BankOutputFiles spec has the services' refusals. An open line reviewed as a receipt shows its review
+// on the open lines, and treasury records it with authorization on (Big-Reviews1 C1-3; Mantle's AccountingBankReconciliation
+// has the rules and refusals)
+feature("open lines show the rules' suggestions and a line's payment under review, and a rule's test names what it would do", {
     when() {
-        return asTreasury(() => {
+        asTreasury(() =>
+            call(rec + "create#PaymentMethodTrans", {
+                paymentMethodId: bank,
+                fitId: "SCREEN-RECEIPT",
+                transAmount: "42.00",
+                postedDate: ec.user.nowTimestamp,
+                transName: "SCREEN CUSTOMER WIRE"
+            })
+        )
+        const review = {
+            reviewPaymentMethodId: bank,
+            reviewFitId: "SCREEN-RECEIPT",
+            reviewKind: "receipt",
+            reviewPartyId: "BOSS_ACCT_PAY_CUSTOMER"
+        }
+        const fileId = ec.service
+            .sync()
+            .name("create#mantle.account.method.PaymentMethodFile")
+            .parameters({
+                paymentMethodId: bank,
+                fileTypeEnumId: "PmftNacha",
+                fileDate: ec.user.nowTimestamp,
+                entryCount: 2,
+                creditAmountTotal: "125.50",
+                fileText: "FILE"
+            })
+            .disableAuthz()
+            .call().paymentMethodFileId
+        const pages = asTreasury(() => {
             const organizationPartyId = helper().ids.organizationPartyId
             return {
-                open: helper().page("Banking/UnmatchedTransactions"),
-                detail: helper().page("Banking/BankAccountDetail", {paymentMethodId: bank, lineState: "open"}),
+                open: helper().page("Banking/UnmatchedTransactions", review),
                 test: helper().page("Banking/BankRules", {testRuleId: "BOSS_ACCT_RULE_CUSTOMER"}),
                 accounts: helper().page("Banking/BankAccounts"),
                 organizationPartyId
             }
         })
+        pages.detail = helper().asUser("finance.admin", () =>
+            helper().page("Banking/BankAccountDetail", {paymentMethodId: bank, lineState: "open"})
+        )
+        pages.fileId = fileId
+        pages.recorded = helper().asUser("finance.treasury", () =>
+            call(rec + "record#BankLinePayment", {
+                paymentMethodId: bank,
+                fitId: "SCREEN-RECEIPT",
+                kind: "receipt",
+                partyId: "BOSS_ACCT_PAY_CUSTOMER"
+            })
+        )
+        pages.line = ec.entity
+            .find("mantle.account.method.PaymentMethodTrans")
+            .condition({paymentMethodId: bank, fitId: "SCREEN-RECEIPT"})
+            .disableAuthz()
+            .one()
+        return pages
     },
-    then({open, detail, test, accounts}) {
+    then({open, detail, test, accounts, fileId, recorded, line}) {
         open.errors.length == 0
         open.output.includes("PAYMENT CUSTOMER WIRE") && open.output.includes("Payment customer receipts")
-        open.output.includes("Apply rules")
+        open.output.includes("Apply rules") && open.output.includes("Record as payment")
+        open.output.includes("Review: Receipt from bank line SCREEN-RECEIPT") && open.output.includes("$42.00")
+        recorded.paymentId != null && toDecimal(recorded.amount).eq(42) && line.paymentId == recorded.paymentId
+        detail.errors.length == 0
         detail.output.includes("MONTHLY SERVICE FEE") && detail.output.includes("Reconcile")
+        detail.output.includes("Bank files") && detail.output.includes(fileId) && detail.output.includes("Not sent")
+        detail.output.includes("125.50") && detail.output.includes("Cancel file") && detail.output.includes("Download")
         test.output.includes("Test of Payment customer receipts") && test.output.includes("Nothing was changed")
         accounts.output.includes("Operating account") && accounts.output.includes("Add bank account")
     }

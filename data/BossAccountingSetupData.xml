@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.account\.InvoiceServices\.(create#Receivable|get#InvoiceOutput|get#InvoiceDeliveryAttachments|send#Invoice|process#InvoiceBatch|get#InvoiceBatchResult|find#ApprovedTimeBilling|create#InvoiceFromApprovedTime)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.(CustomerFinanceServices|CollectionServices)\..*" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.other\.TaxServices\.(store#Authority|store#Rate|simulate#SalesTax|find#SalesTaxLines|create#SalesTaxStatement|run#Vendor1099Statements|export#Statement)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle\.account\.InvoiceServices\.(find#Payables|import#Bill|create#InvoiceFromSource)"
+        <artifacts artifactName="mantle\.account\.InvoiceServices\.(find#Payables|import#Bill|create#InvoiceFromSource|get#BillReader)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.InvoiceServices\.(request#PayableApproval|approve#Payable|hold#Invoice)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
@@ -167,6 +167,10 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.ReconciliationServices\.(check#BankAccess|find#BankAccounts|get#BankAccount|find#BankLines|find#BankLineCandidates)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.ReconciliationServices\.(reconcile#BankLine|create#PaymentMethodTrans|noReconcile#PaymentMethodTrans|unreconcile#PaymentMethodTrans|match#PaymentMethodTransUnmatched)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <!-- Big-Reviews1 C1-3: a bank fee, interest or a receipt from an open bank line; each service checks BANK_RECONCILE in the
+            bank account's organization (and PAYMENT_EDIT for a receipt) -->
+        <artifacts artifactName="mantle\.account\.ReconciliationServices\.(preview#BankLinePayment|record#BankLinePayment|find#BankLinePaymentAccounts)"
+                artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.ReconciliationServices\.(review#StatementImport|get#StatementImport|commit#StatementImport|create#Reconciliation|get#Reconciliation|store#Reconciliation|finish#Reconciliation|store#Rule|test#Rule|apply#Rules)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.other\.BudgetServices\.(get#BudgetAmounts|create#Budget|store#BudgetItem)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
@@ -178,6 +182,12 @@ along with this software (see the LICENSE.md file). If not, see
                 inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(find#DepositReceipts|create#DepositSlip)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentMethodServices\.create#BankAccount" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <!-- Big-Reviews1 C1-10: a bank account's payment files on BankAccountDetail; each service checks payment run approval
+            (PAYMENT_RUN_APPROVE) in the bank account's organization, as making a file does -->
+        <artifacts artifactName="mantle\.account\.PaymentMethodServices\.(find#PaymentMethodFiles|get#PaymentMethodFileText|produce#PaymentMethodFileSystemMessage|cancel#PaymentMethodFile)"
+                artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle\.ext\.account\.PositivePayServices\.generate#PositivePayFile" artifactTypeEnumId="AT_SERVICE"
+                inheritAuthz="Y"/>
         <!-- P10: credit, recurring invoices and the aging; the order hold primitives run inside CreditServices -->
         <artifacts artifactName="mantle\.account\.CreditServices\.(store#Policy|store#Defaults|release#CreditHold)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>

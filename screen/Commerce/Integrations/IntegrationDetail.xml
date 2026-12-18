@@ -21,7 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
     order, the original of a replay or conflict, its errors' first lines; never the message's text). RetryMessages: the
     failed messages of the page retried with a reason (retry#StoreMessages, each its own transaction and identity, once per
     operation key), with each item's result. An EDI trading partner shows its rejected and quarantined transactions with
-    the same retry; its binding is the EDI administrator's. -->
+    the same retry; its binding is the EDI administrator's, and its documents sent without the partner's acknowledgment past
+    the profile's time, and those stuck in sending (Big-Reviews1 C1-7: find#OverdueAcknowledgments, which answers only a
+    connection of the user's own stores). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Integration" default-menu-include="false">
     <parameter name="systemMessageRemoteId" required="true"/>
@@ -101,6 +103,17 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="messagesPageRangeHigh" from="messagesFound?.messagesPageRangeHigh || 0"/>
         <set field="retryable" from="messages.filter((row) =&gt; row.retryable)"/>
         <set field="retryableDocuments" from="ediDocuments.filter((row) =&gt; row.retryable)"/>
+        <if condition="integration &amp;&amp; managed">
+            <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
+            <script>{
+                const probed = ec.service.sync().name('mantle.edi.EdiServices.find#OverdueAcknowledgments').requireNewTransaction(true)
+                        .parameters({systemMessageRemoteId:systemMessageRemoteId}).call()
+                if (probed != null) unacknowledged = Object.assign({}, unacknowledged || {}, probed)
+            }</script>
+            <script>ec.message.clearErrors()</script>
+        </if>
+        <set field="overdueDocuments" from="unacknowledged?.overdueList || []"/>
+        <set field="stuckDocuments" from="unacknowledged?.stuckList || []"/>
         <if condition="integration &amp;&amp; systemMessageId">
             <!-- in a transaction of its own, its refusal left for the lines below to read (ignore-error clears it) -->
             <script>{
@@ -249,6 +262,31 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Retry selected"><submit confirmation="Retry the selected EDI documents with their identity?"/></default-field></field>
                                     </form-single>
                                 </widgets></section>
+                            </box-body-nopad>
+                        </container-box>
+                        <container-box>
+                            <box-header title="Sent, not acknowledged · ${overdueDocuments.length}"/>
+                            <box-body-nopad>
+                                <form-list name="EdiOverdueDocuments" list="overdueDocuments" skip-form="true">
+                                    <field name="ediDocumentId"><default-field title="Document"><display/></default-field></field>
+                                    <field name="transactionSetId"><default-field title="Set"><display/></default-field></field>
+                                    <field name="businessKey"><default-field title="Reference"><display/></default-field></field>
+                                    <field name="sentDateText"><default-field title="Sent"><display/></default-field></field>
+                                </form-list>
+                                <label type="p" style="q-pa-md m-muted" condition="!overdueDocuments.length"
+                                        text="Every document sent past the partner's time was acknowledged."/>
+                                <section name="EdiStuckDocumentsSection" condition="stuckDocuments.length">
+                                    <widgets>
+                                        <form-list name="EdiStuckDocuments" list="stuckDocuments" skip-form="true">
+                                            <field name="ediDocumentId"><default-field title="Stuck in sending"><display/></default-field></field>
+                                            <field name="transactionSetId"><default-field title="Set"><display/></default-field></field>
+                                            <field name="businessKey"><default-field title="Reference"><display/></default-field></field>
+                                            <field name="statusText"><default-field title="State"><display/></default-field></field>
+                                            <field name="reasonCode"><default-field title="Reason"><display/></default-field></field>
+                                            <field name="eventDateText"><default-field title="Since"><display/></default-field></field>
+                                        </form-list>
+                                    </widgets>
+                                </section>
                             </box-body-nopad>
                         </container-box>
                     </widgets>

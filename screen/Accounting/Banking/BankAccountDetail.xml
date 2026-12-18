@@ -16,8 +16,11 @@ along with this software (see the LICENSE.md file). If not, see
     chip, Import statement as the primary action and the More menu (add a bank line, match automatically, a deposit slip,
     start a statement); its statement balances; the bank lines with their row actions Reconcile, Not reconciled and
     Unreconcile, which keep the manual reconciliation of the baseline whether or not a statement session is open
-    (R-ACC-25); and its deposits. Reads and changes go through mantle.account.ReconciliationServices, which checks the
-    bank account's organization and BANK_RECONCILE. An account the user may not see is "not available". -->
+    (R-ACC-25); its deposits; and, for a payment run approver, its bank files (Big-Reviews1 C1-10): the NACHA and Positive
+    Pay files made for it, to send to the bank, cancel or download, and a Positive Pay file of the checks not yet in one.
+    Reads and changes go through mantle.account.ReconciliationServices, which checks the bank account's organization and
+    BANK_RECONCILE, and the bank files through Mantle's PaymentMethodServices and PositivePayServices, which check
+    PAYMENT_RUN_APPROVE there. An account the user may not see is "not available". -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Bank account"
@@ -93,6 +96,43 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <transition name="sendBankFile">
+        <actions>
+            <service-call name="mantle.account.PaymentMethodServices.produce#PaymentMethodFileSystemMessage"
+                    in-map="{paymentMethodFileId:paymentMethodFileId}"/>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <transition name="cancelBankFile">
+        <actions>
+            <service-call name="mantle.account.PaymentMethodServices.cancel#PaymentMethodFile"
+                    in-map="{paymentMethodFileId:paymentMethodFileId}"/>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <transition name="makePositivePayFile">
+        <actions>
+            <service-call name="mantle.ext.account.PositivePayServices.generate#PositivePayFile"
+                    in-map="{paymentMethodId:paymentMethodId}" out-map="posPay"/>
+            <if condition="!posPay.paymentMethodFileId">
+                <message type="info">No checks are waiting for a Positive Pay file.</message>
+            </if>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- a POST, as a run's file download: the file holds the payees' account numbers, and a GET would leave them in a history -->
+    <transition name="downloadBankFile">
+        <actions>
+            <service-call name="mantle.account.PaymentMethodServices.get#PaymentMethodFileText"
+                    in-map="{paymentMethodId:paymentMethodId, paymentMethodFileId:paymentMethodFileId}" out-map="bankFile"/>
+            <script>ec.web.sendTextResponse(bankFile.fileText, 'text/plain', bankFile.fileName)</script>
+        </actions>
+        <default-response type="none"/>
+        <error-response url="."/>
+    </transition>
     <actions>
         <service-call name="mantle.account.ReconciliationServices.get#BankAccount"
                 in-map="{paymentMethodId:paymentMethodId}"
@@ -119,6 +159,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="depositKey" from="ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js')
                 .operationKey('deposit')"/>
         <set field="depositRows" from="bankContext?.depositRows || []"/>
+        <set field="fileRows" from="[]"/>
+        <if condition="recordFound &amp;&amp; bankContext.canRunApprove">
+            <service-call name="mantle.account.PaymentMethodServices.find#PaymentMethodFiles" out-map="bankFiles"
+                    in-map="{paymentMethodId:paymentMethodId}"/>
+            <set field="fileRows" from="bankFiles.fileRows"/>
+        </if>
         <set field="lineParameters" from="Object.assign({paymentMethodId:paymentMethodId, organizationPartyId:organizationPartyId,
                 lineState:lineState, text:text, pageIndex:pageIndex},
                 ec.resource.script('component://mr-boss/template/FindDates.js').rangeParameters('postedDate'))"/>
@@ -508,6 +554,99 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </box-body-nopad>
                 </container-box>
+                <section name="BankFiles" condition="bankContext.canRunApprove">
+                    <widgets>
+                        <container-box>
+                            <box-header title="Bank files"/>
+                            <box-toolbar>
+                                <link url="makePositivePayFile"
+                                        text="Make Positive Pay file"
+                                        link-type="hidden-form"
+                                        condition="bankFiles.positivePay"
+                                        confirmation="Make a Positive Pay file of this account's checks that are in no file yet?"
+                                        parameter-map="{paymentMethodId:paymentMethodId}"/>
+                            </box-toolbar>
+                            <box-body-nopad>
+                                <label text="No payment files were made for this account yet."
+                                        type="p"
+                                        style="m-muted q-pa-md"
+                                        condition="!fileRows.length"/>
+                                <form-list name="BankFileList" list="fileRows" skip-form="true" paginate="false">
+                                    <field name="paymentMethodFileId">
+                                        <default-field title="File">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="fileTypeText">
+                                        <default-field title="Type">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="fileDateText">
+                                        <default-field title="Made">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="entryCount" align="right">
+                                        <default-field title="Entries">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="creditAmountTotal" align="right">
+                                        <default-field title="Credits">
+                                            <display currency-unit-field="currencyUomId"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="debitAmountTotal" align="right">
+                                        <default-field title="Debits">
+                                            <display currency-unit-field="currencyUomId"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="state">
+                                        <default-field title="State">
+                                            <status-chip text="${stateText}" color="${stateColor}"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="actions">
+                                        <default-field title="">
+                                            <link url="downloadBankFile"
+                                                    text="Download"
+                                                    link-type="hidden-form"
+                                                    parameter-map="{paymentMethodId:paymentMethodId,
+                                                        paymentMethodFileId:paymentMethodFileId}"/>
+                                            <link url="sendBankFile"
+                                                    text="Send to bank"
+                                                    link-type="hidden-form"
+                                                    condition="canSend"
+                                                    confirmation="Send file ${paymentMethodFileId} to the bank? The bank pays what it lists."
+                                                    parameter-map="{paymentMethodId:paymentMethodId,
+                                                        paymentMethodFileId:paymentMethodFileId}"/>
+                                            <link url="cancelBankFile"
+                                                    text="Cancel file"
+                                                    link-type="hidden-form"
+                                                    btn-type="danger"
+                                                    condition="canCancel"
+                                                    confirmation="Cancel file ${paymentMethodFileId}? Its payments go back to be paid in another file."
+                                                    parameter-map="{paymentMethodId:paymentMethodId,
+                                                        paymentMethodFileId:paymentMethodFileId}"/>
+                                        </default-field>
+                                    </field>
+                                    <columns type="mobile">
+                                        <column>
+                                            <field-ref name="fileTypeText"/>
+                                            <field-ref name="fileDateText"/>
+                                        </column>
+                                        <column>
+                                            <field-ref name="creditAmountTotal"/>
+                                            <field-ref name="state"/>
+                                            <field-ref name="actions"/>
+                                        </column>
+                                    </columns>
+                                </form-list>
+                            </box-body-nopad>
+                        </container-box>
+                    </widgets>
+                </section>
                 <section name="DepositList" condition="depositRows.length">
                     <widgets>
                         <container-box>
