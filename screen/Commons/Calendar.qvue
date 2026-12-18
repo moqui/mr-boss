@@ -42,8 +42,9 @@ along with this software (see the LICENSE.md file). If not, see
     <m-screen-context record-entity="mantle.work.effort.WorkEffort" :record-id="contextRecordId" :title="contextTitle" :state="contextState"></m-screen-context>
 
     <template v-if="!subActive">
-    <div class="row no-wrap items-start">
-        <!-- ===== the rail: a column from 1024 px, over the page below ===== -->
+    <div class="row no-wrap items-start relative-position">
+        <q-resize-observer @resize="calendarWidth = $event.width"></q-resize-observer>
+        <!-- Reserve room for the calendar itself beside the rail, even with the app menu open. -->
         <div v-if="!wide && railOpen && !fixedView" class="fixed-full bg-black" style="opacity:.35;z-index:3000" @click="railOpen = false"></div>
         <div v-if="(wide || railOpen) && !fixedView" :class="wide ? 'col-auto q-pr-md' : 'fixed-left q-pa-md shadow-8 scroll ' + (dark ? 'bg-dark' : 'bg-white')"
                 :style="wide ? {width: '248px'} : {width: 'min(320px, 86vw)', zIndex: 3001}">
@@ -144,14 +145,14 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- ===== the main column ===== -->
         <div class="col" style="min-width:0">
             <!-- the header -->
-            <div class="row items-center no-wrap q-mb-sm">
+            <div class="row items-center q-mb-sm" style="row-gap:4px">
                 <q-btn v-if="!wide && !fixedView" flat dense round icon="menu" class="q-mr-xs" :aria-label="t('Calendars')" @click="railOpen = true"><q-tooltip>{{t('Calendars')}}</q-tooltip></q-btn>
                 <q-btn-toggle v-if="project && !phone" :model-value="'calendar'" dense no-caps unelevated toggle-color="primary" class="q-mr-sm" :options="planViewOptions"
                         @update:model-value="planView"></q-btn-toggle>
                 <q-btn unelevated dense no-caps class="m-btn-tonal q-px-sm" :label="t('Today')" @click="goToday"><q-tooltip>{{t('Today')}} (t)</q-tooltip></q-btn>
                 <q-btn flat dense round icon="chevron_left" class="q-ml-xs" :aria-label="t('Previous')" @click="shift(-1)"><q-tooltip>{{t('Previous')}} (k)</q-tooltip></q-btn>
                 <q-btn flat dense round icon="chevron_right" :aria-label="t('Next')" @click="shift(1)"><q-tooltip>{{t('Next')}} (j)</q-tooltip></q-btn>
-                <div class="q-ml-sm ellipsis" :class="phone ? 'text-subtitle1 text-weight-medium' : 'text-h6'" style="min-width:0">{{rangeTitle}}</div>
+                <div class="q-ml-sm ellipsis" :class="phone ? 'text-subtitle1 text-weight-medium' : 'text-h6'" :title="rangeTitle">{{rangeTitle}}</div>
                 <q-space></q-space>
                 <div v-if="!compactHeader && !fixedView" class="q-mx-sm" style="width:220px">
                     <m-text-line id="boss-cal-search" name="calendarSearch" v-model="searchText" :label="t('Search events')"
@@ -160,20 +161,22 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-btn v-else-if="!fixedView" flat dense round icon="search" class="q-mx-xs" :aria-label="t('Search')" @click="openPhoneSearch"><q-tooltip>{{t('Search')}} (/)</q-tooltip></q-btn>
                 <q-btn v-if="project && project.canUpdate && !phone" unelevated dense no-caps color="primary" icon="sym_o_add" class="q-mx-sm" :label="t('New meeting')"
                         @click="newEventNow($event)"></q-btn>
-                <q-btn-toggle v-if="!phone" :model-value="shownView" dense no-caps unelevated toggle-color="primary" :options="viewOptions"
-                        @update:model-value="setView"></q-btn-toggle>
-                <q-btn v-if="!phone && !fixedView" flat dense round icon="more_vert" class="q-ml-xs" :aria-label="t('Calendar options')">
-                    <q-menu auto-close>
-                        <q-list dense style="min-width:220px">
-                            <q-item clickable @click="openFindTime"><q-item-section avatar><q-icon name="sym_o_event_available"></q-icon></q-item-section><q-item-section>{{t('Find a time')}}</q-item-section></q-item>
-                            <q-item clickable @click="go(schedulesUrl)"><q-item-section avatar><q-icon name="sym_o_meeting_room"></q-icon></q-item-section><q-item-section>{{t('Rooms and equipment')}}</q-item-section></q-item>
-                            <q-item clickable @click="printRange"><q-item-section avatar><q-icon name="sym_o_print"></q-icon></q-item-section><q-item-section>{{t('Print')}}</q-item-section></q-item>
-                            <q-separator></q-separator>
-                            <q-item clickable @click="go(settingsUrl)"><q-item-section avatar><q-icon name="sym_o_calendar_month"></q-icon></q-item-section><q-item-section>{{t('Calendars, sharing and subscriptions')}}</q-item-section></q-item>
-                            <q-item clickable @click="go(preferencesUrl)"><q-item-section avatar><q-icon name="sym_o_tune"></q-icon></q-item-section><q-item-section>{{t('Calendar preferences')}}</q-item-section></q-item>
-                        </q-list>
-                    </q-menu>
-                </q-btn>
+                <div v-if="!phone" class="row items-center">
+                    <q-btn-toggle :model-value="shownView" dense no-caps unelevated toggle-color="primary" :options="viewOptions"
+                            @update:model-value="setView"></q-btn-toggle>
+                    <q-btn v-if="!fixedView" flat dense round icon="more_vert" class="q-ml-xs" :aria-label="t('Calendar options')">
+                        <q-menu auto-close>
+                            <q-list dense style="min-width:220px">
+                                <q-item clickable @click="openFindTime"><q-item-section avatar><q-icon name="sym_o_event_available"></q-icon></q-item-section><q-item-section>{{t('Find a time')}}</q-item-section></q-item>
+                                <q-item clickable @click="go(schedulesUrl)"><q-item-section avatar><q-icon name="sym_o_meeting_room"></q-icon></q-item-section><q-item-section>{{t('Rooms and equipment')}}</q-item-section></q-item>
+                                <q-item clickable @click="printRange"><q-item-section avatar><q-icon name="sym_o_print"></q-icon></q-item-section><q-item-section>{{t('Print')}}</q-item-section></q-item>
+                                <q-separator></q-separator>
+                                <q-item clickable @click="go(settingsUrl)"><q-item-section avatar><q-icon name="sym_o_calendar_month"></q-icon></q-item-section><q-item-section>{{t('Calendars, sharing and subscriptions')}}</q-item-section></q-item>
+                                <q-item clickable @click="go(preferencesUrl)"><q-item-section avatar><q-icon name="sym_o_tune"></q-icon></q-item-section><q-item-section>{{t('Calendar preferences')}}</q-item-section></q-item>
+                            </q-list>
+                        </q-menu>
+                    </q-btn>
+                </div>
             </div>
             <div v-if="phone" class="row items-center no-wrap q-mb-sm q-gutter-x-sm">
                 <q-btn-toggle v-if="project" :model-value="'calendar'" dense no-caps unelevated toggle-color="primary" :options="planViewIcons"
@@ -580,14 +583,14 @@ module.exports = {
             change: { open: false, kind: 'move', title: '', recurring: false, canNotify: false, scope: 'this', notify: [], payload: null, okLabel: '', busy: false, done: false, message: '' },
             find: { open: false, partyIds: [], facilityId: '', duration: '60', days: '5', fromDay: '', workingOnly: ['Y'], loading: false, slots: [], note: null },
             drag: null, selection: null, preview: null, chipPreview: null,
-            hourPx: 48, gutter: 52, scrollbarWidth: 0
+            hourPx: 48, gutter: 52, scrollbarWidth: 0, calendarWidth: 0
         };
     },
     computed: {
         phone() { return this.$q.screen.lt.sm; },
-        wide() { return this.$q.screen.gt.sm; },
+        wide() { return this.calendarWidth >= 1000; },
         // the search line takes room only on a wide screen; below, a button opens it
-        compactHeader() { return this.phone || this.$q.screen.width < 1200; },
+        compactHeader() { return this.calendarWidth < 1200; },
         dark() { return this.$q.dark.isActive; },
         locale() { return String((moqui.config && moqui.config.locale) || 'en-US').replace('_', '-'); },
         pathList() { return this.$root.currentPathList || []; },
