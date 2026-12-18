@@ -552,6 +552,9 @@ function workCalendars() {
         ? lib.call("mantle.work.CalendarServices.check#CalendarAccess", {calendarIdList: ids}).permissionMap || {}
         : {}
     const mayEditHours = ec.user.hasPermission("WORKING_HOURS_EDIT")
+    // a work center's calendar is Manufacturing's own resource right's too (METHOD_RESOURCES), for a center of the user's
+    // organizations (Mantle's store#CalendarHolidays checks it again)
+    const mayEditResources = ec.user.hasPermission("METHOD_RESOURCES")
     const holidayCalendars = Array.from(
         find("mantle.work.effort.WorkEffortCategory", {categoryTypeEnumId: "WcatHoliday"}).orderBy("description").list()
     )
@@ -573,7 +576,10 @@ function workCalendars() {
             holidayCategoryId: row.holidayCategoryId || "",
             holidayCalendarName: row.holidayCategoryId ? names.get(row.holidayCategoryId) || row.holidayCategoryId : "",
             holidayOptions: options.filter(option => !option.ownerPartyId || option.ownerPartyId === row.ownerPartyId),
-            canChange: mayEditHours || ["CalpEdit", "CalpManage"].includes(access[row.calendarId])
+            canChange:
+                mayEditHours ||
+                (mayEditResources && centersOf.has(row.calendarId)) ||
+                ["CalpEdit", "CalpManage"].includes(access[row.calendarId])
         }
     })
     return {calendarList}

@@ -417,6 +417,12 @@ feature("another organization's or a forged record is refused like a missing one
         }
         if (!retail.list.includes(ids.equipmentId) || other.list.includes(ids.equipmentId))
             problems.push(`the equipment lists: ${retail.list} / ${other.list}`)
+        // a work center's calendar's Holidays is the resource administrator's (METHOD_RESOURCES; small faults 10)
+        const lineA = user =>
+            asUser(user, () =>
+                invoke(workCenters + "get#WorkCalendars", {}).calendarList.find(row => row.calendarId === "BOSS_MFG_CAL_LINE_A")
+            )
+        if (!lineA(users.resource)?.canChange) problems.push("the resource administrator may not set line A's holidays")
         return {problems}
     },
     then({problems}) {
