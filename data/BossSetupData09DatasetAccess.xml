@@ -92,7 +92,9 @@ along with this software (see the LICENSE.md file). If not, see
         Accounting's revenue panel (report/boss-accounting-revenue.json, on Reports) and the overdue alert template
         (report/boss-accounting-overdue.json). Granted to the accounting readers only, the groups that hold ACCOUNTING_VIEW or
         RECEIVABLE_VIEW: no Insights group, and of class Finance, which neither Assist nor an MCP client is answered over
-        (BossSetupData13), so they open no new reader and no agent path. -->
+        (BossSetupData13), so no agent path. They are new readers of these invoices, through the datasets only: the document's
+        rows below are for the datasets, and Tools' DocumentExport.json (which Marble's report screens include) refuses a
+        business dataset's whole document to anyone but a Tools user (check#DocumentGoverned). -->
     <artifactGroups artifactGroupId="BOSS_ACCT_INVOICE_DATASETS" description="Accounting: the sales invoice datasets">
         <artifacts artifactName="org.moqui.report.dataset.mantle-sales-invoices" artifactTypeEnumId="AT_SERVICE"/>
         <artifacts artifactName="org.moqui.report.dataset.mantle-sales-invoices-due" artifactTypeEnumId="AT_SERVICE"/>
