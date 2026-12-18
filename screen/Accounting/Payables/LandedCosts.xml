@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <set field="postValue" from="preview ? {invoiceId:invoiceId, organizationPartyId:organizationPartyId,
                     invoiceItemSeqId:invoiceItemSeqId, basisEnumId:preview.basisEnumId, accountingDate:preview.accountingDate,
-                    assetReceiptIds:preview.assetReceiptIds, inputFingerprint:preview.inputFingerprint,
+                    assetReceiptIds:preview.assetReceiptIds, inputHash:preview.inputHash,
                     operationKey:ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js')
                         .operationKey('landed')} : {}"/>
             <set field="totalText"
@@ -293,7 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <hidden/>
                                             </default-field>
                                         </field>
-                                        <field name="inputFingerprint">
+                                        <field name="inputHash">
                                             <default-field>
                                                 <hidden/>
                                             </default-field>

@@ -121,7 +121,7 @@ feature("retained payment review confirmation has a stable preview-bound retry k
                 dto = {
                     paymentId: "payment",
                     previewId: "payment-preview",
-                    inputFingerprint: "fingerprint",
+                    inputHash: "fingerprint",
                     action: "deliver",
                     before: {statusId: "PmntPromised"},
                     after: {statusId: "PmntDelivered"},
@@ -160,7 +160,7 @@ feature("retained payment review confirmation has a stable preview-bound retry k
         first.operationKey == second.operationKey
         first.operationKey.length <= 40
         first.operationKey != changed.operationKey
-        first.confirmParameters.inputFingerprint == "fingerprint"
+        first.confirmParameters.inputHash == "fingerprint"
         first.evidenceRows[0].version == "reviewed"
         first.ledgerPreviewRows[0].currencyUomId == "USD"
         first.ledgerPreviewRows[0].debit == "12.50"
@@ -423,7 +423,7 @@ feature("completed result projections use actual native records and preserve omi
         const dto = {
             paymentId: "payment",
             previewId: "completed",
-            inputFingerprint: "fingerprint",
+            inputHash: "fingerprint",
             paymentSummary: {paymentId: "payment", currencyUomId: "USD", amount: "25"},
             applicationEffects: [{paymentApplicationId: "planned-application"}],
             ledgerPreview: [{acctgTransId: "planned-transaction"}],
@@ -502,7 +502,7 @@ feature("a completed payment owned by #user renders authorized posting reference
             })
             helper.call(native + "change#PaymentState", {
                 previewId: validation.previewId,
-                inputFingerprint: validation.inputFingerprint,
+                inputHash: validation.inputHash,
                 operationKey: "boss-pay-result-" + fixtureKey + "-validate"
             })
             const validated = helper.call(native + "get#PaymentFinanceDetail", {
@@ -520,7 +520,7 @@ feature("a completed payment owned by #user renders authorized posting reference
                 }),
                 applied = helper.call(native + "change#PaymentState", {
                     previewId: preview.previewId,
-                    inputFingerprint: preview.inputFingerprint,
+                    inputHash: preview.inputHash,
                     operationKey: deliverKey
                 }),
                 retained = helper.call(native + "get#PaymentStatePreview", {organizationPartyId, previewId: preview.previewId})

@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                         const review = ec.entity.makeValue('moqui.resource.wiki.WikiPageReview')
                         review.setFields({wikiPageReviewId: 'BOSS_DEMO_WPR_RELEASE', wikiPageId: id, versionName: '03', baseVersionName: '02',
                             statusId: 'WprRequested', requestedByUserId: haveJoe ? ids.joe : ids.john, reviewerUserId: ids.john,
-                            requestedDate: ec.user.nowTimestamp, dueDate: new Date(nowMs + 2 * day), note: 'Please check the new rollback steps before Friday'}, true, null, null)
+                            requestedDate: ec.user.nowTimestamp, dueDate: new Date(nowMs + 2 * day), comments: 'Please check the new rollback steps before Friday'}, true, null, null)
                         review.createOrUpdate()
                         call('mantle.party.CommunicationServices.add#WikiPageComment', {wikiPageId: id, subject: 'Release process',
                             body: 'I moved the checks before the merge. Watching the error log came from the last incident.'})

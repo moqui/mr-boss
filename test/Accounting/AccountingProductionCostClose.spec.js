@@ -293,7 +293,7 @@ feature("the finance approver previews and posts the close from Accounting, whic
             refusal(C + "post#CostClose", {
                 operationKey: key(),
                 workEffortId: state.runId,
-                inputFingerprint: previewed.inputFingerprint
+                inputHash: previewed.inputHash
             })
         )
         const posted = accounting(
@@ -303,7 +303,7 @@ feature("the finance approver previews and posts the close from Accounting, whic
                 operationKey: key(),
                 workEffortId: state.runId,
                 accountingDate: previewed.accountingDate,
-                inputFingerprint: previewed.inputFingerprint,
+                inputHash: previewed.inputHash,
                 changeReason: "Month end"
             },
             "post"

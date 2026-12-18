@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="prepareSend">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.prepare#Send" out-map="prepared"
-                    in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, resultDigest:(resultDigest || null)}"/>
+                    in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, resultHash:(resultHash || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Prepared: ${prepared.eligibleCount} eligible recipients</message></if>
         </actions>
         <default-response url="."/>

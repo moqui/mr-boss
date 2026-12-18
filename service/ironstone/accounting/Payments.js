@@ -551,7 +551,7 @@ const reviewServices = {
 const reviewTabs = {state: "Overview", unapply: "Applications", gateway: "Gateway", refund: "Refunds"}
 
 // A review for PaymentDetail/Review, every part present. The kinds differ in their title, facts and planned effects;
-// all confirm with the review's previewId, inputFingerprint and operation key, and show their results the same way.
+// all confirm with the review's previewId, inputHash and operation key, and show their results the same way.
 function reviewPresentation(retained, kind = "state", organizationPartyId = null, financeDirection = null) {
     const summary = retained.paymentSummary || {}
     const result = retained.results || {}
@@ -694,7 +694,7 @@ function reviewPresentation(retained, kind = "state", organizationPartyId = null
         ),
         blockers,
         operationKey,
-        inputFingerprint: retained.inputFingerprint,
+        inputHash: retained.inputHash,
         canConfirm:
             retained.canApply === true &&
             !hasResults &&
@@ -705,7 +705,7 @@ function reviewPresentation(retained, kind = "state", organizationPartyId = null
             paymentId: retained.paymentId,
             previewId: retained.previewId,
             previewKind: kind,
-            inputFingerprint: retained.inputFingerprint,
+            inputHash: retained.inputHash,
             operationKey
         },
         results: result,
@@ -865,7 +865,7 @@ function transferPresentation(retained, organizationPartyId) {
         confirmParameters: {
             organizationPartyId,
             previewId: retained.previewId,
-            inputFingerprint: retained.inputFingerprint,
+            inputHash: retained.inputHash,
             operationKey
         },
         plannedLegRows: rows(retained.legRows).map(row =>
@@ -1029,7 +1029,7 @@ function organizationSettlement(parameters) {
                   confirmParameters: {
                       ...pair,
                       previewId: retained.previewId,
-                      inputFingerprint: retained.inputFingerprint,
+                      inputHash: retained.inputHash,
                       operationKey: lib.reviewKey(retained, "orgset")
                   },
                   paymentId: result.paymentId || "",

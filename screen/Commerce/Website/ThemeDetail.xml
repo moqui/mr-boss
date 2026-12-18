@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="publishTheme">
         <actions>
             <service-call name="mantle.public.ThemeServices.publish#Theme" out-map="published"
-                    in-map="{themeId:themeId, siteId:siteId, validationDigest:validationDigest, expectedActiveRevision:expectedActiveRevision,
+                    in-map="{themeId:themeId, siteId:siteId, validationHash:validationHash, expectedActiveRevision:expectedActiveRevision,
                         operationKey:operationKey}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">Published: the site shows release ${published.revision} of its theme now.</message>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.public.ThemeServices.export#ThemeRelease" out-map="exported"
                     in-map="{releaseId:releaseId, includeFiles:true}"/>
-            <script>if (!ec.message.hasError()) ec.web.sendTextResponse(JSON.stringify({manifestDigest: exported.manifestDigest,
+            <script>if (!ec.message.hasError()) ec.web.sendTextResponse(JSON.stringify({manifestHash: exported.manifestHash,
                 manifest: exported.manifest, files: exported.files}, null, 2), 'application/json', 'theme-release-' + releaseId + '.json')</script>
         </actions>
         <default-response type="none"/>
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
             <set field="theme" from="Object.assign({}, draft.theme, {description: composition?.theme?.description || ''})"/>
             <set field="validation" from="draft.validation"/>
-            <set field="validationText" from="!validation.validationDigest ? 'Not validated' : !validation.current ? 'Changed since validation'
+            <set field="validationText" from="!validation.validationHash ? 'Not validated' : !validation.current ? 'Changed since validation'
                     : validation.ok ? 'Valid' : 'Invalid'"/>
             <set field="validationColor" from="validation.current &amp;&amp; validation.ok ? 'positive' : validation.current ? 'negative' : 'warning'"/>
             <set field="diagnostics" from="(validated?.diagnostics || []).map((d) =&gt; ({severityText: d.severity == 'error' ? 'Error' : 'Warning',
@@ -108,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="storeName" from="(commerce.storeOptions || []).find((option) =&gt; option.value == theme.productStoreId)?.label?.split(' · ')[0]
                     || theme.productStoreId"/>
             <set field="identityValues" from="{themeId:themeId, expectedRevision:theme.draftRevision, name:theme.name, description:theme.description}"/>
-            <set field="publishValues" from="{themeId:themeId, siteId:publishSite?.siteId, validationDigest:validation.validationDigest,
+            <set field="publishValues" from="{themeId:themeId, siteId:publishSite?.siteId, validationHash:validation.validationHash,
                     expectedActiveRevision:publishSite?.activeRevision || 0, operationKey:'theme-' + ec.user.randomString(24)}"/>
             <set field="editorUrl" from="sharedLinks['Website/ThemeEditor']"/>
             <set field="sourceUrl" from="sharedLinks['Website/TemplateEditor']"/>
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <form-single name="PublishThemeForm" transition="publishTheme" map="publishValues">
                                 <field name="themeId"><default-field><hidden/></default-field></field>
                                 <field name="siteId"><default-field><hidden/></default-field></field>
-                                <field name="validationDigest"><default-field><hidden/></default-field></field>
+                                <field name="validationHash"><default-field><hidden/></default-field></field>
                                 <field name="expectedActiveRevision"><default-field><hidden/></default-field></field>
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
                                 <field name="submitButton">
@@ -233,11 +233,11 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Publish ${theme.name} to ${siteName}">
                                     <label type="p" text="${siteName} switches to this draft now. ${activeText}."/>
                                     <form-single name="PublishSite_${siteId}" transition="publishTheme"
-                                            map="{themeId:themeId, siteId:siteId, validationDigest:validation.validationDigest,
+                                            map="{themeId:themeId, siteId:siteId, validationHash:validation.validationHash,
                                                 expectedActiveRevision:activeRevision, operationKey:'theme-' + ec.user.randomString(24)}">
                                         <field name="themeId"><default-field><hidden/></default-field></field>
                                         <field name="siteId"><default-field><hidden/></default-field></field>
-                                        <field name="validationDigest"><default-field><hidden/></default-field></field>
+                                        <field name="validationHash"><default-field><hidden/></default-field></field>
                                         <field name="expectedActiveRevision"><default-field><hidden/></default-field></field>
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
                                         <field name="submitButton"><default-field title="Publish"><submit confirmation="Publish ${theme.name} to ${siteName} now?"/></default-field></field>
@@ -283,7 +283,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="createdDateText"><default-field title="Published"><display/></default-field></field>
                         <field name="createdByName"><default-field title="By"><display/></default-field></field>
                         <field name="engineText"><default-field title="Engine"><display/></default-field></field>
-                        <field name="manifestDigest"><default-field title="Manifest"><display text="${manifestDigest.slice(0, 12)}" style="text-mono"/></default-field></field>
+                        <field name="manifestHash"><default-field title="Manifest"><display text="${manifestHash.slice(0, 12)}" style="text-mono"/></default-field></field>
                         <field name="activeText"><default-field title="Active on"><display text="${activeSiteIds.join(', ')}"/></default-field></field>
                         <field name="actions">
                             <default-field title="">

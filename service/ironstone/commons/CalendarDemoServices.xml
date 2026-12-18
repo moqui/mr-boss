@@ -203,7 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const id of ['BOSS_DEMO_EV_SYNC', 'BOSS_DEMO_EV_SYNC_MOVED', 'BOSS_DEMO_EV_VENDOR', 'BOSS_DEMO_EV_PLANNING']) {
                     const digest = ec.service.sync().name('mantle.work.EventServices.get#InvitationDigest').parameters({workEffortId: id}).disableAuthz().call()?.digest
                     for (const row of ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', id).disableAuthz().list())
-                        if (row.invitationSentDate != null) { row.set('invitationDigest', digest); row.update() }
+                        if (row.invitationSentDate != null) { row.set('invitationHash', digest); row.update() }
                 }
                 // the feed's one event, as a fetch before the failing one stored it
                 ec.service.sync().name('mantle.work.CalendarServices.store#CalendarFeedEvents').parameters({calendarId: 'BOSS_DEMO_CAL_FEED', replaceAll: false,

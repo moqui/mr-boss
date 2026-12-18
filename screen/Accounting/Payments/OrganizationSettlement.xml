@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="confirmSettlement">
         <actions>
             <service-call name="mantle.account.OrganizationSettlementServices.create#OrganizationSettlement"
-                    in-map="{previewId:previewId, inputFingerprint:inputFingerprint, operationKey:operationKey}"/>
+                    in-map="{previewId:previewId, inputHash:inputHash, operationKey:operationKey}"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="otherOrganizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="currencyUomId"><default-field><hidden/></default-field></field>
                                     <field name="previewId"><default-field><hidden/></default-field></field>
-                                    <field name="inputFingerprint"><default-field><hidden/></default-field></field>
+                                    <field name="inputHash"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                     <field name="submit">
                                         <default-field title="">

@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:organizationPartyId, previewId:previewId, draftId:draftId,
                         direction:direction}"/>
             <service-call name="mantle.account.PaymentServices.apply#Settlement"
-                    in-map="{previewId:previewId, inputFingerprint:inputFingerprint, operationKey:operationKey}"
+                    in-map="{previewId:previewId, inputHash:inputHash, operationKey:operationKey}"
                     out-map="settlementResult"/>
         </actions>
         <default-response url="."/>
@@ -635,7 +635,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="previewId"><default-field><hidden/></default-field></field>
                                     <field name="draftId"><default-field><hidden/></default-field></field>
-                                    <field name="inputFingerprint"><default-field><hidden/></default-field></field>
+                                    <field name="inputHash"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                     <field name="submit">
                                         <default-field title="">

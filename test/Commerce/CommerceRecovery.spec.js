@@ -68,7 +68,7 @@ spec({
                 productStoreId: ids.storeId,
                 currencyUomId: "USD",
                 customerPartyId: ids.customerId,
-                capabilityDigest: ec.user.singleUseCodeHash(cartId),
+                capabilityHash: ec.user.singleUseCodeHash(cartId),
                 lastActivityDate: new Date(Date.now() - 3 * 3600000),
                 expireDate: new Date(Date.now() + 30 * 86400000),
                 createdDate: ec.user.nowTimestamp

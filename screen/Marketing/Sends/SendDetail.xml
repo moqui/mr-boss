@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-single name="PrepareSend" transition="prepareSend" map="sendRef">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
-                                    <field name="resultDigest" from="''"><default-field><hidden/></default-field></field>
+                                    <field name="resultHash" from="''"><default-field><hidden/></default-field></field>
                                     <field name="submitButton"><default-field title=""><submit text="Prepare" confirmation="Prepare ${send.sendName} now?"/></default-field></field>
                                 </form-single>
                             </container-dialog>
@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="PrepareAgain" transition="prepareSend" map="sendRef">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
-                                        <field name="resultDigest" from="''"><default-field><hidden/></default-field></field>
+                                        <field name="resultHash" from="''"><default-field><hidden/></default-field></field>
                                         <field name="submitButton"><default-field title=""><submit text="Prepare again" confirmation="Select the recipients again now?"/></default-field></field>
                                     </form-single>
                                 </container-dialog>

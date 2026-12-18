@@ -338,7 +338,7 @@ function reviewPresentation(retained, organizationPartyId = retained.organizatio
         confirmParameters: {
             organizationPartyId,
             previewId: retained.previewId,
-            inputFingerprint: retained.inputFingerprint,
+            inputHash: retained.inputHash,
             operationKey: retained.operationKey
         },
         postingResultRows: lib.postingResultRows(

@@ -274,7 +274,7 @@ function findFeedback(p) {
             helpful: row.helpful,
             helpfulText: row.helpful === "Y" ? L("Helpful") : L("Not helpful"),
             helpfulColor: row.helpful === "Y" ? "positive" : "negative",
-            comment: row.comment || "",
+            comment: row.comments || "",
             requestId: seen ? row.requestId : null,
             caseText: seen ? row.requestId : row.requestId ? L("A case not yours") : "",
             caseUrl: seen ? "/qapps/CustomerService/Cases/CaseDetail?requestId=" + encodeURIComponent(row.requestId) : null,

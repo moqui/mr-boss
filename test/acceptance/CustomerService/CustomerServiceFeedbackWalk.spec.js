@@ -59,7 +59,7 @@ function link(invitationId, value, thruMs = 7 * 86400000, revoked = false) {
                 recordType: "FormInvitation",
                 recordId: invitationId,
                 scopes: "CaseFeedback",
-                tokenDigest: ec.user.singleUseCodeHash(value),
+                tokenHash: ec.user.singleUseCodeHash(value),
                 fromDate: new Date(Date.now() - 86400000),
                 thruDate: new Date(Date.now() + thruMs),
                 revokedDate: revoked ? ec.user.nowTimestamp : null

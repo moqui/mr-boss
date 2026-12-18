@@ -92,7 +92,7 @@ feature("roll-up saves and clones use native totals and preserve the reviewed so
                 }),
                 saved = call(C + "save#CostRollup", {
                     calculationId: p.calculationId,
-                    inputFingerprint: p.inputFingerprint,
+                    inputHash: p.inputHash,
                     changeReason: "Reviewed four-unit estimate"
                 }),
                 clone = call(C + "clone#StandardCost", {

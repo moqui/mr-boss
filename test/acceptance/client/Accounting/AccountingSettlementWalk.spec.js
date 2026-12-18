@@ -84,17 +84,17 @@ function applicationReferences(page) {
 function confirmationIdentity(page) {
     page.waitFor(() =>
         window.moqui.screenForms.some(
-            form => form.fields?.previewId && form.fields?.inputFingerprint && /\/confirmSettlement$/.test(form.action)
+            form => form.fields?.previewId && form.fields?.inputHash && /\/confirmSettlement$/.test(form.action)
         )
     )
     return JSON.parse(
         page.evaluate(() => {
             const form = window.moqui.screenForms.find(
-                form => form.fields?.previewId && form.fields?.inputFingerprint && /\/confirmSettlement$/.test(form.action)
+                form => form.fields?.previewId && form.fields?.inputHash && /\/confirmSettlement$/.test(form.action)
             )
             return JSON.stringify({
                 previewId: form.fields.previewId,
-                inputFingerprint: form.fields.inputFingerprint,
+                inputHash: form.fields.inputHash,
                 operationKey: form.fields.operationKey
             })
         })

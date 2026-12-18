@@ -124,7 +124,7 @@ function seller(key, approvalOn) {
             appMountId: "marketing",
             appCode: "marketing",
             pathPrefix: "/marketing",
-            enabled: "Y",
+            disabled: "N",
             targetId: org
         })
         mantle.make("moqui.basic.email.EmailAccount", {
@@ -149,7 +149,7 @@ function seller(key, approvalOn) {
             organizationPartyId: org,
             paymentGatewayConfigId: prefix + "_HOSTED",
             fromDate: 0,
-            isEnabled: "Y"
+            disabled: "N"
         })
         mantle.make("mantle.product.Product", {
             productId: prefix + "_SEAT_" + key,

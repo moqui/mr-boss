@@ -153,7 +153,7 @@ feature("maint.resources imports twelve pieces of equipment with starting meters
             operationKey: key,
             mappingRevision: get().mappingRevision
         })
-        wizard("apply", {operationKey: key, inputFingerprint: validated.inputFingerprint})
+        wizard("apply", {operationKey: key, inputHash: validated.inputHash})
         const applied = get()
         const errorFile = asUser(users.resources, () =>
             page("Equipment/EquipmentImport/Index/results", {operationKey: key, errorsOnly: true}, "html")

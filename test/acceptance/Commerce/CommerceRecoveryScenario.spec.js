@@ -103,7 +103,7 @@ spec({
             ["shop", "/shop", ids.storeId],
             ["account", "/account", ids.organizationId]
         ])
-            make("mantle.public.PublicSiteApp", {siteId: SITE, appMountId: app, appCode: app, pathPrefix, enabled: "Y", targetId})
+            make("mantle.public.PublicSiteApp", {siteId: SITE, appMountId: app, appCode: app, pathPrefix, disabled: "N", targetId})
         // the shopper: a verified account of the site
         walk.shopper = "BOSS_REC_SHOPPER_" + stamp
         make("mantle.party.Party", {partyId: walk.shopper, partyTypeEnumId: "PtyPerson"})
@@ -273,7 +273,7 @@ feature("in a fresh session the link asks the visitor to sign in, then restores 
         r.signedIn.html.includes('id="RecoverCart"')
         r.restored.errors.length == 0
         r.capability != null && r.capability.length == 48
-        r.access.capabilityDigest == ec.user.singleUseCodeHash(r.capability)
+        r.access.capabilityHash == ec.user.singleUseCodeHash(r.capability)
         r.access.recoveryUsedDate != null
         Number(r.cart.result.cart.items[0].unitPrice.amount) == Number(String(walk.price))
         r.again.error.kind == "NotFound"

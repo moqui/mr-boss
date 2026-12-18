@@ -120,14 +120,14 @@ function ensureCase() {
 // the Support queue's public form token (the party-less RequestCategory kind)
 function ensureIntakeToken() {
     const digest = ec.user.singleUseCodeHash(SUPPORT_TOKENS.intake)
-    if (one("mantle.party.ExternalAccessCapability", {tokenDigest: digest})) return
+    if (one("mantle.party.ExternalAccessCapability", {tokenHash: digest})) return
     call("create#mantle.party.ExternalAccessCapability", {
         organizationPartyId,
         partyId: null,
         recordType: "RequestCategory",
         recordId: queueId,
         scopes: "CaseIntake",
-        tokenDigest: digest,
+        tokenHash: digest,
         issuerKind: "organization",
         fromDate: ec.user.nowTimestamp,
         thruDate: new Date(Date.now() + 366 * 86400000),

@@ -137,7 +137,7 @@ spec({
         system(() => {
             const intake = ec.resource.script("component://mr-boss/service/ironstone/customerservice/SupportDemo.js")
                 .SUPPORT_TOKENS.intake
-            const demo = one("mantle.party.ExternalAccessCapability", {tokenDigest: ec.user.singleUseCodeHash(intake)})
+            const demo = one("mantle.party.ExternalAccessCapability", {tokenHash: ec.user.singleUseCodeHash(intake)})
             if (demo?.revokedDate)
                 invoke("update#mantle.party.ExternalAccessCapability", {
                     externalAccessCapabilityId: demo.externalAccessCapabilityId,

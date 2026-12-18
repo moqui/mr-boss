@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.ledger.ProductionCostServices.post#CostClose" out-map="posted"
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, accountingDate:accountingDate || null,
-                        inputFingerprint:inputFingerprint, changeReason:changeReason || null}"/>
+                        inputHash:inputHash, changeReason:changeReason || null}"/>
             <if condition="!ec.message.hasError()">
                 <message type="success">${posted.result.resultCode == 'REVIEW_WAITING' ? 'Review approved; the cost close waits for another approver and is posted once the review is complete' : (posted.result.mode == 'adjustment' ? 'Cost adjustment posted' : 'Cost close posted; the work order is closed')}</message>
             </if>
@@ -85,13 +85,13 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{workEffortId:workEffortId, accountingDate:accountingDate || null}"/>
         </if>
         <set field="recordFound" from="!!closeInfo?.workEffortId"/>
-        <set field="hasPreview" from="!!previewed?.inputFingerprint"/>
+        <set field="hasPreview" from="!!previewed?.inputHash"/>
         <set field="findingText" from="(previewed?.findings || []).map(row =&gt; row.message).join('; ')"/>
         <set field="warningText" from="(previewed?.warnings || []).map(row =&gt; row.message).join('; ')"/>
         <set field="money" from="Object.fromEntries(Object.entries(previewed?.totals || {}).map(([name, value]) =&gt; [name,
                 value == null ? '' : ec.l10n.formatCurrency(toDecimal(value), previewed.currencyUomId)]))"/>
         <set field="postForm" from="{workEffortId:workEffortId, accountingDate:previewed?.accountingDate,
-                inputFingerprint:previewed?.inputFingerprint,
+                inputHash:previewed?.inputHash,
                 operationKey:ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js').operationKey('costclose')}"/>
         <set field="postShown" from="hasPreview &amp;&amp; canPost &amp;&amp; !previewed.blocked"/>
         <set field="returnShown" from="recordFound &amp;&amp; canPost &amp;&amp; closeInfo.reviewStatusId == 'PcrRequested'"/>
@@ -212,7 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <hidden/>
                                         </default-field>
                                     </field>
-                                    <field name="inputFingerprint">
+                                    <field name="inputHash">
                                         <default-field>
                                             <hidden/>
                                         </default-field>

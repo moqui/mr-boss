@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="recordId"/>
     <parameter name="previewId"/>
-    <parameter name="inputFingerprint"/>
+    <parameter name="inputHash"/>
     <parameter name="operationKey"/>
     <parameter name="reportReturn"/>
     <parameter name="reportGlAccountId"/>
@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.ledger.JournalServices.preview#Entry" in-map="{acctgTransId:recordId}" out-map="result"/>
             <set field="previewId" from="result.previewId"/>
-            <set field="inputFingerprint" from="result.inputFingerprint"/>
+            <set field="inputHash" from="result.inputHash"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
@@ -484,7 +484,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <hidden/>
                                         </default-field>
                                     </field>
-                                    <field name="inputFingerprint" from="inputFingerprint">
+                                    <field name="inputHash" from="inputHash">
                                         <default-field>
                                             <hidden/>
                                         </default-field>

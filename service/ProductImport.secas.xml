@@ -2,6 +2,6 @@
 <secas xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-eca.xsd">
     <seca id="BossCatalogImportResult" service="mantle.product.ProductImportServices.apply#CatalogImport" when="post-service">
         <condition><expression>Number(results.attemptedCount || 0) &gt; 0</expression></condition>
-        <actions><service-call name="ironstone.products.ImportServices.notify#CatalogImport" in-map="{operationKey:operationKey,inputFingerprint:inputFingerprint,attemptedCount:attemptedCount,changedRows:changedRows}" disable-authz="true" ignore-error="true"/></actions>
+        <actions><service-call name="ironstone.products.ImportServices.notify#CatalogImport" in-map="{operationKey:operationKey,inputHash:inputHash,attemptedCount:attemptedCount,changedRows:changedRows}" disable-authz="true" ignore-error="true"/></actions>
     </seca>
 </secas>

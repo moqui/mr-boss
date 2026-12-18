@@ -168,7 +168,7 @@ spec({
             appMountId: "shop",
             appCode: "shop",
             pathPrefix: "/shop",
-            enabled: "Y",
+            disabled: "N",
             targetId: ids.storeId
         })
         // the product page's canonical address (an old slug is redirected)

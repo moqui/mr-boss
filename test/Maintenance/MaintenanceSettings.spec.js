@@ -328,7 +328,7 @@ feature(
                 })
                 const applied = step("apply#Import", {
                     operationKey: staged.operationKey,
-                    inputFingerprint: validated.inputFingerprint
+                    inputHash: validated.inputHash
                 })
                 return {staged, applied}
             })

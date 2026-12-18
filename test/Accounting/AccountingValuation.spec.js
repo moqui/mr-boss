@@ -26,7 +26,7 @@ feature("the freight bill's line is allocated by weight to the two receipts once
         )
         const preview = helper().asUser("finance.gl", () => helper().call(BOOK + "preview#LandedCost", p))
         const post = Object.assign({}, p, {
-            inputFingerprint: preview.inputFingerprint,
+            inputHash: preview.inputHash,
             operationKey: "BOSS-P13-LANDED",
             changeReason: "Freight in on the supply receipts"
         })

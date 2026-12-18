@@ -72,9 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
         customers' requests go to (Customer Service's Support queue, one Retail offers, F37). Its local rates are the walk's:
         Mantle's specs place POPC_DEFAULT orders on the local gateway's default (zero). -->
     <mantle.account.method.PaymentGatewayOrganization organizationPartyId="ORG_ZIZI_RETAIL" paymentGatewayConfigId="TEST_APPROVE"
-            fromDate="1265184000000" isEnabled="Y"/>
+            fromDate="1265184000000" disabled="N"/>
     <mantle.account.method.PaymentGatewayOrganization organizationPartyId="ORG_ZIZI_RETAIL" paymentGatewayConfigId="TEST_DECLINE"
-            fromDate="1265184000000" isEnabled="N"/>
+            fromDate="1265184000000" disabled="Y"/>
     <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstCheckoutSupportQueue" productStoreSettingId="BOSS_STORE_SETTING_08"
             fromDate="1265184000000" settingValue="BOSS_CS_Q_SUPPORT" changeReason="Demo checkout"/>
     <!-- Shop P5 review (F-SP5-4): POPC_DEFAULT's card payments through a test gateway with a hosted page, so the demo's Shop
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             refundServiceName="mantle.account.PaymentTestServices.alwaysApprove#PaymentRefund"
             detailsServiceName="mantle.account.PaymentTestServices.hostedOnlyApprove#PaymentDetails"/>
     <mantle.account.method.PaymentGatewayOrganization organizationPartyId="ORG_ZIZI_RETAIL" paymentGatewayConfigId="BOSS_COM_HOSTED"
-            fromDate="1265184000000" isEnabled="Y"/>
+            fromDate="1265184000000" disabled="N"/>
     <mantle.product.store.ProductStorePaymentGateway productStoreId="POPC_DEFAULT" paymentInstrumentEnumId="PiCreditCard"
             paymentGatewayConfigId="BOSS_COM_HOSTED"/>
 
@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.store.ProductStoreProduct productStoreId="BOSS_COM_DIGITAL" productId="BOSS_COM_PAID_MONTH" productStoreProductId="BOSS_PUB_BOSS_COM_PAID_MONTH" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo paid access"/>
     <mantle.account.method.PaymentGatewayOrganization organizationPartyId="ORG_ZIZI_SERVICES" paymentGatewayConfigId="BOSS_COM_HOSTED"
-            fromDate="1265184000000" isEnabled="Y"/>
+            fromDate="1265184000000" disabled="N"/>
     <mantle.product.store.ProductStorePaymentGateway productStoreId="BOSS_COM_DIGITAL" paymentInstrumentEnumId="PiCreditCard"
             paymentGatewayConfigId="BOSS_COM_HOSTED"/>
     <mantle.product.store.ProductStoreSetting productStoreId="BOSS_COM_DIGITAL" settingTypeEnumId="PsstOrdApproveNewCust" productStoreSettingId="BOSS_STORE_SETTING_10"

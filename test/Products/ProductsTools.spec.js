@@ -141,7 +141,7 @@ feature("label resource navigation names unavailable artifacts and actor refusal
         const prepared = as("catalog.reader", () => call(L + "prepare#ProductLabels", {
                 productIds: ["BOSS_PRD_OWN"], symbology: "QR"
             })),
-            parameters = {operationKey: prepared.operationKey, inputFingerprint: prepared.inputFingerprint},
+            parameters = {operationKey: prepared.operationKey, inputHash: prepared.inputHash},
             resource = (path, user = "catalog.reader") => as(user, () => ec.screen.makeTest()
                 .rootScreen("component://mr-boss/screen/Products.xml").renderMode("html")
                 .render("Units/Labels/" + path, parameters, null), true),

@@ -420,7 +420,7 @@ function getCaseResponse(p) {
                   dueText: dateText(followUp.dueDate),
                   actionEnumId: followUp.actionEnumId || "",
                   actionText: followUp.actionEnumId ? enumText(followUp.actionEnumId) : "",
-                  note: followUp.note || "",
+                  note: followUp.comments || "",
                   canRecord: manager || teamMember,
                   canAssign: manager,
                   teamOptions

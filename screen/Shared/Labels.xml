@@ -226,14 +226,14 @@ along with this software (see the LICENSE.md file). If not, see
                 </section-iterate>
                 <section name="LabelActions" condition="!stale &amp;&amp; labelRows.length &gt; 0">
                     <widgets>
-                        <link text="Open print layout" url="printable" parameter-map="{operationKey:operationKey,inputFingerprint:inputFingerprint}" target-window="_blank" />
+                        <link text="Open print layout" url="printable" parameter-map="{operationKey:operationKey,inputHash:inputHash}" target-window="_blank" />
                         <form-single name="RenderLabels" transition="renderLabels">
                             <field name="operationKey">
                                 <default-field>
                                     <hidden />
                                 </default-field>
                             </field>
-                            <field name="inputFingerprint">
+                            <field name="inputHash">
                                 <default-field>
                                     <hidden />
                                 </default-field>

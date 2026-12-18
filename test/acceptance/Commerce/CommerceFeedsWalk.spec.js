@@ -89,7 +89,7 @@ spec({
                 appMountId: "shop",
                 appCode: "shop",
                 pathPrefix: "/",
-                enabled: "Y",
+                disabled: "N",
                 targetId: ids.storeId
             })
         })

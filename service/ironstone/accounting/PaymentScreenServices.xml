@@ -157,14 +157,14 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="previewKind" required="true"/>
             <parameter name="previewId" required="true"/>
-            <parameter name="inputFingerprint" required="true"/>
+            <parameter name="inputHash" required="true"/>
             <parameter name="operationKey" required="true"/>
         </in-parameters>
         <out-parameters>
             <parameter name="paymentId"/>
         </out-parameters>
         <actions>
-            <set field="confirmation" from="{previewId:previewId, inputFingerprint:inputFingerprint, operationKey:operationKey}"/>
+            <set field="confirmation" from="{previewId:previewId, inputHash:inputHash, operationKey:operationKey}"/>
             <if condition="previewKind == 'state'">
                 <then>
                     <service-call name="mantle.account.PaymentServices.change#PaymentState" in-map="confirmation"

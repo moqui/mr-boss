@@ -137,7 +137,7 @@ feature("the author tests the send to an allowed address, prepares it and asks f
         )
         const message = Array.from(capture.getMessages()).find(m => Array.from(m.toList || []).includes(testAddress)) || {}
         const prepared = asUser(users.author, () =>
-            post("Sends/SendDetail/prepareSend", {campaignSendId: sendId, expectedRevision: revision(sendId), resultDigest: ""})
+            post("Sends/SendDetail/prepareSend", {campaignSendId: sendId, expectedRevision: revision(sendId), resultHash: ""})
         )
         const asked = asUser(users.author, () =>
             post("Sends/SendDetail/requestSendApproval", {campaignSendId: sendId, targetRevision: sendRow(sendId).sendRevision})

@@ -33,7 +33,7 @@ function confirmIdentity(page) {
                 paymentId: form.fields.paymentId,
                 previewId: form.fields.previewId,
                 previewKind: form.fields.previewKind,
-                inputFingerprint: form.fields.inputFingerprint,
+                inputHash: form.fields.inputHash,
                 operationKey: form.fields.operationKey
             })
         })

@@ -74,7 +74,7 @@ feature(
             published.instructionRows.filter(row => !row.thruDate).length == 1
             published.instructionRows[0].workEffortContentId == published.workEffortContentId
             published.instructionRows[0].thruDate == null
-            published.instructionRows[0].contentChecksum.length == 64
+            published.instructionRows[0].contentHash.length == 64
             copied.copiedOperationIds.length == 2
             copied.operationRows.length == 2
             engineerRelease.includes("approve authority")

@@ -261,7 +261,7 @@ feature(
         then(out) {
             out.before.checkout == false && out.before.finance == false
             out.afterOutsider == null
-            out.permitted != null && out.permitted.isEnabled == "Y" && out.permitted.thruDate == null
+            out.permitted != null && out.permitted.disabled == "N" && out.permitted.thruDate == null
             out.after.checkout == true && out.after.finance == true
             out.storeUser.includes("ADMIN_CONNECTION_MANAGE") && out.storeRead.includes("ADMIN_CONNECTION_VIEW")
             out.financeUser.includes("ADMIN_CONNECTION_MANAGE")

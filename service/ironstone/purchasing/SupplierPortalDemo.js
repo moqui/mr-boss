@@ -25,7 +25,7 @@ function capability(capabilityId, recordType, recordId, scopes, token, recordRev
             recordId,
             scopes,
             recordRevision,
-            tokenDigest: ec.user.singleUseCodeHash(token),
+            tokenHash: ec.user.singleUseCodeHash(token),
             issuerKind: "organization",
             fromDate: ec.user.nowTimestamp,
             thruDate: new Date(Date.now() + 366 * 86400000),

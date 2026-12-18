@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="operationKey" type="String" />
             <parameter name="labelCount" type="Integer" />
             <parameter name="complete" type="Boolean" />
-            <parameter name="inputFingerprint" type="String" />
+            <parameter name="inputHash" type="String" />
             <parameter name="request" type="Map" />
             <parameter name="templateOptions" type="List" />
             <parameter name="printerOptions" type="List" />
