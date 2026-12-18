@@ -47,10 +47,15 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.shipment.WarehouseTaskServices.change#StockStatuses" out-map="changed"
                     in-map="{operationKey:operationKey, assetIds:changeableIds, statusId:toStatusId, reason:reason || null}"/>
             <iterate list="changed.results" entry="row">
+                <!-- each order item that was reserved on the asset: reserved again on other stock, or backordered -->
+                <set field="movedText" from="Array.from(row.result?.reservations || []).map(item =&gt; 'order ' + item.orderId +
+                        ' item ' + item.orderItemSeqId + (item.outcome == 'backordered' ? ' is backordered' : ' is reserved on other stock'))
+                        .join('; ')"/>
                 <if condition="row.ok">
-                    <then><message type="success">${row.key}: ${row.result.alreadyApplied ? 'already changed' :
+                    <then><message type="${movedText.includes('backordered') ? 'warning' : 'success'}">${row.key}:
+                            ${row.result.alreadyApplied ? 'already changed' :
                             ({AstOnHold: 'on hold', AstAvailable: 'released', AstQuarantine: 'quarantined'})[row.result.statusId]
-                            || row.result.statusId}</message></then>
+                            || row.result.statusId}${movedText ? '; ' + movedText : ''}</message></then>
                     <else><message type="warning">${row.key}: not changed, ${row.message}</message></else>
                 </if>
             </iterate>

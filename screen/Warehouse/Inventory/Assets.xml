@@ -223,6 +223,12 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <text-line size="40"/>
                                             </default-field>
                                         </field>
+                                        <field name="note">
+                                            <default-field title="">
+                                                <label text="Orders reserved on this stock are reserved again on available stock, or backordered where there is none; the result names each. Quarantined stock is released by its inspection."
+                                                        type="p" style="m-muted"/>
+                                            </default-field>
+                                        </field>
                                         <field name="submit">
                                             <conditional-field condition="canChangeStatus" title="">
                                                 <submit text="Change status"/>
