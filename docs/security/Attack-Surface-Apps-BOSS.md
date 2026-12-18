@@ -486,6 +486,14 @@ reopen it or cancel it, and the dialog says so. Its address is shown once, in an
 redirect (a session attribute removed as it is read), never in a message; it is listed in Commons › Settings › Outside
 links, where its maker or an issuer of the organization ends it (Big-Reviews1 6.11, C2-11).
 
+**A case's type suggested by a model.** CaseDetail's More › Suggest a type (`suggestCaseType`, shown only when a model is set
+up) calls `CaseServices.suggest#CaseType` (`Cases.js` `suggestType`), which asks the case's write rule itself and then sends
+the case's subject and description, what the customer wrote, to the install's set-up model (the `classify` binding, else
+`assist`) through `ec.llm.classify`, which gives it to the model as untrusted text, with the organization's service-enabled
+types as the labels. The answer is only shown: the agent sets the type with `updateCase` (Mantle's `update#Case`, which takes
+only a type the case's organization service-enables, `TYPE_UNAVAILABLE`), or not. With no model set up nothing is sent
+(Big-Reviews1 6.11, B-8).
+
 ## Products
 
 `mr-boss/screen/Products.xml` is the root: `BOSS_PRODUCTS` holds an ALLOW with `MANTLE_USER_ORG` and `MANTLE_PRIVATE_CONTACT`, and `ADMIN` and `BOSS_PRODUCTS_ADMIN` an ALWAYS with `MANTLE_ACTIVE_ORG` (`BossSetupData01GroupsAndLaunchers.xml:285-291`); the service group `BOSS_PRODUCTS_SERVICES` gives the launcher an ALLOW with the same two sets (`BossSetupData01GroupsAndLaunchers.xml:294-312`, [Row isolation](#row-isolation)). Prices (`BossSetupData01GroupsAndLaunchers.xml:312-349`), SupplierPrices (`BossSetupData01GroupsAndLaunchers.xml:350-366`), Settings (`BossSetupData01GroupsAndLaunchers.xml:367-374`), PriceLists and PriceExplain (`BossSetupData03CommonsAndPermissions.xml:246-248`), the cost screens (`BossSetupData03CommonsAndPermissions.xml:299-304`) and BulkPrice (`BossSetupData03CommonsAndPermissions.xml:221`) deny the launcher and open to the role groups, whose permissions are `PRICE_VIEW`, `PRICE_EDIT`, `SUPPLIER_PRICE_VIEW`, `SUPPLIER_PRICE_EDIT`, `PRODUCT_COST_VIEW`, `PRODUCT_COST_ESTIMATE`, `PRODUCT_COST_APPROVE` and `PRODUCT_CATALOG_ADMIN` (`BossSetupData03CommonsAndPermissions.xml:348-366`); each of those ALWAYS rows carries the root's filter sets. `mantle.product.ProductServices.get#CatalogOwnerScope` (`ProductServices.xml:204-209`) gives the caller's own organizations and `_NA_`, from their memberships, so every catalog reader reads a shared product and only a system administrator writes one (`ironstone/products/CatalogServices.xml:99-115`, `mantle/product/CatalogPolicy.js:30-37`); product writes keep the owner in the user's organizations and refuse an owner change (`CatalogRecords.js:66-75`). `appRoot` is set in always-actions (`Products.xml:20`) and a screen parameter takes the context value first.

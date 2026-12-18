@@ -557,3 +557,40 @@ feature("a case's customer link is scoped to the case, lasts at most 30 days and
         other.includes("RECORD_UNAVAILABLE") || other.includes("not available")
     }
 })
+
+// Big-Reviews1 6.11 (Easy-Wins B-8): a case's type suggested by the set-up model (a stub: the scripted fake, which answers the
+// first label) changes nothing; with no model set up nothing is asked; another organization's case is refused
+feature("a type suggested by the set-up model changes nothing; no model, nothing asked; another organization's case refused", {
+    when() {
+        const service = "ironstone.customerservice.CaseServices.suggest#CaseType"
+        const parameters = requestId => ({appRoot: "CustomerService", requestId})
+        const typeOf = () =>
+            system(() => ec.entity.find("mantle.request.Request").condition("requestId", ids.thermostatCaseId).one())
+        const before = typeOf()
+        const unset = asUser(users.agent, () => invoke(service, parameters(ids.thermostatCaseId)))
+        const rows = [
+            ["moqui.llm.LlmEndpoint", {llmEndpointId: "CS_SPEC_FAKE", protocol: "fake", baseUrl: "https://fake.invalid"}],
+            ["moqui.llm.LlmModel", {modelId: "CS_SPEC_MODEL", llmEndpointId: "CS_SPEC_FAKE", providerModel: "fake"}],
+            ["moqui.llm.LlmFeatureBinding", {featureId: "classify", modelId: "CS_SPEC_MODEL", reasoningLevel: "none"}]
+        ]
+        system(() => rows.forEach(([entity, fields]) => ec.entity.makeValue(entity).setAll(fields).create()))
+        try {
+            const out = asUser(users.agent, () => ({
+                suggested: invoke(service, parameters(ids.thermostatCaseId)),
+                other: refusal(service, parameters(ids.otherCaseId))
+            }))
+            const typeIds = ["RqtSupport", "RqtPrivacy", "RqtWarranty"]
+            const fits = typeIds.includes(out.suggested.suggestion?.requestTypeEnumId)
+            return Object.assign({before: before.requestTypeEnumId, after: typeOf().requestTypeEnumId, unset, fits}, out)
+        } finally {
+            system(() => rows.reverse().forEach(([entity, fields]) => ec.entity.makeValue(entity).setAll(fields).delete()))
+        }
+    },
+    then({before, after, unset, suggested, fits, other}) {
+        unset.available == false && unset.suggestion == null
+        suggested.available == true
+        fits
+        after == before
+        other.includes("RECORD_UNAVAILABLE") || other.includes("not available")
+    }
+})

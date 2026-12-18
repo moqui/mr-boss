@@ -40,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
             <service-call name="mantle.request.SupportCaseServices.update#Case"
                     in-map="{requestId:requestId, requestCategoryId:(requestCategoryId || null), priority:(priority || null),
+                        requestTypeEnumId:(requestTypeEnumId || null),
                         assigneePartyId:(caseAction == 'assign' ? (assigneePartyId ?? '') : null), caseRevision:(caseRevision || null)}"/>
             <message type="success">Saved case ${requestId}</message>
         </actions>
@@ -67,6 +68,20 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="success">Saved the tags of case ${requestId}</message>
         </actions>
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- Big-Reviews1 6.11 (Easy-Wins B-8): a type suggested by the set-up model from what the customer wrote (CaseServices
+        suggest#CaseType), shown for the agent to set with updateCase, or not; nothing is set here -->
+    <transition name="suggestCaseType">
+        <actions>
+            <service-call name="ironstone.customerservice.CaseServices.suggest#CaseType" out-map="suggestOut"
+                    in-map="{appRoot:appRoot, requestId:requestId}"/>
+            <set field="suggestedTypeEnumId" from="suggestOut?.suggestion?.requestTypeEnumId || null"/>
+            <if condition="!ec.message.hasError() &amp;&amp; !suggestedTypeEnumId">
+                <message type="info">${suggestOut?.available ? 'No type was suggested for this case' : 'No model is set up to suggest a type'}</message>
+            </if>
+        </actions>
+        <default-response url="."><parameter name="requestId"/><parameter name="tab"/><parameter name="suggestedTypeEnumId"/></default-response>
         <error-response url="."/>
     </transition>
     <!-- Big-Reviews1 6.11 (Easy-Wins C2-11): a link for the case's customer (CaseServices create#CaseLink: the agent's case, 1 to 30
@@ -132,6 +147,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <set field="csTab" from="tab == 'reply' &amp;&amp; cd?.canEdit ? 'reply' : csTab"/>
                 <script>if (cd?.canEdit) csTabs.splice(1, 0, {key: 'reply', label: 'Saved reply'}); for (const csTabEntry of csTabs) csTabEntry.current = csTabEntry.key == csTab</script>
                 <set field="csValues" from="Object.assign({}, csValues, {tab: csTab})"/>
+                <!-- Big-Reviews1 6.11 (B-8): whether a model is set up to suggest a type, and the type it suggested, to confirm -->
+                <set field="csModelSetUp" from="ec.factory.hasFeature('llm') &amp;&amp; ec.llm.isEnabled()"/>
+                <set field="csSuggestedType" from="cd?.canEdit &amp;&amp; suggestedTypeEnumId &amp;&amp; suggestedTypeEnumId != sc.requestTypeEnumId
+                        ? {requestTypeEnumId: suggestedTypeEnumId, label: ec.l10n.localize(ec.entity.find('moqui.basic.Enumeration')
+                            .condition('enumId', suggestedTypeEnumId).condition('enumTypeId', 'RequestType').disableAuthz().one()?.description || '')} : null"/>
                 <!-- Big-Reviews1 6.11 (C2-11): the customer link just made, read once (removed as it is read) -->
                 <set field="csLinkShown" from="(() =&gt; { try { const kept = JSON.parse(ec.web?.sessionAttributes?.remove('caseLinkShown') || 'null');
                         return kept &amp;&amp; kept.requestId == requestId ? kept : null } catch (err) { return null } })()"/>
@@ -352,6 +372,10 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="submitButton"><default-field title="Save tags"><submit/></default-field></field>
                                             </form-single>
                                         </container-dialog>
+                                        <!-- Big-Reviews1 6.11 (B-8): a type suggested by the set-up model, which the agent then sets or not -->
+                                        <link url="suggestCaseType" text="Suggest a type" link-type="hidden-form-link" icon="sym_o_auto_awesome"
+                                                parameter-map="{requestId:requestId, tab:csTab}" condition="cd.canEdit &amp;&amp; csModelSetUp"
+                                                tooltip="A model reads what the customer wrote and suggests a type; you set it or not"/>
                                         <!-- Big-Reviews1 6.11 (C2-11): a link for the customer, said for what it is: a bearer link -->
                                         <container-dialog id="CaseCustomerLink" button-text="Customer link" icon="sym_o_link" width="560"
                                                 title="A link to case ${requestId} for its customer" condition="cd.canEdit">
@@ -386,6 +410,25 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container>
                             </container>
                         </container>
+                        <!-- Big-Reviews1 6.11 (B-8): the suggested type, set only when the agent says so -->
+                        <section name="CaseTypeSuggested" condition="csSuggestedType &amp;&amp; csSuggestedType.label">
+                            <widgets>
+                                <container-box type="info">
+                                    <box-header title="Suggested type: ${csSuggestedType.label}"/>
+                                    <box-body>
+                                        <label type="p" text="A model read what the customer wrote and suggests this type in place of ${sc.typeText || 'none'}. It may be wrong: set it only if it fits."/>
+                                        <form-single name="CaseTypeSuggestedForm" transition="updateCase"
+                                                map="{requestId:requestId, tab:csTab, caseRevision:sc.caseRevision, requestTypeEnumId:csSuggestedType.requestTypeEnumId}">
+                                            <field name="requestId"><default-field><hidden/></default-field></field>
+                                            <field name="tab"><default-field><hidden/></default-field></field>
+                                            <field name="caseRevision"><default-field><hidden/></default-field></field>
+                                            <field name="requestTypeEnumId"><default-field><hidden/></default-field></field>
+                                            <field name="submitButton"><default-field title="Set the type ${csSuggestedType.label}"><submit/></default-field></field>
+                                        </form-single>
+                                    </box-body>
+                                </container-box>
+                            </widgets>
+                        </section>
                         <!-- Big-Reviews1 6.11 (C2-11): the customer link just made, shown this once; its address is a bearer token -->
                         <section name="CaseLinkShown" condition="csLinkShown">
                             <widgets>

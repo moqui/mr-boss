@@ -163,6 +163,26 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="thruText" from="made.thruText"/>
         </actions>
     </service>
+    <service verb="suggest" noun="CaseType" allow-remote="false">
+        <description>A type for a case, as a model reads what the customer wrote (Big-Reviews1 6.11, Easy-Wins B-8): the case's
+            subject and description go to the install's set-up model (the classify binding, else assist; ec.llm.classify, which
+            gives them to the model as untrusted text) with the organization's service-enabled types as the labels. A suggestion
+            only, which changes nothing: the agent sets the type with update#Case, or leaves it. available is false when no
+            model is set up, and then nothing is sent; a model that fails, or a case with fewer than two types to choose from,
+            suggests nothing. Needs a case the user may change (SUPPORT_CASE_EDIT, their own or an unassigned case, any for
+            SUPPORT_CASE_MANAGE; RECORD_UNAVAILABLE outside their organizations and queues).</description>
+        <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
+        <in-parameters><parameter name="requestId" required="true"/></in-parameters>
+        <out-parameters>
+            <parameter name="available" type="Boolean"/>
+            <parameter name="suggestion" type="Map"><description>{requestTypeEnumId, label, current (the case's type already)}</description></parameter>
+        </out-parameters>
+        <actions>
+            <set field="suggested" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Cases.js').execute('suggestType', context)"/>
+            <set field="available" from="suggested.available"/>
+            <set field="suggestion" from="suggested.suggestion"/>
+        </actions>
+    </service>
     <service verb="apply" noun="CaseBatch" allow-remote="false">
         <description>One change on each selected case (design BulkCaseAction): assign (an empty assignee unassigns), status
             (with resolutionEnumId and reason), priority, queue or tags (tagMode add, remove or replace), each case checked and

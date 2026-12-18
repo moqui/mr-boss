@@ -1075,7 +1075,53 @@ function caseLink(p) {
     return {capabilityId: made.capabilityId, url: made.url, thruDate: made.thruDate, thruText: dayText(made.thruDate)}
 }
 
+// ===== suggest#CaseType (Big-Reviews1 6.11, Easy-Wins B-8): a case's type as a model reads the customer's text =====
+// The case's subject and description (what the customer wrote, a mail's text for a case from mail) go to the install's set-up
+// model (ec.llm.classify on the classify binding, else the assist one) as untrusted text, with the case organization's
+// service-enabled types as the labels. The answer is a suggestion only: the agent sets it with the type's own change
+// (update#Case), or not. With no model set up nothing is sent and available is false; a model that fails suggests nothing.
+const modelSetUp = () =>
+    ec.factory.hasFeature("llm") &&
+    ec.llm.isEnabled() &&
+    find("moqui.llm.LlmFeatureBinding", {}).condition("featureId", "in", ["classify", "assist"]).count() > 0
+function suggestType(p) {
+    const userScope = cs.required()
+    cs.requireCaseEdit(userScope, p.requestId)
+    if (!modelSetUp()) return {available: false, suggestion: null}
+    const theCase = one(REQUEST, {requestId: p.requestId})
+    const types = rows("mantle.request.support.ServiceRequestType", {organizationPartyId: theCase.organizationPartyId})
+        .filter(row => row.serviceEnabled === "Y" && lib.rowInEffect([row]))
+        .map(row => ({
+            requestTypeEnumId: row.requestTypeEnumId,
+            label: row.customerLabel || cs.enumText(row.requestTypeEnumId)
+        }))
+        .filter((type, index, all) => all.findIndex(other => other.label === type.label) === index)
+    const text = [theCase.requestName, theCase.description].filter(Boolean).join("\n\n").slice(0, 8000)
+    if (types.length < 2 || !text.trim()) return {available: true, suggestion: null}
+    let label = null
+    try {
+        label = ec.llm.classify(
+            text,
+            types.map(type => type.label),
+            {allowInTransaction: true}
+        )
+    } catch (error) {
+        ec.logger.warn("Case " + p.requestId + ": no type was suggested: " + (error?.message ?? error))
+        return {available: true, suggestion: null}
+    }
+    const suggested = types.find(type => type.label === label) || null
+    return {
+        available: true,
+        suggestion: suggested && {
+            requestTypeEnumId: suggested.requestTypeEnumId,
+            label: suggested.label,
+            current: suggested.requestTypeEnumId === theCase.requestTypeEnumId
+        }
+    }
+}
+
 const operations = {
+    suggestType,
     findCases,
     queueCounts,
     myCounts,
