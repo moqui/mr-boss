@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-body-nopad>
                 <form-list name="CaseList" list="cases" skip-form="true" paginate="true" header-dialog="true"
-                        saved-finds="true" select-columns="true">
+                        saved-finds="true" select-columns="true" peek-url="//CustomerService/Cases/CaseDetail">
                     <row-selection id-field="requestId" parameter="selectedIds" list-mode="true" condition="can.caseEdit">
                         <action>
                             <dialog button-text="Assign" button-icon="sym_o_person_add" title="Assign the selected cases"/>
