@@ -111,6 +111,8 @@ feature("a reader sees the bills and a bill without its actions; AP sees Upload 
         !read.bill.output.includes("Place hold")
         !read.bill.output.includes("Approve bill")
         ap.bills.output.includes("Upload bill")
+        // Big-Reviews1 B-3: with no model bound to read documents, the upload's Read the bill says why
+        ap.bills.output.includes("Read the bill") && ap.bills.output.includes("No model is set up to read documents")
         ap.bill.output.includes("Place hold")
         !ap.bill.output.includes("Approve bill")
         !ap.bill.output.includes("Approve over budget")
