@@ -252,6 +252,47 @@ along with this software (see the LICENSE.md file). If not, see
                 filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
         <filters entityFilterId="COMMERCE_STORE_PS" entityName="mantle.product.store.ProductStore"
                 filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <!-- Store configuration follows the parent store. -->
+        <filters entityFilterId="COMMERCE_AssetPoolStore" entityName="mantle.product.asset.AssetPoolStore"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreApprove" entityName="mantle.product.store.ProductStoreApprove"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreCategory" entityName="mantle.product.store.ProductStoreCategory"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreDataDocument" entityName="mantle.product.store.ProductStoreDataDocument"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreEmail" entityName="mantle.product.store.ProductStoreEmail"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreFacility" entityName="mantle.product.store.ProductStoreFacility"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreFeed" entityName="mantle.product.store.ProductStoreFeed"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreFeedBuild" entityName="mantle.product.store.ProductStoreFeedBuild"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreGroupMember" entityName="mantle.product.store.ProductStoreGroupMember"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreParty" entityName="mantle.product.store.ProductStoreParty"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStorePaymentGateway" entityName="mantle.product.store.ProductStorePaymentGateway"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreProduct" entityName="mantle.product.store.ProductStoreProduct"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStorePromotion" entityName="mantle.product.store.ProductStorePromotion"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreSetting" entityName="mantle.product.store.ProductStoreSetting"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreShipOption" entityName="mantle.product.store.ProductStoreShipOption"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreShippingGateway" entityName="mantle.product.store.ProductStoreShippingGateway"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreShippingRate" entityName="mantle.product.store.ProductStoreShippingRate"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreWikiContent" entityName="mantle.product.store.ProductStoreWikiContent"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_ProductStoreWikiSpace" entityName="mantle.product.store.ProductStoreWikiSpace"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <filters entityFilterId="COMMERCE_StoreRecurringOffer" entityName="mantle.product.subscription.StoreRecurringOffer"
+                filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
     </moqui.security.EntityFilterSet>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COMMERCE_ADMIN" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COMMERCE_APPADMIN" entityFilterSetId="COMMERCE_STORE"/>
