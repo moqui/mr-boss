@@ -475,10 +475,15 @@ feature("a customer's contact is invited to the Billing app; a finance reader is
             // as Customer360 calls it, under its screen grant: the service checks RECEIVABLE_EDIT and the customer itself
             invited: helper.asUser("john.doe", () => helper.call(invite, retail), false, "ORG_ZIZI_RETAIL"),
             clerk: helper.asUser("finance.ar", () => helper.refusal(invite, own)),
+            // a party that is no customer of the organization, with the clerk's own authority
+            outside: helper.asUser("finance.ar", () =>
+                helper.refusal(invite, Object.assign({}, own, {customerPartyId: "BOSS_CS_CUST_OTHER"}))
+            ),
             reader: helper.asUser("finance.read", () => helper.refusal(invite, own))
         }
     },
-    then({invited, clerk, reader}) {
+    then({invited, clerk, outside, reader}) {
+        outside.includes("RECORD_UNAVAILABLE")
         invited.invitationUrl.includes("/Invitation?token=")
         clerk.includes("SITE_UNAVAILABLE")
         reader.includes("PERMISSION_DENIED")
