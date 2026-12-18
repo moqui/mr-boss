@@ -7,7 +7,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const manufacturing = ec.resource.script("component://mr-boss/service/ironstone/manufacturing/Manufacturing.js")
 const {find, one, call, denied, ms} = lib
-const WORK = "mantle.work.effort.WorkEffort"
+const WORK = "mantle.work.production.WorkEffortAndProduction"
 const base = "/qapps/Manufacturing/"
 const openStatuses = ["WeApproved", "WeInProgress", "WeOnHold"]
 const {blank, yes} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")

@@ -261,15 +261,18 @@ along with this software (see the LICENSE.md file). If not, see
             characteristicName="Weld bead even" readingTypeEnumId="QrtPassFail" mandatory="Y" fromDate="2026-01-01 00:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_RUN_Q" workEffortTypeEnumId="WetEvent" purposeEnumId="WepProductionRun"
             statusId="WeInProgress" facilityId="BOSS_MFG_LINE_A" workEffortName="Welded frames" ownerPartyId="ORG_ZIZI_RETAIL"
-            productionRevision="3" productionMethodDate="2026-11-02 00:00:00" productionReleaseDate="2026-11-02 08:00:00"
-            productionGatesDate="2026-11-02 08:00:00" actualStartDate="2026-11-02 09:00:00"
+            actualStartDate="2026-11-02 09:00:00"
             estimatedStartDate="2026-11-02 08:00:00" estimatedCompletionDate="2026-11-06 17:00:00"/>
+    <mantle.work.production.ProductionRun workEffortId="BOSS_MFG_RUN_Q" revision="3" methodDate="2026-11-02 00:00:00"
+            releaseDate="2026-11-02 08:00:00" gatesDate="2026-11-02 08:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_RUN_Q_10" workEffortTypeEnumId="WetTask"
             parentWorkEffortId="BOSS_MFG_RUN_Q" rootWorkEffortId="BOSS_MFG_RUN_Q" statusId="WeComplete" workEffortName="Weld"
-            ownerPartyId="ORG_ZIZI_RETAIL" facilityId="BOSS_MFG_LINE_A" sequenceNum="1" operationSequenceNum="10"/>
+            ownerPartyId="ORG_ZIZI_RETAIL" facilityId="BOSS_MFG_LINE_A" sequenceNum="1"/>
+    <mantle.work.production.ProductionOperation workEffortId="BOSS_MFG_RUN_Q_10" sequenceNum="10"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MFG_RUN_Q_20" workEffortTypeEnumId="WetTask"
             parentWorkEffortId="BOSS_MFG_RUN_Q" rootWorkEffortId="BOSS_MFG_RUN_Q" statusId="WeApproved" workEffortName="Pack"
-            ownerPartyId="ORG_ZIZI_RETAIL" facilityId="BOSS_MFG_LINE_A" sequenceNum="2" operationSequenceNum="20"/>
+            ownerPartyId="ORG_ZIZI_RETAIL" facilityId="BOSS_MFG_LINE_A" sequenceNum="2"/>
+    <mantle.work.production.ProductionOperation workEffortId="BOSS_MFG_RUN_Q_20" sequenceNum="20"/>
     <mantle.work.production.ProductionRunLine productionRunLineId="BOSS_MFG_RUN_Q_OUT" workEffortId="BOSS_MFG_RUN_Q"
             lineRoleEnumId="PrlrOutput" lineSeqNum="10" productId="DEMO_1_1" quantity="2" quantityUomId="OTH_ea"
             stockQuantity="2" stockUomId="OTH_ea" conversionFactor="1" operationWorkEffortId="BOSS_MFG_RUN_Q_20"

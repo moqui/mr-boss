@@ -26,7 +26,7 @@ function queue(parameters) {
     const organizationIds = scope.organizationPartyId ? [scope.organizationPartyId] : scope.allowedOrganizationPartyIds
     if (!organizationIds.length) return {queueRows: [], queueCount: 0, counts: {review: 0, complete: 0, adjustment: 0}}
     const runs = kind => {
-        let query = policy.find(WORK, {purposeEnumId: "WepProductionRun"}).condition("ownerPartyId", "in", organizationIds)
+        let query = policy.find("mantle.work.production.WorkEffortAndProduction", {purposeEnumId: "WepProductionRun"}).condition("ownerPartyId", "in", organizationIds)
         if (kind === "review") query = query.condition("productionCostReviewStatusId", "PcrRequested")
         else if (kind === "complete")
             query = query

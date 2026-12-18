@@ -57,7 +57,7 @@ function run(user, service, parameters) {
 }
 // the newest change of an order
 const latestChange = orderId =>
-    rows("mantle.request.Request", {requestTypeEnumId: "RqtOrderChange", orderId}).sort((a, b) =>
+    rows("mantle.order.RequestAndOrderChange", {requestTypeEnumId: "RqtOrderChange", orderId}).sort((a, b) =>
         String(b.requestId).localeCompare(String(a.requestId), undefined, {numeric: true})
     )[0]
 const detailOf = (user, requestId) => run(user, S + "get#OrderChange", {requestId}).change

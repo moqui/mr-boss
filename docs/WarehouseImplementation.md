@@ -1028,15 +1028,16 @@ Manufacturing's runs and production stock guards (design-manufacturing §12 M2 a
 (PUR-RECEIPT), built in Mantle for every app; Warehouse's context on MaterialIssueReceipt and SubcontractShipmentDetail.
 Manufacturing's own screens and its transition, change, loss and cost services stay Manufacturing's.
 
-**Records** (mr-mantle `entity/ProductionEntities.xml`, seed `data/10-seed/Production.xml`): the run's audit-logged fields on
-WorkEffort (`productionRevision`, `productionMethodDate`, `productionReleaseDate`, `productBomId`, `productionRoutingId`,
-`productStandardCostId`, `demandOrderId`, `demandOrderItemSeqId`, `demandRequirementId`; on an operation child
-`routingOperationWorkEffortId`, `operationSequenceNum`, `workCenterFacilityId`); `mantle.work.production.ProductionRunLine` (a
+**Records** (mr-mantle `entity/work/ProductionEntities.xml`, seed `data/10-seed/Production.xml`): the run's audit-logged
+fields in `mantle.work.production.ProductionRun` (`revision`, `methodDate`, `releaseDate`, `productBomId`,
+`routingWorkEffortId`, `productStandardCostId`, `demandOrderId`, `demandOrderItemSeqId`, `demandRequirementId`) and an
+operation child's in `ProductionOperation` (`routingOperationWorkEffortId`, `sequenceNum`, `workCenterFacilityId`), both by the
+work effort's id, read with it in `WorkEffortAndProduction` and written through `RunRecords.js`; `mantle.work.production.ProductionRunLine` (a
 stable id, role PrlrOutput, PrlrMaterial or PrlrByproduct, product, quantity and unit, `stockQuantity` in the stock unit with the
 exact `conversionFactor`, scrap factor, source `bomItemId` and BOM, the routing operation, the operation child from release,
 `frozenDate`); the CX-PRODUCTION fields `AssetIssuance.productionMaterialLineId`, `AssetReceipt.productionOutputLineId`,
 `operationWorkEffortId` on both and `AssetReceipt.costProvisional`; `mantle.order.purchase.ServiceAcceptance`;
-`WorkEffort.productionMethodRefs` (the BOMs and routings a run was read from). No unrelease transition is seeded: the framework
+`ProductionRunMethod` (the BOMs and routings a run was read from). No unrelease transition is seeded: the framework
 accepts any flow's transition on any WorkEffort, so it comes with Manufacturing's guard (F366). Permissions PRODUCTION_VIEW and PRODUCTION_PLAN
 (15-seed-initial/Access.xml, ADMIN; Manufacturing P1 grants them).
 

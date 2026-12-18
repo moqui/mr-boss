@@ -61,19 +61,14 @@ feature("the approver's Approvals list has the asked quote with no amount in its
 // representative who does not see the order
 feature("an order change's link opens Customer Service for its order desk and Sales' OrderChangeDetail for a sales approver", {
     when() {
-        const requestId = system(
-            () =>
-                ec.service
-                    .sync()
-                    .name("create#mantle.request.Request")
-                    .parameters({
-                        requestTypeEnumId: "RqtOrderChange",
-                        requestName: "Spec price change",
-                        orderId: "BOSS_CS_SO_PICK",
-                        orderChangeKindEnumId: "OckPrice",
-                        statusId: "ReqSubmitted"
-                    })
-                    .call().requestId
+        const requestId = system(() =>
+            ec.resource.script("component://mr-mantle/service/mantle/order/OrderChangeRecords.js").create({
+                requestTypeEnumId: "RqtOrderChange",
+                requestName: "Spec price change",
+                orderId: "BOSS_CS_SO_PICK",
+                orderChangeKindEnumId: "OckPrice",
+                statusId: "ReqSubmitted"
+            })
         )
         const link = user =>
             asUser(user, () =>
@@ -95,7 +90,10 @@ feature("an order change's link opens Customer Service for its order desk and Sa
             orderDesk: link("customerservice.orderdesk"),
             rep: link(users.rep)
         }
-        system(() => ec.entity.find("mantle.request.Request").condition("requestId", requestId).deleteAll())
+        system(() => {
+            for (const entity of ["mantle.order.OrderChangeRequest", "mantle.request.Request"])
+                ec.entity.find(entity).condition("requestId", requestId).deleteAll()
+        })
         return found
     },
     then({topic, approver, orderDesk, rep}) {

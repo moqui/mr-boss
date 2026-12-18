@@ -429,11 +429,13 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.Product productId="BOSS_WH_COATED" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Coated filter" ownerPartyId="ORG_ZIZI_RETAIL" amountUomId="OTH_ea"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_WH_RUN" workEffortTypeEnumId="WetTask" purposeEnumId="WepProductionRun"
-            statusId="WeApproved" facilityId="ZIRET_WH" workEffortName="Coated filters" ownerPartyId="ORG_ZIZI_RETAIL"
-            productionRevision="2" productionMethodDate="2026-10-25 00:00:00" productionReleaseDate="2026-10-25 00:00:00"/>
+            statusId="WeApproved" facilityId="ZIRET_WH" workEffortName="Coated filters" ownerPartyId="ORG_ZIZI_RETAIL"/>
+    <mantle.work.production.ProductionRun workEffortId="BOSS_WH_RUN" revision="2" methodDate="2026-10-25 00:00:00"
+            releaseDate="2026-10-25 00:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_WH_RUN_OP" workEffortTypeEnumId="WetTask" parentWorkEffortId="BOSS_WH_RUN"
             rootWorkEffortId="BOSS_WH_RUN" statusId="WeApproved" workEffortName="Coating at Ziddleman"
-            ownerPartyId="ORG_ZIZI_RETAIL" sequenceNum="1" operationSequenceNum="10"/>
+            ownerPartyId="ORG_ZIZI_RETAIL" sequenceNum="1"/>
+    <mantle.work.production.ProductionOperation workEffortId="BOSS_WH_RUN_OP" sequenceNum="10"/>
     <mantle.work.production.ProductionRunLine productionRunLineId="BOSS_WH_RUN_OUT" workEffortId="BOSS_WH_RUN"
             lineRoleEnumId="PrlrOutput" lineSeqNum="10" productId="BOSS_WH_COATED" quantity="4" quantityUomId="OTH_ea"
             stockQuantity="4" stockUomId="OTH_ea" conversionFactor="1" operationWorkEffortId="BOSS_WH_RUN_OP"

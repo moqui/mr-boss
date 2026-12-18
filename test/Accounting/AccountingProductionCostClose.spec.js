@@ -37,7 +37,8 @@ const call = (name, parameters) => {
     if (ec.message.hasError()) throw new Error(name + ": " + ec.message.getErrorsString())
     return out
 }
-const revision = workEffortId => Number(one("mantle.work.effort.WorkEffort", {workEffortId}).productionRevision || 0)
+const revision = workEffortId =>
+    Number(one("mantle.work.production.WorkEffortAndProduction", {workEffortId}).productionRevision || 0)
 const transition = (user, workEffortId, action) =>
     asUser(
         user,
@@ -307,7 +308,7 @@ feature("the finance approver previews and posts the close from Accounting, whic
             },
             "post"
         )
-        const after = one("mantle.work.effort.WorkEffort", {workEffortId: state.runId})
+        const after = one("mantle.work.production.WorkEffortAndProduction", {workEffortId: state.runId})
         const closedPage = accounting(approver, "Inventory/ProductionCostClose", {workEffortId: state.runId})
         return {page, glPage, previewed, glPost, posted, after, closedPage}
     },

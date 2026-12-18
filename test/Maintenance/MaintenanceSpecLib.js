@@ -357,9 +357,9 @@ function customerRepair(key, link = true) {
                 organizationPartyId: made.organizationPartyId,
                 requestTypeEnumId: "RqtWarranty",
                 statusId: "ReqSubmitted",
-                requestDate: ec.user.nowTimestamp,
-                claimRevision: 0
+                requestDate: ec.user.nowTimestamp
             })
+            call("create#mantle.request.support.WarrantyClaim", {requestId: made.requestId, revision: 0})
             call("create#mantle.request.support.CaseProfile", {requestId: made.requestId, intakeDate: ec.user.nowTimestamp})
             for (const [partyId, roleTypeId] of [
                 [made.customerPartyId, "Customer"],

@@ -439,7 +439,7 @@ function readCase(requestId) {
 // P10: an order change, the RqtOrderChange Request of a sales order: its organization the seller, its customers
 // the Customer parties (mantle.order.OrderChangeServices checks the order and the permission of the change's kind again).
 function readOrderChange(requestId) {
-    const request = one("mantle.request.Request", {requestId})
+    const request = one("mantle.order.RequestAndOrderChange", {requestId})
     if (!request || request.requestTypeEnumId !== "RqtOrderChange" || !request.orderId) return null
     const order = readOrder(request.orderId)
     if (!order) return null

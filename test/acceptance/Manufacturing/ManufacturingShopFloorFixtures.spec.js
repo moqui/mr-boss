@@ -8,7 +8,8 @@ const {users, asUser, system, invoke} = lib
 const P = "mantle.work.ProductionServices."
 const WORK = "mantle.work.effort.WorkEffort"
 const find = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz()
-const revision = workEffortId => Number(find(WORK, {workEffortId}).one().productionRevision || 0)
+const revision = workEffortId =>
+    Number(find("mantle.work.production.WorkEffortAndProduction", {workEffortId}).one().productionRevision || 0)
 spec({
     cleanup() {
         ec.message.clearErrors()
@@ -21,7 +22,9 @@ feature("the shop floor walk's work order runs on line A, assigned to the materi
         // an earlier load's walk work orders: the handler is taken off them
         const earlier = system(() =>
             Array.from(
-                find(WORK, {purposeEnumId: "WepProductionRun"}).condition("workEffortName", "like", "Shop floor walk %").list()
+                find("mantle.work.production.WorkEffortAndProduction", {purposeEnumId: "WepProductionRun"})
+                    .condition("workEffortName", "like", "Shop floor walk %")
+                    .list()
             ).filter(run =>
                 find("mantle.work.effort.WorkEffortParty", {workEffortId: run.workEffortId, partyId: "BOSS_MFG_MATERIAL"}).count()
             )

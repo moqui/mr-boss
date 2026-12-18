@@ -120,7 +120,10 @@ feature("SubcontractDetail of an operation on a purchase line with no agreement 
                         workEffortId: run.runId,
                         action: "cancel",
                         reason: "Spec run",
-                        expectedRevision: Number(one(WORK, {workEffortId: run.runId}).productionRevision || 0)
+                        expectedRevision: Number(
+                            one("mantle.work.production.WorkEffortAndProduction", {workEffortId: run.runId}).productionRevision ||
+                                0
+                        )
                     }),
                 false
             )

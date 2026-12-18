@@ -482,7 +482,7 @@ along with this software (see the LICENSE.md file). If not, see
             purchaseRequestShown = purchaseRequest || orderChangeRequest || warrantyRequest
             const purchasingRequests = purchaseRequest ? ec.resource.script('component://mr-boss/service/ironstone/purchasing/Requests.js') : null
             const purchaseItemRows = purchaseRequest ? purchasingRequests.itemRows(requestId) : (orderChangeRequest || warrantyRequest)
-                ? Array.from(ec.entity.find('mantle.request.RequestItem').condition('requestId', requestId).disableAuthz().list())
+                ? Array.from(ec.entity.find('mantle.order.RequestItemAndOrderChange').condition('requestId', requestId).disableAuthz().list())
                     .filter((item) => item.statusId !== 'ReqCancelled').map((item) => ({requestItemSeqId: item.requestItemSeqId,
                         productText: item.productId || '', quantityText: item.quantity == null ? '' : String(item.quantity),
                         description: [ec.entity.find('moqui.basic.Enumeration').condition('enumId', item.changeActionEnumId || '_NA_').disableAuthz().one()?.description,

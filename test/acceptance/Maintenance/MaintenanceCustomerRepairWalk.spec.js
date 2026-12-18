@@ -34,7 +34,7 @@ function as(user, service, parameters) {
 const rows = (entity, conditions) => Array.from(ec.entity.find(entity).condition(conditions).disableAuthz().list())
 const one = (entity, conditions) => ec.entity.find(entity).condition(conditions).disableAuthz().one()
 // as the form posts it, a string: the screen reads a missing revision as claimRevision || null, so a number 0 would be missing
-const revisionOf = requestId => String(one("mantle.request.Request", {requestId}).claimRevision ?? 0)
+const revisionOf = requestId => String(one("mantle.request.support.WarrantyClaim", {requestId})?.revision ?? 0)
 const notices = requestId =>
     rows("moqui.security.user.NotificationMessage", {topic: "WarrantyRepairFinished", recordId: requestId}).length
 

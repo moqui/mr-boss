@@ -29,7 +29,9 @@ feature("Today lists the handler's due operation from the Manufacturing source, 
                 invoke(production + "store#ProductionParty", {
                     operationKey: key(),
                     workEffortId: g.runId,
-                    expectedRevision: Number(one(WORK, {workEffortId: g.runId}).productionRevision || 0),
+                    expectedRevision: Number(
+                        one("mantle.work.production.WorkEffortAndProduction", {workEffortId: g.runId}).productionRevision || 0
+                    ),
                     partyId: "BOSS_MFG_MATERIAL",
                     roleTypeId: "Assignee"
                 }),
