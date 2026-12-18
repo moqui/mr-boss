@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="mount" from="shared.mount"/>
         </actions>
     </service>
-    <service verb="check" noun="Record" allow-remote="false">
+    <service verb="check" noun="Record" authz-action="view" allow-remote="false">
         <description>A record an Admin screen or mount was given: an internal organization or a user account. Answers its kind's
             name, a label, a short detail naming only the organizations in the user's scope, those organizations, and whether the
             identity also works for an organization outside it. Refuses a record that does not exist and one outside the scope

@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== The record ========== -->
 
-    <service verb="check" noun="AppRecordVisible" allow-remote="false">
+    <service verb="check" noun="AppRecordVisible" authz-action="view" allow-remote="false">
         <description>Whether the user sees a record of an app's own type as a record, its card, notes and panels (the RecordLinkType
             visibility service of the types data/BossSetupRecordTypesData.xml names it for, SEC-BOS-87): the owning app's own record
             check with its read capability, which is narrower than the record's organization: Commerce's check#Record of a store
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             } finally { ec.message.clearErrors(); ec.message.popErrors() }
         ]]></script></actions>
     </service>
-    <service verb="check" noun="MayChangeRecord" allow-remote="false">
+    <service verb="check" noun="MayChangeRecord" authz-action="view" allow-remote="false">
         <description>Whether the user may change what others put on a record through the panels (remove or replace another
             user's file, take another user's message off it, remove another follower; SEC-BAP-95): the owning app's rule when
             get#ContentType has one for the record type (its recordRule and catalogCanChange; for managed work changeOthers, its

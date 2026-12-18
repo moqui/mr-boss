@@ -15,7 +15,7 @@
 // recordKinds (a kind of record: its read and, once built, its screen), searchFinds (the palette), choiceSources (the
 // drop-downs), linkPaths (sharedLinks) and employee360Apps (the per-app context of Shared/Employee360, P2).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
-const {find, one, oneWith, denied, call} = lib
+const {checkedFind, checkedOne, checkedOneWith, find, one, denied, call} = lib
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
@@ -480,7 +480,7 @@ const choiceSources = {
         if (!p?.organizationPartyId || !employerIds(userScope).includes(p.organizationPartyId)) return []
         const factory = ec.entity.conditionFactory
         const base = () => {
-            let query = find("mantle.humanres.position.EmplPosition")
+            let query = checkedFind("mantle.humanres.position.EmplPosition")
                 .condition("organizationPartyId", p.organizationPartyId)
                 .condition("statusId", "not-equals", "EmpsInactive")
                 .condition(
@@ -509,7 +509,7 @@ const choiceSources = {
         const held = new Set(
             found.length
                 ? Array.from(
-                      find("mantle.humanres.position.EmplPositionParty")
+                      checkedFind("mantle.humanres.position.EmplPositionParty")
                           .condition("roleTypeId", "Employee")
                           .condition(
                               "emplPositionId",
@@ -530,7 +530,7 @@ const choiceSources = {
             options,
             selected,
             id => base().condition("emplPositionId", id).count() > 0,
-            id => one("mantle.humanres.position.EmplPosition", {emplPositionId: id})?.description || id
+            id => checkedOne("mantle.humanres.position.EmplPosition", {emplPositionId: id})?.description || id
         )
     },
     // P6: one employer's facilities (organizationPartyId; none without one), an assignment's work location
@@ -928,7 +928,7 @@ choiceSources.approvedSeats = (userScope, term, selected, p) => {
     if (!p?.organizationPartyId || !employerIds(userScope).includes(p.organizationPartyId)) return []
     const factory = ec.entity.conditionFactory
     const base = () =>
-        find("mantle.humanres.position.EmplPosition")
+        checkedFind("mantle.humanres.position.EmplPosition")
             .condition("organizationPartyId", p.organizationPartyId)
             .condition("statusId", "EmpsActive")
             .condition(
@@ -954,7 +954,7 @@ choiceSources.approvedSeats = (userScope, term, selected, p) => {
         options,
         selected,
         id => base().condition("emplPositionId", id).count() > 0,
-        id => one("mantle.humanres.position.EmplPosition", {emplPositionId: id})?.description || id
+        id => checkedOne("mantle.humanres.position.EmplPosition", {emplPositionId: id})?.description || id
     )
 }
 // one employer's published interview scorecards (mantle.party.FormDefinitionServices.find#Forms checks the reader)
@@ -1006,7 +1006,7 @@ choiceSources.applicants = (userScope, term, selected, p) => {
     if (!userScope.capabilities.recruitView || !employers.length) return []
     const options = employeeOptions(userScope, term, selected, p, ["PrtEmployee", "PrtAgent"])
     const applicantIds = Array.from(
-        find("mantle.humanres.employment.EmploymentApplication")
+        checkedFind("mantle.humanres.employment.EmploymentApplication")
             .condition("organizationPartyId", "in", employers)
             .selectField("applyingPartyId")
             .distinct(true)
@@ -1228,7 +1228,7 @@ choiceSources.payComponents = (userScope, term, selected, p) => {
     const C = "mantle.humanres.payroll.PayrollComponent"
     const label = row => row.componentCode + " · " + (row.componentName || row.componentCode)
     const rows = Array.from(
-        searched(inUse(find(C).condition("organizationPartyId", organizationPartyId)), term, ["componentCode", "componentName"])
+        searched(inUse(checkedFind(C).condition("organizationPartyId", organizationPartyId)), term, ["componentCode", "componentName"])
             .orderBy("componentCode")
             .limit(choiceLimit)
             .list()
@@ -1236,8 +1236,8 @@ choiceSources.payComponents = (userScope, term, selected, p) => {
     return withSelected(
         rows.map(row => ({value: row.payrollComponentId, label: label(row)})),
         selected,
-        id => !!oneWith(C, {payrollComponentId: id}, {organizationPartyId}),
-        id => label(one(C, {payrollComponentId: id}))
+        id => !!checkedOneWith(C, {payrollComponentId: id}, {organizationPartyId}),
+        id => label(checkedOne(C, {payrollComponentId: id}))
     )
 }
 choiceSources.payGroups = (userScope, term, selected, p) => {
@@ -1245,7 +1245,7 @@ choiceSources.payGroups = (userScope, term, selected, p) => {
     if (!organizationPartyId) return []
     const G = "mantle.humanres.payroll.PayrollGroup"
     const rows = Array.from(
-        searched(inUse(find(G).condition("organizationPartyId", organizationPartyId)), term, ["groupName"])
+        searched(inUse(checkedFind(G).condition("organizationPartyId", organizationPartyId)), term, ["groupName"])
             .orderBy("^groupName")
             .limit(choiceLimit)
             .list()
@@ -1253,8 +1253,8 @@ choiceSources.payGroups = (userScope, term, selected, p) => {
     return withSelected(
         rows.map(row => ({value: row.payrollGroupId, label: row.groupName || row.payrollGroupId})),
         selected,
-        id => !!oneWith(G, {payrollGroupId: id}, {organizationPartyId}),
-        id => one(G, {payrollGroupId: id})?.groupName || id
+        id => !!checkedOneWith(G, {payrollGroupId: id}, {organizationPartyId}),
+        id => checkedOne(G, {payrollGroupId: id})?.groupName || id
     )
 }
 choiceSources.glAccounts = (userScope, term, selected, p) => {
@@ -1308,19 +1308,19 @@ choiceSources.payStructures = (userScope, term, selected, p) => {
     const organizationPartyId = payrollEmployer(userScope, p)
     if (!organizationPartyId) return []
     const S = "mantle.humanres.payroll.PayrollStructure"
-    const base = () => inUse(find(S).condition({organizationPartyId, statusId: "PtsPublished"}))
+    const base = () => inUse(checkedFind(S).condition({organizationPartyId, statusId: "PtsPublished"}))
     const rows = Array.from(searched(base(), term, ["structureName"]).orderBy("^structureName").limit(choiceLimit).list())
     const label = row => row.structureName + " · " + row.currencyUomId
     return withSelected(
         rows.map(row => ({value: row.payrollStructureId, label: label(row)})),
         selected,
         id => base().condition("payrollStructureId", id).count() > 0,
-        id => label(one(S, {payrollStructureId: id}) || {structureName: id, currencyUomId: ""})
+        id => label(checkedOne(S, {payrollStructureId: id}) || {structureName: id, currencyUomId: ""})
     )
 }
 choiceSources.payElections = (userScope, term, selected, p) => {
     if (!userScope.capabilities.payrollView || !p?.payrollStructureId) return []
-    const structure = one("mantle.humanres.payroll.PayrollStructure", {payrollStructureId: p.payrollStructureId})
+    const structure = checkedOne("mantle.humanres.payroll.PayrollStructure", {payrollStructureId: p.payrollStructureId})
     if (!structure || !employerIds(userScope).includes(structure.organizationPartyId)) return []
     const componentIds = Array.from(
         inUse(
@@ -1337,7 +1337,7 @@ choiceSources.payElections = (userScope, term, selected, p) => {
     const C = "mantle.humanres.payroll.PayrollComponent"
     const label = row => row.componentCode + " · " + (row.componentName || row.componentCode)
     return Array.from(
-        searched(find(C).condition("payrollComponentId", "in", componentIds), term, ["componentCode", "componentName"])
+        searched(checkedFind(C).condition("payrollComponentId", "in", componentIds), term, ["componentCode", "componentName"])
             .orderBy("componentCode")
             .limit(choiceLimit)
             .list()
@@ -1362,7 +1362,7 @@ const hoursGroupIds = userScope => {
     if (userScope.capabilities.payrollView)
         return employerIds(userScope).length
             ? Array.from(
-                  inUse(find(G).condition("organizationPartyId", "in", employerIds(userScope)))
+                  inUse(checkedFind(G).condition("organizationPartyId", "in", employerIds(userScope)))
                       .selectField("payrollGroupId")
                       .list()
               ).map(row => row.payrollGroupId)
@@ -1372,7 +1372,7 @@ const hoursGroupIds = userScope => {
     return Array.from(
         new Set(
             Array.from(
-                find("mantle.humanres.payroll.PayrollAssignment")
+                checkedFind("mantle.humanres.payroll.PayrollAssignment")
                     .condition("partyId", "in", reportIds)
                     .condition("isPrimary", "Y")
                     .conditionDate("fromDate", "thruDate", null)
@@ -1388,7 +1388,7 @@ choiceSources.hoursGroups = (userScope, term, selected) => {
     const G = "mantle.humanres.payroll.PayrollGroup"
     const label = row => (row.groupName || row.payrollGroupId) + " · " + organizationName(row.organizationPartyId)
     const rows = Array.from(
-        searched(find(G).condition("payrollGroupId", "in", ids), term, ["groupName"])
+        searched(checkedFind(G).condition("payrollGroupId", "in", ids), term, ["groupName"])
             .orderBy("^groupName")
             .limit(choiceLimit)
             .list()
@@ -1397,14 +1397,14 @@ choiceSources.hoursGroups = (userScope, term, selected) => {
         rows.map(row => ({value: row.payrollGroupId, label: label(row)})),
         selected,
         id => ids.includes(id),
-        id => label(one(G, {payrollGroupId: id}) || {payrollGroupId: id})
+        id => label(checkedOne(G, {payrollGroupId: id}) || {payrollGroupId: id})
     )
 }
 choiceSources.payPeriods = (userScope, term, selected, p) => {
     const payrollGroupId = p?.payrollGroupId || null
     if (!payrollGroupId || !hoursGroupIds(userScope).includes(payrollGroupId)) return []
     const links = Array.from(
-        find("mantle.humanres.payroll.PayrollGroupPeriod").condition("payrollGroupId", payrollGroupId).list()
+        checkedFind("mantle.humanres.payroll.PayrollGroupPeriod").condition("payrollGroupId", payrollGroupId).list()
     )
     const periodIds = links.map(row => row.timePeriodId)
     if (!periodIds.length) return []

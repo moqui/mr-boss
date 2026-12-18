@@ -159,15 +159,18 @@ feature("the bulk changes take each project on its own: a manager set, one proje
     },
 })
 
-// Big-Reviews1 2.3: the manager rule is PROJECT_MANAGE (BOSS_PROJECT_MANAGER holds it, and ADMIN by seed), the money rule
-// Mantle's check#Money (TIME_ENTRY_RATE, never a client): a custom group granting them, not the BOSS group, changes the Projects
-// settings and sees the list's money; one with neither is refused both
-feature("a custom group with PROJECT_MANAGE and TIME_ENTRY_RATE, not BOSS_PROJECT_MANAGER, manages Projects and sees its money", {
+// A custom group can grant the manager screens and actions while retaining Mantle's independent money check.
+feature("a custom group with the manager grant and TIME_ENTRY_RATE manages Projects and sees its money", {
     allowMessageErrors: true,
     when() {
         sys(() => {
             if (ec.entity.find("moqui.security.UserGroup").condition("userGroupId", "BT_PRJ_MANAGERS").count()) return
             call("create#moqui.security.UserGroup", { userGroupId: "BT_PRJ_MANAGERS", description: "Spec project managers of a custom group" })
+            const artifactAuthzId = "BT_PRJ_MANAGERS"
+            call("create#moqui.security.ArtifactAuthz", { artifactAuthzId, userGroupId: "BT_PRJ_MANAGERS",
+                artifactGroupId: "BOSS_PROJECTS_MANAGERS", authzTypeEnumId: "AUTHZT_ALWAYS", authzActionEnumId: "AUTHZA_ALL" })
+            for (const entityFilterSetId of ["MANTLE_PROJECT_STAFF", "MANTLE_USER_ORG", "MANTLE_PRIVATE_CONTACT"])
+                call("create#moqui.security.ArtifactAuthzFilter", { artifactAuthzId, entityFilterSetId })
             for (const userPermissionId of ["PROJECT_MANAGE", "TIME_ENTRY_RATE"])
                 call("create#moqui.security.UserGroupPermission", { userGroupId: "BT_PRJ_MANAGERS", userPermissionId, fromDate: new Date(0) })
             for (const [first, username, groups] of [["Mona", "prj.custom", ["BOSS_USERS", "BOSS_PROJECT_TEAM", "BT_PRJ_MANAGERS"]],

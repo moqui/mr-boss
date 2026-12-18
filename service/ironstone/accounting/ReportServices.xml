@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="reports" from="ec.resource.script(module).execute('catalog', context).reports"/>
         </actions>
     </service>
-    <service verb="check" noun="ReportChoice" allow-remote="false">
+    <service verb="check" noun="ReportChoice" authz-action="view" allow-remote="false">
         <description>The report a quick options form opens, refused (REPORT_UNAVAILABLE) unless it is in the user's
             catalog.</description>
         <implements service="ironstone.accounting.AccessServices.define#Parameters"/>

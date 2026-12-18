@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="webBase" from="shared.webBase"/>
         </actions>
     </service>
-    <service verb="check" noun="Record" allow-remote="false">
+    <service verb="check" noun="Record" authz-action="view" allow-remote="false">
         <description>A record a People screen or mount was given: an employer or a person (People.js recordKinds; later phases
             add theirs). Answers its kind's name, a label and a short detail (a person's employers in the user's scope). Refuses
             a record that does not exist and one outside the scope alike (RECORD_UNAVAILABLE): an organization that is not an

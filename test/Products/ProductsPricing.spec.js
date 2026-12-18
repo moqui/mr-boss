@@ -533,7 +533,8 @@ feature("the client restriction survives composed price-editor grants and disabl
     then({access, boss, mantle}) {
         access.capabilities.read == false
         access.capabilities.priceEdit == false
-        boss.error.includes("authority")
+        // Project clients cannot even obtain the catalog context required by the write.
+        boss.error.includes("is not authorized for AT_SERVICE [ironstone.products.CatalogServices.")
         mantle.error.includes("authority")
     }
 })

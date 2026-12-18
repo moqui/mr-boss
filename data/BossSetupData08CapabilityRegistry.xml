@@ -135,7 +135,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Products -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_PRODUCTS" appName="Products" description="Catalog reader" scopeDependency="organization" sequenceNum="220"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PRODUCTS" userPermissionId="PRODUCT_CATALOG_VIEW" capabilityKindEnumId="CpkView"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" description="Products launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" description="Products launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" entityFilterSetId="MANTLE_PRICES"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS" artifactGroupId="BOSS_PRODUCTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" appName="Products" description="Catalog editor" scopeDependency="organization" sequenceNum="230"/>
@@ -466,6 +467,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_PROJECT_TEAM" appName="Projects" description="Project team (IronStone Projects): employees and contractors who do project work" scopeDependency="organization, project" sequenceNum="840"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PROJECT_TEAM" userPermissionId="SSH_GIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PROJECT_TEAM" artifactGroupId="BOSS_PROJECTS" description="Projects launcher" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PROJECT_TEAM" artifactGroupId="BOSS_PROJECTS" entityFilterSetId="MANTLE_PROJECT_STAFF"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PROJECT_TEAM" artifactGroupId="BOSS_PROJECTS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PROJECT_TEAM" artifactGroupId="BOSS_PROJECTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PROJECT_MANAGER" appName="Projects" description="Project managers (IronStone Projects): project, delivery and resource managers, and who bills the work" scopeDependency="organization, project" sequenceNum="850"/>

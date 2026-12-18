@@ -335,42 +335,42 @@ feature("catalog writes need the editor grant over the owner, and shared records
                 [
                     CATALOG + "store#Product",
                     {productId: "BOSS_PRD_OWN", productName: "Denied"},
-                    "Catalog editor authority is required"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     "mantle.product.CatalogRecordServices.transition#ProductStatus",
                     {productId: "BOSS_PRD_OWN", statusId: "PrdDiscontinued"},
-                    "Catalog edit authority is required"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     CATALOG + "store#CatalogRow",
                     {kind: "identifier", productId: "BOSS_PRD_OWN", productIdTypeEnumId: "PidtSku", idValue: "DENIED"},
-                    "is not available for this action"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     CATALOG + "store#ProductContent",
                     {productId: "BOSS_PRD_OWN", productContentTypeEnumId: "PcntDescription", contentText: "Denied"},
-                    "Catalog edit access is required"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     CATALOG + "clone#Product",
                     {baseProductId: "BOSS_PRD_OWN", productId: "DENIED_CLONE"},
-                    "Catalog editor authority is required"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     "mantle.product.CatalogRecordServices.delete#UnusedDraft",
                     {productId: "BOSS_PRD_DRAFT"},
-                    "Catalog edit authority is required"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     "ironstone.products.CategoryServices.store#Category",
                     {productCategoryId: "BOSS_PRD_CAT", categoryName: "Denied"},
-                    "Catalog editor authority over the owner is required"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     "ironstone.products.VariantServices.create#VariantProducts",
                     {productId: "BOSS_PRD_VIRT", selectedFeatureSets: []},
-                    "is not available for this action"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     CATALOG + "store#ProductPrice",
@@ -381,7 +381,7 @@ feature("catalog writes need the editor grant over the owner, and shared records
                         priceUomId: "USD",
                         price: 1
                     },
-                    "Sales-price authority is required"
+                    "is not authorized for AT_SERVICE"
                 ],
                 [
                     "mantle.product.ProductServices.store#ProductPackaging",
@@ -417,10 +417,10 @@ feature("catalog writes need the editor grant over the owner, and shared records
         editor.files.data.canUpload == true
         reader.files.data.visible == true
         reader.files.data.canUpload == false
-        reader.upload.includes("You may not add files")
+        reader.upload.includes("is not authorized for AT_XML_SCREEN_TRANS")
         reader.commons.includes("You may not add files")
         editor.stage == ""
-        reader.stage.includes("needs its own edit authority")
+        reader.stage.includes("is not authorized for AT_SERVICE")
         reader.writes == ""
     }
 })

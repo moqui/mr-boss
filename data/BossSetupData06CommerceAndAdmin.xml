@@ -31,6 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
         mutators or the /mantle REST paths (impl-commerce §2, F9). -->
     <artifactGroups artifactGroupId="BOSS_COMMERCE" description="IronStone Commerce App (via root screen)">
         <artifacts artifactName="ironstone\.commerce\..*" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <!-- Shared merchandising mounts ask only for the caller's own Products capabilities and organizations. -->
+        <artifacts artifactName="ironstone.products.CatalogServices.get#CatalogAccess" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_COMMERCE_ROOT" userGroupId="BOSS_COMMERCE" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
@@ -360,7 +362,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_ADM_OPERATIONS_DENY" userGroupId="BOSS_ADMIN"
                 authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_ADM_OPERATIONS_READ" userGroupId="BOSS_ADMIN_READ"
-                authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+                authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_ADM_OPERATIONS_OPERATIONS" userGroupId="BOSS_ADMIN_OPERATIONS"

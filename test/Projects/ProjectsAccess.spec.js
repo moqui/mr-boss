@@ -525,6 +525,8 @@ feature("a client writes only its own: its request, file, message, reply and gat
         }
         // outside its own services a client writes no Mantle record, even through a Mantle service
         const mantle = as(SHELDON, () => ({
+            request: underProjects(() => service("mantle.request.RequestServices.create#Request",
+                { requestName: "ZQW-REFUSED", rootWorkEffortId: "ACME" })),
             event: service("create#mantle.party.communication.CommunicationEvent", { communicationEventTypeId: "Message", fromPartyId: SHELDON_ID, subject: "ZQW-REFUSED" }),
             message: service("mantle.party.CommunicationServices.create#Message", { toPartyIdList: [JOHN_ID], subject: "ZQW-REFUSED", body: "x" }),
             workItem: service("update#mantle.work.effort.WorkEffort", { workEffortId: "ACME-1", workEffortName: "ZQW-REFUSED" }),
@@ -536,6 +538,8 @@ feature("a client writes only its own: its request, file, message, reply and gat
             gate: service(CLIENT + "decide#ClientGate", { workEffortId: "ACME-MS-1", decision: "approve" }),
         })))
         const refused = {
+            directViews: as(SHELDON, () => ["mantle.record.RecordContent", "mantle.request.Request", "mantle.work.effort.WorkEffort"]
+                .filter(entity => ec.artifactExecution.isPermittedOwn(entity, "AT_ENTITY", "AUTHZA_VIEW", "BOSS_PROJECTS_CLIENT_ORIGINAL"))),
             accepted: Object.entries(tried).filter(([name, found]) => !refusedHit(found)).map(([name]) => name)
                 .concat(Object.entries(mantle).filter(([name, out]) => out._errors == "").map(([name]) => "mantle " + name))
                 .concat(Object.entries(internal).filter(([name, out]) => out._errors == "").map(([name]) => "internal " + name)),
@@ -595,9 +599,13 @@ feature("a client writes only its own: its request, file, message, reply and gat
         taken.gate = one("mantle.approval.Approval", { approvalId: "BOSS_DEMO_ACME_AP1" })
         taken.gateDecision = one("mantle.approval.ApprovalDecision", { approvalId: "BOSS_DEMO_ACME_AP1" })
         taken.milestoneStatus = one("mantle.work.effort.WorkEffort", { workEffortId: "ACME-MS-1" }).statusId
+        const errors = [taken.raised, taken.more, taken.sent, taken.replied, taken.approved]
+            .filter(result => result?.refused).map(result => result.errors || String(result.status))
+        if (errors.length) throw new Error(errors.join("\n"))
         return { refused, taken }
     },
     then({ refused, taken }) {
+        refused.directViews == []
         refused.accepted == []
         refused.statusRefused
         refused.itemStatus

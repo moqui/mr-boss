@@ -1,7 +1,7 @@
 // Warehouse access (impl-warehouse §2, §4, P1): one feature per access rule, each run once with artifact authorization
 // on. Who may open Warehouse, the capabilities its groups' Mantle permissions give, the facility scope from the root
 // grants' organization filters and what may not widen it, another organization's records refused like missing ones, a
-// write refused for its permission, the Mantle entry points and REST stock paths reached only through the screens (F3),
+// write refused for its permission, the distinct writer and REST stock grants (F3),
 // and the record links of a Warehouse-only user. Each area's lists and screens are checked by that area's spec; the walks
 // of every route and user are test/acceptance/Warehouse/WarehouseAccessWalk.
 const lib = ec.resource.script("component://mr-boss/test/Warehouse/WarehouseSpecLib.js")
@@ -324,15 +324,18 @@ feature("a write is refused for its permission: the reader may not move stock th
     }
 })
 
-// F3: the Warehouse groups reach Mantle's guarded stock entry points only through the app's screens, and no Mantle REST
-// stock mutator at all
-feature("the Mantle stock entry points and REST mutators are not authorized for a Warehouse user alone (F3)", {
+// An exact facility writer grant does not extend to the reader, the generic move service or stock REST routes.
+feature("facility editors have a direct grant and Warehouse alone cannot mutate stock through REST", {
     when() {
         const problems = []
         asUser("warehouse.move", () => problems.push(...outcome("a direct move#Stock",
             refusal(task + "move#Stock", {operationKey: "wa-f3-1", assetId: ids.assetId, toLocationSeqId: "0701"}),
             "is not authorized")))
-        asUser("warehouse.facility", () => problems.push(...outcome("a direct store#Facility",
+        asUser("warehouse.facility", () => {
+            if (!ec.artifactExecution.isPermittedOwn("mantle.facility.FacilityServices.store#Facility", "AT_SERVICE", "AUTHZA_UPDATE"))
+                problems.push("the facility editor lacks its service grant")
+        })
+        asUser("warehouse.read", () => problems.push(...outcome("a direct store#Facility",
             refusal("mantle.facility.FacilityServices.store#Facility", {facilityId: ids.facilityId, facilityName: "x"}),
             "is not authorized")))
         asUser("warehouse.admin", () => {

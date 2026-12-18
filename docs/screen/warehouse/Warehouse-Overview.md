@@ -1,15 +1,14 @@
 ## Warehouse Overview
 
 Warehouse is where stock is received, inspected, put away, counted, moved, picked, packed and shipped, and where
-customer and supplier returns are handled physically. Every list and action works in the facilities of the
-organizations you belong to, for a Warehouse administrator too; only a system administrator works in the facilities of
-every organization.
+customer and supplier returns are handled physically. You work in your organizations’ facilities. A facility without
+an owner uses the nearest parent with an owner. Warehouse administrators can work across organizations until they
+select one.
 
 ### The facility you work in
 
-The facility picker at the top of Home chooses the facility you work in. It is kept as your preference and most
-screens start from it, but it never widens what you may see: you choose only among your own facilities. If you belong to
-no organization that owns a facility, Home says so and an administrator has to add you to one.
+The facility picker at the top of Home remembers your choice. Most screens start there. You can only choose a
+facility you can access. If Home lists no facilities, ask an administrator to check your organization membership.
 
 ### Home
 

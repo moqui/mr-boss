@@ -15,7 +15,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 // a site's state as its word (PublicSite.statusId)
 const words = () => ec.resource.script("component://mr-mantle/service/mantle/public/PublicWords.js")
-const {find, one, rows, denied, call} = lib
+const {checkedFind, checkedOne, find, one, rows, denied, call} = lib
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
@@ -37,7 +37,6 @@ const capabilityPermissions = {
     themeEdit: "COMMERCE_THEME_EDIT",
     themeCode: "COMMERCE_THEME_CODE",
     themePublish: "COMMERCE_THEME_PUBLISH",
-    orderView: "COMMERCE_ORDER_VIEW",
     recovery: "COMMERCE_RECOVERY",
     promotionEdit: "COMMERCE_PROMOTION_EDIT",
     channelOperate: "COMMERCE_CHANNEL_OPERATE",
@@ -87,6 +86,14 @@ function staffStoreIds(partyId) {
     return ids.length ? Array.from(new Set(ids)) : null
 }
 
+function setStoreFilter(ids) {
+    const ctx = ec.user.context
+    if (ids) ctx.commerceStoreIds = ids
+    else delete ctx.commerceStoreIds
+    ctx.commerceStoreUserId = ec.user.userId
+    ctx.commerceStaffSelection = JSON.stringify(ids)
+}
+
 // The scope of the current user: their organizations (the owners of the stores they may work; null for every
 // organization), the stores a store-limited staff member is limited to (null for none), and their capabilities. The owners
 // are filterOrgIds kept to the organizations the user belongs to, as Customer Service; the administrator works in the
@@ -105,10 +112,18 @@ function scope() {
           ? filterIds
           : memberIds
     const partyId = ec.user.userAccount?.partyId || null
+    const storeLimit = grants.read && !grants.systemAdmin ? staffStoreIds(partyId) : null
+    // A direct call need not pass through the Commerce root. Refresh our own selection on a
+    // login or assignment change, while preserving a narrower filter set by the caller.
+    const ctx = ec.user.context
+    const previous = ctx.commerceStoreIds
+    if (grants.read && (previous == null || (ctx.commerceStoreUserId && ctx.commerceStoreUserId !== ec.user.userId) ||
+            ctx.commerceStaffSelection === JSON.stringify(Array.from(previous)))) setStoreFilter(storeLimit)
     const capabilities = {read: grants.read}
     for (const [name, permission] of Object.entries(capabilityPermissions))
         capabilities[name] = grants.read && access.has(permission)
     for (const [name, area] of Object.entries(areas)) capabilities[name] = areaGrant(grants, area)
+    capabilities.orderView = capabilities.orders && !ec.user.isPermissionWithheld("COMMERCE_ORDER_VIEW")
     return {
         read: grants.read,
         unrestricted: grants.unrestricted,
@@ -119,7 +134,7 @@ function scope() {
               ? organization.activeOrgId
               : null,
         ownerIds,
-        storeLimit: grants.read && !grants.systemAdmin ? staffStoreIds(partyId) : null,
+        storeLimit,
         partyId,
         capabilities
     }
@@ -144,7 +159,7 @@ function vendorIds(userScope) {
 // The stores the user works, in the query: the user's organizations' stores, and for a store-limited staff member only
 // theirs. ProductStore has no status (F9), so every store of the organization is listed.
 function storeFind(userScope) {
-    let query = find("mantle.product.store.ProductStore")
+    let query = checkedFind("mantle.product.store.ProductStore")
     if (userScope.ownerIds) query = query.condition("organizationPartyId", "in", userScope.ownerIds)
     if (userScope.storeLimit) query = query.condition("productStoreId", "in", userScope.storeLimit)
     return query
@@ -152,7 +167,7 @@ function storeFind(userScope) {
 // A store the user works, or null: it exists, its organization is one of theirs, and it is one of a store-limited staff
 // member's stores.
 function storeIn(userScope, productStoreId) {
-    const store = productStoreId ? one("mantle.product.store.ProductStore", {productStoreId}) : null
+    const store = productStoreId ? checkedOne("mantle.product.store.ProductStore", {productStoreId}) : null
     if (!store || !owns(userScope, store.organizationPartyId)) return null
     if (userScope.storeLimit && !userScope.storeLimit.includes(productStoreId)) return null
     return store
@@ -181,13 +196,13 @@ function storeOptions(userScope, term, limit) {
 // organization, not someone's private contact, whose owner is one of the user's organizations or shared (_NA_). A
 // store-limited staff member reaches only a customer with an order in their stores.
 function customerOf(userScope, partyId) {
-    const party = partyId ? one("mantle.party.Party", {partyId}) : null
+    const party = partyId ? checkedOne("mantle.party.Party", {partyId}) : null
     if (!party || party.disabled === "Y") return null
     if (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId) return null
     if (!hasRole(partyId, "Customer") || isInternal(partyId)) return null
     if (party.ownerPartyId !== "_NA_" && !owns(userScope, party.ownerPartyId)) return null
     if (userScope.storeLimit) {
-        const orders = find("mantle.order.OrderHeaderAndPart")
+        const orders = checkedFind("mantle.order.OrderHeaderAndPart")
             .condition("customerPartyId", partyId)
             .condition("productStoreId", "in", userScope.storeLimit)
             .count()
@@ -266,7 +281,7 @@ function sharedContext(p) {
 // ===== record kinds =====
 // A store: its organization and itself.
 function readStore(productStoreId) {
-    const store = one("mantle.product.store.ProductStore", {productStoreId})
+    const store = checkedOne("mantle.product.store.ProductStore", {productStoreId})
     if (!store) return null
     return {
         owners: [store.organizationPartyId],
@@ -281,6 +296,7 @@ function readSite(siteId) {
     const site = one("mantle.public.PublicSite", {siteId})
     if (!site) return null
     const mounts = rows("mantle.public.PublicSiteApp", {siteId}).filter(mount => mount.targetId)
+    // Determine all mounts first. Filtering out a hidden store here could make the site appear to be in scope.
     const stores = mounts
         .filter(mount => mount.appCode === "shop" && one("mantle.product.store.ProductStore", {productStoreId: mount.targetId}))
         .map(mount => mount.targetId)
@@ -297,7 +313,7 @@ function readSite(siteId) {
 }
 // A store's order (open: a cart): its vendors and its store. An order of no store is not Commerce's.
 function readStoreOrder(orderId, cart) {
-    const order = one("mantle.order.OrderHeader", {orderId})
+    const order = checkedOne("mantle.order.OrderHeader", {orderId})
     if (!order || !order.productStoreId || (order.statusId === "OrderOpen") !== cart) return null
     const parts = rows("mantle.order.OrderPart", {orderId})
     const customerIds = Array.from(new Set(parts.map(part => part.customerPartyId).filter(Boolean)))
@@ -310,7 +326,7 @@ function readStoreOrder(orderId, cart) {
 }
 // A customer, checked by customerOf.
 function readCustomer(partyId) {
-    const party = one("mantle.party.Party", {partyId})
+    const party = checkedOne("mantle.party.Party", {partyId})
     if (!party || !hasRole(partyId, "Customer") || isInternal(partyId)) return null
     return {owners: [], stores: [], customer: partyId, label: partyName(partyId), detail: party.pseudoId || ""}
 }
@@ -494,7 +510,7 @@ const choiceSources = {
     // stores), by name or id, each checked by customerOf
     customers: (userScope, term, selected) => {
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.party.PartyDetailAndRole", {roleTypeId: "Customer"})
+        let query = checkedFind("mantle.party.PartyDetailAndRole", {roleTypeId: "Customer"})
         if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", ["_NA_"].concat(userScope.ownerIds))
         if (term)
             query = query.condition(
@@ -591,7 +607,7 @@ const choiceSources = {
                 rows("mantle.product.store.ProductStoreProduct", {productStoreId: mount.targetId, productId: selected})
                     .some(row => lib.active(row) && row.publicationKindEnumId !== "PspkExcluded")
             ) {
-                const product = one("mantle.product.Product", {productId: selected})
+                const product = checkedOne("mantle.product.Product", {productId: selected})
                 if (product) options.push({value: selected, label: (product.productName || selected) + " (" + selected + ")"})
             }
             return options
@@ -692,8 +708,7 @@ function setupStoreScope() {
         ec.logger.error("Commerce store scope of user " + ec.user.userId + " not read, the store filter sees nothing: " + error)
         storeIds = ["_NA_"]
     }
-    if (storeIds) ec.user.context.commerceStoreIds = storeIds
-    else delete ec.user.context.commerceStoreIds
+    setStoreFilter(storeIds)
     return {storeLimited: !!storeIds}
 }
 
@@ -729,7 +744,7 @@ Object.assign(recordKinds.customer, {destination: "Customers/Customer360?custome
 // the palette's store orders and carts: by id or name, of the user's stores only (in the query), each checked again
 const orderSearch = cart => (userScope, condition) => {
     const storeIds = Array.from(storeFind(userScope).selectField("productStoreId").list()).map(row => row.productStoreId)
-    let query = find("mantle.order.OrderHeader")
+    let query = checkedFind("mantle.order.OrderHeader")
         .condition("productStoreId", "in", storeIds)
         .condition(condition(["orderId", "orderName"]))
         .selectField("orderId")

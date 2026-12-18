@@ -55,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="ironstone\.sales\..*" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_SALES_ROOT" userGroupId="BOSS_SALES" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -70,10 +71,12 @@ along with this software (see the LICENSE.md file). If not, see
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_SAL_REPORTS_MANAGER" userGroupId="BOSS_SALES_MANAGER" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_SAL_REPORTS_READ" userGroupId="BOSS_SALES_READ" authzTypeEnumId="AUTHZT_ALWAYS"
-                authzActionEnumId="AUTHZA_ALL">
+                authzActionEnumId="AUTHZA_VIEW">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -154,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES_ADMIN" userPermissionId="SALES_CONFIGURE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_SALES" appName="Sales" description="Sales app users (the launcher)" scopeDependency="organization" sequenceNum="1510"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" description="Sales launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" entityFilterSetId="MANTLE_SALES"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_SALES" artifactGroupId="BOSS_SALES" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_SALES" userPermissionId="SALES_VIEW" capabilityKindEnumId="CpkView"/>
@@ -199,6 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_SAL_MERGE_MANAGER" userGroupId="BOSS_SALES_MANAGER" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -215,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_SAL_SETTINGS_MANAGER" userGroupId="BOSS_SALES_MANAGER" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -252,10 +258,12 @@ along with this software (see the LICENSE.md file). If not, see
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_SAL_LOG_CALL_SALES" userGroupId="BOSS_SALES" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_SAL_LOG_CALL_ADMIN" userGroupId="BOSS_SALES_ADMIN" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -327,9 +335,11 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.sales\.OpportunityServices\.(find|create|move|close)#Opportunit(y|ies)" artifactTypeEnumId="AT_SERVICE"
                 nameIsPattern="Y" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_SAL_ASSIST_TOOLS_SALES" userGroupId="BOSS_SALES" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_SAL_ASSIST_TOOLS_ADMIN" userGroupId="BOSS_SALES_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -378,6 +388,7 @@ along with this software (see the LICENSE.md file). If not, see
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_SAL_APPROVALS_APPROVER" userGroupId="BOSS_SALES_APPROVE" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -399,9 +410,11 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.order\.SalesApprovalServices\.preview#Quote" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.order\.SalesQuoteIssueServices\.send#Quote" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_SAL_QUOTE_TOOLS_SALES" userGroupId="BOSS_SALES" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_SAL_QUOTE_TOOLS_ADMIN" userGroupId="BOSS_SALES_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -431,9 +444,11 @@ along with this software (see the LICENSE.md file). If not, see
     <artifactGroups artifactGroupId="BOSS_SAL_WORK_SUMMARY" description="Sales: the work counts Insights' attention reads">
         <artifacts artifactName="mantle\.order\.SalesOrderServices\.get#SalesWorkSummary" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_SAL_WORK_SUMMARY_SALES" userGroupId="BOSS_SALES" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_SAL_WORK_SUMMARY_ADMIN" userGroupId="BOSS_SALES_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -476,14 +491,17 @@ along with this software (see the LICENSE.md file). If not, see
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_SAL_CHANGES_OPERATOR" userGroupId="BOSS_SALES_CHANGE" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_SAL_CHANGES_APPROVER" userGroupId="BOSS_SALES_APPROVE" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_SAL_CHANGES_MANAGER" userGroupId="BOSS_SALES_MANAGER" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_SALES"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>

@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
             // a client contact (impl-projects.md P10b): no moves, follow, clone or print, and the hours only when the project shares them
             clientView = !!clientUser
             hoursShown = !clientView || Array.from(ec.user.context.clientShareHoursProjectIds || []).includes(workEffortId)
-            isProjectsManager = ec.user.hasPermission('PROJECT_MANAGE')
+            isProjectsManager = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager()
             primaryAction = canManage ? header.primaryAction : null
             // the other moves of the flow, in the More menu
             moveIds = canManage ? Array.from(header.otherMoves || []).map((move) => move.statusId) : []

@@ -377,4 +377,15 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
+    <!-- get#Settings explains the instance limits to every reader. Its organization defaults have a
+         distinct view grant so that a read-only custom group can inspect them without changing them. -->
+    <artifactGroups artifactGroupId="BOSS_INS_DEFAULTS" description="Inspect and change the organization's Insights defaults">
+        <artifacts artifactName="ironstone.insights.ContextServices.view#Defaults" artifactTypeEnumId="AT_SERVICE" inheritAuthz="N"/>
+        <artifacts artifactName="ironstone.insights.ContextServices.store#Settings" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <authz artifactAuthzId="BOSS_INS_DEFAULTS_DENY" userGroupId="BOSS_INSIGHTS" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
+        <authz artifactAuthzId="BOSS_INS_DEFAULTS_ADMIN" userGroupId="BOSS_INSIGHTS_ADMIN" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
 </entity-facade-xml>

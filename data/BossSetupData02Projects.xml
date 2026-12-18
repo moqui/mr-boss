@@ -200,12 +200,15 @@ along with this software (see the LICENSE.md file). If not, see
     <artifactGroups artifactGroupId="BOSS_PROJECTS" authorizationArea="PROJECTS" description="IronStone Projects App (via root screen)">
         <artifacts artifactName="component://mr-boss/screen/Projects.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PROJECTS_ADMIN" userGroupId="ADMIN" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PROJECT_STAFF"/>
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_PROJECTS_MANAGER" userGroupId="BOSS_PROJECT_MANAGER" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PROJECT_STAFF"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_PROJECTS_TEAM" userGroupId="BOSS_PROJECT_TEAM" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PROJECT_STAFF"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <!-- the client contacts: the client filter set in place of the organization filter (design-projects.md §1.1) -->
@@ -213,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="BOSS_PROJECT_CLIENT"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_PROJECTS_APPADMIN" userGroupId="BOSS_PROJECTS_ADMIN" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PROJECT_STAFF"/>
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/><filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_PROJECTS_MANAGERS" description="IronStone Projects screens for managers only">
@@ -226,6 +230,13 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the reports of money and of people's load (design-projects.md §11: managers) -->
         <artifacts artifactName="component://mr-boss/screen/Projects/Reports/Profitability.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
         <artifacts artifactName="component://mr-boss/screen/Projects/Reports/Utilization.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y"/>
+        <!-- ProjectDetail and the shared request screen are also open to team members. Protect the manager
+             actions there and their services, including requests from other screens. -->
+        <artifacts artifactName="component://mr-boss/screen/Projects/Projects/ProjectDetail.xml/cloneProject" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"/>
+        <artifacts artifactName="component://mr-boss/screen/Projects/Projects/ProjectDetail.xml/saveAsTemplate" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"/>
+        <artifacts artifactName="ironstone.projects.ProjectServices.create#NewProject" artifactTypeEnumId="AT_SERVICE" inheritAuthz="N"/>
+        <artifacts artifactName="ironstone.projects.ProjectServices.save#ProjectAsTemplate" artifactTypeEnumId="AT_SERVICE" inheritAuthz="N"/>
+        <artifacts artifactName="ironstone.projects.ProjectRequestServices.convert#RequestToNewProject" artifactTypeEnumId="AT_SERVICE" inheritAuthz="N"/>
         <authz artifactAuthzId="BOSS_PROJECTS_MANAGERS_TEAM" userGroupId="BOSS_PROJECT_TEAM" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_PROJECTS_MANAGERS_CLIENT" userGroupId="BOSS_PROJECT_CLIENT" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
     </artifactGroups>
@@ -315,10 +326,25 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <!-- and no write of a Mantle record at all, whatever the screen or service (P10b narrows it for the client's own writes) -->
     <artifactGroups artifactGroupId="BOSS_PROJECTS_CLIENT_WRITES" description="Mantle records the client contacts may not create, change or delete">
-        <artifacts artifactName="mantle\..*" artifactTypeEnumId="AT_ENTITY" nameIsPattern="Y" inheritAuthz="Y"/>
-        <authz artifactAuthzId="BOSS_PROJECTS_CLIENT_CREATE" userGroupId="BOSS_PROJECT_CLIENT" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_CREATE"/>
-        <authz artifactAuthzId="BOSS_PROJECTS_CLIENT_UPDATE" userGroupId="BOSS_PROJECT_CLIENT" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_UPDATE"/>
+        <artifacts artifactName="mantle\..*" artifactTypeEnumId="AT_ENTITY" nameIsPattern="Y" inheritAuthz="N"/>
+        <authz artifactAuthzId="BOSS_PROJECTS_CLIENT_CREATE" userGroupId="BOSS_PROJECT_CLIENT" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_CREATE"
+               authzServiceName="ironstone.client.ClientServices.check#ClientWrite"/>
+        <authz artifactAuthzId="BOSS_PROJECTS_CLIENT_UPDATE" userGroupId="BOSS_PROJECT_CLIENT" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_UPDATE"
+               authzServiceName="ironstone.client.ClientServices.check#ClientWrite"/>
         <authz artifactAuthzId="BOSS_PROJECTS_CLIENT_DELETE" userGroupId="BOSS_PROJECT_CLIENT" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_DELETE"/>
+    </artifactGroups>
+    <!-- A non-inheritable update does not also authorize the entity rule's read of the original row.
+         Restrict that read to the guarded update of the same entity. Other reads keep their own grants. -->
+    <artifactGroups artifactGroupId="BOSS_PROJECTS_CLIENT_ORIGINAL" description="Original values for guarded client writes">
+        <artifacts artifactName="mantle.request.Request" artifactTypeEnumId="AT_ENTITY" inheritAuthz="N"
+                filterMap="ec.resource.script('component://mr-boss/service/ironstone/client/ClientWrite.js').beforeUpdate('mantle.request.Request')"/>
+        <artifacts artifactName="mantle.work.effort.WorkEffort" artifactTypeEnumId="AT_ENTITY" inheritAuthz="N"
+                filterMap="ec.resource.script('component://mr-boss/service/ironstone/client/ClientWrite.js').beforeUpdate('mantle.work.effort.WorkEffort')"/>
+        <authz artifactAuthzId="BOSS_PROJECTS_CLIENT_ORIGINAL" userGroupId="BOSS_PROJECT_CLIENT" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"
+               authzServiceName="ironstone.client.ClientServices.check#ClientWrite">
+            <filters entityFilterSetId="BOSS_PROJECT_CLIENT"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
     </artifactGroups>
     <!-- Commons and Comms are denied the client contacts (design-projects.md §1.1, §16): Projects and the public pages are their
         whole BOSS, the tray's tabs being Commons and Comms screens. A client contact holds no BOSS_USERS, so these denies are a

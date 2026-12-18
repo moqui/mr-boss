@@ -57,7 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
             isRaiser = !!access.isRaiser
             isAssignee = !!access.isAssignee
             isParty = !!access.isParty
-            const projects = ec.user.isInGroup('BOSS_PROJECT_TEAM') || ec.user.hasPermission('PROJECT_MANAGE')
+            const projects = !ec.user.hasPermission('PROJECT_CLIENT') && ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js')
+                    .rootGrants('component://mr-boss/screen/Projects.xml').read
             if (request.rootWorkEffortId) {
                 const projectAccess = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: request.rootWorkEffortId,
                     need: 'none'}).call() || {}
@@ -114,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             const lists = ['new', 'assigned', 'review', 'accepted', 'progress', 'mine', 'closed', 'all']
-            const isManager = ec.user.hasPermission('PROJECT_MANAGE')
+            const isManager = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager()
             if (!lists.includes(list)) list = isManager ? 'new' : 'assigned'
             rowList = []; rowCount = 0; pageMaxIndex = 0; pageRangeLow = 0; pageRangeHigh = 0
             counts = {}
@@ -735,7 +736,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const access = ec.service.sync().name('ironstone.projects.ProjectRequestServices.get#ProjectRequestAccess').parameters({requestId: requestId, need: 'triage'}).call() || {}
             if (ec.message.hasError()) return
-            if (!ec.user.hasPermission('PROJECT_MANAGE')) { ec.message.addError(ec.l10n.localize('Only project managers make projects')); return }
+            if (!ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager()) { ec.message.addError(ec.l10n.localize('Only project managers make projects')); return }
             // a support case is never converted to a project (Mantle's convert#RequestToProject refuses it, REQUEST_IS_CASE):
             // refused before the project is made, so none is left behind
             if (ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js').isCase(requestId)) {
@@ -812,7 +813,7 @@ along with this software (see the LICENSE.md file). If not, see
                 stageStatusIds: ['ReqDraft', 'ReqSubmitted', 'ReqReviewed', 'ReqInProgress', 'ReqCompleted'], allowedStatusIds: allowed,
                 workList: workList, workDoneCount: doneCount, itemList: requestItems.map((row) => row.getMap()), itemsShown: itemsShown,
                 channelLabel: channel, customerOutside: customerOutside, noteList: notes,
-                canConvert: canTriage && open && (ec.user.hasPermission('PROJECT_MANAGE')),
+                canConvert: canTriage && open && ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager(),
                 projectName: project ? (project.workEffortName || project.workEffortId) : ''}
         ]]></script></actions>
     </service>

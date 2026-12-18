@@ -1,0 +1,1157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<entity-facade-xml type="seed-initial">
+    <!-- The launcher grants navigation. These operations have their own decision, even when invoked
+         directly. A separately delegated permission is evaluated by the launcher policy. An
+         ordinary inherited allow carries the row filters and remains subject to more specific denials. -->
+    <artifactGroups artifactGroupId="BOSS_SVC_ACCOUNTING_ADMIN">
+        <artifacts artifactName="mantle.ledger.SetupServices.store#Preferences" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.SetupServices.store#PostingDefault" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.SetupServices.clone#Preferences" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.SetupServices.store#SettlementTerm" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.SetupServices.store#SetupRun" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.SetupServices.activate#Accounting" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.CurrencyServices.store#Rate" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.CurrencyServices.store#Currency" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.CurrencyServices.import#Rates" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_ACCOUNTING_ADMIN_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_ACCOUNTING_ADMIN_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_ACCOUNTING_GL_POST">
+        <artifacts artifactName="mantle.ledger.JournalServices.store#DraftEntry" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.JournalServices.store#DraftLine" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.JournalServices.delete#DraftLine" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.JournalServices.delete#DraftEntry" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.JournalServices.move#DraftLine" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.JournalServices.post#Entry" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.JournalServices.reverse#Entry" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_ACCOUNTING_GL_POST_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_ACCOUNTING_GL_POST_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_ACCOUNTING_GL_POST_2" userGroupId="BOSS_ACCOUNTING_GL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_BANK_RECONCILE">
+        <artifacts artifactName="mantle.account.ReconciliationServices.reconcile#BankLine" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.ReconciliationServices.preview#CsvStatement" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.ReconciliationServices.review#StatementImport" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.ReconciliationServices.commit#StatementImport" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.ReconciliationServices.create#Reconciliation" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.ReconciliationServices.store#Reconciliation" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.ReconciliationServices.finish#Reconciliation" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.ReconciliationServices.store#Rule" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_BANK_RECONCILE_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_BANK_RECONCILE_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_BANK_RECONCILE_2" userGroupId="BOSS_ACCOUNTING_TREASURY" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_BUDGET_EDIT">
+        <artifacts artifactName="mantle.other.BudgetServices.create#Budget" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.BudgetServices.store#BudgetItem" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.BudgetServices.store#BudgetItemsSubPeriods" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.BudgetServices.store#BudgetItemDetail" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.BudgetServices.store#BudgetItemDetailsSubPeriods" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.BudgetServices.revise#Budget" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.BudgetServices.update#Budget" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.BudgetServices.store#BudgetParty" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_BUDGET_EDIT_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_BUDGET_EDIT_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_BUDGET_EDIT_2" userGroupId="BOSS_ACCOUNTING_GL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_FISCAL_CLOSE">
+        <artifacts artifactName="mantle.ledger.CloseServices.close#Period" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.CloseServices.close#Year" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_FISCAL_CLOSE_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_FISCAL_CLOSE_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_FISCAL_CLOSE_2" userGroupId="BOSS_ACCOUNTING_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_FISCAL_REOPEN">
+        <artifacts artifactName="mantle.ledger.CloseServices.reopen#Period" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_FISCAL_REOPEN_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_FISCAL_REOPEN_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_INVOICE_HOLD">
+        <artifacts artifactName="mantle.account.InvoiceServices.hold#Invoice" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_INVOICE_HOLD_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_INVOICE_HOLD_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_INVOICE_HOLD_2" userGroupId="BOSS_ACCOUNTING_AP" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_INVOICE_HOLD_3" userGroupId="BOSS_ACCOUNTING_PAYROLL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_INVOICE_MATCH">
+        <artifacts artifactName="mantle.account.InvoiceMatchServices.apply#InvoiceMatch" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.InvoiceMatchServices.unapply#InvoiceMatch" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_INVOICE_MATCH_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_INVOICE_MATCH_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_INVOICE_MATCH_2" userGroupId="BOSS_ACCOUNTING_AP" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_INVOICE_MATCH_3" userGroupId="BOSS_ACCOUNTING_MATCH" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PAYABLE_IMPORT">
+        <artifacts artifactName="mantle.account.InvoiceServices.import#Bill" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PAYABLE_IMPORT_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYABLE_IMPORT_1" userGroupId="BOSS_PURCHASING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYABLE_IMPORT_2" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYABLE_IMPORT_3" userGroupId="BOSS_ACCOUNTING_AP" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYABLE_IMPORT_4" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYABLE_IMPORT_5" userGroupId="BOSS_PURCHASING_BUYER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PAYMENT_EDIT">
+        <artifacts artifactName="mantle.account.PaymentServices.create#PaymentDraft" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.PaymentServices.store#PaymentDraft" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PAYMENT_EDIT_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYMENT_EDIT_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYMENT_EDIT_2" userGroupId="BOSS_ACCOUNTING_PAYROLL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYMENT_EDIT_3" userGroupId="BOSS_ACCOUNTING_TREASURY" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PAYMENT_RUN_APPROVE">
+        <artifacts artifactName="mantle.account.PaymentRunServices.approve#Run" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PAYMENT_RUN_APPROVE_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYMENT_RUN_APPROVE_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYMENT_RUN_APPROVE_2" userGroupId="BOSS_ACCOUNTING_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYMENT_RUN_APPROVE_3" userGroupId="BOSS_ACCOUNTING_PAYROLL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_TAX_STATEMENT_EDIT">
+        <artifacts artifactName="mantle.other.TaxServices.create#SalesTaxStatement" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.TaxServices.run#Vendor1099Statements" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.TaxServices.export#Statement" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.TaxServices.create#TaxStatement" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.other.TaxServices.delete#TaxStatement" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_TAX_STATEMENT_EDIT_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_TAX_STATEMENT_EDIT_1" userGroupId="BOSS_ACCOUNTING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+        <authz artifactAuthzId="SVC_TAX_STATEMENT_EDIT_2" userGroupId="BOSS_ACCOUNTING_TAX" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_NO_PAYROLL"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_SHIPPING_CARRIER_EDIT">
+        <artifacts artifactName="mantle.shipment.carrier.CarrierSetupServices.store#CarrierShipmentMethod" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.shipment.carrier.CarrierSetupServices.store#ShippingGatewayCarrier" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_SHIPPING_CARRIER_EDIT_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPPING_CARRIER_EDIT_1" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_FACILITY_EDIT">
+        <artifacts artifactName="mantle.facility.FacilityServices.store#Facility" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.facility.FacilityServices.store#FacilityFeature" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.facility.FacilityServices.store#FacilityLocation" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.facility.FacilityServices.store#FacilityLocationType" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.facility.FacilityServices.close#FacilityLocation" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.facility.FacilityServices.reopen#FacilityLocation" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_FACILITY_EDIT_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_FACILITY_EDIT_1" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_FACILITY_EDIT_2" userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_FACILITY_EDIT_3" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_FACILITY_EDIT_4" userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE">
+        <artifacts artifactName="mantle.facility.WarehousePolicyServices.store#TrackingPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.facility.WarehousePolicyServices.store#OperationPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.facility.WarehousePolicyServices.store#ReservationPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_MANAGE_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_MANAGE_1" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_MANAGE_2" userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_MANAGE_3" userGroupId="BOSS_WAREHOUSE_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_SHIPMENT_PICK">
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.pick#ShipmentStock" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.record#ShortPick" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_SHIPMENT_PICK_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_PICK_1" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_PICK_2" userGroupId="BOSS_WAREHOUSE_PICK" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_SHIPMENT_PACK">
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.pack#ShipmentStock" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.pack#ShipmentAssembly" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.edit#ShipmentPackage" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.complete#Pack" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_SHIPMENT_PACK_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_PACK_1" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_PACK_2" userGroupId="BOSS_WAREHOUSE_PACK" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_SHIPMENT_SHIP">
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.ship#OutgoingShipment" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_SHIPMENT_SHIP_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_SHIP_1" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_SHIP_2" userGroupId="BOSS_WAREHOUSE_SHIP" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_SHIP_3" userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_SHIPMENT_UNSHIP">
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.unship#Shipment" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_SHIPMENT_UNSHIP_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_UNSHIP_1" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_UNSHIP_2" userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_QUALITY_TEMPLATE_EDIT">
+        <artifacts artifactName="mantle.product.QualityServices.store#InspectionTemplate" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_QUALITY_TEMPLATE_EDIT_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_TEMPLATE_EDIT_1" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_TEMPLATE_EDIT_2" userGroupId="BOSS_MANUFACTURING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_TEMPLATE_EDIT_3" userGroupId="BOSS_MANUFACTURING_QUALITY_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_TEMPLATE_EDIT_4" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_TEMPLATE_EDIT_5" userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_QUALITY_INSPECT">
+        <artifacts artifactName="mantle.product.QualityServices.save#InspectionReading" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.QualityServices.submit#Inspection" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_QUALITY_INSPECT_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_INSPECT_1" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_INSPECT_2" userGroupId="BOSS_MANUFACTURING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_INSPECT_3" userGroupId="BOSS_MANUFACTURING_QUALITY_INSPECT" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_INSPECT_4" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_INSPECT_5" userGroupId="BOSS_WAREHOUSE_INSPECT" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_QUALITY_VERIFY">
+        <artifacts artifactName="mantle.product.QualityServices.verify#Inspection" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_QUALITY_VERIFY_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_VERIFY_1" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_VERIFY_2" userGroupId="BOSS_MANUFACTURING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_VERIFY_3" userGroupId="BOSS_MANUFACTURING_QUALITY_VERIFY" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_VERIFY_4" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_QUALITY_VERIFY_5" userGroupId="BOSS_WAREHOUSE_QUALITY_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_METHOD_EDIT">
+        <artifacts artifactName="mantle.product.BomServices.store#Bom" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.BomServices.store#BomItem" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.BomServices.clone#Bom" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.RoutingServices.store#Routing" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.RoutingServices.store#RoutingOperation" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.RoutingServices.store#RoutingResource" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.RoutingServices.copy#RoutingOperations" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_METHOD_EDIT_0" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_METHOD_EDIT_1" userGroupId="BOSS_MANUFACTURING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_METHOD_EDIT_2" userGroupId="BOSS_MANUFACTURING_METHOD" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PRODUCT_COST_ESTIMATE">
+        <artifacts artifactName="mantle.product.CostServices.store#ProductStandardCost" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.CostServices.store#StandardCostComponent" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PRODUCT_COST_ESTIMATE_0" userGroupId="BOSS_PRODUCTS" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCT_COST_ESTIMATE_1" userGroupId="BOSS_PRODUCTS_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCT_COST_ESTIMATE_2" userGroupId="BOSS_PRODUCTS_COST_ESTIMATE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PRODUCT_COST_APPROVE">
+        <artifacts artifactName="mantle.product.CostServices.approve#ProductStandardCost" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PRODUCT_COST_APPROVE_0" userGroupId="BOSS_PRODUCTS" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCT_COST_APPROVE_1" userGroupId="BOSS_PRODUCTS_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCT_COST_APPROVE_2" userGroupId="BOSS_PRODUCTS_COST_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PRODUCTION_POLICY_EDIT">
+        <artifacts artifactName="mantle.work.ProductionServices.store#ProductionPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ProductionServices.store#ProductionReasons" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PRODUCTION_POLICY_EDIT_0" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCTION_POLICY_EDIT_1" userGroupId="BOSS_MANUFACTURING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCTION_POLICY_EDIT_2" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PRODUCTION_SCHEDULE">
+        <artifacts artifactName="mantle.work.ProductionPlanningServices.schedule#ProductionOperation" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PRODUCTION_SCHEDULE_0" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCTION_SCHEDULE_1" userGroupId="BOSS_MANUFACTURING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCTION_SCHEDULE_2" userGroupId="BOSS_MANUFACTURING_SCHEDULE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PRODUCTION_COST_REVIEW">
+        <artifacts artifactName="mantle.work.ProductionServices.review#ProductionCosts" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PRODUCTION_COST_REVIEW_0" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCTION_COST_REVIEW_1" userGroupId="BOSS_MANUFACTURING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCTION_COST_REVIEW_2" userGroupId="BOSS_MANUFACTURING_COST" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_SUPPLY_PLAN_RUN">
+        <artifacts artifactName="mantle.product.SupplyPlanningServices.run#SupplyPlan" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.SupplyPlanningServices.store#PlanSchedule" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.SupplyPlanningServices.delete#PlanSchedule" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_SUPPLY_PLAN_RUN_0" userGroupId="BOSS_MANUFACTURING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SUPPLY_PLAN_RUN_1" userGroupId="BOSS_PURCHASING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SUPPLY_PLAN_RUN_2" userGroupId="BOSS_MANUFACTURING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SUPPLY_PLAN_RUN_3" userGroupId="BOSS_MANUFACTURING_PLAN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SUPPLY_PLAN_RUN_4" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SUPPLY_PLAN_RUN_5" userGroupId="BOSS_PURCHASING_PLANNER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_RESOURCE_POLICY_EDIT">
+        <artifacts artifactName="mantle.work.ResourceBookingServices.store#ResourceBookingPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ResourceBookingServices.store#ResourceApprover" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_RESOURCE_POLICY_EDIT_0" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_RESOURCE_POLICY_EDIT_1" userGroupId="BOSS_MAINTENANCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_RESOURCE_POLICY_EDIT_2" userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_MAINTENANCE_SETTINGS_EDIT">
+        <artifacts artifactName="mantle.work.MaintenanceSettingsServices.store#MaintenancePolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.MaintenanceSettingsServices.store#MaintenanceTeamDefaults" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.MaintenanceSettingsServices.store#MaintenanceLookup" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_MAINTENANCE_SETTINGS_EDIT_0" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_SETTINGS_EDIT_1" userGroupId="BOSS_MAINTENANCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_MAINTENANCE_IMPORT">
+        <artifacts artifactName="mantle.product.MaintenanceImportServices.validate#EquipmentImportRow" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.MaintenanceImportServices.apply#EquipmentImportRow" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_MAINTENANCE_IMPORT_0" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_IMPORT_1" userGroupId="BOSS_MAINTENANCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_IMPORT_2" userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_MAINTENANCE_RESOURCE_EDIT">
+        <artifacts artifactName="mantle.product.MaintenanceResourceServices.store#MaintenanceEquipment" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.MaintenanceResourceServices.store#MaintenanceRegistration" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_MAINTENANCE_RESOURCE_EDIT_0" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_RESOURCE_EDIT_1" userGroupId="BOSS_MAINTENANCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_RESOURCE_EDIT_2" userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_WORK_PROCESS_EDIT">
+        <artifacts artifactName="mantle.work.ProcessServices.store#WorkProcess" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ProcessServices.move#ProcessStep" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ProcessServices.store#ProcessDependency" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ProcessServices.store#ProcessRequirements" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ProcessServices.store#ProcessInstruction" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_WORK_PROCESS_EDIT_0" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_WORK_PROCESS_EDIT_1" userGroupId="BOSS_MAINTENANCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_WORK_PROCESS_EDIT_2" userGroupId="BOSS_MAINTENANCE_PROCEDURE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_EDIT">
+        <artifacts artifactName="mantle.product.CatalogRecordServices.store#Product" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.CatalogRecordServices.store#CatalogRow" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.CatalogRecordServices.delete#UnusedDraft" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PRODUCT_CATALOG_EDIT_0" userGroupId="BOSS_PRODUCTS" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCT_CATALOG_EDIT_1" userGroupId="BOSS_PRODUCTS_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCT_CATALOG_EDIT_2" userGroupId="BOSS_PRODUCTS_CATALOG_EDIT" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_ADMIN">
+        <artifacts artifactName="mantle.product.CatalogRecordServices.store#CatalogMaster" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PRODUCT_CATALOG_ADMIN_0" userGroupId="BOSS_PRODUCTS" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PRODUCT_CATALOG_ADMIN_1" userGroupId="BOSS_PRODUCTS_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PURCHASE_POLICY_EDIT">
+        <artifacts artifactName="mantle.order.PurchaseServices.store#PurchasePolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.PurchaseServices.store#PurchaseApprovalPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.SupplierScorecardServices.store#ScorecardPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.SupplierServices.store#ScorecardPolicy" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.SupplierScorecardServices.store#ScorecardCriterion" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.SupplierServices.store#ScorecardCriterion" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.SupplierScorecardServices.store#ScorecardAction" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.SupplierServices.store#ScorecardAction" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PURCHASE_POLICY_EDIT_0" userGroupId="BOSS_PURCHASING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PURCHASE_POLICY_EDIT_1" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PURCHASE_ORDER_EDIT">
+        <artifacts artifactName="mantle.order.PurchaseServices.create#PurchaseOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.PurchaseServices.update#PurchaseOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.PurchaseServices.store#PurchaseOrderItem" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.PurchaseServices.delete#PurchaseOrderItem" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.PurchaseServices.clone#PurchaseOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PURCHASE_ORDER_EDIT_0" userGroupId="BOSS_PURCHASING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PURCHASE_ORDER_EDIT_1" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PURCHASE_ORDER_EDIT_2" userGroupId="BOSS_PURCHASING_BUYER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_SUPPLIER_SCORECARD_EDIT">
+        <artifacts artifactName="mantle.party.SupplierScorecardServices.evaluate#SupplierScorecard" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.SupplierServices.evaluate#SupplierScorecard" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_SUPPLIER_SCORECARD_EDIT_0" userGroupId="BOSS_PURCHASING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SUPPLIER_SCORECARD_EDIT_1" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SUPPLIER_SCORECARD_EDIT_2" userGroupId="BOSS_PURCHASING_BUYER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PEOPLE_CONFIGURE">
+        <artifacts artifactName="mantle.humanres.PeopleServices.store#Lookup" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PEOPLE_CONFIGURE_0" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PEOPLE_CONFIGURE_1" userGroupId="BOSS_PEOPLE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PEOPLE_DEVELOP_EDIT">
+        <artifacts artifactName="mantle.humanres.DevelopmentServices.store#TrainingClass" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.DevelopmentServices.store#Training" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PEOPLE_DEVELOP_EDIT_0" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PEOPLE_DEVELOP_EDIT_1" userGroupId="BOSS_PEOPLE_DEVELOP" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PEOPLE_RECRUIT_EDIT">
+        <artifacts artifactName="mantle.humanres.RecruitingServices.schedule#Interview" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.RecruitingServices.store#Opening" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.RecruitingServices.create#Application" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.RecruitingServices.store#Application" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PEOPLE_RECRUIT_EDIT_0" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PEOPLE_RECRUIT_EDIT_1" userGroupId="BOSS_PEOPLE_RECRUIT" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PAYROLL_CONFIGURE">
+        <artifacts artifactName="mantle.humanres.PayrollSetupServices.store#Component" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.PayrollSetupServices.store#ComponentExample" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.PayrollSetupServices.store#Structure" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.PayrollSetupServices.store#StructureComponent" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.PayrollSetupServices.store#Group" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PAYROLL_CONFIGURE_0" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYROLL_CONFIGURE_1" userGroupId="BOSS_PEOPLE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PAYROLL_CONFIGURE_2" userGroupId="BOSS_PEOPLE_PAYROLL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_EVIDENCE_VERIFY">
+        <artifacts artifactName="mantle.record.RecordServices.verify#ImportedEvidence" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_EVIDENCE_VERIFY_0" userGroupId="BOSS_USERS" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_EVIDENCE_ADMIN">
+        <artifacts artifactName="mantle.record.RecordServices.store#EvidenceRetention" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.record.RecordServices.find#ExpiredEvidence" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.record.RecordServices.release#Evidence" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_EVIDENCE_ADMIN_0" userGroupId="BOSS_USERS" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_MAINTENANCE_REQUEST">
+        <artifacts artifactName="mantle.work.MaintenanceServices.report#MaintenanceProblem" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_0" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_1" userGroupId="BOSS_MAINTENANCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_2" userGroupId="BOSS_MAINTENANCE_BOOKING_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_3" userGroupId="BOSS_MAINTENANCE_COST" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_4" userGroupId="BOSS_MAINTENANCE_EXECUTE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_5" userGroupId="BOSS_MAINTENANCE_PLAN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_6" userGroupId="BOSS_MAINTENANCE_PROCEDURE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_7" userGroupId="BOSS_MAINTENANCE_PROCEDURE_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_8" userGroupId="BOSS_MAINTENANCE_READ" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_9" userGroupId="BOSS_MAINTENANCE_REQUEST" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_10" userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_MAINTENANCE_REQUEST_11" userGroupId="BOSS_MAINTENANCE_SUPERVISE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN">
+        <artifacts artifactName="mantle.request.RequestServices.approve#InventoryRequest" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_PLAN_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_PLAN_1" userGroupId="BOSS_PURCHASING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_PLAN_2" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_PLAN_3" userGroupId="BOSS_PURCHASING_PLANNER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_PLAN_4" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_PLAN_5" userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_PLAN_6" userGroupId="BOSS_WAREHOUSE_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_STOCK_POLICY_PLAN_7" userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_SHIPMENT_LOAD_EDIT">
+        <artifacts artifactName="mantle.work.ShipmentWorkServices.create#ShipmentLoadGroup" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ShipmentWorkServices.store#ShipmentLoad" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ShipmentWorkServices.change#ShipmentLoadStatus" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ShipmentWorkServices.edit#ShipmentLoadMember" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.work.ShipmentWorkServices.store#ShipmentLoadAssignment" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_SHIPMENT_LOAD_EDIT_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_LOAD_EDIT_1" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="SVC_SHIPMENT_LOAD_EDIT_2" userGroupId="BOSS_WAREHOUSE_PICK_SUPERVISOR" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
+    <artifactGroups artifactGroupId="BOSS_SVC_PEOPLE_IMPORT">
+        <artifacts artifactName="mantle.humanres.AttendanceServices.import#Records" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.PeopleServices.apply#EmployeeImportRow" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_PEOPLE_IMPORT_0" userGroupId="BOSS_PEOPLE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
+                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PEOPLE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PEOPLE_IMPORT_1" userGroupId="BOSS_PEOPLE_HR" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PEOPLE"/>
+        </authz>
+        <authz artifactAuthzId="SVC_PEOPLE_IMPORT_2" userGroupId="BOSS_PEOPLE_PAYROLL" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_HR_ORG" applyCond="ec.user.hasPermission('PEOPLE_HR_VIEW') || ec.user.hasPermission('PAYROLL_VIEW') || ec.user.hasPermission('PEOPLE_RECRUIT_VIEW') || ec.user.hasPermission('PEOPLE_DEVELOP_VIEW')"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_PEOPLE"/>
+        </authz>
+    </artifactGroups>
+</entity-facade-xml>

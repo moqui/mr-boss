@@ -1,9 +1,10 @@
 ## Customer Service overview
 
 Customer Service is where a business answers its customers: support cases, the customers and their orders, returns and
-warranty claims, product availability, the knowledge articles agents answer from, service reports and settings. It
-works for the organization shown in the header; every list, count and record is limited to what that organization
-serves and what your role may see. A record you may not see reads "not available", whether or not it exists.
+warranty claims, product availability, knowledge articles, service reports and settings. You usually work within
+your organizations. Service administrators can work across organizations until they select one. You must be on a
+restricted queue’s team to see its cases, even if you manage cases or have a case assigned to you. A record outside
+your access reads "not available" whether or not it exists.
 
 ### Who does what
 

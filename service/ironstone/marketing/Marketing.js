@@ -15,7 +15,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const marketingAccess = ec.resource.script("component://mr-mantle/service/mantle/marketing/MarketingAccess.js")
 const segments = () => ec.resource.script("component://mr-mantle/service/mantle/marketing/MarketingSegments.js")
-const {find, one, denied} = lib
+const {checkedFind, checkedOne, find, one, denied} = lib
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
@@ -358,7 +358,7 @@ const recordKinds = {
         destination: {path: "Campaigns/CampaignDetail", parameter: "marketingCampaignId"},
         read: (userScope, marketingCampaignId) => {
             if (!userScope.capabilities.anyRead) return null
-            const row = one("mantle.marketing.campaign.MarketingCampaign", {marketingCampaignId})
+            const row = checkedOne("mantle.marketing.campaign.MarketingCampaign", {marketingCampaignId})
             if (!row || !covers(userScope, row.organizationPartyId)) return null
             return {
                 organizationPartyId: row.organizationPartyId,
@@ -374,7 +374,7 @@ const recordKinds = {
         destination: {path: "Audiences/ListDetail", parameter: "contactListId"},
         read: (userScope, contactListId) => {
             if (!userScope.capabilities.anyRead) return null
-            const row = one("mantle.marketing.contact.ContactList", {contactListId})
+            const row = checkedOne("mantle.marketing.contact.ContactList", {contactListId})
             // a mailbox is the Inbox's, never a Marketing list
             if (!row || row.contactListTypeEnumId === "MAILBOX" || !covers(userScope, row.ownerPartyId)) return null
             return {organizationPartyId: row.ownerPartyId, label: row.contactListName || contactListId, detail: "List"}
@@ -387,7 +387,7 @@ const recordKinds = {
         destination: {path: "Audiences/SegmentDetail", parameter: "marketSegmentId"},
         read: (userScope, marketSegmentId) => {
             if (!userScope.capabilities.anyRead) return null
-            const row = one("mantle.marketing.segment.MarketSegment", {marketSegmentId})
+            const row = checkedOne("mantle.marketing.segment.MarketSegment", {marketSegmentId})
             if (!row || !covers(userScope, row.ownerPartyId)) return null
             return {organizationPartyId: row.ownerPartyId, label: segmentLabel(row), detail: "Segment"}
         }
@@ -399,7 +399,7 @@ const recordKinds = {
         destination: {path: "Sends/SendDetail", parameter: "campaignSendId", capability: "sendLink"},
         read: (userScope, campaignSendId) => {
             if (!userScope.capabilities.anyRead) return null
-            const row = one(SEND, {campaignSendId})
+            const row = checkedOne(SEND, {campaignSendId})
             if (!row || !covers(userScope, row.organizationPartyId)) return null
             return {
                 organizationPartyId: row.organizationPartyId,
@@ -415,7 +415,7 @@ const recordKinds = {
         destination: {path: "Automations/AutomationDetail", parameter: "marketingAutomationId"},
         read: (userScope, marketingAutomationId) => {
             if (!userScope.capabilities.automationRead) return null
-            const row = one(AUTOMATION, {marketingAutomationId})
+            const row = checkedOne(AUTOMATION, {marketingAutomationId})
             if (!row || !covers(userScope, row.organizationPartyId)) return null
             return {
                 organizationPartyId: row.organizationPartyId,
@@ -430,9 +430,9 @@ const recordKinds = {
         destination: {path: "Automations/EnrollmentDetail", parameter: "automationEnrollmentId"},
         read: (userScope, automationEnrollmentId) => {
             if (!userScope.capabilities.automationRead) return null
-            const row = one("mantle.marketing.automation.AutomationEnrollment", {automationEnrollmentId})
+            const row = checkedOne("mantle.marketing.automation.AutomationEnrollment", {automationEnrollmentId})
             if (!row || !covers(userScope, row.organizationPartyId)) return null
-            const automation = one(AUTOMATION, {marketingAutomationId: row.marketingAutomationId})
+            const automation = checkedOne(AUTOMATION, {marketingAutomationId: row.marketingAutomationId})
             return {
                 organizationPartyId: row.organizationPartyId,
                 label: "Enrollment " + automationEnrollmentId + " · " + (automation?.automationName || row.marketingAutomationId),
@@ -447,11 +447,11 @@ const recordKinds = {
         destination: {path: "Content/TrackingLinkDetail", parameter: "trackingCodeId"},
         read: (userScope, trackingCodeId) => {
             if (!userScope.capabilities.anyRead) return null
-            const row = one("mantle.marketing.tracking.TrackingCode", {trackingCodeId})
+            const row = checkedOne("mantle.marketing.tracking.TrackingCode", {trackingCodeId})
             const organizationPartyId =
                 row?.organizationPartyId ||
                 (row?.marketingCampaignId
-                    ? one(CAMPAIGN, {marketingCampaignId: row.marketingCampaignId})?.organizationPartyId
+                    ? checkedOne(CAMPAIGN, {marketingCampaignId: row.marketingCampaignId})?.organizationPartyId
                     : null)
             if (!row || !covers(userScope, organizationPartyId)) return null
             return {
@@ -468,9 +468,9 @@ const recordKinds = {
         destination: {path: "Events/RegistrationDetail", parameter: "registrationId"},
         read: (userScope, registrationId) => {
             if (!userScope.capabilities.eventManage) return null
-            const row = one("mantle.work.registration.EventRegistration", {eventRegistrationId: registrationId})
+            const row = checkedOne("mantle.work.registration.EventRegistration", {eventRegistrationId: registrationId})
             const offer = row
-                ? one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: row.eventRegistrationOfferId})
+                ? checkedOne("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: row.eventRegistrationOfferId})
                 : null
             if (!offer || !covers(userScope, offer.organizationPartyId)) return null
             return {
@@ -487,8 +487,8 @@ const recordKinds = {
         destination: {path: "Events/RegistrationSetup", parameter: "workEffortId"},
         read: (userScope, workEffortId) => {
             if (!userScope.capabilities.anyRead) return null
-            const row = one("mantle.work.registration.RegistrationEvent", {workEffortId})
-            const event = row ? one("mantle.work.effort.WorkEffort", {workEffortId}) : null
+            const row = checkedOne("mantle.work.registration.RegistrationEvent", {workEffortId})
+            const event = row ? checkedOne("mantle.work.effort.WorkEffort", {workEffortId}) : null
             if (!event || !covers(userScope, row.organizationPartyId)) return null
             return {
                 organizationPartyId: row.organizationPartyId,
@@ -504,9 +504,9 @@ const recordKinds = {
         destination: {path: "Content/ContentDetail", parameter: "campaignContentId"},
         read: (userScope, campaignContentId) => {
             if (!userScope.capabilities.anyRead) return null
-            const row = one("mantle.marketing.campaign.CampaignContent", {campaignContentId})
+            const row = checkedOne("mantle.marketing.campaign.CampaignContent", {campaignContentId})
             if (!row || !covers(userScope, row.organizationPartyId)) return null
-            const campaign = one(CAMPAIGN, {marketingCampaignId: row.marketingCampaignId})
+            const campaign = checkedOne(CAMPAIGN, {marketingCampaignId: row.marketingCampaignId})
             return {
                 organizationPartyId: row.organizationPartyId,
                 label: "Content " + campaignContentId + " · " + (campaign?.campaignName || row.marketingCampaignId),
@@ -550,7 +550,7 @@ const recordKinds = {
 // P19: a directory party the scope reaches: found, not disabled, not another user's personal contact, not an internal organization,
 // shared (_NA_ or no owner) or owned by an organization of the scope.
 function directoryParty(userScope, partyId) {
-    const party = partyId ? one("mantle.party.Party", {partyId}) : null
+    const party = partyId ? checkedOne("mantle.party.Party", {partyId}) : null
     if (!party || party.disabled === "Y") return null
     if (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId) return null
     if (one("mantle.party.PartyRole", {partyId, roleTypeId: "OrgInternal"})) return null
@@ -685,7 +685,7 @@ const choiceOrganizations = (userScope, p) =>
 // The topic is never taken from the request (P11 review).
 function topicMembers(contactListId, term, selected) {
     let partyIds = Array.from(
-        find("mantle.marketing.contact.ContactListParty", {contactListId})
+        checkedFind("mantle.marketing.contact.ContactListParty", {contactListId})
             .condition(ec.entity.conditionFactory.makeConditionDate("fromDate", "thruDate", null))
             .selectField("partyId")
             .distinct(true)
@@ -740,7 +740,7 @@ const choiceSources = {
     campaigns: (userScope, term, selected, p) => {
         const ids = choiceOrganizations(userScope, p)
         if (!ids.length) return []
-        let query = find(CAMPAIGN)
+        let query = checkedFind(CAMPAIGN)
             .condition("organizationPartyId", "in", ids)
             .condition("statusId", "in", openCampaignStatuses)
             .orderBy("^campaignName")
@@ -755,7 +755,7 @@ const choiceSources = {
             options,
             selected,
             id => !!recordKinds.campaign.read(userScope, id),
-            id => one(CAMPAIGN, {marketingCampaignId: id})?.campaignName || id
+            id => checkedOne(CAMPAIGN, {marketingCampaignId: id})?.campaignName || id
         )
     },
     // P2: the people who work for the organization named (a manager or contributor), by name
@@ -808,7 +808,7 @@ const choiceSources = {
     lists: (userScope, term, selected, p) => {
         const ids = choiceOrganizations(userScope, p)
         if (!ids.length) return []
-        let query = find("mantle.marketing.contact.ContactList")
+        let query = checkedFind("mantle.marketing.contact.ContactList")
             .condition("ownerPartyId", "in", ids)
             .condition("contactListTypeEnumId", "not-equals", "MAILBOX")
             .orderBy("^contactListName")
@@ -821,7 +821,7 @@ const choiceSources = {
         const ids = choiceOrganizations(userScope, p)
         if (!ids.length) return []
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.marketing.segment.MarketSegment")
+        let query = checkedFind("mantle.marketing.segment.MarketSegment")
             .condition("ownerPartyId", "in", ids)
             .condition(factory.makeCondition("archivedDate", "greater", ec.user.nowTimestamp, true))
             .orderBy("^segmentName")
@@ -834,7 +834,7 @@ const choiceSources = {
             options,
             selected,
             id => !!recordKinds.segment.read(userScope, id),
-            id => segmentLabel(one("mantle.marketing.segment.MarketSegment", {marketSegmentId: id}))
+            id => segmentLabel(checkedOne("mantle.marketing.segment.MarketSegment", {marketSegmentId: id}))
         )
     },
     // P5: a segment's native rule values, closed or searched lists: party classifications, geographies (countries, states and
@@ -888,7 +888,7 @@ const choiceSources = {
         const ids = choiceOrganizations(userScope, p)
         if (!ids.length) return []
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.marketing.contact.ContactList")
+        let query = checkedFind("mantle.marketing.contact.ContactList")
             .condition("ownerPartyId", "in", ids)
             .condition("contactListTypeEnumId", "in", ["MARKETING", "NEWSLETTER", "ANNOUNCEMENT"])
             .condition(factory.makeCondition("archivedDate", "greater", ec.user.nowTimestamp, true))
@@ -902,10 +902,10 @@ const choiceSources = {
             options,
             selected,
             id => {
-                const row = one("mantle.marketing.contact.ContactList", {contactListId: id})
+                const row = checkedOne("mantle.marketing.contact.ContactList", {contactListId: id})
                 return !!row && row.contactListTypeEnumId !== "MAILBOX" && covers(userScope, row.ownerPartyId)
             },
-            id => label(one("mantle.marketing.contact.ContactList", {contactListId: id}))
+            id => label(checkedOne("mantle.marketing.contact.ContactList", {contactListId: id}))
         )
     },
     // P6: Comms' templates of the organization named that are in use and have content in effect (a send's starting point, P8), by
@@ -934,7 +934,7 @@ const choiceSources = {
         if (!ids.length) return []
         const factory = ec.entity.conditionFactory
         const smsReady = smsReadyOrganizations(ids)
-        let query = find("mantle.marketing.contact.ContactList")
+        let query = checkedFind("mantle.marketing.contact.ContactList")
             .condition("ownerPartyId", "in", ids)
             .condition("contactListTypeEnumId", "in", ["MARKETING", "NEWSLETTER", "ANNOUNCEMENT"])
             .condition(factory.makeCondition("archivedDate", "greater", ec.user.nowTimestamp, true))
@@ -955,7 +955,7 @@ const choiceSources = {
             options,
             selected,
             id => !!recordKinds.list.read(userScope, id),
-            id => one("mantle.marketing.contact.ContactList", {contactListId: id})?.contactListName || id
+            id => checkedOne("mantle.marketing.contact.ContactList", {contactListId: id})?.contactListName || id
         )
     },
     // P8: the sending profiles a promotional send may name: the organization's, in effect, promotional or for both, by name
@@ -979,7 +979,7 @@ const choiceSources = {
     },
     // P8: the files a send's message may attach: the send's own and its campaign's, by name (each the caller sees through the send)
     sendFiles: (userScope, term, selected, p) => {
-        const send = p.campaignSendId ? one(SEND, {campaignSendId: p.campaignSendId}) : null
+        const send = p.campaignSendId ? checkedOne(SEND, {campaignSendId: p.campaignSendId}) : null
         if (!send || !userScope.capabilities.sendEdit || !covers(userScope, send.organizationPartyId)) return []
         const files = Array.from(
             recordFiles.find(SEND, send.campaignSendId).list()
@@ -1004,7 +1004,7 @@ const choiceSources = {
     // P8: a person on a send's topic to preview it as, by name, for an audience reader (MARKETING_AUDIENCE_VIEW; Mantle's preview#Send
     // checks it and the topic again)
     sendMembers: (userScope, term, selected, p) => {
-        const send = p.campaignSendId ? one(SEND, {campaignSendId: p.campaignSendId}) : null
+        const send = p.campaignSendId ? checkedOne(SEND, {campaignSendId: p.campaignSendId}) : null
         if (!send || !userScope.capabilities.audienceRead || !covers(userScope, send.organizationPartyId)) return []
         return topicMembers(send.contactListId, term, selected)
     },
@@ -1023,7 +1023,7 @@ const choiceSources = {
     // P11: a person on an automation's topic to enroll or simulate, by name, for an audience reader (Mantle's enroll#Party and
     // preview#Automation check it and the person again)
     automationMembers: (userScope, term, selected, p) => {
-        const automation = p.marketingAutomationId ? one(AUTOMATION, {marketingAutomationId: p.marketingAutomationId}) : null
+        const automation = p.marketingAutomationId ? checkedOne(AUTOMATION, {marketingAutomationId: p.marketingAutomationId}) : null
         if (!automation || !userScope.capabilities.audienceRead || !covers(userScope, automation.organizationPartyId)) return []
         return topicMembers(automation.contactListId, term, selected)
     },
@@ -1112,7 +1112,7 @@ const choiceSources = {
     // view, the landing pages of the campaign's organization, the campaign's files
     contentSources: (userScope, term, selected, p) => {
         const kind = p.contentKindEnumId
-        const campaign = p.marketingCampaignId ? one(CAMPAIGN, {marketingCampaignId: p.marketingCampaignId}) : null
+        const campaign = p.marketingCampaignId ? checkedOne(CAMPAIGN, {marketingCampaignId: p.marketingCampaignId}) : null
         if (kind === "CckBlogPost") {
             const out = ec.service
                 .sync()
@@ -1175,7 +1175,7 @@ const choiceSources = {
     vocabulary: (userScope, term, selected, p) => {
         const kind = String(p.vocabularyKindEnumId || "")
         if (!["MvkUtmSource", "MvkUtmMedium", "MvkUtmContent", "MvkTrackingCodeType"].includes(kind)) return []
-        const campaign = p.marketingCampaignId ? one(CAMPAIGN, {marketingCampaignId: p.marketingCampaignId}) : null
+        const campaign = p.marketingCampaignId ? checkedOne(CAMPAIGN, {marketingCampaignId: p.marketingCampaignId}) : null
         const ids = campaign ? [campaign.organizationPartyId].filter(id => covers(userScope, id)) : organizationIds(userScope)
         if (!ids.length) return []
         const seen = new Set()
@@ -1229,14 +1229,14 @@ const choiceSources = {
         const ids = choiceOrganizations(userScope, p)
         if (!ids.length) return []
         const eventIds = Array.from(
-            find("mantle.work.registration.RegistrationEvent")
+            checkedFind("mantle.work.registration.RegistrationEvent")
                 .condition("organizationPartyId", "in", ids)
                 .orderBy("-createdDate")
                 .limit(500)
                 .list()
         ).map(row => row.workEffortId)
         if (!eventIds.length) return []
-        let query = find("mantle.work.effort.WorkEffort")
+        let query = checkedFind("mantle.work.effort.WorkEffort")
             .condition("workEffortId", "in", eventIds)
             .condition("statusId", "not-equals", "WeCancelled")
             .orderBy("-estimatedStartDate")
@@ -1257,7 +1257,7 @@ const choiceSources = {
         if (!ids.length) return []
         const label = row =>
             (row.publicTitle || row.eventRegistrationOfferId) + (row.occurrenceStart ? " · " + lib.dateText(row.occurrenceStart) : "")
-        let query = find("mantle.work.registration.EventRegistrationOffer")
+        let query = checkedFind("mantle.work.registration.EventRegistrationOffer")
             .condition("organizationPartyId", "in", ids)
             .condition("statusId", "in", ["EroPublished", "EroClosed"])
             .orderBy("-occurrenceStart")
@@ -1269,11 +1269,11 @@ const choiceSources = {
             selected,
             id =>
                 ids.includes(
-                    one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: id})?.organizationPartyId
+                    checkedOne("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: id})?.organizationPartyId
                 ),
             id =>
                 label(
-                    one("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: id}) || {
+                    checkedOne("mantle.work.registration.EventRegistrationOffer", {eventRegistrationOfferId: id}) || {
                         eventRegistrationOfferId: id
                     }
                 )
@@ -1402,7 +1402,7 @@ const choiceSources = {
     reportCampaigns: (userScope, term, selected, p) => {
         const ids = choiceOrganizations(userScope, p)
         if (!ids.length) return []
-        let query = find(CAMPAIGN)
+        let query = checkedFind(CAMPAIGN)
             .condition("organizationPartyId", "in", ids)
             .condition("statusId", "not-equals", "MKTG_CAMP_CANCELLED")
             .orderBy("^campaignName")
@@ -1416,14 +1416,14 @@ const choiceSources = {
             options,
             selected,
             id => !!recordKinds.campaign.read(userScope, id),
-            id => one(CAMPAIGN, {marketingCampaignId: id})?.campaignName || id
+            id => checkedOne(CAMPAIGN, {marketingCampaignId: id})?.campaignName || id
         )
     },
     // P20: a report's sends: the released sends of the organization named (of one campaign when named), the latest first, by name
     reportSends: (userScope, term, selected, p) => {
         const ids = choiceOrganizations(userScope, p)
         if (!ids.length) return []
-        let query = find(SEND)
+        let query = checkedFind(SEND)
             .condition("organizationPartyId", "in", ids)
             .condition("releasedDate", "is-not-null", null)
             .orderBy("-releasedDate")
@@ -1440,10 +1440,10 @@ const choiceSources = {
             options,
             selected,
             id => {
-                const send = one(SEND, {campaignSendId: id})
+                const send = checkedOne(SEND, {campaignSendId: id})
                 return !!send && covers(userScope, send.organizationPartyId)
             },
-            id => one(SEND, {campaignSendId: id})?.sendName || id
+            id => checkedOne(SEND, {campaignSendId: id})?.sendName || id
         )
     },
     // P19: the stores a promotion may take in Marketing's registration of the shared promotion screens (Commerce's store scope within the
@@ -1462,7 +1462,7 @@ const choiceSources = {
     // P19: the customers a promotion code may be limited to (promotionCustomer's rule), by name or id
     promotionCustomers: (userScope, term, selected) => {
         if (!userScope.capabilities.promotionEdit) return []
-        let query = find("mantle.party.PartyDetailAndRole", {roleTypeId: "Customer"})
+        let query = checkedFind("mantle.party.PartyDetailAndRole", {roleTypeId: "Customer"})
             .condition("ownerPartyId", "in", ["_NA_"].concat(organizationIds(userScope)))
             .selectField("partyId")
             .orderBy("partyId")
@@ -1550,7 +1550,7 @@ const searchFinds = [
             if (!ids.length) return []
             const path = sharedPath("Marketing", "Campaigns/CampaignDetail")
             return Array.from(
-                find(CAMPAIGN)
+                checkedFind(CAMPAIGN)
                     .condition("organizationPartyId", "in", ids)
                     .condition(textCondition(["marketingCampaignId", "campaignName"], text))
                     .orderBy("-fromDate")
@@ -1575,7 +1575,7 @@ const searchFinds = [
             if (!ids.length) return []
             const path = sharedPath("Marketing", "Audiences/SegmentDetail")
             return Array.from(
-                find("mantle.marketing.segment.MarketSegment")
+                checkedFind("mantle.marketing.segment.MarketSegment")
                     .condition("ownerPartyId", "in", ids)
                     .condition(textCondition(["marketSegmentId", "segmentName", "description"], text))
                     .orderBy("^segmentName")
@@ -1600,7 +1600,7 @@ const searchFinds = [
             if (!ids.length) return []
             const path = sharedPath("Marketing", "Audiences/ListDetail")
             return Array.from(
-                find("mantle.marketing.contact.ContactList")
+                checkedFind("mantle.marketing.contact.ContactList")
                     .condition("ownerPartyId", "in", ids)
                     .condition("contactListTypeEnumId", "in", ["MARKETING", "NEWSLETTER", "ANNOUNCEMENT"])
                     .condition(textCondition(["contactListId", "contactListName"], text))
@@ -1626,7 +1626,7 @@ const searchFinds = [
             if (!ids.length) return []
             const path = sharedPath("Marketing", "Sends/SendDetail")
             return Array.from(
-                find(SEND)
+                checkedFind(SEND)
                     .condition("organizationPartyId", "in", ids)
                     // P11: a send step's content is its automation's, found as the automation
                     .condition("statusId", "not-equals", "CsAutomation")
@@ -1653,7 +1653,7 @@ const searchFinds = [
             if (!ids.length) return []
             const path = sharedPath("Marketing", "Automations/AutomationDetail")
             return Array.from(
-                find(AUTOMATION)
+                checkedFind(AUTOMATION)
                     .condition("organizationPartyId", "in", ids)
                     .condition(textCondition(["marketingAutomationId", "automationName"], text))
                     .orderBy("-createdDate")
@@ -1677,7 +1677,7 @@ const searchFinds = [
             const ids = organizationIds(userScope)
             if (!ids.length) return []
             const offered = Array.from(
-                find("mantle.work.registration.RegistrationEvent")
+                checkedFind("mantle.work.registration.RegistrationEvent")
                     .condition("organizationPartyId", "in", ids)
                     .selectField("workEffortId")
                     .limit(1000)
@@ -1686,7 +1686,7 @@ const searchFinds = [
             if (!offered.length) return []
             const path = sharedPath("Marketing", "Events/RegistrationSetup")
             return Array.from(
-                find("mantle.work.effort.WorkEffort")
+                checkedFind("mantle.work.effort.WorkEffort")
                     .condition("workEffortId", "in", offered)
                     .condition(textCondition(["workEffortId", "workEffortName"], text))
                     .orderBy("-estimatedStartDate")
@@ -1818,7 +1818,7 @@ function lookupCard(userScope, kind, recordId) {
     }
     if (!found) return null
     const status =
-        kind === "registration" ? statusName(one(REGISTRATION, {eventRegistrationId: recordId})?.statusId) : found.detail || ""
+        kind === "registration" ? statusName(checkedOne(REGISTRATION, {eventRegistrationId: recordId})?.statusId) : found.detail || ""
     return {
         entity: Object.entries(lookupKinds).find(([, value]) => value === kind)[0],
         title: found.label,
@@ -1933,7 +1933,7 @@ function callContext(p) {
     if (!ids.length || !partyIds.length) return empty
     const factory = ec.entity.conditionFactory
     const registrations = Array.from(
-        find(REGISTRATION)
+        checkedFind(REGISTRATION)
             .condition(
                 factory.makeCondition(
                     [
@@ -1952,7 +1952,7 @@ function callContext(p) {
     const offers = {}
     if (offerIds.length)
         for (const row of Array.from(
-            find("mantle.work.registration.EventRegistrationOffer")
+            checkedFind("mantle.work.registration.EventRegistrationOffer")
                 .condition("eventRegistrationOfferId", "in", offerIds)
                 .condition("organizationPartyId", "in", ids)
                 .condition("occurrenceEnd", "greater-than", ec.user.nowTimestamp)

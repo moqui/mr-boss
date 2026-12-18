@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="webBase" from="shared.webBase"/>
         </actions>
     </service>
-    <service verb="check" noun="Record" allow-remote="false">
+    <service verb="check" noun="Record" authz-action="view" allow-remote="false">
         <description>A record a Warehouse screen or mount was given: a facility, a location (with facilityId), an asset, a
             container, a lot, a shipment, a return or a count. Answers its facility in the user's scope, a label and a short
             detail. Refuses a record that does not exist and one outside the scope alike (RECORD_UNAVAILABLE): a facility not

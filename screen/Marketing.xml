@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P1: Settings (design §12), the administrator's (MARKETING_CONFIGURE); BOSS_MKT_SETTINGS denies the root user group, and
             Mantle's settings and adoption services check the permission again -->
         <subscreens-item name="Settings" location="component://mr-boss/screen/Marketing/Settings.xml" menu-index="12"
-                menu-include="ec.user.hasPermission('MARKETING_CONFIGURE')"/>
+                menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Marketing/Settings')"/>
         <!-- the old placeholders' links (F2, design §1.2), hidden from the menu: Segments to Audiences › Segments (P5), Newsletters to
             Sends (P8) -->
         <subscreens-item name="Segments" location="component://mr-boss/screen/Marketing/Segments.xml" menu-include="false"/>

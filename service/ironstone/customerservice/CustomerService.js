@@ -10,7 +10,7 @@
 // once built, its screen), searchFinds (the palette), choiceSources (the drop-downs) and linkPaths (sharedLinks).
 const recordTags = ec.resource.script("component://mr-mantle/service/mantle/record/RecordTags.js")
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
-const {find, one, rows, denied, call} = lib
+const {checkedFind, checkedOne, find, one, rows, denied, call} = lib
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
@@ -181,7 +181,7 @@ function ofOrganizations(vendors, partyId) {
 // private contact, whose owner is one of the user's organizations or shared (_NA_), as the organization filters pass a Party
 // and as Purchasing's supplier scope. A party's owner defaults to _NA_, so Mantle's ORG_ACME is a shared customer (F-P1-1).
 function customerOf(userScope, partyId) {
-    const party = partyId ? one("mantle.party.Party", {partyId}) : null
+    const party = partyId ? checkedOne("mantle.party.Party", {partyId}) : null
     if (!party || party.disabled === "Y") return null
     if (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId) return null
     if (!hasRole(partyId, "Customer") || isInternal(partyId)) return null
@@ -190,7 +190,7 @@ function customerOf(userScope, partyId) {
 // The Customer-role parties a find may list, limited in the query to the user's owners and the shared ones.
 function customerFind(userScope) {
     const factory = ec.entity.conditionFactory
-    let query = find("mantle.party.PartyDetailAndRole", {roleTypeId: "Customer"}).condition(
+    let query = checkedFind("mantle.party.PartyDetailAndRole", {roleTypeId: "Customer"}).condition(
         factory.makeCondition(
             [factory.makeCondition("disabled", "is-null", null), factory.makeCondition("disabled", "equals", "N")],
             "or"
@@ -322,7 +322,7 @@ function sharedContext(p) {
 // orders are.
 const templatePurposes = ["OrpSalesQuoteTemplate", "OrpRecurringTemplate"]
 function readOrder(orderId) {
-    const order = one("mantle.order.OrderHeader", {orderId})
+    const order = checkedOne("mantle.order.OrderHeader", {orderId})
     const parts = order ? rows("mantle.order.OrderPart", {orderId}) : []
     if (!order || !parts.length || templatePurposes.includes(order.orderPurposeEnumId)) return null
     if (!parts.every(part => isInternal(part.vendorPartyId) && !isInternal(part.customerPartyId))) return null
@@ -352,7 +352,7 @@ function shipmentSources(userScope, shipment) {
     return {lines: allowed, restricted: allowed.length !== lines.length}
 }
 function readShipment(shipmentId, userScope) {
-    const shipment = one("mantle.shipment.Shipment", {shipmentId})
+    const shipment = checkedOne("mantle.shipment.Shipment", {shipmentId})
     if (!shipment) return null
     const fromInternal = isInternal(shipment.fromPartyId),
         toInternal = isInternal(shipment.toPartyId)
@@ -373,7 +373,7 @@ function readShipment(shipmentId, userScope) {
 }
 // P3: a sales invoice: from an internal organization (its owner) to a customer.
 function readInvoice(invoiceId) {
-    const invoice = one("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "receivable"})
+    const invoice = checkedOne("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "receivable"})
     if (!invoice || invoice.organizationPartyId !== invoice.fromPartyId || !isInternal(invoice.fromPartyId) || isInternal(invoice.toPartyId)) return null
     if (!hasRole(invoice.toPartyId, "Customer")) return null
     return {
@@ -385,7 +385,7 @@ function readInvoice(invoiceId) {
 }
 // A customer by itself: no organization of its own beyond its owner, checked as a customer in scope.
 function readCustomer(partyId) {
-    const party = one("mantle.party.Party", {partyId})
+    const party = checkedOne("mantle.party.Party", {partyId})
     if (!party || !hasRole(partyId, "Customer") || isInternal(partyId)) return null
     return {owners: [], customers: [partyId], shared: true, label: partyName(partyId), detail: party.pseudoId || ""}
 }
@@ -393,8 +393,8 @@ function readCustomer(partyId) {
 // A case (P2): a request with a CaseProfile; its owner is its organization (organizationPartyId, F74), its customer the
 // Customer party, and its queue and assignee decide whether the user sees it (recordOf).
 function readCase(requestId) {
-    const profile = one("mantle.request.support.CaseProfile", {requestId})
-    const request = profile ? one("mantle.request.Request", {requestId}) : null
+    const profile = checkedOne("mantle.request.support.CaseProfile", {requestId})
+    const request = profile ? checkedOne("mantle.request.Request", {requestId}) : null
     if (!request) return null
     const parties = rows("mantle.request.RequestParty", {requestId}).filter(row => lib.active(row))
     const roleOf = roleTypeId => parties.find(row => row.roleTypeId === roleTypeId)?.partyId || null
@@ -421,7 +421,7 @@ function readCase(requestId) {
 // P10: an order change, the RqtOrderChange Request of a sales order: its organization the seller, its customers
 // the Customer parties (mantle.order.OrderChangeServices checks the order and the permission of the change's kind again).
 function readOrderChange(requestId) {
-    const request = one("mantle.order.RequestAndOrderChange", {requestId})
+    const request = checkedOne("mantle.order.RequestAndOrderChange", {requestId})
     if (!request || request.requestTypeEnumId !== "RqtOrderChange" || !request.orderId) return null
     const order = readOrder(request.orderId)
     if (!order) return null
@@ -436,7 +436,7 @@ function readOrderChange(requestId) {
 // P9: a customer return: its vendor an internal organization (the owner), its customer not internal; a supplier return is
 // Purchasing's and a transfer return none of Customer Service's.
 function readReturn(returnId) {
-    const header = one("mantle.order.return.ReturnHeader", {returnId})
+    const header = checkedOne("mantle.order.return.ReturnHeader", {returnId})
     if (!header || !isInternal(header.vendorPartyId) || !header.customerPartyId || isInternal(header.customerPartyId)) return null
     return {
         owners: [header.vendorPartyId],
@@ -575,7 +575,11 @@ function recordLink(kind, recordId) {
 }
 // Whether an order is a sales order (every part sold by an internal organization to an outside party), for get#RecordLink.
 function isSalesOrder(orderId) {
-    if (templatePurposes.includes(one("mantle.order.OrderHeader", {orderId})?.orderPurposeEnumId)) return false
+    // Commons calls this before recordLink, outside the Customer Service root.
+    if (!rootGrants().read) return false
+    access.organizations()
+    const order = checkedOne("mantle.order.OrderHeader", {orderId})
+    if (!order || templatePurposes.includes(order.orderPurposeEnumId)) return false
     const parts = rows("mantle.order.OrderPart", {orderId})
     return parts.length > 0 && parts.every(part => isInternal(part.vendorPartyId) && !isInternal(part.customerPartyId))
 }
@@ -594,7 +598,7 @@ const searchFinds = [
     {
         kind: "order",
         query: (userScope, condition) =>
-            find("mantle.order.OrderHeaderAndPart")
+            checkedFind("mantle.order.OrderHeaderAndPart")
                 .condition("vendorPartyId", "in", vendorIds(userScope))
                 .condition(condition(["orderId", "orderName", "externalId", "otherPartyOrderId"]))
                 .selectField("orderId")
@@ -616,7 +620,7 @@ const searchFinds = [
     {
         kind: "customer",
         query: (userScope, condition) =>
-            find("mantle.party.contact.PartyContactMechInfo")
+            checkedFind("mantle.party.contact.PartyContactMechInfo")
                 .condition(condition(["infoString"]))
                 .selectField("partyId")
                 .distinct(true)
@@ -626,7 +630,7 @@ const searchFinds = [
     {
         kind: "customer",
         query: (userScope, condition, text) =>
-            find("mantle.party.contact.PartyContactMechTelecomNumber")
+            checkedFind("mantle.party.contact.PartyContactMechTelecomNumber")
                 // the number as typed (with its separators) or its digits alone
                 .condition(
                     ec.entity.conditionFactory.makeCondition(
@@ -661,7 +665,7 @@ const searchFinds = [
                 factory.makeCondition("requestCategoryId", "in", userScope.queueIds.length ? userScope.queueIds : ["_NA_"])
             ]
             if (mine.length) scoped.push(factory.makeCondition("requestId", "in", mine))
-            return find("mantle.request.support.CaseRequest")
+            return checkedFind("mantle.request.support.CaseRequest")
                 .condition(factory.makeCondition(scoped, "or"))
                 .condition(condition(["requestId", "requestName"]))
                 .selectField("requestId")
@@ -673,7 +677,7 @@ const searchFinds = [
     {
         kind: "orderChange",
         query: (userScope, condition) =>
-            find("mantle.order.RequestAndOrderChange")
+            checkedFind("mantle.order.RequestAndOrderChange")
                 .condition("requestTypeEnumId", "RqtOrderChange")
                 .condition(condition(["requestId", "requestName", "orderId"]))
                 .selectField("requestId")
@@ -684,7 +688,7 @@ const searchFinds = [
     {
         kind: "return",
         query: (userScope, condition) =>
-            find("mantle.order.return.ReturnHeader")
+            checkedFind("mantle.order.return.ReturnHeader")
                 .condition("vendorPartyId", "in", vendorIds(userScope))
                 .condition(condition(["returnId", "displayId", "customerReference"]))
                 .selectField("returnId")
@@ -768,14 +772,14 @@ const choiceSources = {
     },
     teams: (userScope, term, selected) => {
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.party.PartyDetailAndRole", {roleTypeId: "OrgTeam"}).selectField("partyId").limit(choiceLimit)
+        let query = checkedFind("mantle.party.PartyDetailAndRole", {roleTypeId: "OrgTeam"}).selectField("partyId").limit(choiceLimit)
         query = query.condition("ownerPartyId", "in", vendorIds(userScope))
         if (term) query = query.condition(factory.makeCondition("organizationName", "contains", term).ignoreCase())
         const options = Array.from(query.list()).map(row => ({value: row.partyId, label: partyName(row.partyId)}))
         if (
             selected &&
             !options.some(option => option.value === selected) &&
-            owns(userScope, one("mantle.party.Party", {partyId: selected})?.ownerPartyId)
+            owns(userScope, checkedOne("mantle.party.Party", {partyId: selected})?.ownerPartyId)
         )
             options.push({value: selected, label: partyName(selected)})
         return options
@@ -837,7 +841,7 @@ const choiceSources = {
             rows("mantle.party.PartyRelationship", {toPartyId: p.customerPartyId})
                 .filter(row => lib.active(row))
                 .map(row => row.fromPartyId)
-                .filter(partyId => one("mantle.party.Party", {partyId})?.partyTypeEnumId === "PtyPerson")
+                .filter(partyId => checkedOne("mantle.party.Party", {partyId})?.partyTypeEnumId === "PtyPerson")
         )
         return Array.from(ids)
             .map(partyId => ({value: partyId, label: partyName(partyId)}))
@@ -893,7 +897,7 @@ const choiceSources = {
             .map(row => row.requestId)
         if (!requestIds.length) return []
         const options = []
-        for (const row of find("mantle.request.support.CaseRequest")
+        for (const row of checkedFind("mantle.request.support.CaseRequest")
             .condition("requestId", "in", requestIds)
             .condition("statusId", "in", ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"])
             .condition(termCondition(term, ["requestId", "requestName"]))
@@ -926,7 +930,7 @@ const choiceSources = {
 choiceSources.customerOrders = (userScope, term, selected, p) => {
     if (!p.customerPartyId || !customerOf(userScope, p.customerPartyId)) return []
     const options = []
-    for (const row of find("mantle.order.OrderHeaderAndPart")
+    for (const row of checkedFind("mantle.order.OrderHeaderAndPart")
         .condition("customerPartyId", p.customerPartyId)
         .condition("vendorPartyId", "in", vendorIds(userScope))
         .condition(termCondition(term, ["orderId", "orderName"]))
@@ -1004,7 +1008,7 @@ choiceSources.cases = (userScope, term, selected) => {
         ],
         "or"
     )
-    let query = find("mantle.request.Request")
+    let query = checkedFind("mantle.request.Request")
         .condition(seen)
         .condition("statusId", "not-in", ["ReqCompleted", "ReqCancelled", "ReqDraft"])
         .orderBy("-requestDate")
@@ -1017,14 +1021,14 @@ choiceSources.cases = (userScope, term, selected) => {
             )
         )
     const options = Array.from(query.list())
-        .filter(row => !!one("mantle.request.support.CaseProfile", {requestId: row.requestId}))
+        .filter(row => !!checkedOne("mantle.request.support.CaseProfile", {requestId: row.requestId}))
         .map(row => ({value: row.requestId, label: row.requestId + " · " + (row.requestName || "")}))
     if (selected && !options.some(option => option.value === selected))
         try {
             recordOf(userScope, "case", selected)
             options.push({
                 value: selected,
-                label: selected + " · " + (one("mantle.request.Request", {requestId: selected})?.requestName || "")
+                label: selected + " · " + (checkedOne("mantle.request.Request", {requestId: selected})?.requestName || "")
             })
         } catch (error) {
             // a case the user does not see is not offered
@@ -1044,7 +1048,7 @@ choiceSources.returnResponses = () =>
 choiceSources.returnOrders = (userScope, term, selected, p) => {
     if (!p.customerPartyId || !customerOf(userScope, p.customerPartyId)) return []
     const options = []
-    for (const row of find("mantle.order.OrderHeaderAndPart")
+    for (const row of checkedFind("mantle.order.OrderHeaderAndPart")
         .condition("customerPartyId", p.customerPartyId)
         .condition("vendorPartyId", "in", vendorIds(userScope))
         .condition("partStatusId", "in", ["OrderApproved", "OrderSent", "OrderCompleted"])
@@ -1169,7 +1173,7 @@ choiceSources.serviceAgreements = (userScope, term, selected, p) => {
 choiceSources.customerInvoices = (userScope, term, selected, p) => {
     if (!p.customerPartyId || !customerOf(userScope, p.customerPartyId)) return []
     return Array.from(
-        find("mantle.account.invoice.InvoiceAndOrganization", {toPartyId: p.customerPartyId, direction: "receivable"})
+        checkedFind("mantle.account.invoice.InvoiceAndOrganization", {toPartyId: p.customerPartyId, direction: "receivable"})
             .condition("organizationPartyId", "in", vendorIds(userScope))
             .condition("fromPartyId", "in", vendorIds(userScope))
             .condition(termCondition(term, ["invoiceId", "description"]))

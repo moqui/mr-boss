@@ -1,8 +1,8 @@
 ## Purchasing overview
 
 Purchasing is where your organization asks for what it needs, finds suppliers and prices, orders, follows each
-supplier's promise and delivery, and checks bills against what was ordered and received. You see the records of your
-own organizations only, and the suppliers that belong to them or are shared by all organizations.
+supplier's promise and delivery, and checks bills against what was ordered and received. You normally see your
+organizations’ records, their suppliers and suppliers shared across organizations.
 
 ### The usual flow
 
@@ -22,7 +22,8 @@ against the order and the receipt, and finance pays it.
   and release a purchase hold. They have Approvals.
 - **Readers** see the lists and reports and change nothing.
 - **The purchasing administrator** has Settings (the buying policy, approval policies, scorecard policies, request
-  purposes and supplier categories) and the actions of buyers, planners and approvers.
+  purposes and supplier categories) and the actions of buyers, planners and approvers. Purchasing administrators
+  can work across organizations until they select one.
 
 Receiving and inspection are Warehouse's: a user who also holds a receiving or inspection role receives and inspects
 from Purchasing's pages. Matching bills is Accounting's, given to some buyers; approving and paying bills stay with

@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="approvalTopics" from="shared.approvalTopics"/>
         </actions>
     </service>
-    <service verb="check" noun="Record" allow-remote="false">
+    <service verb="check" noun="Record" authz-action="view" allow-remote="false">
         <description>A record a Customer Service screen or mount was given: a sales order or a customer (cases, returns and
             warranty claims as their phases build them). Answers its kind's name, a label and a short detail. Refuses a
             record that does not exist and one outside the scope alike (RECORD_UNAVAILABLE): an order whose selling

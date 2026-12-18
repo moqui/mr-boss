@@ -651,8 +651,18 @@ feature(
                     .find("moqui.security.CapabilityBundleArtifact")
                     .condition("userGroupId", "BOSS_SALES")
                     .list()
-                if (launcher.size() !== 1 || launcher.get(0).artifactGroupId !== "BOSS_SALES")
-                    problems.push("the launcher's artifact")
+                const launcherGroups = Array.from(launcher).map(row => row.artifactGroupId).sort()
+                const expectedGroups = ["BOSS_SALES", "BOSS_SAL_ASSIST_TOOLS", "BOSS_SAL_LOG_CALL", "BOSS_SAL_QUOTE_TOOLS", "BOSS_SAL_WORK_SUMMARY"]
+                if (JSON.stringify(launcherGroups) !== JSON.stringify(expectedGroups))
+                    problems.push(`the launcher's artifacts: ${launcherGroups}`)
+                for (const artifactGroupId of expectedGroups) {
+                    const filters = Array.from(
+                        ec.entity.find("moqui.security.CapabilityBundleArtifactFilter")
+                            .condition({userGroupId: "BOSS_SALES", artifactGroupId}).list()
+                    ).map(row => row.entityFilterSetId).sort()
+                    if (JSON.stringify(filters) !== '["MANTLE_PRIVATE_CONTACT","MANTLE_SALES","MANTLE_USER_ORG"]')
+                        problems.push(`${artifactGroupId} filters: ${filters}`)
+                }
                 // the shipped groups that hold it: not ADMIN, nor a group another spec made in the same database
                 // (mr-mantle's SalesWorkspace grants SALES_OWNER_CHANGE to its SWS_ groups and keeps them)
                 const holders = (entity, userPermissionId) =>

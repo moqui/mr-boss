@@ -887,7 +887,7 @@ feature(
             holder.customerPartyId === "JoeDist"
             holder.emailOptions.some(row => row.value === "dana@joesdist.example.com")
             agent.canInvite === false
-            agentInvite.includes("PERMISSION_DENIED")
+            agentInvite.includes("is not authorized") && agentInvite.includes("create#SupportInvitation")
             otherAddress.includes("EMAIL_INVALID")
             otherOrganization.includes("RECORD_UNAVAILABLE")
         }

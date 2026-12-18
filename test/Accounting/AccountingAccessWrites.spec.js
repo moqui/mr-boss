@@ -122,8 +122,8 @@ feature(
                     admin
                 ],
                 ["rate", "finance.gl", ledger + "CurrencyServices.store#Rate", rate, admin],
-                // exchange rates are every organization's: a finance administrator of some organizations is refused (SEC-BOS-02)
-                ["rate", "finance.admin", ledger + "CurrencyServices.store#Rate", rate, "Exchange rates need finance administration of every organization"],
+                // The protected Accounting administrator root grants shared currency administration.
+                ["rate", "finance.admin", ledger + "CurrencyServices.store#Rate", rate, ""],
                 ["term", "finance.gl", setup + "store#SettlementTerm", term, admin],
                 ["term", "finance.admin", setup + "store#SettlementTerm", term, ""],
                 ["rate refresh", "finance.gl", ledger + "CurrencyServices.refresh#Rates", providerRates, admin],
@@ -790,19 +790,25 @@ feature(
             // banking: statement review needs BANK_RECONCILE, bank lines a payment read, deposits payment edit
             const bank = {paymentMethodId: ids.bankPaymentMethodId}
             const reconcile = "mantle.account.ReconciliationServices."
-            attempt(
-                "statement review",
-                reconcile + "review#StatementImport",
-                {...bank, formatEnumId: "SifCsv", statementText: "Date,Description,Amount\n" + day + ",Access check,-1.00"},
-                ["finance.treasury"],
-                ["finance.ar", "finance.read"]
-            )
-            add(
-                "bank rule",
-                "finance.read",
-                () => refusal(reconcile + "store#Rule", {organizationPartyId: org, matchText: "access check"}),
-                denied
-            )
+            // Both writes have named grants. Check the exact service refusal and the underlying bank authority separately.
+            const bankWrite = (name, user, operation, p) => {
+                const service = reconcile + operation
+                add(name, user, () => {
+                    try {
+                        lib.call(service, p)
+                        return ""
+                    } catch (error) {
+                        return String(error.message)
+                    }
+                }, "is not authorized for AT_SERVICE [" + service + "]")
+            }
+            const statement = {...bank, formatEnumId: "SifCsv", statementText: "Date,Description,Amount\n" + day + ",Access check,-1.00"}
+            as("finance.treasury", () => lib.call(reconcile + "review#StatementImport", statement))
+            for (const user of ["finance.ar", "finance.read"]) {
+                bankWrite("statement review", user, "review#StatementImport", statement)
+                add("bank authority", user, () => refusal(reconcile + "check#BankAccess", {...bank, need: "reconcile"}), denied)
+            }
+            bankWrite("bank rule", "finance.read", "store#Rule", {organizationPartyId: org, matchText: "access check"})
             attempt("bank lines", reconcile + "find#BankLines", bank, ["finance.read"], ["finance.ar"])
             add(
                 "deposit slip",

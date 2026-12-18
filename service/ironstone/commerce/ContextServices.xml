@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="staffStoreIds" from="found.staffStoreIds"/>
         </actions>
     </service>
-    <service verb="check" noun="Record" allow-remote="false">
+    <service verb="check" noun="Record" authz-action="view" allow-remote="false">
         <description>A record a Commerce screen or mount was given: a store, a PASS site, a store's order or cart, or a
             customer. Answers its kind's name, a label and a short detail. Refuses a record that does not exist and one outside
             the scope alike (RECORD_UNAVAILABLE): another organization's store, a store a store-limited staff member is not

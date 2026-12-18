@@ -41,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="ironstone\.maintenance\..*" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_MAINTENANCE_ROOT" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
@@ -69,11 +70,13 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.work.MaintenanceSettingsServices.find#MaintenanceTeams" artifactTypeEnumId="AT_SERVICE" inheritAuthz="N"/>
         <authz artifactAuthzId="BOSS_MNT_TEAMS_PLAN" userGroupId="BOSS_MAINTENANCE_PLAN" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_TEAMS_SUPERVISE" userGroupId="BOSS_MAINTENANCE_SUPERVISE" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
@@ -171,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_MAINTENANCE_ADMIN" userPermissionId="RESOURCE_POLICY_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_MAINTENANCE" appName="Maintenance" description="Maintenance app users (the launcher)" scopeDependency="organization" sequenceNum="1310"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE" artifactGroupId="BOSS_MAINTENANCE" description="Maintenance launcher and services" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE" artifactGroupId="BOSS_MAINTENANCE" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE" artifactGroupId="BOSS_MAINTENANCE" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE" artifactGroupId="BOSS_MAINTENANCE" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE" artifactGroupId="BOSS_MAINTENANCE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -276,55 +280,66 @@ along with this software (see the LICENSE.md file). If not, see
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_REQUEST" userGroupId="BOSS_MAINTENANCE_REQUEST"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_ADMIN" userGroupId="BOSS_MAINTENANCE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_READ" userGroupId="BOSS_MAINTENANCE_READ"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_PLAN" userGroupId="BOSS_MAINTENANCE_PLAN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_EXECUTE" userGroupId="BOSS_MAINTENANCE_EXECUTE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_SUPERVISE" userGroupId="BOSS_MAINTENANCE_SUPERVISE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_PROCEDURE" userGroupId="BOSS_MAINTENANCE_PROCEDURE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_PROCEDURE_APPROVE" userGroupId="BOSS_MAINTENANCE_PROCEDURE_APPROVE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_BOOKING_APPROVE" userGroupId="BOSS_MAINTENANCE_BOOKING_APPROVE"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_RESOURCE_ADMIN" userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_ReportProblem_COST" userGroupId="BOSS_MAINTENANCE_COST"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
@@ -340,66 +355,81 @@ along with this software (see the LICENSE.md file). If not, see
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_MNT_REQUESTS_PLAN" userGroupId="BOSS_MAINTENANCE_PLAN" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MNT_REQUESTS_SUPERVISE" userGroupId="BOSS_MAINTENANCE_SUPERVISE" authzTypeEnumId="AUTHZT_ALWAYS"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
     <!-- P11 review (R2): the planner's and the supervisor's bundles carry the Requests area, so a group given either in Admin opens it -->
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REQUESTS" description="Maintenance requests (triage)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REQUESTS" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REQUESTS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REQUESTS" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REQUESTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REQUESTS" description="Maintenance requests (triage)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REQUESTS" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REQUESTS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REQUESTS" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REQUESTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <!-- Report a problem in every Maintenance bundle (the user's call, Nov 12, P4 review), so a group given a bundle in Admin has it -->
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_READ" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_READ" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_READ" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_READ" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_READ" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_REQUEST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_REQUEST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_REQUEST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_REQUEST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_REQUEST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_EXECUTE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_EXECUTE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_EXECUTE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_EXECUTE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_EXECUTE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_PROCEDURE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PROCEDURE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PROCEDURE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PROCEDURE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PROCEDURE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_PROCEDURE_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PROCEDURE_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PROCEDURE_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PROCEDURE_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PROCEDURE_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_BOOKING_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_BOOKING_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_BOOKING_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_BOOKING_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_BOOKING_APPROVE" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" description="Report a problem (Commons)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_ADMIN" artifactGroupId="BOSS_MNT_REPORT_PROBLEM" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <!-- impl-maintenance P6: a procedure waiting for approval (Mantle's WorkProcessApproval topic and its registration) opens
@@ -429,21 +459,25 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MNT_COSTS_DENY" userGroupId="BOSS_MAINTENANCE" authzTypeEnumId="AUTHZT_DENY"
                 authzActionEnumId="AUTHZA_ALL"/>
         <authz artifactAuthzId="BOSS_MNT_COSTS_COST" userGroupId="BOSS_MAINTENANCE_COST" authzTypeEnumId="AUTHZT_ALWAYS"
-                authzActionEnumId="AUTHZA_ALL">
+                authzActionEnumId="AUTHZA_VIEW">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_COSTS" description="Maintenance costs (the Costs tab and the cost report)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_COSTS" description="Maintenance costs (the Costs tab and the cost report)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_VIEW"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_COSTS" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_COSTS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_COSTS" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_COST" artifactGroupId="BOSS_MNT_COSTS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <!-- impl-maintenance P8 review: the planner's and the supervisor's bundles carry Teams' read (BOSS_MNT_TEAMS above) -->
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_TEAMS" description="Maintenance teams (read only)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_TEAMS" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_TEAMS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_TEAMS" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_PLAN" artifactGroupId="BOSS_MNT_TEAMS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_TEAMS" description="Maintenance teams (read only)" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_TEAMS" entityFilterSetId="MANTLE_MAINTENANCE"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_TEAMS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_TEAMS" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_SUPERVISE" artifactGroupId="BOSS_MNT_TEAMS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>

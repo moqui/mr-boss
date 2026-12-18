@@ -382,7 +382,8 @@ along with this software (see the LICENSE.md file). If not, see
             parameterTitle="Event offer (one occurrence)" parameterRequired="Y" defaultIdleMinutes="1440" defaultLifetimeDays="365"
             sequenceNum="30"/>
     <!-- What a door tablet's display account holds (§5 Q7, as People's BOSS_PEOPLE_KIOSK): this bundle alone, which opens CheckIn, its two
-        transitions and the three check-in services it calls, by name and not inheritable, with the organization filters, and nothing
+        transitions (not inheritable) and the three check-in services it calls. Only those services inherit into their own
+        membership, throttling and attendance operations, with the organization filters. The bundle opens nothing
         else of Marketing even if a route group were wider (the root calls no get#SharedContext for a device's request,
         screen/Marketing.xml); and MARKETING_CHECKIN, which Mantle's preview#CheckIn, resolve#EntryCode and checkIn#Registration accept
         only in the request of a device fixed to the offer, the display account belonging to its organization. It reaches no attendee
@@ -398,7 +399,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="component://mr-boss/screen/Marketing/Events/CheckIn.xml/scanResolve" artifactTypeEnumId="AT_XML_SCREEN_TRANS"
                 inheritAuthz="N"/>
         <artifacts artifactName="mantle\.work\.EventRegistrationServices\.(preview#CheckIn|resolve#EntryCode|checkIn#Registration)"
-                artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="N"/>
+                artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_MKT_CHECKIN_DISPLAY" userGroupId="BOSS_MARKETING_CHECKIN_DEVICE" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
@@ -423,7 +424,7 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MKT_REPORTS_READ" userGroupId="BOSS_MARKETING_READ" authzTypeEnumId="AUTHZT_ALWAYS"
-                authzActionEnumId="AUTHZA_ALL">
+                authzActionEnumId="AUTHZA_VIEW">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -578,7 +579,7 @@ along with this software (see the LICENSE.md file). If not, see
         <authz artifactAuthzId="BOSS_MKT_ASSIST_TOOLS_ANALYST" userGroupId="BOSS_MARKETING_ANALYST" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
-        <authz artifactAuthzId="BOSS_MKT_ASSIST_TOOLS_READ" userGroupId="BOSS_MARKETING_READ" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+        <authz artifactAuthzId="BOSS_MKT_ASSIST_TOOLS_READ" userGroupId="BOSS_MARKETING_READ" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_MKT_ASSIST_TOOLS_ADMIN" userGroupId="BOSS_MARKETING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">

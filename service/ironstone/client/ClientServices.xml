@@ -26,9 +26,27 @@ along with this software (see the LICENSE.md file). If not, see
     Each one is for a client only (an internal user is refused: its own services are elsewhere), allow-remote false, and checks
     the client's access itself with mantle.party.CommunicationServices get#ClientRecordVisibility and
     mantle.work.ProjectServices get#ClientProjectInfo (which read with authorization disabled, so the answer does not depend on
-    the caller's filters) before it writes; only then does it write, with authorization disabled for the Mantle services it
-    calls. A check that cannot be made refuses. -->
+    the caller's filters) before it writes. check#ClientWrite recognizes the delegated entity writes. A missing check refuses. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
+
+    <!-- The Mantle writers serve other users as well. Keep authorization enabled on their nested calls and
+         permit only the records written by the guarded client operations below. A direct call to a writer,
+         including store#ClientRequestFiles, has no such grant. -->
+    <service verb="check" noun="ClientWrite" allow-remote="false" transaction="ignore">
+        <in-parameters>
+            <parameter name="userId"/>
+            <parameter name="artifactTypeEnumId"/>
+            <parameter name="artifactName"/>
+            <parameter name="authzActionEnumId"/>
+        </in-parameters>
+        <out-parameters><parameter name="authzTypeEnumId"/></out-parameters>
+        <actions><script><![CDATA[
+            authzTypeEnumId = 'AUTHZT_DENY'
+            if (artifactTypeEnumId !== 'AT_ENTITY' || !userId || userId !== ec.user.userId || !ec.user.hasPermission('PROJECT_CLIENT')) return
+            const policy = ec.resource.script('component://mr-boss/service/ironstone/client/ClientWrite.js')
+            if (policy.allowed(artifactName, authzActionEnumId)) authzTypeEnumId = 'AUTHZT_ALLOW'
+        ]]></script></actions>
+    </service>
 
     <!-- ========== Who and what ========== -->
 
@@ -351,16 +369,13 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 const label = writeOut.recordLabel || recordId
                 const messageSubject = String(subject || '').trim().substring(0, 255) || (label + ' (' + recordId + ')')
-                const wasDisabled = ec.artifactExecution.disableAuthz()
-                try {
-                    const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message',
-                        audienceEnumId: 'RecExternal', contactMechTypeEnumId: 'CmtWebForm', fromPartyId: writeOut.client.userPartyId, subject: messageSubject, body: body, contentType: 'text/html',
-                        toPartyIdList: writeOut.recipientPartyIds}).call()
-                    if (ec.message.hasError()) return
-                    communicationEventId = out.communicationEventId
-                    ec.service.sync().name('mantle.party.CommunicationServices.link#CommunicationEventRecord').parameters({communicationEventId: communicationEventId,
-                        recordEntityName: recordEntityName, recordId: recordId, notifyFollowers: true, recordUrl: urlOut.recordUrl}).call()
-                } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
+                const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message',
+                    audienceEnumId: 'RecExternal', contactMechTypeEnumId: 'CmtWebForm', fromPartyId: writeOut.client.userPartyId, subject: messageSubject, body: body, contentType: 'text/html',
+                    toPartyIdList: writeOut.recipientPartyIds}).call()
+                if (ec.message.hasError()) return
+                communicationEventId = out.communicationEventId
+                ec.resource.script('component://mr-boss/service/ironstone/client/ClientWrite.js')
+                    .linkMessage(out.communicationEventId, recordEntityName, recordId, urlOut.recordUrl)
                 if (!ec.message.hasError()) message = ec.l10n.localize('Message sent to the team')
             ]]></script>
         </actions>
@@ -403,24 +418,21 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!['Message', 'StatusUpdate'].includes(parent.communicationEventTypeId)) {
                     ec.message.addError(ec.resource.expand('Message ${id} is not on this record', '', {id: parentCommEventId})); return }
                 const internal = new Set(Array.from(writeOut.internalPartyIds || []))
-                const wasDisabled = ec.artifactExecution.disableAuthz()
-                try {
-                    // the parent's people who are the team's: its sender, to and cc
-                    const people = [parent.fromPartyId, parent.toPartyId]
-                    for (const one of ec.entity.find('mantle.party.communication.CommunicationEventParty').condition('communicationEventId', parentCommEventId)
-                            .condition('roleTypeId', 'in', ['MessageTo', 'MessageCc']).list()) people.push(one.partyId)
-                    let toIds = Array.from(new Set(people.filter((id) => id && internal.has(id))))
-                    if (!toIds.length) toIds = Array.from(writeOut.recipientPartyIds || [])
-                    const parentSubject = parent.subject || writeOut.recordLabel || ''
-                    const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message',
-                        audienceEnumId: 'RecExternal', contactMechTypeEnumId: 'CmtWebForm', fromPartyId: writeOut.client.userPartyId, parentCommEventId: parentCommEventId,
-                        subject: parentSubject ? (String(parentSubject).startsWith('Re: ') ? parentSubject : 'Re: ' + parentSubject).substring(0, 255) : null,
-                        body: body, contentType: 'text/html', toPartyIdList: toIds}).call()
-                    if (ec.message.hasError()) return
-                    communicationEventId = out.communicationEventId
-                    ec.service.sync().name('mantle.party.CommunicationServices.link#CommunicationEventRecord').parameters({communicationEventId: communicationEventId,
-                        recordEntityName: recordEntityName, recordId: recordId, notifyFollowers: true, recordUrl: urlOut.recordUrl}).call()
-                } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
+                // the parent's people who are the team's: its sender, to and cc
+                const people = [parent.fromPartyId, parent.toPartyId]
+                for (const one of ec.entity.find('mantle.party.communication.CommunicationEventParty').disableAuthz().condition('communicationEventId', parentCommEventId)
+                        .condition('roleTypeId', 'in', ['MessageTo', 'MessageCc']).list()) people.push(one.partyId)
+                let toIds = Array.from(new Set(people.filter((id) => id && internal.has(id))))
+                if (!toIds.length) toIds = Array.from(writeOut.recipientPartyIds || [])
+                const parentSubject = parent.subject || writeOut.recordLabel || ''
+                const out = ec.service.sync().name('mantle.party.CommunicationServices.create#Message').parameters({communicationEventTypeId: 'Message',
+                    audienceEnumId: 'RecExternal', contactMechTypeEnumId: 'CmtWebForm', fromPartyId: writeOut.client.userPartyId, parentCommEventId: parentCommEventId,
+                    subject: parentSubject ? (String(parentSubject).startsWith('Re: ') ? parentSubject : 'Re: ' + parentSubject).substring(0, 255) : null,
+                    body: body, contentType: 'text/html', toPartyIdList: toIds}).call()
+                if (ec.message.hasError()) return
+                communicationEventId = out.communicationEventId
+                ec.resource.script('component://mr-boss/service/ironstone/client/ClientWrite.js')
+                    .linkMessage(out.communicationEventId, recordEntityName, recordId, urlOut.recordUrl)
                 if (!ec.message.hasError()) message = ec.l10n.localize('Reply sent')
             ]]></script>
         </actions>
@@ -465,7 +477,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="store" noun="ClientRequestFiles" allow-remote="false">
         <description>Internal to this file, after the checks: the files as RequestContent of the request (each on its own: one that
-            cannot be kept is logged and named in failedList). Called with authorization disabled.</description>
+            cannot be kept is logged and named in failedList). Only the checked raise or upload operation may delegate this write.</description>
         <in-parameters>
             <parameter name="requestId" required="true"/>
             <parameter name="fileList" type="List"/>
@@ -475,6 +487,13 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="createdList" type="List"/><parameter name="failedList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             createdList = []; failedList = []
+            // The stream is stored before the RecordContent create. Check the same delegation first.
+            const policy = ec.resource.script('component://mr-boss/service/ironstone/client/ClientWrite.js')
+            if (!ec.user.userId || !ec.user.hasPermission('PROJECT_CLIENT') ||
+                    !policy.allowed('mantle.record.RecordContent', 'AUTHZA_CREATE')) {
+                ec.message.addError(ec.l10n.localize('Only a checked client request accepts files here'))
+                return
+            }
             const files = Array.from(fileList || []), names = Array.from(fileNames || [])
             files.forEach((file, index) => {
                 const name = names[index] || 'file'
@@ -483,12 +502,8 @@ along with this software (see the LICENSE.md file). If not, see
                     const requestFiles = ec.resource.script('component://mr-mantle/service/mantle/record/RecordContent.js')
                     const recordContentId = requestFiles.create('mantle.request.Request', requestId, {
                         contentTypeEnumId: 'RqCntUserDefined', description: description ? String(description).substring(0, 255) : name,
-                        contentDate: ec.user.nowTimestamp, userId: ec.user.userId})
-                    const location = `dbresource://mantle/content/request/${requestId}/content_${recordContentId}/${name}`
-                    const stream = file.getInputStream()
-                    try { ec.resource.getLocationReference(location).putStream(stream) } finally { if (stream && stream.close) stream.close() }
-                    requestFiles.update('mantle.request.Request', requestId, recordContentId,
-                        {contentLocation: location, contentHash: ec.resource.digest(location)})
+                        contentDate: ec.user.nowTimestamp, userId: ec.user.userId,
+                        contentFile: {name, getInputStream: () => file.getInputStream()}})
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                     createdList.push({fileName: name, contentId: recordContentId})
                 } catch (err) {
@@ -532,32 +547,29 @@ along with this software (see the LICENSE.md file). If not, see
             if (!name) { ec.message.addError(L('A request needs a name')); return }
             const files = ec.service.sync().name('ironstone.client.ClientServices.check#ClientFiles').parameter('contentFile', contentFile).call() || {}
             if (ec.message.hasError()) return
-            const wasDisabled = ec.artifactExecution.disableAuthz()
-            try {
-                const settings = ec.service.sync().name('mantle.request.RequestServices.get#IntakeSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings || {}
-                if (ec.message.hasError()) return
-                const offered = Array.from(settings.offeredTypes || [])
-                let typeId = requestTypeEnumId ? String(requestTypeEnumId) : (settings.defaultType || offered[0] || 'RqtSupport')
-                if (offered.length && !offered.includes(typeId)) { ec.message.addError(L('Choose one of the request types offered')); return }
-                if (!offered.length && ec.entity.find('moqui.basic.Enumeration').condition('enumId', typeId).useCache(true).one()?.enumTypeId !== 'RequestType') {
-                    ec.message.addError(ec.resource.expand('${id} is not a request type', '', {id: typeId})); return }
-                // the client's organization that is a client of this project, else the client's own party
-                const roles = ['Customer', 'CustomerBillTo', 'ClientManager', 'ClientBilling']
-                const onProject = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', rootWorkEffortId)
-                        .condition('roleTypeId', 'in', roles).conditionDate('fromDate', 'thruDate', null).list()).map((one) => one.partyId)
-                const customerPartyId = Array.from(info.clientOrgIds || []).find((id) => onProject.includes(id)) || info.userPartyId
-                const out = ec.service.sync().name('mantle.request.RequestServices.create#Request').parameters({requestName: name, description: text || null,
-                    requestTypeEnumId: typeId, rootWorkEffortId: rootWorkEffortId, statusId: 'ReqSubmitted', filedByPartyId: info.userPartyId,
-                    customerPartyId: customerPartyId, assignToPartyId: settings.triagePartyId || null,
-                    priority: priority && /^[1-9]$/.test(String(priority)) ? Number(priority) : 5}).call()
-                if (ec.message.hasError()) return
-                requestId = out.requestId
-                if (files.fileList?.length) {
-                    const stored = ec.service.sync().name('ironstone.client.ClientServices.store#ClientRequestFiles').parameters({requestId: requestId,
-                        fileList: files.fileList, fileNames: files.fileNames}).call() || {}
-                    failedList = Array.from(stored.failedList || [])
-                }
-            } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
+            const settings = ec.service.sync().name('mantle.request.RequestServices.get#IntakeSettings').parameters({workEffortId: rootWorkEffortId}).call()?.settings || {}
+            if (ec.message.hasError()) return
+            const offered = Array.from(settings.offeredTypes || [])
+            let typeId = requestTypeEnumId ? String(requestTypeEnumId) : (settings.defaultType || offered[0] || 'RqtSupport')
+            if (offered.length && !offered.includes(typeId)) { ec.message.addError(L('Choose one of the request types offered')); return }
+            if (!offered.length && ec.entity.find('moqui.basic.Enumeration').condition('enumId', typeId).useCache(true).one()?.enumTypeId !== 'RequestType') {
+                ec.message.addError(ec.resource.expand('${id} is not a request type', '', {id: typeId})); return }
+            // the client's organization that is a client of this project, else the client's own party
+            const roles = ['Customer', 'CustomerBillTo', 'ClientManager', 'ClientBilling']
+            const onProject = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').disableAuthz().condition('workEffortId', rootWorkEffortId)
+                    .condition('roleTypeId', 'in', roles).conditionDate('fromDate', 'thruDate', null).list()).map((one) => one.partyId)
+            const customerPartyId = Array.from(info.clientOrgIds || []).find((id) => onProject.includes(id)) || info.userPartyId
+            const out = ec.service.sync().name('mantle.request.RequestServices.create#Request').parameters({requestName: name, description: text || null,
+                requestTypeEnumId: typeId, rootWorkEffortId: rootWorkEffortId, statusId: 'ReqSubmitted', filedByPartyId: info.userPartyId,
+                customerPartyId: customerPartyId, assignToPartyId: settings.triagePartyId || null,
+                priority: priority && /^[1-9]$/.test(String(priority)) ? Number(priority) : 5}).call()
+            if (ec.message.hasError()) return
+            requestId = out.requestId
+            if (files.fileList?.length) {
+                const stored = ec.service.sync().name('ironstone.client.ClientServices.store#ClientRequestFiles').parameters({requestId: requestId,
+                    fileList: files.fileList, fileNames: files.fileNames}).call() || {}
+                failedList = Array.from(stored.failedList || [])
+            }
             if (ec.message.hasError()) return
             message = ec.resource.expand('Request ${id} sent: ${name}', '', {id: requestId, name: name})
             if (failedList.length) message += '; ' + ec.resource.expand('not added: ${names}', '', {names: failedList.map((one) => one.fileName).join(', ')})
@@ -582,12 +594,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="!files.fileList?.length"><return error="true" message="Choose one or more files to add"/></if>
             <script><![CDATA[
-                const wasDisabled = ec.artifactExecution.disableAuthz()
-                let stored = {}
-                try {
-                    stored = ec.service.sync().name('ironstone.client.ClientServices.store#ClientRequestFiles').parameters({requestId: requestId,
-                        fileList: files.fileList, fileNames: files.fileNames, description: description || null}).call() || {}
-                } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
+                const stored = ec.service.sync().name('ironstone.client.ClientServices.store#ClientRequestFiles').parameters({requestId: requestId,
+                    fileList: files.fileList, fileNames: files.fileNames, description: description || null}).call() || {}
                 createdList = Array.from(stored.createdList || [])
                 failedList = Array.from(stored.failedList || [])
                 if (!createdList.length) {
@@ -615,11 +623,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.resource.script(&apos;component://mr-boss/service/ironstone/customerservice/CaseGuard.js&apos;).isCase(requestId)">
                 <return error="true" message="CASE_IN_CUSTOMER_SERVICE: Request ${requestId} is a support case: the team closes it"/></if>
             <script><![CDATA[
-                const wasDisabled = ec.artifactExecution.disableAuthz()
-                try {
-                    ec.service.sync().name('mantle.request.RequestServices.update#Request').parameters({requestId: requestId, statusId: 'ReqCancelled',
-                        requestResolutionEnumId: 'RrRejected'}).call()
-                } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
+                ec.service.sync().name('mantle.request.RequestServices.update#Request').parameters({requestId: requestId, statusId: 'ReqCancelled',
+                    requestResolutionEnumId: 'RrRejected'}).call()
                 if (!ec.message.hasError()) message = ec.resource.expand('Cancelled: ${name}', '', {name: writeOut.recordLabel})
             ]]></script>
         </actions>
@@ -653,13 +658,10 @@ along with this software (see the LICENSE.md file). If not, see
             if (!access.canView || !access.isApprover) { ec.message.addError(L('Only the approver decides')); return }
             if (!access.gate?.awaiting) { ec.message.addError(L('No approval waits on this milestone')); return }
             if (decision === 'refuse' && !String(comments || '').trim()) { ec.message.addError(L('Give the reason')); return }
-            const wasDisabled = ec.artifactExecution.disableAuthz()
-            try {
-                const out = decision === 'approve'
-                    ? ec.service.sync().name('mantle.work.ProjectServices.approve#MilestoneApproval').parameters({workEffortId: workEffortId, comments: comments || null}).call()
-                    : ec.service.sync().name('mantle.work.ProjectServices.refuse#MilestoneApproval').parameters({workEffortId: workEffortId, reason: String(comments).trim()}).call()
-                projectMoved = !!out?.projectMoved
-            } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
+            const out = decision === 'approve'
+                ? ec.service.sync().name('mantle.work.ProjectServices.approve#MilestoneApproval').parameters({workEffortId: workEffortId, comments: comments || null}).call()
+                : ec.service.sync().name('mantle.work.ProjectServices.refuse#MilestoneApproval').parameters({workEffortId: workEffortId, reason: String(comments).trim()}).call()
+            projectMoved = !!out?.projectMoved
             if (ec.message.hasError()) return
             message = decision === 'refuse' ? L('Refused: the team is told why') : projectMoved ? L('Approved: the estimate is accepted and the project goes ahead')
                 : L('Approved: the milestone is reached')

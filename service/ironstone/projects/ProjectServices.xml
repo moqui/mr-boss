@@ -896,7 +896,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="templateId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            if (!ec.user.hasPermission('PROJECT_MANAGE')) { ec.message.addError(ec.l10n.localize('Only project managers make templates')); return }
+            if (!ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager()) { ec.message.addError(ec.l10n.localize('Only project managers make templates')); return }
             if (baseWorkEffortId) {
                 ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: baseWorkEffortId}).call()
                 if (ec.message.hasError()) return
@@ -962,7 +962,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="projectId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
-            if (!ec.user.hasPermission('PROJECT_MANAGE')) {
+            if (!ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager()) {
                 ec.message.addError(ec.l10n.localize('Only project managers make projects'))
                 return
             }
@@ -1222,7 +1222,7 @@ along with this software (see the LICENSE.md file). If not, see
             impl-projects.md P7). The charts (P9) come with their phase.</description>
         <out-parameters><parameter name="home" type="Map"/></out-parameters>
         <actions><script><![CDATA[
-            const managers = ec.user.hasPermission('PROJECT_MANAGE')
+            const managers = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager()
             home = {isManager: managers, counts: {}, atRiskProjectIds: [], workItemList: [], activityList: [], projectList: [], reviewList: [], hosting: false,
                 firstRun: false, failedParts: [], timer: null, approvalList: [], myWorkProgress: null}
             const part = (name, run) => {
@@ -1311,7 +1311,7 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="organizationPartyId"/><parameter name="organizationName"/></out-parameters>
         <actions><script><![CDATA[
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            organizationPartyId = ec.user.context?.activeOrgId || Array.from(vis.orgIds || [])[0] || null
+            organizationPartyId = Array.from(vis.orgIds || [])[0] || null
             if (organizationPartyId) {
                 const party = ec.entity.find('mantle.party.PartyDetail').condition('partyId', organizationPartyId).one()
                 organizationName = party?.organizationName || organizationPartyId
@@ -1321,7 +1321,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="check" noun="SettingsManager" allow-remote="false">
         <description>A Projects settings change is for the Projects managers and ADMIN; others get an error.</description>
         <actions><script><![CDATA[
-            if (!ec.user.hasPermission('PROJECT_MANAGE')) ec.message.addError(ec.l10n.localize('Only project managers change the Projects settings'))
+            if (!ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager('Settings')) ec.message.addError(ec.l10n.localize('Only project managers change the Projects settings'))
         ]]></script></actions>
     </service>
 

@@ -61,10 +61,11 @@ verbs, `update#WorkEffort` or the `/mantle` REST run paths.
 | `check#Record` | Read only. A run, operation, method, routing, work center, asset, facility, inspection, inspection template, downtime or schedule change (`recordKinds`), with an optional capability; a missing record and one outside the scope are refused alike (`RECORD_UNAVAILABLE`), a missing capability is `PERMISSION_DENIED` |
 | `select#Plant`, `get#Choices`, `search#Records` | The plant preference (never widening the scope), the drop-downs and the palette's records, each scoped in the query and checked again |
 
-Scope is read from the grants on the root, so disabled artifact authorization widens nothing. A record is in scope when
-every owner it names and every facility it is at is one of the user's organizations'. A screen calls `check#Record`
-first, then the Mantle verb, which checks its permission and the organization again; restricted values (costs, rates,
-supplier prices) are left out by Mantle, never fetched and hidden. A run's operation is no Commons task and a run no event
+The protected Manufacturing root covers all organizations until an active one is selected. Other users work in
+their own organizations. The check covers a record’s owners and facilities, using the nearest owning ancestor for a
+facility without an owner. A screen calls `check#Record` first, then the Mantle operation checks its permission and
+organization again. Mantle omits restricted costs, rates and supplier prices from its response.
+A run's operation is no Commons task and a run no event
 (F38, F39); the palette's record link opens them under Manufacturing only.
 
 ## Mantle

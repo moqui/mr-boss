@@ -334,6 +334,30 @@ feature(
     }
 )
 
+feature("a narrower Commerce filter also limits a direct store lookup and choices", {
+    when() {
+        return asUser(users.read, () => {
+            const store = {recordType: "store", recordId: ids.storeId}
+            const before = refusal(context + "check#Record", store)
+            const previous = ec.user.context.commerceStoreIds
+            try {
+                ec.user.context.commerceStoreIds = ["_NA_"]
+                const after = refusal(context + "check#Record", store)
+                const choices = values(invoke(context + "get#Choices", {choice: "stores", selected: ids.storeId}))
+                return {before, after, choices}
+            } finally {
+                if (previous == null) delete ec.user.context.commerceStoreIds
+                else ec.user.context.commerceStoreIds = previous
+            }
+        })
+    },
+    then({before, after, choices}) {
+        before == ""
+        after.includes("RECORD_UNAVAILABLE")
+        choices == []
+    }
+})
+
 // each record type: one of Retail's and ones the reader does not reach (another organization's, unassigned, of no store)
 const records = [
     {recordType: "store", own: ids.storeId, others: [ids.otherStoreId, ids.accountingStoreId]},

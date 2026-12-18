@@ -118,8 +118,13 @@ along with this software (see the LICENSE.md file). If not, see
                 inheritAuthz="N"/>
         <artifacts artifactName="component://mr-boss/screen/Shared/PeopleSelfService.xml/setMyPin" artifactTypeEnumId="AT_XML_SCREEN_TRANS"
                 inheritAuthz="N"/>
-        <artifacts artifactName="mantle\.humanres\.AttendanceServices\.(get#MyClock|record#Punch|get#MyKioskBadges|set#MyKioskPin)"
+        <artifacts artifactName="mantle\.humanres\.AttendanceServices\.(get#MyClock|get#MyKioskBadges)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="N"/>
+        <!-- Only the two writes pass the grant on to the punch and badge updates after verifying the caller's employment. -->
+        <artifacts artifactName="mantle.humanres.AttendanceServices.record#Punch" artifactTypeEnumId="AT_SERVICE"
+                nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.AttendanceServices.set#MyKioskPin" artifactTypeEnumId="AT_SERVICE"
+                nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PPL_CLOCK_SELF_EMPLOYEE" userGroupId="BOSS_PEOPLE_SELF" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
@@ -135,9 +140,10 @@ along with this software (see the LICENSE.md file). If not, see
         call of get#MyShifts (no party: the caller's own alone) needs its own row here. The worker's notice (Mantle's
         PeopleShiftChange) opens the team calendar on the first day it names. -->
     <artifactGroups artifactGroupId="BOSS_PPL_SHIFTS_SELF" description="People own shifts">
-        <artifacts artifactName="mantle.humanres.ScheduleServices.get#MyShifts" artifactTypeEnumId="AT_SERVICE" inheritAuthz="N"/>
+        <artifacts artifactName="mantle.humanres.ScheduleServices.get#MyShifts" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PPL_SHIFTS_SELF_EMPLOYEE" userGroupId="BOSS_PEOPLE_SELF" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PEOPLE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
@@ -371,9 +377,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P30: what a clocking kiosk's display account holds (impl-people F55; Insights' BOSS_INSIGHTS_DISPLAY is the pattern). The People
         root is the launcher group's (BOSS_PEOPLE), which opens every People screen and the directory, so a display account is not in
         it: it holds this bundle alone, which opens the kiosk's page, its two transitions and the two services they call, by name
-        and not inheritable, with the organization filters, and nothing else of People even if a route group were wider (the root
-        calls no get#SharedContext for a device's request, screen/People.xml), and PEOPLE_KIOSK_PUNCH, which Mantle's
-        record#KioskPunch asks beside the device's own request. It reaches no directory, payslip or search. A registered bundle with
+        with the organization filters. Only the punch service passes its grant to the internal badge, attempt and attendance
+        writes. The page and transitions remain non-inheritable. Mantle checks the service grant and device identity on every punch. It reaches no directory, payslip or search. A registered bundle with
         no delegable permission: its permission is no sealed one, so ADMIN_ACCESS_MANAGE alone assigns it (Admin's delegation rule,
         Access.js delegable and proposalBundles), and the identity operator proposes it when making the display account
         (create#DisplayAccount's grant proposal). Meant for display accounts: a person given it opens the page, whose punches
@@ -386,8 +391,10 @@ along with this software (see the LICENSE.md file). If not, see
                 inheritAuthz="N"/>
         <artifacts artifactName="component://mr-boss/screen/People/Time/ClockingKiosk.xml/scanResolve" artifactTypeEnumId="AT_XML_SCREEN_TRANS"
                 inheritAuthz="N"/>
-        <artifacts artifactName="mantle\.humanres\.AttendanceServices\.(record#KioskPunch|resolve#KioskBadge)" artifactTypeEnumId="AT_SERVICE"
-                nameIsPattern="Y" inheritAuthz="N"/>
+        <artifacts artifactName="mantle.humanres.AttendanceServices.record#KioskPunch" artifactTypeEnumId="AT_SERVICE"
+                nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.AttendanceServices.resolve#KioskBadge" artifactTypeEnumId="AT_SERVICE"
+                nameIsPattern="N" inheritAuthz="N"/>
         <authz artifactAuthzId="BOSS_PPL_KIOSK_DISPLAY" userGroupId="BOSS_PEOPLE_KIOSK" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
@@ -412,8 +419,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- impl-people P26 (design-people §8 Payslips, PayslipDetail, §3 SelfService, §1.4 Assist, §15; F28's pattern): Payslips and
         PayslipDetail are under Payroll's grant (BOSS_PPL_PAYROLL: the payroll operator issues and corrects, the payroll approver reads).
         An employee's own issued payslips: a non-inheritable ALLOW on the shared MyPayslip screen (one location for both mounts,
-        People/MyPayslip and Commons/People/MyPayslip), its statement's download, and the Mantle services it and SelfService's My
-        payslips call, each of which admits the caller's own issued slips alone (find#Payslips with mine, get#MyPayslip, which takes no
+        People/MyPayslip and Commons/People/MyPayslip) and its statement's download. Inherit the grant's filters inside
+        the three named Mantle services, each of which admits the caller's own issued slips alone (find#Payslips with mine, get#MyPayslip, which takes no
         party). Nothing of payroll opens to them. The PayslipIssued notice (Mantle's topic, direct only, no amount) opens the slip under
         Commons, every self-service employee's mount. -->
     <artifactGroups artifactGroupId="BOSS_PPL_PAYSLIP_SELF" description="People own payslips for employees">
@@ -422,9 +429,10 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="component://mr-boss/screen/Shared/PeopleMyPayslip.xml/myStatement"
                 artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"/>
         <artifacts artifactName="mantle\.humanres\.PayrollResultServices\.(find#Payslips|get#MyPayslip|get#MyPayslipStatement)" artifactTypeEnumId="AT_SERVICE"
-                nameIsPattern="Y" inheritAuthz="N"/>
+                nameIsPattern="Y" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PPL_PAYSLIP_SELF_EMPLOYEE" userGroupId="BOSS_PEOPLE_SELF" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PEOPLE"/>
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>

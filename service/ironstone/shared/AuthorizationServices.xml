@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
+    <service verb="check" noun="ServiceGrant" allow-remote="false" transaction="ignore">
+        <description>A launcher denies the operation unless the caller has the exact permission named by its
+            service group. This preserves permissions from a separate role or a customized group. A missing
+            or ambiguous operation cannot override the denial. The service still checks its operation and
+            record policy, including when an inherited always grant admits the call.</description>
+        <in-parameters>
+            <parameter name="userId"/>
+            <parameter name="artifactTypeEnumId"/>
+            <parameter name="artifactName"/>
+            <parameter name="authzActionEnumId"/>
+        </in-parameters>
+        <out-parameters><parameter name="authzTypeEnumId"/></out-parameters>
+        <actions><script><![CDATA[
+            authzTypeEnumId = 'AUTHZT_DENY'
+            if (!userId || userId !== ec.user.userId || artifactTypeEnumId !== 'AT_SERVICE' || !artifactName) return
+            const prefix = 'BOSS_SVC_'
+            const groups = Array.from(ec.entity.find('moqui.security.ArtifactGroupMember')
+                .condition({artifactTypeEnumId, artifactName, nameIsPattern: 'N'})
+                .selectField('artifactGroupId').disableAuthz().useCache(false).list(), row => row.artifactGroupId)
+                .filter(id => id.startsWith(prefix))
+            if (groups.length !== 1) return
+            const permission = groups[0].slice(prefix.length)
+            if (permission && ec.resource.script('component://mr-mantle/service/mantle/Access.js').has(permission))
+                authzTypeEnumId = 'AUTHZT_ALLOW'
+        ]]></script></actions>
+    </service>
+</services>

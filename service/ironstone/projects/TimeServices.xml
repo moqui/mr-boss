@@ -713,7 +713,7 @@ along with this software (see the LICENSE.md file). If not, see
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
                 const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-                const isAdmin = ec.resource.script('component://mr-mantle/service/mantle/Access.js').areaAdmin('PROJECTS')
+                const isAdmin = !!vis.allProjects
                 const managed = Array.from(vis.managedProjectIds || [])
                 let keepers = []
                 if (isAdmin || managed.length) keepers = Array.from(ec.service.sync().name('mantle.work.TimesheetServices.get#TimeKeepers')

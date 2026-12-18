@@ -52,14 +52,13 @@ their own (a member is also in `BOSS_WAREHOUSE`), so Products' stock planner ope
 | `BOSS_WAREHOUSE_MANAGER`, `_STOCK_PLANNER` | Products P9's `STOCK_POLICY_MANAGE` and `STOCK_POLICY_PLAN` |
 | `BOSS_WAREHOUSE_SHIPPING_MANAGER` | `SHIPMENT_SHIP` (P13); carrier setup (`SHIPPING_CARRIER_EDIT`) is `BOSS_WAREHOUSE_ADMIN`'s |
 | `BOSS_WAREHOUSE_DISPATCH`, `_INTEGRATION_OPERATOR` | none yet: their phases add them |
-| `BOSS_WAREHOUSE_ADMIN` | every permission above, in its own organizations' facilities; `FACILITY_ALL_ORGANIZATIONS` (Mantle's guards in every organization) is ADMIN's alone (Mantle's `15-seed-initial/Access.xml`; SEC-BAP-86, Nov 19, 2026) |
+| `BOSS_WAREHOUSE_ADMIN` | every permission above, with the protected Warehouse root covering all organizations until one is selected |
 | `BOSS_WAREHOUSE`, `BOSS_WAREHOUSE_ADMIN` | `PRODUCT_CATALOG_VIEW`: product names on stock and scans (F56) |
 
-The permissions are Mantle's (`15-seed-initial/Access.xml`; `STOCK_RECEIVE` in `10-seed/Accounting.xml`). Financial read is
-Accounting's `ACCOUNTING_VIEW` (capability `financialRead`), never a Warehouse grant. No Warehouse group has artifact
-authorization for the raw Mantle stock services or the `/mantle` REST paths (F3, F36). The Inspection, Counts and
-Picking (with the move group) areas deny `BOSS_WAREHOUSE` and allow their groups (`BOSS_WH_<Area>` artifact groups); a new restricted area
-follows that pattern.
+Mantle defines these permissions in `15-seed-initial/Access.xml` and `STOCK_RECEIVE` in `10-seed/Accounting.xml`.
+Financial read requires Accounting's `ACCOUNTING_VIEW` (capability `financialRead`). Warehouse grants cover named
+stock operations without opening the general `/mantle` REST paths. Inspection, Counts and Picking (with the move group)
+deny `BOSS_WAREHOUSE` and allow their own groups (`BOSS_WH_<Area>`).
 
 Demo users (demo/42Users.xml, password `moqui`), agents of Ziziwork Retail: `warehouse.receive`, `.inspect`,
 `.issue`, `.move`, `.count`, `.countreview`, `.adjust`, `.pick`, `.picksupervisor`, `.pack`, `.ship`, `.dispatch`,
@@ -102,14 +101,13 @@ facilities are later, impl-warehouse §4).
 | `get#ScannedRecord` | Home's lookup (reads only): `get#ScannedIdGeneral` in the given or selected facility (as a probe, with `_NA_` when none, so its preference fallback never applies), a unit by serial number, and shipments, returns, counts, lots and facilities by id; with `recordType` only that kind |
 | `resolve#Scan` | The resolver of every Warehouse `scan-input` (P5): `get#ScannedRecord`'s matches of the field's allowed types as `{identityType, id, label, detail}` (a location's id is its `locationSeqId` in the facility). Its `facilityId` and the text are client input, so each scan is checked again: a facility outside the scope is `FACILITY_UNAVAILABLE`, records outside it are left out |
 
-**Scope.** Who may open Warehouse, and their facilities, are read from the authorizations of the user's groups on the
-root (`ArtifactAuthzCheckView`), not from the entity filters of the current find, so disabled or inherited artifact
-authorization widens nothing. When every authorization that lets the user in has a filter set with a
-`mantle.facility.Facility` filter (`MANTLE_USER_ORG`), the user works in the facilities whose `ownerPartyId` is in
-`filterOrgIds`, kept to the organizations they belong to (a grant without MANTLE_ACTIVE_ORG is limited this way even
-with no filter at all, so a misconfigured grant fails closed: F62) (an active organization they do not belong to, which Mantle
-allows an ADMIN or ACCOUNTING_ADMIN to choose, is set aside: F58). An empty organization list is no facility (F35). An
-authorization with no Facility filter (`BOSS_WAREHOUSE_ADMIN`, `ADMIN`) is every facility of every organization.
+**Scope.** Warehouse checks the effective root grant and the organization selection. A protected Warehouse
+administrator can work across organizations until selecting one. Ordinary users work in their own organizations,
+narrowed to the active one when it is theirs. Selecting another organization in a different app adds no Warehouse
+access. An ordinary user with no organizations has no stock facilities.
+
+`FacilityScope.js` resolves a facility without an owner to the nearest owning ancestor. The stock filter uses the
+resulting facility IDs. Trading can also require third-party facilities, which are listed separately.
 
 **Record scope.** A facility by its owner; a location, asset, container or count by its facility; a lot by the
 facilities of its stock; a shipment by the origin and destination facilities of its route segments (F55), or with no
@@ -204,11 +202,9 @@ record of its owner's or facility owner's organizations under an organization fi
 ## Facilities and locations (P2)
 
 **Mantle** (`mantle.facility.FacilityServices`, script `FacilitySetup.js`; mr-mantle `test/Warehouse/WarehouseFacilities.spec.js`).
-Each write checks `FACILITY_EDIT` and the organization through `service/mantle/facility/FacilityScope.js`, the one scope
-of the Mantle facility and stock guards (`WarehousePolicy.js` too; P5 on call it): every organization for a system
-administrator or `FACILITY_ALL_ORGANIZATIONS` (granted to `BOSS_WAREHOUSE_ADMIN`), else the user's organizations,
-narrowed to the active one when it is theirs. BOSS's `canEdit` and `canPlan` follow the same scope. Refusals carry reason
-codes.
+Each write checks `FACILITY_EDIT` and the Warehouse organization scope through `service/mantle/facility/FacilityScope.js`.
+`WarehousePolicy.js` applies the same organization rules to stock operations. BOSS's `canEdit` and `canPlan` follow
+that scope. Refusals carry reason codes.
 
 | Service | Contract |
 | --- | --- |

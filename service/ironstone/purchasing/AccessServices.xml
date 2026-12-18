@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="webBase" from="shared.webBase"/>
         </actions>
     </service>
-    <service verb="check" noun="Record" allow-remote="false">
+    <service verb="check" noun="Record" authz-action="view" allow-remote="false">
         <description>A record a Purchasing screen or mount was given: a purchase order, a supplier quote, a purchase request, an
             RFQ, an agreement, a supplier return or a supplier. Answers its kind's name, a label and a short detail. Refuses a
             record that does not exist and one outside the scope alike (RECORD_UNAVAILABLE): a record whose buyer is not one of

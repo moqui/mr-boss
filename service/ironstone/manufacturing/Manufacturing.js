@@ -82,17 +82,19 @@ function required(userScope = scope()) {
     return userScope
 }
 const owns = (userScope, partyId) => !userScope.ownerIds || (!!partyId && userScope.ownerIds.includes(partyId))
-const inScope = (userScope, facility) => !!facility && owns(userScope, facility.ownerPartyId)
+const inScope = (userScope, facility) => !!facility && owns(userScope, facilityRules.facilityOrganization(facility))
 const facilityName = facility => (facility ? facility.facilityName || facility.facilityId : "")
 // a work order's and an operation's status in Manufacturing's words (mr-mantle StatusLabels.js)
 const statusLabels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
-const facilityById = facilityId => (facilityId ? one("mantle.facility.Facility", {facilityId}) : null)
+const facilityById = facilityId => (facilityId ? lib.checkedOne("mantle.facility.Facility", {facilityId}) : null)
 const {likeText, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 
 // A Facility find limited to the user's organizations.
+const facilityRules = ec.resource.script("component://mr-mantle/service/mantle/facility/FacilityScope.js")
 function facilityFind(userScope) {
-    const query = find("mantle.facility.Facility")
-    return userScope.ownerIds ? query.condition("ownerPartyId", "in", userScope.ownerIds) : query
+    const query = lib.checkedFind("mantle.facility.Facility")
+    const ids = facilityRules.facilityIdsFor(userScope.ownerIds)
+    return ids ? query.condition("facilityId", "in", ids) : query
 }
 // The ids of the work centers (WorkCenter rows), and of the facilities above them.
 const workCenterIds = () =>
@@ -100,7 +102,7 @@ const workCenterIds = () =>
 function plantIdsAbove(centerIds) {
     if (!centerIds.length) return []
     return Array.from(
-        find("mantle.facility.Facility")
+        lib.checkedFind("mantle.facility.Facility")
             .condition("facilityId", "in", centerIds)
             .condition("parentFacilityId", "is-not-null", null)
             .selectField("parentFacilityId")
@@ -225,7 +227,7 @@ function readOperation(workEffortId) {
 function readMethod(productBomId) {
     const bom = one("mantle.product.bom.ProductBom", {productBomId})
     if (!bom) return null
-    const product = bom.productId ? one("mantle.product.Product", {productId: bom.productId}) : null
+    const product = bom.productId ? lib.checkedOne("mantle.product.Product", {productId: bom.productId}) : null
     return {
         owners: [bom.organizationPartyId],
         facilities: [],
@@ -270,10 +272,10 @@ function readWorkCenter(facilityId) {
 }
 // An asset (equipment, or stock at a plant) by its facility.
 function readAsset(assetId) {
-    const asset = one("mantle.product.asset.Asset", {assetId})
+    const asset = lib.checkedOne("mantle.product.asset.Asset", {assetId})
     const facility = facilityById(asset?.facilityId)
     if (!asset || !facility) return null
-    const product = asset.productId ? one("mantle.product.Product", {productId: asset.productId}) : null
+    const product = asset.productId ? lib.checkedOne("mantle.product.Product", {productId: asset.productId}) : null
     return {
         owners: [],
         facilities: [facility],
@@ -529,7 +531,7 @@ const choiceSources = {
     // P2: the products of the user's organizations a method may be made for (not pick kits, D15), by id, pseudo id and name
     products: (userScope, term, selected) => {
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.product.Product").condition("productTypeEnumId", "not-equals", "PtPickAssembly")
+        let query = lib.checkedFind("mantle.product.Product").condition("productTypeEnumId", "not-equals", "PtPickAssembly")
         if (userScope.ownerIds) query = query.condition("ownerPartyId", "in", userScope.ownerIds)
         if (term)
             query = query.condition(
@@ -546,7 +548,7 @@ const choiceSources = {
             label: label(row)
         }))
         if (selected && !options.some(option => option.value === selected)) {
-            const row = one("mantle.product.Product", {productId: selected})
+            const row = lib.checkedOne("mantle.product.Product", {productId: selected})
             if (row && owns(userScope, row.ownerPartyId) && row.productTypeEnumId !== "PtPickAssembly")
                 options.push({value: row.productId, label: label(row)})
         }
@@ -735,7 +737,7 @@ Object.assign(choiceSources, {
     // the products of the user's organizations and the shared ones (owner _NA_ or none), for a capacity or an alternate
     products: (userScope, term, selected) => {
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.product.Product").orderBy("pseudoId").orderBy("productId")
+        let query = lib.checkedFind("mantle.product.Product").orderBy("pseudoId").orderBy("productId")
         if (userScope.ownerIds)
             query = query.condition(
                 factory.makeCondition(
@@ -748,7 +750,7 @@ Object.assign(choiceSources, {
             )
         const label = row => [row.pseudoId || row.productId, row.productName].filter(Boolean).join(" ")
         return rowOptions(query, "productId", label, ["productId", "pseudoId", "productName"], term, selected, productId => {
-            const row = one("mantle.product.Product", {productId})
+            const row = lib.checkedOne("mantle.product.Product", {productId})
             return row && (!row.ownerPartyId || row.ownerPartyId === "_NA_" || owns(userScope, row.ownerPartyId)) ? row : null
         })
     },
@@ -867,13 +869,13 @@ Object.assign(choiceSources, {
         if (!productIds.length) return []
         const label = row => [row.pseudoId || row.productId, row.productName].filter(Boolean).join(" · ")
         return rowOptions(
-            find("mantle.product.Product").condition("productId", "in", productIds).orderBy("productName"),
+            lib.checkedFind("mantle.product.Product").condition("productId", "in", productIds).orderBy("productName"),
             "productId",
             label,
             ["productId", "pseudoId", "productName"],
             term,
             selected,
-            productId => (productIds.includes(productId) ? one("mantle.product.Product", {productId}) : null)
+            productId => (productIds.includes(productId) ? lib.checkedOne("mantle.product.Product", {productId}) : null)
         )
     },
     // the released BOMs of the chosen product (productId), by method code
@@ -918,7 +920,7 @@ Object.assign(choiceSources, {
         if (!facilityIds.length) return []
         const label = row => [row.assetName || row.assetId, row.serialNumber].filter(Boolean).join(" · ")
         return rowOptions(
-            find("mantle.product.asset.Asset")
+            lib.checkedFind("mantle.product.asset.Asset")
                 .condition("facilityId", "in", facilityIds)
                 .condition("assetTypeEnumId", "not-in", ["AstTpInventory", "AstTpSupplies"])
                 .orderBy("assetName"),
@@ -928,7 +930,7 @@ Object.assign(choiceSources, {
             term,
             selected,
             assetId => {
-                const row = one("mantle.product.asset.Asset", {assetId})
+                const row = lib.checkedOne("mantle.product.asset.Asset", {assetId})
                 return row && inScope(userScope, facilityById(row.facilityId)) ? row : null
             }
         )
@@ -1076,7 +1078,7 @@ Object.assign(choiceSources, {
     // equipment (not stock, not gone) that serves the given work center, else at the user's facilities
     equipment: (userScope, term, selected, p) => {
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.product.asset.Asset")
+        let query = lib.checkedFind("mantle.product.asset.Asset")
             .condition("assetTypeEnumId", "not-in", stockTypes)
             .condition(factory.makeCondition("assetTypeEnumId", "is-not-null", null))
             .condition("statusId", "not-in", ["AstDelivered", "AstDeactivated"])
@@ -1101,7 +1103,7 @@ Object.assign(choiceSources, {
             )
         const options = Array.from(found.list()).map(row => ({value: row.assetId, label: label(row)}))
         if (selected && !options.some(option => option.value === selected)) {
-            const row = one("mantle.product.asset.Asset", {assetId: selected})
+            const row = lib.checkedOne("mantle.product.asset.Asset", {assetId: selected})
             if (row && !stockTypes.includes(row.assetTypeEnumId) && inScope(userScope, facilityById(row.facilityId)))
                 options.push({value: row.assetId, label: label(row)})
         }
@@ -1164,7 +1166,7 @@ Object.assign(choiceSources, {
     // take (not kits), as store#ProductionMaterial allows
     materialProducts: (userScope, term, selected) => {
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.product.Product", {productTypeEnumId: "PtAsset"}).orderBy("productName")
+        let query = lib.checkedFind("mantle.product.Product", {productTypeEnumId: "PtAsset"}).orderBy("productName")
         if (userScope.ownerIds)
             query = query.condition(
                 factory.makeCondition(
@@ -1177,7 +1179,7 @@ Object.assign(choiceSources, {
             )
         const label = row => [row.pseudoId || row.productId, row.productName].filter(Boolean).join(" · ")
         return rowOptions(query, "productId", label, ["productId", "pseudoId", "productName"], term, selected, productId => {
-            const row = one("mantle.product.Product", {productId})
+            const row = lib.checkedOne("mantle.product.Product", {productId})
             const shared = !row?.ownerPartyId || row.ownerPartyId === "_NA_"
             return row && row.productTypeEnumId === "PtAsset" && (shared || owns(userScope, row.ownerPartyId)) ? row : null
         })
@@ -1199,7 +1201,7 @@ function readInspection(qualityInspectionId) {
     const run = inspection.workEffortId ? one("mantle.work.effort.WorkEffort", {workEffortId: inspection.workEffortId}) : null
     if (inspection.inspectionContextEnumId !== "QicProduction" && run?.purposeEnumId !== runPurpose) return null
     const facility = facilityById(inspection.facilityId)
-    const product = inspection.productId ? one("mantle.product.Product", {productId: inspection.productId}) : null
+    const product = inspection.productId ? lib.checkedOne("mantle.product.Product", {productId: inspection.productId}) : null
     return {
         owners: [inspection.organizationPartyId],
         facilities: facility ? [facility] : [],
@@ -1294,7 +1296,7 @@ Object.assign(choiceSources, {
     // the service products (of the user's organizations, or of no owner)
     serviceProducts: (userScope, term, selected) => {
         const factory = ec.entity.conditionFactory
-        let query = find("mantle.product.Product", {productTypeEnumId: "PtService"}).orderBy("productName")
+        let query = lib.checkedFind("mantle.product.Product", {productTypeEnumId: "PtService"}).orderBy("productName")
         if (userScope.ownerIds)
             query = query.condition(
                 factory.makeCondition(
@@ -1307,7 +1309,7 @@ Object.assign(choiceSources, {
             )
         const label = row => [row.pseudoId || row.productId, row.productName].filter(Boolean).join(" · ")
         return rowOptions(query, "productId", label, ["productId", "pseudoId", "productName"], term, selected, productId => {
-            const row = one("mantle.product.Product", {productId})
+            const row = lib.checkedOne("mantle.product.Product", {productId})
             return row?.productTypeEnumId === "PtService" && (!row.ownerPartyId || owns(userScope, row.ownerPartyId)) ? row : null
         })
     },
@@ -1377,9 +1379,9 @@ linkPaths.push("WorkOrders/WorkOrderDetail/Changes", "WorkOrders/WorkOrderDetail
 Object.assign(choiceSources, {
     kitAssets: (userScope, term, selected) => {
         const kitIds = Array.from(
-            find("mantle.product.Product", {productTypeEnumId: "PtPickAssembly"}).selectField("productId").limit(500).list()
+            lib.checkedFind("mantle.product.Product", {productTypeEnumId: "PtPickAssembly"}).selectField("productId").limit(500).list()
         ).map(row => row.productId)
-        let query = find("mantle.product.asset.Asset")
+        let query = lib.checkedFind("mantle.product.asset.Asset")
             .condition("productId", "in", kitIds.length ? kitIds : ["_NONE_"])
             .condition("quantityOnHandTotal", "greater-than", 0)
             .orderBy("-receivedDate")
@@ -1390,12 +1392,12 @@ Object.assign(choiceSources, {
         const label = row =>
             [row.assetId, productNameOf(row.productId), "on hand " + String(row.quantityOnHandTotal)].filter(Boolean).join(" · ")
         return rowOptions(query, "assetId", label, ["assetId", "productId"], term, selected, assetId => {
-            const row = one("mantle.product.asset.Asset", {assetId})
+            const row = lib.checkedOne("mantle.product.asset.Asset", {assetId})
             return row && kitIds.includes(row.productId) && inScope(userScope, facilityById(row.facilityId)) ? row : null
         })
     }
 })
-const productNameOf = productId => (productId ? one("mantle.product.Product", {productId})?.productName || productId : "")
+const productNameOf = productId => (productId ? lib.checkedOne("mantle.product.Product", {productId})?.productName || productId : "")
 
 // ===== P10: the shop floor and production time =====
 // The Shop floor area's screens (impl-manufacturing P10): the station's board, an operation's execution and instructions and a

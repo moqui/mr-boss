@@ -316,7 +316,7 @@ function readOrder(orderId, quoteOnly = false) {
 // A request's organization: its organizationPartyId (P10, F3). A requester reads their own
 // and assigned requests only (§2): the filer, or a party of the request.
 function readRequest(requestId, requestTypeEnumId) {
-    const request = one("mantle.request.Request", {requestId})
+    const request = lib.checkedOne("mantle.request.Request", {requestId})
     if (!request || request.requestTypeEnumId !== requestTypeEnumId) return null
     const parties = rows("mantle.request.RequestParty", {requestId}).filter(row => lib.active(row))
     return {
@@ -359,7 +359,7 @@ function readAgreement(agreementId) {
 }
 // A supplier return: the internal organization returns to its vendor (the return's customer is the buyer).
 function readSupplierReturn(returnId) {
-    const header = one("mantle.order.return.ReturnHeader", {returnId})
+    const header = lib.checkedOne("mantle.order.return.ReturnHeader", {returnId})
     if (!header || !isInternal(header.customerPartyId) || isInternal(header.vendorPartyId)) return null
     return {
         owners: [header.customerPartyId],
@@ -376,7 +376,7 @@ function readSupplier(partyId) {
 }
 // A product of the user's organizations or the shared catalog (P2: Purchasing's Product360), for a catalog reader.
 function readProduct(productId) {
-    const product = one("mantle.product.Product", {productId})
+    const product = lib.checkedOne("mantle.product.Product", {productId})
     if (!product || !access.has("PRODUCT_CATALOG_VIEW")) return null
     const owner = product.ownerPartyId
     const shared = !owner || owner === "_NA_"
@@ -391,14 +391,16 @@ function readProduct(productId) {
 
 // A facility a replenishment screen plans or lists (P14a): its owner is the buyer; it names no supplier.
 function readFacility(facilityId) {
-    const facility = one("mantle.facility.Facility", {facilityId})
-    if (!facility || !isInternal(facility.ownerPartyId)) return null
-    return {owners: [facility.ownerPartyId], suppliers: [], label: facility.facilityName || facilityId, detail: ""}
+    const facility = lib.checkedOne("mantle.facility.Facility", {facilityId})
+    const owner = facility && ec.resource.script("component://mr-mantle/service/mantle/facility/FacilityScope.js")
+        .facilityOrganization(facility)
+    if (!owner || !isInternal(owner)) return null
+    return {owners: [owner], suppliers: [], label: facility.facilityName || facilityId, detail: ""}
 }
 
 // A supplier bill (P6): from a supplier to the buying organization (the buyer), not a credit of another bill.
 function readBill(invoiceId) {
-    const bill = one("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "payable"})
+    const bill = lib.checkedOne("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "payable"})
     if (!bill || bill.organizationPartyId !== bill.toPartyId || bill.creditForInvoiceId || !isInternal(bill.toPartyId) || isInternal(bill.fromPartyId)) return null
     // People P27 review (AC-23): a payroll-origin bill (a person's net pay) is a reader of payroll's, missing to anyone else
     if (
@@ -548,7 +550,8 @@ function orderKind(orderId) {
 }
 // The kind of a purchase request or RFQ, or null for another request.
 function requestKind(requestId) {
-    const type = one("mantle.request.Request", {requestId})?.requestTypeEnumId
+    access.organizations()
+    const type = lib.checkedOne("mantle.request.Request", {requestId})?.requestTypeEnumId
     return type === purchaseRequestType ? "request" : type === rfqRequestType ? "rfq" : null
 }
 
@@ -561,7 +564,7 @@ const searchFinds = [
     {
         kind: "order",
         query: (userScope, condition) =>
-            find("mantle.order.OrderHeaderAndPart")
+            lib.checkedFind("mantle.order.OrderHeaderAndPart")
                 .condition("customerPartyId", "in", buyerIds(userScope))
                 .condition(condition(["orderId", "orderName", "externalId", "otherPartyOrderId"]))
                 .selectField("orderId")
@@ -596,7 +599,7 @@ const searchFinds = [
     {
         kind: "request",
         query: (userScope, condition) =>
-            find("mantle.request.Request", {requestTypeEnumId: purchaseRequestType})
+            lib.checkedFind("mantle.request.Request", {requestTypeEnumId: purchaseRequestType})
                 .condition("organizationPartyId", "in", buyerIds(userScope))
                 .condition(condition(["requestId", "requestName"]))
                 .selectField("requestId,requestDate")
@@ -608,7 +611,7 @@ const searchFinds = [
     {
         kind: "rfq",
         query: (userScope, condition) =>
-            find("mantle.request.Request", {requestTypeEnumId: rfqRequestType})
+            lib.checkedFind("mantle.request.Request", {requestTypeEnumId: rfqRequestType})
                 .condition("organizationPartyId", "in", buyerIds(userScope))
                 .condition(condition(["requestId", "requestName"]))
                 .selectField("requestId,requestDate")
@@ -620,7 +623,7 @@ const searchFinds = [
     {
         kind: "supplierReturn",
         query: (userScope, condition) =>
-            find("mantle.order.return.ReturnHeader")
+            lib.checkedFind("mantle.order.return.ReturnHeader")
                 .condition("customerPartyId", "in", buyerIds(userScope))
                 .condition(condition(["returnId", "supplierRmaId", "displayId"]))
                 .selectField("returnId")
@@ -641,7 +644,7 @@ const searchFinds = [
     {
         kind: "product",
         query: (userScope, condition) =>
-            find("mantle.product.Product")
+            lib.checkedFind("mantle.product.Product")
                 .condition(condition(["productId", "pseudoId", "productName"]))
                 .condition(
                     ec.entity.conditionFactory.makeCondition(

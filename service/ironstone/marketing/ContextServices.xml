@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="webBase" from="shared.webBase"/>
         </actions>
     </service>
-    <service verb="check" noun="Record" allow-remote="false" read-only="true">
+    <service verb="check" noun="Record" authz-action="view" allow-remote="false" read-only="true">
         <description>A record a Marketing screen or mount was given: an organization, a campaign, a list (not a mailbox) or a segment
             (Marketing.js recordKinds; later phases add the send, the automation and enrollment, P14 a content link, and the event). Answers its kind's name, its organization in the
             user's scope, a label and a short detail. Refuses a record that does not exist, one outside the scope and an unowned one

@@ -73,7 +73,7 @@ feature(
             }
             const store = (user, changes) => asUser(user, () => invoke(C + "store#Settings", Object.assign({}, input, changes)))
             const overCeiling = store(users.admin, {groupRecipientCap: String(before.recipientCeiling + 1)})
-            const reader = store(users.reader, {})
+            const reader = asUser(users.reader, () => refusal(C + "store#Settings", input))
             const forged = store(users.admin, {organizationPartyId: "ORG_NOT_THERE"})
             const storedBefore = system(() =>
                 ec.entity
@@ -91,7 +91,7 @@ feature(
             before.canEdit && before.settings.groupRecipientCap == 50 && before.recipientCeiling == 200
             before.settings.freshnessPolicyId == "InsFpDay" && before.settings.displayTimeZone == null
             overCeiling.applied === false && overCeiling.reasonCode == "RECIPIENT_CAP_CEILING"
-            reader.applied === false && reader.reasonCode == "INSIGHTS_SETTINGS_REQUIRED"
+            reader.includes("not authorized") && reader.includes("store#Settings")
             forged.applied === false && forged.reasonCode == "ORGANIZATION_UNAVAILABLE"
             storedBefore == 0
             stored.applied === true && stored.changedCount == 4
