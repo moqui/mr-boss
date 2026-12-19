@@ -1085,6 +1085,9 @@ function attention(p) {
         const parameters = Object.assign({}, json(provider.countParameters) || {})
         if (provider.organizationParameter && organizationPartyId)
             parameters[provider.organizationParameter] = organizationPartyId
+        // Payables has no all-organizations query. Asking for it would log a service failure on every Home visit.
+        if (provider.countService === "mantle.account.InvoiceServices.find#Payables" && !parameters.organizationPartyId)
+            return null
         const key = provider.countService + "|" + JSON.stringify(parameters)
         if (!answers.has(key)) {
             try {
@@ -1124,7 +1127,7 @@ function attention(p) {
             message: ""
         }
         const call = callOf(provider)
-        if (call.error != null && refusesCount(call.error)) continue
+        if (!call || (call.error != null && refusesCount(call.error))) continue
         try {
             if (call.error != null) throw new Error(call.error)
             const count = countAt(call.answer, provider.countField)
