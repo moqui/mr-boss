@@ -329,6 +329,38 @@ feature("Health shows the reader the checks of an organization they administer, 
     }
 })
 
+feature("catalog quality runs only on request and the extended dialog respects organization scope", {
+    when() {
+        const providerKey = "products.catalogChecks"
+        const organizationPartyId = ids.organizationId
+        const asked = {providerKey, scopeParameters: {organizationPartyId}}
+        const results = asUser(users.system, () => ({
+            quick: invoke(registry + "get#Readiness", asked),
+            extended: invoke(registry + "get#Readiness", {...asked, expensiveOnly: true}),
+            dialog: lib.page("Operations/ExtendedChecks", {providerKey, organizationPartyId}, "qvt")
+        }))
+        const denied = asUser(users.reader, () =>
+            invoke(registry + "get#Readiness", {
+                providerKey,
+                expensiveOnly: true,
+                scopeParameters: {organizationPartyId: ids.otherOrganizationId}
+            })
+        )
+        return {...results, denied}
+    },
+    then({quick, extended, dialog, denied}) {
+        quick.hasExpensive == true
+        quick.checks.length == 0
+        extended.checks.length == 1
+        organizationOf(extended.checks[0]) == ids.organizationId
+        extended.failedProviders.length == 0
+        denied.checks.length == 0
+        dialog.status == 200
+        dialog.errors == []
+        dialog.output.includes("Catalog quality")
+    }
+})
+
 // Agents aliases its home file as Home; the file the directory adds is left out of the tabs
 // (default-menu-include), and AgentsHome's destinations are screen paths under Admin (sharedLinks), not plain URLs.
 feature("Agents shows one tab, and AgentsHome's destinations open under Admin", {

@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="catalogTimeZone" from="ec.user.getTimeZone() || 'UTC'"/>
         <script><![CDATA[
             const count = value => (value == null ? '—' : ec.l10n.format(value, '#,##0'))
-            counts = {active: count(summary.active), variants: count(summary.variants), missingPrice: count(summary.missingPrice),
+            counts = {active: count(summary.active), variants: count(summary.variants),
                 discontinuingSoon: count(summary.discontinuingSoon), incomplete: count(summary.incomplete)}
         ]]></script>
     </actions>
@@ -45,13 +45,13 @@ along with this software (see the LICENSE.md file). If not, see
         <dashboard min-width="150" style="q-mb-sm">
             <number-card title="Active SKUs" value="${counts.active}" icon="sym_o_inventory_2" size="sm" link="../Products?list=activeSkus"/>
             <number-card title="Variants" value="${counts.variants}" icon="sym_o_style" size="sm" link="../Products?list=variants"/>
-            <number-card title="Missing price" value="${counts.missingPrice}" icon="sym_o_sell" size="sm" link="../Products?list=missingPrice"
-                    condition="summary.missingPrice != null"/>
             <number-card title="Ending soon" value="${counts.discontinuingSoon}" icon="sym_o_event_busy" size="sm"
                     link="../Products?list=discontinuingSoon"/>
             <number-card title="Incomplete" value="${counts.incomplete}" icon="sym_o_rule" size="sm"
                     link="../CatalogChecks?runChecks=true&amp;checkIds=requiredFields&amp;severity=error"/>
         </dashboard>
+        <dynamic-dialog id="CheckPrices" button-text="Check prices" icon="sym_o_sell" width="960" title="Catalog prices"
+                    transition="//Products/CatalogChecks/Index" parameter-map="{runChecks:'true', checkIds:'prices'}" condition="access.capabilities.priceRead"/>
         <label text="As of ${summary.asOf} (${catalogTimeZone}). Ending soon: sales discontinuation within 30 days." type="p" style="text-caption m-muted"/>
         <container-row>
             <row-col lg="8" md="7">

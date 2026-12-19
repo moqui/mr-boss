@@ -114,6 +114,25 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
         </container>
 
+        <container style="row q-gutter-xs">
+            <section name="TodayChecks">
+                <actions><script><![CDATA[
+                    const sources = sourceServiceNames || []
+                    const adminSource = sources.some(s => s.service === 'ironstone.admin.ContextServices.get#TodayItems')
+                    const can = adminSource ? ec.resource.script('component://mr-boss/service/ironstone/admin/Admin.js').scope().capabilities : {}
+                    canCheckReadiness = !!(can.overview && can.operations)
+                    canCheckPrices = sources.some(s => s.service === 'ironstone.products.CatalogServices.get#TodayItems') &&
+                        ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PRICE_EDIT')
+                ]]></script></actions>
+                <widgets>
+                    <dynamic-dialog id="ExtendedToday" button-text="Run extended checks" icon="sym_o_rule" width="960"
+                            title="Extended checks" transition="//Admin/Operations/ExtendedChecks" condition="canCheckReadiness"/>
+                    <dynamic-dialog id="CheckPrices" button-text="Check prices" icon="sym_o_sell" width="960" title="Catalog prices"
+                            transition="//Products/CatalogChecks/Index" parameter-map="{appRoot:'Products', runChecks:'true', checkIds:'prices'}" condition="canCheckPrices"/>
+                </widgets>
+            </section>
+        </container>
+
         <!-- a source that failed: named, the rest shows -->
         <section-iterate name="FailedSources" list="failedSources" entry="failure"><widgets>
             <render-mode><text type="qvt"><![CDATA[<q-banner dense rounded class="q-mb-sm m-tonal text-warning"><template v-slot:avatar><q-icon name="sym_o_warning" color="warning" size="sm"></q-icon></template>]]></text><text type="tui" template="false">[]</text></render-mode>
