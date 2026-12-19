@@ -127,7 +127,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Home could not be read just now." type="p" style="text-negative" condition="!homeFound?.cards"/>
                         <form-list name="MarketingCards" list="cardRows" skip-form="true" paginate="false">
                             <field name="title">
-                                <conditional-field title="Card" condition="cardUrl"><link url="${cardUrl}" text="${title}" link-type="anchor"/></conditional-field>
+                                <conditional-field title="Card" condition="cardUrl">
+                                    <link url="${cardUrl}" text="${title}" link-type="anchor"
+                                            parameter-map="cardKey == 'campaigns' ? {statusId:'MKTG_CAMP_INPROGRESS', organizationPartyId:scope.organizationPartyId} : {}"/>
+                                </conditional-field>
                                 <default-field title="Card"><display/></default-field>
                             </field>
                             <field name="shown"><default-field title="Now"><display/></default-field></field>

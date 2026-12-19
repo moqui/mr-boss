@@ -141,7 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="newEventValues" from="{organizationPartyId:campaign.organizationPartyId, marketingCampaignId:marketingCampaignId, campaignFixed:true}"/>
         <!-- P20: the campaign's results (design §3 CampaignDetail's Results, §11 CampaignPerformance) from its start (else the last 30
             days) to now, with its children counted once, for a report reader; none before it starts -->
-        <if condition="recordFound &amp;&amp; marketing.capabilities.reportRead">
+        <if condition="recordFound &amp;&amp; marketing.capabilities.reportRead &amp;&amp; (!campaign.fromDate || campaign.fromDate &lt; ec.user.nowTimestamp)">
             <service-call name="mantle.marketing.MarketingReportServices.get#CampaignPerformance" out-map="resultsFound" transaction="force-new"
                     ignore-error="true" in-map="{marketingCampaignId:marketingCampaignId, includeChildren:'true', fromDate:(campaign.fromDate || null)}"/>
             <script>ec.message.clearErrors()</script>
