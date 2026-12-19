@@ -101,15 +101,24 @@ feature(
                 return {
                     rendered: asUser(users.employee, () =>
                         page("People/SelfService", {partyId: ids.reportPartyId}, "qvt", "Commons")
+                    ),
+                    // My requests asks this of each request of theirs still waiting: refused, the page does not open
+                    asksKind: asUser(users.employee, () =>
+                        ec.artifactExecution.isPermittedOwn(
+                            "mantle.humanres.PeopleApprovalServices.answer#ApprovalKind",
+                            "AT_SERVICE",
+                            "AUTHZA_VIEW"
+                        )
                     )
                 }
             } finally {
                 system(() => call("delete#mantle.humanres.employment.EmploymentPayHistory", {employmentPayHistoryId}))
             }
         },
-        then({rendered}) {
+        then({rendered, asksKind}) {
             rendered.status == 200
             rendered.errors.length == 0
+            asksKind == true
             rendered.output.includes("Tomas Lindqvist")
             !rendered.output.includes("Ines Varga")
             rendered.output.includes("My employment")
