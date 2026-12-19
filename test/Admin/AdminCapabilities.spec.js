@@ -78,13 +78,14 @@ feature("Capabilities shows the matrix and its list, a proposal's effect and a r
         rendered.output.includes("Grant proposed")
         rendered.output.includes("grant(s) added")
         rendered.output.includes("ApplyChanges")
-        // the delegate group's Access area grant is no registered binding: listed read only
+        // The launcher's Counts denial has no delegable binding. It stays read only.
         rendered.output.includes("Advanced rules (read only)")
-        context.matrixRows[0].kind == "launcher"
+        const binding = context.matrixRows.find(row => row.id === launcher)
+        binding.kind == "launcher"
         // the registered bundle holds its launcher with Mantle's row rules; the team is offered it
-        context.matrixRows[0].cells[0].state == "granted" && context.matrixRows[0].cells[0].scopeText.includes("MANTLE_USER_ORG")
+        binding.cells[0].state == "granted" && binding.cells[0].scopeText.includes("MANTLE_USER_ORG")
         context.proposal.canApply == true
-        context.unsupportedRows.some(row => row.userGroupId === ids.delegateGroupId && row.id === "BOSS_ADM_ACCESS")
+        context.unsupportedRows.some(row => row.userGroupId === launcher && row.id === "BOSS_WH_COUNTS")
     }
 })
 
@@ -114,10 +115,10 @@ feature(
                 })
                 return {before, applied, after, result}
             })
-            const cell = kind => taken.after.matrixRows.find(row => row.kind === kind)?.cells[0]
+            const cell = id => taken.after.matrixRows.find(row => row.id === id)?.cells[0]
             return Object.assign(taken, {
-                launcherCell: cell("launcher"),
-                viewCell: cell("view"),
+                launcherCell: cell(launcher),
+                viewCell: cell("PRODUCT_CATALOG_VIEW"),
                 permissions: rowsOf("moqui.security.UserGroupPermission", {userGroupId: teamId}),
                 filters: teamFilters(),
                 backup: rowsOf("moqui.security.UserGroupPermission", {

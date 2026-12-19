@@ -20,10 +20,10 @@ function waitFor(read, millis = 5000) {
     while (!value && Date.now() < end) value = read()
     return value
 }
-// as the HR officer through Mantle's own checks (the wizard's screen grant is PeopleHire's and the walk's)
+// The hire's commit hooks use the HR officer's checked wizard grant.
 const hire = (firstName, extra = {}) =>
     asUser(users.hr, () =>
-        system(() =>
+        ec.artifactExecution.runAsUser("component://mr-boss/screen/People/Employees/HireEmployee.xml", () =>
             invoke(
                 P + "hire#Employee",
                 Object.assign(

@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Access ========== -->
 
-    <service verb="check" noun="ContactAccess" allow-remote="false">
+    <service verb="check" noun="ContactAccess" authz-action="view" allow-remote="false">
         <description>A party as the current user may see it (the entity filters, and a personal contact only its owner's) and
             what the user may do with it. With need (view, edit or delete) an error when the user may not; a party the user may
             not see is "not found". Who may change a directory party (canEdit, need edit): a contact admin; an internal

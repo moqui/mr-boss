@@ -424,12 +424,12 @@ feature("Sign out everywhere ends my own keys and app passwords, after a recent 
 // they hold, another user's too, and Revoke ends one; a user who may not issue such a link is refused the revoke, by Mantle's
 // own check. The screen is rendered once (qvt); the other lists are find#AccessCapabilities' answers, its own rule
 // (mr-mantle AccountingPortals), with the users' permissions
-feature("Outside links lists the pay link finance.ar made and ends it; All lists it to another issuer, not another organization's; joe may not", {
+feature("Outside links lists the pay link finance.ar made and ends it; All respects the issuer's organization scope; joe may not", {
     allowMessageErrors: true,
     when() {
         const issued = as("finance.ar", () => sys(() => call("mantle.party.ExternalAccessServices.create#AccessCapability", {
             recordType: "Invoice", recordId: "BOSS_ACCT_AR_FINALIZED", scopes: "InvoicePay" })))
-        // another organization's link, which no user of BOSS_ACCT_ORG may issue
+        // An ordinary issuer is limited to their organization. An unscoped Accounting admin can issue across organizations.
         const foreign = sys(() => call("create#mantle.party.ExternalAccessCapability", { organizationPartyId: "ORG_ZIZI_SERVICES",
             partyId: "ORG_ACME", recordType: "Invoice", recordId: "BOSS_SPEC_FOREIGN_INVOICE", scopes: "InvoicePay",
             tokenHash: "spec-foreign-" + ec.user.nowTimestamp, issuerKind: "organization", fromDate: ec.user.nowTimestamp,
@@ -439,14 +439,15 @@ feature("Outside links lists the pay link finance.ar made and ends it; All lists
         const page = as("finance.ar", () => render("Settings/OutsideLinks"))
         const adminOwn = listed("finance.admin", false)
         const adminAll = listed("finance.admin", true)
+        const issuerAll = listed("finance.ar", true)
         const joeAll = listed("joe.developer", true)
         const joe = as("joe.developer", () => post("Settings/OutsideLinks/revokeLink", { capabilityId: issued.capabilityId }))
         const revoked = as("finance.ar", () => post("Settings/OutsideLinks/revokeLink", { capabilityId: issued.capabilityId }))
         const row = one("mantle.party.ExternalAccessCapability", { externalAccessCapabilityId: issued.capabilityId })
         const after = listed("finance.ar", false)
-        return { issued, foreign, page, adminOwn, adminAll, joeAll, joe, revoked, row, after }
+        return { issued, foreign, page, adminOwn, adminAll, issuerAll, joeAll, joe, revoked, row, after }
     },
-    then({ issued, foreign, page, adminOwn, adminAll, joeAll, joe, revoked, row, after }) {
+    then({ issued, foreign, page, adminOwn, adminAll, issuerAll, joeAll, joe, revoked, row, after }) {
         page.status == 200 && page.errors == "" && !page.broken
         page.output.includes("Invoice BOSS_ACCT_AR_FINALIZED")
         page.output.includes("Pay the invoice")
@@ -454,7 +455,9 @@ feature("Outside links lists the pay link finance.ar made and ends it; All lists
         !page.output.includes(issued.token)
         !adminOwn.includes(issued.capabilityId)
         adminAll.includes(issued.capabilityId)
-        !adminAll.includes(foreign.externalAccessCapabilityId)
+        adminAll.includes(foreign.externalAccessCapabilityId)
+        issuerAll.includes(issued.capabilityId)
+        !issuerAll.includes(foreign.externalAccessCapabilityId)
         !joeAll.includes(issued.capabilityId)
         joe.errors.includes("PERMISSION_DENIED")
         revoked.errors == ""

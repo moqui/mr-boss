@@ -96,19 +96,24 @@ feature("authorized payment Files work without an active selection and refuse a 
             helper.selectOrganization(null)
             return domainCall(files + "get#RecordFiles", record)
         })
-        // a finance administrator cannot select an organization they do not work for (SEC-BOS-02): the selection is dropped
-        // and the files answer as with none
+        // Finance administrators can select another organization. The selection still limits payment files.
         const otherSelection = helper.asUser("finance.admin", () => {
+            helper.selectOrganization(helper.ids.foreignOrganizationPartyId)
+            return refused(files + "get#RecordFiles", record)
+        })
+        // A treasury user cannot select that organization. Its invalid selection is dropped.
+        const invalidSelection = helper.asUser("finance.treasury", () => {
             helper.selectOrganization(helper.ids.foreignOrganizationPartyId)
             return domainCall(files + "get#RecordFiles", record)
         })
-        return {withoutSelection, otherSelection}
+        return {withoutSelection, otherSelection, invalidSelection}
     },
-    then({withoutSelection, otherSelection}) {
+    then({withoutSelection, otherSelection, invalidSelection}) {
         withoutSelection.visible == true
         withoutSelection.fileCount == 3
-        otherSelection.visible == true
-        otherSelection.fileCount == 3
+        otherSelection.includes("Payment " + paymentId + " not found")
+        invalidSelection.visible == true
+        invalidSelection.fileCount == 3
     }
 })
 feature("a known issued-check content key requires treasury authority with artifact authorization on and off", {

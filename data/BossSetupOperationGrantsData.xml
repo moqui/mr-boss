@@ -418,6 +418,9 @@ along with this software (see the LICENSE.md file). If not, see
         </authz>
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_SHIPMENT_SHIP">
+        <!-- Pending labels resume under the original shipper's grant, without the application screen. -->
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.request#PackageLabels" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.shipment.WarehouseTaskServices.refund#PackageLabels" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.shipment.WarehouseTaskServices.ship#OutgoingShipment" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="SVC_SHIPMENT_SHIP_0" userGroupId="BOSS_WAREHOUSE" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
                 authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
@@ -818,6 +821,8 @@ along with this software (see the LICENSE.md file). If not, see
         </authz>
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_EDIT">
+        <!-- CatalogRecords.js separately requires administration to change shared masters. -->
+        <artifacts artifactName="mantle.product.CatalogRecordServices.store#CatalogMaster" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.product.CatalogRecordServices.store#Product" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.product.CatalogRecordServices.store#CatalogRow" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.product.CatalogRecordServices.delete#UnusedDraft" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
@@ -838,18 +843,12 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRICES"/>
         </authz>
     </artifactGroups>
-    <artifactGroups artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_ADMIN">
-        <artifacts artifactName="mantle.product.CatalogRecordServices.store#CatalogMaster" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
-        <authz artifactAuthzId="SVC_PRODUCT_CATALOG_ADMIN_0" userGroupId="BOSS_PRODUCTS" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
-                authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
+    <!-- Products' shared routing screen posts as the method approver, whose Products root is read-only. -->
+    <artifactGroups artifactGroupId="BOSS_SVC_METHOD_APPROVE">
+        <artifacts artifactName="ironstone.products.MethodServices.release#RoutingDraft" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <authz artifactAuthzId="SVC_METHOD_APPROVE_1" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
-            <filters entityFilterSetId="MANTLE_PRICES"/>
-        </authz>
-        <authz artifactAuthzId="SVC_PRODUCT_CATALOG_ADMIN_1" userGroupId="BOSS_PRODUCTS_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
-            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
-            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
-            <filters entityFilterSetId="MANTLE_PRICES"/>
         </authz>
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_PURCHASE_POLICY_EDIT">

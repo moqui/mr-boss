@@ -100,9 +100,11 @@ feature(
         when() {
             const rendered = asUser(users.buyer, () => page("Requests/RequestSourcing", {requestId: ids.requestId}, "html"))
             const requests = () => ec.resource.script("component://mr-boss/service/ironstone/purchasing/Requests.js")
-            const buyerLink = asUser(users.buyer, () => requests().sourcingUrl(ids.requestId))
-            const requesterLink = asUser(users.requester, () => requests().sourcingUrl(ids.requestId))
-            const items = asUser(users.requester, () => requests().itemRows(ids.requestId))
+            // The Items tab reads the request through the caller's Purchasing grant.
+            const tab = (user, body) => asUser(user, () => ec.artifactExecution.runAsUser("component://mr-boss/screen/Purchasing.xml", body))
+            const buyerLink = tab(users.buyer, () => requests().sourcingUrl(ids.requestId))
+            const requesterLink = tab(users.requester, () => requests().sourcingUrl(ids.requestId))
+            const items = tab(users.requester, () => requests().itemRows(ids.requestId))
             return {rendered, buyerLink, requesterLink, items}
         },
         then(r) {

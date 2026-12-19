@@ -449,6 +449,7 @@ feature("QuickCreate's work item in the project of the screen context; QuickTime
         newProject.purposeEnumId == "WepPrClient"
         managers.includes("EX_JOHN_DOE")
         customers == ["ORG_ACME"]
-        byJoe.includes("Only project managers make projects")
+        byJoe.includes("not authorized for AT_SERVICE [ironstone.projects.ProjectServices.create#NewProject]")
+        one("mantle.work.effort.WorkEffort", { workEffortId: "BQJ" }) == null
     },
 })

@@ -98,3 +98,21 @@ feature("a new outside number's first text is filed on the party with that numbe
         strangerMapping.filedDate == null
     }
 })
+
+feature("a direct caller cannot file a conversation as the room member", {
+    when() {
+        const chatRoomBridgeId = mapping(UNKNOWN).chatRoomBridgeId
+        try {
+            sys(() => ec.service.sync().name("org.moqui.chat.ChatBridgeServices.file#ExternalConversation")
+                .parameters({chatRoomBridgeId, eventSeq: 1}).call())
+            return {refusal: String(ec.message.getErrorsString())}
+        } catch (error) {
+            return {refusal: String(error.message)}
+        } finally {
+            ec.message.clearErrors()
+        }
+    },
+    then({refusal}) {
+        refusal.includes("Only accepted inbound SMS")
+    }
+})

@@ -148,7 +148,7 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
         return {before, corrected, approver, unchanged, rep, after: partOf().postalContactMechId}
     },
     then(r) {
-        r.approver.includes("PERMISSION_DENIED")
+        r.approver.includes("not authorized for AT_SERVICE [mantle.order.SalesOrderServices.confirm#SalesOrderAddress]")
         r.unchanged == r.before
         r.rep == ""
         r.after == r.corrected

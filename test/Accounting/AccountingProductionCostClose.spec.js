@@ -68,6 +68,7 @@ function accounting(user, path, parameters = {}, method = null) {
 
 spec({
     setupSpec() {
+        login("john.doe")
         system(() => {
             for (const [partyId, userGroupId] of Object.entries(financeUsers)) {
                 call("create#mantle.party.Party", {partyId, partyTypeEnumId: "PtyPerson"})

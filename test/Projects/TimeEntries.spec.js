@@ -686,9 +686,8 @@ feature("another organization's Projects manager neither renames nor offers an o
     when() {
         const type = sys(() => ec.entity.find("moqui.basic.Enumeration").condition("enumTypeId", "WorkType").condition("description", "Walk review").one())
         const other = ["ORG_ZIZI_SERVICES", "ORG_ZIZI_RETAIL"].find(id => id !== type.enumCode)
-        const hadActive = "activeOrgId" in ec.user.context
-        const before = ec.user.context.activeOrgId
-        ec.user.context.activeOrgId = other
+        const before = ec.user.getPreference("ACTIVE_ORGANIZATION")
+        ec.user.setPreference("ACTIVE_ORGANIZATION", other)
         try {
             const change = parameters =>
                 sys(() => {
@@ -706,8 +705,7 @@ feature("another organization's Projects manager neither renames nor offers an o
             const listed = sys(() => call("ironstone.projects.TimeServices.get#TimeSettings", {})).typeList.some(row => row.enumId === type.enumId)
             return {type, renamed, offered, listed, after: sys(() => ec.entity.find("moqui.basic.Enumeration").condition("enumId", type.enumId).one())}
         } finally {
-            if (hadActive) ec.user.context.activeOrgId = before
-            else delete ec.user.context.activeOrgId
+            ec.user.setPreference("ACTIVE_ORGANIZATION", before || null)
         }
     },
     then({type, renamed, offered, listed, after}) {

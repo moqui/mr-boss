@@ -216,6 +216,28 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
+    <!-- call#TargetService is deliberately non-inheritable. The import summaries and contact-book export
+        run as the caller, with the owner's own domain, organization and sharing checks still in force. -->
+    <artifactGroups artifactGroupId="BOSS_ADM_TRANSFER_TARGETS" description="Admin import summaries and contact book export">
+        <artifacts artifactName="mantle.product.ProductImportServices.find#CatalogImportRuns" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.product.StoreChannelServices.find#ChannelImportRuns" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.ReconciliationServices.find#StatementImportRuns" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.ledger.SetupServices.find#OpenItemImportRuns" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.ContactImportServices.find#ContactExportScopes" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.party.ContactImportServices.export#ContactBookTransfer" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <authz artifactAuthzId="BOSS_ADM_TARGETS_DATA" userGroupId="BOSS_ADMIN_DATA"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ADM_TARGETS_ADMIN" userGroupId="BOSS_ADMIN_ADMIN"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_ADM_TARGETS_SYSTEM" userGroupId="ADMIN"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+    </artifactGroups>
     <!-- The staff-invitations import target is Mantle's (mr-mantle data/10-seed/PartyAndIdentity.xml). BOSS adds what its own
         single invitation always includes (impl-admin §4: IronStone BOSS users in every invitation), as a value the
         registration fixes for every row, never a column. -->

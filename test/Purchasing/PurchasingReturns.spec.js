@@ -59,7 +59,7 @@ feature("a new supplier return takes a receipt's quantity with the RMA; past its
         return {reader, created, excess, returnIds, header}
     },
     then({reader, created, excess, returnIds, header}) {
-        reader.errors.includes("PERMISSION_DENIED")
+        reader.errors.includes("not authorized for AT_XML_SCREEN_TRANS [component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml/newSupplierReturn]")
         created.errors == ""
         excess.errors.includes("QUANTITY_EXCEEDS_ELIGIBLE")
         returnIds.length == 1

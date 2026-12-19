@@ -156,7 +156,8 @@ feature("Health's refresh runs a registered operation for an organization the us
         const other = post(users.operations, ids.otherOrganizationId)
         if (!other.includes("is not available")) problems.push(`Services' refresh: ${other || "accepted"}`)
         const reader = post(users.reader, ids.organizationId)
-        if (!reader.includes("ADMIN_OPERATION_MANAGE")) problems.push(`the reader refreshes: ${reader || "accepted"}`)
+        if (!reader.includes("not authorized for AT_XML_SCREEN_TRANS [component://mr-boss/screen/Admin/Operations/Health.xml/requestRefresh]"))
+            problems.push(`the reader refreshes: ${reader || "accepted"}`)
         // Health offers it with the check it refreshes to the administrator, who holds the permission, and not to the reader
         const offered = user =>
             byKey(

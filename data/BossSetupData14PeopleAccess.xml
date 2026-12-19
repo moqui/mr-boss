@@ -219,8 +219,8 @@ along with this software (see the LICENSE.md file). If not, see
         People launcher, as every BOSS user opens Admin's settings index: a non-inheritable ALLOW on the shared self-service screen
         (one location for both mounts, People/SelfService and Commons/People/SelfService), its emergency contact transition, the
         People root's context (which answers such a user their own employments and the self-service link, and nothing else) and the
-        Mantle services the screen calls, each checking PEOPLE_SELF_SERVICE and the caller's own party itself. The People root and
-        every other People screen and service still refuse them (an inheritable grant here would open what is below it). -->
+        Mantle services the screen calls, each checking PEOPLE_SELF_SERVICE and the caller's own party itself. Only the named
+        services below inherit for nested approval and timesheet reads and the emergency contact write. The screens do not. -->
     <artifactGroups artifactGroupId="BOSS_PPL_SELF" description="People self-service for employees without the launcher">
         <artifacts artifactName="component://mr-boss/screen/Shared/PeopleSelfService.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="N"/>
@@ -232,8 +232,11 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"/>
         <artifacts artifactName="ironstone\.people\.ContextServices\.get#(SharedContext|SelfServiceContext)" artifactTypeEnumId="AT_SERVICE"
                 nameIsPattern="Y" inheritAuthz="N"/>
-        <artifacts artifactName="mantle\.humanres\.PeopleServices\.(get#Scope|get#SelfService|find#MyRequests|find#DueWork|store#EmergencyContact|find#MyLetters|get#MyLetter)"
+        <artifacts artifactName="mantle\.humanres\.PeopleServices\.(get#Scope|find#MyRequests|find#MyLetters|get#MyLetter)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="N"/>
+        <artifacts artifactName="mantle.humanres.PeopleServices.get#SelfService" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.PeopleServices.find#DueWork" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.humanres.PeopleServices.store#EmergencyContact" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PPL_SELF_EMPLOYEE" userGroupId="BOSS_PEOPLE_SELF" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_PEOPLE"/>
@@ -253,8 +256,10 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"/>
         <artifacts artifactName="component://mr-boss/screen/Shared/PeopleMyInterview.xml/sharedFile"
                 artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="N"/>
-        <artifacts artifactName="mantle\.humanres\.RecruitingServices\.(find#MyInterviews|get#MyInterview|submit#Scorecard|get#ApplicationFile)"
+        <artifacts artifactName="mantle\.humanres\.RecruitingServices\.(find#MyInterviews|get#MyInterview|get#ApplicationFile)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="N"/>
+        <!-- An interviewer's checked submission evaluates and records their own scorecard. -->
+        <artifacts artifactName="mantle.humanres.RecruitingServices.submit#Scorecard" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PPL_INTERVIEW_SELF_EMPLOYEE" userGroupId="BOSS_PEOPLE_SELF" authzTypeEnumId="AUTHZT_ALLOW"
                 authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>

@@ -443,6 +443,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_SECURITY" description="Adm security" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_SECURITY" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_SECURITY" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_TRANSFER_TARGETS" description="Adm transfer targets" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_TRANSFER_TARGETS" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_TRANSFER_TARGETS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_USERS" description="Adm users" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_USERS" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_ADMIN" artifactGroupId="BOSS_ADM_USERS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -464,6 +467,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ADMIN_DATA" artifactGroupId="BOSS_ADM_DATA" description="Adm data" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_DATA" artifactGroupId="BOSS_ADM_DATA" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_DATA" artifactGroupId="BOSS_ADM_DATA" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ADMIN_DATA" artifactGroupId="BOSS_ADM_TRANSFER_TARGETS" description="Adm transfer targets" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_DATA" artifactGroupId="BOSS_ADM_TRANSFER_TARGETS" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_DATA" artifactGroupId="BOSS_ADM_TRANSFER_TARGETS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_ADMIN_IDENTITY" artifactGroupId="BOSS_ADM_USERS" description="Adm users" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_IDENTITY" artifactGroupId="BOSS_ADM_USERS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_ADMIN_IDENTITY" artifactGroupId="BOSS_ADM_USERS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -863,6 +869,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_REQUEST" artifactGroupId="BOSS_SVC_MAINTENANCE_REQUEST" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_REQUEST" artifactGroupId="BOSS_SVC_MAINTENANCE_REQUEST" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_REQUEST" artifactGroupId="BOSS_SVC_MAINTENANCE_REQUEST" entityFilterSetId="MANTLE_MAINTENANCE"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_FACILITY_LOCATION" description="Mnt facility location" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_FACILITY_LOCATION" entityFilterSetId="MANTLE_MAINTENANCE"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_FACILITY_LOCATION" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_FACILITY_LOCATION" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_MNT_FACILITY_LOCATION" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_SVC_FACILITY_EDIT" description="Facility edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_SVC_FACILITY_EDIT" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN" artifactGroupId="BOSS_SVC_FACILITY_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -967,6 +978,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" artifactGroupId="BOSS_MFG_APPROVALS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" artifactGroupId="BOSS_MFG_APPROVALS" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" artifactGroupId="BOSS_MFG_APPROVALS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" artifactGroupId="BOSS_SVC_METHOD_APPROVE" description="Method approve" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" artifactGroupId="BOSS_SVC_METHOD_APPROVE" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" artifactGroupId="BOSS_SVC_METHOD_APPROVE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_MANUFACTURING_OPERATE" artifactGroupId="BOSS_MFG_REPORT_DOWNTIME" description="Mfg report downtime" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING_OPERATE" artifactGroupId="BOSS_MFG_REPORT_DOWNTIME" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_MANUFACTURING_OPERATE" artifactGroupId="BOSS_MFG_REPORT_DOWNTIME" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
@@ -1385,10 +1399,6 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_PRODUCTS_SUPPLIERS" entityFilterSetId="MANTLE_PRICES"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_PRODUCTS_SUPPLIERS" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_PRODUCTS_SUPPLIERS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_ADMIN" description="Product catalog admin" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
-    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_ADMIN" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
-    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_ADMIN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
-    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_ADMIN" entityFilterSetId="MANTLE_PRICES"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_EDIT" description="Product catalog edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_EDIT" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_ADMIN" artifactGroupId="BOSS_SVC_PRODUCT_CATALOG_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>

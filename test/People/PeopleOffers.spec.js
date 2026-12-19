@@ -89,7 +89,7 @@ feature(
         when() {
             const move = (user, action, extra = {}) =>
                 asUser(user, () =>
-                    system(() =>
+                    ec.artifactExecution.runAsUser("component://mr-boss/screen/People.xml", () =>
                         invoke(R + "change#OfferState", Object.assign({employmentOfferId: state.offerId, action}, extra))
                     )
                 )

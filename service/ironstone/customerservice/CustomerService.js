@@ -352,7 +352,14 @@ function shipmentSources(userScope, shipment) {
     return {lines: allowed, restricted: allowed.length !== lines.length}
 }
 function readShipment(shipmentId, userScope) {
-    const shipment = checkedOne("mantle.shipment.Shipment", {shipmentId})
+    let shipment = checkedOne("mantle.shipment.Shipment", {shipmentId})
+    // A second seller on a shared shipment owns a source but neither endpoint. Only resolve the header
+    // for a visible source of that seller. shipmentSources still limits quantities and withholds packages.
+    if (!shipment && userScope.ownerIds?.length) {
+        const source = checkedFind("mantle.shipment.ShipmentItemSource", {shipmentId})
+            .condition("vendorPartyId", "in", userScope.ownerIds).limit(1).list()
+        if (source.length) shipment = one("mantle.shipment.Shipment", {shipmentId})
+    }
     if (!shipment) return null
     const fromInternal = isInternal(shipment.fromPartyId),
         toInternal = isInternal(shipment.toPartyId)

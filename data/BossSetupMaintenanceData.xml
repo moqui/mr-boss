@@ -46,6 +46,17 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
+    <!-- The map adapter writes a point and its provenance after checking FACILITY_EDIT,
+        the resource administrator's facility scope and the locked record version. -->
+    <artifactGroups artifactGroupId="BOSS_MNT_FACILITY_LOCATION" description="Save a facility location on the Maintenance map">
+        <artifacts artifactName="mantle.other.MapPlaceServices.store#FacilityPlace" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y"/>
+        <authz artifactAuthzId="BOSS_MNT_FACILITY_LOCATION" userGroupId="BOSS_MAINTENANCE_RESOURCE_ADMIN"
+                authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_MAINTENANCE"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+    </artifactGroups>
     <!-- the Settings area (design §9), the Maintenance administrator's: denied to the root user group, as People's; BOSS_MAINTENANCE_ADMIN
         and ADMIN open it through their ALWAYS on the root. A later phase that puts another group's editor under Settings allows
         that group here. The user's call of Nov 12 on F346: the screens are gated by permission too (each tab's menu-include and an

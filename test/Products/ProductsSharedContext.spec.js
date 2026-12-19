@@ -228,7 +228,7 @@ feature("paid-access writes stay in Commerce even when a holder calls the read-o
     then(r) {
         r.holder.errorMessages.join(" ").includes("Commerce context")
         r.forged.errorMessages.join(" ").includes("Commerce context")
-        r.nonholder.errorMessages.join(" ").includes("Commerce context")
+        r.nonholder.errorMessages.join(" ").includes("not authorized for AT_XML_SCREEN_TRANS [component://mr-boss/screen/Shared/Product360/PaidAccess.xml/savePaidAccess]")
         r.holderValue == 1
         r.forgedValue == 1
         r.commerce.errorMessages.length == 0
@@ -270,7 +270,7 @@ feature("inherited stock and supplier actions require their owning app context",
     },
     then(r) {
         r.stock.errorMessages.join(" ").includes("Warehouse context")
-        r.stockReader.errorMessages.join(" ").includes("Warehouse context")
+        r.stockReader.errorMessages.join(" ").includes("not authorized for AT_XML_SCREEN_TRANS [component://mr-boss/screen/Shared/InventoryAvailability/Locations.xml/relocateAssets]")
         r.refusedLocation == "CTX_FROM"
         r.warehouse.errorMessages.length == 0
         r.savedLocation == "CTX_TO"

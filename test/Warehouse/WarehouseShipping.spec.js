@@ -10,6 +10,18 @@ const {ids, asUser, invoke, refusal} = lib
 const shipping = "ironstone.warehouse.ShippingServices."
 const task = "mantle.shipment.WarehouseTaskServices."
 const shipmentId = "BOSS_WH_SHIP_SHIP"
+// With no organization selected a Warehouse administrator covers every organization.
+function asRetailAdmin(body, enabled = true) {
+    return asUser("warehouse.admin", () => {
+        const previous = ec.user.getPreference("ACTIVE_ORGANIZATION")
+        ec.user.setPreference("ACTIVE_ORGANIZATION", "ORG_ZIZI_RETAIL")
+        try {
+            return body()
+        } finally {
+            ec.user.setPreference("ACTIVE_ORGANIZATION", previous || null)
+        }
+    }, enabled)
+}
 spec({
     setupSpec() {
         login("john.doe")
@@ -136,7 +148,7 @@ feature(
                 () => refusal(task + "unship#Shipment", Object.assign({operationKey: "c16-spec-shipper-service"}, unship)),
                 false
             )
-            const other = asUser("warehouse.admin", () =>
+            const other = asRetailAdmin(() =>
                 post("Shipping/ShipmentDetail/unshipShipment", {
                     shipmentId: ids.otherShipmentId,
                     reason: "Not ours",
@@ -236,10 +248,10 @@ feature("Carriers shows the test gateway with its account masked, edits for the 
         return {
             setup: asUser("warehouse.read", () => invoke(shipping + "get#CarrierSetup", {})),
             reader: asUser("warehouse.read", () => lib.page("Locations/Carriers", {}, "html")),
-            manager: asUser("warehouse.admin", () =>
+            manager: asRetailAdmin(() =>
                 lib.page("Locations/Carriers", {testShipmentId: "BOSS_WH_SHIP_SHIP", testGatewayId: "BOSS_WH_OTHER_GW"}, "html")
             ),
-            rebind: asUser("warehouse.admin", () => refusal("mantle.shipment.carrier.CarrierSetupServices.store#ShippingGatewayCarrier",
+            rebind: asRetailAdmin(() => refusal("mantle.shipment.carrier.CarrierSetupServices.store#ShippingGatewayCarrier",
                 {shippingGatewayConfigId: "BOSS_WH_OTHER_GW", carrierPartyId: "TEST_CARRIER", gatewayAccountId: "THEIRS"}), false)
         }
     },

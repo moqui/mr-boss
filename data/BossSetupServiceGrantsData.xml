@@ -486,7 +486,6 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.sales.OpportunityServices.add#OpportunityActivity" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.sales.OpportunityServices.create#OpportunityContent" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.sales.OpportunityServices.store#LeadIntake" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle.sales.OpportunityServices.create#LeadFromEmail" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.sales.OpportunityServices.log#OpportunityCall" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="SVC_SALES_OPPORTUNITY_EDIT_0" userGroupId="BOSS_SALES" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
                 authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">

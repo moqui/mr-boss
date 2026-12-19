@@ -601,7 +601,15 @@ feature("no write of InvoiceDetail works for a client, through the screen or the
             hit("Billing/InvoiceDetail/changeStatus", {invoiceId: INV.sent, action: "cancel"}, "post")
         ])
         const calls = as(SHELDON, () => [
-            service("ironstone.projects.BillingServices.update#InvoiceStatus", {invoiceId: INV.sent, action: "cancel"}),
+            ec.artifactExecution.runAsUser("component://mr-boss/screen/Projects.xml", () => {
+                try {
+                    call("ironstone.projects.BillingServices.update#InvoiceStatus", {invoiceId: INV.sent, action: "cancel"})
+                    return {_errors: ""}
+                } catch (error) {
+                    ec.message.clearErrors()
+                    return {_errors: String(error.message)}
+                }
+            }),
             service("ironstone.projects.BillingServices.get#InvoiceAccess", {invoiceId: INV.sent, need: "change"})
         ])
         return {
@@ -620,7 +628,8 @@ feature("no write of InvoiceDetail works for a client, through the screen or the
         String(invoice.description).includes("Client billing test")
         line != null
         emails == []
-        calls.every(out => out._errors.length > 0)
+        calls[0]._errors.includes("not authorized for AT_SERVICE [ironstone.projects.BillingServices.update#InvoiceStatus]")
+        calls[1]._errors.includes("is not available")
         calls[1].canView == false
     }
 })

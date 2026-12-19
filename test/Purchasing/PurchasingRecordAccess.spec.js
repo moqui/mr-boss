@@ -102,7 +102,16 @@ feature(
             })
             const approver = asUser(users.approve, () => refusal(store, step(ids.organizationId)), false)
             if (!approver.includes("PERMISSION_DENIED")) problems.push(`the approver stores a policy: ${approver || "accepted"}`)
-            const other = asUser(users.admin, () => refusal(store, step(ids.otherOrganizationId)), false)
+            // An area administrator's policy rights follow the selected organization.
+            const other = asUser(users.admin, () => {
+                const previous = ec.user.getPreference("ACTIVE_ORGANIZATION")
+                ec.user.setPreference("ACTIVE_ORGANIZATION", ids.organizationId)
+                try {
+                    return refusal(store, step(ids.otherOrganizationId))
+                } finally {
+                    ec.user.setPreference("ACTIVE_ORGANIZATION", previous || null)
+                }
+            }, false)
             if (!other.includes("RECORD_UNAVAILABLE")) problems.push(`the other organization's policy: ${other || "accepted"}`)
             const stored = asUser(users.admin, () => invoke(store, step(ids.organizationId)), false)
             if (!stored.approvalPolicyId) problems.push("the administrator is refused the policy")

@@ -168,7 +168,7 @@ feature("a flow editor's copy keeps its provenance and organization; its organiz
             // the same call by a reader of another organization, in a group the map is shared with
             services: asUser(users.services, () => refusal(F + "get#Map", {definitionId: copyId})),
             listed: asUser(users.services, () => invoke(F + "find#Maps", {})).maps.map(row => row.definitionId),
-            readerCopy: asUser(users.reader, () => invoke(F + "copy#Map", copyInput())),
+            readerCopy: asUser(users.reader, () => refusal(F + "copy#Map", copyInput())),
             otherOrganization: asUser(users.flow, () =>
                 invoke(F + "copy#Map", copyInput({organizationPartyId: ids.otherOrganizationId}))
             ),
@@ -192,8 +192,7 @@ feature("a flow editor's copy keeps its provenance and organization; its organiz
         services.includes("MAP_UNAVAILABLE")
         listed.includes("insights-flowmap-customer")
         !listed.includes(copyId)
-        readerCopy.applied == false
-        readerCopy.reasonCode == "FLOW_EDIT_REQUIRED"
+        readerCopy.includes("not authorized for AT_SERVICE [" + F + "copy#Map]")
         otherOrganization.reasonCode == "ORGANIZATION_UNAVAILABLE"
         staleSource.reasonCode == "SOURCE_CHANGED"
         notOwnGroup.reasonCode == "SHARE_GROUP_UNAVAILABLE"
@@ -229,7 +228,7 @@ feature("a stale version is refused; a step is saved only with a registered work
             missingPage: save({wikiPageId: "INS_FLOW_SPEC_NO_PAGE"}),
             template: asUser(users.flow, () => invoke(F + "store#Map", {definitionId: templates[0], title: "Mine now"})),
             // the report engine's own save by a reader, who holds no grant of it
-            readerStore: asUser(users.reader, () => invoke(F + "store#Map", {definitionId: copyId, title: "Reader's"})),
+            readerStore: asUser(users.reader, () => refusal(F + "store#Map", {definitionId: copyId, title: "Reader's"})),
             saved: stored(copyId)
         }
     },
@@ -257,7 +256,7 @@ feature("a stale version is refused; a step is saved only with a registered work
         expression.reasonCode == "TEXT_INVALID"
         missingPage.reasonCode == "PAGE_UNAVAILABLE"
         template.reasonCode == "MAP_READ_ONLY"
-        readerStore.reasonCode == "FLOW_EDIT_REQUIRED"
+        readerStore.includes("not authorized for AT_SERVICE [" + F + "store#Map]")
         saved.version == 2
         saved.body.steps.find(step => step.stepId === "approve").title == "Manager approves"
         saved.body.steps.find(step => step.stepId === "approve").targetParameters.statusId == "OrderPlaced"

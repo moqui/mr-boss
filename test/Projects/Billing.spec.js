@@ -353,6 +353,9 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
         const invoiceId = invoiceIds[0]
         const hiddenInvoiceId = invoiceIds[1]
         const send = "ironstone.projects.BillingServices.send#Invoice"
+        // The print screen and delivery callback both need the initiating user's Projects grant.
+        const sendAs = (user, parameters) => as(user, () => ec.artifactExecution.runAsUser(
+            "component://mr-boss/screen/Projects.xml", () => errorOf(send, parameters)))
         const request = {invoiceId, toAddresses: "project.delivery@example.invalid", note: "Local project delivery control"}
         capture.enable()
         capture.clear()
@@ -365,10 +368,10 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
                     hiddenSend: errorOf(send, Object.assign({}, request, {invoiceId: hiddenInvoiceId})),
                 }))
             )
-            const memberSend = as("joe.developer", () => sys(() => errorOf(send, request)))
-            const clientSend = as("sheldon.acme", () => sys(() => errorOf(send, request)))
+            const memberSend = sendAs("joe.developer", request)
+            const clientSend = sendAs("sheldon.acme", request)
             const beforeSend = one("mantle.account.invoice.Invoice", {invoiceId}).statusId
-            const sendError = as(username, () => sys(() => errorOf(send, request)))
+            const sendError = sendAs(username, request)
             // the send's deliveries are attempted once it commits, in the service worker pool
             const drained = ec.factory.waitWorkerPoolEmpty(50)
             const issued = sys(() =>
@@ -431,7 +434,7 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
     }) {
         denied.hiddenSend.includes("not available")
         memberSend.includes("not available")
-        clientSend.includes("not available")
+        clientSend.includes("not authorized for AT_SERVICE [ironstone.projects.BillingServices.send#Invoice]")
         beforeSend == "InvoiceFinalized"
         sendError == ""
         drained == true

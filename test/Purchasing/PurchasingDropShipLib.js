@@ -53,7 +53,7 @@ function customerOrder(lines = [[productId, 2, facilityId]], approve = true) {
     })
     // placed and approved each in its own transaction, so the approval's commit sends the purchase order
     for (const verb of approve ? ["place", "approve"] : ["place"])
-        system(() =>
+        ec.artifactExecution.runAsUser("component://mr-boss/screen/Sales.xml", () =>
             ec.service
                 .sync()
                 .name("mantle.order.OrderServices." + verb + "#Order")

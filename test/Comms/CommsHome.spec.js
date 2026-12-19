@@ -228,7 +228,9 @@ feature("the call-context provider pops the caller's party and open requests for
                 store("mantle.party.contact.PartyContactMech", { partyContactMechId: id, partyId: id, contactMechId: id, contactMechPurposeId: "PhoneMobile",
                     fromDate: new Date(Date.now() - 60000) })
             }
-            store("mantle.request.Request", { requestId: CTXREQ, requestName: "Ctxtest broken widget", statusId: "ReqSubmitted", requestDate: new Date() })
+            // Joe filed this request. Owning the contact alone gives no access to an unassigned request.
+            const filedByPartyId = ec.entity.find("moqui.security.UserAccount").condition("userId", joe).one().partyId
+            store("mantle.request.Request", { requestId: CTXREQ, requestName: "Ctxtest broken widget", statusId: "ReqSubmitted", filedByPartyId, requestDate: new Date() })
             store("mantle.request.RequestParty", { requestPartyId: CTXREQ + "_C", requestId: CTXREQ, partyId: CTXOWN, roleTypeId: "Customer", fromDate: new Date(Date.now() - 60000) })
         })
         const ask = (number) => sys(() => call("org.moqui.ui.ShellServices.call#Providers", { hook: "call-context", parameters: { number } })) || {}

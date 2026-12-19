@@ -537,8 +537,11 @@ along with this software (see the LICENSE.md file). If not, see
                 const enumOf = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : ''
                 const calendarDays = ec.resource.script('component://mr-mantle/service/mantle/account/InvoiceWorkflowLib.js')
                     .invoiceCalendarDays([invoiceId])[invoiceId] || {}
-                const time = ec.service.sync().name('mantle.account.InvoiceServices.get#InvoiceTimeDetail').parameters({invoiceId: invoiceId}).call() || {}
-                const entries = Array.from(time.entryList || [])
+                // The confirmed invoice is the only input. The client's raw time rows stay hidden by its
+                // entity filter. Below, only shared hours are projected, never a worker's invoice detail.
+                const timeCall = ec.service.sync().name('mantle.account.InvoiceServices.get#InvoiceTimeDetail').parameters({invoiceId})
+                const time = (access.clientView ? timeCall.disableAuthz() : timeCall).call() || {}
+                const entries = access.clientView && time.workerInvoice ? [] : Array.from(time.entryList || [])
                 // a client (impl-projects.md P10b) sees the time of a line only on a project that shares its hours with it, as the day,
                 // the work item (a shared one by name, any other as other work) and the hours: never who, a rate, an amount or a comment
                 const clientView = !!access.clientView
