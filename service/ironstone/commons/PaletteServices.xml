@@ -501,9 +501,10 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <set field="rows" from="[]"/>
             <if condition="!docTypes || docTypes.length == 0 || !ec.search.isAvailable()"><return/></if>
-            <!-- by meaning too where the install's search has it (an embedding model set up), never for an id lookup -->
+            <!-- The shell passes idMatch to IdLookup alone. For Records and Pages also check its pattern in Commons.xml. -->
+            <set field="byId" from="idMatch || /^(?:\S*\d\S*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)$/.test(text.trim())"/>
             <set field="searchCapabilities" from="Array.from(ec.search.capabilities() || []).map(String)"/>
-            <set field="searchMode" from="!idMatch &amp;&amp; searchCapabilities.includes('semantic') &amp;&amp; searchCapabilities.includes('hybrid') ? 'hybrid' : 'lexical'"/>
+            <set field="searchMode" from="!byId &amp;&amp; searchCapabilities.includes('semantic') &amp;&amp; searchCapabilities.includes('hybrid') ? 'hybrid' : 'lexical'"/>
             <service-call name="mantle.search.UniversalSearchServices.search#Universal" out-map="found"
                     in-map="{q:text, entityType:docTypes.join(','), limit:limit || 5, highlight:false, indexName:'mantle', linkSet:'boss', mode:searchMode}"/>
             <script><![CDATA[
@@ -565,7 +566,9 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="rows" type="List"/></out-parameters>
         <actions><script><![CDATA[
             rows = []
-            const out = ec.service.sync().name('org.moqui.resource.WikiServices.search#WikiPages').parameters({text: text, limit: Math.max(20, (limit || 5) * 4), retrieval: idMatch ? 'lexical' : 'hybrid'}).call() || {}
+            // Same IdLookup pattern as Records, even when the shell asks only for Pages.
+            const byId = idMatch || /^(?:\S*\d\S*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)$/.test(text.trim())
+            const out = ec.service.sync().name('org.moqui.resource.WikiServices.search#WikiPages').parameters({text: text, limit: Math.max(20, (limit || 5) * 4), retrieval: byId ? 'lexical' : 'hybrid'}).call() || {}
             const mine = ec.user.userId ? 'NOTES_' + ec.user.userId : null
             for (const page of Array.from(out.pageList || [])) {
                 if (rows.length >= (limit || 5)) break
