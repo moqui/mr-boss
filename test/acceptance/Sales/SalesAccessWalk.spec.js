@@ -68,6 +68,7 @@ const sides = {
         account: ids.accounts.wingtip,
         accountName: "Wingtip Traders",
         contact: ids.contacts.dana,
+        productId: "DEMO_1_1",
         phone: "7" + run
     },
     zizi: {
@@ -77,6 +78,8 @@ const sides = {
         account: ids.accounts.fabrikam,
         accountName: "Fabrikam Industrial",
         contact: ids.contacts.lee,
+        // its own: the organization filter gives its representative no product of Retail's
+        productId: "P20A_SALES_PRODUCT",
         phone: "8" + run
     }
 }
@@ -282,7 +285,7 @@ function makeRecords(s) {
         customerPartyId: s.account,
         orderName: s.secrets.quote
     }).orderId
-    made(Q + "store#QuoteLine", {orderId: s.quoteId, orderRevision: revisionOf(s.quoteId), productId: "DEMO_1_1", quantity: 1})
+    made(Q + "store#QuoteLine", {orderId: s.quoteId, orderRevision: revisionOf(s.quoteId), productId: s.productId, quantity: 1})
     s.requestId = made(Q + "create#QuoteRequest", {
         organizationPartyId: s.org,
         customerPartyId: s.account,
@@ -294,7 +297,7 @@ function makeRecords(s) {
             customerPartyId: s.account,
             orderName: name
         }).orderId
-        made(SO + "store#SalesOrderLine", {orderId, orderRevision: revisionOf(orderId), productId: "DEMO_1_1", quantity: 1})
+        made(SO + "store#SalesOrderLine", {orderId, orderRevision: revisionOf(orderId), productId: s.productId, quantity: 1})
         made(SO + "place#SalesOrder", {orderId, orderRevision: revisionOf(orderId)})
         return orderId
     }
@@ -369,6 +372,14 @@ spec({
     setupSpec() {
         login("john.doe")
         state.setupErrors = []
+        system(() => {
+            const zizi = sides.zizi
+            ec.entity.makeValue("mantle.product.Product").setAll({productId: zizi.productId, productTypeEnumId: "PtService",
+                productName: "Walk service", ownerPartyId: zizi.org}).createOrUpdate()
+            ec.entity.makeValue("mantle.product.ProductPrice").setAll({productPriceId: zizi.productId, productId: zizi.productId,
+                pricePurposeEnumId: "PppPurchase", priceTypeEnumId: "PptCurrent", minQuantity: 1, price: 19.99, priceUomId: "USD",
+                fromDate: "2010-02-03 00:00:00"}).createOrUpdate()
+        })
         for (const s of Object.values(sides)) makeRecords(s)
     },
     cleanupSpec() {
@@ -824,7 +835,7 @@ feature("Mantle's sales services, called as the user, read and change nothing of
                     [
                         "quote",
                         Q + "store#QuoteLine",
-                        {orderId: s.quoteId, orderRevision: revisionOf(s.quoteId), productId: "DEMO_1_1", quantity: 1}
+                        {orderId: s.quoteId, orderRevision: revisionOf(s.quoteId), productId: s.productId, quantity: 1}
                     ],
                     [
                         "quote",
@@ -834,7 +845,7 @@ feature("Mantle's sales services, called as the user, read and change nothing of
                     [
                         "rfq",
                         Q + "store#QuoteRequestItem",
-                        {requestId: s.requestId, requestRevision: rfqRevision(s.requestId), productId: "DEMO_1_1", quantity: 1}
+                        {requestId: s.requestId, requestRevision: rfqRevision(s.requestId), productId: s.productId, quantity: 1}
                     ],
                     ["order", SO + "approve#SalesOrder", {orderId: s.orderId, orderRevision: "0"}],
                     ["order", SO + "hold#SalesOrder", {orderId: s.orderId, holdTypeEnumId: "OhtManual", holdComment: "P20 walk"}],

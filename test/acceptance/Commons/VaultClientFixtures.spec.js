@@ -2,8 +2,8 @@
 // password and one single-use code as a second factor, so that a REST sign-in with the code is a strong one, which a personal vault
 // key needs (mr-moqui plans/archive/Vault-Instances.md §9; made as mr-moqui's framework test/ClientFixtures.spec.js makes sec.vault.*). The
 // code is consumed by each sign-in, so it and the account are set again on every run. vault.ben and vault.cal also hold
-// VAULT_RECOVERY, a sealed permission, through BOSS_VAULT_RECOVERY_TEST (granted here with authorization off, as a data load
-// grants it), to split the walk's organization recovery key. Not demo data: no production load reaches them. Run with the
+// VAULT_RECOVERY, a sealed permission, through BOSS_VAULT_RECOVERY_TEST (no one holds it by seed and an authorization-off call cannot grant a sealed
+// permission, so the seal of it alone is lifted in this scratch server while the users are made), to split the walk's organization recovery key. Not demo data: no production load reaches them. Run with the
 // acceptance client suite (./moq accept mr-boss).
 const USERS = [
     ["vault.ana", "VaultAna1!!", "BOSS_VAULT_ANA", "70319001", false],
@@ -11,6 +11,7 @@ const USERS = [
     ["vault.cal", "VaultCal1!!", "BOSS_VAULT_CAL", "70319003", true]
 ]
 const RECOVERY_GROUP = "BOSS_VAULT_RECOVERY_TEST"
+const SEALED = "user-facade/authz@sealed-permissions"
 
 const one = (entity, fields) => ec.entity.find(entity).condition(fields).one()
 function sys(run) {
@@ -24,7 +25,8 @@ function sys(run) {
 
 spec({
     setupSpec() {
-        sys(() => {
+        const sealed = ec.factory.getConfValue(SEALED)
+        withConf(SEALED, sealed.split(",").filter(id => id !== "VAULT_RECOVERY").join(","), () => sys(() => {
             if (one("moqui.security.UserGroup", {userGroupId: RECOVERY_GROUP}) == null) {
                 const group = ec.entity.makeValue("moqui.security.UserGroup")
                 group.setFields({userGroupId: RECOVERY_GROUP, description: "Vault walk: recovery holders"}, true, null, null)
@@ -53,7 +55,8 @@ spec({
                     member.create()
                 }
             }
-        })
+        }))
+        if (ec.factory.getConfValue(SEALED) !== sealed) throw new Error("The seal of VAULT_RECOVERY was not restored")
     }
 })
 

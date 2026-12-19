@@ -164,10 +164,12 @@ function attempt(service, parameters) {
 // a service the user may call with authorization disabled, as the palette and the screens call it
 const read = (service, parameters) => ec.service.sync().name(service).parameters(parameters).disableAuthz().call() || {}
 // refused for want of the permission, not for a bad request
-const permissionRefusal = message => /PERMISSION_DENIED|ACCESS_DENIED|authority is required/.test(message)
+// (or for the missing grant of a service the import asks first: the bank account's own access check)
+const permissionRefusal = message =>
+    /PERMISSION_DENIED|ACCESS_DENIED|authority is required|is not authorized for AT_SERVICE/.test(message)
 // refused for the organization or the record
 const recordRefusal = message =>
-    /ORGANIZATION_DENIED|ORGANIZATION_REQUIRED|UNAVAILABLE|not available|PERMISSION_DENIED|ACCESS_DENIED|authority is required/.test(
+    /ORGANIZATION_DENIED|ORGANIZATION_REQUIRED|UNAVAILABLE|not available|PERMISSION_DENIED|ACCESS_DENIED|authority is required|is not authorized for AT_SERVICE/.test(
         message
     )
 
