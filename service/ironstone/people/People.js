@@ -452,7 +452,7 @@ const choiceSources = {
             if (!byParty.has(row.fromPartyId))
                 byParty.set(row.fromPartyId, {
                     value: row.fromPartyId,
-                    label: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.fromPartyId
+                    label: lib.personName(row.firstName, null, row.lastName) || row.fromPartyId
                 })
         const options = Array.from(byParty.values())
         return withSelected(
@@ -789,7 +789,7 @@ const choiceSources = {
                     "or"
                 )
             )
-        const label = row => [row.firstName, row.lastName].filter(Boolean).join(" ") || row.fromPartyId
+        const label = row => lib.personName(row.firstName, null, row.lastName) || row.fromPartyId
         const options = Array.from(query.list()).map(row => ({value: row.partyRelationshipId, label: label(row)}))
         return withSelected(
             options,
@@ -913,7 +913,7 @@ function employeeOptions(userScope, term, selected, p, relationshipTypes = ["Prt
         if (!byParty.has(row.fromPartyId))
             byParty.set(row.fromPartyId, {
                 value: row.fromPartyId,
-                label: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.fromPartyId
+                label: lib.personName(row.firstName, null, row.lastName) || row.fromPartyId
             })
     return withSelected(
         Array.from(byParty.values()),
@@ -1030,7 +1030,7 @@ choiceSources.applicants = (userScope, term, selected, p) => {
             if (!options.some(option => option.value === row.partyId))
                 options.push({
                     value: row.partyId,
-                    label: [row.firstName, row.lastName].filter(Boolean).join(" ") + " (applicant)"
+                    label: lib.personName(row.firstName, null, row.lastName) + " (applicant)"
                 })
     }
     return options.slice(0, choiceLimit)
@@ -1180,7 +1180,7 @@ choiceSources.reviewColleagues = (userScope, term, selected, p) => {
         if (!byParty.has(row.fromPartyId))
             byParty.set(row.fromPartyId, {
                 value: row.fromPartyId,
-                label: [row.firstName, row.lastName].filter(Boolean).join(" ") || row.fromPartyId
+                label: lib.personName(row.firstName, null, row.lastName) || row.fromPartyId
             })
     if (selected && !byParty.has(selected) && byParty.size < choiceLimit) {
         const row = find("mantle.party.PartyFromAndRelationship")
@@ -1190,7 +1190,7 @@ choiceSources.reviewColleagues = (userScope, term, selected, p) => {
             .selectField(["fromPartyId", "firstName", "lastName"])
             .one()
         if (row)
-            byParty.set(selected, {value: selected, label: [row.firstName, row.lastName].filter(Boolean).join(" ") || selected})
+            byParty.set(selected, {value: selected, label: lib.personName(row.firstName, null, row.lastName) || selected})
     }
     return Array.from(byParty.values())
 }
@@ -1295,7 +1295,7 @@ choiceSources.payEmployments = (userScope, term, selected, p) => {
             .conditionDate("fromDate", "thruDate", null)
             .selectField(["partyRelationshipId", "fromPartyId", "firstName", "lastName"])
             .orderBy(["^firstName", "^lastName"])
-    const label = row => [row.firstName, row.lastName].filter(Boolean).join(" ") || row.fromPartyId
+    const label = row => lib.personName(row.firstName, null, row.lastName) || row.fromPartyId
     const rows = Array.from(searched(base(), term, ["fromPartyId", "firstName", "lastName"]).limit(choiceLimit).list())
     return withSelected(
         rows.map(row => ({value: row.partyRelationshipId, label: label(row)})),

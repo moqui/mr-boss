@@ -62,8 +62,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <order-by field-name="^organizationName,^firstName,^lastName"/>
             </entity-find>
             <script><![CDATA[
+                const {displayName} = ec.resource.script('component://mr-mantle/service/mantle/party/PartyNames.js')
                 ec.web.sendJsonResponse(Array.from(partyList).map((party) => ({value: party.partyId,
-                    label: (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || party.partyId) +
+                    label: (displayName(party) || party.partyId) +
                         ' (' + (party.pseudoId || party.partyId) + ')'})))
             ]]></script>
         </actions>

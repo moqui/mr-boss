@@ -181,7 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
             hasPhoto = !!photoOut?.contentLocation
             const enc = (text) => WebUtilities.encodeHtml(text)
             const photoUrl = hasPhoto ? sri.buildUrl('myPhoto').path + '?v=' + encodeURIComponent(photoOut.partyContentId) : ''
-            const fullName = [account.firstName, account.lastName].filter((part) => part).join(' ') || ec.user.userAccount?.userFullName || ec.user.username
+            const fullName = ec.resource.script('component://mr-mantle/service/mantle/party/PartyNames.js').personName(account.firstName, null, account.lastName) || ec.user.userAccount?.userFullName || ec.user.username
             photoAvatarHtml = '<m-avatar name="' + enc(fullName) + '"' + (photoUrl ? ' image="' + enc(photoUrl) + '"' : '') + ' user-id="' + enc(ec.user.userId)
                     + '" size="72px" class="m-account-photo"></m-avatar>'
         ]]></script>
