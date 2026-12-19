@@ -4,6 +4,9 @@ Closing a fiscal period stops entries posting into it. Period close > Fiscal per
 quarters and months with their state; a period opens its close screen, with the checklist of what keeps it from
 closing.
 
+Period close is for the general ledger role, finance approvers and finance administrators. A finance reader, who reads the
+other sections, does not see it.
+
 ### Fiscal periods
 
 Generate periods makes the year, quarters and months around a day you give, where they are missing, from the
