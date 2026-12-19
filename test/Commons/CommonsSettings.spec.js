@@ -5,10 +5,12 @@
 // its photo (the face image of the user's own party) is uploaded, replaced and removed, and shown by m-avatar in Chatter.
 // Run: ./moq test mr-boss --spec CommonsSettings
 const webroot = "component://webroot/screen/webroot.xml"
+const commonsRoot = "component://mr-boss/test/screens/CommonsRoot.xml"
 const commons = "component://mr-boss/screen/Commons.xml"
 
 function render(path, parameters) {
-    const str = ec.screen.makeTest().rootScreen(webroot).renderMode("qvt").withStaticData().render(`apps/Commons/${path}`, Object.assign({ lastStandalone: "true" }, parameters || {}), null)
+    const root = path === "Home" ? commonsRoot : webroot
+    const str = ec.screen.makeTest().rootScreen(root).renderMode("qvt").withStaticData().render(`apps/Commons/${path}`, Object.assign({ lastStandalone: "true" }, parameters || {}), null)
     const output = String(str.output || "")
     ec.message.clearErrors()
     return { status: str.status, errors: str.errorMessages.join(" | "), output, broken: /Error rendering|Exception in render/.test(output) }
@@ -154,7 +156,7 @@ feature("Preferences saves the appearance and answers a page load", {
 // to the Today screen, and the shortcuts the terminal's + key, not labels that do nothing
 feature("in the terminal Home's setup card is a list, Open Today a link and the shortcuts name the + key", {
     when() {
-        const str = ec.screen.makeTest().rootScreen(webroot).renderMode("tui").render("apps/Commons/Home", { lastStandalone: "-2" }, null)
+        const str = ec.screen.makeTest().rootScreen(commonsRoot).renderMode("tui").render("apps/Commons/Home", { lastStandalone: "-2" }, null)
         const output = String(str.output || "")
         ec.message.clearErrors()
         const walk = (node) => !node || typeof node !== "object" ? [] : [node].concat(...(Array.isArray(node) ? node

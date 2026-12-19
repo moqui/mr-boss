@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        screen-theme-type-enum-id="STT_INTERNAL">
+    <subscreens>
+        <subscreens-item name="Commons" location="component://mr-boss/screen/Commons.xml"/>
+        <!-- Destinations of Commons quick create and the shell's communications links. -->
+        <subscreens-item name="People" location="component://mr-boss/screen/People.xml" menu-include="false"/>
+        <subscreens-item name="Comms" location="component://mr-boss/screen/Comms.xml" menu-include="false"/>
+    </subscreens>
+    <widgets><subscreens-active/></widgets>
+</screen>
