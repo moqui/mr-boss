@@ -4,8 +4,7 @@
 // Developer's personal contact Sam Secret (with the same email and phone) never in it nor in Compare; Duplicates is for contact
 // admins; Compare and Merge; Not a duplicate (Mantle's PartyNotDuplicate) and Run the scan; an old BOSS not-a-duplicate setting
 // moved on a load. Mantle's own rules of the scan (find#PartyDuplicates, check#AllPartyDuplicates, the not-duplicate pairs it leaves
-// out) are mr-mantle's test/party/Contacts.spec.js. Each list of the pairs runs find#PartyDuplicates for every flagged party, which a
-// full test run makes many: the spec lists them as few times as its rules need. Authorization stays on, as for a browser request.
+// out) are mr-mantle's test/party/Contacts.spec.js. Authorization stays on for the screens, as for a browser request.
 // It runs after Contacts.spec.js, whose list and search checks need the pairs before the merge.
 // Run: ./moq test mr-boss --spec ContactsDuplicates
 const webroot = "component://webroot/screen/webroot.xml"
@@ -36,9 +35,35 @@ function as(username, run) {
     try { return run() } finally { login("john.doe") }
 }
 
+// Earlier specs scan the directory and add hundreds of parties. Keep the demo pairs in the first page of each
+// reason and Run the scan focused on these fixtures. Restore the other parties' scan state even on a failure.
+const scanState = []
 spec({
     dependsOn: ["Contacts"],
-    setupSpec() { login("john.doe") },
+    setupSpec() {
+        login("john.doe")
+        sys(() => {
+            const now = ec.user.nowTimestamp
+            const yesterday = ec.user.timestampMillis(now) - 86400000
+            const others = ec.entity.find("mantle.party.Party").condition("partyId", "not-in", [PAT, PATRICIA, QUINN_ORG, QUINN_LLC])
+                .condition(ec.entity.conditionFactory.makeCondition("privateOwnerUserId", "equals", null))
+                .selectField("partyId,hasDuplicates,lastDupCheckDate").list()
+            for (const row of others) {
+                const {hasDuplicates, lastDupCheckDate} = row
+                if (hasDuplicates !== "Y" && lastDupCheckDate && ec.user.timestampMillis(lastDupCheckDate) >= yesterday) continue
+                scanState.push({row, hasDuplicates: hasDuplicates ?? null, lastDupCheckDate: lastDupCheckDate ?? null})
+                if (hasDuplicates === "Y") row.hasDuplicates = "N"
+                row.lastDupCheckDate = now
+                row.update()
+            }
+        })
+    },
+    cleanupSpec() {
+        sys(() => {
+            for (const {row, hasDuplicates, lastDupCheckDate} of scanState)
+                row.setAll({hasDuplicates, lastDupCheckDate}).update()
+        })
+    },
 })
 
 // The limit is of each reason's pairs: with one limit over all, the email pairs (sorted first) left no name group once a
