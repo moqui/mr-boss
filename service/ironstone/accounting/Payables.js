@@ -154,7 +154,7 @@ function supplierContext(parameters) {
             })
         } catch (error) {
             if (refused(error)) throw error
-            ec.logger.info("Supplier " + supplierPartyId + " is not available: " + error.message)
+            lib.unavailable("Supplier " + supplierPartyId, error)
         }
     }
     const supplier = output.supplier || {}

@@ -97,6 +97,9 @@ feature("optional invoice supporting files offer their reviewed versions and def
         !sender.page.output.includes("View map")
         reader.status == 200
         reader.errors == []
+        // the reader is shown the invoice itself, not its "not available" state
+        reader.output.includes(ids.finalizedInvoiceId)
+        !reader.output.includes("Invoice not available")
         !reader.output.includes("Supporting files")
     }
 })

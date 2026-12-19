@@ -205,7 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <service verb="list" noun="FolderView">
+    <service verb="list" noun="FolderView" authz-action="view">
         <description>A folder of a drive for the browser: FileServices.list#Folder, which on the records drive lists only the
             records the user may see and of a mapped folder's record folders the newest limit (hiddenCount: how many more there
             are, to open by search or from the record); each record folder is named by its record's title (get#RecordNames).

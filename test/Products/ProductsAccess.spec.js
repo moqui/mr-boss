@@ -317,6 +317,14 @@ feature("catalog writes need the editor grant over the owner, and shared records
             ec.message.clearErrors()
             return out
         }
+        // a file only the record's folder holds, which no content row names
+        setup(() => {
+            const folder = call("ironstone.commons.DriveServices.get#RecordFolder", {
+                recordEntityName: "mantle.product.Product",
+                recordId: "BOSS_PRD_OWN"
+            })
+            ec.resource.getLocationReference(folder.rootLocation + "/" + folder.folderPath + "/reader-folder.txt").putText("folder only")
+        })
         const editor = as("catalog.edit", () => ({
             own: access("BOSS_PRD_OWN", "catalogEdit"),
             other: access("BOSS_PRD_OTHER", "catalogEdit"),
@@ -417,6 +425,7 @@ feature("catalog writes need the editor grant over the owner, and shared records
         editor.files.data.canUpload == true
         reader.files.data.visible == true
         reader.files.data.canUpload == false
+        reader.files.data.extraList.some(file => file.name === "reader-folder.txt")
         reader.upload.includes("is not authorized for AT_XML_SCREEN_TRANS")
         reader.commons.includes("You may not add files")
         editor.stage == ""

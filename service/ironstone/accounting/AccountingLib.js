@@ -30,6 +30,14 @@ function optional(serviceName, parameters, label = serviceName) {
     }
 }
 
+// A record the screen shows as not available, logged: at warn when a service or entity of the read refused the caller
+// (a missing grant, which the page would hide), else at info (a record that is not there or not the user's).
+function unavailable(label, error) {
+    const text = label + " is not available: " + error.message
+    if (String(error.message).includes(" is not authorized for AT_")) ec.logger.warn(text)
+    else ec.logger.info(text)
+}
+
 // A reviewed choice is "id~version": the record and the revision the user saw. A write never discovers a newer revision.
 function tokenOf(id, version) {
     return id && version ? id + "~" + version : null
@@ -157,6 +165,7 @@ function factRows(facts) {
     statusText,
     access,
     optional,
+    unavailable,
     tokenOf,
     token,
     tokens,

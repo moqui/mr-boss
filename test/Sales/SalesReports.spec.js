@@ -66,6 +66,7 @@ feature("Pipeline analysis and Win/loss render for the report reader with their 
         pipeline.output.includes("Funnel of the lead cohort")
         // the funnel's visit step is Marketing's visits (impl-marketing P20): a count, no longer "Not available"
         pipeline.output.includes("Visits")
+        /Visits\s+\d+\s/.test(pipeline.output.replace(/<!--[\s\S]*?-->|<[^>]*>/g, " "))
         winLoss.errors.length == 0
         winLoss.output.includes("Final outcome as of the report time")
         winLoss.output.includes("Win rate")

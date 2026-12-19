@@ -52,7 +52,7 @@ function invoiceContext(parameters) {
             output = policy.probe(nativeInvoice + "get#InvoiceFinanceDetail", request)
         } catch (error) {
             if (refused(error)) throw error
-            ec.logger.info("Invoice " + invoiceId + " is not available: " + error.message)
+            lib.unavailable("Invoice " + invoiceId, error)
         }
     }
     const invoice = policy.display(output.invoice || {})
@@ -269,7 +269,7 @@ function customerContext(parameters) {
             })
         } catch (error) {
             if (refused(error)) throw error
-            ec.logger.info("Customer " + customerPartyId + " is not available: " + error.message)
+            lib.unavailable("Customer " + customerPartyId, error)
         }
     }
     const customer = output.customer || {}

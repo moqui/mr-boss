@@ -334,7 +334,7 @@ function detailContext(parameters) {
             result = policy.probe(native + "get#PaymentFinanceDetail", {organizationPartyId, paymentId})
         } catch (error) {
             if (refused(error)) throw error
-            ec.logger.info("Payment " + paymentId + " is not available: " + error.message)
+            lib.unavailable("Payment " + paymentId, error)
         }
     }
     const cap = result.capabilities || {}
@@ -793,7 +793,7 @@ function reviewContext(parameters) {
             })
         } catch (error) {
             if (refused(error)) throw error
-            ec.logger.info("Payment review " + parameters.previewId + " is not available: " + error.message)
+            lib.unavailable("Payment review " + parameters.previewId, error)
         }
     }
     if (retained?.previewId && retained.paymentId !== paymentId)
@@ -919,7 +919,7 @@ function transferReviewContext(parameters) {
             })
         } catch (error) {
             if (refused(error)) throw error
-            ec.logger.info("Internal transfer " + parameters.previewId + " is not available: " + error.message)
+            lib.unavailable("Internal transfer " + parameters.previewId, error)
         }
     }
     const reviewFound = !!retained?.previewId && retained.previewKind === "transfer"

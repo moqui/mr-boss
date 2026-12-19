@@ -1,6 +1,7 @@
 // Period close screens over the demo's last month (BOSS_ACCT_CLOSE_PERIOD): the checklist names its draft invoice and
 // its unfinished bank statement (AccountingCloseWalk follows their links); the period runs list starts a run and shows
-// its results; the invoice reconciliation report runs for the period. The close, reopen and runs themselves are tested
+// its results; the invoice reconciliation report runs for the period. Period close is for the GL, the finance approver and the
+// finance administrator: a finance reader, who reads the other sections, is refused it. The close, reopen and runs themselves are tested
 // in mr-mantle's AccountingPeriodClose and AccountingProjectCost.
 const helper = () => ec.resource.script("component://mr-boss/test/Accounting/AccountingSpecLib.js")
 const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
@@ -17,17 +18,16 @@ function currentMonth() {
         .one().timePeriodId
 }
 
-feature("the close checklist names the draft invoice and the unfinished statement and offers no close", {
+feature("the close checklist names the draft invoice and the unfinished statement and offers no close; a finance reader is refused it", {
     when() {
         return {
-            approver: helper().asUser("finance.approve", () => helper().page("PeriodClose/PeriodCloseDetail", period), false),
-            reader: helper().asUser("finance.read", () => helper().page("PeriodClose/PeriodCloseDetail", period), false),
+            approver: helper().asUser("finance.approve", () => helper().page("PeriodClose/PeriodCloseDetail", period)),
+            reader: helper().asUser("finance.read", () => helper().page("PeriodClose/PeriodCloseDetail", period)),
             missing: helper().asUser(
                 "finance.approve",
-                () => helper().page("PeriodClose/PeriodCloseDetail", {timePeriodId: "NO_SUCH_PERIOD"}),
-                false
+                () => helper().page("PeriodClose/PeriodCloseDetail", {timePeriodId: "NO_SUCH_PERIOD"})
             ),
-            periods: helper().asUser("finance.gl", () => helper().page("PeriodClose/Periods", {}, "html"), false)
+            periods: helper().asUser("finance.gl", () => helper().page("PeriodClose/Periods", {}, "html"))
         }
     },
     then({approver, reader, missing, periods}) {
@@ -36,7 +36,7 @@ feature("the close checklist names the draft invoice and the unfinished statemen
         approver.output.includes("BOSS_ACCT_CLOSE_INVOICE · Last month's services")
         approver.output.includes("Payroll account: 1 lines not on a finished statement")
         approver.output.includes("Invoice reconciliation") && !approver.output.includes("ClosePeriodDialog")
-        reader.errors.length == 0 && reader.output.includes("BOSS_ACCT_CLOSE_INVOICE")
+        reader.errors.some(error => error.includes("is not authorized for AT_XML_SCREEN")) && !reader.output.includes("BOSS_ACCT_CLOSE_INVOICE")
         missing.output.includes("This fiscal period is not available.")
         periods.output.includes("PeriodCloseDetail")
     }

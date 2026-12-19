@@ -108,6 +108,9 @@ feature("a reader sees the bills and a bill without its actions; AP sees Upload 
     then({read, ap, approver}) {
         read.bills.output.includes("SUPP-1001")
         !read.bills.output.includes("Upload bill")
+        // the bill itself, not its "not available" state: a bill waiting for approval asks the approval kind's hook, a read
+        read.bill.errors == []
+        read.bill.output.includes("SUPP-1001")
         !read.bill.output.includes("Place hold")
         !read.bill.output.includes("Approve bill")
         ap.bills.output.includes("Upload bill")
