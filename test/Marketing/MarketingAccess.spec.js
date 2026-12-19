@@ -501,7 +501,7 @@ feature(
     "Home renders for an author; the settings landing and adoption for the administrator, Settings refused an author; AudiencePreview opens for an author, not the rest of Audiences; panels of no other app's record",
     {
         when() {
-            const authorHome = asUser(users.author, () => page("Home", {organizationPartyId: ids.organizationId}))
+            const authorHome = asUser(users.author, () => lib.webPage("Home", {organizationPartyId: ids.organizationId}))
             const otherHome = asUser(users.author, () => page("Home", {organizationPartyId: ids.otherOrganizationId}, "html"))
             const panels = asUser(users.author, () => ({
                 files: panelRequest("apps/Marketing/RecordFiles/filesData", {
@@ -595,6 +595,7 @@ feature(
             authorHome.errors.length == 0
             authorHome.output.includes("Marketing at a glance")
             authorHome.output.includes("Running campaigns")
+            authorHome.output.includes("statusId=MKTG_CAMP_INPROGRESS")
             // every Home source answers since the P21 review (Upcoming's events and publication dates are the calendar's)
             !authorHome.output.includes("Not available")
             authorHome.output.includes("Ziziwork Retail")

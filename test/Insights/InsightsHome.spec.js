@@ -202,6 +202,24 @@ feature("a failing provider affects its own card; an unreadable or refusing one 
     }
 })
 
+feature("the payables queues appear only with an organization in scope", {
+    when() {
+        return asUser(users.system, () => {
+            const providerKeys = ["Accounting.BillsAwaitingApproval", "Accounting.BillsOnHold"]
+            const queues = organizationPartyId =>
+                Array.from(invoke(G + "get#Attention", {ownerApp: "Accounting", organizationPartyId}).groups || [])
+                    .flatMap(group => group.cards)
+                    .filter(card => providerKeys.includes(card.providerKey))
+            return {all: queues(null), retail: queues(ids.organizationId)}
+        })
+    },
+    then({all, retail}) {
+        all.length == 0
+        retail.map(card => card.state) == ["available", "available"]
+        retail.every(card => card.url.includes("organizationPartyId=" + ids.organizationId))
+    }
+})
+
 feature("the registered providers name existing services and owner screens, and an owner's user sees its cards", {
     when() {
         const rows = system(() =>
