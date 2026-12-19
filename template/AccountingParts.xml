@@ -34,8 +34,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the picker sends its choice as activeOrganizationPartyId: under organizationPartyId the root's always-actions would
-        check the new organization against the current scope (the active one) and refuse it before the select runs -->
-    <transition name="selectOrganization">
+        check the new organization against the current scope (the active one) and refuse it before the select runs. A view: it keeps only the
+        user's own choice, among the organizations they work in, so a reader makes it too -->
+    <transition name="selectOrganization" authz-action="view">
         <actions>
             <service-call name="ironstone.accounting.AccessServices.select#Organization"
                     in-map="{organizationPartyId:activeOrganizationPartyId || null}"

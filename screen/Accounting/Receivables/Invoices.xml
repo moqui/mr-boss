@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="reviewSelection">
+    <transition name="reviewSelection" authz-action="view">
         <actions>
             <set field="invoiceIdList"
                     from="Array.isArray(invoiceIdList) ? invoiceIdList : String(invoiceIdList || '').split(',').filter(Boolean)"/>

@@ -24,7 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
-    <transition name="openReport">
+    <!-- opens a report with its options and changes nothing: a report reader's, whose grant is view only -->
+    <transition name="openReport" authz-action="view">
         <actions>
             <service-call name="ironstone.accounting.ReportServices.check#ReportChoice"
                     in-map="{organizationPartyId:organizationPartyId, reportId:reportId}"

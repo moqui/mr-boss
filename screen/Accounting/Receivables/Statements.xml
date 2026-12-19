@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="showStatements"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
-    <transition name="previewStatements">
+    <transition name="previewStatements" authz-action="view">
         <actions>
             <set field="showStatements" value="Y"/>
         </actions>

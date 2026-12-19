@@ -246,14 +246,27 @@ feature("an accounting reader has the sales invoiced panel on Reports; treasury,
         return {
             reader: panels("finance.read"),
             treasury: panels("finance.treasury"),
-            page: as("finance.read", () => helper().page("Reports/Reports", {organizationPartyId: org}, "qvt"))
+            page: as("finance.read", () => helper().page("Reports/Reports", {organizationPartyId: org}, "qvt")),
+            submits: as("finance.read", () =>
+                [
+                    ["Reports/Reports/openReport", {organizationPartyId: org, reportId: "BalanceSheet"}],
+                    ["Receivables/Invoices/selectOrganization", {activeOrganizationPartyId: org}]
+                ].map(([path, parameters]) => {
+                    const out = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Accounting.xml").render(path, parameters, "post")
+                    const errors = Array.from(out.errorMessages || [])
+                    ec.message.clearErrors()
+                    return errors
+                })
+            )
         }
     },
-    then({reader, treasury, page}) {
+    then({reader, treasury, page, submits}) {
         Array.from(reader.panelIds).join() == "revenue"
         Array.from(treasury.panelIds || []).length == 0
         page.errors == []
         page.output.includes("Sales invoiced") && page.output.includes("Balance sheet")
+        // the quick options are the reader's to submit, as is the choice of the organization
+        submits == [[], []]
     }
 })
 
