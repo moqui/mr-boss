@@ -558,7 +558,7 @@ function workCalendars() {
     // a work center's calendar is Manufacturing's own resource right's too (METHOD_RESOURCES), for a center of the user's
     // organizations that the calendar's owner owns, never a party's own working-hours calendar (its business clock; Mantle's
     // store#CalendarHolidays checks it again)
-    const mayEditResources = ec.user.hasPermission("METHOD_RESOURCES")
+    const mayEditResources = lib.access.has("METHOD_RESOURCES")
     const zones = ec.resource.script("component://mr-mantle/service/mantle/party/TimeZones.js")
     const resourceCalendar = row =>
         mayEditResources &&

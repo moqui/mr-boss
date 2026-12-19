@@ -468,7 +468,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Costing policy: ${costingText}." type="p" style="text-caption" condition="costingText"/>
                         <link url="//Accounting/Settings/CostingPolicies" text="Costing policies"
                                 link-type="anchor" icon="sym_o_open_in_new" target-window="_blank"
-                                condition="ec.user.hasPermission('ACCOUNTING_ADMIN')"
+                                condition="ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('ACCOUNTING_ADMIN')"
                                 parameter-map="{organizationPartyId:policy?.organizationPartyId}"/>
                         <form-list name="TimeAndCostTrace" list="groupRows.timeAndCost" skip-form="true" paginate="false">
                             <field name="fieldLabel">

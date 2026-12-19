@@ -39,7 +39,7 @@ function drill(p) {
     const userScope = insights.required()
     if (!userScope.capabilities.view) denied("INSIGHTS_VIEW_REQUIRED", ec.l10n.localize("A drill needs Insights read"))
     const found = insights.context({appRoot: "Insights", organizationPartyId: p.organizationPartyId || null})
-    const readsCosts = ec.user.hasPermission("PRODUCT_COST_VIEW")
+    const readsCosts = lib.access.has("PRODUCT_COST_VIEW")
     // the definition as the viewer, for the scope its variables are fixed to: one they may not read answers as one that does
     // not exist (the framework's page says so)
     let definition = null

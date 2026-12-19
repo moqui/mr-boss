@@ -31,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="testFromLocationSeqId"/>
     <parameter name="testAsOfDate"/>
     <transition-include name="choices" location="component://mr-boss/template/WarehouseParts.xml"/>
+    <transition-include name="selectFacility" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <transition name="putawayChoices" read-only="true">

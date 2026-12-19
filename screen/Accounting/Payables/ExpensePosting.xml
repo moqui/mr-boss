@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{finance:true, organizationPartyId:organizationPartyId, pageSize:100}"/>
             <script>ec.message.clearErrors()</script>
             <set field="advances" from="Array.from(advancesFound?.advances || [])"/>
-            <set field="canPay" from="ec.user.hasPermission('PAYMENT_EDIT')"/>
+            <set field="canPay" from="ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PAYMENT_EDIT')"/>
         </if>
         <if condition="organizationPartyId &amp;&amp; view != 'advances'">
             <service-call name="ironstone.accounting.PayableScreenServices.find#Bills"

@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
             with sequenced ids, so a data file cannot name them. A row with a scrap account keeps it. Only data loading or
             a user with ACCOUNTING_ADMIN may run it.</description>
         <actions>
-            <if condition="ec.user.userId &amp;&amp; !ec.user.hasPermission('ACCOUNTING_ADMIN')">
+            <if condition="ec.user.userId &amp;&amp; !ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('ACCOUNTING_ADMIN')">
                 <return error="true" message="PERMISSION_DENIED: Demo loading requires ACCOUNTING_ADMIN"/>
             </if>
             <entity-find entity-name="mantle.ledger.config.AssetTypeGlAccount" list="mappings" disable-authz="true">
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             mantle.ledger.SetupServices.store#Preferences as finance administration sets it; Retail itself, on which Mantle's
             own return flows run, is unchanged. Only data loading or a user with ACCOUNTING_ADMIN may run it.</description>
         <actions>
-            <if condition="ec.user.userId &amp;&amp; !ec.user.hasPermission('ACCOUNTING_ADMIN')">
+            <if condition="ec.user.userId &amp;&amp; !ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('ACCOUNTING_ADMIN')">
                 <return error="true" message="PERMISSION_DENIED: Demo loading requires ACCOUNTING_ADMIN"/>
             </if>
             <entity-find-one entity-name="mantle.ledger.config.PartyAcctgPreference" value-field="preference"

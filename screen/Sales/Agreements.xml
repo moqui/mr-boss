@@ -24,9 +24,9 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="Agreements" location="component://mr-boss/screen/Sales/Agreements/Agreements.xml" menu-index="1"/>
         <subscreens-item name="AgreementDetail" location="component://mr-boss/screen/Shared/AgreementDetail.xml" menu-include="false"/>
         <subscreens-item name="CustomerPrices" location="component://mr-boss/screen/Sales/Agreements/CustomerPrices.xml" menu-index="2"
-                menu-include="ec.user.hasPermission('PRICE_VIEW') || ec.user.hasPermission('PRICE_EDIT')"/>
+                menu-include="ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PRICE_VIEW') || ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PRICE_EDIT')"/>
         <subscreens-item name="PriceLists" location="component://mr-boss/screen/Sales/Agreements/PriceLists.xml" menu-index="3"
-                menu-include="ec.user.hasPermission('PRICE_VIEW') || ec.user.hasPermission('PRICE_EDIT')"/>
+                menu-include="ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PRICE_VIEW') || ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('PRICE_EDIT')"/>
         <!-- P16: recurring orders and subscriptions -->
         <subscreens-item name="RecurringOrders" location="component://mr-boss/screen/Sales/Agreements/RecurringOrders.xml" menu-index="4"
                 menu-include="ec.user.hasPermission('SALES_RECURRENCE_MANAGE') || ec.user.hasPermission('SALES_TEAM_VIEW')"/>

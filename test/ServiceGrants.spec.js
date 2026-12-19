@@ -130,3 +130,35 @@ feature("delegating a BOSS binding preserves its source action, row filters and 
         commerce == true
     }
 })
+
+// A check of a permission asks Mantle's Access.js has(), by which an administrator holds every one: ec.user.hasPermission
+// alone shuts the administrator out of what no group of theirs lists, with a page that only leaves the thing out.
+feature("no screen or service asks hasPermission for a permission that shuts the administrator out", {
+    when() {
+        // ADMIN_ADV is the administrator's second group (sign in as another). Not the administrator's on purpose: who is outside the organization, recovery of others' vaults, and approving
+        // one's own cost; and the NACHA return's need, which comes out the same for an administrator either way
+        const meant = ["PROJECT_CLIENT", "EXTERNAL_USER", "VAULT_RECOVERY", "PRODUCT_COST_SELF_APPROVAL", "BANK_RECONCILE", "PAYMENT_RUN_APPROVE"]
+        const held = new Set(meant)
+        for (const row of ec.entity.find("moqui.security.UserGroupPermission").condition("userGroupId", "in", ["ADMIN", "ADMIN_ADV"]).disableAuthz().list())
+            held.add(row.userPermissionId)
+        // beside the policy's own system administrator check
+        const policy = "mr-mantle/service/mantle/facility/WarehousePolicy.js"
+        const found = []
+        const read = ref => {
+            if (ref.isDirectory()) return Array.from(ref.getDirectoryEntries() || []).forEach(read)
+            const location = String(ref.getLocation())
+            if (!/\.(xml|js|qvue)$/.test(location) || location.endsWith(policy)) return
+            for (const [, permission] of String(ref.getText()).matchAll(/ec\.user\.hasPermission\(\s*['"](\w+)['"]\s*\)/g))
+                if (!held.has(permission)) found.push(location + " " + permission)
+        }
+        for (const component of ["mr-mantle", "mr-boss", "mr-marble"])
+            for (const directory of ["screen", "screen-extend", "service", "template"]) {
+                const ref = ec.resource.getLocationReference("component://" + component + "/" + directory)
+                if (ref.getExists()) read(ref)
+            }
+        return {found}
+    },
+    then({found}) {
+        found.join("\n") == ""
+    }
+})

@@ -376,7 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="ContactMergeDialog" button-text="Merge with…" icon="sym_o_merge" width="560" title="Merge with another contact"
                                             condition="canEdit">
                                         <label type="p" text="Choose the other contact; the next step compares them side by side before anything is merged." style="m-muted"/>
-                                        <form-single name="ContactMergePick" transition="../Compare">
+                                        <form-single name="ContactMergePick" transition="//Commons/Contacts/Compare">
                                             <field name="partyId" from="recordPartyId"><default-field><hidden/></default-field></field>
                                             <field name="otherPartyId"><default-field title="Other contact">
                                                 <drop-down><dynamic-options transition="contactSearch" server-search="true" min-length="2"
