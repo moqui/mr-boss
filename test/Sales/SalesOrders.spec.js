@@ -109,7 +109,7 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
                 ec.entity.find("mantle.order.OrderPart").condition({orderId, orderPartSeqId: "01"}).useCache(false).one()
             )
         const before = partOf().postalContactMechId
-        const corrected = lib.system(() => {
+        const {corrected, partyContactMechId} = lib.system(() => {
             const mech = ec.entity.makeValue("mantle.party.contact.ContactMech")
             mech.setFields({contactMechTypeEnumId: "CmtPostalAddress", replacesContactMechId: before}, true, null, null)
             mech.setSequencedIdPrimary()
@@ -126,26 +126,27 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
                     countryGeoId: "USA"
                 })
                 .call()
-            ec.service
-                .sync()
-                .name("create#mantle.party.contact.PartyContactMech")
-                .parameters({
-                    partyId: ids.accounts.wingtip,
-                    contactMechId: id,
-                    contactMechPurposeId: "PostalShippingDest",
-                    fromDate: ec.user.nowTimestamp
-                })
-                .call()
-            return id
+            const link = call("create#mantle.party.contact.PartyContactMech", {
+                partyId: ids.accounts.wingtip,
+                contactMechId: id,
+                contactMechPurposeId: "PostalShippingDest",
+                fromDate: ec.user.nowTimestamp
+            })
+            return {corrected: id, partyContactMechId: link.partyContactMechId}
         })
         const post = user =>
             asUser(user, () =>
                 page("Orders/OrderDetail/salesConfirmAddress", {orderId, contactMechId: corrected}).errors.join(" | ")
             )
-        const approver = post(users.approver)
-        const unchanged = partOf().postalContactMechId
-        const rep = post(users.rep)
-        return {before, corrected, approver, unchanged, rep, after: partOf().postalContactMechId}
+        try {
+            const approver = post(users.approver)
+            const unchanged = partOf().postalContactMechId
+            const rep = post(users.rep)
+            return {before, corrected, approver, unchanged, rep, after: partOf().postalContactMechId}
+        } finally {
+            // The order keeps its corrected address. Later quotes for Wingtip must still use its demo ship-to.
+            lib.system(() => call("delete#mantle.party.contact.PartyContactMech", {partyContactMechId}))
+        }
     },
     then(r) {
         r.approver.includes("PERMISSION_DENIED")
