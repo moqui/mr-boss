@@ -144,20 +144,34 @@ const adapters = {
     // Products' catalog checks (CatalogChecks; impl-admin F16): the counts, not the products
     "products.catalogChecks": (provider, run) => {
         requirePermission("PRODUCT_CATALOG_VIEW")
+        if (!run.organizationIds.length) return []
+        const result = ownerCall("mantle.product.CatalogCheckServices.get#CatalogReadiness", {
+            organizationPartyIds: run.organizationIds
+        })
+        const summaries = new Map(Array.from(result.summaries, row => [row.organizationPartyId, row]))
         return perOrganization(run, provider, organizationPartyId => {
-            const out = ownerCall("mantle.product.CatalogCheckServices.validate#Catalog", {organizationPartyId})
-            const issues = Array.from(out.issueRows || [])
+            const out = summaries.get(organizationPartyId)
+            if (!out) return []
             const checked = Number(out.checkedCount || 0)
-            if (out.valid || !issues.length)
-                return [ready("products.catalog", ec.l10n.localize("Catalog quality"), ec.resource.expand("${count} products checked, no issue", "", {count: checked}))]
-            const failing = issues.some(row => row.severity === "error")
+            if (!out.issueCount)
+                return [
+                    ready(
+                        "products.catalog",
+                        ec.l10n.localize("Catalog quality"),
+                        ec.resource.expand("${count} products checked, no issue", "", {count: checked})
+                    )
+                ]
+            const failing = !out.valid
             return [
                 check(
                     "products.catalog",
                     ec.l10n.localize("Catalog quality"),
                     failing ? "failed" : "warning",
                     "CATALOG_ISSUES",
-                    ec.resource.expand("${issues} catalog issues in ${count} products checked", "", {issues: issues.length, count: checked})
+                    ec.resource.expand("${issues} catalog issues in ${count} products checked", "", {
+                        issues: out.issueCount,
+                        count: checked
+                    })
                 )
             ]
         })

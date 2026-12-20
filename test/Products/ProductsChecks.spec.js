@@ -104,6 +104,20 @@ feature("Today counts incomplete products for a catalog editor, none for a reade
         r.other == 0
     }
 })
+feature("even for a price editor, price warnings are requested separately from Home and Today", {
+    when() {
+        return as("john.doe", () => ({
+            summary: call(C + "get#CatalogSummary", {}).summary,
+            items: call(C + "get#TodayItems", {userId: ec.user.userId}).items,
+            report: call(S + "get#CheckContext", {runChecks: true, productIds: "BOSS_CHK_EMPTY", checkIds: "prices"})
+        }))
+    },
+    then({summary, items, report}) {
+        summary.missingPrice == null
+        !items.some(item => item.kind.toLowerCase().includes("price"))
+        report.issueRows.some(row => row.productId === "BOSS_CHK_EMPTY" && row.checkId === "prices")
+    }
+})
 feature("severity-filtered check contexts count only their displayed issues and incomplete products", {
     when() {
         return as("catalog.reader", () => {

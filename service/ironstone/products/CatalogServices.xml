@@ -560,8 +560,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="TodayItems" allow-remote="false">
         <description>The Products today-source (Products.xml shell-providers; get#UserTodayItems calls it): the catalog work of
             the user's organizations that they may do, each a count opening its list, as Home's cards count it: products
-            missing a required field for a catalog editor (PRODUCT_CATALOG_EDIT), and active products with no price for a price
-            editor (PRICE_EDIT). A user without the catalog read, or another user's Today, gets none.</description>
+            missing a required field for a catalog editor (PRODUCT_CATALOG_EDIT). Price checks run on demand.
+            A user without the catalog read, or another user's Today, gets none.</description>
         <in-parameters>
             <parameter name="userId"/>
             <parameter name="partyId"/>

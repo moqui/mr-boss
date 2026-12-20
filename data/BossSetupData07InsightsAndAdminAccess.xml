@@ -260,7 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
             providerKey="accounting.setup" sequenceNum="10"/>
     <!-- Products' registrations (owner contract, impl-admin F16; design-products): catalog quality (CatalogChecks) for catalog
         readers, and its settings landing -->
-    <moqui.server.ReadinessProvider providerKey="products.catalogChecks" version="1" ownerApp="Products" title="Catalog quality"
+    <moqui.server.ReadinessProvider providerKey="products.catalogChecks" version="1" expensive="Y" ownerApp="Products" title="Catalog quality"
             healthGroupEnumId="AdmHgBusiness" scopeEnumId="AdmScOrganization"
             serviceName="ironstone.admin.RegistryServices.check#OwnerReadiness" scopeParameters="organizationPartyId"
             fixRoute="productsCatalogChecks" sequenceNum="120"/>

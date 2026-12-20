@@ -663,10 +663,6 @@ function run(op, parameters) {
         // the same filter as the Products list's discontinuing-soon find, which the card opens
         const soon = findProducts({list: "discontinuingSoon", pageSize: 1}).productListCount
         const checks = call("mantle.product.CatalogCheckServices.validate#Catalog", {checkIds: ["requiredFields"]}, true)
-        const hasPrices = access().capabilities.priceRead
-        const priceChecks = hasPrices
-            ? call("mantle.product.CatalogCheckServices.validate#Catalog", {checkIds: ["prices"]}, true)
-            : null
         return {
             summary: {
                 discontinuingSoon: soon,
@@ -675,7 +671,6 @@ function run(op, parameters) {
                 virtual: virtual.productListCount,
                 variants: variants.productListCount,
                 total: found.productListCount,
-                missingPrice: priceChecks?.missingPriceCount ?? null,
                 incomplete: checks.incompleteCount
             },
             recentProducts: found.productList,
@@ -807,11 +802,7 @@ function run(op, parameters) {
     return execute(op, parameters)
 }
 // ===== Big-Reviews1 (Easy-Wins A1-9): the Products today-source =====
-// The catalog work of the user's organizations that a Products user may do, each a count opening its list, as Home's cards
-// count it: products missing a required field to a catalog editor (PRODUCT_CATALOG_EDIT), and active products with no price to
-// a price editor (PRICE_EDIT). Each count is Mantle's validate#Catalog, which keeps to the user's organizations itself,
-// called as a probe: a source that fails is logged and the others are shown. Today asks for its own user; another userId
-// gets none.
+// Only required fields run on page load. The price check opens from the Products and Commons dialogs.
 const {probe} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const todayBase = {
     workEffortId: null,
@@ -834,14 +825,6 @@ const todaySources = {
                       .incompleteCount,
                   title: "Products missing a required field",
                   url: "/qapps/Products/CatalogChecks?runChecks=true&checkIds=requiredFields&severity=error"
-              }
-            : null,
-    missingPrice: can =>
-        can.priceRead && can.priceEdit
-            ? {
-                  count: probe("mantle.product.CatalogCheckServices.validate#Catalog", {checkIds: ["prices"]}).missingPriceCount,
-                  title: "Active products with no price",
-                  url: "/qapps/Products/Products?list=missingPrice"
               }
             : null
 }

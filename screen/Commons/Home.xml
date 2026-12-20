@@ -206,6 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- the Today strip: the panel's items, across on a wide screen -->
         <container-box><box-header title="Today"/><box-toolbar>
+            <section-include name="TodayChecks" location="component://mr-boss/screen/Commons/Panel/Today.xml"/>
             <!-- the browser opens the tray's tab, the terminal the Today screen -->
             <section name="OpenTodayTui" condition="sri.getRenderMode() === 'tui'"><widgets>
                 <link url="../Panel/Today" link-type="anchor" text="Open Today"/>
