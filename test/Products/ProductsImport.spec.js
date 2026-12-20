@@ -141,6 +141,49 @@ feature("native import staging and source reports keep their role and owner guar
         prices.error.length > 0
     }
 })
+feature("price, supplier price and stock-planning editors stage their own kinds on Products' import and no other", {
+    when() {
+        const sources = {
+            prices: "productId,price,priceUomId\nBOSS_IMPORT_KIND_GUARD,1,USD\n",
+            supplierPrices: "productId,vendorPartyId,price,priceUomId\nBOSS_IMPORT_KIND_GUARD,BOSS_PRD_SUPPLIER,1,USD\n",
+            reorderRules: "productId,facilityId,minimumStock\nBOSS_IMPORT_KIND_GUARD,BOSS_IMPORT_KIND_FACILITY,1\n",
+            products: "productId,productName\nBOSS_IMPORT_KIND_GUARD,Kind guard\n"
+        }
+        const imports = userId =>
+            Array.from(
+                ec.entity.find("mantle.product.ProductCatalogOperation")
+                    .condition({operationType: "import", submittedByUserId: userId}).disableAuthz().list()
+            ).length
+        // the wizard's own stage transition under Products' mount, as the page posts it
+        const stage = (username, userId, kindId) => {
+            const before = imports(userId)
+            const r = as(username, () => ec.screen.makeTest().rootScreen("component://mr-boss/screen/Products.xml")
+                .renderMode("html").render("ProductImport/Index/stage", {
+                    organizationPartyId: "ORG_ZIZI_SERVICES", kindId, delimiter: ",", updateMode: "upsert",
+                    sourceText: sources[kindId]
+                }, null), true)
+            return {staged: imports(userId) - before, errors: Array.from(r.errorMessages || []).join("; ")}
+        }
+        return {
+            price: stage("catalog.price.edit", "BOSS_PRD_PRICE_EDIT", "prices"),
+            priceCatalog: stage("catalog.price.edit", "BOSS_PRD_PRICE_EDIT", "products"),
+            priceSupplier: stage("catalog.price.edit", "BOSS_PRD_PRICE_EDIT", "supplierPrices"),
+            supplier: stage("catalog.supplier.price.edit", "BOSS_PRD_SUPPLIER_PRICE_EDIT", "supplierPrices"),
+            supplierPrice: stage("catalog.supplier.price.edit", "BOSS_PRD_SUPPLIER_PRICE_EDIT", "prices"),
+            stock: stage("catalog.stock.plan", "BOSS_PRD_STOCK_PLAN", "reorderRules"),
+            stockPrice: stage("catalog.stock.plan", "BOSS_PRD_STOCK_PLAN", "prices")
+        }
+    },
+    then(r) {
+        r.price.staged == 1 && r.price.errors == ""
+        r.supplier.staged == 1 && r.supplier.errors == ""
+        r.stock.staged == 1 && r.stock.errors == ""
+        // refused by the kind's own permission, not by the screen
+        const refused = [r.priceCatalog, r.priceSupplier, r.supplierPrice, r.stockPrice]
+        refused.map(x => x.staged) == [0, 0, 0, 0]
+        refused.every(x => x.errors.includes("needs its own edit authority"))
+    }
+})
 feature("import downloads return named failures rather than a successful empty CSV", {
     when() {
         const staged = as("catalog.edit", () => call(S + "stage#CatalogImport", {

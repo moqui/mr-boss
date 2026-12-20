@@ -1485,6 +1485,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_BULK_PRICE" entityFilterSetId="MANTLE_PRICES"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_BULK_PRICE" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_BULK_PRICE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_IMPORT" description="Products import" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_LISTS" description="Products lists" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_LISTS" entityFilterSetId="MANTLE_PRICES"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_LISTS" entityFilterSetId="MANTLE_USER_ORG"/>
@@ -1513,6 +1517,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_BULK_PRICE" entityFilterSetId="MANTLE_PRICES"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_BULK_PRICE" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_BULK_PRICE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_IMPORT" description="Products import" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_LISTS" description="Products lists" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_LISTS" entityFilterSetId="MANTLE_PRICES"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PRODUCTS_SUPPLIER_PRICE_EDIT" artifactGroupId="BOSS_PRODUCTS_LISTS" entityFilterSetId="MANTLE_USER_ORG"/>
@@ -2014,6 +2022,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" artifactGroupId="BOSS_SVC_SHIPMENT_UNSHIP" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" artifactGroupId="BOSS_SVC_SHIPMENT_UNSHIP" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_SHIPPING_MANAGER" artifactGroupId="BOSS_SVC_SHIPMENT_UNSHIP" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_IMPORT" description="Products import" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" description="Stock policy plan" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
