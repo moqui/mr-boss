@@ -1,6 +1,6 @@
 // Admin P14's "usable when" (impl-admin P14; design-admin §10 Jobs, JobDetail, JobRuns and JobRunDetail, §15.3 "Monitor
 // reuse"), as an acceptance walk with artifact authorization on, through the screens and their transitions, on the demo:
-// - Ziziwork Retail's operations operator pauses and resumes a registered job (the framework's send of produced system
+// - Biziwork Retail's operations operator pauses and resumes a registered job (the framework's send of produced system
 //   messages) in JobDetail, and the job then shows its next run in the server's time zone (instance@default-time-zone), the zone its schedule is read in;
 //   a job nobody registered stays as its owner deployed it;
 // - a run's trace opens in Monitor only by System's own grant (Monitor is a section of System): the operator, who holds

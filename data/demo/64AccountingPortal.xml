@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- The PASS Billing and Supplier apps for ORG_ZIZI_RETAIL on portal.zizi.localhost (impl-accounting P18). A PASS
         runtime serves it with a <public-site> for that host mounting /account, /billing and /supplier
         (mr-pass docs/Deployment.md). -->
-    <!-- Marketing P17 (80Marketing.xml says why): Ziziwork Industries' accounting policy names Mantle's LOCAL tax gateway. Before
+    <!-- Marketing P17 (80Marketing.xml says why): Biziwork Industries' accounting policy names Mantle's LOCAL tax gateway. Before
         the portal demo, whose invoice payment gateway is a successor of this policy from the load (store#Preferences keeps the
         settings it is not given): a dated row loaded after that successor starts before it and is never in effect. -->
     <mantle.ledger.config.AccountingPolicy accountingPolicyId="BOSS_MKT_ACCTG_POLICY_CORP" organizationPartyId="ORG_ZIZI_CORP"

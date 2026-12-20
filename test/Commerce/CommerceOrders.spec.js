@@ -65,7 +65,7 @@ spec({
                 placedDate: ec.user.nowTimestamp
             }).orderHoldReasonId
             storeOrder(cartId, "OrderOpen")
-            // Ziziwork Services' digital store, another organization's
+            // Biziwork Services' digital store, another organization's
             storeOrder(otherOrderId, "OrderApproved", ids.otherStoreId, ids.otherOrganizationId)
             make("mantle.order.StoreCartAccess", {
                 storeCartAccessId: prefix + "_ACCESS",

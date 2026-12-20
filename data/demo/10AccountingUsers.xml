@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <entity-facade-xml type="demo">
-    <!-- The Accounting demo's own organization (its records are 56Accounting.xml), outside the Ziziwork
+    <!-- The Accounting demo's own organization (its records are 56Accounting.xml), outside the Biziwork
         rollup: it adopts the posting guard, required dimensions and forward issuance adjustment, which Mantle's own
         demo flows (ORG_ZIZI_RETAIL and ORG_ZIZI_CORP, posting directly) do not expect. Its accounting configuration
         is Mantle's defaults, with its own fiscal years. Defined here, before the finance users who are its agents. -->

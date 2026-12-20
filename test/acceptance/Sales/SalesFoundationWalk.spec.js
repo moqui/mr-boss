@@ -1,6 +1,6 @@
 // Sales P1's "usable when" (impl-sales P1), as an acceptance walk with artifact authorization on: the menu renders for each group
 // with only its areas (Home for every Sales user, Reports for a holder of SALES_REPORT_VIEW, and since P2 Settings for the
-// administrator and the managers), each entry opening and the others refused; sales.reader opens SalesSummary for Ziziwork Retail and is refused Ziziwork Sales'; an access administrator assigns the
+// administrator and the managers), each entry opening and the others refused; sales.reader opens SalesSummary for Biziwork Retail and is refused Biziwork Sales'; an access administrator assigns the
 // Sales representative bundle with the launcher's from Admin to a custom group, whose member then opens Sales with a
 // representative's capabilities and menu; a Projects client and a PASS public account are refused the root and every
 // ironstone.sales service, which a representative calls with the same parameters. The rules themselves are SalesAccess's and
@@ -102,7 +102,7 @@ feature("the menu renders for each group with only its areas; each entry opens a
     }
 })
 
-feature("sales.reader opens SalesSummary for Ziziwork Retail and is refused Ziziwork Sales'", {
+feature("sales.reader opens SalesSummary for Biziwork Retail and is refused Biziwork Sales'", {
     when() {
         return asUser(users.reader, () => ({
             own: page("Reports/SalesSummary", {organizationPartyId: ids.organizationId}, "html"),

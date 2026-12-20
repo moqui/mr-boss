@@ -214,13 +214,13 @@ feature("Home shows the work, the reviews to decide and the period for the reade
         own.output.includes("Payment holds")
         own.output.includes("Net sales")
         own.output.includes("Reviews to decide")
-        own.output.includes("Ziziwork Retail Store,")
+        own.output.includes("Biziwork Retail Store,")
         !own.output.includes("New store")
         // impl-marketing P15: the store's site sells for it, so Home counts its visits from Marketing's tracking
         own.output.includes("Visits")
         other.status == 200
         other.output.includes("Store " + ids.otherStoreId + " is not available to you.")
-        !other.output.includes("Ziziwork Digital Store")
+        !other.output.includes("Biziwork Digital Store")
     }
 })
 
@@ -309,7 +309,7 @@ feature(
                 const found = scope(user)
                 if (wrong(found.storeIds, own, other, limited)) problems.push(`${user}'s stores: ${found.storeIds}`)
                 if (found.storeLimited !== limited) problems.push(`${user} limited: ${found.storeLimited}`)
-                const offered = choices(user, {term: "ziziwork"})
+                const offered = choices(user, {term: "biziwork"})
                 if (wrong(offered, own, other, limited)) problems.push(`${user} is offered ${offered}`)
                 const searched = palette(user, "store")
                 if (wrong(searched, own, other, limited)) problems.push(`${user}'s palette: ${searched}`)
@@ -486,7 +486,7 @@ feature(
             const name = system(
                 () => ec.entity.find("mantle.product.store.ProductStore").condition("productStoreId", ids.storeId).one().storeName
             )
-            if (name !== "Ziziwork Retail Store") problems.push(`the store is named ${name}`)
+            if (name !== "Biziwork Retail Store") problems.push(`the store is named ${name}`)
             return {problems}
         },
         then({problems}) {
@@ -607,7 +607,7 @@ feature("a published page is edited by its store's editor and publisher, not the
             designer: edit(users.designer),
             reader: edit(users.read),
             admin: edit(users.admin),
-            // the designer on Ziziwork Services' site (BOSS_COM_DIGITAL's): not one of their stores
+            // the designer on Biziwork Services' site (BOSS_COM_DIGITAL's): not one of their stores
             other: asUser(
                 users.designer,
                 () =>

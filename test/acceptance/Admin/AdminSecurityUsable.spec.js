@@ -1,6 +1,6 @@
 // Admin P10's "usable when" (impl-admin P10; design-admin §6 SignInPolicy, IdentityProviders, IdentityProviderDetail, §4
 // Sessions' new-device notice, §15.3 Endpoint change and Escalation through grants), as an acceptance walk with artifact
-// authorization on, through the screens' transitions: Ziziwork Retail's integration administrator starts and configures an
+// authorization on, through the screens' transitions: Biziwork Retail's integration administrator starts and configures an
 // OpenID Connect provider; the access administrator maps a remote role to a Projects bundle (a privileged group is refused
 // with its reason), and after a passing test enables it; a changed issuer clears the secret and disables the provider until
 // it is tested and enabled again; a group's sign-in rule is reviewed and saved through SignInPolicy; and a sign-in from a new

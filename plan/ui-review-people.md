@@ -14,7 +14,7 @@ Start with **PPL-01** using the client fixture above. Prepare fresh records for 
 
 ### PPL-01 — Hire an employee and request a transfer
 
-- **Start.** `people.hr`, Ziziwork Retail, a new synthetic person, Store Operations and Merchandising.
+- **Start.** `people.hr`, Biziwork Retail, a new synthetic person, Store Operations and Merchandising.
 - **Actions.** Verify an empty directory search, hire the person in Store Operations, open Employee360 and request a transfer to Merchandising. Reload the employment history.
 - **Expected result.** The new employment appears once, and the transfer identifies its future effective date and waiting approver.
 - **Recovery.** Cancel once at the confirmation step and check the employee’s existing department. Compare the employee’s own view.

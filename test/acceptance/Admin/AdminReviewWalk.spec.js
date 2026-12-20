@@ -1,8 +1,8 @@
 // The design §15.3 review of Admin (impl-admin P19, §8; design-admin §1.1, §15.3 "Delegated administration" and "Escalation
 // through grants"), as one cross-cutting acceptance walk with artifact authorization on: a user of each Admin group, each a
-// Ziziwork Retail agent in BOSS_ADMIN and that one group with no other app's launcher (the demo's admin.reader to admin.backup,
+// Biziwork Retail agent in BOSS_ADMIN and that one group with no other app's launcher (the demo's admin.reader to admin.backup,
 // and admin.delegate, who holds ADMIN_ACCESS_MANAGE through a custom group), is refused
-// - another organization's identity (a Ziziwork Services staff member): its UserDetail by URL, its account through
+// - another organization's identity (a Biziwork Services staff member): its UserDetail by URL, its account through
 //   UserDetail's storeAccount transition, the palette, the drop-downs (organizations, members), Assist's admin_find_users
 //   tool (never offered to MCP) and direct services (get#Account, store#Account, reset#Authentication, start#Lifecycle), and a
 //   shared identity's account-wide change without ADMIN_IDENTITY_GLOBAL (the record check UserDetail's revokeAccess asks first;
@@ -201,8 +201,8 @@ feature(
                 if (!call(user, "ironstone.admin.ContextServices.check#Record", accountWide).refused)
                     problems.push(`${user}: an account-wide change of the shared identity is allowed`)
                 const organization = page(user, "Settings/OrganizationDetail", {organizationPartyId: ids.otherOrganizationId})
-                if (organization.output.includes("Ziziwork Services") && !organization.output.includes("is not available"))
-                    problems.push(`${user}: OrganizationDetail shows Ziziwork Services`)
+                if (organization.output.includes("Biziwork Services") && !organization.output.includes("is not available"))
+                    problems.push(`${user}: OrganizationDetail shows Biziwork Services`)
                 const exported = call(user, "org.moqui.admin.DataTransferServices.run#ExportRequest", {
                     targetId: "contactBookVCard",
                     scopeKey: bookId

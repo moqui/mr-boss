@@ -117,7 +117,7 @@ const ids = {
     settingsMenu: ["SettingsHome", "WorkPolicy", "Teams", "Lookups", "Readiness"],
     keys: ["g m", "g w", "g r", "g p", "g l", "g e", "g f"]
 }
-// The demo users of each group (each but the requester and the administrator also in BOSS_MAINTENANCE), agents of Ziziwork
+// The demo users of each group (each but the requester and the administrator also in BOSS_MAINTENANCE), agents of Biziwork
 // Services but maint.retail (Retail only) and maint.admin (Services and Retail), none in ADMIN; a Projects client contact, a PASS
 // public account and another app's user; and an instance administrator (ADMIN).
 const users = {

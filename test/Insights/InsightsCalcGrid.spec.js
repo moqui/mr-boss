@@ -83,7 +83,7 @@ spec({
             const template = ec.entity.find("moqui.basic.email.EmailTemplate").condition("emailTemplateId", MAIL.templateId).useCache(false).one()
             MAIL.wasServerId = template.emailServerId
             MAIL.wasFrom = template.fromAddress
-            template.setAll({emailServerId: MAIL.serverId, fromAddress: "insights@ziziwork.example"}).update()
+            template.setAll({emailServerId: MAIL.serverId, fromAddress: "insights@biziwork.example"}).update()
         })
         capture.enable()
     },

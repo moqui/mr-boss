@@ -1,6 +1,6 @@
 // Admin P15's "usable when" (impl-admin P15; design-admin §15.3 "Import preview/retry", "Independent failure" and
 // "Delegated administration", their import half), as an acceptance walk with artifact authorization on and no mail server:
-// a user of the data operator's and the identity operator's groups stages a CSV of five staff invitations for Ziziwork
+// a user of the data operator's and the identity operator's groups stages a CSV of five staff invitations for Biziwork
 // Retail in Admin › Data › Import, one a repeat of another row's address and one naming a bundle that is not registered;
 // the preview names the two and the three others are sent as invitations of that user, each with IronStone BOSS users; the
 // same apply posted again sends nothing more; Imports lists the run and ImportDetail shows its rows and its error file, in
@@ -88,7 +88,7 @@ spec({
                 "BOSS_ADMIN_DATA",
                 "BOSS_ADMIN_IDENTITY"
             ])
-            // a data operator who is also a price editor of Ziziwork Services, as Products' catalog.price.edit is
+            // a data operator who is also a price editor of Biziwork Services, as Products' catalog.price.edit is
             const priceGroups = Array.from(find("moqui.security.UserGroupMember", {userId: "BOSS_PRD_PRICE_EDIT"}).list()).map(
                 row => row.userGroupId
             )
@@ -198,7 +198,7 @@ feature(
             const byRow = Object.fromEntries(Array.from(out.applied.importRows).map(row => [Number(row.itemSeqId), row]))
             byRow[3].result == "invalid"
             byRow[5].result == "invalid" && !!byRow[5].errorMessage
-            // three invitations, the importer's, for Ziziwork Retail, each with IronStone BOSS users
+            // three invitations, the importer's, for Biziwork Retail, each with IronStone BOSS users
             out.applied.appliedCount == 3
             out.applied.state == "partial"
             const sent = ["ana", "ben", "cal"].map(key => rows(INVITATION, {emailAddress: email(key)}))

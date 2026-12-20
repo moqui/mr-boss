@@ -16,7 +16,7 @@ const ids = {
     keys: ["g s", "g a", "g c", "g o", "g l", "g q", "g r", "g m"],
     // P3's demo accounts and contacts (data/demo/54SalesAccounts.xml): Retail's Wingtip Traders (sales.rep's, under its parent
     // Wingtip Group), Contoso Labs (a prospect, sales.rep2's), Kim Park (an individual customer) and the duplicate pair Adatum
-    // Corporation and Adatum Corp; Dana Morales, a contact of Wingtip Traders and Contoso Labs; Ziziwork Sales' Fabrikam
+    // Corporation and Adatum Corp; Dana Morales, a contact of Wingtip Traders and Contoso Labs; Biziwork Sales' Fabrikam
     // Industrial (sales.rep3's, with its contact Lee Chen) and Tailspin Outfitters
     accounts: {
         wingtip: "BOSS_SAL_ACC_WINGTIP",
@@ -50,7 +50,7 @@ const ids = {
     // an activity, its maintenance plan (recurring), Kim Park's renewal (won), a website lead and the trade fair lead in East's queue;
     // Retail West's (sales.rep2's) Contoso pilot on West's pipeline, Adatum's racks (lost), Contoso's second site (a lead) and a partner
     // referral in West's queue (no owner);
-    // Ziziwork Sales' (sales.rep3's) Fabrikam line upgrade and its outbound-call lead
+    // Biziwork Sales' (sales.rep3's) Fabrikam line upgrade and its outbound-call lead
     // P18 adds Forecast
     pipelineMenu: ["Opportunities", "Leads", "Forecast"],
     deals: {
@@ -68,7 +68,7 @@ const ids = {
     },
     wingtipActivity: "BOSS_SAL_ACT_WINGTIP",
     // P7: the demo quotes (data/demo/70Sales.xml): Retail East's draft for Wingtip (sales.rep; a customer price line and an
-    // entered price), Ziziwork Sales' storeless draft for Fabrikam (sales.rep3; taxed through the seller's gateway); Quotes' tabs
+    // entered price), Biziwork Sales' storeless draft for Fabrikam (sales.rep3; taxed through the seller's gateway); Quotes' tabs
     quotes: {wingtip: "BOSS_SAL_QTE_WINGTIP", fabrikam: "BOSS_SAL_QTE_FABRIKAM"},
     // P12 adds Quote templates
     quotesMenu: ["Quotes", "QuoteRequests", "QuoteTemplates"],
@@ -92,7 +92,7 @@ const ids = {
         rep2: "BOSS_SAL_FC_REP2_Q4"
     }
 }
-// The demo users of each group (each but the administrator also in BOSS_SALES), agents of Ziziwork Retail but sales.rep3 (Ziziwork
+// The demo users of each group (each but the administrator also in BOSS_SALES), agents of Biziwork Retail but sales.rep3 (Biziwork
 // Sales only) and sales.manager2 and sales.admin (both), none in ADMIN; a Projects client contact, a PASS public account and another
 // app's user; an identity operator; and an instance administrator (ADMIN).
 const users = {

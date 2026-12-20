@@ -1,6 +1,6 @@
 // Commerce's end-to-end access review (impl-commerce P15; design-commerce §12.2 scenario 1, §8 "P15's walk"), with artifact
-// authorization on: a Commerce user with no other launcher (commerce.read, Ziziwork Retail's reader) is refused costs, supplier
-// prices and credentials, and another organization's store (Ziziwork Services' BOSS_COM_DIGITAL); a store-limited staff
+// authorization on: a Commerce user with no other launcher (commerce.read, Biziwork Retail's reader) is refused costs, supplier
+// prices and credentials, and another organization's store (Biziwork Services' BOSS_COM_DIGITAL); a store-limited staff
 // member (commerce.storestaff, of both organizations, limited to POPC_DEFAULT) is refused the other store of their own
 // organization alike: through URLs, the shared contexts, exports, previews, the palette, search and choices. The rules are
 // the services' own (CommerceAccess and the Mantle specs); this walks them end to end on the demo.
@@ -141,7 +141,7 @@ feature(
                 ]) {
                     const rendered = render(user, path, parameters)
                     if (!unavailable(rendered)) problems.push(`${user} opens ${path} of ${JSON.stringify(parameters)}`)
-                    if (rendered.output.includes("Ziziwork Digital Store"))
+                    if (rendered.output.includes("Biziwork Digital Store"))
                         problems.push(`${user}'s ${path} names the other store`)
                 }
                 // the control: their own store opens on the same screens
@@ -187,7 +187,7 @@ feature("the other store is refused by preview, the palette, search and choices"
                 refusal("mantle.public.ThemeServices.create#ThemePreview", {themeId: state.themeId, siteId: ids.otherSiteId})
             )
             if (!preview) problems.push(`${user} previews the other store's theme`)
-            for (const text of [other, "Digital", "Ziziwork"]) {
+            for (const text of [other, "Digital", "Biziwork"]) {
                 const rows = asUser(user, () => invoke(context + "search#Records", {text, limit: 20}).rows || [])
                 if (rows.some(row => String(row.url).includes(other)))
                     problems.push(`${user}'s palette finds ${other} by ${text}`)
@@ -197,7 +197,7 @@ feature("the other store is refused by preview, the palette, search and choices"
             )
             if (!/RECORD_UNAVAILABLE|PERMISSION_DENIED/.test(orders))
                 problems.push(`${user} searches ${other}'s orders: ${orders || "allowed"}`)
-            const stores = asScreen(user, () => invoke("mantle.product.StoreAdminServices.find#Stores", {term: "Ziziwork"}))
+            const stores = asScreen(user, () => invoke("mantle.product.StoreAdminServices.find#Stores", {term: "Biziwork"}))
             if (JSON.stringify(stores).includes(other)) problems.push(`${user}'s store search lists ${other}`)
             const choices = asUser(user, () => invoke(context + "get#Choices", {choice: "stores"}).options || [])
             if (choices.some(option => option.value === other)) problems.push(`${user}'s store choices offer ${other}`)

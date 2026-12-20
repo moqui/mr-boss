@@ -312,7 +312,7 @@ feature("a personal contact shows the Private banner with its book; an employee 
         mary.output.includes("Prefers a call to an email.")
         joe.errors == ""
         joe.output.includes("Directory card")
-        joe.output.includes("Ziziwork Services")
+        joe.output.includes("Biziwork Services")
         joe.output.includes("Manager: Bob Developer")
         joe.output.includes("Read only here: the employee record is in People.")
         // the chatter column beside the overview on the full screen
@@ -802,7 +802,7 @@ feature("Print: Mary Doe's contact card and the contact sheet of the find; anoth
         sheet.status == 200
         sheet.output.includes("Bob Developer")
         sheet.output.includes("bob.developer@test.com")
-        sheet.output.includes("Ziziwork Services")
+        sheet.output.includes("Biziwork Services")
         !sheet.output.includes("Mary Doe")
         // each Print is a screen link to the print view in a new window, not a literal /apps URL
         const recordPrint = linkTo(record.output, "Commons/Contacts/ContactDetail")
@@ -830,7 +830,7 @@ feature("a contact admin neither makes nor ends a staff relationship of an inter
                 staffTitle: post("Contacts/ContactDetail/contactOrganization", { partyId: "ORG_ZIZI_JD", organizationPartyId: "ORG_ZIZI_SERVICES", jobTitle: "Renamed" }),
                 rollup: post("Contacts/ContactDetail/contactRelationshipAdd", { partyId: "ORG_ACME", otherPartyId: "ORG_ZIZI_SERVICES",
                     relationshipTypeEnumId: "PrtOrgRollup", direction: "to" }),
-                orgUpdate: post("Contacts/ContactDetail/contactUpdate", { partyId: "ORG_ZIZI_SERVICES", organizationName: "Ziziwork Renamed" }),
+                orgUpdate: post("Contacts/ContactDetail/contactUpdate", { partyId: "ORG_ZIZI_SERVICES", organizationName: "Biziwork Renamed" }),
                 // an ordinary relationship stays the contact admin's
                 friend: post("Contacts/ContactDetail/contactRelationshipAdd", { partyId: "ORG_ACME_BA", otherPartyId: "ORG_ZIZI_JD",
                     relationshipTypeEnumId: "PrtFriend", direction: "to" }),
@@ -854,7 +854,7 @@ feature("a contact admin neither makes nor ends a staff relationship of an inter
         staffEnd.errors.includes("changed in Admin")
         employment.thruDate == null
         orgUpdate.errors.includes("You may not change contact ORG_ZIZI_SERVICES")
-        name == "Ziziwork Services"
+        name == "Biziwork Services"
         friend.errors == ""
     },
 })
@@ -862,7 +862,7 @@ feature("a contact admin neither makes nor ends a staff relationship of an inter
 feature("a settings manager of the organization, not ADMIN, changes an internal organization's record in Commons; of another organization not (SEC-BOS-89)", {
     allowMessageErrors: true,
     when() {
-        // Joe Developer (of Ziziwork Services) as a contact admin and a configuration administrator for the moment
+        // Joe Developer (of Biziwork Services) as a contact admin and a configuration administrator for the moment
         sys(() => {
             call("create#moqui.security.UserGroup", { userGroupId: "BOSS_TEST_SETTINGS", description: "Spec settings managers" })
             call("create#moqui.security.UserGroupPermission", { userGroupId: "BOSS_TEST_SETTINGS", userPermissionId: "ADMIN_SETTINGS_MANAGE", fromDate: 0 })
@@ -871,8 +871,8 @@ feature("a settings manager of the organization, not ADMIN, changes an internal 
         })
         try {
             return as("joe.developer", () => ({
-                own: post("Contacts/ContactDetail/contactUpdate", { partyId: "ORG_ZIZI_SERVICES", organizationName: "Ziziwork Services" }),
-                other: post("Contacts/ContactDetail/contactUpdate", { partyId: "ORG_ZIZI_HR", organizationName: "Ziziwork HR renamed" })
+                own: post("Contacts/ContactDetail/contactUpdate", { partyId: "ORG_ZIZI_SERVICES", organizationName: "Biziwork Services" }),
+                other: post("Contacts/ContactDetail/contactUpdate", { partyId: "ORG_ZIZI_HR", organizationName: "Biziwork HR renamed" })
             }))
         } finally {
             sys(() => {
@@ -885,7 +885,7 @@ feature("a settings manager of the organization, not ADMIN, changes an internal 
     then({ own, other }) {
         own.errors == ""
         other.errors != ""
-        one("mantle.party.Organization", { partyId: "ORG_ZIZI_HR" }).organizationName != "Ziziwork HR renamed"
+        one("mantle.party.Organization", { partyId: "ORG_ZIZI_HR" }).organizationName != "Biziwork HR renamed"
     },
 })
 

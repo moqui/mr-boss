@@ -118,7 +118,7 @@ feature("a reader lists their organization's facilities as a tree by parent, sea
         children.every(id => id === "BOSS_WH_ANNEX" || id.startsWith("BOSS_MFG_"))
         percent == 0
         list.errors == []
-        list.output.includes("Ziziwork Retail East Warehouse")
+        list.output.includes("Biziwork Retail East Warehouse")
         // New facility is shown disabled with the reason, no dialog
         !list.output.includes('id="NewFacilityDialog"')
         list.output.includes("New facility: Needs")
@@ -128,7 +128,7 @@ feature("a reader lists their organization's facilities as a tree by parent, sea
 
 const tabs = [
     {tab: "Overview", text: "Forklift 2"},
-    {tab: "Children", text: "Ziziwork Retail Warehouse Annex"},
+    {tab: "Children", text: "Biziwork Retail Warehouse Annex"},
     {tab: "Locations", text: "Shipping Dock"},
     {tab: "Products", text: "Product policies"},
     {tab: "Schedules", text: "Bookings in the next 14 days"},
@@ -153,7 +153,7 @@ feature("FacilityDetail's #tab tab renders for a reader, without edit actions, a
     then({reader, admin, other, text, tab}) {
         reader.errors == []
         reader.output.includes(text)
-        reader.output.includes("Ziziwork Retail Warehouse")
+        reader.output.includes("Biziwork Retail Warehouse")
         !reader.output.includes("Edit facility")
         !reader.output.includes("New location")
         admin.errors == []
@@ -357,7 +357,7 @@ feature("a reader or an operator reads the facility but cannot edit it", {
         reader.location.includes("PERMISSION_DENIED")
         reader.close.includes("PERMISSION_DENIED")
         reader.policy.includes("PERMISSION_DENIED")
-        reader.read.facility.facilityName == "Ziziwork Retail Warehouse"
+        reader.read.facility.facilityName == "Biziwork Retail Warehouse"
         reader.read.canEdit == false
         mover.rename.includes("PERMISSION_DENIED")
         mover.close.includes("PERMISSION_DENIED")

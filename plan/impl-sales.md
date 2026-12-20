@@ -535,14 +535,14 @@ built.
   - mr-boss `test/Sales/SalesSpecLib.js` (ids, users, `asUser`, `system`, `refusal`, `invoke`, `page`, `screenRefusal`, `hit`,
     `shell`); `SalesAccess` (7 features, 2.7 s feature time, the slowest 1.0 s): the context and its refusals; the menu, keys and
     launcher per group; each group's capabilities exactly (a custom group with the root grant and `SALES_OPPORTUNITY_EDIT` alone
-    reading no organization, record or choice, and told so on Home); Retail's and Ziziwork Sales' representatives refused each
+    reading no organization, record or choice, and told so on Home); Retail's and Biziwork Sales' representatives refused each
     other's organization with the same parameters, a capability named refused; the services refused without the root grant and
     a write verb of the package denied a client and admitted for a representative; Home's one qvt render, SalesSummary's one
     html render (the reader's, no cost column), Reports refused a representative, a Party's panel refused under the root; the
     bundles exactly their groups' grants, `SALES_IMPORT` the manager's and administrator's, `SALES_OWNER_CHANGE` the identity
     operator's alone. `SalesReports` (SalesAnalysis's one html render, ADMIN's, with the margin columns) unchanged in substance.
   - Acceptance, written and not run: `test/acceptance/Sales/SalesFoundationWalk` (4 features: each group's menu with each entry
-    opened or refused; `sales.reader`'s SalesSummary for Retail and the refusal for Ziziwork Sales; `admin.access` granting the
+    opened or refused; `sales.reader`'s SalesSummary for Retail and the refusal for Biziwork Sales; `admin.access` granting the
     representative and launcher bundles to a custom team whose member opens Sales as a representative; a client and a PASS
     account refused the root and every `ironstone.sales` service, a representative not).
 - Tests run (release binary, `--nobuild`, this worktree's runtime): mr-mantle SalesOrganizationScope, SalesReports and
@@ -616,7 +616,7 @@ built.
     BossSetupSalesData to `BOSS_SALES_ADMIN` alone, in its bundle (CpkEdit, as Maintenance's): SalesAccess's `scope()` makes the
     organizations every one for a system administrator or a holder, which reads nothing by itself (capability `allOrganizations`).
     Before it the administrator's root read every organization through `MANTLE_ACTIVE_ORG` while the services answered its own
-    (SalesAnalysis listed Accounting's demo company's and Ziziwork Services' lines to `sales.admin`); they now agree.
+    (SalesAnalysis listed Accounting's demo company's and Biziwork Services' lines to `sales.admin`); they now agree.
     SalesOrganizationScope: a holder of A alone reads B, the permission alone nothing; SalesAccess: the administrator's context is
     every organization and its record check admits Accounting's demo company, which the representative is refused, the manager of
     both organizations is not every organization's, and the capability list carries `allOrganizations` for ADMIN and the
@@ -735,9 +735,9 @@ built.
     (Sources: New, Offer, Stop offering, Rename; links only to itself, reads the mounting root's `sales`) and TypesAndReasons
     (SalesTypes read only, LossReasons: Add, Edit, End).
   - Demo `data/BossZSalesDemoData.xml` (P2 block): Retail East (sales.manager, sales.rep, sales.rep2's membership ended Jul 1),
-    Retail West (sales.rep2 from Jul 1, managed by sales.manager2), Ziziwork Sales Direct (sales.rep3, sales.manager2); West's
+    Retail West (sales.rep2 from Jul 1, managed by sales.manager2), Biziwork Sales Direct (sales.rep3, sales.manager2); West's
     pipeline "West key accounts" with four stages; four lead sources, the trade fair offered to Retail alone and the calls to
-    Ziziwork Sales alone.
+    Biziwork Sales alone.
 - Specs:
   - Mantle `test/sales/SalesPipelineSetup` (5 features, 1.9 s feature time alone, 6.1 s on a loaded machine): a stage in use
     retired only with a reassignment that moves the open deals and leaves the won one, the move up, a stale revision refused, the
@@ -750,7 +750,7 @@ built.
     Settings, the capability `settings` (`SalesSpecLib` ids `managerMenu`, `settingsMenu`).
   - Acceptance, written and not run: `test/acceptance/Sales/SalesSetupUsable` (3 features: sales.admin adds Pilot to West's
     pipeline, moves it up and retires Trial with its open deal moved, through Stages' transitions; sales.manager adds sales.rep to
-    West from next week through Teams' and is refused Stages; Admin's Health names an empty pipeline of Ziziwork Sales with
+    West from next week through Teams' and is refused Stages; Admin's Health names an empty pipeline of Biziwork Sales with
     `salesStages` and its id, and Admin's settings index shows Sales settings). `SalesFoundationWalk`'s menus updated for
     Settings.
 - Tests run (release binary, `--nobuild`, this worktree's runtime): mr-mantle SalesPipelineSetup 5 of 5, SalesOrganizationScope,
@@ -954,7 +954,7 @@ P2 was built beside it on `sal/p2` (§1), so P3 reads no pipeline, team or sourc
     ALWAYS for the manager). No new permission or bundle row.
   - Demo: `data/BossYSalesAccountsDemoData.xml` (after BossUsersDemoData, apart from P2's BossSalesDemoData): Retail's Wingtip
     Group and its child Wingtip Traders (sales.rep's), Contoso Labs (a prospect, sales.rep2's), Kim Park (an individual customer),
-    the duplicate pair Adatum Corporation and Adatum Corp, Dana Morales a contact of Wingtip Traders and Contoso Labs; Ziziwork
+    the duplicate pair Adatum Corporation and Adatum Corp, Dana Morales a contact of Wingtip Traders and Contoso Labs; Biziwork
     Sales' Fabrikam Industrial (sales.rep3's, with Lee Chen) and Tailspin Outfitters. ("Northwind" was taken by Purchasing's
     supplier pseudo id.)
 - Specs:
@@ -966,7 +966,7 @@ P2 was built beside it on `sal/p2` (§1), so P3 reads no pipeline, team or sourc
   - mr-boss `test/Sales/SalesAccounts` (new, 4 features, 0.5 s): Customer360's one html render with its Overview (the account,
     manager, parent; no order or invoice counts for a representative), Accounts' one html render (Mine), ContactDetail's one html
     render (a contact of two accounts), MergeAccounts' and MergeCompare's html renders for the manager (Commons' Compare offering
-    the merge). `SalesAccess` gains one feature (0.3 s: account and contact record kinds for Retail's and Ziziwork Sales'
+    the merge). `SalesAccess` gains one feature (0.3 s: account and contact record kinds for Retail's and Biziwork Sales'
     representatives, MergeAccounts a manager's only, the Accounts tabs), the panel cases of an account and another
     organization's, the two capabilities, the menu and keys; SalesSpecLib the demo ids.
   - Acceptance, written and not run: `test/acceptance/Sales/SalesAccountsUsable` (4 features: sales.rep creates an account and a
@@ -1053,7 +1053,7 @@ now Home, Accounts, Reports, Settings, and SalesAccess.spec.js). P2's and P3's s
     canEdit (never canDelete) to a SALES_ACCOUNT_EDIT holder for a person who is a current contact of an account of their sales
     scope and has no user account (`isSalesEditor`), so ContactDetail's identity and channel edits work for Sales with Commons'
     forms; design-drawers-commons §6 records it. BOSS SalesAccounts' ContactDetail feature: sales.rep changes Dana Morales (a
-    Retail contact) and is refused Lee Chen (Ziziwork Sales'), and the one render shows the edit dialog (failed on the unfixed
+    Retail contact) and is refused Lee Chen (Biziwork Sales'), and the one render shows the edit dialog (failed on the unfixed
     code).
 - Findings, numbered by the lead F98 to F102 in order:
   - R2's admission follows Commons' single `canEdit`, so a Sales account editor also gets the contact record's Organizations,
@@ -1202,7 +1202,7 @@ Today); SAL-CRM, SAL-COLLAB. The opportunity import is P6; the Comms intake P5.
   - Demo (`data/BossZSalesDemoData.xml`, a P4 block): Retail East's Wingtip refit (Proposal, with a contact, a competitor and an
     activity), its maintenance plan (recurring), Kim Park's renewal (won), a website lead and the trade fair lead (East's queue);
     Retail West's Contoso pilot (West's pipeline), Adatum's racks (lost to a competitor), Contoso's second site (a lead) and a partner
-    referral in West's queue; Ziziwork Sales' Fabrikam upgrade and an outbound-call lead.
+    referral in West's queue; Biziwork Sales' Fabrikam upgrade and an outbound-call lead.
 - Specs:
   - Mantle `test/sales/SalesOpportunities` (new, 5 features, 1.5 s): a rep finds their own and their team's deals, not another team's
     or organization's, a manager the organization's, and get#RecordLinkInfo answers the same; an ended membership ends the team's
@@ -1218,7 +1218,7 @@ Today); SAL-CRM, SAL-COLLAB. The opportunity import is P6; the Comms intake P5.
     rep's and team's deals, not West's or a lead, the totals, the row's Change stage) and a card moved by its column's name;
     OpportunityDetail's one qvt render (people, competitor, activity, Chatter and Files, Close, no Qualify) and "not available" for
     West's rep; Leads' one html render (the rep's and East's queue, not West's, a row's Qualify). `SalesAccess` gains one feature (0.3 s:
-    the opportunity record kind for the rep, the manager and Ziziwork Sales' rep, the deal's files panel, Marketing's links, the Pipeline
+    the opportunity record kind for the rep, the manager and Biziwork Sales' rep, the deal's files panel, Marketing's links, the Pipeline
     tabs; menus and keys gain Pipeline, `g o`, `g l`). `SalesAccounts`' ContactDetail feature (0.5 s, from 0.43): canEditIdentity and
     no canEdit for the rep, the organization edit refused, a shared person's edit refused, no Organizations dialog.
   - Client walk `test/client/Sales/SalesPipelineWalk` (new, registered in `test/client/suite.js`, 7.6 s): sales.rep's New lead,
@@ -1300,7 +1300,7 @@ design-drawers-commons §6.
 - Fixed:
   - R1 (usability, medium; the Built note's last finding). New lead, New opportunity and New account left Organization empty for
     sales.rep, and the rep's board had no stage columns (so no empty column to drop a card on): the rep's scope is Retail and its
-    rollup child Ziziwork Returns Center (BossWarehouseDemoData's PrtOrgRollup; get#PartyOrganizationInfo gives a member's direct
+    rollup child Biziwork Returns Center (BossWarehouseDemoData's PrtOrgRollup; get#PartyOrganizationInfo gives a member's direct
     rollup children), so "the scope's only one" found two. SalesAccess.js `defaultOrganization` (the active one, else the scope's
     only one, else the only one of it the user works for as an agent or employee) is used by create#Opportunity, the board's
     columns and accountOrganization (create#Account), and get#SharedContext answers it as `defaultOrganizationPartyId`, which
@@ -1980,10 +1980,10 @@ Design §5 Quotes and OrderDetail's quote context (drafts, pricing, availability
     the quote, the trace only for PRICE_VIEW); `PaletteServices` `get#RecordLink` (a sales quote opens under Sales, F39 and
     Purchasing's F46).
   - `data/BossSetupSalesData.xml` (a P7 block): PRODUCT_CATALOG_VIEW for BOSS_SALES and BOSS_SALES_ADMIN, in their bundles.
-  - Demo (`data/BossZSalesDemoData.xml`, a P7 block): ORG_ZIZI_SALES' own preference naming `LOCAL` (with Ziziwork Industries'
-    commercial revision and kit cost flags it inherited), its Utah nexus and 6.1 % rate, Fabrikam's Utah address, two Ziziwork Sales
+  - Demo (`data/BossZSalesDemoData.xml`, a P7 block): ORG_ZIZI_SALES' own preference naming `LOCAL` (with Biziwork Industries'
+    commercial revision and kit cost flags it inherited), its Utah nexus and 6.1 % rate, Fabrikam's Utah address, two Biziwork Sales
     products with the seller's prices, Wingtip's own price of Demo Product One-One; Retail East's draft for Wingtip (a customer price
-    line and an entered price below the calculated one, with its reason) and Ziziwork Sales' storeless draft for Fabrikam (two kits,
+    line and an entered price below the calculated one, with its reason) and Biziwork Sales' storeless draft for Fabrikam (two kits,
     installation and freight, taxed 178.73 through the seller's gateway by `handle#OrderMajorChange` at load).
 - Specs:
   - Mantle `test/order/StorelessOrderTax` (new, 3 features, 0.19 s): a storeless order taxed through its seller's gateway and retaxed
@@ -2484,7 +2484,7 @@ OrderPreApproveCredit); SAL-APPROVAL, CX-ORDER-AUTHORITY (X4).
     denied to the root group, ALWAYS for the approver); the SalesQuoteApproval link to Sales' OrderDetail.
   - Demo (`data/BossZSalesDemoData.xml`, a P9 block): Retail's defaults (30 days' validity, 60 days' intake retention) and its two quote
     rules, a discount of 5 % or more (the Wingtip draft's entered refit price meets it) and a free line, each for BOSS_SALES_APPROVE;
-    Ziziwork Sales sets none, so its manual prices meet the unconfigured rule.
+    Biziwork Sales sets none, so its manual prices meet the unconfigured rule.
 - Specs:
   - Mantle `test/order/SalesQuoteApprovals` (new, 5 features, 2.2 s): defaults published as a successor with a preview, stale and
     rep refused, a new quote's validity from them, a rule's input refused, a rep refused a rule; an entered price over the rule needs
@@ -2528,7 +2528,7 @@ OrderPreApproveCredit); SAL-APPROVAL, CX-ORDER-AUTHORITY (X4).
   - the approval setting, the templates, response requirements, acceptance thresholds and net-terms option are stored by
     store#SalesPolicy but shown on SalesDefaults only when P10, P11 and P13 read them; until then a configurer sets them through the
     service alone;
-  - the commercial revision is set only on a seller's own accounting preference: Retail and the other Ziziwork organizations inherit
+  - the commercial revision is set only on a seller's own accounting preference: Retail and the other Biziwork organizations inherit
     ORG_ZIZI_CORP's, so SalesDefaults shows where it is set and does not change it there (Accounting's settings own that row);
   - a notice is sent when the rep asks for approval; a later line change supersedes the decisions and reads the notices, and the rep
     asks again (there is no automatic resubmission, unlike Purchasing's placed orders);
@@ -2757,7 +2757,7 @@ mr-moqui unchanged, no Rust built.
     manager's quote of the rep's RFQ is the RFQ's team's and the rep opens it.
   - mr-boss `test/Sales/SalesQuoteSend` (new, 1 feature, 1.4 s): QuoteSend's one html render after an issue (the stored PDF's name, its
     recipient, issued already). `SalesQuotes`' one OrderDetail qvt render checks Propose, Copy and Print and no Record acceptance;
-    `SalesAccess` (a P10 feature, 0.1 s): the rep reaches the send's state check and Ziziwork Sales' rep is refused the quote, with the
+    `SalesAccess` (a P10 feature, 0.1 s): the rep reaches the send's state check and Biziwork Sales' rep is refused the quote, with the
     same parameters.
   - Acceptance, written and not run: `test/acceptance/Sales/SalesQuoteScenarios` (3 features: proposed and sent through QuoteSend to
     two contacts, the one with no email retried alone under the one issue; the acceptance with the PO through salesRespondQuote, one
@@ -2847,7 +2847,7 @@ against P10, §2, §4, design §5, §13.2 and §16, F9, F16, F70, F151, F166 and
 - Fixed:
   - R1 (medium, sender identity): the organization's quote and reminder mail fell back to the issuer's own address when the
     organization had no primary email, so a later send or reminder by someone else went out as the rep who issued it (and the demo
-    seller, Ziziwork Retail, has no primary email, so every organization send did). The build now sends from the organization's own
+    seller, Biziwork Retail, has no primary email, so every organization send did). The build now sends from the organization's own
     email only (its primary first, else another current one) and fails, to be sent again, while it has none. Fails on the unfixed
     code (the mail went from the rep's address).
   - R2 (medium, §2 operation keys): send#Quote did not lock the order, so two sends at once could each make an issue at one
@@ -3046,11 +3046,11 @@ Rust built.
     SalesOrderServices and SalesWorkspaceServices. `SalesWorkspace`: the counters are counts.
   - mr-boss `test/Sales/SalesOrders` (new, 1 feature, 0.3 s): OrderDetail's one qvt render of a placed direct order as the approver (the
     order context, Approve, no edit or copy), Orders' one html render of Awaiting approval with it. `SalesAccess` (a P11 feature, 0.5 s):
-    approve#SalesOrder refused the rep for the permission and Ziziwork Sales' rep as missing, the approver reaching the revision check,
+    approve#SalesOrder refused the rep for the permission and Biziwork Sales' rep as missing, the approver reaching the revision check,
     with the same parameters. `SalesSpecLib.js` (the menus with Orders, `g r`), `SalesHome`, `SalesQuotes` (the not-available text),
     `InsightsHome` (Sales' three providers).
   - Acceptance, written and not run: `test/acceptance/Sales/SalesOrderScenarios` (3 features: an accepted net-terms quote in Awaiting
-    approval approved by sales.approver from OrderDetail, the quote no longer listed among the quotes; Ziziwork Sales' storeless direct
+    approval approved by sales.approver from OrderDetail, the quote no longer listed among the quotes; Biziwork Sales' storeless direct
     order sends one confirmation, none at its approval, and its invoice carries the gateway's tax lines; a rep's direct order through
     NewSalesOrder and OrderDetail placed with no response). `SalesQuoteDraftUsable`'s not-available text updated.
 - Tests run (release binary, `--nobuild`, this worktree's runtime): mr-mantle SalesOrderApproval, StorelessOrderConfirmation,
@@ -3312,7 +3312,7 @@ Rust built.
     manager (published, Start successor, New quote, the fixed rate's reason, the preview for Wingtip with its total, no line editing)
     and Quote templates' one html render as the rep (the published template, not the draft, no New template). `SalesAccess` (a P12
     feature, 0.19 s): the draft's change refused the rep for the permission and reaching the manager's revision check with the same
-    parameters, the published template read by the rep and missing to Ziziwork Sales' rep. `SalesSpecLib.js`: the Quotes tabs with
+    parameters, the published template read by the rep and missing to Biziwork Sales' rep. `SalesSpecLib.js`: the Quotes tabs with
     QuoteTemplates, the demo templates.
   - Acceptance, written and not run: `test/acceptance/Sales/SalesTemplateUsable` (3 features through the screens' transitions: the
     manager's template with a priced and a fixed line published; the rep's quote from it for Wingtip at Wingtip's price with the fixed
@@ -3575,7 +3575,7 @@ mr-moqui unchanged, no Rust built.
     and a bearer write in the three lists. Fixtures for the acceptance tests in `test/Sales/SalesQuoteFixtures.js`. Portals' and
     Smithy's specs follow the new app.
   - mr-boss `SalesAccess` (a P13 feature, 0.1 s): with the same parameters the manager reaches the address check, the rep is
-    refused for SALES_CUSTOMER_INVITE and the manager is refused Ziziwork Sales' account as missing.
+    refused for SALES_CUSTOMER_INVITE and the manager is refused Biziwork Sales' account as missing.
   - Acceptance, written and not run: mr-pass `test/acceptance/SalesQuoteScenarios` (3 features: the mailed link's offer, PDF,
     acceptance with a PO and the receipt twice, staff seeing the customer's response; Invite to Sales redeemed, the contact's My
     quotes and Account hub card; isolation, a revised link, the threshold) and `test/acceptance/client/SalesQuoteHttp` (2
@@ -4353,7 +4353,7 @@ P7) merged in before the last runs; mr-moqui and mr-pass unchanged, no Rust buil
     its zone, New recurring order, Make the due order now), Subscriptions' one html render in Sales' context as sales.rep (a storeless
     subscription, "No billing link", Follow up, none of Commerce's find form) and the three P16 choices with a selected value outside
     the page. `SalesAccess` (a P16 feature, about 0.36 s): pausing a base at a stale revision reaches the keeper's revision check, is
-    refused the manager for the permission and Ziziwork Sales' rep as missing. `SalesSpecLib.js`: `recurringBase()`.
+    refused the manager for the permission and Biziwork Sales' rep as missing. `SalesSpecLib.js`: `recurringBase()`.
   - Acceptance, written and not run: `test/acceptance/Sales/SalesRecurrenceScenarios` (4 features through RecurringOrders' and
     Subscriptions' transitions: sales.agreement makes Wingtip's approved order a monthly base; the job places one order, a second run and
     a retry none; a paused base skips its month and resuming does not make it late; Subscriptions shows a storeless subscription beside
@@ -4836,7 +4836,7 @@ built.
     `productCategories` (over SalesForecasts.js `periodOptions`, `subjectOptions`, `parentOptions`); `ContextServices.xml` get#Choices
     and `template/SalesParts.xml`'s choices transition pass `timePeriodId`.
   - `data/BossSetupSalesData.xml` (a P18 block at the end): SALES_FORECAST_EDIT for BOSS_SALES_REP, in its bundle.
-  - Demo (`data/BossZSalesDemoData.xml`, a P18 block at the end): Ziziwork Retail's 2026 Sales year, Q4 and its months; Retail's Q4
+  - Demo (`data/BossZSalesDemoData.xml`, a P18 block at the end): Biziwork Retail's 2026 Sales year, Q4 and its months; Retail's Q4
     target (120,000 USD, won deals), Retail East's under it (50,000) and sales.rep's under East (30,000, with the rep's forecast 24,000
     and best case 40,000); sales.rep2's measured on placed orders (40,000) under Retail.
 - Specs:
@@ -4850,7 +4850,7 @@ built.
     basis (the order target's 250, the won target's 200), the unassigned order apart, the basis change's reason in the audit log, a rep
     refused the report.
   - mr-boss `test/Sales/SalesForecast` (new, 1 feature, 0.18 s): Forecast's one qvt render as sales.rep for Retail's 2026 Q4. `SalesAccess`
-    (a P18 feature, 0.21 s: store#Target refused the rep for the permission, the manager reaching the revision check, Ziziwork Sales' rep
+    (a P18 feature, 0.21 s: store#Target refused the rep for the permission, the manager reaching the revision check, Biziwork Sales' rep
     refused the rep's forecast as missing; the rep's capabilities with forecastEdit). `SalesSpecLib.js` (the Pipeline, Reports and
     Settings tabs, the manager's Settings tabs, the demo period and forecasts), `SalesSettings` (the manager's tabs Teams and Targets).
   - Acceptance, written and not run: `test/acceptance/Sales/SalesForecastScenarios` (4 features: sales.rep submits through Forecast's
@@ -4861,7 +4861,7 @@ built.
   mr-boss SalesForecast, SalesAccess, SalesSettings, SalesReports, SalesOpportunities, SalesHome, AdminCapabilities, AdminRegistries,
   SalesQuotes, SalesOrders, SalesAgreements and SalesApprovals 47 of 47 (12 specs, 15.4 s of features). Client SalesPipelineWalk 1 of 1
   (7.1 s). Targets (html and qvt as the manager, refused to the rep), Target attainment (html as the manager and the reader), Forecast
-  in tui and html (the organization's key with its children) and with no period (Ziziwork Sales) were rendered once by hand without
+  in tui and html (the organization's key with its children) and with no period (Biziwork Sales) were rendered once by hand without
   errors and not kept. `moqui lint --screens` (release): 141 flagged sites, as before, none in a new or changed screen. Prettier clean
   on the new and changed JavaScript. Not run: ./moq test-apps, test-framework, the acceptance suite.
 - Inventories: usl-inventory's "Added in the Sales build: forecast and targets" table; no ss-inventory row names Forecast, Targets or
@@ -5290,7 +5290,7 @@ mr-mantle and mr-boss first, both sides kept (nothing conflicted). No Rust built
     quote and send edits, from a lead through qualification, an RFQ, a quote under an approval rule decided by `sales.approver`, its
     send and acceptance to the order's approval; the shipment by Warehouse's users and the invoice it makes, the seller refused the
     shipment and the invoice and a spec-local billing reader seeing it); `SalesAccessWalk.spec.js` (each Sales group's user and
-    `sales.rep3` of Ziziwork Sales refused the other organization's and other teams' leads, deals, quotes, RFQs and orders through 30
+    `sales.rep3` of Biziwork Sales refused the other organization's and other teams' leads, deals, quotes, RFQs and orders through 30
     routes and their CSV and print, Marketing's mount, the palette, choices, record checks and panels, Assist's seven tools, the
     Comms providers, the import, direct Mantle services, costs, finance and borrowed hold releases, with each record's owner as the
     control); `SalesHomeUsable` fixed (it expected the four opportunity tools among every `sales_` tool, stale since P10's quote
@@ -5476,7 +5476,7 @@ moqui-host edge SMTP test.
 **Built Nov 13 (follow-up 1).** mr-mantle and mr-boss on branch `fix/orgdefault` (hashes in the worker's reply); mr-moqui
 unchanged, no Rust built. F111: a new record's organization defaults to the user's own when their scope holds its rollup children.
 - Checked first (the code over the plan): P4's Review note R1 and SalesAccess.js `defaultOrganization`; get#PartyInternalOrgIds
-  (a member's direct rollup children with OrgInternal join their userOrgIds, so a Retail user's scope is Retail and the Ziziwork
+  (a member's direct rollup children with OrgInternal join their userOrgIds, so a Retail user's scope is Retail and the Biziwork
   Returns Center, BossWarehouseDemoData); each app's get#SharedContext and scope (Maintenance's MaintenanceAccess, People's
   employers, Warehouse's, Manufacturing's and Purchasing's members, Accounting's AccountingPolicy); a search of mr-boss and
   mr-mantle for "the scope's only one" (`organizationPartyIds.length == 1 ? ...[0]`) and "the scope's first" (`[0]`).
@@ -5981,7 +5981,7 @@ without conflicts.
 
 The user's calls of Nov 15 (§4, the build's acceptance run): a Sales order part gets the seller's default shipping facility (a Sales
 setting per seller organization, changeable on the order), so a seller places an inventory product and Warehouse picks the shipment;
-the demo gives Ziziwork Sales a warehouse; the acceptance tests' workarounds (spec stock, a facility set in setup) are removed where
+the demo gives Biziwork Sales a warehouse; the acceptance tests' workarounds (spec stock, a facility set in setup) are removed where
 the default now covers them. The Opportunities list's Change stage keeps the list's filters. Branch `sal/fix5` in mr-mantle and mr-boss.
 
 **Built Nov 15 (follow-up 5).** mr-mantle and mr-boss on branch `sal/fix5`; mr-moqui unchanged, no Rust built.
@@ -6018,8 +6018,8 @@ the default now covers them. The Opportunities list's Change stage keeps the lis
     filter names, null when empty), so the response keeps the list's own filters and not the stage or owner chosen. A form without
     them (OpportunityDetail's Change stage) goes back as before. Leads' batch (Assign, Close as lost) posts its filters the same
     way, as its Assign had the owner bug too (the shared transition).
-  - Demo (`BossZSalesDemoData.xml`): Ziziwork Sales Warehouse (BOSS_SAL_WH, Salt Lake City, a pick location, issue over on-hand
-    allowed as Retail's warehouse is) with twelve line upgrade kits (Fabrikam's draft takes two); Ziziwork Sales' SalesPolicy naming
+  - Demo (`BossZSalesDemoData.xml`): Biziwork Sales Warehouse (BOSS_SAL_WH, Salt Lake City, a pick location, issue over on-hand
+    allowed as Retail's warehouse is) with twelve line upgrade kits (Fabrikam's draft takes two); Biziwork Sales' SalesPolicy naming
     it; Retail's policy names ZIRET_WH; the two demo quotes' parts name their facility. No Demo Product One-One stock there (finding
     1): an order of it reserves at the warehouse with an ad hoc asset.
   - Acceptance workarounds removed: SalesSpecLib.js `sellerStock()` and its calls in SalesOrderScenarios and SalesAccessWalk;
@@ -6052,7 +6052,7 @@ the default now covers them. The Opportunities list's Change stage keeps the lis
   SalesDefaults, §6 OrderDetail's sales-order context and §3 Opportunities, each with an as-built paragraph.
 - Findings, numbered by the lead F350 to F352 in order:
   - mr-mantle's AssetReservationMultipleThreads sums every asset of DEMO_1_1 in the database and assumes the demo's total, so demo
-    stock of DEMO_1_1 in another warehouse fails it (it did with fifty at BOSS_SAL_WH); Ziziwork Sales' warehouse holds only its own
+    stock of DEMO_1_1 in another warehouse fails it (it did with fifty at BOSS_SAL_WH); Biziwork Sales' warehouse holds only its own
     kits, and the acceptance orders of DEMO_1_1 reserve there with no stock. A spec-own product would free the demo.
   - Every filter of the Opportunities list was lost after Change stage or a batch, not only replaced by the target stage, since the
     forms post no list parameters; Leads' Assign set the chosen owner as the list's owner filter. Both fixed here through the shared
@@ -6094,7 +6094,7 @@ design §3, §6, §9.
   - Demo: BOSS_SAL_WH and twelve upgrade kits disturb no Warehouse, Insights, Products or Accounting valuation spec (all run, below);
     no spec publishes a first SalesPolicy for ORG_ZIZI_SALES (the specs' policies are of their own organizations), so the new demo row
     breaks no REVISION_REQUIRED path.
-  - Acceptance workarounds: SalesOrderScenarios and SalesAccessWalk still place Ziziwork Sales' DEMO_1_1 orders (now at BOSS_SAL_WH,
+  - Acceptance workarounds: SalesOrderScenarios and SalesAccessWalk still place Biziwork Sales' DEMO_1_1 orders (now at BOSS_SAL_WH,
     issue over on-hand); SalesChangeScenarios' picked change still needs a Warehouse origin and now also proves Retail's default
     gave it. Not rerun (unchanged by this review).
 - Fixed:
@@ -6270,7 +6270,7 @@ Paths without a component are mr-boss's; Mantle's start `mr-mantle/`, PASS's `mr
 | F50 | P0 (review): the other two earlier plans. impl-people provides what Sales uses (`find#Employees` and `Shared/Employee360` in its P2, the access-end entry in its P7) and its §7 lists both with the phases here that use them (P2, P6), and the commission input and customer retainers as later. impl-maintenance §7 leaves three links to this plan: the chargeable repair's quote (P8, Customer Service's handoff, F40); customer-equipment maintenance under a service agreement, an open item of design-maintenance §15 that design-sales does not have; and supplier warranty terms as an Agreement "when Sales has adopted the shared agreement states", which is a purchase-direction agreement on statuses Purchasing already seeded (F19) | §1, §7; the question on customer-equipment maintenance is impl-maintenance §5 Q8 (§5 Q11 points to it); both plans' §7 were reconciled with this one |
 | F51 | P0 (review): the plan's spec count and cost were low. It names about twenty-four new Mantle specs, not sixteen, and a Mantle spec of this kind is not "well under a second": Purchasing's seventeen measured 32.5 s and Customer Service's fifteen 34.2 s (mr-mantle test/budget), with 20.3 s and 18.2 s server in mr-boss (test/budget) | §4: the estimate the user approved is the corrected one |
 | F52 | Nov 11 (the user's answer on order approval): every automatic approval goes through `mantle.order.OrderServices.autoApprove#Order` (mr-mantle service/mantle/order/OrderServices.xml:1495-1539), which approves a Placed order whose authorized, delivered or confirmed payments cover its total, with no `check#OrderPreApprove` warning and no earlier approval. Its callers: `authorize#OrderPayments` (service/mantle/account/PaymentServices.xml:1689-1691), run on placement by the SECA `OrderPlacedAuthorizePayments` (service/AccountingPayment.secas.xml:17-20); the SECA `OrderPlacedAutoApprove` (service/OrderReturn.secas.xml:50-59) for a store with no approval delay; the job `autoApprove#OrdersDelayed` (OrderServices.xml:1463-1494); and the credit hold's release (service/mantle/account/Credit.js:305-306). Shop's and Commerce's store orders are approved by this path, and nothing in it reads a seller's policy | P11: the seller's approval setting is checked in `autoApprove#Order`, so all four callers meet it; off by default, so Shop's and Commerce's specs pass unchanged; P9's warnings join those of the check it already refuses on (§4) |
-| Nov 15, 2026 | A Sales order part gets its facility from a seller default: a Sales setting per seller organization, its default shipping facility, used when the part is made and changeable on the order; the demo gives Ziziwork Sales a warehouse (the acceptance run: a seller with no stock could not place an inventory product, and Warehouse could not pick a Sales shipment); follow-up 5 | The user's call |
+| Nov 15, 2026 | A Sales order part gets its facility from a seller default: a Sales setting per seller organization, its default shipping facility, used when the part is made and changeable on the order; the demo gives Biziwork Sales a warehouse (the acceptance run: a seller with no stock could not place an inventory product, and Warehouse could not pick a Sales shipment); follow-up 5 | The user's call |
 | Nov 15, 2026 | The Opportunities list's row and batch Change stage keep the list's own filters after the move, not the target stage as a filter; follow-up 5 | The user's call |
 | F53 | P0 (Nov 13): `find#Employees` (mr-mantle service/mantle/humanres/PeopleServices.xml:143-189; Employees.js:259) reads by People's scope (People.js:287-327) and refuses `PERMISSION_DENIED` a caller with no People read (Employees.js:286); a staff read is `PEOPLE_DIRECTORY_VIEW` or an HR, recruit, develop, case or configure permission (People.js:67). It answers the work identity (name, job title, manager, work email and phone, location), never private contacts or pay, and takes `organizationPartyId`. Employee360 is mounted at `People/Employees/Employee360` and `Commons/People/Employee360` (screen/People/Employees.xml:32; screen/Commons/People.xml:27), and Insights and Maintenance mount it too; `get#Employee360` admits by the same scope, so a Sales user with no People permission sees "not available". People.js's `employee360Apps` (:1643-1669) names Sales as an app with no row, linked by `employee360Link` (:1737-1749). Maintenance gave its planners `PEOPLE_DIRECTORY_VIEW` for a custodian's card (data/BossSetupMaintenanceData.xml:86-100) | P2: `BOSS_SALES_MANAGER` and `BOSS_SALES_ADMIN` get `PEOPLE_DIRECTORY_VIEW` for TeamMembers' lookup and the link; a rep sees a teammate's card only with it. Design §1.1 changed. P2 changed |
 | F54 | P0 (Nov 13): the participant is still `ironstone.admin.LifecycleParticipant` (entity/AdminEntities.xml:140: lookup, transfer and pause services, `resourceParameter`, `requiredPermission`). `request#AccessEnd` (service/ironstone/admin/LifecycleServices.xml:107; Provisioning.js:104-116, to Mantle's `request#AccessEnd`, mr-mantle service/mantle/party/Lifecycle.js:1255) calls no participant: Admin's `find#OwnedResources` and the disable and removal operations do (service/ironstone/admin/Lifecycle.js:89-146, :192-212), as the identity operator, on the contract of framework service/org/moqui/admin/IdentityServices.xml:136-160 (lookup: `userId` to `resourceList`; transfer: `fromUserId`, `toUserId`, `reason` and the resource parameter, to `transferred`). People's row names a Mantle service and an owner-change permission of its own granted to `BOSS_ADMIN_IDENTITY` (data/BossSetupData.xml:5203-5209); Projects' names `ADMIN_IDENTITY_VIEW` over a BOSS service (:4068) | P1 seeds `SALES_OWNER_CHANGE`; P6's participant follows People's row, `SalesWorkspaceServices`' lookup and transfer checking it, granted to `BOSS_ADMIN_IDENTITY`; its usable-when walks Admin's disable. Design §1.1 changed. P1, P6 changed |
@@ -6291,7 +6291,7 @@ Paths without a component are mr-boss's; Mantle's start `mr-mantle/`, PASS's `mr
 | F69 | P0 (Nov 13): a Chatter and files host is an entry in `get#RecordLinkInfo`'s literal maps (mr-mantle service/mantle/party/CommunicationServices.xml:2146-2208), a branch of its `visible()` check (about :2600-2720) when the entity filters are not enough, an entry in RecordFiles' map with its content service (service/ironstone/shared/RecordFilesServices.xml:43-81) and a Chatter title (ChatterServices.xml:94-151); People added each host so (CommunicationServices.xml:2194-2208, :2652-2677). Agreement is a host already, visible to a user of its organization who may see the other party (:2171, :2643-2650; RecordFilesServices.xml:46); SalesOpportunity is in none and has no content entity | P4 builds SalesOpportunityContent and the four entries on People's pattern; P15 keeps Agreement's branch. P4 changed |
 | F70 | P0 (Nov 13): `fancy-locked-html` (crates/moqui-core/src/script/template.rs:100-127, :343-353; framework conf/MoquiDefaultConf.xml:930-931, extension `html.fancy-locked`) runs in a sandbox that sees only the map it is given (template.rs:17-22, :1437-1483: no `ec`, no service or entity, dates and decimals as text). It renders only by location, through `ec.resource.template(location, map)` (crates/moqui-core/src/script/host/globals.rs:699-711); a screen's text include passes no map (crates/moqui-core/src/screen/sri/sections.rs:660), so an EmailTemplate body screen or html-print including such a file renders every field empty. Only storefront themes use it; Mantle's prints render a trusted `.html.fancy` with an explicit map (mr-mantle service/mantle/order/OrderConfirmations.js:144) | P10 (and P12's templates, P11's confirmation text): the cover, terms and reminder text are `.html.fancy-locked` resources, rendered by the mail body's and print's script with an explicit map that is the list of fields they may use. Design §§1.4 and 5 changed. P10 changed |
 | F71 | P0 (Nov 13): the baseline forms ss-inventory maps to a Sales path (ss-inventory.md:650-688 Order, :694-734 Party, :874-891 Request) against the planned contexts. Covered: OrderDetail's header, audit, part edit, lines, close, send and mail list (P7, P11), notes and files (Chatter, RecordFiles); Customer360's roles, classifications, accounts and contacts (P3); ContactDetail's person and organization, notes, contact details and content by the contact record (P3, F68); RequestDetail's header, parties and items (P8). Not covered by a Sales context: the promotion codes (:656-658; promotions are store-only, P7), the payment and gateway forms (:673-676; Accounting's, read only by capability, P11), AddPartForm (:652; one part), ItemLimitForm (:659), SystemMessageList (:666), ChildOrderList (:667), AddOrderPartToShipmentForm (:668) and ReserveItem (:682; Warehouse's), CreateOrderPartParty (:671; parties by role), EditOrderItem on a placed order (:681; a commercial change, P14), RecurOptions (:653; P16), and RequestDetail's tasks and users (:882, :887-891) | Each phase marks its forms in ss-inventory's **Implemented in** with the reason, the uncovered ones as "—" with their owner or phase. P7 changed |
-| F72 | P0 (Nov 13): the demo's internal organizations without a store are ORG_ZIZI_CORP, ORG_ZIZI_SALES ("Ziziwork Sales", OrgInternal and Vendor, rolling up to ORG_ZIZI_CORP, mr-mantle data/ZbaOrganizationDemoData.xml:33-39) and ORG_ZIZI_HR; ORG_ZIZI_SERVICES has Commerce's store (data/BossCommerceDemoData.xml:53) and Projects' orders. ORG_ZIZI_SALES has no customers or orders and appears only in People's demo (data/BossPeopleDemoData.xml:241); no preference names a tax gateway (F62); `LOCAL` is Mantle's gateway (mr-mantle entity/AccountingOtherEntities.xml:306) | ORG_ZIZI_SALES is the second demo organization and the storeless seller: P1's users, P2's team, P3's customers, P7's preference naming `LOCAL`. P1, P7 changed |
+| F72 | P0 (Nov 13): the demo's internal organizations without a store are ORG_ZIZI_CORP, ORG_ZIZI_SALES ("Biziwork Sales", OrgInternal and Vendor, rolling up to ORG_ZIZI_CORP, mr-mantle data/ZbaOrganizationDemoData.xml:33-39) and ORG_ZIZI_HR; ORG_ZIZI_SERVICES has Commerce's store (data/BossCommerceDemoData.xml:53) and Projects' orders. ORG_ZIZI_SALES has no customers or orders and appears only in People's demo (data/BossPeopleDemoData.xml:241); no preference names a tax gateway (F62); `LOCAL` is Mantle's gateway (mr-mantle entity/AccountingOtherEntities.xml:306) | ORG_ZIZI_SALES is the second demo organization and the storeless seller: P1's users, P2's team, P3's customers, P7's preference naming `LOCAL`. P1, P7 changed |
 | F73 | P0 (Nov 13): PASS's copies as Deployment says (mr-pass docs/Deployment.md:392-402): `service/pass/Schema.js` and `Routes.js` with Mantle's `ForumSchema.js` and `script/PassRoutes.js`, kept identical by mr-pass test/Forum/Forum.spec.js; the three `TOKEN_WRITES` lists (mr-pass service/pass/Transport.js:57; mr-mantle script/PassApi.js:6, PassAuthority.js:9) hold the same 46 operations, kept equal by mr-pass test/Shop/ShopCart.spec.js:157-159 | P13, P17 as written |
 | F74 | P1 (Built Nov 13): `BOSS_SALES_ADMIN`'s grants are not in design §1.1 ("SALES_CONFIGURE plus explicit Sales view/edit capabilities"): P1 gives it `SALES_CONFIGURE` with the views and edits of the manager and the agreement keeper (`SALES_IMPORT` and `SALES_CUSTOMER_INVITE` among them) and no `SALES_ORDER_APPROVE`, `SALES_APPROVE`, `SALES_ORDER_CHANGE` or `SALES_OWNER_CHANGE`; Maintenance's administrator got every app permission by the user's call (impl-maintenance P1 review) | P1: as its Built note says |
 | F75 | P1 (Built Nov 13): Sales has no all-organizations permission: the administrator's root carries `MANTLE_ACTIVE_ORG`, so its entity reads see every organization with none active, but SalesAccess and the services answer its own organizations only (the demo administrator works both); Maintenance added `MAINTENANCE_ALL_ORGANIZATIONS` by the user's call for the same gap | P1: as its Built note says |
@@ -6376,7 +6376,7 @@ Paths without a component are mr-boss's; Mantle's start `mr-mantle/`, PASS's `mr
 | F154 | P7 (Review Nov 13): find#Quotes' `state: all` includes a quote placed later, so OpportunityDetail's Quotes box and its Orders box will both show an accepted quote once P11 places one; P11 to decide which list owns it | P7: as its Review note says |
 | F155 | P7 (Review Nov 13): The Built note's findings stand but the two fixed here (Chatter and files, R1; the lifecycle transfer, R2) | P7: as its Review note says |
 | F156 | P9 (Built Nov 13): the approval setting, the templates, response requirements, acceptance thresholds and net-terms option are stored by store#SalesPolicy but shown on SalesDefaults only when P10, P11 and P13 read them; until then a configurer sets them through the service alone | P9: as its Built note says |
-| F157 | P9 (Built Nov 13): the commercial revision is set only on a seller's own accounting preference: Retail and the other Ziziwork organizations inherit ORG_ZIZI_CORP's, so SalesDefaults shows where it is set and does not change it there (Accounting's settings own that row) | P9: as its Built note says |
+| F157 | P9 (Built Nov 13): the commercial revision is set only on a seller's own accounting preference: Retail and the other Biziwork organizations inherit ORG_ZIZI_CORP's, so SalesDefaults shows where it is set and does not change it there (Accounting's settings own that row) | P9: as its Built note says |
 | F158 | P9 (Built Nov 13): a notice is sent when the rep asks for approval; a later line change supersedes the decisions and reads the notices, and the rep asks again (there is no automatic resubmission, unlike Purchasing's placed orders) | P9: as its Built note says |
 | F159 | P9 (Built Nov 13): an approval by the topic's handler without a rule named decides every open rule the approver may decide; one the approver may not (another group's) stays open, and a refusal from the list refuses each | P9: as its Built note says |
 | F160 | P9 (Built Nov 13): a SapOrder rule warns on every sales order of its seller that meets it, store orders included, so with the setting off such an order waits for a person as §4 says; nothing yet records an order-purpose decision (P11's `approve#Order` direction) | P9: as its Built note says |
@@ -6569,7 +6569,7 @@ Paths without a component are mr-boss's; Mantle's start `mr-mantle/`, PASS's `mr
 | F347 | Follow-up 4 (Built Nov 14): TextFiling (mr-boss) and SalesRecurrence's base feature (mr-mantle) failed in a serial run of their whole component and pass alone: order or timing dependent, not looked into | Follow-up 4: as its Built note says |
 | F348 | Follow-up 4 (Built Nov 14): PayConfiguration (mr-mantle, 10.2 s in a loaded serial run, 7.8 s alone) and AccountingAccess (mr-boss, 9.5 s) are the next nearest the limit; not split (under 12 s) | Follow-up 4: as its Built note says |
 | F349 | Follow-up 4 (Review Nov 14): Two specs used the same spec-local ids (R1), and two read shared demo or list data that other specs change or grow (R2, R3). These pass alone and fail only in a full serial run. A spec-local id prefix, and a lookup by id rather than a first page, keep them apart | Follow-up 4: as its Review note says |
-| F350 | Follow-up 5 (Built Nov 15): mr-mantle's AssetReservationMultipleThreads sums every asset of DEMO_1_1 in the database and assumes the demo's total, so demo stock of DEMO_1_1 in another warehouse fails it (it did with fifty at BOSS_SAL_WH); Ziziwork Sales' warehouse holds only its own kits, and the acceptance orders of DEMO_1_1 reserve there with no stock. A spec-own product would free the demo | Follow-up 5: as its Built note says |
+| F350 | Follow-up 5 (Built Nov 15): mr-mantle's AssetReservationMultipleThreads sums every asset of DEMO_1_1 in the database and assumes the demo's total, so demo stock of DEMO_1_1 in another warehouse fails it (it did with fifty at BOSS_SAL_WH); Biziwork Sales' warehouse holds only its own kits, and the acceptance orders of DEMO_1_1 reserve there with no stock. A spec-own product would free the demo | Follow-up 5: as its Built note says |
 | F351 | Follow-up 5 (Built Nov 15): Every filter of the Opportunities list was lost after Change stage or a batch, not only replaced by the target stage, since the forms post no list parameters; Leads' Assign set the chosen owner as the list's owner filter. Both fixed here through the shared transitions. Marketing's mount of Leads includes the same transitions and posts no `listFilters` unless it renders Sales' Leads screen, in which case it is fixed too | Follow-up 5: as its Built note says |
 | F352 | Follow-up 5 (Built Nov 15): The default fills only a part with no facility: a copy keeps its source's facility even if the seller has since closed or sold it, and a store order keeps its store's | Follow-up 5: as its Built note says |
 | F353 | Follow-up 5 (Review Nov 15): R1 above: a Sales operation over the orders orderOf covers needs its own kind check where the field is another app's to set | Follow-up 5: as its Review note says |

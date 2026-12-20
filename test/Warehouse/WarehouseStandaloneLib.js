@@ -16,8 +16,8 @@ const SECRET = /P18 secret/
 // Retail's demo records (data/demo/44Warehouse.xml) by the names its screens show; box types are shared by every
 // organization (impl-warehouse §5), and a supplier is a party that organizations share, so Supplier360 of Retail's
 // supplier may name it but none of Retail's records
-const RETAIL = /Ziziwork Retail|Ziddleman|SEAL-2026|Lot-tracked sealant|demo bracket|demo hinge|East tote/
-const RETAIL_RECORDS = /Ziziwork Retail|SEAL-2026|Lot-tracked sealant|demo bracket|demo hinge|East tote/
+const RETAIL = /Biziwork Retail|Ziddleman|SEAL-2026|Lot-tracked sealant|demo bracket|demo hinge|East tote/
+const RETAIL_RECORDS = /Biziwork Retail|SEAL-2026|Lot-tracked sealant|demo bracket|demo hinge|East tote/
 // an odd purchase and sales price that no screen may show without financial read
 const COST = "7.31",
     PRICE = "19.47"

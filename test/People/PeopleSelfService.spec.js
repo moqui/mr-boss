@@ -162,7 +162,7 @@ feature("Commons Home shows the self-service employee People's card, which a use
         home.status == 200
         home.errors.length == 0
         home.output.includes("My employment")
-        home.output.includes("Ziziwork Retail")
+        home.output.includes("Biziwork Retail")
         home.output.includes("People/SelfService")
         reader == false
     }

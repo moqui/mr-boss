@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- The Purchasing demo (impl-purchasing P1) over Mantle's ZiddlemanInc supplier, ORG_ZIZI_RETAIL as the buyer, ZIRET_WH
         (owned by Retail) and the DEMO_* purchase offers of 30-demo/40Catalog.xml, and the Warehouse demo's approved
         purchase order BOSS_WH_PO (Retail from Ziddleman, 44Warehouse.xml). Suppliers by owner (§4): Ziddleman and
-        Common Fasteners are shared (_NA_), the others Retail's, and a supplier of Ziziwork Services that Retail's users never
+        Common Fasteners are shared (_NA_), the others Retail's, and a supplier of Biziwork Services that Retail's users never
         reach (isolation). The buyers' PartyRelationship rows and the demo users are in 42Users.xml. Later phases
         give the suppliers what their walks need, each in a block named for its phase: P2 Retail's buying policy, the supplier
         categories and the approval and block states of the awaiting-approval and blocked suppliers (SupplierProfile), P7
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.Organization partyId="BOSS_PUR_SUP_SVC_ORG" organizationName="Services Office Supply"/>
     <mantle.party.PartyRole partyId="BOSS_PUR_SUP_SVC_ORG" roleTypeId="Supplier"/>
 
-    <!-- P1: a draft purchase order of Retail's from Brightline for ZIRET_WH, and one of Ziziwork Services' from its own
+    <!-- P1: a draft purchase order of Retail's from Brightline for ZIRET_WH, and one of Biziwork Services' from its own
         supplier, which Retail's users never reach -->
     <mantle.order.OrderHeader orderId="BOSS_PUR_PO_A" organizationPartyId="ORG_ZIZI_RETAIL" orderName="Brightline restock" statusId="OrderOpen"
             entryDate="2026-11-02 00:00:00" currencyUomId="USD" grandTotal="250"/>
@@ -182,7 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
             requiredByDate="2026-11-20 00:00:00"/>
 
     <!-- P13: Retail's blanket agreement with Ziddleman for DEMO_1_1 (100 units, $1,000.00, 5% tolerance, $9.00 a unit),
-        active at its approved revision 1, so AgreementDetail releases from it; a sourcing template of Retail's; and Ziziwork
+        active at its approved revision 1, so AgreementDetail releases from it; a sourcing template of Retail's; and Biziwork
         Services' draft agreement with its own supplier (another organization's, for the access checks) -->
     <mantle.party.agreement.Agreement agreementId="BOSS_PUR_AGR_A" agreementTypeEnumId="AgrPurchase" statusId="AgmStActive"
             organizationPartyId="ORG_ZIZI_RETAIL" organizationRoleTypeId="OrgInternal" otherPartyId="ZiddlemanInc"

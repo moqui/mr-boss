@@ -6,7 +6,7 @@
 // blockers the close walk resolves, the fixed assets demo (asset classes, a forklift in service, a van to capitalize and a
 // printer without a cost) and the budgets demo (an approved and revised budget, its control policies and a purchase order
 // commitment). It is
-// not a Ziziwork organization, so the adoption does not reach Mantle's demo
+// not a Biziwork organization, so the adoption does not reach Mantle's demo
 // flows, which post for ORG_ZIZI_RETAIL (rolled up to ORG_ZIZI_CORP) directly. The Billing and Supplier apps' demo is for
 // ORG_ZIZI_RETAIL (portal(), demo/64AccountingPortal.xml), and the accounting setup demo is for BOSS_ACCT_NEWCO (setupDemo(),
 // demo/71AccountingSetup.xml).
@@ -1647,7 +1647,7 @@ function portal() {
         "mantle.public.PublicSite",
         {siteId},
         {
-            name: "Ziziwork customers and suppliers",
+            name: "Biziwork customers and suppliers",
             statusId: "PsiPublished",
             registrationModeEnumId: "PrmInvitation",
             locale: "en",

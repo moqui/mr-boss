@@ -1,10 +1,10 @@
 // Admin P11's "usable when" (impl-admin P11; design-admin §8 Connections and ConnectionDetail, §9 MailRelays and
 // MailRelayDetail, §15.3 "Relay scope", "Endpoint change" and "Settings ownership", its gateway half), as an acceptance walk
 // with artifact authorization on, through the screens and their transitions: MailRelays lists SYSTEM and not a mail
-// account's server, which opens on no path; Ziziwork Retail's integration administrator gives the demo payment gateway
+// account's server, which opens on no path; Biziwork Retail's integration administrator gives the demo payment gateway
 // (Mantle's Authorize.Net sandbox, AuthorizeNetDemo) its sign-in, then changes its address to the live one without the
 // key: the key is cleared, the connection is disabled, and a test sends no request; with the key entered again a test of
-// the new address passes and enables it; the administrator then permits the gateway for Ziziwork Services, and it is a
+// the new address passes and enables it; the administrator then permits the gateway for Biziwork Services, and it is a
 // choice in that organization's store's checkout settings (Commerce) and among Accounting's gateway providers, neither of
 // whose users can change its credentials; ending the permission takes the choice away without deleting the binding.
 //
@@ -207,7 +207,7 @@ feature(
 )
 
 feature(
-    "permitted for Ziziwork Services it is a choice in its store's checkout and in Accounting, whose users cannot change its credentials",
+    "permitted for Biziwork Services it is a choice in its store's checkout and in Accounting, whose users cannot change its credentials",
     {
         when() {
             const out = {}

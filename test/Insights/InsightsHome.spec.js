@@ -151,8 +151,8 @@ feature("Home's one render: the reader's scope, the first-use state, the suite p
     then({home}) {
         home.status == 200
         home.errors == []
-        home.output.includes("Scope: Ziziwork Retail")
-        !home.output.includes("Ziziwork Services")
+        home.output.includes("Scope: Biziwork Retail")
+        !home.output.includes("Biziwork Services")
         home.output.includes("Getting started")
         home.output.includes("Suite overview")
         home.output.includes("Needs attention")

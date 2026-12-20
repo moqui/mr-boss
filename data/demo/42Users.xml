@@ -176,7 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0024" userGroupId="BOSS_ACCOUNTING_GL" userId="BOSS_PRD_COST_GL" fromDate="2026-01-01 00:00:00"/>
     <!-- Warehouse (impl-warehouse P1): a user per capability of design-warehouse §1, each in the root user group
         BOSS_WAREHOUSE and their capability group, a reader with no other launcher (warehouse.read) and an administrator,
-        all agents of Ziziwork Retail, which owns ZIRET_WH and BOSS_WH_EAST (44Warehouse.xml) -->
+        all agents of Biziwork Retail, which owns ZIRET_WH and BOSS_WH_EAST (44Warehouse.xml) -->
     <mantle.party.Party partyId="BOSS_WH_RECEIVE" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_WH_RECEIVE" firstName="Warehouse" lastName="Receiving"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_WH_RECEIVE_ORG" relationshipTypeEnumId="PrtAgent"
@@ -377,10 +377,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0474" userGroupId="BOSS_WAREHOUSE" userId="BOSS_WH_ADMIN" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0494" userGroupId="BOSS_WAREHOUSE_ADMIN" userId="BOSS_WH_ADMIN" fromDate="2026-01-01 00:00:00"/>
     <!-- Manufacturing (impl-manufacturing P1): a user per capability of design-manufacturing §1.1, each in the root user group
-        BOSS_MANUFACTURING and their capability group, agents of Ziziwork Retail, which owns ZIRET_WH and its lines
+        BOSS_MANUFACTURING and their capability group, agents of Biziwork Retail, which owns ZIRET_WH and its lines
         (24Manufacturing.xml); manufacturing.read is a production reader with no other launcher. The plant display
         (manufacturing.display) is in BOSS_MANUFACTURING_DISPLAY alone, with nothing to open until WallDisplay (§7), and
-        manufacturing.services a reader of Ziziwork Services, whose plant Retail's users never reach (isolation). The operator
+        manufacturing.services a reader of Biziwork Services, whose plant Retail's users never reach (isolation). The operator
         has the assembly and coating skills (F18). -->
     <mantle.party.Party partyId="BOSS_MFG_READ" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_MFG_READ" firstName="Manufacturing" lastName="Reader"/>
@@ -595,10 +595,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0180" userGroupId="BOSS_MANUFACTURING_READ" userId="BOSS_MFG_COST_CLOSE" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0019" userGroupId="BOSS_ACCOUNTING_APPROVE" userId="BOSS_MFG_COST_CLOSE" fromDate="2026-01-01 00:00:00"/>
     <!-- Purchasing (impl-purchasing P1): a user per group of design-purchasing §1, each in the root user group BOSS_PURCHASING
-        and their capability group, agents of Ziziwork Retail (40Purchasing.xml); purchasing.read is a reader with
+        and their capability group, agents of Biziwork Retail (40Purchasing.xml); purchasing.read is a reader with
         no other launcher, purchasing.admin is in BOSS_PURCHASING_ADMIN alone, purchasing.buymatch a buyer who also matches
         bills (Accounting's BOSS_ACCOUNTING_MATCH), purchasing.buyreceive a buyer with Warehouse's receive group, and
-        purchasing.services a reader of Ziziwork Services, whose purchases and suppliers Retail's users never reach. The
+        purchasing.services a reader of Biziwork Services, whose purchases and suppliers Retail's users never reach. The
         buyer is the buyer of Brightline and Ziddleman (a dated PartyRelationship from the Buyer to the Supplier, §2). -->
     <mantle.party.Party partyId="BOSS_PUR_REQUESTER" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_PUR_REQUESTER" firstName="Purchasing" lastName="Requester"/>
@@ -717,11 +717,11 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.requirement.RequirementRequestItem requirementId="BOSS_PUR_REQ_A_01" requestId="BOSS_PUR_REQ_A"
             requestItemSeqId="01"/>
     <!-- Customer Service (impl-customer-service P1): a user per group of design-customer-service §1, each in the root user
-        group BOSS_CUSTOMER_SERVICE and their capability group, agents of Ziziwork Retail (16CustomerService.xml);
+        group BOSS_CUSTOMER_SERVICE and their capability group, agents of Biziwork Retail (16CustomerService.xml);
         customerservice.admin is in BOSS_CUSTOMER_SERVICE_ADMIN alone, customerservice.agentwh an agent who also holds
         Warehouse's receive and inspect groups (W, without the Warehouse launcher), customerservice.returnsar a return
         authorizer who also holds Accounting's BOSS_ACCOUNTING_AR (F), customerservice.read a service reader in the root user
-        group alone, with no other launcher, and customerservice.services an agent of Ziziwork Services, whose customers and
+        group alone, with no other launcher, and customerservice.services an agent of Biziwork Services, whose customers and
         orders Retail's users never reach. P15 adds the customer contacts. -->
     <mantle.party.Party partyId="BOSS_CS_AGENT" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_CS_AGENT" firstName="Service" lastName="Agent"/>
@@ -825,11 +825,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0088" userGroupId="BOSS_CUSTOMER_SERVICE" userId="BOSS_CS_SERVICES" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0093" userGroupId="BOSS_CUSTOMER_SERVICE_AGENT" userId="BOSS_CS_SERVICES" fromDate="2026-01-01 00:00:00"/>
     <!-- Commerce (impl-commerce P1): a user per group of design-commerce §1.1, each in BOSS_USERS, the root user group
-        BOSS_COMMERCE and their capability group, of Ziziwork Retail (POPC_DEFAULT's organization, 14CommerceStores.xml):
+        BOSS_COMMERCE and their capability group, of Biziwork Retail (POPC_DEFAULT's organization, 14CommerceStores.xml):
         commerce.manager, .merchandiser, .designer, .developer (theme developer), .publisher, .operator, .channel and
         .subscriptions; commerce.admin is in BOSS_COMMERCE_ADMIN alone; commerce.read a Commerce reader in the root user group
-        alone, with no other launcher; commerce.storestaff a store manager of Ziziwork Retail and Ziziwork Services whose
-        StoreStaff row (58CommerceSites.xml) limits them to POPC_DEFAULT; commerce.services Ziziwork Services' store
+        alone, with no other launcher; commerce.storestaff a store manager of Biziwork Retail and Biziwork Services whose
+        StoreStaff row (58CommerceSites.xml) limits them to POPC_DEFAULT; commerce.services Biziwork Services' store
         manager, whose BOSS_COM_DIGITAL Retail's users never reach. -->
     <mantle.party.Party partyId="BOSS_COM_MANAGER" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_COM_MANAGER" firstName="Commerce" lastName="Store manager"/>
@@ -952,9 +952,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0066" userGroupId="BOSS_COMMERCE" userId="BOSS_COM_SERVICES" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0073" userGroupId="BOSS_COMMERCE_MANAGER" userId="BOSS_COM_SERVICES" fromDate="2026-01-01 00:00:00"/>
     <!-- Admin (impl-admin P1): a user per group of design-admin §1.1, each in BOSS_USERS, the root user group BOSS_ADMIN and their
-        capability group, an agent of Ziziwork Retail only, none in ADMIN: admin.reader, .identity (the identity operator delegated
+        capability group, an agent of Biziwork Retail only, none in ADMIN: admin.reader, .identity (the identity operator delegated
         for ORG_ZIZI_RETAIL only), .access, .configure, .integrations, .operations, .data, .audit, .privacy and .backup;
-        admin.admin is in BOSS_ADMIN_ADMIN alone. shared.staff is a staff identity of both Ziziwork Retail and Ziziwork Services
+        admin.admin is in BOSS_ADMIN_ADMIN alone. shared.staff is a staff identity of both Biziwork Retail and Biziwork Services
         (design §15.3's delegated administration: a Retail operator manages its Retail membership, not the whole account), in
         BOSS_USERS alone. admin.delegate holds ADMIN_ACCESS_VIEW and the sealed ADMIN_ACCESS_MANAGE through a custom group,
         BOSS_ADMIN_DEMO_DELEGATE, and is not in the privileged BOSS_ADMIN_ACCESS (§15.3's escalation through grants: they cannot
@@ -1096,9 +1096,9 @@ along with this software (see the LICENSE.md file). If not, see
         member customerservice.admin is in BOSS_ADMIN_PRIVACY, which grants nothing until PrivacyServices (impl-admin §7) -->
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0056" userGroupId="BOSS_ADMIN_PRIVACY" userId="BOSS_CS_ADMIN" fromDate="2026-01-01 00:00:00"/>
     <!-- Insights (impl-insights P1): a user per group of design-insights §1.1, each in BOSS_USERS, the root user group BOSS_INSIGHTS
-        and their capability group, an agent of Ziziwork Retail, none in ADMIN: insights.reader, .author, .steward, .distributor and
+        and their capability group, an agent of Biziwork Retail, none in ADMIN: insights.reader, .author, .steward, .distributor and
         .flow; insights.admin is in BOSS_INSIGHTS_ADMIN alone. For design §13.3's two-organization and confidential-field scenarios:
-        insights.services reads for Ziziwork Services only, and insights.finance is a Retail reader with financial read
+        insights.services reads for Biziwork Services only, and insights.finance is a Retail reader with financial read
         (BOSS_ACCOUNTING_READ: ACCOUNTING_VIEW, PRODUCT_COST_VIEW, CUSTOMER_CREDIT_VIEW), which insights.reader lacks. -->
     <mantle.party.Party partyId="BOSS_INS_READER" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_INS_READER" firstName="Insights" lastName="Reader"/>
@@ -1191,7 +1191,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_ADM_ACCESS_DEMO_DELEGATE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <!-- Insights P4 (impl-insights P4, the catalog's "usable when"): Insights readers who are also an owner's readers, so the catalog
         shows them the owners' entries: insights.servicemanager, a Customer Service manager (its Reports area), and insights.warehouse,
-        a Warehouse user (its Reports area by route); agents of Ziziwork Retail, none in ADMIN. -->
+        a Warehouse user (its Reports area by route); agents of Biziwork Retail, none in ADMIN. -->
     <mantle.party.Party partyId="BOSS_INS_SVC_MANAGER" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_INS_SVC_MANAGER" firstName="Insights" lastName="Service manager"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_INS_SVC_MANAGER_ORG" relationshipTypeEnumId="PrtAgent"
@@ -1218,13 +1218,13 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Insights P7 (impl-insights P7; design-insights §7.1, §13.3 "Owner equivalence"): the mail addresses of the Insights demo
         users a scheduled report is delivered to: the Retail agents read the same rows as the distributor (owner-equivalent); the
         Services reader does not and is refused -->
-    <moqui.security.UserAccount userId="BOSS_INS_READER" emailAddress="insights.reader@ziziwork.example"/>
-    <moqui.security.UserAccount userId="BOSS_INS_AUTHOR" emailAddress="insights.author@ziziwork.example"/>
-    <moqui.security.UserAccount userId="BOSS_INS_STEWARD" emailAddress="insights.steward@ziziwork.example"/>
-    <moqui.security.UserAccount userId="BOSS_INS_DISTRIBUTOR" emailAddress="insights.distributor@ziziwork.example"/>
-    <moqui.security.UserAccount userId="BOSS_INS_FLOW" emailAddress="insights.flow@ziziwork.example"/>
-    <moqui.security.UserAccount userId="BOSS_INS_SERVICES" emailAddress="insights.services@ziziwork.example"/>
-    <moqui.security.UserAccount userId="BOSS_INS_FINANCE" emailAddress="insights.finance@ziziwork.example"/>
+    <moqui.security.UserAccount userId="BOSS_INS_READER" emailAddress="insights.reader@biziwork.example"/>
+    <moqui.security.UserAccount userId="BOSS_INS_AUTHOR" emailAddress="insights.author@biziwork.example"/>
+    <moqui.security.UserAccount userId="BOSS_INS_STEWARD" emailAddress="insights.steward@biziwork.example"/>
+    <moqui.security.UserAccount userId="BOSS_INS_DISTRIBUTOR" emailAddress="insights.distributor@biziwork.example"/>
+    <moqui.security.UserAccount userId="BOSS_INS_FLOW" emailAddress="insights.flow@biziwork.example"/>
+    <moqui.security.UserAccount userId="BOSS_INS_SERVICES" emailAddress="insights.services@biziwork.example"/>
+    <moqui.security.UserAccount userId="BOSS_INS_FINANCE" emailAddress="insights.finance@biziwork.example"/>
     <!-- Every-organization access follows the protected application root grant. -->
     <mantle.party.Party partyId="BOSS_PPL_READER" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_PPL_READER" firstName="People" lastName="Directory reader"/>
@@ -1319,7 +1319,7 @@ along with this software (see the LICENSE.md file). If not, see
             currentPassword="16ac58bbfa332c1c55bd98b53e60720bfa90d394" passwordHashType="SHA" locale="en_US" currencyUomId="USD"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0400" userGroupId="BOSS_USERS" userId="BOSS_PPL_ADMIN" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0217" userGroupId="BOSS_PEOPLE_ADMIN" userId="BOSS_PPL_ADMIN" fromDate="2026-01-01 00:00:00"/>
-    <!-- People P29: people.analyst, an Insights author of Ziziwork Retail with People's Insights bundle (BOSS_PEOPLE_INSIGHTS: People's
+    <!-- People P29: people.analyst, an Insights author of Biziwork Retail with People's Insights bundle (BOSS_PEOPLE_INSIGHTS: People's
         datasets, Retail's rows), who opens the People workforce dashboard, schedules the monthly headcount report and copies the
         qualification alert (a personal schedule is emailed, so the account has an address); no People group, so no People screen -->
     <mantle.party.Party partyId="BOSS_PPL_ANALYST" partyTypeEnumId="PtyPerson"/>
@@ -1327,7 +1327,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_PPL_ANALYST_ORG" relationshipTypeEnumId="PrtAgent"
             fromPartyId="BOSS_PPL_ANALYST" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgInternal" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserAccount userId="BOSS_PPL_ANALYST" username="people.analyst"
-            userFullName="People Analyst" partyId="BOSS_PPL_ANALYST" emailAddress="people.analyst@ziziwork.example"
+            userFullName="People Analyst" partyId="BOSS_PPL_ANALYST" emailAddress="people.analyst@biziwork.example"
             currentPassword="16ac58bbfa332c1c55bd98b53e60720bfa90d394" passwordHashType="SHA" locale="en_US" currencyUomId="USD"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0401" userGroupId="BOSS_USERS" userId="BOSS_PPL_ANALYST" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0109" userGroupId="BOSS_INSIGHTS" userId="BOSS_PPL_ANALYST" fromDate="2026-01-01 00:00:00"/>
@@ -1335,8 +1335,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0112" userGroupId="BOSS_INSIGHTS_AUTHOR" userId="BOSS_PPL_ANALYST" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0221" userGroupId="BOSS_PEOPLE_INSIGHTS" userId="BOSS_PPL_ANALYST" fromDate="2026-01-01 00:00:00"/>
     <!-- Maintenance (impl-maintenance P1): a user per group of design-maintenance §1.1, each in BOSS_USERS, none in ADMIN, each an
-        agent of Ziziwork Services (the organization whose facilities and equipment the Maintenance demo keeps) but maint.retail, a
-        planner of Ziziwork Retail only, for the isolation checks, and maint.admin, of Services and Retail. The ordinary users are in
+        agent of Biziwork Services (the organization whose facilities and equipment the Maintenance demo keeps) but maint.retail, a
+        planner of Biziwork Retail only, for the isolation checks, and maint.admin, of Services and Retail. The ordinary users are in
         the root user group BOSS_MAINTENANCE and their capability group; maint.requester is in BOSS_MAINTENANCE_REQUEST alone, which
         opens no Maintenance root (a requester reports from Commons, P4); maint.admin is in BOSS_MAINTENANCE_ADMIN alone. The
         technicians are agents, not demo employees: People's skills, capacity and qualifications join them in P8. -->
@@ -1470,11 +1470,11 @@ along with this software (see the LICENSE.md file). If not, see
             currentPassword="16ac58bbfa332c1c55bd98b53e60720bfa90d394" passwordHashType="SHA" locale="en_US" currencyUomId="USD"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0387" userGroupId="BOSS_USERS" userId="BOSS_MNT_ADMIN" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0133" userGroupId="BOSS_MAINTENANCE_ADMIN" userId="BOSS_MNT_ADMIN" fromDate="2026-01-01 00:00:00"/>
-    <!-- Sales (impl-sales P1): a user per group of design-sales §1.1, each in BOSS_USERS, none in ADMIN, each an agent of Ziziwork
-        Retail (the organization whose orders the Sales demo keeps) but sales.rep3, a representative of Ziziwork Sales only, the
+    <!-- Sales (impl-sales P1): a user per group of design-sales §1.1, each in BOSS_USERS, none in ADMIN, each an agent of Biziwork
+        Retail (the organization whose orders the Sales demo keeps) but sales.rep3, a representative of Biziwork Sales only, the
         second demo organization and the storeless seller (impl-sales F72), for the isolation checks, and sales.manager2 and
         sales.admin, of both. The ordinary users are in the root user group BOSS_SALES and their capability group; sales.admin is
-        in BOSS_SALES_ADMIN alone. P2 puts the representatives in two teams of Retail and sales.rep3 in one of Ziziwork Sales. -->
+        in BOSS_SALES_ADMIN alone. P2 puts the representatives in two teams of Retail and sales.rep3 in one of Biziwork Sales. -->
     <mantle.party.Party partyId="BOSS_SAL_REP" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_SAL_REP" firstName="Sales" lastName="Representative"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_SAL_REP_ORG" relationshipTypeEnumId="PrtAgent"
@@ -1546,11 +1546,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0288" userGroupId="BOSS_SALES" userId="BOSS_SAL_READER" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0298" userGroupId="BOSS_SALES_READ" userId="BOSS_SAL_READER" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_SAL_REP3" partyTypeEnumId="PtyPerson"/>
-    <mantle.party.Person partyId="BOSS_SAL_REP3" firstName="Sales" lastName="Representative of Ziziwork Sales"/>
+    <mantle.party.Person partyId="BOSS_SAL_REP3" firstName="Sales" lastName="Representative of Biziwork Sales"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_SAL_REP3_ORG" relationshipTypeEnumId="PrtAgent"
             fromPartyId="BOSS_SAL_REP3" toPartyId="ORG_ZIZI_SALES" toRoleTypeId="OrgInternal" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserAccount userId="BOSS_SAL_REP3" username="sales.rep3"
-            userFullName="Sales Representative of Ziziwork Sales" partyId="BOSS_SAL_REP3"
+            userFullName="Sales Representative of Biziwork Sales" partyId="BOSS_SAL_REP3"
             currentPassword="16ac58bbfa332c1c55bd98b53e60720bfa90d394" passwordHashType="SHA" locale="en_US" currencyUomId="USD"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0446" userGroupId="BOSS_USERS" userId="BOSS_SAL_REP3" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0291" userGroupId="BOSS_SALES" userId="BOSS_SAL_REP3" fromDate="2026-01-01 00:00:00"/>

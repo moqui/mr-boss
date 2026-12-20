@@ -14,10 +14,10 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <entity-facade-xml type="demo">
     <!-- Commerce's demo after the users (impl-commerce P1): the store-limited staff member's StoreStaff row on POPC_DEFAULT
-        (commerce.storestaff, of Ziziwork Retail and Ziziwork Services, works only that store), and the two PASS sites the
+        (commerce.storestaff, of Biziwork Retail and Biziwork Services, works only that store), and the two PASS sites the
         demo service makes, disabled until published, each with Account, Billing and Support mounts: ZIZI_SHOP
-        (shop.zizi.localhost) for POPC_DEFAULT's Ziziwork Retail and ZIZI_DIGITAL (digital.zizi.localhost) for BOSS_COM_DIGITAL's
-        Ziziwork Services. Shop P1 adds their Shop mounts. -->
+        (shop.zizi.localhost) for POPC_DEFAULT's Biziwork Retail and ZIZI_DIGITAL (digital.zizi.localhost) for BOSS_COM_DIGITAL's
+        Biziwork Services. Shop P1 adds their Shop mounts. -->
     <!-- The demo steps run in separate transactions and set the store's reminder list.
         Run them before the staff assignment takes a lock on that same store. -->
     <ironstone.commerce.DemoServices.load-CommerceDemo/>

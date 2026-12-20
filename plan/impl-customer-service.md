@@ -451,7 +451,7 @@ were made in the Oct 28 design sweep. The Support app's are made when P0 closes:
   OrderDetail) and a customer once Customer360 is built (F77).
 - Demo: `BossCustomerServiceDemoData.xml` (the warranted, serialized thermostat `BOSS_CS_THERMOSTAT` with its
   `BOSS_CS_WARRANTY_12` PftWarranty feature and serials CS-THERMO-1001/1002, the stocked filter `BOSS_CS_FILTER`, both
-  Retail's at ZIRET_WH; Ziziwork Services' customer `BOSS_CS_CUST_OTHER` and open order `BOSS_CS_SO_OTHER`) and
+  Retail's at ZIRET_WH; Biziwork Services' customer `BOSS_CS_CUST_OTHER` and open order `BOSS_CS_SO_OTHER`) and
   `BossZCustomerServiceDemoData.xml`, which runs `ironstone.customerservice.DemoServices.load#CustomerServiceDemo`
   (`Demo.js`, each order in its own transaction, F76): `BOSS_CS_SO_DELIVERED` to CustJqp (paid by check, the payment posted to Undeposited Receipts 112000000 so
   Retail's cash account 111100000 keeps the balances Mantle's AccountingActivities checks; shipped,
@@ -459,7 +459,7 @@ were made in the Oct 28 design sweep. The Support app's are made when P0 closes:
   `BOSS_CS_SO_PICK` to JoeDist (approved and reserved, awaiting pick) and `BOSS_CS_SO_PACKED` to JoeDist (packed).
   BossUsersDemoData's `customerservice.*` users: agent, manager, orderdesk, returns, knowledge, admin (in
   `BOSS_CUSTOMER_SERVICE_ADMIN` alone), agentwh (with `BOSS_WAREHOUSE_RECEIVE` and `_INSPECT`, no Warehouse launcher),
-  returnsar (with `BOSS_ACCOUNTING_AR`), read (the root user group alone) and services (Ziziwork Services' agent).
+  returnsar (with `BOSS_ACCOUNTING_AR`), read (the root user group alone) and services (Biziwork Services' agent).
 - Specs: `test/CustomerService/CustomerServiceSpecLib.js` (ids, users, `shell`, `page`, `routeFixtures`) and
   `CustomerServiceAccess` (8 features, about 3 s: the context and its refusals, a Projects client's among them; the menu,
   providers and launcher per group; Home's one qvt render; the capabilities per group; customer scope in choices and the
@@ -1280,7 +1280,7 @@ later, §4 Nov 5).
   - **F115** SavedReplies sits under Settings, whose area denies the agent (BOSS_CS_SETTINGS), so it is the manager's and
     administrator's; an agent makes personal replies in Comms TextBlocks (one library, D24) and uses them on CaseDetail. Opening
     the page to agents needs an ALWAYS authz on a child of a denied area, for the lead.
-  - **F116** The service-wide group is the root user group, which spans organizations (Ziziwork Services' agent is in it); a
+  - **F116** The service-wide group is the root user group, which spans organizations (Biziwork Services' agent is in it); a
     global reply keeps to its organization by SavedReply's organization in Customer Service, while Comms TextBlocks lists it to
     every member. The administrator, in BOSS_CUSTOMER_SERVICE_ADMIN alone, cannot share a reply with the root group (Comms requires
     the author to be a member).
@@ -1306,7 +1306,7 @@ visibility of shared blocks, and the acceptance walk (its four features are the 
   message and wrote the case's RequestCommEvent: the two waited until the statement timeout (SupportReplies failed about one run in
   three after 60 s). The retry reads the message; the case's lock serializes retries.
 - R4 (medium, F116) A service-wide reply shared with BOSS_CUSTOMER_SERVICE was listed by Comms TextBlocks and Compose to every
-  organization's Customer Service users (Retail's "Filters ship soon" to Ziziwork Services' agent). It is now shared with the
+  organization's Customer Service users (Retail's "Filters ship soon" to Biziwork Services' agent). It is now shared with the
   organization's group `SVO_<organization>` (`UgtServiceOrganization`), which sync#ServiceTeamGroup keeps with the members of all
   the organization's teams, and is that organization's (save#SavedReplyAction sets and checks it). A Customer Service user on no
   team (order desk, returns, knowledge, the administrator) no longer sees service-wide replies.
@@ -2204,12 +2204,12 @@ CX-ORDER-CHANGE. On Accounting P10 and P17 and Warehouse P11 and P12.
   - **F150** An entity file's seed data loads in file order, so the proposal's seeds failed in `OrderChangeEntities.xml`
     (RequestType and OrderContentType not loaded yet) and the whole file was skipped; the file is
     `SupportOrderChangeEntities.xml`, after them, its seeds in an entity's `seed-data` (not an extend-entity's).
-  - **F151** Ziziwork's organizations have no PartyAcctgPreference of their own and inherit ORG_ZIZI_CORP's
+  - **F151** Biziwork's organizations have no PartyAcctgPreference of their own and inherit ORG_ZIZI_CORP's
     (find#PartyAcctgPreference): a demo row for ORG_ZIZI_RETAIL replaced the inherited one (WarehousePacking's
     kitCostFromComponents failed), so the sales flag is read through find#PartyAcctgPreference and set on ORG_ZIZI_CORP.
   - **F152** Retail finalizes its pack invoice at pack (no D3 flag), so the demo packed order's change is BILLING_CONFLICT
     when filed; the walk's reopen is its own order, packed while the company finalizes at ship. The demo order becomes
-    reopenable when Accounting turns salesInvoiceFinalizedAtShip on for Ziziwork, which also changes Mantle's flows that run
+    reopenable when Accounting turns salesInvoiceFinalizedAtShip on for Biziwork, which also changes Mantle's flows that run
     with the BOSS demo; for the lead.
   - **F153** pack#Shipment completes a fully packed order part (OrderCompleted), and hold#Order refuses a completed order:
     save and apply accept a completed order, refuse only what shipped, and reopen the package (back to Approved) before the
@@ -2243,7 +2243,7 @@ not sent twice (send#OrderStoreEmail skips a type already sent), subscriptions f
 reserves only the unreserved remainder, the drop-ship rule answers a line already on a purchase order; the high-priority
 notice repeats and an EDI order records its next 855, which an applied change warrants); F151 and F55 (the flag on
 ORG_ZIZI_CORP merges into its demo preference and is read through find#PartyAcctgPreference, so Retail keeps the
-inherited kitCostFromComponents; no Mantle or BOSS spec asserts a Ziziwork sales order's revision moving on a note, file
+inherited kitCostFromComponents; no Mantle or BOSS spec asserts a Biziwork sales order's revision moving on a note, file
 or status); permissions by kind, FORBIDDEN for the commercial kinds, the Credit hold kept, the topic handlers at the
 message's revision, the customer's cancel only under customerImmediateCancel on an order not approved with nothing
 reserved, picked, shipped or invoiced; the walk restores salesInvoiceFinalizedAtShip and customerImmediateCancel in
@@ -3245,7 +3245,7 @@ scanner with type, signature and size), BOSS's Invite to support and ServiceDefa
   error. The others keep a list's condition outside its form-list or request data in a text, as the other apps' do.
 - **Design §10 "unauthorized actions and standalone use"**, `test/acceptance/CustomerService/CustomerServiceAccessWalk.spec.js`
   (7 features, about 35 s with its start), with artifact authorization on, on PurchasingAccessWalk's pattern. Each side,
-  Retail and Ziziwork Services, keeps its demo case, customer and order, and the walk adds an internal note with a secret
+  Retail and Biziwork Services, keeps its demo case, customer and order, and the walk adds an internal note with a secret
   text to each side's case, and Retail's thermostat a standard cost and a supplier price with odd amounts. Then:
   - every Customer Service demo user (the W agent and the F authorizer included) and Services' agent open Customer Service
     and none of eight other roots;
@@ -3523,7 +3523,7 @@ is written there too.
 | F70 | P0: the audit log works on any entity (crates/moqui-entity/src/entity/field_rw.rs:318-360); changing DbFormField's key would break its options, attributes and FormResponseAnswer | P7 framework (about 100-200 lines plus specs): non-key `fromDate` and `thruDate` on DbFormField, DbFormFieldOption and the dependency entity, key fields audit-logged, an as-of date read by `db_form_node`, `assemble_dynamic`, `getFormNode` (tools_host.rs:620-628) and `get#FormResponse` (the response's date), drafts excluded; the delete-and-recreate `update#DbFormField` retired for dated rows |
 | F71 | P0: `dynamic-options depends-on` works in qvt, html and tui, and per row in a non-multi editable form-list, whose tui row forms are the twin; in a qvt `multi="true"` list `dependsOn` is not suffixed `_N` (ScreenQvt.js:272 vs :322), not verified | P5 and P7: no new framework element; the condition rows are a non-multi editable form-list with dependent operator and value options, typed values checked on the server. CS-FORM-ELEMENTS reduces to F69 |
 | F72 | P0: Dev AIDE presence (components/dev/dev-aide/src/notify.rs:114-170) is an in-memory per-node map broadcast to fixed groups and not cleared on close, so it does not generalize; the notification WebSocket's `notws/collab.rs` has per-document members tied to the socket (join with an access check, leave on close, cluster topic), bound to Yjs and wiki pages (crates/moqui-collab/src/lib.rs:445) | Who is viewing costs about 200-300 lines of Rust on collab's pattern plus a qvt component: decided in §4 (Nov 5) |
-| F73 | P0: ORG_ACME and ORG_BLUTH have no owner; CustJqp and JoeDist are owned by ORG_ZIZI_RETAIL. BossWarehouseDemoData.xml has entity rows to CustJqp that Warehouse's walks rely on (BOSS_WH_SO*, BOSS_WH_RETURN, BOSS_WH_RMA, serials SCN-1001 to 1003); Accounting's Demo.js makes returns and invoices for BOSS_ACCT_ORG. Nothing makes a delivered serialized sale, a PftWarranty feature or a paid Ziziwork sales order | P1: a demo loader on Demo.js's pattern with its own IDs, the Warehouse rows untouched: a serialized product with PftWarranty sold, delivered, invoiced and paid; an order awaiting pick; a packed order; for CustJqp and JoeDist |
+| F73 | P0: ORG_ACME and ORG_BLUTH have no owner; CustJqp and JoeDist are owned by ORG_ZIZI_RETAIL. BossWarehouseDemoData.xml has entity rows to CustJqp that Warehouse's walks rely on (BOSS_WH_SO*, BOSS_WH_RETURN, BOSS_WH_RMA, serials SCN-1001 to 1003); Accounting's Demo.js makes returns and invoices for BOSS_ACCT_ORG. Nothing makes a delivered serialized sale, a PftWarranty feature or a paid Biziwork sales order | P1: a demo loader on Demo.js's pattern with its own IDs, the Warehouse rows untouched: a serialized product with PftWarranty sold, delivered, invoiced and paid; an order awaiting pick; a packed order; for CustJqp and JoeDist |
 | F74 | P1: `Party.ownerPartyId` defaults to `_NA_`, so ORG_ACME and ORG_BLUTH are shared parties, not unowned as F73 read them; ORG_ACME is a shared customer in every organization's scope, as ZiddlemanInc is Purchasing's shared supplier | Kept; CustomerServiceAccess checks both organizations serve it. P3: Customer360 of a shared customer lists only the user's organizations' orders, cases, returns and invoices |
 | F75 | P1: adding `customerservice` took a row of the client deny pattern past `artifactName`'s 255 characters | Split into two rows; the next package added there needs the same check |
 | F76 | P1: a data file loads in one transaction, so a demo service that commits each record on its own cannot see its own file's rows | The service call is in a later-loading `BossZCustomerServiceDemoData.xml` |
@@ -3566,7 +3566,7 @@ is written there too.
 | F113 | P12 review: an operation key reused after a feedback batch committed but before the key was recorded answers AlreadyReviewed per item, not the first result; redaction from up to 200 orders, returns and invoices can over-redact a short numeric ID, which the author sees in the preview; the ArticleFeedback list shows page titles to authors and managers without the per-page wiki check | Kept: the same window as the other batches; the preview; the organization's own articles |
 | F114 | P5: Compose's text-block picker inserts text in the browser and cannot preview or run a reply's case actions, so CaseReplyAction is CaseDetail's Saved reply tab, offering the same text blocks by Comms' rule, the text editable before the apply. Design CaseDetail and SavedReplies changed. | See P5 |
 | F115 | P5: SavedReplies sits under Settings, whose area denies the agent (BOSS_CS_SETTINGS), so it is the manager's and administrator's; an agent makes personal replies in Comms TextBlocks (one library, D24) and uses them on CaseDetail. Opening the page to agents needs an ALWAYS authz on a child of a denied area, for the lead. | See P5 |
-| F116 | P5: The service-wide group is the root user group, which spans organizations (Ziziwork Services' agent is in it); a global reply keeps to its organization by SavedReply's organization in Customer Service, while Comms TextBlocks lists it to every member. The administrator, in BOSS_CUSTOMER_SERVICE_ADMIN alone, cannot share a reply with the root group (Comms requires the author to be a member). | See P5 |
+| F116 | P5: The service-wide group is the root user group, which spans organizations (Biziwork Services' agent is in it); a global reply keeps to its organization by SavedReply's organization in Customer Service, while Comms TextBlocks lists it to every member. The administrator, in BOSS_CUSTOMER_SERVICE_ADMIN alone, cannot share a reply with the root group (Comms requires the author to be a member). | See P5 |
 | F117 | P5: An agent's own Preferences hours are a personal series on no calendar, which business time does not read, and store#WorkingHours does not let an administrator keep a person's schedule calendar (WORKING_HOURS_EDIT checks the party's owner, `_NA_` for a person): a participation names an organization's or team's calendar for the agent's hours (F112). | See P5 |
 | F118 | P5: BusinessTime's `calendarOf` says `configured` only when its window holds working time, so "in hours now" reads the week ahead to tell a schedule with hours on other days from one with none. | See P5 |
 | F119 | P5: A team's group is `SVT_<team>` of type `UgtServiceTeam`, found by the team's id with no new record; the demo's data names it and BossZ fills it. | See P5 |
@@ -3601,8 +3601,8 @@ is written there too.
 | F148 | P9: Under the default flag an immediate response is processed by Mantle at approval, as the acting user; the credit memo's Incoming to Approved transition needs `INVOICE_APPROVE` (StatusFlowTransition.userPermissionId), so an authorizer without it failed the whole authorization. Not a fresh-organization effect: any organization at the default flag hits it (review R1: an immediate credit or refund there also needs `INVOICE_APPROVE`, else it waits for receipt). The same transition runs in Mantle's own receipt at delivery (`respond#ReturnItems` as the receiving user) — for the lead. | See P9 |
 | F149 | P9: F22 changes an existing Mantle service's behaviour (not a refusal): `cancel#Return` now cancels its unreceived return shipment; the compatibility specs pass. | See P9 |
 | F150 | P10: An entity file's seed data loads in file order, so the proposal's seeds failed in `OrderChangeEntities.xml` (RequestType and OrderContentType not loaded yet) and the whole file was skipped; the file is `SupportOrderChangeEntities.xml`, after them, its seeds in an entity's `seed-data` (not an extend-entity's). | See P10 |
-| F151 | P10: Ziziwork's organizations have no PartyAcctgPreference of their own and inherit ORG_ZIZI_CORP's (find#PartyAcctgPreference): a demo row for ORG_ZIZI_RETAIL replaced the inherited one (WarehousePacking's kitCostFromComponents failed), so the sales flag is read through find#PartyAcctgPreference and set on ORG_ZIZI_CORP. | See P10 |
-| F152 | P10: Retail finalizes its pack invoice at pack (no D3 flag), so the demo packed order's change is BILLING_CONFLICT when filed; the walk's reopen is its own order, packed while the company finalizes at ship. The demo order becomes reopenable when Accounting turns salesInvoiceFinalizedAtShip on for Ziziwork, which also changes Mantle's flows that run with the BOSS demo; for the lead. | See P10 |
+| F151 | P10: Biziwork's organizations have no PartyAcctgPreference of their own and inherit ORG_ZIZI_CORP's (find#PartyAcctgPreference): a demo row for ORG_ZIZI_RETAIL replaced the inherited one (WarehousePacking's kitCostFromComponents failed), so the sales flag is read through find#PartyAcctgPreference and set on ORG_ZIZI_CORP. | See P10 |
+| F152 | P10: Retail finalizes its pack invoice at pack (no D3 flag), so the demo packed order's change is BILLING_CONFLICT when filed; the walk's reopen is its own order, packed while the company finalizes at ship. The demo order becomes reopenable when Accounting turns salesInvoiceFinalizedAtShip on for Biziwork, which also changes Mantle's flows that run with the BOSS demo; for the lead. | See P10 |
 | F153 | P10: pack#Shipment completes a fully packed order part (OrderCompleted), and hold#Order refuses a completed order: save and apply accept a completed order, refuse only what shipped, and reopen the package (back to Approved) before the Change hold. | See P10 |
 | F154 | P10: Mantle reserves at placement by default (AsResAutoPlaced, an ad hoc asset when out of stock), so customerImmediateCancel's "nothing reserved" holds only for an order part that reserves at approval; the condition stays as designed. | See P10 |
 | F155 | P10: The stock put back after a reduced packed line is Warehouse's: cancel#OrderItem flags putBackQuantity and Warehouse's reverse#Pick (SHIPMENT_PICK, which the order desk lacks) moves it, as design §4's receiving sides say; apply does not call reverse#Pick. | See P10 |

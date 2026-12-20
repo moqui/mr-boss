@@ -161,7 +161,7 @@ feature("identities: listed per account; add one with a signature cleaned of scr
         shown.errors == ""
         !shown.broken
         shown.output.includes("John Doe &lt;john.doe@moqui.org&gt;") || shown.output.includes("John Doe <john.doe@moqui.org>")
-        shown.output.includes("Ziziwork Support")
+        shown.output.includes("Biziwork Support")
         shown.output.includes("Add an identity")
         bad.errors.includes("Enter the address to send as")
         added.errors == ""
@@ -478,7 +478,7 @@ feature("joe.developer changes none of john.doe's settings; he sees the shared t
     when() {
         login("joe.developer")
         const identities = render("Comms/Settings/Identities", {})
-        const changeSupport = settings("Identities/storeIdentity", { emailIdentityId: "BOSS_DEMO_MAIL_S_IDENT", emailAddress: "support@ziziwork.example", displayName: "Joe's support" })
+        const changeSupport = settings("Identities/storeIdentity", { emailIdentityId: "BOSS_DEMO_MAIL_S_IDENT", emailAddress: "support@biziwork.example", displayName: "Joe's support" })
         const ruleChange = rules("saveRule", { emailRuleId: "BOSS_DEMO_MAIL_R_RECEIPTS", ruleName: "Mine" })
         const blocks = render("Comms/Settings/TextBlocks", {})
         const shareAdmin = settings("TextBlocks/storeTextBlock", { title: "Mine", userGroupId: "ADMIN" })
@@ -488,7 +488,7 @@ feature("joe.developer changes none of john.doe's settings; he sees the shared t
     },
     then({ identities, changeSupport, ruleChange, blocks, shareAdmin, receipts, support }) {
         identities.errors == ""
-        identities.output.includes("Ziziwork Support")
+        identities.output.includes("Biziwork Support")
         identities.output.includes("managed by its owner")
         !identities.output.includes("john.doe@moqui.org")
         changeSupport.errors.includes("You may not change")
@@ -498,6 +498,6 @@ feature("joe.developer changes none of john.doe's settings; he sees the shared t
         !blocks.output.includes("Directions to the office")
         shareAdmin.errors.includes("You are not in user group")
         receipts.ruleName == "Receipts"
-        support.displayName == "Ziziwork Support"
+        support.displayName == "Biziwork Support"
     },
 })

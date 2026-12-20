@@ -1,6 +1,6 @@
 // Customer Service returns (impl-customer-service P9; ReturnServices, Returns.js; the policy, eligibility and authorization rules
 // are Mantle's, tested in mr-mantle test/order/ReturnPolicies): the Returns list limited to the user's organizations and
-// customers (Ziziwork Services' agent sees none of Retail's) and closed to the service reader; NewReturn's returnable lines of the
+// customers (Biziwork Services' agent sees none of Retail's) and closed to the service reader; NewReturn's returnable lines of the
 // delivered demo order with the policy preview; a return entered for Joe Q Public through submit#CustomerReturn under Retail's
 // policy; the batch of authorizations with a result per return (one authorized, a forged one Forbidden); the §2 audience on
 // ReturnDetail (credit amounts and settlement for the borrowed F capability only, receipt for W only); Home's Returns awaiting

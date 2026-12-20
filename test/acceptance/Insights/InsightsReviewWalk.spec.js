@@ -1,7 +1,7 @@
 // Insights' review walk (impl-insights P12; design-insights §13.3 "Reader versus author/steward/distributor" and "Two
 // organizations and confidential fields", §8 Verification): with artifact authorization on, a user of each Insights group with
-// no other launcher (insights.reader, .author, .steward, .distributor, .flow, .admin, .finance of Ziziwork Retail, and the
-// Ziziwork Services reader) is refused another organization's rows, and costs where they hold no PRODUCT_COST_VIEW, through
+// no other launcher (insights.reader, .author, .steward, .distributor, .flow, .admin, .finance of Biziwork Retail, and the
+// Biziwork Services reader) is refused another organization's rows, and costs where they hold no PRODUCT_COST_VIEW, through
 // every surface Insights has: Explore and its value suggestions, the engine's direct query and aggregates, exports, dashboards
 // and their embeds, Home, drill and the record contexts, schedules and alerts, the palette and saved reports, flow maps, Assist
 // and the MCP tools, and Insights' services called directly. Two attacks the build closed are walked again: a steward's dataset
@@ -245,7 +245,7 @@ feature("Assist answers from the same scoped query as the page; another organiza
                 Object.assign({datasetId: salesId, aggregate: "cardinality", measureField: "orderId", groupBy: "vendorPartyId"}, range)
             )
             if (typed.available && Array.from(typed.rows || []).some(row => String(row.label).includes("Services")))
-                problems.push(`${user}'s typed answer names Ziziwork Services`)
+                problems.push(`${user}'s typed answer names Biziwork Services`)
         }
         const services = attempt(users.services, A + "run#PanelQuery", suitePanel)
         return {problems, services}

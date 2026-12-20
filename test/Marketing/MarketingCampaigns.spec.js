@@ -26,7 +26,7 @@ feature(
         then({detail, other}) {
             detail.status == 200 && detail.errors.length == 0
             detail.output.includes("Spring garden launch")
-            detail.output.includes("Ziziwork Retail")
+            detail.output.includes("Biziwork Retail")
             detail.output.includes("revision 1")
             detail.output.includes("In progress")
             // the one primary action of a campaign in progress, for its author

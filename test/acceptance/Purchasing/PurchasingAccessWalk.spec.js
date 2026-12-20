@@ -1,6 +1,6 @@
 // The Purchasing access and isolation walk (design-purchasing §14.4 "Closed period, unauthorized action and standalone use",
 // crosscut §6 standalone operation, impl-purchasing P17), an acceptance test with artifact authorization on. Each side,
-// Ziziwork Retail and Ziziwork Services, gets its own records marked with a secret text and an odd amount: a placed purchase
+// Biziwork Retail and Biziwork Services, gets its own records marked with a secret text and an odd amount: a placed purchase
 // order with its expected receipt, a purchase request, an RFQ with a requested quote, an agreement, a bill, a supplier return,
 // an organization-scoped supplier price and (Retail) a product standard cost. Then:
 // - each Purchasing user (Retail's demo users of each group, Services' reader and the walk's standalone buyer) opens

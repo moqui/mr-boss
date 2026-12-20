@@ -1,5 +1,5 @@
 // Jobs, job runs and notification topics in Admin (impl-admin P14; design-admin §10 Jobs, JobDetail, JobRuns, JobRunDetail,
-// Topics and TopicDetail, §15.3 "Monitor reuse"): JobRunDetail's one qvt render, as Ziziwork Retail's operations operator,
+// Topics and TopicDetail, §15.3 "Monitor reuse"): JobRunDetail's one qvt render, as Biziwork Retail's operations operator,
 // shows a run of the framework's send job that ended without an error as ended with failed items, with the failed message as
 // an item that opens its own page, the run's trace id with no link into Monitor (the operator holds no System grant) and no
 // message text; Jobs', JobDetail's, JobRuns', Topics' and TopicDetail's one qvt render each tell a registered job and topic

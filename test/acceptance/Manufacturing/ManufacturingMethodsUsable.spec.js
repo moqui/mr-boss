@@ -1,4 +1,4 @@
-// Manufacturing P2's methods (impl-manufacturing P2 "usable when"), as the demo method engineer and approver of Ziziwork
+// Manufacturing P2's methods (impl-manufacturing P2 "usable when"), as the demo method engineer and approver of Biziwork
 // Retail with artifact authorization enabled, through the calls the Manufacturing screens make: the access check, then the
 // Mantle verb or the shared method screens' layer with the Manufacturing context. A routing from two operation templates, one
 // with a published instruction; a BOM of DEMO_1_1 consuming at the second operation; the engineer's release refused and

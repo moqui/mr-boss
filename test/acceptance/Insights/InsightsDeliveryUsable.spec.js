@@ -1,6 +1,6 @@
 // Insights P7's "usable when" (impl-insights P7; design-insights §7.1, §7.3 and §13.3 "Owner equivalence", "Independent retry",
 // "Lifecycle during rendering" and "Legacy schedule boundary"; impl-admin's Offboarding, its schedules half), server side through
-// the screens on the demo data, with artifact authorization on: a distributor of Ziziwork Retail schedules the shipped weekly
+// the screens on the demo data, with artifact authorization on: a distributor of Biziwork Retail schedules the shipped weekly
 // digest to two Retail colleagues, each of whom gets a message of their own, and the ORG_ZIZI_SERVICES reader is refused with the
 // reason; one failed delivery is retried alone; disabling the distributor in Admin pauses the schedule, which waits in
 // LifecycleDetail for a new owner, is refused to one who may not deliver to a group, and is delivered again only once a second
@@ -69,7 +69,7 @@ const scheduleById = screenScheduledId =>
     )
 const schedulesOf = userId =>
     list("moqui.report.ReportSchedule", {reportOwnerUserId: userId}).map(row => scheduleById(row.screenScheduledId))
-// a distributor of Ziziwork Retail: an agent of the organization in the Insights root and distributor groups, with an address
+// a distributor of Biziwork Retail: an agent of the organization in the Insights root and distributor groups, with an address
 function distributor(person, lastName) {
     make("mantle.party.Party", {partyId: person.userId, partyTypeEnumId: "PtyPerson"})
     make("mantle.party.Person", {partyId: person.userId, firstName: "Insights", lastName})
@@ -86,7 +86,7 @@ function distributor(person, lastName) {
         username: person.username,
         userFullName: "Insights " + lastName,
         partyId: person.userId,
-        emailAddress: person.username + "@ziziwork.example",
+        emailAddress: person.username + "@biziwork.example",
         // the demo users' password, so the walk signs in as them
         currentPassword: "16ac58bbfa332c1c55bd98b53e60720bfa90d394",
         passwordHashType: "SHA",
@@ -145,7 +145,7 @@ spec({
                 .condition("emailTemplateId", "BOSS_INSIGHTS_REPORT")
                 .one()
             template.emailServerId = P + "MAIL"
-            template.fromAddress = "insights@ziziwork.example"
+            template.fromAddress = "insights@biziwork.example"
             template.update()
         })
     },
@@ -320,7 +320,7 @@ feature("each recipient gets a message of their own and reads their own delivery
         authorAttempts
     }) {
         sent.errors == ""
-        first == "insights.author@ziziwork.example,insights.reader@ziziwork.example"
+        first == "insights.author@biziwork.example,insights.reader@biziwork.example"
         shared == 0
         // two sent, nobody skipped, one render for the two (one locale)
         counts == "2,0,1"
@@ -333,7 +333,7 @@ feature("each recipient gets a message of their own and reads their own delivery
         ownerPage.errors == ""
         ownerPage.output.includes("Insights Reader") && ownerPage.output.includes("Failed") && ownerPage.output.includes("Retry")
         retried.errors == ""
-        second == "insights.reader@ziziwork.example"
+        second == "insights.reader@biziwork.example"
         readerState == "RptDlvSent"
         readerAttempts == 2
         authorAttempts == 1
@@ -453,7 +453,7 @@ feature("disabling the distributor in Admin pauses the schedule until a second d
         after == successor.userId + ",N,"
         sentAgain.errors == ""
         // the same two recipients, checked against the new owner's scope, each with their own message
-        delivered == "insights.author@ziziwork.example,insights.reader@ziziwork.example"
+        delivered == "insights.author@biziwork.example,insights.reader@biziwork.example"
     }
 })
 

@@ -141,7 +141,7 @@ feature(
             board.errors == []
             // BusinessContext and ShareDashboard (the owner, an author)
             board.output.includes("Organization")
-            board.output.includes("Ziziwork Retail")
+            board.output.includes("Biziwork Retail")
             board.output.includes("Share")
             // the fixed organization, never the forged one
             board.output.includes(ids.organizationId)

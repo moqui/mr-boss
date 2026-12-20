@@ -112,7 +112,7 @@ feature("Product360 under Commerce shows the product's publication in the user's
         result.errors == []
         result.output.includes("Demo Product One-One")
         result.output.includes("Publication in your stores")
-        result.output.includes("Ziziwork Retail Store")
+        result.output.includes("Biziwork Retail Store")
         result.output.includes("Public")
         !result.output.includes("Standard estimate")
         !result.output.includes("Costs")

@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.facility.FacilityLocation facilityId="ZIRET_WH" locationSeqId="0199" locationTypeEnumId="FltBulk"
             description="Retired bulk bay" areaId="01" aisleId="99" sequenceNum="199" thruDate="2026-06-30 00:00:00"/>
     <mantle.facility.Facility facilityId="BOSS_WH_ANNEX" facilityTypeEnumId="FcTpBuilding" ownerPartyId="ORG_ZIZI_RETAIL"
-            parentFacilityId="ZIRET_WH" facilityName="Ziziwork Retail Warehouse Annex"/>
+            parentFacilityId="ZIRET_WH" facilityName="Biziwork Retail Warehouse Annex"/>
     <mantle.product.asset.Asset assetId="BOSS_WH_FORKLIFT" assetTypeEnumId="AstTpEquipment" classEnumId="AsClsForklift"
             statusId="AstInUse" assetName="Forklift 2" facilityId="ZIRET_WH" locationSeqId="0601"
             ownerPartyId="ORG_ZIZI_RETAIL" hasQuantity="N" serialNumber="FL-2026-002" receivedDate="2026-03-01 00:00:00"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             comments="250-hour service"/>
 
     <mantle.facility.Facility facilityId="BOSS_WH_EAST" facilityTypeEnumId="FcTpWarehouse" ownerPartyId="ORG_ZIZI_RETAIL"
-            facilityName="Ziziwork Retail East Warehouse"/>
+            facilityName="Biziwork Retail East Warehouse"/>
     <mantle.facility.FacilityLocation facilityId="BOSS_WH_EAST" locationSeqId="E0101" locationTypeEnumId="FltPick"
             description="East pick 1" areaId="E1" aisleId="01" sequenceNum="1"/>
     <mantle.facility.FacilityLocation facilityId="BOSS_WH_EAST" locationSeqId="E0801" locationTypeEnumId="FltReceiving"
@@ -481,12 +481,12 @@ along with this software (see the LICENSE.md file). If not, see
         walk receives in two boxes (a unit rejected at the dock) into quarantine, inspected by Sealant check; and an
         approved supplier return of an expired lot of gaskets, three units an inspection disposed of as Return to supplier,
         its quarantined stock and the ShpTpPurchaseReturn shipment from ZIRET_WH, which the walk sends back and ships. The
-        RMA is of the Ziziwork Returns Center, a child organization of Retail (so Retail's warehouse users work it) that
+        RMA is of the Biziwork Returns Center, a child organization of Retail (so Retail's warehouse users work it) that
         settles its returns through Accounting on its own preference (D11, load#WarehouseReturnsDemo); Retail, on which
         Mantle's own return flows run, does not (impl-warehouse F321). -->
     <mantle.party.Party partyId="BOSS_WH_RETURNS" pseudoId="ZIRETURNS" partyTypeEnumId="PtyOrganization"
             ownerPartyId="BOSS_WH_RETURNS"/>
-    <mantle.party.Organization partyId="BOSS_WH_RETURNS" organizationName="Ziziwork Returns Center"/>
+    <mantle.party.Organization partyId="BOSS_WH_RETURNS" organizationName="Biziwork Returns Center"/>
     <mantle.party.PartyRole partyId="BOSS_WH_RETURNS" roleTypeId="OrgInternal"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_WH_RETURNS" relationshipTypeEnumId="PrtOrgRollup"
             fromPartyId="BOSS_WH_RETURNS" fromRoleTypeId="OrgInternal" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgInternal"

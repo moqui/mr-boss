@@ -180,7 +180,7 @@ feature("the reports keep to the Reports area and the user's stores; Cart recove
         recovery.csvText.includes("Carts opened")
         recovery.fileName.startsWith("CartRecovery-")
         promotions.rows.length == 0
-        promotions.filtersText.includes("Ziziwork Retail")
+        promotions.filtersText.includes("Biziwork Retail")
         definitions.every(definition => definition != null)
         definitions.map(definition => definition.type) == ["dataset", "dataset", "dashboard", "alert", "alert"]
         // the datasets' documents

@@ -90,7 +90,7 @@ feature("the record links' search offers a record by its id only to a user who m
 // such screen is its title alone: never the raw entity editor of the search's own links (Big-Reviews1 6.1)
 feature("Commons Search opens a hit's record in its app and links no hit to the raw entity editor", {
     when() {
-        const search = ec.screen.makeTest().rootScreen(webroot).renderMode("html").render("apps/Commons/Search", { q: "Ziziwork" }, null)
+        const search = ec.screen.makeTest().rootScreen(webroot).renderMode("html").render("apps/Commons/Search", { q: "Biziwork" }, null)
         ec.message.clearErrors()
         const output = String(search.output || "")
         return { status: search.status, output }

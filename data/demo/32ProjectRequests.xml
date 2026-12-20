@@ -18,10 +18,10 @@ along with this software (see the LICENSE.md file). If not, see
         Projects offers and triages, the public form), four requests made in the app (an accepted one on ACME with its work item,
         one to triage on ACME, one on IRON in progress with its work, one with no project), and through
         service/ironstone/projects/RequestDemoServices.xml load#ProjectRequestsDemo IRON's intake: its address on the Support account
-        (support+iron@ziziwork.example, the rule that makes requests), its public form (/r/BossDemoIronIntakeForm1), a request
+        (support+iron@biziwork.example, the rule that makes requests), its public form (/r/BossDemoIronIntakeForm1), a request
         that arrived by email through the rule and one sent through the form. -->
 
-    <!-- Ziziwork Services' intake: the types offered and triaged with no project, John Doe the default triage assignee; the form
+    <!-- Biziwork Services' intake: the types offered and triaged with no project, John Doe the default triage assignee; the form
         takes files and sends no confirmation (the demo's Support account has no real server) -->
     <mantle.work.effort.ProjectPolicy projectPolicyId="ZIZI_SERVICES_PROJECTS" organizationPartyId="ORG_ZIZI_SERVICES" fromDate="2026-01-01 00:00:00"
             intakeTypesOffered="RqtBugFix,RqtNewFeature,RqtSupport,RqtInformation,RqtProposal" intakeTypesTriaged="RqtBugFix,RqtNewFeature,RqtProposal"

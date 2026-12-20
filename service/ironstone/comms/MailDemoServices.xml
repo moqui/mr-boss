@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                 LABELS.forEach(([key, name], index) => store('moqui.basic.email.EmailLabel', {emailLabelId: 'BOSS_DEMO_MAIL_L_' + key, emailAccountId: ACCT,
                     labelName: name, sequenceNum: index + 1}))
                 store('moqui.basic.email.EmailIdentity', {emailIdentityId: 'BOSS_DEMO_MAIL_IDENT', emailAccountId: ACCT, emailAddress: ME, displayName: 'John Doe',
-                    signatureHtml: '<p>John Doe<br>Ziziwork Industries · (555) 010-0100</p>', signaturePlacementEnumId: 'EspBelowQuote', useForReplies: 'N', isDefault: 'Y'})
+                    signatureHtml: '<p>John Doe<br>Biziwork Industries · (555) 010-0100</p>', signaturePlacementEnumId: 'EspBelowQuote', useForReplies: 'N', isDefault: 'Y'})
 
                 // the messages: the demo's own ids, their labels and files again
                 const ids = []
@@ -105,17 +105,17 @@ along with this software (see the LICENSE.md file). If not, see
                 }
 
                 // a thread with Bob Acme: his order with a file, John's answer (Sent), Bob's question (unread)
-                mail('BOSS_DEMO_MAIL_ACME1', {emailFolderId: folder('INBOX'), subject: 'Quarterly order for the Ziziwork parts', fromAddress: 'bob.acme@test.com',
+                mail('BOSS_DEMO_MAIL_ACME1', {emailFolderId: folder('INBOX'), subject: 'Quarterly order for the Biziwork parts', fromAddress: 'bob.acme@test.com',
                     fromName: 'Bob Acme', messageDate: ago(26), isRead: 'Y', isAnswered: 'Y', hasAttachment: 'Y',
                     body: '<p>Hi John,</p><p>Attached is our purchase order for the next quarter: 400 of the standard widgets and 120 of the large ones, ' +
                         'delivered in two shipments.</p><p>Could you confirm the prices hold from last quarter?</p><p>Thanks,<br>Bob</p>'})
                 file('BOSS_DEMO_MAIL_ACME1', 'purchase-order-Q4.txt', 'text/plain', 'Purchase order Q4\n\n400 x Standard widget\n120 x Large widget\n\nTwo shipments, Nov and Dec.\n')
                 label('BOSS_DEMO_MAIL_ACME1', 'CLIENTS')
-                mail('BOSS_DEMO_MAIL_ACME2', {emailFolderId: folder('SENT'), statusId: 'ES_SENT', subject: 'Re: Quarterly order for the Ziziwork parts', fromAddress: ME,
+                mail('BOSS_DEMO_MAIL_ACME2', {emailFolderId: folder('SENT'), statusId: 'ES_SENT', subject: 'Re: Quarterly order for the Biziwork parts', fromAddress: ME,
                     fromName: 'John Doe', toAddresses: '"Bob Acme" <bob.acme@test.com>', messageDate: ago(25), sentDate: ago(25), isRead: 'Y',
                     rootEmailMessageId: 'BOSS_DEMO_MAIL_ACME1', parentEmailMessageId: 'BOSS_DEMO_MAIL_ACME1', inReplyTo: '<boss_demo_mail_acme1@demo.ironstone.example>',
                     body: '<p>Hi Bob,</p><p>Yes, the prices hold. I will send the confirmation with the delivery dates tomorrow.</p><p>John</p>'})
-                mail('BOSS_DEMO_MAIL_ACME3', {emailFolderId: folder('INBOX'), subject: 'Re: Quarterly order for the Ziziwork parts', fromAddress: 'bob.acme@test.com',
+                mail('BOSS_DEMO_MAIL_ACME3', {emailFolderId: folder('INBOX'), subject: 'Re: Quarterly order for the Biziwork parts', fromAddress: 'bob.acme@test.com',
                     fromName: 'Bob Acme', messageDate: ago(0.7), rootEmailMessageId: 'BOSS_DEMO_MAIL_ACME1', parentEmailMessageId: 'BOSS_DEMO_MAIL_ACME2',
                     inReplyTo: '<boss_demo_mail_acme2@demo.ironstone.example>',
                     body: '<p>Great, thanks John. One more thing: can the first shipment go out before the 15th?</p><p>Bob</p>' +
@@ -159,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                 label('BOSS_DEMO_MAIL_CONTRACT', 'FOLLOWUP')
                 mail('BOSS_DEMO_MAIL_DOMAIN', {emailFolderId: folder('INBOX'), subject: 'Reminder: your domain renews in 14 days', fromAddress: 'billing@registrar.example',
                     fromName: 'Registrar Billing', messageDate: ago(30), isRead: 'Y', snoozedThruDate: at(1, 8),
-                    bodyText: 'Your domain ziziwork.example renews in 14 days. The card on file will be charged USD 18.00.'})
+                    bodyText: 'Your domain biziwork.example renews in 14 days. The card on file will be charged USD 18.00.'})
                 mail('BOSS_DEMO_MAIL_LUNCH', {emailFolderId: folder('INBOX'), subject: 'Lunch on Friday?', fromAddress: 'sam.friend@mail.example', fromName: 'Sam Friend',
                     messageDate: ago(3), bodyText: 'Hey John,\n\nLunch on Friday at the usual place? 12:30 works for me.\n\nSam'})
                 mail('BOSS_DEMO_MAIL_INVOICE', {emailFolderId: folder('INBOX'), subject: 'Invoice INV-1042 is due on the 30th', fromAddress: 'billing@supplier.example',
@@ -255,8 +255,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>
             john.doe's (EX_JOHN_DOE) demo for the Comms mail settings, after load#MailDemo; only BOSS_DEMO_MAIL_* records and
             the BOSS_DEMO_OFFICE user group (loading again puts them back as they were):
-            - BOSS_DEMO_MAIL_SUPPORT, a shared account (support@ziziwork.example) that files every match, with its server
-              (imap and smtp.ziziwork.example, which do not exist, so nothing ever connects), six folders and an identity; its
+            - BOSS_DEMO_MAIL_SUPPORT, a shared account (support@biziwork.example) that files every match, with its server
+              (imap and smtp.biziwork.example, which do not exist, so nothing ever connects), six folders and an identity; its
               sign-in failed a day ago (the MailAccounts Fix); Joe Developer may read and send, Bob Developer read;
             - the rules of BOSS_DEMO_MAIL_ACCT: Receipts (to the Receipts folder, read), Newsletters (a label), a rule that is
               off, and a blocked sender;
@@ -278,20 +278,20 @@ along with this software (see the LICENSE.md file). If not, see
                 const store = (entityName, fields) => ec.service.sync().name('store#' + entityName).parameters(fields).call()
 
                 // the shared support account, whose sign-in failed
-                store('moqui.basic.email.EmailServer', {emailServerId: 'BOSS_DEMO_MAIL_SRV', storeHost: 'imap.ziziwork.example', storePort: '993',
-                    storeProtocol: 'imaps', smtpHost: 'smtp.ziziwork.example', smtpPort: '587', smtpStartTls: 'Y', smtpSsl: 'N', storeDelete: 'N',
-                    storeMarkSeen: 'N', storeSkipSeen: 'N', mailUsername: 'support@ziziwork.example', mailPassword: 'demo-not-a-password', authTypeEnumId: 'EatPassword'})
+                store('moqui.basic.email.EmailServer', {emailServerId: 'BOSS_DEMO_MAIL_SRV', storeHost: 'imap.biziwork.example', storePort: '993',
+                    storeProtocol: 'imaps', smtpHost: 'smtp.biziwork.example', smtpPort: '587', smtpStartTls: 'Y', smtpSsl: 'N', storeDelete: 'N',
+                    storeMarkSeen: 'N', storeSkipSeen: 'N', mailUsername: 'support@biziwork.example', mailPassword: 'demo-not-a-password', authTypeEnumId: 'EatPassword'})
                 store('moqui.basic.email.EmailAccount', {emailAccountId: SHARED, ownerUserId: 'EX_JOHN_DOE', accountKindEnumId: 'EakShared',
-                    emailServerId: 'BOSS_DEMO_MAIL_SRV', ownsEmailServer: 'Y', emailAddress: 'support@ziziwork.example', accountName: 'Support',
+                    emailServerId: 'BOSS_DEMO_MAIL_SRV', ownsEmailServer: 'Y', emailAddress: 'support@biziwork.example', accountName: 'Support',
                     recordFilingEnumId: 'ErfAllMatches', syncWindowDays: 365, statusId: 'EasAuthFailed', sequenceNum: 2})
                 store('moqui.basic.email.EmailAccountSync', {emailAccountId: SHARED, lastSyncDate: ago(26),
-                    lastSyncError: 'IMAP imap.ziziwork.example:993: Authentication failed: [AUTHENTICATIONFAILED] Invalid credentials (Failure)'})
+                    lastSyncError: 'IMAP imap.biziwork.example:993: Authentication failed: [AUTHENTICATIONFAILED] Invalid credentials (Failure)'})
                 const FOLDERS = [['INBOX', 'Inbox', 'EfkInbox', 'INBOX'], ['DRAFTS', 'Drafts', 'EfkDrafts', 'Drafts'], ['SENT', 'Sent', 'EfkSent', 'Sent'],
                     ['ARCHIVE', 'Archive', 'EfkArchive', 'Archive'], ['JUNK', 'Junk', 'EfkJunk', 'Junk'], ['TRASH', 'Trash', 'EfkTrash', 'Trash']]
                 FOLDERS.forEach(([key, name, kind, path], index) => store('moqui.basic.email.EmailFolder', {emailFolderId: 'BOSS_DEMO_MAIL_S_' + key,
                     emailAccountId: SHARED, folderName: name, folderPath: path, folderKindEnumId: kind, sequenceNum: index + 1, subscribed: 'Y'}))
-                store('moqui.basic.email.EmailIdentity', {emailIdentityId: 'BOSS_DEMO_MAIL_S_IDENT', emailAccountId: SHARED, emailAddress: 'support@ziziwork.example',
-                    displayName: 'Ziziwork Support', signatureHtml: '<p>Ziziwork Support · (555) 010-0199<br>Monday to Friday, 8 to 6</p>',
+                store('moqui.basic.email.EmailIdentity', {emailIdentityId: 'BOSS_DEMO_MAIL_S_IDENT', emailAccountId: SHARED, emailAddress: 'support@biziwork.example',
+                    displayName: 'Biziwork Support', signatureHtml: '<p>Biziwork Support · (555) 010-0199<br>Monday to Friday, 8 to 6</p>',
                     signaturePlacementEnumId: 'EspAboveQuote', useForReplies: 'Y', isDefault: 'Y'})
                 ec.entity.find('moqui.basic.email.EmailAccountUser').condition('emailAccountId', SHARED).deleteAll()
                 store('moqui.basic.email.EmailAccountUser', {emailAccountUserId: 'DEMO_SHARED_JD', emailAccountId: SHARED, userId: 'ORG_ZIZI_JD', fromDate: since, permissionEnumId: 'EapSend'})
@@ -319,7 +319,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // the automatic reply, written and off
                 store('moqui.basic.email.EmailOutOfOffice', {emailAccountId: 'BOSS_DEMO_MAIL_ACCT', disabled: 'Y', fromDate: null, thruDate: null,
                     subject: 'Away until Monday', replyOncePerDays: 4,
-                    bodyHtml: '<p>Thank you for your mail. I am out of the office until Monday and will answer then.</p><p>For anything urgent, please write to support@ziziwork.example.</p>',
+                    bodyHtml: '<p>Thank you for your mail. I am out of the office until Monday and will answer then.</p><p>For anything urgent, please write to support@biziwork.example.</p>',
                     internalBodyHtml: '<p>Out until Monday; call my mobile if it cannot wait.</p>'})
 
                 // text blocks: one personal, one shared with the office team

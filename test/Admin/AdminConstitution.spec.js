@@ -1,7 +1,7 @@
-// The Constitution in Admin (impl-admin P7; design-admin §7 Constitution, §15.3): Ziziwork Retail's delegate (admin.configure, the
+// The Constitution in Admin (impl-admin P7; design-admin §7 Constitution, §15.3): Biziwork Retail's delegate (admin.configure, the
 // configuration administrator, with ADMIN_SETTINGS_MANAGE and ORG_CONSTITUTION_EDIT, an agent of Retail) changes Retail's document
 // through Admin › Settings › Constitution, which saves Retail's own copy, and a second change made with the hash read before the
-// first is refused with the first kept; the delegate is refused Ziziwork Services' document and the instance's (the sealed
+// first is refused with the first kept; the delegate is refused Biziwork Services' document and the instance's (the sealed
 // ADMIN_CONSTITUTION_GLOBAL). A Retail member in no Admin group reads Retail's document as the Assist drawer's Rules pane does
 // (get#Constitution for the organization, impl-admin F46) and is refused the Admin screen. The administrator (MANTLE_ACTIVE_ORG,
 // an agent of Retail alone) changes Services' document with no active organization and is refused it with Retail active (impl-admin
@@ -141,7 +141,7 @@ feature("the Constitution screen shows the delegate Retail's own document, its e
         // the rules with their group and level, the groups, and the selected rule's application notes
         output.includes("Group and level") && output.includes("Add group") && output.includes("Equal standing and choice")
         output.includes("Application notes of C01") && output.includes("This rule has no application notes")
-        !output.includes("Ziziwork Services")
+        !output.includes("Biziwork Services")
     }
 })
 

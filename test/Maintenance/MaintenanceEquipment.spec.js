@@ -174,7 +174,7 @@ feature("the facility tree names no ancestor outside the scope; Facilities and F
         tree.facilityList.some(row => row.facilityId == leased && row.parentFacilityId.startsWith("hidden-") && row.parentName == "")
         tree.facilityList.some(row => row.hiddenAncestor && row.facilityName == "")
         !JSON.stringify(tree.facilityList).includes(ids.otherFacilityId)
-        !JSON.stringify(tree.facilityList).includes("Ziziwork Retail")
+        !JSON.stringify(tree.facilityList).includes("Biziwork Retail")
         top.facilityList.some(row => row.facilityId == ids.siteId && row.timeZoneText == "America/Chicago")
         !top.facilityList.some(row => row.facilityId == ids.buildingId)
         retail.facilityList.length == 0

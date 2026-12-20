@@ -27,7 +27,7 @@ const browser = (key, userId) => {
     })
     make("moqui.server.HttpSession", {sessionId: key + "_S", userId, visitId: key})
 }
-const sharedEmail = "shared.staff@ziziwork.example.com"
+const sharedEmail = "shared.staff@biziwork.example.com"
 const setEmail = emailAddress =>
     system(() => {
         const account = ec.entity.find("moqui.security.UserAccount").condition("userId", ids.sharedUserId).one()

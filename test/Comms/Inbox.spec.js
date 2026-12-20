@@ -402,7 +402,7 @@ feature("a message is linked to a record and taken off it, a task starts from a 
         !after.json.thread.linkList.some((link) => link.recordId == "BOSS_DEMO_REQUEST")
         created.json.url.startsWith("/qapps/Commons/QuickCreate?kind=task")
         created.json.url.includes("recordEntity=mantle.party.communication.CommunicationEvent")
-        created.json.url.includes("workEffortName=Quarterly%20order%20for%20the%20Ziziwork%20parts")
+        created.json.url.includes("workEffortName=Quarterly%20order%20for%20the%20Biziwork%20parts")
         internalCreated.json.url.includes("requestName=Can%20you%20review%20the%20onboarding%20guide%3F")
         internalCreated.json.url.includes("recordId=BOSS_DEMO_MAIL_IM1")
         card.json.card.partyId == "ORG_ACME_BA"
@@ -486,7 +486,7 @@ feature("the palette's Messages group finds threads and mailboxes, and MessageDe
         rows.some((row) => row.title == "Can you review the onboarding guide?" && row.url.includes("thread=internal%3ABOSS_DEMO_MAIL_IM1"))
         boxes.some((row) => row.title == "Office announcements" && row.url == "/qapps/Comms/Inbox?mailbox=BOSS_DEMO_MBX_OFFICE")
         detailErrors == ""
-        detail.includes("Quarterly order for the Ziziwork parts")
+        detail.includes("Quarterly order for the Biziwork parts")
         detail.includes("purchase-order-Q4.txt")
         detail.includes("Headers and source")
         internal.includes("Can you review the onboarding guide?")
@@ -511,7 +511,7 @@ feature("a message downloads as an .eml file, with its files", {
         eml.text.includes("multipart/alternative")
         eml.text.includes("IronStone Weekly")
         withFile.errors == ""
-        withFile.text.includes("Subject: Quarterly order for the Ziziwork parts")
+        withFile.text.includes("Subject: Quarterly order for the Biziwork parts")
         withFile.text.includes("purchase-order-Q4.txt")
     },
 })
@@ -541,7 +541,7 @@ feature("another user reaches none of john.doe's mail: threads, files, state cha
         v.internalThread.status == 200
         v.notMine.errors.includes("not found")
         v.detail.includes("Message not found")
-        !v.detail.includes("Quarterly order for the Ziziwork parts")
+        !v.detail.includes("Quarterly order for the Biziwork parts")
         one("moqui.basic.email.EmailMessage", { emailMessageId: "BOSS_DEMO_MAIL_ACME1" }).emailFolderId == "BOSS_DEMO_MAIL_F_INBOX"
     },
 })

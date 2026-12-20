@@ -52,8 +52,8 @@ feature("the route's token check: a current link tells the page the organization
         user == null
         news.valid
         news.routeContext.expired == false
-        news.routeContext.organizationName == "Ziziwork Retail & Wholesale"
-        news.routeContext.contactListName == "Ziziwork News"
+        news.routeContext.organizationName == "Biziwork Retail & Wholesale"
+        news.routeContext.contactListName == "Biziwork News"
         Object.keys(news.routeContext).sort() == ["contactListName", "expired", "organizationName"]
         ended.valid
         ended.routeContext.expired == true
@@ -75,9 +75,9 @@ feature("the page is its component in the public shell, and its state shows the 
         component.includes("BossUnsubscribe")
         state.status == 200
         state.json.valid
-        state.json.organizationName == "Ziziwork Retail & Wholesale"
+        state.json.organizationName == "Biziwork Retail & Wholesale"
         state.json.contactListId == LIST_NEWS
-        state.json.contactListName == "Ziziwork News"
+        state.json.contactListName == "Biziwork News"
         state.json.subscribed
         state.json.maskedAddress == "a***@example.com"
         state.json.listList.map((list) => list.contactListId).sort() == [LIST_EVENTS, LIST_NEWS, LIST_UPDATES].sort()

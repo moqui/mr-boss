@@ -97,7 +97,7 @@ function page(wikiSpaceId, pageName, pageText, wikiType, publish) {
     return written
 }
 function blog() {
-    space(BLOG_SPACE, "Garden blog", {publicBlogUrl: "https://shop.ziziwork.example/blog"})
+    space(BLOG_SPACE, "Garden blog", {publicBlogUrl: "https://shop.biziwork.example/blog"})
     if (!one("moqui.resource.wiki.WikiSpaceUser", {wikiSpaceId: BLOG_SPACE, userId: AUTHOR}))
         call("create#moqui.resource.wiki.WikiSpaceUser", {
             wikiSpaceId: BLOG_SPACE,
@@ -137,7 +137,7 @@ function blog() {
 function landingPage() {
     const sitePageId = "BOSS_MKT_PAGE_SPRING"
     if (one("mantle.public.PublicSitePage", {publicSitePageId: sitePageId})) return
-    space(PAGE_SPACE, "Landing pages of Ziziwork Retail")
+    space(PAGE_SPACE, "Landing pages of Biziwork Retail")
     if (!lib.rows("mantle.marketing.content.MarketingPageSpace", {organizationPartyId: ORG}).length)
         call("create#mantle.marketing.content.MarketingPageSpace", {
             marketingPageSpaceId: "BOSS_MKT_PAGE_SPACE",
@@ -152,7 +152,7 @@ function landingPage() {
         appMountId: "marketing",
         routePath: "spring-garden",
         title: "Spring in the garden",
-        seoTitle: "Spring in the garden at Ziziwork",
+        seoTitle: "Spring in the garden at Biziwork",
         seoDescription: "Seedlings, roses and tools for the new season, and the garden newsletter.",
         wikiPageId: written.wikiPageId,
         versionName: written.versionName,

@@ -81,7 +81,7 @@ In an [mr-moqui](https://github.com/moqui/mr-moqui#quick-start) checkout:
 ```
 
 Open `https://localhost:8443` and sign in as `john.doe` with the password `moqui`. The app list shows the BOSS apps.
-The demo data is a company, Ziziwork Industries, with its customers, suppliers, products, orders, mail and
+The demo data is a company, Biziwork Industries, with its customers, suppliers, products, orders, mail and
 projects. There is also a demo user for each role, such as `sales.rep`, `finance.ar` and `maint.tech`, with the same
 password, to see an app as that role does.
 

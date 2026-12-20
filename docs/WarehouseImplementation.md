@@ -60,7 +60,7 @@ Financial read requires Accounting's `ACCOUNTING_VIEW` (capability `financialRea
 stock operations without opening the general `/mantle` REST paths. Inspection, Counts and Picking (with the move group)
 deny `BOSS_WAREHOUSE` and allow their own groups (`BOSS_WH_<Area>`).
 
-Demo users (demo/42Users.xml, password `moqui`), agents of Ziziwork Retail: `warehouse.receive`, `.inspect`,
+Demo users (demo/42Users.xml, password `moqui`), agents of Biziwork Retail: `warehouse.receive`, `.inspect`,
 `.issue`, `.move`, `.count`, `.countreview`, `.adjust`, `.pick`, `.picksupervisor`, `.pack`, `.ship`, `.dispatch`,
 `.shippingmanager`, `.planner`, `.manager`, `.quality`, `.facility`, `.integration`, the reader `warehouse.read` (no other
 business launcher) and `warehouse.admin`.
@@ -909,7 +909,7 @@ settles (`settle#Return`); Warehouse never settles. The organization must settle
 (`AccountingPolicy.returnSettlementRequired`, D11): approval then only creates the return shipment, and Mantle's
 `receive#ReturnItems` refuses otherwise (RETURN_SETTLEMENT_OFF), and ReturnDetail and ReturnReceipt read
 `get#ReturnSettlementMode` and say why there is no Receive (impl-warehouse §5 asks about that path). The demo RMA is of the
-Ziziwork Returns Center (`BOSS_WH_RETURNS`, a child of ORG_ZIZI_RETAIL so Retail's warehouse users work it, its own preference
+Biziwork Returns Center (`BOSS_WH_RETURNS`, a child of ORG_ZIZI_RETAIL so Retail's warehouse users work it, its own preference
 with D11 on through `store#Preferences`); Retail itself, whose returns Mantle's own flows test, keeps D11 off (F326).
 Who does what in each app, as the user sees it, is in [screen/warehouse/Returns.md](screen/warehouse/Returns.md).
 

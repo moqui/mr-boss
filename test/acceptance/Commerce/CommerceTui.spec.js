@@ -93,7 +93,7 @@ feature("the twins show the demo's data: the store, its order and its categories
     },
     then({store, orders, categories}) {
         store.texts.some(text => text.includes(lib.ids.storeId))
-        store.texts.some(text => text.includes("Ziziwork Retail"))
+        store.texts.some(text => text.includes("Biziwork Retail"))
         orders.nodeErrors.length == 0
         orders.output.includes(lib.ids.storeOrderId)
         categories.nodeErrors.length == 0

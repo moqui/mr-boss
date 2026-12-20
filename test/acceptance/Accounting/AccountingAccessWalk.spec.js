@@ -675,7 +675,7 @@ feature("the P6–P20 finance records and an agreement open in no record panel f
             if (row) rows.push([entityName, row[keys[0]]])
         }
         rows.push(["mantle.party.agreement.Agreement", other.agreement])
-        // finance.read works in the demo organization; catalog.reader in a Ziziwork one, with no finance group
+        // finance.read works in the demo organization; catalog.reader in a Biziwork one, with no finance group
         for (const [user, organizationPartyId] of [["finance.read", ORG], ["catalog.reader", null]])
             lib.asUser(user, () => {
                 for (const [entityName, recordId] of rows) {

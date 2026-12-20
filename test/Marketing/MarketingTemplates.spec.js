@@ -22,7 +22,7 @@ feature("MessageTemplateDetail renders a published template's header, content, p
     then({detail}) {
         detail.status == 200 && detail.errors.length == 0
         detail.output.includes("Garden newsletter")
-        detail.output.includes("Ziziwork Retail") && detail.output.includes("Published")
+        detail.output.includes("Biziwork Retail") && detail.output.includes("Published")
         // the content in effect in the editor, its subject and declared variable
         detail.output.includes("Content in effect")
         detail.output.includes("Garden news for ${firstName}")

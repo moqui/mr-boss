@@ -1,5 +1,5 @@
 // Admin P9's "usable when" (impl-admin P9; design-admin §5 Capabilities and RowRules, §16 the access and grant review), as an
-// acceptance walk with artifact authorization on: Ziziwork Retail's access administrator (admin.access, not an instance
+// acceptance walk with artifact authorization on: Biziwork Retail's access administrator (admin.access, not an instance
 // administrator) creates a custom group, gives it the Warehouse reader bundle through Capabilities (the launcher with its
 // organization and private-contact row rules, and the catalog view, proposed in the matrix, previewed and applied at the
 // previewed revision), sees the row rules in RowRules, adds a Retail member who then holds the view and no stock change, and

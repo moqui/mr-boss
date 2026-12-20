@@ -1,5 +1,5 @@
 // Sign-in policy and identity providers in Admin (impl-admin P10; design-admin §6 SignInPolicy, IdentityProviders and
-// IdentityProviderDetail): SignInPolicy's one qvt render as Ziziwork Retail's access administrator (the rules the server runs
+// IdentityProviderDetail): SignInPolicy's one qvt render as Biziwork Retail's access administrator (the rules the server runs
 // with, the groups' sign-in rules and the review of a change, which names what it would do before anything is saved);
 // IdentityProviders' and IdentityProviderDetail's one qvt render each, the provider made, mapped, tested and enabled through
 // the screens' transitions by the integration administrator and the access administrator, each refused the other's part

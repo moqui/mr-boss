@@ -115,7 +115,7 @@ feature(
             open.output.includes('action="/i/' + token + '/createAccount"')
             stale.status == 200
             stale.output.includes("This invitation is no longer valid")
-            !stale.output.includes(address) && !stale.output.includes("Ziziwork") && !stale.output.includes("m-form")
+            !stale.output.includes(address) && !stale.output.includes("Biziwork") && !stale.output.includes("m-form")
         }
     }
 )

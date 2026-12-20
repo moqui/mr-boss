@@ -2,7 +2,7 @@
 // demo/42Users.xml), the demo users by group, a block run as a user with artifact authorization on or off, a call's
 // refusal message, a Commerce page render and the shell's menu and providers. Later phases add their ids and users here.
 const ids = {
-    // Ziziwork Retail's demo store and Ziziwork Services' digital store
+    // Biziwork Retail's demo store and Biziwork Services' digital store
     storeId: "POPC_DEFAULT",
     otherStoreId: "BOSS_COM_DIGITAL",
     // Accounting's store of its own demo organization (BOSS_ACCT_ORG), in no Commerce user's scope

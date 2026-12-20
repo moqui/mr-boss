@@ -1,11 +1,11 @@
 // Marketing P22's "usable when" (impl-marketing P22; design-marketing §16.3 scenario 7's SMS half, §5 Compose's SMS counter, §12
 // SendingProfiles' SMS readiness), as an acceptance scenario through the screens' transitions with artifact authorization on:
-// marketing.admin binds an SMS sending profile to one of Ziziwork Retail's messaging numbers; marketing.author makes a text send to
+// marketing.admin binds an SMS sending profile to one of Biziwork Retail's messaging numbers; marketing.author makes a text send to
 // the consenting members of a list of phone numbers, prepares it and asks for approval; marketing.approver sees its segment and cost
 // estimate on SendDetail and approves it; marketing.dispatch releases it and the dispatch hands each consenting member's text to the
 // framework's SMS sender (the provider here a closed local port: each hand-off reaches the framework and is retried, nothing leaves
 // the machine), the member with no consent never handed off; a member's STOP withdraws their consent and the next send leaves them
-// out; Ziziwork Services, with no messaging number, sees SMS not ready (a text send refused, no list of phone numbers offered in
+// out; Biziwork Services, with no messaging number, sees SMS not ready (a text send refused, no list of phone numbers offered in
 // NewSend) while its email send is made as before. The rules are Mantle's SmsSends and moqui-channels' tests; the renders
 // MarketingSends'.
 // Run: ./moq accept mr-boss --spec MarketingSmsScenario
@@ -82,7 +82,7 @@ function askedSend(sendName) {
         post("Sends/Compose/storeSendContent", {
             campaignSendId: sendId,
             expectedRevision: revision(sendId),
-            bodyText: "Hi ${firstName}, the spring sale starts Saturday at Ziziwork Retail.",
+            bodyText: "Hi ${firstName}, the spring sale starts Saturday at Biziwork Retail.",
             variablesText: "firstName | First name | friend"
         })
     )

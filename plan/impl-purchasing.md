@@ -395,10 +395,10 @@ makes the PO's shipment, links lines by a stored link, moves the cost to COGS an
   Commons, Projects and Warehouse links stand).
 - Demo: `BossPurchasingDemoData.xml` (ZiddlemanInc given the shared owner `_NA_` and an EmailOrder address, F43; the
   suppliers `BOSS_PUR_SUP_B` (Retail's, with an EmailOrder address), `_C` (shared), `_SERVICE`, `_PENDING` and `_BLOCKED`
-  (Retail's; P2 sets the last two's states), `_SVC_ORG` (Ziziwork Services'); the draft POs `BOSS_PUR_PO_A` (Retail) and
+  (Retail's; P2 sets the last two's states), `_SVC_ORG` (Biziwork Services'); the draft POs `BOSS_PUR_PO_A` (Retail) and
   `BOSS_PUR_PO_SVC` (Services)). BossUsersDemoData's `purchasing.*` users: requester, buyer, planner, approve, read,
   admin (in `BOSS_PURCHASING_ADMIN` alone), buymatch (with `BOSS_ACCOUNTING_MATCH`), buyreceive (with Warehouse's receive
-  group) and services (Ziziwork Services' reader); the buyer's Buyer-to-Supplier PartyRelationships (`PrtSupplier`) to
+  group) and services (Biziwork Services' reader); the buyer's Buyer-to-Supplier PartyRelationships (`PrtSupplier`) to
   Brightline and Ziddleman. The drop-ship supplier and its facility are P7's.
 - Specs: `test/Purchasing/PurchasingSpecLib.js` (ids, users, `shell`, `routeFixtures`) and `PurchasingAccess` (10: the
   context, the menu, providers and launcher per group, Home's one qvt render, the capabilities per group, supplier scope in choices and palette, the record check with the requester's own requests, a
@@ -2539,7 +2539,7 @@ price paths; the removed lines' record; compare's ranking, rates, units and pack
     PurchasingAgreements.xml` (Supplier360's Agreements tab).
   - Data: BossSetupData's PurchaseOrderApproval link opens AgreementDetail for an agreement's notice; BossPurchasingDemoData's
     `BOSS_PUR_AGR_A` (Retail's active blanket agreement with Ziddleman for DEMO_1_1: 100 units, $1,000.00, 5%, $9.00, a term),
-    `BOSS_PUR_AGR_TPL` (a template) and `BOSS_PUR_AGR_SVC` (Ziziwork Services' draft).
+    `BOSS_PUR_AGR_TPL` (a template) and `BOSS_PUR_AGR_SVC` (Biziwork Services' draft).
   - Specs: `PurchasingAgreements` (2: the list's views and withheld amounts with AgreementDetail's one html render; a release
     through AgreementDetail's transition at the agreement's price, in OrderDetail's Agreements; 0.8 s); PurchasingAccess gains
     a feature (the agreement's scope, change and release for the buyer, its record link; 21 features); `routeFixtures` lists
@@ -3290,7 +3290,7 @@ AccountingPayables (8). `moqui lint --screens`: no parse failure, nothing flagge
   in a text, as most Warehouse and Manufacturing screens do; ReturnAuthorization (a print) and PlanSchedule (a tab) are
   clean but left unmarked.
 - **Design §14.4 "unauthorized action and standalone use"**, `test/acceptance/Purchasing/PurchasingAccessWalk.spec.js` (7
-  features, about 60 s with its start), with artifact authorization on. Each side, Retail and Ziziwork Services, gets its
+  features, about 60 s with its start), with artifact authorization on. Each side, Retail and Biziwork Services, gets its
   own records marked with a secret text and an odd amount: a placed order with its expected receipt, a purchase request, an
   RFQ with a requested quote, an agreement, a bill, a supplier return and an organization-scoped supplier price, and Retail a
   standard cost of DEMO_1_1. Then:

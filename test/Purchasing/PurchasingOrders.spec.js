@@ -299,7 +299,7 @@ feature("Home counts the drafts and the approved orders not sent, and a buyer's 
 })
 
 // Big-Reviews1 6.3 (Easy-Wins D-10): Purchasing's call context, when Brightline or its contact rings: the buyer is shown Retail's
-// open order from Brightline (sent, not acknowledged) and not its draft; a user of Ziziwork Services sees none of Retail's
+// open order from Brightline (sent, not acknowledged) and not its draft; a user of Biziwork Services sees none of Retail's
 feature(
     "a supplier's call shows the buyer its open purchase orders, through a contact too, and nothing to another organization",
     {

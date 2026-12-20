@@ -142,13 +142,13 @@ feature("the project's Requests tab (ProjectDetail tab 6): IRON's requests only,
         !tab.broken
         tab.output.includes("Leave holidays out of the burndown")
         !tab.output.includes("The sign-in page is slow on phones")
-        tab.output.includes("support+iron@ziziwork.example")
+        tab.output.includes("support+iron@biziwork.example")
         tab.output.includes("/r/" + TOKEN)
         tab.output.includes("Rotate")
         // the team sees the requests, not the Intake box
         joeTab.errors == ""
         joeTab.output.includes("Leave holidays out of the burndown")
-        !joeTab.output.includes("support+iron@ziziwork.example")
+        !joeTab.output.includes("support+iron@biziwork.example")
         detail.errors == ""
     },
 })
@@ -347,7 +347,7 @@ feature("IntakeSettings: the types, the addresses and the public form; a plus ta
         page.errors == ""
         !page.broken
         page.output.includes("Request types")
-        page.output.includes("support+iron@ziziwork.example")
+        page.output.includes("support+iron@biziwork.example")
         page.output.includes("Public form")
         types.errors == ""
         setting.triaged == "RqtBugFix,RqtNewFeature,RqtProposal"

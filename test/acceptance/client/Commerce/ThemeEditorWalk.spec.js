@@ -23,7 +23,7 @@ const order = page =>
     )
 function openEditor(page) {
     page.goto("/qapps/Commerce/Website/Themes").status == 200
-    page.getByRole("link", {name: "Ziziwork Retail theme"}).first().click()
+    page.getByRole("link", {name: "Biziwork Retail theme"}).first().click()
     page.waitForURL(/ThemeDetail/)
     page.getByRole("link", {name: "Edit theme"}).click()
     page.waitForURL(/ThemeEditor/)
@@ -171,7 +171,7 @@ feature("a theme developer's script in a section is refused with its file and li
         const page = browser.newPage({user: "commerce.developer", viewport: {width: 1440, height: 1000}, timeout: 30})
         page.allowProblems(/userPhoto\?userId=|THEME_SOURCE_INVALID|422|Unprocessable/)
         page.goto("/qapps/Commerce/Website/Themes").status == 200
-        page.getByRole("link", {name: "Ziziwork Retail theme"}).first().click()
+        page.getByRole("link", {name: "Biziwork Retail theme"}).first().click()
         page.waitForURL(/ThemeDetail/)
         page.getByRole("link", {name: "Edit source"}).click()
         page.waitForURL(/TemplateEditor/)

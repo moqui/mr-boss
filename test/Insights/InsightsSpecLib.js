@@ -23,7 +23,7 @@ const ids = {
         "CalcGrid"
     ]
 }
-// The demo users of each group (each also in BOSS_INSIGHTS but the administrator), agents of Ziziwork Retail but the Services
+// The demo users of each group (each also in BOSS_INSIGHTS but the administrator), agents of Biziwork Retail but the Services
 // reader, none in ADMIN; the reader with financial read; a Projects client contact, a PASS public account and another app's
 // user; and an instance administrator (ADMIN).
 const users = {

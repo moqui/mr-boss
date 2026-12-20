@@ -1,7 +1,7 @@
 // Organizations in Admin (impl-admin P7; design-admin §7 Organizations and OrganizationDetail): OrganizationDetail's one qvt render
-// as Ziziwork Retail's configuration administrator (its profile and child organization, contacts, members counted for a user who
+// as Biziwork Retail's configuration administrator (its profile and child organization, contacts, members counted for a user who
 // is not an identity operator, registered defaults and its Constitution's source), and the organization scope of the screens and
-// the palette: the configuration administrator lists and finds Retail, never Ziziwork Services, whose detail is not available;
+// the palette: the configuration administrator lists and finds Retail, never Biziwork Services, whose detail is not available;
 // the administrative reader, without ADMIN_SETTINGS_VIEW, opens neither; a contact change is checked against the organization first
 // (Retail's child organization changed, Services' refused). Mantle's rules (parents, defaults, scope) are Mantle's
 // InternalOrganizations spec.
@@ -64,7 +64,7 @@ feature(
         then({status, output, errors}) {
             status == 200
             errors.length == 0
-            output.includes("Ziziwork Retail") && output.includes("Ziziwork Returns Center")
+            output.includes("Biziwork Retail") && output.includes("Biziwork Returns Center")
             output.includes("Contacts") && output.includes("Edit contacts")
             // View map of the primary address (design-crosscut §3.32)
             output.includes("1 Office Way") && output.includes("View map")
@@ -83,9 +83,9 @@ feature("the configuration administrator's organizations are Retail's, never Ser
             other: asUser(users.configure, () =>
                 page("Settings/OrganizationDetail", {organizationPartyId: ids.otherOrganizationId}, "html")
             ),
-            found: asUser(users.configure, () => palette("Ziziwork")),
+            found: asUser(users.configure, () => palette("Biziwork")),
             reader: asUser(users.reader, () => page("Settings/Organizations", {}, "html")),
-            readerFound: asUser(users.reader, () => palette("Ziziwork")),
+            readerFound: asUser(users.reader, () => palette("Biziwork")),
             contacts: asUser(users.configure, () =>
                 page(
                     "Settings/OrganizationDetail/storeContacts",
@@ -103,7 +103,7 @@ feature("the configuration administrator's organizations are Retail's, never Ser
         }
     },
     then({list, other, found, reader, readerFound, contacts, otherContacts}) {
-        list.errors.length == 0 && list.output.includes("Ziziwork Retail") && !list.output.includes("Ziziwork Services")
+        list.errors.length == 0 && list.output.includes("Biziwork Retail") && !list.output.includes("Biziwork Services")
         other.output.includes("Organization not available") && !other.output.includes("Edit contacts")
         found.includes(ids.organizationId) && !found.includes(ids.otherOrganizationId)
         reader.status != 200 || reader.errors.length > 0

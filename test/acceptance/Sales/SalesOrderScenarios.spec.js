@@ -1,6 +1,6 @@
 // Sales P11's "usable when" (impl-sales P11; design-sales §14.3 scenarios 4 and 7, their order halves; §6 Orders and OrderDetail's
 // sales-order context): an accepted net-terms quote of Retail waits in Awaiting approval and sales.approver approves it from
-// OrderDetail past the credit and Sales checks; Ziziwork Sales' storeless direct order (sales.rep3, Fabrikam) sends one confirmation at
+// OrderDetail past the credit and Sales checks; Biziwork Sales' storeless direct order (sales.rep3, Fabrikam) sends one confirmation at
 // its placement, none again at its approval, and its invoice carries the gateway's tax; a rep enters a direct order with no quote
 // through NewSalesOrder and OrderDetail and places it. Every step through the screens' transitions where one exists; the rules are
 // Mantle's SalesOrderApproval and StorelessOrderConfirmation.
@@ -164,7 +164,7 @@ feature("a storeless order's placement sends one confirmation and its invoice ca
         )
         drain()
         const atPlacement = confirmations(orderId)
-        // approved and invoiced by the instance administrator (Ziziwork Sales has no demo approver or biller)
+        // approved and invoiced by the instance administrator (Biziwork Sales has no demo approver or biller)
         asService(users.system, () => invoke("mantle.order.OrderServices.approve#Order", {orderId}))
         drain()
         const afterApproval = confirmations(orderId)

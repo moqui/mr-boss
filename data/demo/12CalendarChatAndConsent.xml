@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         is in it). Only BOSS_DEMO_CHAT_* rooms. -->
     <ironstone.comms.ChatDemoServices.load-ChatDemo/>
 
-    <!-- M11: Ziziwork Retail's lists (Ziziwork News, Events and workshops, Product updates), their members and the consent behind
+    <!-- M11: Biziwork Retail's lists (Biziwork News, Events and workshops, Product updates), their members and the consent behind
         them (given, withdrawn by the email link and by staff, waiting for an opt-in, an unsubscribe waiting for its
         confirmation), the October news sent to its members, and unsubscribe links with known demo tokens (BossDemoUnsubNews2026,
         BossDemoUnsubUpdates2026 with the code BossDemoVerify2026, the ended BossDemoUnsubExpired2026), so Comms Consent, the

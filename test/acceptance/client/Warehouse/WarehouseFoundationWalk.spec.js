@@ -1,4 +1,4 @@
-// Warehouse P1 in the live client: a reader of Ziziwork Retail opens Warehouse, chooses a facility, reads the queues,
+// Warehouse P1 in the live client: a reader of Biziwork Retail opens Warehouse, chooses a facility, reads the queues,
 // looks up a unit by its serial number and finds nothing of another organization's; the palette's record link opens the
 // lookup of a shipment; Home fits 390 px. The menus per group, the scope and the refusals are WarehouseShell and
 // WarehouseAccess.
@@ -27,9 +27,9 @@ feature("a reader chooses a facility, reads the queues and looks up their own un
         page.text().includes("Unavailable")
         page.text().includes("Nothing is assigned to you.")
         page.getByLabel("Facility", {exact: true}).click()
-        page.getByRole("option", {name: "Ziziwork Retail East Warehouse"}).first().click()
+        page.getByRole("option", {name: "Biziwork Retail East Warehouse"}).first().click()
         page.getByRole("button", {name: "Choose facility", exact: true}).click()
-        waitForText(page, "Operation queues at Ziziwork Retail East Warehouse")
+        waitForText(page, "Operation queues at Biziwork Retail East Warehouse")
         // the Code is a scan input (P5): Enter resolves it, one match looks it up, another organization's is no match
         page.getByLabel("Code", {exact: true}).click()
         page.keyboard.type("SCN-1003")
@@ -47,7 +47,7 @@ feature("a shipment's record link opens its lookup under Warehouse", {
         const page = pages["warehouse.read:1280"]
         page.goto("/qapps/Warehouse/Home?lookupType=shipment&lookupId=BOSS_WH_SHIP_TRANSFER").status == 200
         waitForText(page, "Shipment BOSS_WH_SHIP_TRANSFER")
-        page.text().includes("Ziziwork Retail Warehouse")
+        page.text().includes("Biziwork Retail Warehouse")
         page.goto("/qapps/Warehouse/Home?lookupType=shipment&lookupId=BOSS_WH_SHIP_OTHER").status == 200
         waitForText(page, "Nothing in your facilities matches BOSS_WH_SHIP_OTHER")
     }

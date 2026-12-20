@@ -118,7 +118,7 @@ feature(
             repSelected.includes("ZIRET_WH") && !repSelected.includes("BOSS_SAL_WH")
             reader.length == 0
             retailPolicy.defaultFacilityId == "ZIRET_WH"
-            salesPolicy.defaultFacilityId == "BOSS_SAL_WH" && salesPolicy.facilityName == "Ziziwork Sales Warehouse"
+            salesPolicy.defaultFacilityId == "BOSS_SAL_WH" && salesPolicy.facilityName == "Biziwork Sales Warehouse"
         }
     }
 )

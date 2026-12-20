@@ -70,7 +70,7 @@ spec({
     setupSpec() {
         login(users.system)
         removeSpecData()
-        // an Insights reader of Ziziwork Retail who is not a BOSS user: no grant of theirs opens Commons
+        // an Insights reader of Biziwork Retail who is not a BOSS user: no grant of theirs opens Commons
         system(() => {
             ec.service
                 .sync()

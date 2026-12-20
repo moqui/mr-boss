@@ -179,7 +179,7 @@ const demoRecords = {
     "Comms/Home": { text: "Needs reply" },
     "Comms/Settings/Index": { text: "Identities and signatures" },
     "Comms/Settings/MailAccounts/Account": { parameters: { emailAccountId: "BOSS_DEMO_MAIL_SUPPORT" } },
-    "Comms/Settings/Identities": { text: "Ziziwork Support" },
+    "Comms/Settings/Identities": { text: "Biziwork Support" },
     "Comms/Settings/OutOfOffice": { text: "Away until Monday" },
     "Comms/Settings/TextBlocks": { text: "Directions to the office" },
     // M11: the consent registry and one contact's consent (data/demo/12CalendarChatAndConsent.xml); the public page /u/<token> is
@@ -269,7 +269,7 @@ const demoRecords = {
     "Projects/Requests": { parameters: { list: "all" }, text: "users to a spreadsheet" },
     "Projects/Requests/List": { parameters: { list: "all" }, text: "Bring over the tickets of the old tracker" },
     "Projects/Requests/RequestDetail": { parameters: { requestId: "BOSS_DEMO_PREQ_ACME1" }, text: "RequestStatusBar" },
-    "Projects/Settings/Intake": { text: "support+iron@ziziwork.example" },
+    "Projects/Settings/Intake": { text: "support+iron@biziwork.example" },
     // Projects P3b1: the code screens on the code demo (service/ironstone/projects/CodeDemoServices.xml), a RepositoryDetail tab by its
     // header (the shell loads the tab after it); without git hosting in the build (codeText given) each says so instead
     "Projects/Code": { codeText: "acme-portal" },

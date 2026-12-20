@@ -1,5 +1,5 @@
 // Instance settings, localization and reference data in Admin (impl-admin P8; design-admin §7 InstanceSettings, Localization and
-// ReferenceData): InstanceSettings' one qvt render as Ziziwork Retail's configuration administrator (the instance preferences
+// ReferenceData): InstanceSettings' one qvt render as Biziwork Retail's configuration administrator (the instance preferences
 // with their values and sources, the deployment values with their restart effect); a preference and a translation changed
 // through the screens' transitions by the configuration administrator, who is not an instance administrator, an unregistered
 // key and a dropped placeholder refused with their reasons; the administrative reader, without ADMIN_SETTINGS_VIEW, opens
@@ -81,7 +81,7 @@ feature("the configuration administrator changes a preference and a translation;
             stored: asUser(users.configure, () =>
                 page(
                     "Settings/InstanceSettings/storePreference",
-                    {settingKey: "instance.displayName", value: "Ziziwork", reason: "Spec"},
+                    {settingKey: "instance.displayName", value: "Biziwork", reason: "Spec"},
                     "html"
                 )
             ),
@@ -141,7 +141,7 @@ feature("the configuration administrator changes a preference and a translation;
         directRows,
         keptRow
     }) {
-        stored.errors.length == 0 && name == "Ziziwork"
+        stored.errors.length == 0 && name == "Biziwork"
         // refused with its reason, nothing written
         unregistered.errors.length == 0 && unknownRows == 0
         droppedRow == null
@@ -149,7 +149,7 @@ feature("the configuration administrator changes a preference and a translation;
         list.errors.length == 0 && list.output.includes("ajustes abiertos") && list.output.includes("Change")
         reader.status != 200 || reader.errors.length > 0
         readerLocalization.status != 200 || readerLocalization.errors.length > 0
-        after == "Ziziwork"
+        after == "Biziwork"
         // nothing created and nothing deleted directly through Admin
         directRows == 0 && keptRow != null
     }

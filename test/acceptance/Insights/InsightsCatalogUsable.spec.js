@@ -99,7 +99,7 @@ feature("a Customer Service manager finds Service level compliance, pins it and 
         listed.output.includes("Service level compliance")
         listed.output.includes("Unpin")
         context.output.includes("Open Service level compliance")
-        context.output.includes("Ziziwork Retail")
+        context.output.includes("Biziwork Retail")
         opened.errors == ""
         opened.location.includes("/qapps/CustomerService/Reports/ServiceLevelCompliance")
         opened.location.includes("organizationPartyId=" + ids.organizationId)

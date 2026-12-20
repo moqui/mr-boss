@@ -8,7 +8,7 @@ const ids = {
     deliveredOrderId: "BOSS_CS_SO_DELIVERED",
     pickOrderId: "BOSS_CS_SO_PICK",
     packedOrderId: "BOSS_CS_SO_PACKED",
-    // Ziziwork Services' customer and order
+    // Biziwork Services' customer and order
     otherOrderId: "BOSS_CS_SO_OTHER",
     otherCustomerId: "BOSS_CS_CUST_OTHER",
     // Retail's customers (Mantle's), and a shared one (ORG_ACME, whose owner is the Party default _NA_)
@@ -22,7 +22,7 @@ const ids = {
     otherOrganizationId: "ORG_ZIZI_SERVICES",
     // P2: the queues, teams and cases (demo/16CustomerService.xml, made cases by load#CaseDemo): Joe Q Public's two open
     // cases (the thermostat one assigned to the agent), Joe's Distributing's waiting one, Joe's privacy request in the
-    // restricted Privacy queue, and Ziziwork Services' case
+    // restricted Privacy queue, and Biziwork Services' case
     supportQueueId: "BOSS_CS_Q_SUPPORT",
     privacyQueueId: "BOSS_CS_Q_PRIVACY",
     otherQueueId: "BOSS_CS_Q_SERVICES",

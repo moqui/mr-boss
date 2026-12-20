@@ -61,11 +61,11 @@ feature("insights.reader opens Home and sees ORG_ZIZI_RETAIL's orders and order 
     then({home}) {
         home.status == 200
         home.errors == ""
-        home.output.includes("Scope: Ziziwork Retail")
+        home.output.includes("Scope: Biziwork Retail")
         home.output.includes("Orders by currency")
         home.output.includes("Order value by currency")
         home.output.includes("USD")
-        !home.output.includes("Ziziwork Services")
+        !home.output.includes("Biziwork Services")
         home.output.includes("Nothing is waiting in the apps you use.")
         !home.output.includes("Draft orders")
         !home.output.includes("Receiving")

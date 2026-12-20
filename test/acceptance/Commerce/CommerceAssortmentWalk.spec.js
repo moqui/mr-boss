@@ -265,7 +265,7 @@ feature("a merchandiser without PRICE_EDIT sees the store's prices on Product360
     then({prices, change}) {
         opened(prices)
         prices.output.includes("16.99")
-        prices.output.includes("Ziziwork Retail Store")
+        prices.output.includes("Biziwork Retail Store")
         // New sales price is shown disabled with the access it needs, no dialog
         !prices.output.includes('id="NewSalesPriceDialog"')
         prices.output.includes('aria-label="New sales price: Needs price editing')
@@ -306,6 +306,6 @@ feature("each Merchandising screen opens for the merchandiser", {
     then({problems, category}) {
         problems.join("\n") == ""
         category.output.includes("Shown in")
-        category.output.includes("Ziziwork Retail Store")
+        category.output.includes("Biziwork Retail Store")
     }
 })

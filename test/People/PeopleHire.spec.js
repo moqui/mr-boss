@@ -47,7 +47,7 @@ feature(
                 byName: choice(users.hr, {choice: "hirePeople", term: "Kenji", organizationPartyId: ids.organizationId}),
                 found: choice(users.hr, {
                     choice: "hirePeople",
-                    term: "Kenji.Arakawa@ziziwork.example",
+                    term: "Kenji.Arakawa@biziwork.example",
                     organizationPartyId: ids.organizationId
                 }),
                 byId: choice(users.hr, {
@@ -58,7 +58,7 @@ feature(
                 }),
                 reader: choice(users.reader, {
                     choice: "hirePeople",
-                    term: "kenji.arakawa@ziziwork.example",
+                    term: "kenji.arakawa@biziwork.example",
                     organizationPartyId: ids.organizationId
                 }),
                 // the contractor: their contractor relationship with Retail is named

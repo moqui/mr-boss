@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <entity-facade-xml type="demo">
     <!-- IronStone Projects (design-projects.md; impl-projects.md P1), with its users in data/demo/42Users.xml: three projects
-        of Ziziwork Services with keys, their tasks numbered from 1 (the Project_<KEY> sequences start after the demo's numbers,
+        of Biziwork Services with keys, their tasks numbered from 1 (the Project_<KEY> sequences start after the demo's numbers,
         as create#Project and clone#Project start them). The dates are fixed, so
         no task of john.doe or Joe Developer has a due date, which would put it on their Today once past:
         - IRON, IronStone Projects, a product development project on the development flow, General: a tree of work items

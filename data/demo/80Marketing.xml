@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
         their blocks here. -->
 
     <!-- ===== Marketing P1: a user per group (impl-marketing P1; design-marketing §1.1) ===== -->
-    <!-- Each in BOSS_USERS, none in ADMIN, each an agent of Ziziwork Retail but marketing.author2, an author of Ziziwork Services
+    <!-- Each in BOSS_USERS, none in ADMIN, each an agent of Biziwork Retail but marketing.author2, an author of Biziwork Services
         only, for the isolation scenarios. The ordinary users are in the root user group BOSS_MARKETING and their capability group;
         marketing.admin is in BOSS_MARKETING_ADMIN alone. -->
     <mantle.party.Party partyId="BOSS_MKT_AUTHOR" partyTypeEnumId="PtyPerson"/>
@@ -342,24 +342,24 @@ along with this software (see the LICENSE.md file). If not, see
             emailServerId="BOSS_COM_DEMO_MAIL" emailAddress="bounces@bounce.retail.example" accountName="Retail bounces"
             statusId="EasActive" recordFilingEnumId="ErfLinkedOnly"/>
     <mantle.party.MessageSendingProfile messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL" profileName="Retail news"
-            channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="news@retail.example" fromName="Ziziwork Retail"
+            channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="news@retail.example" fromName="Biziwork Retail"
             replyToAddress="hello@retail.example" purposeEnumId="MtpPromotional" throttlePerHour="2000" quietFrom="21:00" quietThru="07:00"
             timeZone="America/Chicago" trackingPolicyEnumId="MtrConsented" bounceDomain="bounce.retail.example"
             fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
     <mantle.party.MessageSendingProfile messageSendingProfileId="BOSS_MKT_PROFILE_SERVICES" organizationPartyId="ORG_ZIZI_SERVICES" profileName="Services notices"
-            channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="hello@services.example" fromName="Ziziwork Services"
+            channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="hello@services.example" fromName="Biziwork Services"
             trackingPolicyEnumId="MtrNone" bounceDomain="bounce.services.example" fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
     <!-- ===== end of Marketing P6 ===== -->
 
     <!-- ===== Marketing P7: PASS Marketing, subscription and preferences (impl-marketing P7, F88) ===== -->
-    <!-- ZIZI_SHOP (Commerce's demo site, Ziziwork Retail's) gains the Marketing mount, and Retail's garden newsletter its public offer
+    <!-- ZIZI_SHOP (Commerce's demo site, Biziwork Retail's) gains the Marketing mount, and Retail's garden newsletter its public offer
         there, open from October, with the published Subscription confirmation (P6) as its confirmation message; the store
         announcements stay unoffered. Its PASS Subscribe page is shop.zizi.localhost/marketing once the site is published. -->
     <!-- Retail's transactional profile (P7 review): a subscription's verification is transactional and never goes from the promotional
         "Retail news" profile -->
     <mantle.party.MessageSendingProfile messageSendingProfileId="BOSS_MKT_PROFILE_RETAIL_NOTICES" organizationPartyId="ORG_ZIZI_RETAIL"
             profileName="Retail notices" channelEnumId="MdcEmail" emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="hello@retail.example"
-            fromName="Ziziwork Retail" purposeEnumId="MtpTransactional" trackingPolicyEnumId="MtrNone" bounceDomain="bounce.retail.example"
+            fromName="Biziwork Retail" purposeEnumId="MtpTransactional" trackingPolicyEnumId="MtrNone" bounceDomain="bounce.retail.example"
             fromDate="2026-10-01 09:00:00" createdByUserId="BOSS_MKT_ADMIN"/>
     <mantle.public.PublicSiteApp siteId="ZIZI_SHOP" appMountId="marketing" appCode="marketing" pathPrefix="/marketing" disabled="N"
             targetId="ORG_ZIZI_RETAIL"/>
@@ -738,7 +738,7 @@ along with this software (see the LICENSE.md file). If not, see
             vocabularyKindEnumId="MvkUtmMedium" vocabularyCode="email" label="Email" sequenceNum="2" fromDate="2026-10-01 00:00:00"/>
     <mantle.marketing.campaign.MarketingVocabulary marketingVocabularyId="BOSS_MKT_VOC_CNT_SPRING" organizationPartyId="ORG_ZIZI_RETAIL"
             vocabularyKindEnumId="MvkUtmContent" vocabularyCode="spring-garden" label="Spring garden" sequenceNum="1" fromDate="2026-10-01 00:00:00"/>
-    <mantle.marketing.campaign.MarketingPolicy marketingPolicyId="BOSS_MKT_POLICY_RETAIL" visitorKeys="Y" trackingDomains="ziziwork.example"/>
+    <mantle.marketing.campaign.MarketingPolicy marketingPolicyId="BOSS_MKT_POLICY_RETAIL" visitorKeys="Y" trackingDomains="biziwork.example"/>
     <mantle.marketing.tracking.TrackingCode trackingCodeId="BOSS_MKT_TRK_POSTER" marketingCampaignId="BOSS_MKT_CMP_SPRING"
             organizationPartyId="ORG_ZIZI_RETAIL" siteId="ZIZI_SHOP" publicCode="SpringQr2026" description="Spring garden poster (QR code)"
             destinationKindEnumId="TdkSitePage" publicSitePageId="BOSS_MKT_PAGE_SPRING" utmSource="poster" utmMedium="qr" utmContent="spring-garden"
@@ -750,7 +750,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== end of Marketing P15 ===== -->
 
     <!-- ===== Marketing P16: events and registration setup (impl-marketing P16; design-marketing §9 Events, RegistrationSetup) ===== -->
-    <!-- Two events of Ziziwork Retail, both organized by Marketing Events manager and linked to the spring campaign, each offered on
+    <!-- Two events of Biziwork Retail, both organized by Marketing Events manager and linked to the spring campaign, each offered on
         ZIZI_SHOP's Marketing mount (its Event page opens once the demo site is published): the spring planting webinar, free and online
         (its video call link made by ironstone.marketing.DemoServices.load#EventDemo), 100 seats with a waitlist; and the rose pruning
         workshop at the garden centre, twelve seats, two ticket types priced by their ticket products (Standard and Members, linked to the
@@ -761,7 +761,7 @@ along with this software (see the LICENSE.md file). If not, see
             estimatedStartDate="2099-01-28 18:00:00" estimatedCompletionDate="2099-01-28 19:00:00" visibilityEnumId="WevAllUsers"/>
     <mantle.work.effort.WorkEffort workEffortId="BOSS_MKT_EV_WORKSHOP" workEffortTypeEnumId="WetEvent" workEffortName="Rose pruning workshop"
             description="Hands-on morning in the garden centre; tools provided." statusId="WeInPlanning" ownerPartyId="BOSS_MKT_EVENTS"
-            location="Ziziwork garden centre, Orem" estimatedStartDate="2099-03-13 09:00:00" estimatedCompletionDate="2099-03-13 12:00:00"
+            location="Biziwork garden centre, Orem" estimatedStartDate="2099-03-13 09:00:00" estimatedCompletionDate="2099-03-13 12:00:00"
             visibilityEnumId="WevAllUsers"/>
     <mantle.work.registration.RegistrationEvent workEffortId="BOSS_MKT_EV_WEBINAR" organizationPartyId="ORG_ZIZI_RETAIL"
             createdByUserId="BOSS_MKT_EVENTS" createdDate="2026-11-01 10:00:00"/>
@@ -812,18 +812,18 @@ along with this software (see the LICENSE.md file). If not, see
     <ironstone.marketing.DemoServices.load-EventDemo/>
     <!-- ===== end of Marketing P16 ===== -->
 
-    <!-- ===== Marketing P17 (impl-marketing P17 review; §4 Nov 15, the user's call): Ziziwork Industries' accounting preference names
-        Mantle's LOCAL tax gateway, which every Ziziwork organization without an accounting policy of its own inherits by its rollup (OrganizationPolicies.js),
+    <!-- ===== Marketing P17 (impl-marketing P17 review; §4 Nov 15, the user's call): Biziwork Industries' accounting preference names
+        Mantle's LOCAL tax gateway, which every Biziwork organization without an accounting policy of its own inherits by its rollup (OrganizationPolicies.js),
         so a storeless order of Retail, Services or another of them (a ticket order among them) is taxed by X1 through it. The local gateway
         taxes only where the seller or one it rolls up to has nexus and a rate (TaxAuthorityParty.isNexus), and X1 a storeless part only at
-        an address: Ziziwork Sales has its own preference and Utah nexus (Sales P7), no other Ziziwork organization has a nexus, so no
+        an address: Biziwork Sales has its own preference and Utah nexus (Sales P7), no other Biziwork organization has a nexus, so no
         total changes until one is given (the review's note). The policy row (BOSS_MKT_ACCTG_POLICY_CORP) is in
         64AccountingPortal.xml, before the portal demo publishes the corporation's successor policy from the load, which keeps
         it; loaded here, after that successor, it would start earlier and never be in effect. -->
     <!-- ===== end of Marketing P17 ===== -->
 
-    <!-- ===== Marketing follow-up 1 (§4 Nov 15, the user's call): Ziziwork Retail taxed in Utah ===== -->
-    <!-- Retail's Utah nexus and rate (6.1 %, shipping taxed, as Ziziwork Sales'), so the LOCAL gateway named on ORG_ZIZI_CORP (P17) taxes
+    <!-- ===== Marketing follow-up 1 (§4 Nov 15, the user's call): Biziwork Retail taxed in Utah ===== -->
+    <!-- Retail's Utah nexus and rate (6.1 %, shipping taxed, as Biziwork Sales'), so the LOCAL gateway named on ORG_ZIZI_CORP (P17) taxes
         its storeless orders, the workshop's ticket orders among them (at Retail's own Orem address, PostalShippingOrigin, the workshop
         having no facility), and the ZIZI_RETAIL store's orders (the store names LOCAL itself) at their Utah destinations. The
         store's warehouse gets Retail's Orem address as its shipping origin, where an order with no destination (a Shop order of

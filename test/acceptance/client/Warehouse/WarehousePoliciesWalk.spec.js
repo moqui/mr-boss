@@ -29,15 +29,15 @@ feature("a manager sets ZIRET_WH to two-step receipt and the trace names the fac
     expect() {
         const page = pages["warehouse.manager"]
         page.goto(settings + "StockPolicies/OperationPolicy?facilityId=ZIRET_WH").status == 200
-        waitForText(page, "Operations at Ziziwork Retail Warehouse")
-        page.text().includes("Organization: Ziziwork Retail")
+        waitForText(page, "Operations at Biziwork Retail Warehouse")
+        page.text().includes("Organization: Biziwork Retail")
         page.getByRole("button", {name: "Change operations", exact: true}).click()
         const dialog = page.getByRole("dialog")
         choose(page, dialog, "Receipt steps", "2 steps: receive to a receiving location, then put away")
         dialog.locator("input[name=changeReason]").fill("Walk: two-step receipt")
         dialog.getByRole("button", {name: "Save operation policy", exact: true}).click()
         waitForText(page, "Walk: two-step receipt")
-        page.text().includes("Facility: Ziziwork Retail Warehouse")
+        page.text().includes("Facility: Biziwork Retail Warehouse")
         page.text().includes("2 steps: receive to a receiving location, then put away")
     }
 })
@@ -63,7 +63,7 @@ feature("a manager sets a facility reservation default with no store; the store'
     expect() {
         const page = pages["warehouse.manager"]
         page.goto(settings + "ReservationPolicies/FacilityReservation?facilityId=ZIRET_WH").status == 200
-        waitForText(page, "Reservation default at Ziziwork Retail Warehouse")
+        waitForText(page, "Reservation default at Biziwork Retail Warehouse")
         page.getByRole("button", {name: "Change reservation default", exact: true}).click()
         const dialog = page.getByRole("dialog")
         choose(page, dialog, "Reservation order", "LIFO Receive")
@@ -72,8 +72,8 @@ feature("a manager sets a facility reservation default with no store; the store'
         waitForText(page, "Walk: newest stock first")
         page.text().includes("LIFO Receive")
         page.goto(settings + "StockPolicies/PolicyPreview?facilityId=ZIRET_WH&productStoreId=POPC_DEFAULT").status == 200
-        waitForText(page, "orders of Ziziwork Retail Store")
-        page.text().includes("Store: Ziziwork Retail Store")
+        waitForText(page, "orders of Biziwork Retail Store")
+        page.text().includes("Store: Biziwork Retail Store")
         page.goto(settings + "StockPolicies/PolicyPreview?facilityId=ZIRET_WH").status == 200
         waitForText(page, "Policy in effect")
         page.text().includes("Reservation: Reservation order")
@@ -90,8 +90,8 @@ feature("a reader reads the effective policy and its sources without the change 
     expect() {
         const page = pages["warehouse.read"]
         page.goto(settings + "StockPolicies/OperationPolicy?facilityId=ZIRET_WH").status == 200
-        waitForText(page, "Operations at Ziziwork Retail Warehouse")
-        page.text().includes("Facility: Ziziwork Retail Warehouse")
+        waitForText(page, "Operations at Biziwork Retail Warehouse")
+        page.text().includes("Facility: Biziwork Retail Warehouse")
         notOffered(page, "Change operations")
         page.goto(settings + "Index").status == 200
         waitForText(page, "Warehouse managers change it")

@@ -56,7 +56,7 @@ Start with **MNT-01** using the client fixture above. Prepare fresh records for 
 
 ### MNT-07 — Restore equipment after a production outage
 
-- **Start.** An operator who can report a stop on Ziziwork Services' line (the fixture uses `john.doe`; `manufacturing.operate` is Retail's only), `maint.tech` and `maint.supervisor`, a running production fixture on Services' line and Services' compressor (`BOSS_MNT_COMPRESSOR` in the fixture) or a disposable Services asset.
+- **Start.** An operator who can report a stop on Biziwork Services' line (the fixture uses `john.doe`; `manufacturing.operate` is Retail's only), `maint.tech` and `maint.supervisor`, a running production fixture on Services' line and Services' compressor (`BOSS_MNT_COMPRESSOR` in the fixture) or a disposable Services asset.
 - **Actions.** Report the equipment-fault stop in Manufacturing. In Maintenance find the outage, start and finish the repair with a follow-up and end the production stop. Have the supervisor restore the asset.
 - **Expected result.** One outage connects the two apps. The completed repair and the explicit restoration remain separate and Manufacturing reflects availability after restoration.
 - **Recovery.** Try restoration without its reason. Reopen the asset and verify its state before submitting the reason. Cross-reference MFG-21. [Source and fixture](../test/acceptance/Maintenance/MaintenanceOutageWalk.spec.js).
@@ -322,7 +322,7 @@ activity retest pending.
 
 December 4, 2026 — Source inventory and activity preparation only. For each live batch record its date, revision, actors, activity IDs, evidence location, findings, and any blocked or partial continuations.
 
-December 4, 2026 — Live Material review at 1920 × 1080 with Ziziwork Services on disposable demo data, framework `5ecb33cae`, mr-boss `e8a8f1d9`. Evidence stems refer to `2026-12-04-boss/production/` (PNG and JSON). [Verified job instructions](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/mnt01-instructions-corrected.txt) · [Regression results](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/regressions.txt).
+December 4, 2026 — Live Material review at 1920 × 1080 with Biziwork Services on disposable demo data, framework `5ecb33cae`, mr-boss `e8a8f1d9`. Evidence stems refer to `2026-12-04-boss/production/` (PNG and JSON). [Verified job instructions](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/mnt01-instructions-corrected.txt) · [Regression results](../../../../../../mr-moqui-info/ui-review/2026-12-04-boss/production/regressions.txt).
 
 ## December 5 release verification
 

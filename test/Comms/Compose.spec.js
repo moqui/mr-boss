@@ -49,7 +49,7 @@ spec({
         login("john.doe")
         capture.enable()
         // an account with an SMTP host, which the capture never connects to
-        accountId = sys(() => call(`${MAIL}.create#EmailAccount`, { accountKindEnumId: "EakHosted", emailAddress: "john.compose@ziziwork.example", accountName: "Ziziwork",
+        accountId = sys(() => call(`${MAIL}.create#EmailAccount`, { accountKindEnumId: "EakHosted", emailAddress: "john.compose@biziwork.example", accountName: "Biziwork",
             smtpHost: "127.0.0.1", smtpPort: "1", smtpStartTls: "N" })).emailAccountId
         identityValue = "identity:" + one("moqui.basic.email.EmailIdentity", { emailAccountId: accountId }).emailIdentityId
     },
@@ -78,13 +78,13 @@ feature("a new message starts with the user's identities and the signature; a re
         v.mailto.json.compose.body.includes("Line one<br>Line two")
         v.reply.json.compose.fromValue == "identity:BOSS_DEMO_MAIL_IDENT"
         v.reply.json.compose.to.map((chip) => chip.value) == ['"Bob Acme" <bob.acme@test.com>']
-        v.reply.json.compose.subject == "Re: Quarterly order for the Ziziwork parts"
+        v.reply.json.compose.subject == "Re: Quarterly order for the Biziwork parts"
         v.reply.json.compose.quoteHtml.includes("first shipment")
         v.reply.json.compose.parentEmailMessageId == "BOSS_DEMO_MAIL_ACME3"
         v.reply.json.compose.threadId == "BOSS_DEMO_MAIL_ACME1"
         v.replyAll.json.compose.kind == "replyAll"
         v.forward.json.compose.kind == "forward"
-        v.forward.json.compose.subject == "Fwd: Quarterly order for the Ziziwork parts"
+        v.forward.json.compose.subject == "Fwd: Quarterly order for the Biziwork parts"
         v.forward.json.compose.emailMessageId != null
         v.forward.json.compose.attachmentList.map((file) => file.name) == ["purchase-order-Q4.txt"]
         v.internal.json.compose.fromValue == "internal"
@@ -336,7 +336,7 @@ feature("an email goes now, or waits the undo hold and comes back to Drafts, or 
             scheduledSendDate: String(Date.now() + 86400000) })
         const noRecipient = post("send", { fromValue: identityValue, toJson: "[]", subject: "Nobody", body: "<p>x</p>" })
         const reply = post("send", { fromValue: "identity:BOSS_DEMO_MAIL_IDENT", parentEmailMessageId: "BOSS_DEMO_MAIL_ACME3", toJson: chips(["bob.acme@test.com"]),
-            subject: "Re: Quarterly order for the Ziziwork parts", body: "<p>Yes</p>", holdSeconds: "0" })
+            subject: "Re: Quarterly order for the Biziwork parts", body: "<p>Yes</p>", holdSeconds: "0" })
         return { now, nowRow, captured, held, undone, heldRow, later, noRecipient, reply }
     },
     then(v) {
@@ -351,7 +351,7 @@ feature("an email goes now, or waits the undo hold and comes back to Drafts, or 
         v.nowRow.sendError == null
         v.captured.subject == "Sent now"
         v.captured.toList[0].includes("ada@math.example")
-        v.captured.fromAddress == "john.compose@ziziwork.example"
+        v.captured.fromAddress == "john.compose@biziwork.example"
         v.held.json.statusId == "ES_SCHEDULED"
         v.undone.json.statusId == "ES_DRAFT"
         v.heldRow.statusId == "ES_DRAFT"

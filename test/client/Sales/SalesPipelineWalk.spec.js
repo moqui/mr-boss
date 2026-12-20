@@ -56,7 +56,7 @@ feature("a rep captures a lead, qualifies it on an account, moves it a stage and
         const lead = page.getByRole("dialog")
         lead.getByLabel("Interest", {exact: true}).fill(name)
         // the rep's one organization is chosen already (Retail, though the scope also holds its Returns Center)
-        page.waitFor(() => (document.querySelector(".q-dialog")?.innerText || "").includes("Ziziwork Retail"))
+        page.waitFor(() => (document.querySelector(".q-dialog")?.innerText || "").includes("Biziwork Retail"))
         lead.getByRole("button", {name: "Create lead", exact: true}).click()
         page.waitForURL(/OpportunityDetail/)
         waitForText(name)

@@ -64,7 +64,7 @@ feature(
             // View map of the ship-to (design-crosscut §3.32): Mantle's transactionAddress adapter
             detail.output.includes("View map")
             // follow-up 5: the part ships from Retail's default facility
-            detail.output.includes("Ships from") && detail.output.includes("Ziziwork Retail Warehouse")
+            detail.output.includes("Ships from") && detail.output.includes("Biziwork Retail Warehouse")
             // an approver sees the order to decide it, not to change it: no line editing or copy
             !detail.output.includes("Copy as a new order")
             !detail.output.includes("Change ships from")

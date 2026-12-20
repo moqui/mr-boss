@@ -14,7 +14,7 @@ Start with **SAL-01** using the client fixture above. Prepare fresh records for 
 
 ### SAL-01 — Qualify a lead and win the opportunity
 
-- **Start.** `sales.rep`, Ziziwork Retail and Wingtip Traders, with a unique interest for this walk.
+- **Start.** `sales.rep`, Biziwork Retail and Wingtip Traders, with a unique interest for this walk.
 - **Actions.** Open Pipeline → Leads, create the lead, qualify it against Wingtip, move it to the next stage and close it won. Find it again from Home.
 - **Expected result.** The same opportunity retains the account, stage and Won state on reload.
 - **Recovery.** Cancel qualification once and return to the open lead. Compare another rep’s view of the record.

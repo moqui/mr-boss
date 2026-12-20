@@ -1,6 +1,6 @@
 // Marketing P1's "usable when" (impl-marketing P1), as an acceptance walk with artifact authorization on: the menu renders for each
 // group with only its areas (Home for every Marketing user, Settings for the administrator), each entry opening and the others
-// refused; marketing.reader opens Home and no settings; the Ziziwork Services author sees none of Ziziwork Retail's campaigns, lists
+// refused; marketing.reader opens Home and no settings; the Biziwork Services author sees none of Biziwork Retail's campaigns, lists
 // or segments by record, choice, palette or direct service; the administrator adopts a legacy list on Settings › Adoption and it
 // becomes the Retail author's to edit; a Projects client and a PASS public account are refused the root and every
 // ironstone.marketing service, which an author calls with the same parameters. The rules themselves are MarketingAccess's and
@@ -135,7 +135,7 @@ feature("marketing.reader opens Home and no settings", {
 })
 
 feature(
-    "the Ziziwork Services author sees none of Ziziwork Retail's campaigns, lists or segments by record, choice, palette or service",
+    "the Biziwork Services author sees none of Biziwork Retail's campaigns, lists or segments by record, choice, palette or service",
     {
         when() {
             const problems = []

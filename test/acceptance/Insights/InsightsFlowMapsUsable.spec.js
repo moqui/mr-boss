@@ -1,5 +1,5 @@
 // Insights P9's "usable when" (impl-insights P9; design-insights §9 and §13.3 "Editable map copies"), server side through the
-// screens on the demo data, with artifact authorization on: the flow editor of Ziziwork Retail copies the suite's customer
+// screens on the demo data, with artifact authorization on: the flow editor of Biziwork Retail copies the suite's customer
 // flow for their organization, renames a step and links a Knowledge page they read; a system administrator, who opens every
 // app, sees the step's count equal to Commerce's own and opens Commerce's orders with the filter that is counted; an Insights
 // reader who is a Customer Service manager opens Customer Service's cases from the map and the step's procedure in
@@ -71,7 +71,7 @@ spec({
     }
 })
 
-feature("the flow editor copies the customer flow for Ziziwork Retail, and the copy records its source", {
+feature("the flow editor copies the customer flow for Biziwork Retail, and the copy records its source", {
     when() {
         const maps = screen(users.flow, "Insights/Flows/FlowMaps")
         const copied = screen(
@@ -108,7 +108,7 @@ feature("the flow editor copies the customer flow for Ziziwork Retail, and the c
         editor.status == 200
         editor.errors == ""
         editor.output.includes("Copied from Customer flow, version 1")
-        editor.output.includes("Ziziwork Retail")
+        editor.output.includes("Biziwork Retail")
     }
 })
 

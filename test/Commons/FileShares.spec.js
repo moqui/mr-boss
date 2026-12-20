@@ -158,7 +158,7 @@ feature("a share with a group reaches its members", {
 feature("an Edit share holder shares with people only: no link, no every-user group and no group he is not in (SEC-BOS-106)", {
     allowMessageErrors: true,
     when() {
-        // two groups joe is in: one of Ziziwork's staff alone, one with a member of another top-level organization
+        // two groups joe is in: one of Biziwork's staff alone, one with a member of another top-level organization
         sys(() => {
             if (ec.entity.find("moqui.security.UserGroup").condition("userGroupId", "BOSS_TEST_FILES_ZIZI").count()) return
             call("create#mantle.party.Party", { partyId: "BOSS_TEST_FILES_OTHERCO", partyTypeEnumId: "PtyOrganization", ownerPartyId: "BOSS_TEST_FILES_OTHERCO" })

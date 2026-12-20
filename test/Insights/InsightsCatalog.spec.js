@@ -109,7 +109,7 @@ feature("the report options' fiscal periods are the chosen organization's, and a
     },
     then({retail, none, other}) {
         retail.errors == ""
-        JSON.parse(retail.output).some(option => option.label === "Ziziwork Retail 2026-11" && option.value === "BOSS_SAL_TP_2026_11")
+        JSON.parse(retail.output).some(option => option.label === "Biziwork Retail 2026-11" && option.value === "BOSS_SAL_TP_2026_11")
         JSON.parse(none.output) == []
         other.errors.includes("ORGANIZATION_UNAVAILABLE")
         // the answer is the refusal, which names the organization asked for, and no choices
@@ -290,7 +290,7 @@ feature("a pin edits the user's preference only, over entries they read; Reports
         rendered.output.includes("Service level compliance")
         rendered.output.includes("Unpin")
         rendered.output.includes("Open Case volumes")
-        rendered.output.includes("Ziziwork Retail")
+        rendered.output.includes("Biziwork Retail")
         !rendered.output.includes("Trial balance")
         unpinned.pinnedReportIds == []
     }

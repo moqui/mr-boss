@@ -64,7 +64,7 @@ feature("an events manager makes an event through New event, and the campaign's 
             organizationPartyId: ids.organizationId,
             startDate: start,
             endDate: new Date(start.getTime() + 2 * 3600000),
-            location: "Ziziwork garden centre, Orem"
+            location: "Biziwork garden centre, Orem"
         }
         // the campaign link is a change of the campaign: the events manager (no campaign edit) is refused before any event is made
         const withCampaign = asUser(users.events, () =>

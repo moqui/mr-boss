@@ -5,7 +5,7 @@ const ids = {
     // Retail's draft purchase order from Brightline, and the Warehouse demo's approved one from Ziddleman
     orderId: "BOSS_PUR_PO_A",
     approvedOrderId: "BOSS_WH_PO",
-    // Ziziwork Services' purchase order and supplier
+    // Biziwork Services' purchase order and supplier
     otherOrderId: "BOSS_PUR_PO_SVC",
     otherSupplierId: "BOSS_PUR_SUP_SVC_ORG",
     // Retail's supplier, and the shared ones (Mantle's Ziddleman, given the shared owner, and Common Fasteners)
@@ -28,7 +28,7 @@ const ids = {
     ackOrderId: "BOSS_PUR_PO_ACK",
     // P10: the requester's approved purchase request of Retail's, its one line from Ziddleman left to source
     requestId: "BOSS_PUR_REQ_A",
-    // P13: Retail's active blanket agreement with Ziddleman, its template, and Ziziwork Services' draft agreement
+    // P13: Retail's active blanket agreement with Ziddleman, its template, and Biziwork Services' draft agreement
     agreementId: "BOSS_PUR_AGR_A",
     templateAgreementId: "BOSS_PUR_AGR_TPL",
     otherAgreementId: "BOSS_PUR_AGR_SVC"

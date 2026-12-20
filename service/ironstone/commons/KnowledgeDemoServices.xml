@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                     as('john', 30, () => {
                         call(`${WIKI}.create#WikiSpace`, {wikiSpaceId: 'BOSSKB', description: 'Team handbook', restrictView: 'N', restrictUpdate: 'Y',
                             memberList: [{userId: ids.joe, allowView: 'Y', allowUpdate: 'Y'}, {userId: ids.bob, allowView: 'Y', allowUpdate: 'N'}].filter((member) => account(member.userId) != null)})
-                        save('BOSSKB', '', '# Team handbook\n\nHow we work at Ziziwork Services. Start with [Onboarding](Onboarding), then read the [[Policies]] ' +
+                        save('BOSSKB', '', '# Team handbook\n\nHow we work at Biziwork Services. Start with [Onboarding](Onboarding), then read the [[Policies]] ' +
                             'and the [[Release process|release process]].\n\n- [Office](Office): the building, Wi-Fi and printers\n- [Travel](Policies/Travel): ' +
                             'booking and paying for trips\n- [[Policies/Remote work|Remote work]]: still to be written\n', 'The handbook home')
                     })
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                     as('john', 12, () => {
                         save('BOSSKB', 'Office', '# Office\n\nThe office is open 8 to 6 on weekdays. Printers and Wi-Fi: [[Office/Wi-Fi and printers]].\n\n' +
                             'The floor plan is in the files of this page.\n', null)
-                        save('BOSSKB', 'Office/Wi-Fi and printers', '# Wi-Fi and printers\n\nNetwork: ziziwork-staff. The guest network is ziziwork-guest.\n\n' +
+                        save('BOSSKB', 'Office/Wi-Fi and printers', '# Wi-Fi and printers\n\nNetwork: biziwork-staff. The guest network is biziwork-guest.\n\n' +
                             'The printer by the kitchen prints on both sides by default.\n', null)
                     })
                     as('joe', 12, () => save('BOSSKB', 'Release process', '# Release process\n\n1. Merge to main\n2. Tag the release\n3. Deploy\n', 'First draft'))

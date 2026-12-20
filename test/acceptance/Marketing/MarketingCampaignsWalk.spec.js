@@ -2,7 +2,7 @@
 // on: marketing.author plans a campaign with a budget and a manager on Campaigns and asks for its approval on CampaignDetail;
 // marketing.approver approves it from Approvals (Commons' Notifications with the campaign's notice); the author's later budget change
 // returns it to review (Planned, the approval ended by the change); a cost linked to an Accounting line shows in the actual cost
-// once (a second link of the same line refused); and the Ziziwork Services author can open none of it, by detail, list, palette or
+// once (a second link of the same line refused); and the Biziwork Services author can open none of it, by detail, list, palette or
 // direct service. The rules themselves are Mantle's Campaigns and MarketingApprovals, the access MarketingAccess.
 // Run: ./moq accept mr-boss --spec MarketingCampaignsWalk
 const lib = ec.resource.script("component://mr-boss/test/Marketing/MarketingSpecLib.js")
@@ -152,7 +152,7 @@ feature("a cost linked to an Accounting line shows in the actual cost once", {
     }
 })
 
-feature("the Ziziwork Services author can open none of it", {
+feature("the Biziwork Services author can open none of it", {
     when() {
         return asUser(users.otherAuthor, () => ({
             detail: page("Campaigns/CampaignDetail", {marketingCampaignId: campaignId}, "html"),

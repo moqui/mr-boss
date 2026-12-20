@@ -191,7 +191,7 @@ feature("as the tablet: the bare page and its form, Tomas clocks in and out by b
             island.output.includes("IdentifyAndClock") &&
             island.output.includes("m-scan-input")
         !/Error rendering|Exception in render/.test(html.output + island.output)
-        island.output.includes("Ziziwork Retail") && !island.output.includes("Not a clocking device")
+        island.output.includes("Biziwork Retail") && !island.output.includes("Not a clocking device")
         // the scan names no one: the number answered as the badge read
         resolved.status == 200 && JSON.parse(resolved.output).matches[0].label == "Badge read"
         !resolved.output.includes("Tomas")
@@ -242,7 +242,7 @@ feature(
                         ec
                             .makeNotificationMessage()
                             .topic("PeopleMyKioskBadgeDisabled")
-                            .message({organizationName: "Ziziwork Retail", wrongCount: 20})
+                            .message({organizationName: "Biziwork Retail", wrongCount: 20})
                             .userIds([ec.user.userId])
                             .directOnly()
                             .send()

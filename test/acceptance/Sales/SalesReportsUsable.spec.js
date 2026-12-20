@@ -1,6 +1,6 @@
 // Sales P19's "usable when" (impl-sales P19; design-sales §8 Reports, SalesSummary, SalesAnalysis, PipelineAnalysis, WinLoss,
 // TargetAttainment, §13.2 shipped definitions), server side through the screens on the demo data, with artifact authorization on:
-// sales.reader opens each report for Ziziwork Retail from All reports, each drill-down list's export agreeing with the screen's
+// sales.reader opens each report for Biziwork Retail from All reports, each drill-down list's export agreeing with the screen's
 // count (Pipeline analysis' open deals, Win/loss' closed deals, the service's own count); Accounting's Sales analysis, the mount of
 // the same definition, shows its finance columns over the same rows as Sales' for a reader of both; and a sales manager given
 // Insights' distributor grant here subscribes to the weekly pipeline digest and copies the stalled-deal alert, which fires once a
@@ -72,7 +72,7 @@ spec({
             // a personal schedule's result goes to its owner's address, which the demo manager has none of
             const account = ec.entity.find("moqui.security.UserAccount").condition("userId", managerId).one()
             shared.managerEmail = account.emailAddress ?? null
-            if (!shared.managerEmail) account.set("emailAddress", "sales.manager@ziziwork.example").update()
+            if (!shared.managerEmail) account.set("emailAddress", "sales.manager@biziwork.example").update()
         })
     },
     cleanupSpec() {

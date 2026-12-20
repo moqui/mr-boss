@@ -15,8 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Commerce demo (impl-commerce P1; Demo.js), loaded from data/demo/58CommerceSites.xml. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
     <service verb="load" noun="CommerceDemo" transaction="ignore" authenticate="anonymous-all" allow-remote="false">
-        <description>Idempotent Commerce demo sites by fixed ID: ZIZI_SHOP (shop.zizi.localhost) for Ziziwork Retail and
-            ZIZI_DIGITAL (digital.zizi.localhost) for Ziziwork Services, disabled until published, each with Account, Billing
+        <description>Idempotent Commerce demo sites by fixed ID: ZIZI_SHOP (shop.zizi.localhost) for Biziwork Retail and
+            ZIZI_DIGITAL (digital.zizi.localhost) for Biziwork Services, disabled until published, each with Account, Billing
             and Support mounts. Each site in its own transaction; one that fails is named in errors and the other is made. Only
             data loading or a system administrator may run it.</description>
         <out-parameters>

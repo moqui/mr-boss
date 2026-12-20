@@ -99,7 +99,7 @@ feature(
                     .parameters({
                         emailTemplateId: "BOSS_INSIGHTS_REPORT",
                         emailServerId: "INS_DLV_MAIL",
-                        fromAddress: "insights@ziziwork.example"
+                        fromAddress: "insights@biziwork.example"
                     })
                     .call()
             })
@@ -376,7 +376,7 @@ feature(
             page
         }) {
             sent.errors == ""
-            toLists == "insights.author@ziziwork.example,insights.reader@ziziwork.example"
+            toLists == "insights.author@biziwork.example,insights.reader@biziwork.example"
             // the message opens Insights' Dashboard, not Tools'
             link.includes("/qapps/Insights/Dashboard?definitionId=" + boardId)
             !link.includes("/apps/dashboards/")
@@ -390,7 +390,7 @@ feature(
             ownerRows == 2
             ownerAudit.output.includes("Insights Author") && ownerAudit.output.includes("Insights Reader")
             ownerAudit.output.includes("Complete") && ownerAudit.output.includes(",Sent,")
-            !/@ziziwork|contentBase64/.test(ownerAudit.output)
+            !/@biziwork|contentBase64/.test(ownerAudit.output)
             readerRows == 1
             readerAudit.output.includes("Insights Reader") && !readerAudit.output.includes("Insights Author")
             // a recipient is told their own result, not the run's state

@@ -34,7 +34,7 @@ feature("a reader finds a lot's stock at a past date with its opening, receipts,
         const page = pages.read
         page.goto("/qapps/Warehouse/Home").status == 200
         waitForText(page, "Operation queues")
-        choose(page, "Facility", null, "Ziziwork Retail Warehouse")
+        choose(page, "Facility", null, "Biziwork Retail Warehouse")
         page.getByRole("button", {name: "Choose facility", exact: true}).click()
         waitForText(page, "Products in stock")
         page.getByText("Stock at date, history, valuation").first().click()

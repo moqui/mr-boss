@@ -1,6 +1,6 @@
 // The usable-when walk of IronStone Projects P8a (impl-projects.md P8; design-projects.md §10 Rates, Unbilled, Invoices, InvoiceDetail,
 // §14 the client invoice with its time detail) through the screens' transitions, with authorization on: in a project of its own (BWK,
-// john.doe its manager, joe.developer a programmer, a client of its own, Ziziwork Services its vendor), in the week of June 7, 2027,
+// john.doe its manager, joe.developer a programmer, a client of its own, Biziwork Services its vendor), in the week of June 7, 2027,
 // john.doe adds the project's client rate on Rates; joe logs the week and submits it; Unbilled lists the project with nothing ready
 // until john.doe approves the week; then the time is ready, the invoice dialog offers each approved entry, and Create invoice makes a
 // client invoice of it with its time detail; the time is no longer unbilled (Unbilled, the project's time); InvoiceDetail shows the

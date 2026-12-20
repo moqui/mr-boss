@@ -18,7 +18,7 @@ feature("RegistrationSetup shows an event's offer, readiness, tickets, questions
     then({setup}) {
         setup.status == 200 && setup.errors.length == 0
         !setup.output.includes("Error rendering") && !setup.output.includes("Exception in render")
-        setup.output.includes("Rose pruning workshop") && setup.output.includes("Ziziwork garden centre, Orem")
+        setup.output.includes("Rose pruning workshop") && setup.output.includes("Biziwork garden centre, Orem")
         setup.output.includes("Spring garden launch") && setup.output.includes("Published")
         // its offer: twelve seats, none taken, the waitlist on
         setup.output.includes("seats 0 / 12") && setup.output.includes("waitlist on")

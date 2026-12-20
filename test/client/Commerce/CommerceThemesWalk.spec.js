@@ -25,7 +25,7 @@ feature("a designer moves the home hero and previews at phone width, and a publi
     expect() {
         const designer = pages["commerce.designer"]
         designer.goto("/qapps/Commerce/Website/Themes").status == 200
-        designer.getByRole("link", {name: "Ziziwork Retail theme"}).first().click()
+        designer.getByRole("link", {name: "Biziwork Retail theme"}).first().click()
         designer.waitForURL(/ThemeDetail/)
         designer.getByRole("link", {name: "Edit theme"}).click()
         designer.waitForURL(/ThemeEditor/)

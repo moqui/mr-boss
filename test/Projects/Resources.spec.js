@@ -257,7 +257,7 @@ feature("Allocations' Requested list and the staffing dialog for john.doe; Ana's
         edit.output.includes("Hours a week")
         Object.values(tabs).every((tab) => tab.status == 200 && !tab.broken && tab.errors == "")
         tabs.Overview.output.includes("UI design")
-        tabs.Overview.output.includes("ana.designer@ziziwork.example")
+        tabs.Overview.output.includes("ana.designer@biziwork.example")
         tabs.Overview.output.includes("Their working hours")
         tabs.Overview.output.includes("32 h a week")
         tabs.Allocations.output.includes("Acme customer portal")

@@ -44,7 +44,7 @@ function storeLocation(recordVersion, latitude, longitude) {
     return errors
 }
 const siteRow = () => system(() => ec.entity.find("mantle.facility.Facility").condition("facilityId", ids.siteId).one())
-// a contact admin of Ziziwork Retail (BOSS_CONTACT_ADMIN, which holds PARTY_LOCATION_EDIT), made once
+// a contact admin of Biziwork Retail (BOSS_CONTACT_ADMIN, which holds PARTY_LOCATION_EDIT), made once
 const CONTACT_ADMIN = "boss.map.contacts"
 function contactAdmin() {
     system(() => {

@@ -16,8 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     load after 42Users.xml, whose Sales users the teams name. -->
 <entity-facade-xml type="demo">
     <!-- ===== Sales P2 (design-sales §9): teams, a second pipeline and lead sources ===== -->
-    <!-- Two teams of Ziziwork Retail: East, managed by sales.manager with sales.rep, and sales.rep2's earlier membership ended there;
-        West, with sales.rep2 and managed by sales.manager2 (who works for both organizations); and Ziziwork Sales' Direct team with
+    <!-- Two teams of Biziwork Retail: East, managed by sales.manager with sales.rep, and sales.rep2's earlier membership ended there;
+        West, with sales.rep2 and managed by sales.manager2 (who works for both organizations); and Biziwork Sales' Direct team with
         sales.rep3, also managed by sales.manager2. -->
     <mantle.party.Party partyId="BOSS_SAL_TEAM_EAST" pseudoId="SALEAST" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_RETAIL"/>
     <mantle.party.Organization partyId="BOSS_SAL_TEAM_EAST" organizationName="Retail East"/>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_SAL_TEAM_WEST" fromRoleTypeId="SalesTeam" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgInternal"
             fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_SAL_TEAM_DIRECT" pseudoId="SALDIRECT" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_SALES"/>
-    <mantle.party.Organization partyId="BOSS_SAL_TEAM_DIRECT" organizationName="Ziziwork Sales Direct"/>
+    <mantle.party.Organization partyId="BOSS_SAL_TEAM_DIRECT" organizationName="Biziwork Sales Direct"/>
     <mantle.party.PartyRole partyId="BOSS_SAL_TEAM_DIRECT" roleTypeId="SalesTeam"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_SAL_TEAM_DIRECT_OF" relationshipTypeEnumId="PrtSalesTeamOf"
             fromPartyId="BOSS_SAL_TEAM_DIRECT" fromRoleTypeId="SalesTeam" toPartyId="ORG_ZIZI_SALES" toRoleTypeId="OrgInternal"
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             description="Trial" defaultProbability="50" sequenceNum="30" fromDate="2026-01-01 00:00:00"/>
     <mantle.sales.opportunity.SalesOpportunityStage opportunityStageId="BOSS_SAL_PL_WEST_CONTRACT" salesPipelineId="BOSS_SAL_PL_WEST"
             description="Contract" defaultProbability="80" sequenceNum="40" folded="N" fromDate="2026-01-01 00:00:00"/>
-    <!-- Lead sources: the website and partners offered to both organizations, the trade fair to Retail alone, cold calls to Ziziwork
+    <!-- Lead sources: the website and partners offered to both organizations, the trade fair to Retail alone, cold calls to Biziwork
         Sales alone -->
     <moqui.basic.DataSource dataSourceId="BOSS_SAL_SRC_WEB" dataSourceTypeEnumId="WEB_SITE" description="Website enquiry"/>
     <moqui.basic.DataSource dataSourceId="BOSS_SAL_SRC_PARTNER" dataSourceTypeEnumId="PARTNER" description="Partner referral"/>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Retail East (sales.rep): Wingtip's refit in Proposal and its maintenance plan (a recurring deal), Kim Park's renewal won, a
         website lead and the trade fair lead in East's queue (no owner, no account); Retail West (sales.rep2): Contoso's pilot on West's
         own pipeline, Adatum's racks lost to a competitor, Contoso's second site as a lead and a partner referral in West's queue (no
-        owner); Ziziwork Sales (sales.rep3): Fabrikam's
+        owner); Biziwork Sales (sales.rep3): Fabrikam's
         line upgrade and a lead from the outbound calls. Each deal's organization, owner and team are dated SalesOpportunityParty rows;
         a follow-up activity on Wingtip's refit is a Commons task linked by SalesOpportunityWorkEffort. -->
 <mantle.sales.opportunity.SalesOpportunity salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4" typeEnumId="SotOpportunity"
@@ -258,8 +258,8 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== end of Sales P5 ===== -->
 
     <!-- ===== Sales P7 (design-sales §5; impl-sales P7, F72): quote drafts, pricing and the storeless seller's tax ===== -->
-    <!-- Ziziwork Sales, the storeless seller: its own accounting preference, its accounting policy naming Mantle's LOCAL gateway (X1),
-        the kit costs it took from Ziziwork Industries' before (BossWarehouseDemoData) as its operation policy and the commercial
+    <!-- Biziwork Sales, the storeless seller: its own accounting preference, its accounting policy naming Mantle's LOCAL gateway (X1),
+        the kit costs it took from Biziwork Industries' before (BossWarehouseDemoData) as its operation policy and the commercial
         revision as its Sales defaults (below; R42), its Utah nexus and rate (6.1 %, shipping taxed), and Fabrikam Industrial's Utah
         address -->
     <mantle.ledger.config.PartyAcctgPreference organizationPartyId="ORG_ZIZI_SALES" baseCurrencyUomId="USD"/>
@@ -279,7 +279,7 @@ along with this software (see the LICENSE.md file). If not, see
             city="Ogden" stateProvinceGeoId="USA_UT" postalCode="84401" countryGeoId="USA"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_33bd3c5ff9216797480cd390" partyId="BOSS_SAL_ACC_FABRIKAM" contactMechId="BOSS_SAL_FABRIKAM_ADDR"
             contactMechPurposeId="PostalShippingDest" fromDate="2026-01-01 00:00:00"/>
-    <!-- Ziziwork Sales' products: a line upgrade kit and its installation, priced by the seller -->
+    <!-- Biziwork Sales' products: a line upgrade kit and its installation, priced by the seller -->
     <mantle.product.Product productId="BOSS_SAL_PRD_UPGRADE" productTypeEnumId="PtAsset" assetTypeEnumId="AstTpInventory"
             assetClassEnumId="AsClsInventoryFin" productName="Line upgrade kit" ownerPartyId="ORG_ZIZI_SALES" amountUomId="OTH_ea"/>
     <mantle.product.ProductPrice productPriceId="BOSS_SAL_PRD_UPGRADE_L" productId="BOSS_SAL_PRD_UPGRADE" vendorPartyId="ORG_ZIZI_SALES"
@@ -293,15 +293,15 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.ProductPrice productPriceId="BOSS_SAL_PRD_INSTALL_C" productId="BOSS_SAL_PRD_INSTALL" vendorPartyId="ORG_ZIZI_SALES"
             pricePurposeEnumId="PppPurchase" priceTypeEnumId="PptCurrent" fromDate="2026-01-01 00:00:00" minQuantity="1" price="450"
             priceUomId="USD"/>
-    <!-- Sales follow-up 5 (impl-sales §4 Nov 15): Ziziwork Sales' warehouse in Salt Lake City, its Sales orders' default facility (its
+    <!-- Sales follow-up 5 (impl-sales §4 Nov 15): Biziwork Sales' warehouse in Salt Lake City, its Sales orders' default facility (its
         SalesPolicy below), holding the stock its demo order needs: twelve line upgrade kits (Fabrikam's draft takes two). It holds no
         Demo Product One-One (mr-mantle's AssetReservationMultipleThreads counts every asset of it): an order of it reserves there
         with no stock, as Retail's warehouse allows, issuing over what is on hand -->
     <mantle.party.contact.ContactMech contactMechId="BOSS_SAL_WH_ADDR" contactMechTypeEnumId="CmtPostalAddress"/>
-    <mantle.party.contact.PostalAddress contactMechId="BOSS_SAL_WH_ADDR" toName="Ziziwork Sales Warehouse" address1="2200 S. Industrial Rd."
+    <mantle.party.contact.PostalAddress contactMechId="BOSS_SAL_WH_ADDR" toName="Biziwork Sales Warehouse" address1="2200 S. Industrial Rd."
             city="Salt Lake City" stateProvinceGeoId="USA_UT" postalCode="84104" countryGeoId="USA"/>
     <mantle.facility.Facility facilityId="BOSS_SAL_WH" pseudoId="SALWH" facilityTypeEnumId="FcTpWarehouse" ownerPartyId="ORG_ZIZI_SALES"
-            facilityName="Ziziwork Sales Warehouse" assetAllowIssueOverQoh="Y">
+            facilityName="Biziwork Sales Warehouse" assetAllowIssueOverQoh="Y">
         <contactMechs contactMechId="BOSS_SAL_WH_ADDR" contactMechPurposeId="PostalPrimary" facilityContactMechId="BOSS_SAL_WH_PostalPrimary"/>
         <contactMechs contactMechId="BOSS_SAL_WH_ADDR" contactMechPurposeId="PostalShippingOrigin" facilityContactMechId="BOSS_SAL_WH_PostalShippingOrigin"/>
         <locations locationTypeEnumId="FltPick" locationSeqId="01010101" sequenceNum="1" areaId="01" aisleId="01" sectionId="01" levelId="01" positionId=""/>
@@ -338,7 +338,7 @@ along with this software (see the LICENSE.md file). If not, see
             productPriceId="DEMO_1_2_C" priceSource="manual" isModifiedPrice="Y" priceOverrideReason="Bundled with the refit"
             priceOverrideUserId="BOSS_SAL_REP" priceOverrideDate="2026-11-12 10:05:00" salesOpportunityId="BOSS_SAL_OPP_WINGTIP_Q4"/>
     <mantle.order.OrderServices.update-OrderPartTotal orderId="BOSS_SAL_QTE_WINGTIP" orderPartSeqId="01"/>
-    <!-- Ziziwork Sales' storeless draft for Fabrikam's line upgrade (sales.rep3, Direct): two kits and their installation at the
+    <!-- Biziwork Sales' storeless draft for Fabrikam's line upgrade (sales.rep3, Direct): two kits and their installation at the
         seller's prices and a freight charge, taxed through the seller's LOCAL gateway at Fabrikam's Utah address (X1) -->
     <mantle.order.OrderHeader orderId="BOSS_SAL_QTE_FABRIKAM" organizationPartyId="ORG_ZIZI_SALES" orderName="Fabrikam line upgrade" orderPurposeEnumId="OrpSalesQuote"
             statusId="OrderOpen" currencyUomId="USD" entryDate="2026-11-12 11:00:00" orderRevision="1"/>
@@ -400,7 +400,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== end of Sales P8 ===== -->
     <!-- ===== Sales P9 (impl-sales P9): Retail's Sales defaults and approval rules ===== -->
     <!-- Retail's defaults: a quote is valid 30 days, unverified inquiries are kept 60; follow-up 5: its quotes and orders ship from
-        Ziziwork Retail Warehouse. Ziziwork Sales' defaults: its quotes and orders ship from its own warehouse (above) -->
+        Biziwork Retail Warehouse. Biziwork Sales' defaults: its quotes and orders ship from its own warehouse (above) -->
     <mantle.sales.policy.SalesPolicy salesPolicyId="BOSS_SAL_POLICY_RETAIL" organizationPartyId="ORG_ZIZI_RETAIL"
             fromDate="2026-11-01 00:00:00" quoteValidityDays="30" intakeRetentionDays="60" defaultFacilityId="ZIRET_WH"
             changeReason="Retail's Sales defaults" createdByUserId="BOSS_SAL_ADMIN"/>
@@ -409,7 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
             changeReason="Orders ship from the Salt Lake City warehouse"
             createdByUserId="BOSS_SAL_ADMIN"/>
     <!-- Retail's quote rules: a discount of 5 % or more under the calculated price (the Wingtip draft's entered refit price is one) and
-        a free line, each decided by a sales approver (BOSS_SALES_APPROVE) other than the quote's author. Ziziwork Sales sets none, so a
+        a free line, each decided by a sales approver (BOSS_SALES_APPROVE) other than the quote's author. Biziwork Sales sets none, so a
         manual price there needs an approver other than its author. -->
     <mantle.approval.ApprovalPolicy approvalPolicyId="BOSS_SAL_APR_RETAIL_DISCOUNT" organizationPartyId="ORG_ZIZI_RETAIL"
             approvalKindEnumId="SapQuote" sequenceNum="1" approverRoleEnumId="AprGroup" approverUserGroupId="BOSS_SALES_APPROVE"
@@ -482,20 +482,20 @@ along with this software (see the LICENSE.md file). If not, see
             termTypeEnumId="TtFinPaymentDays" termNumber="30" termText="Net 30 days from invoice"/>
     <!-- ===== end of Sales P15 ===== -->
     <!-- ===== Sales P18 (design-sales §8 Forecast, TargetAttainment, §9 Targets): sales periods, targets and a forecast ===== -->
-    <!-- Ziziwork Retail's 2026 sales year and its fourth quarter with its months; Retail's Q4 target (won deals, 120,000 USD), Retail
+    <!-- Biziwork Retail's 2026 sales year and its fourth quarter with its months; Retail's Q4 target (won deals, 120,000 USD), Retail
         East's under it (50,000) and sales.rep's under East (30,000), with sales.rep's submitted forecast (24,000, best case 40,000);
         sales.rep2's Q4 target measured on placed orders, under Retail. The deals behind them are P4's: Wingtip's refit closes in the
         quarter, Kim Park's renewal was won in it. -->
     <mantle.party.time.TimePeriod timePeriodId="BOSS_SAL_TP_2026" partyId="ORG_ZIZI_RETAIL" timePeriodTypeId="SalesYear" periodNum="2026"
-            periodName="Ziziwork Retail 2026" fromDate="2026-01-01" thruDate="2026-12-31" isClosed="N"/>
+            periodName="Biziwork Retail 2026" fromDate="2026-01-01" thruDate="2026-12-31" isClosed="N"/>
     <mantle.party.time.TimePeriod timePeriodId="BOSS_SAL_TP_2026Q4" partyId="ORG_ZIZI_RETAIL" timePeriodTypeId="SalesQuarter" periodNum="4"
-            periodName="Ziziwork Retail 2026 Q4" fromDate="2026-10-01" thruDate="2026-12-31" parentPeriodId="BOSS_SAL_TP_2026" isClosed="N"/>
+            periodName="Biziwork Retail 2026 Q4" fromDate="2026-10-01" thruDate="2026-12-31" parentPeriodId="BOSS_SAL_TP_2026" isClosed="N"/>
     <mantle.party.time.TimePeriod timePeriodId="BOSS_SAL_TP_2026_10" partyId="ORG_ZIZI_RETAIL" timePeriodTypeId="SalesMonth" periodNum="10"
-            periodName="Ziziwork Retail 2026-10" fromDate="2026-10-01" thruDate="2026-10-31" parentPeriodId="BOSS_SAL_TP_2026Q4" isClosed="N"/>
+            periodName="Biziwork Retail 2026-10" fromDate="2026-10-01" thruDate="2026-10-31" parentPeriodId="BOSS_SAL_TP_2026Q4" isClosed="N"/>
     <mantle.party.time.TimePeriod timePeriodId="BOSS_SAL_TP_2026_11" partyId="ORG_ZIZI_RETAIL" timePeriodTypeId="SalesMonth" periodNum="11"
-            periodName="Ziziwork Retail 2026-11" fromDate="2026-11-01" thruDate="2026-11-30" parentPeriodId="BOSS_SAL_TP_2026Q4" isClosed="N"/>
+            periodName="Biziwork Retail 2026-11" fromDate="2026-11-01" thruDate="2026-11-30" parentPeriodId="BOSS_SAL_TP_2026Q4" isClosed="N"/>
     <mantle.party.time.TimePeriod timePeriodId="BOSS_SAL_TP_2026_12" partyId="ORG_ZIZI_RETAIL" timePeriodTypeId="SalesMonth" periodNum="12"
-            periodName="Ziziwork Retail 2026-12" fromDate="2026-12-01" thruDate="2026-12-31" parentPeriodId="BOSS_SAL_TP_2026Q4" isClosed="N"/>
+            periodName="Biziwork Retail 2026-12" fromDate="2026-12-01" thruDate="2026-12-31" parentPeriodId="BOSS_SAL_TP_2026Q4" isClosed="N"/>
     <mantle.sales.forecast.SalesForecast salesForecastId="BOSS_SAL_FC_RETAIL_Q4" organizationPartyId="ORG_ZIZI_RETAIL"
             internalPartyId="ORG_ZIZI_RETAIL" timePeriodId="BOSS_SAL_TP_2026Q4" currencyUomId="USD" quotaAmount="120000"
             basisEnumId="SfbWonOpportunity"/>

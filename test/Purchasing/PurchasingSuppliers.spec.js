@@ -43,7 +43,7 @@ feature("the supplier list shows each supplier's buying profile and finds by app
         blockedRow.approvalText == "Approved"
         pendingRow.approvalText == "Pending approval"
         pendingRow.approvalColor == "warning"
-        organizationName.includes("Ziziwork Retail")
+        organizationName.includes("Biziwork Retail")
     }
 })
 
@@ -59,7 +59,7 @@ feature(
             status == 200
             errors == []
             output.includes("Purchasing from Halvorsen Metals is blocked: Quality hold")
-            output.includes("Buying profile of Ziziwork Retail")
+            output.includes("Buying profile of Biziwork Retail")
             output.includes("Change profile")
             output.includes("Invite to the Supplier app")
             // the supplier has no address or point: no View map (design-crosscut §3.32; MapLinks.js placeShown)

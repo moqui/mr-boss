@@ -183,7 +183,7 @@ feature("a supplier bill is its organization's; its match and re-evaluation are 
         const other = detail(users.buyer, otherBill)
         if (!other.includes("RECORD_UNAVAILABLE")) problems.push(`another organization's bill: ${other || "accepted"}`)
         const services = detail(users.services, otherBill)
-        if (services !== "") problems.push(`Ziziwork Services' reader is refused its bill: ${services}`)
+        if (services !== "") problems.push(`Biziwork Services' reader is refused its bill: ${services}`)
         const matchPage = user => asUser(user, () => page("Bills/InvoiceMatch", {invoiceId: fixture.invoiceId}, "html"))
         const matcher = matchPage(users.buyMatch)
         if (matcher.errors.length || !matcher.output.includes("Bill lines") || !matcher.output.includes("Unapply match"))
@@ -272,7 +272,7 @@ feature("a supplier return is its organization's; authorizing it needs SUPPLIER_
         const other = check(users.buyer, otherReturn, null)
         if (!other.includes("RECORD_UNAVAILABLE")) problems.push(`another organization's return: ${other || "accepted"}`)
         const services = check(users.services, otherReturn, null)
-        if (services !== "") problems.push(`Ziziwork Services' reader is refused its return: ${services}`)
+        if (services !== "") problems.push(`Biziwork Services' reader is refused its return: ${services}`)
         const link = (user, enabled = true) =>
             asUser(
                 user,

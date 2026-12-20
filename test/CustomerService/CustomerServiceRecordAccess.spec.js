@@ -574,7 +574,7 @@ feature("merge is a service manager's and split a case editor's, each on their o
 })
 
 // P10: an order change is its order's organization's: the order desk applies (ORDER_CHANGE_APPLY), an agent does not, and
-// Ziziwork Services' agent reaches neither the record nor Mantle's read of it; the line choices are the order's
+// Biziwork Services' agent reaches neither the record nor Mantle's read of it; the line choices are the order's
 feature("order changes: the order desk may apply one, an agent may not; another organization's is refused", {
     when() {
         const problems = []

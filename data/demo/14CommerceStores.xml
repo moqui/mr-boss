@@ -13,8 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <entity-facade-xml type="demo">
-    <!-- Commerce's demo stores (impl-commerce P1, F17; §4): POPC_DEFAULT, Mantle's store of Ziziwork Retail (30-demo/30Store.xml),
-        completed as the demo store, and BOSS_COM_DIGITAL, Ziziwork Services' store of digital items and subscriptions (P6, P12),
+    <!-- Commerce's demo stores (impl-commerce P1, F17; §4): POPC_DEFAULT, Mantle's store of Biziwork Retail (30-demo/30Store.xml),
+        completed as the demo store, and BOSS_COM_DIGITAL, Biziwork Services' store of digital items and subscriptions (P6, P12),
         the other organization's store for isolation. The store-limited staff member's StoreStaff row and the two PASS sites
         are in 58CommerceSites.xml, after the users. Published products arrive with P3. -->
 
@@ -30,12 +30,12 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.store.ProductStoreShipOption productStoreId="POPC_DEFAULT" carrierPartyId="_NA_" shipmentMethodEnumId="ShMthNextDay"
             sequenceNum="2"/>
     <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstShipLabelCompany" productStoreSettingId="BOSS_STORE_SETTING_01"
-            fromDate="1265184000000" settingValue="Ziziwork Retail"/>
+            fromDate="1265184000000" settingValue="Biziwork Retail"/>
     <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstShipLabelName" productStoreSettingId="BOSS_STORE_SETTING_02"
-            fromDate="1265184000000" settingValue="Ziziwork Retail Store"/>
+            fromDate="1265184000000" settingValue="Biziwork Retail Store"/>
     <moqui.basic.email.EmailServer emailServerId="BOSS_COM_DEMO_MAIL" smtpHost="127.0.0.1" smtpPort="9" smtpStartTls="N" smtpSsl="N"/>
-    <moqui.basic.email.EmailTemplate emailTemplateId="BOSS_COM_STORE_NOTICE" description="Ziziwork Retail Store notice"
-            emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="store@retail.example" subject="Your Ziziwork Retail Store order"
+    <moqui.basic.email.EmailTemplate emailTemplateId="BOSS_COM_STORE_NOTICE" description="Biziwork Retail Store notice"
+            emailServerId="BOSS_COM_DEMO_MAIL" fromAddress="store@retail.example" subject="Your Biziwork Retail Store order"
             bodyScreenLocation="component://framework/screen/ScreenRenderEmail.xml"/>
     <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetOrderPlaced" productStoreEmailId="BOSS_STORE_EMAIL_03" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
@@ -48,9 +48,9 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.store.ProductStoreEmail productStoreId="POPC_DEFAULT" emailTypeEnumId="PsetInvoiceFinalized" productStoreEmailId="BOSS_STORE_EMAIL_07" fromDate="1265184000000"
             emailTemplateId="BOSS_COM_STORE_NOTICE"/>
 
-    <!-- BOSS_COM_DIGITAL: Ziziwork Services' digital store, no warehouse (it requires no inventory) and no ship options; its
+    <!-- BOSS_COM_DIGITAL: Biziwork Services' digital store, no warehouse (it requires no inventory) and no ship options; its
         checkout and recurring offers arrive with P6 and P12 -->
-    <mantle.product.store.ProductStore productStoreId="BOSS_COM_DIGITAL" storeName="Ziziwork Digital Store"
+    <mantle.product.store.ProductStore productStoreId="BOSS_COM_DIGITAL" storeName="Biziwork Digital Store"
             organizationPartyId="ORG_ZIZI_SERVICES" defaultLocale="en_US" defaultCurrencyUomId="USD" requireInventory="N"
             reservationOrderEnumId="AsResOrdNoRes"/>
 
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.store.ProductStoreProduct productStoreId="POPC_DEFAULT" productId="DEMO_UNIT" productStoreProductId="BOSS_PUB_DEMO_UNIT" fromDate="1265184000000"
             publicationKindEnumId="PspkPublished" changeReason="Demo assortment" badgeText="Best seller" featuredRank="2"/>
 
-    <!-- P6: POPC_DEFAULT's checkout. Its card gateway TEST_APPROVE enabled for Ziziwork Retail (PaymentGatewayOrganization, Z4),
+    <!-- P6: POPC_DEFAULT's checkout. Its card gateway TEST_APPROVE enabled for Biziwork Retail (PaymentGatewayOrganization, Z4),
         and TEST_DECLINE bound to the organization but disabled, the gateway a store may not take; the support queue its
         customers' requests go to (Customer Service's Support queue, one Retail offers, F37). Its local rates are the walk's:
         Mantle's specs place POPC_DEFAULT orders on the local gateway's default (zero). -->
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.product.store.ProductStoreSetting productStoreId="POPC_DEFAULT" settingTypeEnumId="PsstCheckoutSupportQueue" productStoreSettingId="BOSS_STORE_SETTING_08"
             fromDate="1265184000000" settingValue="BOSS_CS_Q_SUPPORT" changeReason="Demo checkout"/>
     <!-- Shop P5 review (F-SP5-4): POPC_DEFAULT's card payments through a test gateway with a hosted page, so the demo's Shop
-        checks out (the payer returns from its page; its lookup approves), enabled for Ziziwork Retail. A payment with a
+        checks out (the payer returns from its page; its lookup approves), enabled for Biziwork Retail. A payment with a
         payment method (Mantle's and Accounting's orders of the store) is approved at once, as TEST_APPROVE did. -->
     <mantle.account.method.PaymentGatewayConfig paymentGatewayConfigId="BOSS_COM_HOSTED" paymentGatewayTypeEnumId="PgtTest"
             description="Local Test: hosted page for Shop, approves a payment with a method"
@@ -105,11 +105,11 @@ along with this software (see the LICENSE.md file). If not, see
         demo mailbox; and the store's digital checkout (no address, new-customer or card-name holds, no terms page yet). The
         monthly offer is the demo service's (store#RecurringOffer, which also sets the site's subscription address). -->
     <mantle.product.Product productId="BOSS_COM_PAID_MONTH" productName="Monthly membership" productTypeEnumId="PtDigital"
-            ownerPartyId="ORG_ZIZI_SERVICES" description="A month of Ziziwork Digital members' access"/>
+            ownerPartyId="ORG_ZIZI_SERVICES" description="A month of Biziwork Digital members' access"/>
     <mantle.product.ProductPrice productPriceId="BOSS_COM_PAID_MONTH_P" productId="BOSS_COM_PAID_MONTH" pricePurposeEnumId="PppPurchase"
             priceTypeEnumId="PptCurrent" fromDate="1265184000000" minQuantity="1" price="9.00" priceUomId="USD"/>
     <mantle.product.subscription.SubscriptionResource subscriptionResourceId="BOSS_COM_PAID_ACCESS"
-            description="Ziziwork Digital members' access"
+            description="Biziwork Digital members' access"
             initServiceName="mantle.forum.EntitlementServices.init#ForumAccess"
             renewServiceName="mantle.forum.EntitlementServices.renew#ForumAccess"
             revokeAccessServiceName="mantle.forum.EntitlementServices.revoke#ForumAccess"
@@ -140,9 +140,9 @@ along with this software (see the LICENSE.md file). If not, see
         are placed for, and its binding to the channel order connector, with no credentials (the operator sets them in the
         System tools before its API intake is enabled; a file import through it needs none) -->
     <mantle.party.Party partyId="BOSS_COM_MARKETPLACE" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_RETAIL"/>
-    <mantle.party.Organization partyId="BOSS_COM_MARKETPLACE" organizationName="Ziziwork Marketplace"/>
+    <mantle.party.Organization partyId="BOSS_COM_MARKETPLACE" organizationName="Biziwork Marketplace"/>
     <mantle.party.PartyRole partyId="BOSS_COM_MARKETPLACE" roleTypeId="Customer"/>
-    <moqui.service.message.SystemMessageRemote systemMessageRemoteId="BOSS_COM_MARKETPLACE" description="Ziziwork Marketplace orders"
+    <moqui.service.message.SystemMessageRemote systemMessageRemoteId="BOSS_COM_MARKETPLACE" description="Biziwork Marketplace orders"
             productStoreId="POPC_DEFAULT" storeChannelConnectorId="ChannelOrders" systemMessageTypeId="StoreChannelOrders" storeMappingVersion="1"
             storeMappingJson="{&quot;customerPartyId&quot;:&quot;BOSS_COM_MARKETPLACE&quot;,&quot;salesChannelEnumId&quot;:&quot;ScWebExternal&quot;}"
             storeDisabled="Y" messageAuthEnumId="SmatHmacSha256"/>

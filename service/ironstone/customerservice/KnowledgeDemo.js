@@ -81,7 +81,7 @@ function ensureServiceSpace() {
     if (one("moqui.resource.wiki.WikiSpace", {wikiSpaceId: serviceSpace})) return
     call(W + "create#WikiSpace", {
         wikiSpaceId: serviceSpace,
-        description: "Ziziwork Retail service desk notes",
+        description: "Biziwork Retail service desk notes",
         restrictView: "N",
         restrictUpdate: "N"
     })

@@ -203,7 +203,7 @@ const ids = {
     // P20: Retail's annual review template (a self assessment and the reviewer's, no approval, no form)
     reviewTemplateId: "BOSS_PPL_RT_ANNUAL"
 }
-// The demo users of each group (each but the administrator and the employee also in BOSS_PEOPLE), agents of Ziziwork Retail but
+// The demo users of each group (each but the administrator and the employee also in BOSS_PEOPLE), agents of Biziwork Retail but
 // the manager and the employee (Retail's employees) and the administrator (Retail and Services), none in ADMIN; a Projects client
 // contact, a PASS public account and another app's user; and an instance administrator (ADMIN).
 const users = {

@@ -1,5 +1,5 @@
 // Admin P8's "usable when" (impl-admin P8; design-admin §7 InstanceSettings, Localization and ReferenceData), as an acceptance
-// walk with artifact authorization on: Ziziwork Retail's configuration administrator (admin.configure, not an instance
+// walk with artifact authorization on: Biziwork Retail's configuration administrator (admin.configure, not an instance
 // administrator) sets the instance name and the new-device sign-in window through Admin › Settings › Instance and sees which
 // values are instance preferences and which come from the deployment's configuration (the default locale and time zone among
 // them, which are not preferences) and wait for a restart; translates a message into
@@ -44,7 +44,7 @@ spec({
 feature("the configuration administrator names the instance and sets its sign-in window, and sees what the deployment sets", {
     when() {
         const before = setting("signin.newDeviceWindowDays")
-        const named = store({settingKey: "instance.displayName", value: "Ziziwork", reason: "Acceptance: the company's name"})
+        const named = store({settingKey: "instance.displayName", value: "Biziwork", reason: "Acceptance: the company's name"})
         const windowed = store({
             settingKey: "signin.newDeviceWindowDays",
             value: "45",
@@ -69,13 +69,13 @@ feature("the configuration administrator names the instance and sets its sign-in
     then({before, named, windowed, wrong, name, days, removed, screen, home, read}) {
         before.source != "preference"
         named.errors.length == 0 && windowed.errors.length == 0 && wrong.errors.length == 0
-        name.value == "Ziziwork" && name.source == "preference" && name.changeReason == "Acceptance: the company's name"
+        name.value == "Biziwork" && name.source == "preference" && name.changeReason == "Acceptance: the company's name"
         // the window over its limit, and at a stale revision, changed nothing
         days.value == "45" && days.source == "preference"
         // the default locale and time zone are not preferences: only the conf's, shown read only
         removed[0] == 0 && removed[1] == 0
         screen.status == 200 && screen.errors.length == 0
-        screen.output.includes("Ziziwork") &&
+        screen.output.includes("Biziwork") &&
             screen.output.includes("45") &&
             screen.output.includes("Instance preference")
         // the instance element of the conf is where they are set; this administrator does not open System
@@ -88,8 +88,8 @@ feature("the configuration administrator names the instance and sets its sign-in
             "Set default-time-zone on the instance element in System › Configuration › Edit, or moqui_conf__instance__default_time_zone in the environment or runtime/.env, and restart"
         )
         // the name is shown where the instance is named, and code reads it without an Admin permission
-        home.output.includes("Ziziwork")
-        read.value == "Ziziwork"
+        home.output.includes("Biziwork")
+        read.value == "Biziwork"
     }
 })
 

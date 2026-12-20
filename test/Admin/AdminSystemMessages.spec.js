@@ -1,6 +1,6 @@
 // System messages, recovery and message types in Admin (impl-admin P13; design-admin §8 MessageTypes, MessageTypeDetail,
 // SystemMessages and SystemMessageDetail, §15.3 "Unknown provider outcome" and "Independent failure"): SystemMessages' one qvt
-// render as Ziziwork Retail's operations operator lists the failed and stuck messages of a remote with the class of each
+// render as Biziwork Retail's operations operator lists the failed and stuck messages of a remote with the class of each
 // failure and no content, and reviews a chosen batch message by message; SystemMessageDetail's one qvt render offers a
 // message whose outcome is unknown Settle and no retry, and says why its content is not shown; MessageTypes' and
 // MessageTypeDetail's one qvt render each, as the integration administrator, tell a type changed here from its owner's

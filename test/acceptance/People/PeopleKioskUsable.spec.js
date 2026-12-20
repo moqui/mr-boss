@@ -1,9 +1,9 @@
 // People P30's "usable when" (impl-people P30; design-people §6 ClockingKiosk, §1.4 Devices, §15 the badge; crosscut CX-DEVICE),
 // as an acceptance walk with artifact authorization on, through the screens and their transitions: the identity operator makes a
-// display account for Ziziwork Retail with the kiosk bundle alone (Admin › Users) and the access administrator registers a tablet
+// display account for Biziwork Retail with the kiosk bundle alone (Admin › Users) and the access administrator registers a tablet
 // for the clocking route group and reads its code once (Security › Devices); the code makes one browser the tablet at /Device. HR
 // issues Tomas's and Ines's badges from Employee360 (Tomas's with a one-time PIN; Ines's clocking turned on in Attendance's Who
-// clocks) and prints each once (a POST to BadgePrint's print, follow-up 4); the instance administrator issues Kenji's (Ziziwork
+// clocks) and prints each once (a POST to BadgePrint's print, follow-up 4); the instance administrator issues Kenji's (Biziwork
 // Services); Tomas sets his own PIN on SelfService (Ines and Kenji have no account here: their PINs are written as set#MyKioskPin
 // writes them, once Ines's badge was refused for having none). As the tablet, with no one signed in: the kiosk's page and its
 // form, Tomas and Ines clock in by badge and PIN, Kenji is refused as another employer's worker, and the tablet opens nothing
@@ -135,7 +135,7 @@ feature(
     }
 )
 
-feature("HR issues Tomas's and Ines's badges from Employee360 and prints each once; Kenji's is issued at Ziziwork Services", {
+feature("HR issues Tomas's and Ines's badges from Employee360 and prints each once; Kenji's is issued at Biziwork Services", {
     when() {
         // Ines clocks too: HR turns it on in Attendance's Who clocks
         asRequest(
@@ -220,7 +220,7 @@ feature(
         then({page, island, tomas, inesNoPin, ines, kenji, wrong, added, refused}) {
             inesNoPin.messages.includes("Set your PIN in self-service first")
             page.status == 200 && page.output.includes('data-moqui-island="clocking-kiosk"')
-            island.status == 200 && island.output.includes("IdentifyAndClock") && island.output.includes("Ziziwork Retail")
+            island.status == 200 && island.output.includes("IdentifyAndClock") && island.output.includes("Biziwork Retail")
             tomas.messages.includes("Tomas") && tomas.messages.includes("clocked in at")
             ines.messages.includes("clocked in at")
             kenji.messages.includes("not for this clock's employer") && !kenji.messages.includes("clocked")

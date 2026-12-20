@@ -32,7 +32,7 @@ function offerOf(key, title, startMs) {
         statusId: "WeInPlanning",
         estimatedStartDate: new Date(startMs),
         estimatedCompletionDate: new Date(startMs + 3 * hourMs),
-        location: "Ziziwork garden centre"
+        location: "Biziwork garden centre"
     })
     make("mantle.work.registration.RegistrationEvent", {workEffortId, organizationPartyId: org, createdDate: new Date()})
     make("mantle.work.registration.EventRegistrationOffer", {

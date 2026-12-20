@@ -1,6 +1,6 @@
 // The usable-when walk of IronStone Projects P8b (impl-projects.md P8; design-projects.md §4 ProjectMoney and MilestoneDetail, §10 OrderDetail,
 // Unbilled's Milestones due and InvoiceDetail, §14 the estimate) through the screens' transitions, with authorization on: in a project of its
-// own (MBW, john.doe its manager, joe.developer a programmer, a client of its own whose manager has no user, Ziziwork Services its vendor), in
+// own (MBW, john.doe its manager, joe.developer a programmer, a client of its own whose manager has no user, Biziwork Services its vendor), in
 // July 2027: john.doe links the client's order line on the Money tab, prints the estimate and sends it for approval (the Estimate milestone
 // and its gate, the order a quote, the Roadmap's Awaiting approval); he records the client's approval on the milestone, and the project and
 // its order are approved. Two milestones share the order line (Design 25%, Delivery 75%); Design's gate goes to the client, joe asks for its

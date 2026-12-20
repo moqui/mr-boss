@@ -240,7 +240,7 @@ feature("the call-context provider pops the caller's party and open requests for
         login("joe.developer")
         const asJoe = ask("+15550198877")
         const otherNumber = ask("+15550198866")
-        // an ordinary user of Ziziwork (BOSS_USERS' own-organization filter); john.doe is an ADMIN, whose ALWAYS row on the Comms
+        // an ordinary user of Biziwork (BOSS_USERS' own-organization filter); john.doe is an ADMIN, whose ALWAYS row on the Comms
         // root sees every organization until one is active, as on every BOSS root, but still no one else's personal contact
         login("bob.developer")
         const asBob = ask("+15550198877")

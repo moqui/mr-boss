@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- P7: resources (design-projects.md §9; impl-projects.md P7). These allocations use SUPP from 33ProjectTime.xml. The skills the services firm plans by (SkillType enumerations; an
         organization keeps its own) and its people's ratings (PartySkill); Ana Designer, a part-time UI designer with no user, on ACME
-        and in Ziziwork Dev Team A beside Joe and Bob; then service/ironstone/projects/ResourceDemoServices.xml load#ResourceDemo dates the rest
+        and in Biziwork Dev Team A beside Joe and Bob; then service/ironstone/projects/ResourceDemoServices.xml load#ResourceDemo dates the rest
         from the week the data is loaded: Ana's working hours (Monday to Thursday, 9 to 5, a WetAvailable work effort as Commons'
         calendar settings write it; the others plan by the timesheet policy's week), a day of leave for Bob, and the allocations on
         IRON, ACME and SUPP: Joe over-allocated (IRON, ACME and SUPP, 48 hours a week of 40), John Doe at a percent on IRON, a
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="EX_PRJ_ANA" fromRoleTypeId="Assignee" toPartyId="ORG_ZIZI_DEVA" toRoleTypeId="OrgTeam" fromDate="2026-09-01 00:00:00"/>
     <mantle.party.PartyRelationship partyRelationshipId="EX_PRJ_ANA_MGR" relationshipTypeEnumId="PrtManager"
             fromPartyId="EX_JOHN_DOE" toPartyId="EX_PRJ_ANA" fromDate="2026-09-01 00:00:00"/>
-    <mantle.party.contact.ContactMech contactMechId="EX_PRJ_ANA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="ana.designer@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="EX_PRJ_ANA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="ana.designer@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_1e5eb4c1bc336be4e3518f56" partyId="EX_PRJ_ANA" contactMechId="EX_PRJ_ANA_EM" contactMechPurposeId="EmailPrimary" fromDate="2026-09-01 00:00:00"/>
     <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_35_001" workEffortId="ACME" partyId="EX_PRJ_ANA" roleTypeId="UiDesigner" fromDate="2026-09-14 09:00:00" statusId="WeptAssigned"/>
 

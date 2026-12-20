@@ -46,7 +46,7 @@ membership follows Mantle's existing direct-child organization rule; active scop
 select an internal organization, and private-contact filters still apply.
 
 Deterministic fixtures use BOSS_ACCT_ORG and BOSS_ACCT_INVOICE/BILL/PAYMENT/ENTRY/POSTED. BOSS_ACCT_ORG is the demo's
-own organization (BossAccountingUsersDemoData), outside the Ziziwork rollup, with Mantle's default accounting
+own organization (BossAccountingUsersDemoData), outside the Biziwork rollup, with Mantle's default accounting
 configuration; it explicitly enables the guard, required dimensions and forward issuance adjustment, so the adoption does
 not reach Mantle's demo flows, which post directly for ORG_ZIZI_RETAIL and ORG_ZIZI_CORP. Native defaults remain N.
 A demo item and unassigned expense account support the setup repair walk; the revaluation offset maps to

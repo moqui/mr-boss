@@ -1,6 +1,6 @@
 // Insights P10's "usable when" (impl-insights P10; design-insights §11 and §13.3 "Source quality", "Assist and MCP"), server
 // side through the screens and the tools' services on the demo data, with artifact authorization on: the Insights
-// administrator allows Ziziwork Retail's sources an hour and is refused a recipient cap above the instance's ceiling; the
+// administrator allows Biziwork Retail's sources an hour and is refused a recipient cap above the instance's ceiling; the
 // dataset steward sees the inventory index an hour behind on Data readiness and requests its refresh, which a reader of the
 // same page cannot; Assist's tools answer a reader "orders last month by currency" with the numbers of the suite dashboard's
 // own panel, for their organization only; an MCP client is refused the cost dataset whatever its user holds; and an author

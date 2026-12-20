@@ -1,5 +1,5 @@
 // Admin P7's "usable when" (impl-admin P7; design-admin §15.3 "Constitution reading, customization and reset"), as an acceptance
-// walk with artifact authorization on: Ziziwork Retail's delegate (admin.configure) customizes Retail's Constitution in Spanish
+// walk with artifact authorization on: Biziwork Retail's delegate (admin.configure) customizes Retail's Constitution in Spanish
 // through Admin › Settings › Constitution, adds a rule and moves it without changing its id, then resets Retail to the instance
 // document; after each step the Constitution a Retail member's next agent run gets (get#Constitution for the member's active
 // organization, which the run's snapshot resolves the same way, and its prompt section) is that step's. The member, in no Admin
@@ -72,16 +72,16 @@ spec({
 feature("the delegate customizes Retail's Constitution in Spanish, and the member's next run uses it", {
     when() {
         const before = nextRun("es")
-        const saved = apply({operation: "setDocumentText", locale: "es", title: "Reglas de Ziziwork Retail"})
+        const saved = apply({operation: "setDocumentText", locale: "es", title: "Reglas de Biziwork Retail"})
         return {before, saved, after: nextRun("es"), english: nextRun("en")}
     },
     then({before, saved, after, english}) {
         before.read.source != "organization"
         saved.errors.length == 0
-        after.read.source == "organization" && after.read.title == "Reglas de Ziziwork Retail"
-        after.prompt.includes("Reglas de Ziziwork Retail")
+        after.read.source == "organization" && after.read.title == "Reglas de Biziwork Retail"
+        after.prompt.includes("Reglas de Biziwork Retail")
         // the other languages are kept: English still reads the English title
-        english.read.title != "Reglas de Ziziwork Retail"
+        english.read.title != "Reglas de Biziwork Retail"
     }
 })
 

@@ -1,5 +1,5 @@
 // Commerce checkout settings (impl-commerce P6; design-commerce §8 CheckoutSettings): the demo store's checkout by store
-// scope (the manager is refused a payment gateway outside Ziziwork Retail's enabled rows, the disabled TEST_DECLINE; the
+// scope (the manager is refused a payment gateway outside Biziwork Retail's enabled rows, the disabled TEST_DECLINE; the
 // reader reads the settings without changing them; the other organization's manager is refused them), the owners' links
 // (F6) for a user who may open them and not for one who may not, and CheckoutSettings' one qvt render. The rules themselves
 // are Mantle's (StoreCheckout, StoreShippingRates). The walk is the acceptance CommerceCheckoutWalk.

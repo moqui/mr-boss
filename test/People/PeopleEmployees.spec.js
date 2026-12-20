@@ -74,7 +74,7 @@ feature(
             rendered.status == 200
             rendered.errors.length == 0
             rendered.output.includes("Tomas Lindqvist")
-            rendered.output.includes("tomas.lindqvist@ziziwork.example")
+            rendered.output.includes("tomas.lindqvist@biziwork.example")
             rendered.output.includes("Reports to Hannah Okafor")
             rendered.output.includes("Personal information")
             // View map of the work address in the Overview and of the home address in the personal information (Mantle's party
@@ -118,8 +118,8 @@ feature("the directory export is the public work identity for a directory reader
         reader.errors.length == 0
         reader.output.includes("Tomas Lindqvist")
         reader.output.includes("Work email")
-        reader.output.includes("tomas.lindqvist@ziziwork.example")
-        reader.output.includes("Ziziwork Retail")
+        reader.output.includes("tomas.lindqvist@biziwork.example")
+        reader.output.includes("Biziwork Retail")
         !reader.output.includes("Started")
         !reader.output.includes("2023-06-12")
     }
@@ -218,7 +218,7 @@ feature(
             !JSON.stringify(palette).includes("@")
             lookup.map(option => option.value) == ["mantle.party.Party|" + ids.employeePartyId]
             card.title == "Tomas Lindqvist"
-            card.lines.includes("tomas.lindqvist@ziziwork.example")
+            card.lines.includes("tomas.lindqvist@biziwork.example")
             info.map(row => row.recordId) == [ids.employeePartyId]
             commons.status == 200
             commons.errors.length == 0

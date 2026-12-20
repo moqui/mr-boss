@@ -65,7 +65,7 @@ feature("people.hr adds a department and a team, moves the department from next 
         // the screen with the department open shows both parents, dated
         const rendered = asUser(users.hr, () => page("Employees/OrgStructure", {unitPartyId: pricing?.partyId}, "html"))
         if (!opened(rendered)) problems.push(`OrgStructure: ${rendered.status} ${rendered.errors}`)
-        for (const text of ["Pricing", "Merchandising", "Ziziwork Retail", "Pricing joins Merchandising", "Current", "From "])
+        for (const text of ["Pricing", "Merchandising", "Biziwork Retail", "Pricing joins Merchandising", "Current", "From "])
             if (!rendered.output.includes(text)) problems.push(`OrgStructure does not show ${text}`)
         return {problems}
     },

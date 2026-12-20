@@ -49,18 +49,18 @@ feature("the reader finds POPC_DEFAULT in the palette, not BOSS_COM_DIGITAL; the
         const palette = (user, text) =>
             asUser(user, () => invoke(context + "search#Records", {text, limit: 20}).rows.map(row => row.url))
         const home = id => "/qapps/Commerce/Stores/StoreDetail?productStoreId=" + id
-        const reader = palette(users.read, "Ziziwork")
+        const reader = palette(users.read, "Biziwork")
         if (!reader.includes(home(ids.storeId))) problems.push(`the reader's palette misses ${ids.storeId}: ${reader}`)
         if (reader.includes(home(ids.otherStoreId)) || palette(users.read, ids.otherStoreId).length)
             problems.push("the reader's palette has the digital store")
-        const staff = palette(users.storeStaff, "Ziziwork")
+        const staff = palette(users.storeStaff, "Biziwork")
         if (JSON.stringify(staff) !== JSON.stringify([home(ids.storeId)])) problems.push(`the staff member's palette: ${staff}`)
-        const services = palette(users.services, "Ziziwork")
+        const services = palette(users.services, "Biziwork")
         if (JSON.stringify(services) !== JSON.stringify([home(ids.otherStoreId)])) problems.push(`services' palette: ${services}`)
         // the staff member's Home: their store's scope, the unassigned one refused
         asUser(users.storeStaff, () => {
             const own = lib.page("Home", {productStoreId: ids.storeId})
-            if (!opened(own) || !own.output.includes("Ziziwork Retail Store,")) problems.push("the staff member's Home")
+            if (!opened(own) || !own.output.includes("Biziwork Retail Store,")) problems.push("the staff member's Home")
             const other = lib.page("Home", {productStoreId: ids.otherStoreId})
             if (!other.output.includes("Store " + ids.otherStoreId + " is not available to you."))
                 problems.push("the staff member's Home shows the unassigned store")
@@ -108,7 +108,7 @@ feature("a Projects client and a PASS public account are refused the root and ev
                         refusal(service, {
                             recordType: "store",
                             recordId: ids.storeId,
-                            text: "ziziwork",
+                            text: "biziwork",
                             choice: "stores",
                             step: "shop"
                         })

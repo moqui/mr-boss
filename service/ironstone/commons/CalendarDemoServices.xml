@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="load" noun="CalendarDemo" authenticate="anonymous-all" allow-remote="false">
         <description>Stores, for D the day of the load in john.doe's time zone:
-            - calendars: john.doe's default "John Doe" and "Family" (personal), the shared "Team" calendar of Ziziwork Services
+            - calendars: john.doe's default "John Doe" and "Family" (personal), the shared "Team" calendar of Biziwork Services
               (john.doe manages it, Joe Developer edits it), Joe Developer's own calendar shared with john.doe (view) and Bob
               Developer's shared free/busy only, and john.doe's subscription "Holidays (demo feed)" whose last fetch failed;
             - BOSS_DEMO_EV_SYNC, "Team sync", weekly on D's weekday 10:00-10:30 from three weeks before, john.doe's, Joe (accepted)

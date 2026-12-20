@@ -23,7 +23,7 @@ feature(
         then({detail}) {
             detail.status == 200 && detail.errors.length == 0
             detail.output.includes("Garden newsletter")
-            detail.output.includes("Ziziwork Retail")
+            detail.output.includes("Biziwork Retail")
             detail.output.includes("Spring garden launch")
             detail.output.includes("confirmation required")
             detail.output.includes("Yes, send me the garden newsletter")

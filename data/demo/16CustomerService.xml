@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         and a stocked air filter, both Retail's. The orders are made by load#CustomerServiceDemo through Mantle's services
         (60ServiceOrdersAndKnowledge.xml, loaded after this file commits) (Mantle seeds no sales orders, F34): a
         delivered order to Joe Q Public, paid and invoiced, with one thermostat; an order awaiting pick and a packed order
-        of Joe's Distributing. Ziziwork Services' customer and open order are another organization's records, which
+        of Joe's Distributing. Biziwork Services' customer and open order are another organization's records, which
         Retail's agents never reach. Queues, teams, cases, returns and contacts are added as the phases need them. -->
     <mantle.product.feature.ProductFeature productFeatureId="BOSS_CS_WARRANTY_12" productFeatureTypeEnumId="PftWarranty"
             description="12-month warranty" numberSpecified="12" numberUomId="TF_mon" abbrev="12M"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_FILTER_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="2026-09-01 00:00:00"
                 quantityOnHandDiff="40" availableToPromiseDiff="40"/>
     </mantle.product.asset.Asset>
-    <!-- another organization's: Ziziwork Services' customer and its open order -->
+    <!-- another organization's: Biziwork Services' customer and its open order -->
     <mantle.party.Party partyId="BOSS_CS_CUST_OTHER" pseudoId="CS-OTHER" partyTypeEnumId="PtyOrganization"
             ownerPartyId="ORG_ZIZI_SERVICES"/>
     <mantle.party.Organization partyId="BOSS_CS_CUST_OTHER" organizationName="Services Office Customer"/>
@@ -68,11 +68,11 @@ along with this software (see the LICENSE.md file). If not, see
             vendorPartyId="ORG_ZIZI_SERVICES" customerPartyId="BOSS_CS_CUST_OTHER"/>
     <mantle.order.OrderItem orderId="BOSS_CS_SO_OTHER" organizationPartyId="ORG_ZIZI_SERVICES" orderItemSeqId="01" orderPartSeqId="01" itemTypeEnumId="ItemProduct"
             productId="BOSS_CS_FILTER" itemDescription="Service demo air filter" quantity="1" unitAmount="15"/>
-    <!-- P2: cases and queues. Ziziwork Retail's service: the Support team (customerservice.agent and .agentwh, with
+    <!-- P2: cases and queues. Biziwork Retail's service: the Support team (customerservice.agent and .agentwh, with
         customerservice.manager its manager; their membership is 52ServiceCases.xml's, after the users) works the Support queue, seen by its team and the managers; the Privacy team
         (customerservice.admin; the interim privacy cases of design §8, F-P2-2) works the restricted Privacy queue, the only
         one offering RqtPrivacy; the service policy (CwfDefault, 14-day reopen) turns the case rules on, and RqtSupport is
-        service-enabled into Support. Ziziwork Services has its own queue and policy, for its agent customerservice.services, and
+        service-enabled into Support. Biziwork Services has its own queue and policy, for its agent customerservice.services, and
         service-enables no type: only a request filed into its queue is its case, so the requests Mantle's specs file as
         john.doe (its agent) for shared customers stay requests (F-P2-4).
         The cases are requests (fixed ids, in 52ServiceCases.xml, after the users) that
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.support.ServiceRequestType serviceRequestTypeId="BOSS_CS_ST_PRIVACY" organizationPartyId="ORG_ZIZI_RETAIL"
             requestTypeEnumId="RqtPrivacy" serviceEnabled="Y" customerLabel="A privacy request about my data"
             defaultCategoryId="BOSS_CS_Q_PRIVACY" defaultPriority="3" publicAvailable="N" fromDate="0"/>
-    <!-- P4: Ziziwork Retail's service levels (F82: Retail only). The default policy counts on the Support team's working hours
+    <!-- P4: Biziwork Retail's service levels (F82: Retail only). The default policy counts on the Support team's working hours
         (Monday to Friday 9:00-17:00 in Chicago, stored through store#WorkingHours by 50ServiceHours.xml
         before the demo requests become cases, so their clocks start on them); the Privacy queue's policy is more specific (a queue condition) and
         counts around the clock, as a privacy request's deadline is in calendar days. -->
@@ -132,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.request.support.ServiceLevelTarget serviceLevelTargetId="BOSS_CS_SLT_PRIVACY_N" serviceLevelPolicyId="BOSS_CS_SLA_PRIVACY"
             priorityBandEnumId="CpbNormal" firstResponseMinutes="1440" resolutionMinutes="43200" warningMinutes="240"/>
 
-    <!-- P7: Ziziwork Retail's "Defective product" case template on the Support queue (impl-customer-service P7, CS-TEMPLATES): a
+    <!-- P7: Biziwork Retail's "Defective product" case template on the Support queue (impl-customer-service P7, CS-TEMPLATES): a
         dated DbForm whose serial number shows and is required when the product is equipment (the demo thermostat), with the
         agent's internal assessment, which the customer never sees. Published from the start; the queue row takes it. -->
     <moqui.screen.form.DbForm formId="BOSS_CS_TPL_DEFECTIVE" purposeEnumId="DbfpCaseTemplate" isDated="Y" ownerPartyId="ORG_ZIZI_RETAIL"
@@ -182,7 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
         <mantle.product.asset.AssetDetail assetDetailId="BOSS_CS_FILTER_PLUS_A" organizationPartyId="ORG_ZIZI_RETAIL" effectiveDate="2026-09-01 00:00:00"
                 quantityOnHandDiff="20" availableToPromiseDiff="20"/>
     </mantle.product.asset.Asset>
-    <!-- Customer Service P10 (F55): Ziziwork's sales orders (Retail's among them, which inherit the company's Sales defaults where
+    <!-- Customer Service P10 (F55): Biziwork's sales orders (Retail's among them, which inherit the company's Sales defaults where
         their own leave it unset) count commercial changes only in their revision, so an order change proposal stays bound to the
         order it saw while a confirmation is stored or the order is held -->
     <mantle.sales.policy.SalesPolicy salesPolicyId="BOSS_CS_SAL_POLICY_CORP" organizationPartyId="ORG_ZIZI_CORP"

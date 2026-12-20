@@ -211,8 +211,8 @@ feature("each reader sees only their stores", {
         staff.cards.find(row => row.currencyUomId === "USD").orderCount == walk.sales.totalRows[0].orderCount
         staffOther == "RECORD_UNAVAILABLE"
         // Services' manager reads their organization's store, never the demo store or its order
-        other.filtersText.includes("Ziziwork Digital")
-        !other.filtersText.includes("Ziziwork Retail")
+        other.filtersText.includes("Biziwork Digital")
+        !other.filtersText.includes("Biziwork Retail")
         !other.topProducts.some(row => row.productId === productId)
         otherStore == "RECORD_UNAVAILABLE"
         otherOrders == "RECORD_UNAVAILABLE"

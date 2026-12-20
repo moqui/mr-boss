@@ -13,9 +13,9 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- The Maintenance demo (impl-maintenance P1): its records, which each phase adds with what it builds, the equipment and
-    facilities of Ziziwork Services first (P2). The demo users are in 42Users.xml. -->
+    facilities of Biziwork Services first (P2). The demo users are in 42Users.xml. -->
 <entity-facade-xml type="demo">
-    <!-- P2 (design-maintenance §6): Ziziwork Services' campus (its time zone set at the top, which the rooms inherit), a building,
+    <!-- P2 (design-maintenance §6): Biziwork Services' campus (its time zone set at the top, which the rooms inherit), a building,
         two floors and four rooms: two meeting rooms with capacity, booking and features, a mechanical room and a store room -->
     <mantle.facility.Facility facilityId="BOSS_MNT_SITE" facilityTypeEnumId="FcTpLand" ownerPartyId="ORG_ZIZI_SERVICES"
             facilityName="Services Campus" timeZone="America/Chicago" openedDate="2020-01-01 00:00:00"/>

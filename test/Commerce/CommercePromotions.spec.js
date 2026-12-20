@@ -53,7 +53,7 @@ feature(
             !r.managerStores.includes(ids.otherStoreId)
             !r.otherIds.includes("PopcBuyGet")
             r.readerRead.canEdit == false
-            r.readerRead.promotion.storeName == "Ziziwork Retail Store"
+            r.readerRead.promotion.storeName == "Biziwork Retail Store"
             r.managerSave == ""
             code(r.readerSave) == "PERMISSION_DENIED"
             code(r.otherSave) == "RECORD_UNAVAILABLE"

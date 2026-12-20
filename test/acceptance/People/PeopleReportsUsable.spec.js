@@ -1,5 +1,5 @@
 // People P29's "usable when" (impl-people P29; design-people §12 Reports, §1.4 Shipped reports), server side through the screens on
-// the demo data, with artifact authorization on: people.hr runs headcount and turnover for Ziziwork Retail this year and exports it,
+// the demo data, with artifact authorization on: people.hr runs headcount and turnover for Biziwork Retail this year and exports it,
 // the export's totals the report's; people.analyst (an Insights author with People's Insights bundle, Retail's) opens the People
 // workforce dashboard, whose panels answer, and schedules the monthly headcount report for themselves; and the qualifications
 // expiring template, copied in Insights › Business alerts and activated, tells its owner once when a Retail employee's verified
@@ -139,7 +139,7 @@ feature("people.hr runs headcount and turnover for Retail this year and exports 
     then({report, answer, lines}) {
         report.errors == []
         report.output.includes("Headcount and turnover")
-        report.output.includes("Ziziwork Retail")
+        report.output.includes("Biziwork Retail")
         report.output.includes(answer.denominatorText.split(":")[0])
         answer.totals.endHeadcount > 0
         lines[0] == "Headcount and turnover"

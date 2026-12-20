@@ -593,7 +593,7 @@ built.
   SalesSpecLib.js as the pattern; Sales' readiness and settings rows (P2) for the registries. The code over the plan:
   - the ContactList filter as the plan words it would hide every mailbox and every other organization's list from each BOSS
     read under an ordinary grant: the Inbox's mailboxes (owned by their creators' organizations or none), Commons' contact record
-    Consent tab (a Services user lost Retail's "Ziziwork News" from a contact's consent state; Comms' `Consent` spec failed) and
+    Consent tab (a Services user lost Retail's "Biziwork News" from a contact's consent state; Comms' `Consent` spec failed) and
     the list services' own finds, which the contact administrator's "every list" needs. Built: the filter leaves a mailbox out
     (`contactListTypeEnumId` MAILBOX or the owner), and the list services, Mantle's `ConsentServices` (13 reads),
     `CommunicationServices` (2) and Comms' `get#ConsentOptions` read lists with authorization off under their own rules, as
@@ -661,7 +661,7 @@ built.
     Newsletters are redirects to Home hidden from the menu, to Audiences and Sends at P5 and P8 (F2).
   - Demo: `data/BossZZMarketingDemoData.xml` (new): `marketing.author`, `.audience`, `.approver`, `.dispatch`, `.events`,
     `.analyst`, `.reader` (agents of Retail, each in `BOSS_USERS`, `BOSS_MARKETING` and their group), `marketing.admin` (Retail,
-    `BOSS_MARKETING_ADMIN` alone) and `marketing.author2` (Ziziwork Services only); none in `ADMIN`. BossUsersDemoData is not
+    `BOSS_MARKETING_ADMIN` alone) and `marketing.author2` (Biziwork Services only); none in `ADMIN`. BossUsersDemoData is not
     touched.
 - Specs:
   - Mantle `test/marketing/MarketingScope` (6 features, 1.1 s): the filters under an ordinary and an administrator's grant
@@ -5024,8 +5024,8 @@ TOKEN_WRITES lists equal (before and after the fixes). Fixes in mr-mantle, mr-pa
     site's canonical Register with a new key that reads the state alone, the form refused by the return key and another site, the
     result confirming, the form gone after);
   - the demo's tax gateway (mr-boss BossZZMarketingDemoData.xml): ORG_ZIZI_CORP's accounting preference names LOCAL, inherited by
-    every Ziziwork organization without its own. It changes no total today: the local gateway taxes only where the seller or one it
-    rolls up to has nexus and a rate, and only Ziziwork Sales (its own preference) has one; X1 taxes a storeless part only at an
+    every Biziwork organization without its own. It changes no total today: the local gateway taxes only where the seller or one it
+    rolls up to has nexus and a rate, and only Biziwork Sales (its own preference) has one; X1 taxes a storeless part only at an
     address, and Retail and the workshop have none. Taxed demo ticket orders also need a Utah nexus for Retail or Corp and an address
     (Retail's, or a facility for the workshop); a Retail or Corp nexus would tax ZIZI_RETAIL's Shop orders to Utah too (the store's
     LOCAL uses the seller's nexus), so it is left for the user (below). Sales StorelessOrderTax, SalesQuoteIssue, SalesOrderApproval,
@@ -6299,7 +6299,7 @@ per sending number for promotional texts"). Built beside follow-up 4 (`mkt/fix4`
   - Acceptance, written and not run: mr-boss `test/acceptance/Marketing/MarketingSmsScenario` (4 features, stepwise: the administrator's
     SMS profile on Retail's number, ready; a text send to the consenting members with its segment and cost estimate on SendDetail at
     approval, each consenting member's text handed to the framework and the one without consent no recipient; a STOP removing the member
-    from the next send; Ziziwork Services with no messaging number refused a text send and offered no list of phone numbers while its
+    from the next send; Biziwork Services with no messaging number refused a text send and offered no list of phone numbers while its
     email send is made).
 - Tests run (this worktree's Debug binary, `target/debug/moqui`, built with CARGO_BUILD_JOBS=4, through the mr-moqui worktree's `./moq
   ... --debug --nobuild` with MOQUI_RUNTIME=.claude/worktrees/mkt-p22/runtime; the shared release binary lacks the framework change):
@@ -7661,7 +7661,7 @@ failing run's log (`wave-logs/sm-final-apps.log`) and its worker logs (`runtime/
     BOSS_MARKETING_ADMIN,MKC_FINANCEB", MARKETING_APPROVE's likewise). The holders are now those among the registered CapabilityBundle
     groups of every app (as MaintenanceAccess reads its holders from the bundles), which still catches a seeded bundle granted a
     Marketing permission it should not hold, and still catches EventCheckIn's leak through the bundle list; EventCheckIn's cleanup is kept;
-  - R2 (low) `test/Comms/Consent.spec.js`: the registry feature's "chips" were read anywhere in the page, and "Ziziwork News" and "Events
+  - R2 (low) `test/Comms/Consent.spec.js`: the registry feature's "chips" were read anywhere in the page, and "Biziwork News" and "Events
     and workshops" are also the List filter's options, so they held with no row; nor was "one row per contact" checked. Now: the rows
     are distinct, Alex's row's chips name both of its lists (the filtered and the other) and Casey's only the News list. The last
     change is not checked here (it was not before; the Contact feature shows the history);
@@ -7875,7 +7875,7 @@ design-marketing.md or the owner's design.
 | Nov 15, 2026 | `/trk` and `/trk-o` (PASS's tracking servlets on every host) join the framework's reserved path names, so a public site's mount, page route or Smithy name cannot take them; built as a framework follow-up in mr-moqui | The user's call (P15's review), F-finding on the shadowing |
 | Nov 15, 2026 | A storeless ticket order (purpose `OrpEventRegistration`) skips only `check#OrderPreApprove`'s built-in new-customer and shipping-address warnings; every other warning (Sales' rules, credit, purchase), and the seller's approval setting, still stop its auto-approval | The user's call (P17's review); spec'd in EventRegistrations (a Sales order rule's warning keeps a ticket order placed, its place pending); design-sales §5 |
 | Nov 15, 2026 | The registration triggers ("registered for an event", "attended") of automations (P11) and lead rules (P13) are built in P18 with check-in | The user's call (P17's review); P18's phase text |
-| Nov 15, 2026 | The demo names Mantle's LOCAL tax gateway on ORG_ZIZI_CORP's accounting preference, which every Ziziwork organization without its own inherits, so their storeless orders (ticket orders among them) are taxed by X1 through it | The user's call (P17's review; built in BossZZMarketingDemoData.xml). The local gateway taxes only with a nexus and a rate and X1 only at an address: no Ziziwork organization but Sales (its own preference) has a nexus, so no total changes until one is given (the review's note) |
+| Nov 15, 2026 | The demo names Mantle's LOCAL tax gateway on ORG_ZIZI_CORP's accounting preference, which every Biziwork organization without its own inherits, so their storeless orders (ticket orders among them) are taxed by X1 through it | The user's call (P17's review; built in BossZZMarketingDemoData.xml). The local gateway taxes only with a nexus and a rate and X1 only at an address: no Biziwork organization but Sales (its own preference) has a nexus, so no total changes until one is given (the review's note) |
 | Nov 15, 2026 | Register takes a gateway whose hosted step is a posted form (Authorize.Net Accept Hosted) through a relay page, as Shop's PaymentRelay: a fresh token from the authority on each visit, posted to the provider; its return verified server-side; nothing confirms from the browser | The user's call (P17's review; built in it: `getRegistrationPaymentForm`, PASS `Marketing/RegistrationRelay`) |
 | Nov 15, 2026 | A ticket order's payment is captured when the order is approved: Marketing invoices it through Accounting's existing invoice-from-order path, which captures, as Shop's digital goods do. Built in follow-up 1 | The user's call (P17's review) |
 | Nov 15, 2026 | An offer's cancellation terms become a structured rule: a cancellation deadline (days before the start) and a refund percentage; online cancellation and refunds follow it; staff may override with a reason. Built in follow-up 1 | The user's call (P17's review) |

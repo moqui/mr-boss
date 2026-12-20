@@ -1,5 +1,5 @@
 // The usable-when walk of IronStone Projects P5 (impl-projects.md P5; design-projects.md §6) through the screens' transitions,
-// with authorization on: a request arrives at IRON by email (a message to support+iron@ziziwork.example in the Support account,
+// with authorization on: a request arrives at IRON by email (a message to support+iron@biziwork.example in the Support account,
 // whose rule's createRequest action files it, as the mail sync runs the rules) and one from IRON's public form (/r/<token>, a
 // visitor with no session user); john.doe, IRON's triage assignee, finds both in To review on the project's Requests tab and in
 // Assigned to me; he triages them (accepts, assigns, sets the priority), makes a work item from each, and when joe.developer completes
@@ -65,7 +65,7 @@ spec({
 
 feature("a request arrives by email to IRON's address and one from IRON's public form", {
     when() {
-        const message = arrive("BOSS_WALK_MAIL_1", { fromAddress: "walker.wren@acme.example", fromName: "Walker Wren", toAddresses: "Support <support+iron@ziziwork.example>",
+        const message = arrive("BOSS_WALK_MAIL_1", { fromAddress: "walker.wren@acme.example", fromName: "Walker Wren", toAddresses: "Support <support+iron@biziwork.example>",
             subject: "BOSS_WALK The CSV import skips the last row", bodyText: "Import a file with three rows and only two arrive." })
         walk.message = message
         logout()
@@ -175,7 +175,7 @@ feature("Joe Developer starts and completes the work on WorkItemDetail: each req
 
 feature("a reply to the email joins its request's conversation; the request shows the work done", {
     when() {
-        arrive("BOSS_WALK_MAIL_2", { fromAddress: "walker.wren@acme.example", fromName: "Walker Wren", toAddresses: "support+iron@ziziwork.example",
+        arrive("BOSS_WALK_MAIL_2", { fromAddress: "walker.wren@acme.example", fromName: "Walker Wren", toAddresses: "support+iron@biziwork.example",
             subject: "Re: BOSS_WALK The CSV import skips the last row", bodyText: "Thanks, all three rows arrive now.",
             inReplyTo: walk.message.messageId, referencesHeader: walk.message.messageId })
         return { links: all("mantle.request.RequestEmailMessage", { requestId: walk.email }).map((row) => row.emailMessageId),

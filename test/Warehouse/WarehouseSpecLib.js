@@ -100,9 +100,9 @@ function routeFixtures() {
         // Warehouse P2: Facilities (the list and tree), the shared facility and equipment screens with the Warehouse context
         // (pushed in setupSpec with FacilityDetail's tabs); a direct shared-root render is its default Overview leaf, empty
         // without an app root
-        "Locations": {parameters: {text: "Retail East"}, text: "Ziziwork Retail East Warehouse"},
-        "Locations/Facilities": {parameters: {text: "Retail East"}, text: "Ziziwork Retail East Warehouse"},
-        "Locations/FacilityDetail": {parameters: {facilityId: "ZIRET_WH"}, text: "Ziziwork Retail Warehouse"},
+        "Locations": {parameters: {text: "Retail East"}, text: "Biziwork Retail East Warehouse"},
+        "Locations/Facilities": {parameters: {text: "Retail East"}, text: "Biziwork Retail East Warehouse"},
+        "Locations/FacilityDetail": {parameters: {facilityId: "ZIRET_WH"}, text: "Biziwork Retail Warehouse"},
         "Locations/EquipmentDetail": {parameters: {assetId: "BOSS_WH_FORKLIFT"}, text: "Forklift 2"},
         // Warehouse P5: Move on a location of ZIRET_WH, with a quarantined demo asset chosen; the Handheld area (its Move is the
         // same screen, pushed in setupSpec)
@@ -148,7 +148,7 @@ function routeFixtures() {
         "Settings/StockPolicies/PolicyPreview": {parameters: {lastStandalone: "true", facilityId: "ZIRET_WH"}, text: "Policy in effect"},
         "Settings/ReservationPolicies": {parameters: {facilityId: "ZIRET_WH"}},
         "Settings/ReservationPolicies/FacilityReservation": {parameters: {lastStandalone: "true", facilityId: "ZIRET_WH"}, text: "Reservation order"},
-        "Settings/ReservationPolicies/StoreReservation": {parameters: {lastStandalone: "true", productStoreId: "POPC_DEFAULT"}, text: "Ziziwork Retail Store"},
+        "Settings/ReservationPolicies/StoreReservation": {parameters: {lastStandalone: "true", productStoreId: "POPC_DEFAULT"}, text: "Biziwork Retail Store"},
         "Settings/ReservationPolicies/ReservationCheck": {parameters: {lastStandalone: "true", facilityId: "ZIRET_WH"}, text: "Reservation check"},
         "Settings/AssetPools/PoolList": {parameters: {lastStandalone: "true"}, text: "KEY-ACCOUNTS"},
         "Settings/AssetPools/PoolDetail": {parameters: {lastStandalone: "true", assetPoolId: "BOSS_WH_POOL"}, text: "Key account stock"},
@@ -274,7 +274,7 @@ function routeFixtures() {
     for (const tab of ["Overview", "Children", "Locations", "Products", "BoxTypes", "Printers", "Policies", "Schedules", "Files",
         "Conversation"]) {
         mounts.push(["Locations/FacilityDetail/" + tab, shared + "FacilityDetail/" + tab + ".xml"])
-        routes["Locations/FacilityDetail/" + tab] = {parameters: {facilityId: "ZIRET_WH"}, text: "Ziziwork Retail Warehouse"}
+        routes["Locations/FacilityDetail/" + tab] = {parameters: {facilityId: "ZIRET_WH"}, text: "Biziwork Retail Warehouse"}
     }
     routes["Receiving/Supplier360"] = {parameters: {vendorPartyId: "ZiddlemanInc"}, text: "Ziddleman"}
     for (const tab of ["Overview", "Documents", "Receiving", "Conversation"]) {

@@ -1,7 +1,7 @@
 // Sales access (impl-sales §2, P1; design-sales §1.1, §1.2): the app's one access spec. Who may open Sales and the context they get
 // (another root, another app's user, a client and a PASS account refused), the menu, keys and launcher per group, each group's
-// capabilities from its permissions (an edit permission alone reading nothing), a representative of Retail refused Ziziwork Sales'
-// organization and Ziziwork Sales' representative Retail's with the same parameters, the ironstone.sales services refused without
+// capabilities from its permissions (an edit permission alone reading nothing), a representative of Retail refused Biziwork Sales'
+// organization and Biziwork Sales' representative Retail's with the same parameters, the ironstone.sales services refused without
 // the root grant and a write verb of the package denied a client (the client deny pattern), the record panels served for Sales'
 // own record hosts only (P3: an account or a contact of the scope), Home's one qvt render and SalesSummary's one html render (the
 // reader's; a representative is refused Reports), and Sales' rows in Admin's capability registry (each bundle carrying exactly its
@@ -361,7 +361,7 @@ feature("each group holds exactly the capabilities of its permissions; an edit p
 })
 
 feature(
-    "a representative of Retail is refused Ziziwork Sales' organization, and its representative Retail's, with the same parameters",
+    "a representative of Retail is refused Biziwork Sales' organization, and its representative Retail's, with the same parameters",
     {
         when() {
             const problems = []
@@ -372,7 +372,7 @@ feature(
             asUser(users.rep, () => {
                 expect("Retail", refusal(checkRecord, {recordType: "organization", recordId: ids.organizationId}))
                 expect(
-                    "Ziziwork Sales",
+                    "Biziwork Sales",
                     refusal(checkRecord, {recordType: "organization", recordId: ids.otherOrganizationId}),
                     "RECORD_UNAVAILABLE"
                 )
@@ -396,11 +396,11 @@ feature(
             })
             asUser(users.otherRep, () => {
                 expect(
-                    "Ziziwork Sales (its representative)",
+                    "Biziwork Sales (its representative)",
                     refusal(checkRecord, {recordType: "organization", recordId: ids.otherOrganizationId})
                 )
                 expect(
-                    "Retail (Ziziwork Sales' representative)",
+                    "Retail (Biziwork Sales' representative)",
                     refusal(checkRecord, {recordType: "organization", recordId: ids.organizationId}),
                     "RECORD_UNAVAILABLE"
                 )
@@ -486,7 +486,7 @@ feature(
             repHome.output.includes("Sales work")
             repHome.output.includes("RFQs awaiting response")
             repHome.output.includes("Orders blocked")
-            repHome.output.includes("Ziziwork Retail")
+            repHome.output.includes("Biziwork Retail")
             !repHome.output.includes("Nothing of it is open to you.")
             // the representative has no Reports shortcut
             !repHome.output.includes("Shortcuts")
@@ -532,12 +532,12 @@ feature(
                 expect("Dana Morales", record("contact", ids.contacts.dana))
                 expect("Lee Chen", record("contact", ids.contacts.lee), "RECORD_UNAVAILABLE")
                 // an internal organization is no account
-                expect("Ziziwork Retail as an account", record("account", ids.organizationId), "RECORD_UNAVAILABLE")
+                expect("Biziwork Retail as an account", record("account", ids.organizationId), "RECORD_UNAVAILABLE")
             })
             asUser(users.otherRep, () => {
                 expect("Fabrikam Industrial (its representative)", record("account", ids.accounts.fabrikam))
                 expect(
-                    "Wingtip Traders (Ziziwork Sales' representative)",
+                    "Wingtip Traders (Biziwork Sales' representative)",
                     record("account", ids.accounts.wingtip),
                     "RECORD_UNAVAILABLE"
                 )
@@ -573,7 +573,7 @@ feature(
                 expect("Wingtip's refit (own)", record(ids.deals.wingtip))
                 expect("the trade fair lead (East's queue)", record(ids.deals.fairLead))
                 expect("Contoso's pilot (West's)", record(ids.deals.contoso), "RECORD_UNAVAILABLE")
-                expect("Fabrikam's upgrade (Ziziwork Sales')", record(ids.deals.fabrikam), "RECORD_UNAVAILABLE")
+                expect("Fabrikam's upgrade (Biziwork Sales')", record(ids.deals.fabrikam), "RECORD_UNAVAILABLE")
             })
             asUser(users.manager, () => expect("Contoso's pilot (the manager's organization)", record(ids.deals.contoso)))
             asUser(users.otherRep, () => expect("Wingtip's refit (Retail's)", record(ids.deals.wingtip), "RECORD_UNAVAILABLE"))
@@ -726,7 +726,7 @@ feature("Approvals and a quote's decision are a sales approver's, of their organ
             problems.push(`the approver's stale decision: ${approverDecide || "decided"}`)
         const otherDecide = decide(users.approver, ids.quotes.fabrikam)
         if (!otherDecide.includes("RECORD_UNAVAILABLE"))
-            problems.push(`the approver decides Ziziwork Sales' quote: ${otherDecide || "decided"}`)
+            problems.push(`the approver decides Biziwork Sales' quote: ${otherDecide || "decided"}`)
         return {problems}
     },
     then({problems}) {
@@ -735,7 +735,7 @@ feature("Approvals and a quote's decision are a sales approver's, of their organ
 })
 
 // P10 (impl-sales P10): sending a quote is its rep's, of their organization: with the same parameters (a preview, so nothing is
-// written), the rep reaches the quote's own state check and Ziziwork Sales' rep is refused it as missing; a holder of
+// written), the rep reaches the quote's own state check and Biziwork Sales' rep is refused it as missing; a holder of
 // SALES_QUOTE_EDIT without SALES_QUOTE_SEND is refused in Mantle's SalesQuoteIssue (no demo group holds one without the other)
 feature("a quote's send is its rep's, of their organization", {
     when() {
@@ -759,7 +759,7 @@ feature("a quote's send is its rep's, of their organization", {
 
 // P11 (impl-sales P11): approving a sales order is an order approver's, of their organization: with the same parameters (a stale
 // revision, so nothing is written) the rep who placed it is refused for the permission, the approver reaches the revision check, and
-// Ziziwork Sales' rep is refused it as missing
+// Biziwork Sales' rep is refused it as missing
 feature("approving a sales order is an order approver's, of their organization", {
     when() {
         const O = "mantle.order.SalesOrderServices."
@@ -793,7 +793,7 @@ feature("approving a sales order is an order approver's, of their organization",
 
 // P12 (impl-sales P12): a quote template is maintained by a Sales manager or administrator and read, once published, by the
 // organization's Sales users: with the same parameters (a stale revision, so nothing is written) the rep is refused the draft's change
-// for the permission and the manager reaches the revision check; the rep sees Retail's published template and Ziziwork Sales' rep does
+// for the permission and the manager reaches the revision check; the rep sees Retail's published template and Biziwork Sales' rep does
 // not (another organization's answers as missing)
 feature("a quote template is a manager's to keep and its organization's to read", {
     when() {
@@ -822,7 +822,7 @@ feature("a quote template is a manager's to keep and its organization's to read"
 
 // P15 (impl-sales P15): a customer agreement is the agreement keeper's to change and its organization's to read: with the same
 // parameters (a stale revision, so nothing is written) the rep is refused the change for the permission and the keeper reaches the
-// revision check; the rep reads Retail's agreement and Ziziwork Sales' rep does not (another organization's answers as missing)
+// revision check; the rep reads Retail's agreement and Biziwork Sales' rep does not (another organization's answers as missing)
 feature("a customer agreement is the keeper's to change and its organization's to read", {
     when() {
         const G = "mantle.party.SalesAgreementServices."
@@ -852,7 +852,7 @@ feature("a customer agreement is the keeper's to change and its organization's t
 
 // P13 (impl-sales P13): inviting a customer's contact to PASS Sales is a holder of SALES_CUSTOMER_INVITE's, for an account of their
 // organization: with the same parameters (an address that is not the contact's, so nothing is written), the manager reaches the
-// address check, the rep is refused for the permission, and the manager is refused Ziziwork Sales' account as missing
+// address check, the rep is refused for the permission, and the manager is refused Biziwork Sales' account as missing
 feature("inviting a customer's contact to PASS Sales is an inviter's, for an account of their organization", {
     when() {
         const invite = (user, accountPartyId, contactPartyId) =>
@@ -877,7 +877,7 @@ feature("inviting a customer's contact to PASS Sales is an inviter's, for an acc
         other.includes("RECORD_UNAVAILABLE")
     }
 })
-// P16: keeping a recurring base is SALES_RECURRENCE_MANAGE's in its organization (a manager reads it; Ziziwork Sales' rep does not see it)
+// P16: keeping a recurring base is SALES_RECURRENCE_MANAGE's in its organization (a manager reads it; Biziwork Sales' rep does not see it)
 feature("a recurring base is its keeper's to change, in its organization", {
     when() {
         const base = recurringBase().baseOrderId
@@ -903,7 +903,7 @@ feature("a recurring base is its keeper's to change, in its organization", {
 
 // P18 (impl-sales P18): a target is a sales manager's to set and a forecast its key's readers' to read: with the same parameters (a
 // stale revision, so nothing is written) the rep is refused the target for the permission and the manager reaches the revision check;
-// the rep reads their own forecast and Ziziwork Sales' rep does not (another organization's answers as missing)
+// the rep reads their own forecast and Biziwork Sales' rep does not (another organization's answers as missing)
 feature("a target is a sales manager's to set; a forecast is read by its key's readers, not another organization's", {
     when() {
         const F = "mantle.sales.ForecastServices."

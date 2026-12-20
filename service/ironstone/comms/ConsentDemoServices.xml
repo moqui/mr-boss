@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- The consent demo of IronStone Comms M11 (data/demo/12CalendarChatAndConsent.xml calls load#ConsentDemo as the element
-    ironstone.comms.ConsentDemoServices.load-ConsentDemo): Ziziwork Retail's lists, their members, the consent behind them, a campaign
+    ironstone.comms.ConsentDemoServices.load-ConsentDemo): Biziwork Retail's lists, their members, the consent behind them, a campaign
     sent to one list and the unsubscribe links of the public page, written through Mantle's consent services so the history,
     allowSolicitation and the list statuses are real, dated over the weeks before the load. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
@@ -21,8 +21,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="load" noun="ConsentDemo" authenticate="anonymous-all" allow-remote="false">
         <description>Stores, once (nothing when the list BOSS_DEMO_LIST_NEWS is there already):
             - the contacts Alex Rivera, Jordan Lee, Casey Morgan and Taylor Brooks (BOSS_DEMO_CON_*), with emails and Taylor's mobile;
-            - Ziziwork Retail's lists: Ziziwork News (a newsletter, its template BOSS_DEMO_NEWS), Events and workshops (marketing) and
-              Product updates (an announcement list that requires unsubscribe confirmation, from news@ziziwork.example);
+            - Biziwork Retail's lists: Biziwork News (a newsletter, its template BOSS_DEMO_NEWS), Events and workshops (marketing) and
+              Product updates (an announcement list that requires unsubscribe confirmation, from news@biziwork.example);
             - consent: Alex subscribed to all three with marketing email and data processing granted on the signup form; Jordan
               unsubscribed from the news by the email link ("I get too many emails") and still on the events; Casey waiting for
               the opt-in to the news (pending); Taylor on the news, SMS granted on the phone, and an unsubscribe from the updates
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             if (ec.entity.find('mantle.marketing.contact.ContactList').condition('contactListId', 'BOSS_DEMO_LIST_NEWS').disableAuthz().one() != null) return
             if (ec.entity.find('mantle.party.Party').condition('partyId', 'ORG_ZIZI_RETAIL').disableAuthz().one() == null) {
-                ec.logger.warn('The consent demo needs Ziziwork Retail (mr-mantle demo data); nothing loaded'); return }
+                ec.logger.warn('The consent demo needs Biziwork Retail (mr-mantle demo data); nothing loaded'); return }
             const startUser = ec.user.username || null
             for (const part of ['records', 'consent', 'campaign', 'links']) {
                 ec.message.pushErrors()
@@ -106,13 +106,13 @@ along with this software (see the LICENSE.md file). If not, see
                         contactMechPurposeId: 'PhoneMobile', fromDate: fromDate})
 
                     // the demo mail server has no SMTP host: the campaign's messages wait as Ready
-                    create('moqui.basic.email.EmailServer', {emailServerId: 'BOSS_DEMO_NEWS_SMTP', mailUsername: 'news@ziziwork.example'})
-                    create('moqui.basic.email.EmailTemplate', {emailTemplateId: 'BOSS_DEMO_NEWS', description: 'Ziziwork News (demo)', emailServerId: 'BOSS_DEMO_NEWS_SMTP',
-                        fromAddress: 'news@ziziwork.example', fromName: 'Ziziwork Retail', subject: 'Ziziwork News for ${firstName}', webHostName: 'shop.ziziwork.example'})
+                    create('moqui.basic.email.EmailServer', {emailServerId: 'BOSS_DEMO_NEWS_SMTP', mailUsername: 'news@biziwork.example'})
+                    create('moqui.basic.email.EmailTemplate', {emailTemplateId: 'BOSS_DEMO_NEWS', description: 'Biziwork News (demo)', emailServerId: 'BOSS_DEMO_NEWS_SMTP',
+                        fromAddress: 'news@biziwork.example', fromName: 'Biziwork Retail', subject: 'Biziwork News for ${firstName}', webHostName: 'shop.biziwork.example'})
                     const list = (id, typeId, name, description) => create('mantle.marketing.contact.ContactList', {contactListId: id, contactListTypeEnumId: typeId,
                         contactListName: name, description: description, ownerPartyId: 'ORG_ZIZI_RETAIL', contactMechTypeEnumId: 'CmtEmailAddress', isPublic: 'Y',
-                        verifyEmailFrom: 'news@ziziwork.example'})
-                    list('BOSS_DEMO_LIST_NEWS', 'NEWSLETTER', 'Ziziwork News', 'The month in the shop: new arrivals, offers and tips, once a month')
+                        verifyEmailFrom: 'news@biziwork.example'})
+                    list('BOSS_DEMO_LIST_NEWS', 'NEWSLETTER', 'Biziwork News', 'The month in the shop: new arrivals, offers and tips, once a month')
                     list('BOSS_DEMO_LIST_EVENTS', 'MARKETING', 'Events and workshops', 'Invitations to workshops, tastings and the summer sale')
                     list('BOSS_DEMO_LIST_UPDATES', 'ANNOUNCEMENT', 'Product updates', 'Recalls, price changes and service notices for what you bought')
                     create('mantle.marketing.contact.ContactListPolicy', {contactListId: 'BOSS_DEMO_LIST_NEWS',
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                 } else if (part === 'consent') {
                     const CONSENT = 'mantle.party.ConsentServices'
                     const store = (daysAgo, params) => { when(daysAgo); call(CONSENT + '.store#PartyConsent', params) }
-                    const signup = 'Signup form at shop.ziziwork.example: "Send me Ziziwork News, offers and invitations" checked'
+                    const signup = 'Signup form at shop.biziwork.example: "Send me Biziwork News, offers and invitations" checked'
                     store(35, {partyId: 'BOSS_DEMO_CON_ALEX', contactMechId: 'BOSS_DEMO_CON_ALEX_EM', purposeEnumId: 'PcpMarketingEmail', statusId: 'PconGranted',
                         sourceEnumId: 'PcsForm', evidenceText: signup})
                     store(35, {partyId: 'BOSS_DEMO_CON_ALEX', purposeEnumId: 'PcpDataProcessing', statusId: 'PconGranted', sourceEnumId: 'PcsForm',
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                     // Jordan leaves the news by the link of an email, with a reason
                     when(6)
                     call(CONSENT + '.set#ContactListPartySubscription', {contactListId: 'BOSS_DEMO_LIST_NEWS', partyId: 'BOSS_DEMO_CON_JORDAN', subscribe: false,
-                        contactMechId: 'BOSS_DEMO_CON_JORDAN_EM', sourceEnumId: 'PcsEmailLink', evidenceText: 'Unsubscribe link of message ziziwork-news-2026-09@ziziwork.example',
+                        contactMechId: 'BOSS_DEMO_CON_JORDAN_EM', sourceEnumId: 'PcsEmailLink', evidenceText: 'Unsubscribe link of message biziwork-news-2026-09@biziwork.example',
                         comments: 'I get too many emails', confirmed: true})
                     store(25, {partyId: 'BOSS_DEMO_CON_TAYLOR', contactMechId: 'BOSS_DEMO_CON_TAYLOR_EM', purposeEnumId: 'PcpMarketingEmail', statusId: 'PconGranted',
                         sourceEnumId: 'PcsForm', evidenceText: 'In-store tablet signup'})
@@ -157,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                     // Taylor's unsubscribe from the updates waits for the confirmation: the demo's code is known
                     when(1)
                     call(CONSENT + '.set#ContactListPartySubscription', {contactListId: 'BOSS_DEMO_LIST_UPDATES', partyId: 'BOSS_DEMO_CON_TAYLOR', subscribe: false,
-                        contactMechId: 'BOSS_DEMO_CON_TAYLOR_EM', sourceEnumId: 'PcsEmailLink', evidenceText: 'Unsubscribe link of message ziziwork-updates-2026-10@ziziwork.example'})
+                        contactMechId: 'BOSS_DEMO_CON_TAYLOR_EM', sourceEnumId: 'PcsEmailLink', evidenceText: 'Unsubscribe link of message biziwork-updates-2026-10@biziwork.example'})
                     const pending = Array.from(ec.entity.find('mantle.marketing.contact.ContactListParty').condition({contactListId: 'BOSS_DEMO_LIST_UPDATES',
                         partyId: 'BOSS_DEMO_CON_TAYLOR'}).list())
                     for (const row of pending) if (row.statusId === 'CLPT_UNSUBS_PENDING') { row.set('optInVerifyCode', 'BossDemoVerify2026'); row.update() }
@@ -171,7 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                 } else if (part === 'campaign') {
                     when(10, 8)
                     const out = call('mantle.marketing.ContactListServices.send#ContactListEmail', {contactListId: 'BOSS_DEMO_LIST_NEWS', subject: 'October in the shop',
-                        baseUrl: 'https://shop.ziziwork.example', unsubscribeMailto: 'unsubscribe@ziziwork.example', validDays: 365,
+                        baseUrl: 'https://shop.biziwork.example', unsubscribeMailto: 'unsubscribe@biziwork.example', validDays: 365,
                         body: '<h2>October in the shop</h2><p>Hello ${firstName}, the autumn range is in: wool blankets, cast iron and the first of the winter teas.</p>'
                             + '<p>Workshop: sharpening kitchen knives, Saturday the 24th.</p>',
                         bodyText: 'Hello ${firstName}, the autumn range is in: wool blankets, cast iron and the first of the winter teas.\nWorkshop: sharpening kitchen knives, Saturday the 24th.'})

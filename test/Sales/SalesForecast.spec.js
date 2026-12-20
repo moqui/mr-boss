@@ -20,7 +20,7 @@ feature("Forecast shows a rep's calculated pipeline beside their submitted forec
     },
     then(rendered) {
         rendered.errors.length == 0
-        rendered.output.includes("Ziziwork Retail 2026 Q4")
+        rendered.output.includes("Biziwork Retail 2026 Q4")
         rendered.output.includes("Weighted pipeline")
         rendered.output.includes("Won opportunity value")
         rendered.output.includes("30,000.00")

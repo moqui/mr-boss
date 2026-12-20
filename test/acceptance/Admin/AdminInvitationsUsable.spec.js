@@ -149,7 +149,7 @@ feature(
             first && second && first != second
             stale.output.includes("This invitation is no longer valid")
             created.errors.length == 0
-            done.output.includes("You have joined Ziziwork Retail")
+            done.output.includes("You have joined Biziwork Retail")
             account != null && account.emailAddress == addresses.hire
             const groups = groupsOf(account.userId)
             groups.includes("BOSS_USERS") && groups.includes("BOSS_PURCHASING") && !groups.includes("ADMIN")

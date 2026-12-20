@@ -19,8 +19,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="load" noun="ProjectRequestsDemo" authenticate="anonymous-all" allow-remote="false">
         <description>
             IRON's intake and two requests made through it, by the real paths (loading again changes nothing that is there):
-            - the intake: the Support account (BOSS_DEMO_MAIL_SUPPORT, support@ziziwork.example) with the plus tag iron, the rule
-              BOSS_DEMO_MAIL_R_INTAKE_IRON of its owner john.doe (To contains support+iron@ziziwork.example: createRequest IRON),
+            - the intake: the Support account (BOSS_DEMO_MAIL_SUPPORT, support@biziwork.example) with the plus tag iron, the rule
+              BOSS_DEMO_MAIL_R_INTAKE_IRON of its owner john.doe (To contains support+iron@biziwork.example: createRequest IRON),
               the public form's link BossDemoIronIntakeForm1, John Doe the triage assignee, Bug Fix the default type;
             - a message from Dana Reyes (dana.reyes@acme.example) in the Support Inbox, run through the account's rules
               (org.moqui.mail.EmailClientServices.run#EmailRules), so the rule makes its request;
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                         emailAccountId: SUPPORT, ruleName: 'Intake: IronStone Projects', sequenceNum: 10, matchAllEnumId: 'ErmAll',
                         stopProcessing: 'N'}).requireNewTransaction(true).call()
                     ec.service.sync().name('org.moqui.mail.EmailClientServices.store#EmailRuleLines').parameters({emailRuleId: 'BOSS_DEMO_MAIL_R_INTAKE_IRON',
-                        conditionList: [{field: 'to', operator: 'contains', value: 'support+iron@ziziwork.example'}],
+                        conditionList: [{field: 'to', operator: 'contains', value: 'support+iron@biziwork.example'}],
                         actionList: [{action: 'createRequest', value: 'IRON'}]}).requireNewTransaction(true).disableAuthz().call()
                 })
                 // a message to IRON's address, through the account's rules
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                         'September had the same problem with the 30th.\n\nThanks,\nDana Reyes\nAcme, accounts payable'
                     ec.service.sync().name('store#moqui.basic.email.EmailMessage').parameters({emailMessageId: MAIL, emailAccountId: SUPPORT,
                         emailFolderId: 'BOSS_DEMO_MAIL_S_INBOX', statusId: 'ES_RECEIVED', fromAddress: 'dana.reyes@acme.example', fromName: 'Dana Reyes',
-                        toAddresses: 'support+iron@ziziwork.example', subject: 'Timesheet export drops the last day of the month', contentType: 'text/plain',
+                        toAddresses: 'support+iron@biziwork.example', subject: 'Timesheet export drops the last day of the month', contentType: 'text/plain',
                         bodyText: body, body: body.split('\n\n').map((part) => '<p>' + part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>') + '</p>').join(''),
                         snippet: body.substring(0, 137).replace(/\s+/g, ' '), messageId: '<boss-demo-intake-1@acme.example>', messageDate: when, receivedDate: when,
                         isRead: 'N', hasAttachment: 'N', rootEmailMessageId: MAIL}).requireNewTransaction(true).call()

@@ -1,6 +1,6 @@
 // Sales P20, design-sales §14.3 scenario 12 (impl-sales P20, §8): the whole walk from a lead to an invoice with each step done by a
 // user holding only the grants that step needs, through the screens' transitions as the app uses them, with artifact authorization on:
-// - the seller, a spec-local agent of Ziziwork Retail in BOSS_USERS and BOSS_SALES (the root user group: the root grant with its
+// - the seller, a spec-local agent of Biziwork Retail in BOSS_USERS and BOSS_SALES (the root user group: the root grant with its
 //   organization filters, SALES_VIEW and PRODUCT_CATALOG_VIEW) and a spec-local group with SALES_OPPORTUNITY_EDIT, SALES_QUOTE_EDIT
 //   and SALES_QUOTE_SEND alone (no account, order, forecast, approval or report grant, and no team), creates a lead, qualifies it on
 //   Wingtip Traders with Dana Morales, records Wingtip's request for quote, makes the quote from its two lines, enters a discounted

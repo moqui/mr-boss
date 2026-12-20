@@ -21,7 +21,7 @@ const SECRET = /P17 secret/
 // Retail's demo Manufacturing records by the names its screens show (demo/24Manufacturing.xml, demo/44Warehouse.xml);
 // not their ids, which a refusal names back
 const RETAIL =
-    /Ziziwork Retail|Assembly line A|Assembly line B|Demo assemblies|Coated filters|Welded frames|Line A pilot assembly|Line A assembly/
+    /Biziwork Retail|Assembly line A|Assembly line B|Demo assemblies|Coated filters|Welded frames|Line A pilot assembly|Line A assembly/
 // an odd component cost: no screen shows it, or the issue's value (3 × 7.31), without financial read
 const COST = "7.31",
     ISSUED_VALUE = "21.93"

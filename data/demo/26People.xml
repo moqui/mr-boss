@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <entity-facade-xml type="demo">
-    <!-- People P1 (impl-people P1, F12, F59; design-people §1.1, §4): the demo's employees. Ziziwork Retail & Wholesale and Ziziwork
+    <!-- People P1 (impl-people P1, F12, F59; design-people §1.1, §4): the demo's employees. Biziwork Retail & Wholesale and Biziwork
         Services are the employers. Each employee is a Person (owner left as it is, _NA_) with an Employment: a PrtEmployee
         relationship from the person to the employer (Employee to OrgEmployer) and its Employment row, a work email (EmailWork, the
         directory's work identity, P2 review) and phone,
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_GRETA" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgEmployer"
             fromDate="2019-02-04 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_GRETA_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_GRETA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="greta.haugen@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_GRETA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="greta.haugen@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_fc8609055fee0180be77e45b" partyId="BOSS_PPL_GRETA" contactMechId="BOSS_PPL_GRETA_EM" contactMechPurposeId="EmailWork"
             fromDate="2019-02-04 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_GRETA_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_HANNAH" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgEmployer"
             fromDate="2021-03-01 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_HANNAH_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_HANNAH_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="hannah.okafor@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_HANNAH_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="hannah.okafor@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_0f621441a25ad8ac7f7e8747" partyId="BOSS_PPL_HANNAH" contactMechId="BOSS_PPL_HANNAH_EM" contactMechPurposeId="EmailWork"
             fromDate="2021-03-01 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_HANNAH_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_TOMAS" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgEmployer"
             fromDate="2023-06-12 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_TOMAS_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_TOMAS_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="tomas.lindqvist@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_TOMAS_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="tomas.lindqvist@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_82758c5b626e27888fb03fc5" partyId="BOSS_PPL_TOMAS" contactMechId="BOSS_PPL_TOMAS_EM" contactMechPurposeId="EmailWork"
             fromDate="2023-06-12 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_TOMAS_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_INES" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgEmployer"
             fromDate="2022-09-05 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_INES_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_INES_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="ines.varga@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_INES_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="ines.varga@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_2d82844d0c258b127a87f8ef" partyId="BOSS_PPL_INES" contactMechId="BOSS_PPL_INES_EM" contactMechPurposeId="EmailWork"
             fromDate="2022-09-05 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_INES_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_RAFAEL" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgEmployer"
             fromDate="2026-10-26 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_RAFAEL_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_RAFAEL_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="rafael.mbeki@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_RAFAEL_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="rafael.mbeki@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_539162271eb4f471d2bac79e" partyId="BOSS_PPL_RAFAEL" contactMechId="BOSS_PPL_RAFAEL_EM" contactMechPurposeId="EmailWork"
             fromDate="2026-10-26 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_RAFAEL_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_LEON" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgEmployer"
             fromDate="2024-01-15 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_LEON_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_LEON_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="leon.ferreira@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_LEON_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="leon.ferreira@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_7621f3cbd5e7dd65bfdc0b0b" partyId="BOSS_PPL_LEON" contactMechId="BOSS_PPL_LEON_EM" contactMechPurposeId="EmailWork"
             fromDate="2024-01-15 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_LEON_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_WALTER" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgEmployer"
             fromDate="2018-05-01 09:00:00" thruDate="2026-06-30 17:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_WALTER_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_WALTER_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="walter.pruitt@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_WALTER_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="walter.pruitt@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_aebb8a73e829c66f4f498d0f" partyId="BOSS_PPL_WALTER" contactMechId="BOSS_PPL_WALTER_EM" contactMechPurposeId="EmailWork"
             fromDate="2018-05-01 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_WALTER_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -134,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_PRIYA" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_SERVICES" toRoleTypeId="OrgEmployer"
             fromDate="2025-02-03 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_PRIYA_EMP2"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_PRIYA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="priya.natarajan@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_PRIYA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="priya.natarajan@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_44b46891fe07848976e5c84d" partyId="BOSS_PPL_PRIYA" contactMechId="BOSS_PPL_PRIYA_EM" contactMechPurposeId="EmailWork"
             fromDate="2020-08-17 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_PRIYA_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -149,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_AMARA" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_SERVICES" toRoleTypeId="OrgEmployer"
             fromDate="2020-01-06 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_AMARA_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_AMARA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="amara.diallo@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_AMARA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="amara.diallo@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_0afd486b566687206df7cabb" partyId="BOSS_PPL_AMARA" contactMechId="BOSS_PPL_AMARA_EM" contactMechPurposeId="EmailWork"
             fromDate="2020-01-06 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_AMARA_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_KENJI" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_SERVICES" toRoleTypeId="OrgEmployer"
             fromDate="2022-04-11 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_KENJI_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_KENJI_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="kenji.arakawa@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_KENJI_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="kenji.arakawa@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_cd94daecf3e826f577c7e3c1" partyId="BOSS_PPL_KENJI" contactMechId="BOSS_PPL_KENJI_EM" contactMechPurposeId="EmailWork"
             fromDate="2022-04-11 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_KENJI_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -177,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_SOFIA" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_SERVICES" toRoleTypeId="OrgEmployer"
             fromDate="2023-11-20 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_SOFIA_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_SOFIA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="sofia.brandt@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_SOFIA_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="sofia.brandt@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_5ece2a70930c66ef54668bf7" partyId="BOSS_PPL_SOFIA" contactMechId="BOSS_PPL_SOFIA_EM" contactMechPurposeId="EmailWork"
             fromDate="2023-11-20 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_SOFIA_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -191,7 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
             fromPartyId="BOSS_PPL_OWEN" fromRoleTypeId="Employee" toPartyId="ORG_ZIZI_SERVICES" toRoleTypeId="OrgEmployer"
             fromDate="2021-07-19 09:00:00"/>
     <mantle.humanres.employment.Employment partyRelationshipId="BOSS_PPL_OWEN_EMP"/>
-    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_OWEN_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="owen.castillo@ziziwork.example"/>
+    <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_OWEN_EM" contactMechTypeEnumId="CmtEmailAddress" infoString="owen.castillo@biziwork.example"/>
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_f74a05c1fc0ba9f5891993e7" partyId="BOSS_PPL_OWEN" contactMechId="BOSS_PPL_OWEN_EM" contactMechPurposeId="EmailWork"
             fromDate="2021-07-19 09:00:00"/>
     <mantle.party.contact.ContactMech contactMechId="BOSS_PPL_OWEN_PW" contactMechTypeEnumId="CmtTelecomNumber"/>
@@ -237,7 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
         under its parent by a dated PrtOrgRollup, its members by dated PrtMember rows (from role Assignee) and its lead by one from
         role Manager. Retail: Store Operations (lead Hannah; Tomas, Ines and Rafael) with its Sales Floor team (lead Ines; Tomas),
         and Merchandising (lead Priya; Leon). Services: Service Delivery (lead Amara; Kenji, Sofia and Owen), under which Mantle's
-        two demo teams (Ziziwork Dev Team A and B, data/30-demo/20Organizations.xml) now sit, keeping their members. Mantle's
+        two demo teams (Biziwork Dev Team A and B, data/30-demo/20Organizations.xml) now sit, keeping their members. Mantle's
         internal demo departments (ORG_ZIZI_HR, ORG_ZIZI_SALES) stay legal organizations (§5 Q6). Priya, employed by Retail and
         Services, reports to Greta at Retail and to Amara at Services: a reporting line is per employment (F86). -->
     <mantle.party.PartyRole partyId="BOSS_PPL_INES" roleTypeId="Manager"/>

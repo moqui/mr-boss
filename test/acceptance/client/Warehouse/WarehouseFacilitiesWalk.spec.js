@@ -66,12 +66,12 @@ feature(
             const page = pages["warehouse.facility:1280"]
             const name = "Walk depot " + Date.now()
             page.goto("/qapps/Warehouse/Locations/Facilities").status == 200
-            waitForText(page, "Ziziwork Retail East Warehouse")
+            waitForText(page, "Biziwork Retail East Warehouse")
             page.getByRole("button", {name: "New facility", exact: true}).first().click()
             let dialog = page.getByRole("dialog")
             dialog.getByLabel("Name", {exact: true}).fill(name)
             // the facility admin works for Retail and its Returns Center child, so the owner has no default
-            choose(page, dialog, "Owner", "Retail", "Ziziwork Retail & Wholesale")
+            choose(page, dialog, "Owner", "Retail", "Biziwork Retail & Wholesale")
             dialog.getByRole("button", {name: "Create facility", exact: true}).click()
             page.waitForURL(/FacilityDetail/)
             waitForText(page, name)
@@ -149,7 +149,7 @@ feature("a reader opens the facility and reads its locations, with no edit actio
         !page.text().includes("New location")
         !page.text().includes("Set status")
         page.getByRole("link", {name: "Facilities", exact: true}).first().click()
-        waitForText(page, "Ziziwork Retail East Warehouse")
+        waitForText(page, "Biziwork Retail East Warehouse")
         notOffered(page, "New facility")
     }
 })
@@ -158,7 +158,7 @@ feature("Facilities and FacilityDetail fit 390 px", {
     expect() {
         const page = pages["warehouse.read:390"]
         page.goto("/qapps/Warehouse/Locations/Facilities").status == 200
-        waitForText(page, "Ziziwork Retail East Warehouse")
+        waitForText(page, "Biziwork Retail East Warehouse")
         page.settle()
         page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) == true
         page.goto("/qapps/Warehouse/Locations/FacilityDetail/Locations?facilityId=ZIRET_WH").status == 200

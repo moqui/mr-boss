@@ -5134,7 +5134,7 @@ review: …"); Mantle and BOSS unchanged.
     shows where the area opens and the service refuses (the configuration administrator in Operations, the reader on a
     list its permission does not cover).
   - **F-P10's open item** (an organization-scoped `ADMIN_ACCESS_MANAGE` holder administers identity providers, which are
-    instance-wide): checked, recorded, not bounded. An access administrator of Ziziwork Retail (or the delegate) enables a
+    instance-wide): checked, recorded, not bounded. An access administrator of Biziwork Retail (or the delegate) enables a
     provider an integration administrator of Retail configured; with the link rule `AflVerifiedEmail` that provider then
     signs in any account of any organization (Services' staff, a PASS customer) whose verified email and name it asserts,
     privileged and sealed-granting accounts excepted (P10 R1); with `AflNever` it signs in the accounts it made or that

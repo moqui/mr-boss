@@ -25,7 +25,7 @@ feature("Stores, StoreGroups and readiness read each user's stores: the organiza
             reader: storeIds(read(users.read, "find#Stores", {pageSize: 100})),
             services: storeIds(read(users.services, "find#Stores", {pageSize: 100})),
             staff: storeIds(read(users.storeStaff, "find#Stores", {pageSize: 100})),
-            demo: read(users.read, "find#Stores", {term: "Ziziwork Retail"}).stores[0],
+            demo: read(users.read, "find#Stores", {term: "Biziwork Retail"}).stores[0],
             readiness: read(users.read, "check#StoreReadiness", {productStoreId: ids.storeId}),
             groups: read(users.services, "find#StoreGroups", {}).groups
         }
@@ -36,9 +36,9 @@ feature("Stores, StoreGroups and readiness read each user's stores: the organiza
         services.includes(ids.otherStoreId)
         !services.includes(ids.storeId)
         staff == [ids.storeId]
-        demo.organizationName.startsWith("Ziziwork Retail")
+        demo.organizationName.startsWith("Biziwork Retail")
         // ZIZI_SHOP's Shop mount sells from it (Shop P1), so the site check is met; the site by its name
-        demo.siteText == "Ziziwork Retail Store"
+        demo.siteText == "Biziwork Retail Store"
         readiness.findings.find(row => row.key == "site").ready == true
         readiness.findings.find(row => row.key == "facility").ready == true
         readiness.findings.find(row => row.key == "orderNotice").ready == true
@@ -64,7 +64,7 @@ feature(
         then({manager, managerGeneral, reader}) {
             manager.status == 200
             manager.errors == []
-            manager.output.includes("Ziziwork Retail Store")
+            manager.output.includes("Biziwork Retail Store")
             manager.output.includes(ids.storeId)
             // P6: the demo store's local gateway has no rate, which blocks a purchase (its site's Terms page is the demo's;
             // Shop P5: its card gateway BOSS_COM_HOSTED has the hosted page Shop's checkout needs)

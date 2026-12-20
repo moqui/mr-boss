@@ -1,6 +1,6 @@
 // The Maintenance access and isolation walk (design-maintenance §11.2 "Device/access paths" and "Privacy and policy", §1.1;
 // impl-maintenance P20), an acceptance test with artifact authorization on, on CustomerServiceAccessWalk's pattern. Each side,
-// Ziziwork Services (the demo's Maintenance organization) and Ziziwork Retail (maint.retail's alone), gets a work order and a
+// Biziwork Services (the demo's Maintenance organization) and Biziwork Retail (maint.retail's alone), gets a work order and a
 // reported problem with a secret name on its equipment (Services' compressor, Retail's forklift); the Services work order is
 // assigned to maint.tech for tomorrow. Then, for a user of each Maintenance group, none of whom has another app's launcher:
 // - each opens Maintenance and none of the other app roots, and the launcher lists none of them;

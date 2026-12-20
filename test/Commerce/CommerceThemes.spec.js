@@ -65,10 +65,10 @@ feature("ThemeDetail shows the designer Edit theme but neither Publish nor Edit 
         !!state.themeId
         detail.status == 200
         detail.errors == []
-        detail.output.includes("Ziziwork Retail theme")
+        detail.output.includes("Biziwork Retail theme")
         detail.output.includes("Edit theme")
         detail.output.includes("Where it is used")
-        detail.output.includes("Ziziwork Retail Store")
+        detail.output.includes("Biziwork Retail Store")
         !detail.output.includes("Edit source")
         !detail.output.includes("Publish to")
         publisher.themePublish == true

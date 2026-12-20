@@ -24,8 +24,8 @@ spec({
                     organizationPartyId: ids.organizationId,
                     importText:
                         "worker,time,direction,id\n" +
-                        "tomas.lindqvist@ziziwork.example,2026-10-05 08:02,in,DOOR-1\n" +
-                        "nobody@ziziwork.example,2026-10-05 08:10,in,DOOR-2\n",
+                        "tomas.lindqvist@biziwork.example,2026-10-05 08:02,in,DOOR-1\n" +
+                        "nobody@biziwork.example,2026-10-05 08:10,in,DOOR-2\n",
                     fileName: "shop-door.csv",
                     sourceSystem: "Shop door",
                     timeZone: "America/Chicago",
@@ -114,8 +114,8 @@ feature("Time import as HR shows the rows that were not imported and why; Admin'
     },
     then({rendered, listed}) {
         rendered.status == 200 && rendered.errors.length == 0
-        rendered.output.includes("shop-door.csv: Ziziwork Retail") && rendered.output.includes("Shop door")
-        rendered.output.includes("nobody@ziziwork.example") && rendered.output.includes("No person is nobody@ziziwork.example")
+        rendered.output.includes("shop-door.csv: Biziwork Retail") && rendered.output.includes("Shop door")
+        rendered.output.includes("nobody@biziwork.example") && rendered.output.includes("No person is nobody@biziwork.example")
         !rendered.output.includes("DOOR-1")
         const run = Array.from(listed.transferList || []).find(found => found.runId === state.preview.attendanceImportId)
         run.targetId == ids.timeImportTargetId && run.ownerApp == "People" && run.ownerRoute == "peopleTimeImport"

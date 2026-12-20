@@ -1,7 +1,7 @@
 // Maintenance P10's "usable when" (impl-maintenance P10; design-maintenance §3 PurchaseLinks and CompleteWork, design-purchasing
 // "Maintenance purchases"), as an acceptance walk through the screens' transitions with artifact authorization on: maint.planner
 // requests a motor rewind from a work order's Purchasing tab; Purchasing approves it and sources it to a purchase order (a buyer
-// and approver of Ziziwork Services made here, as the demo has none); the work order's Purchasing tab and OrderDetail under
+// and approver of Biziwork Services made here, as the demo has none); the work order's Purchasing tab and OrderDetail under
 // Maintenance show the purchase order line, and Purchasing's RequestDetail the originating work order; the technician adds a
 // photo of the rewound motor; at completion the supervisor accepts the service with the technician's photo, recorded once, under
 // Purchasing's own check (accept#ServiceItem), which the demo's maint.supervisor passes as a member of Warehouse's receiving group
@@ -35,7 +35,7 @@ const as = (user, service, parameters) =>
         return invoke(service, parameters)
     })
 const rows = (entity, conditions) => system(() => Array.from(ec.entity.find(entity).condition(conditions).list()))
-// a user of a walk-local group with the permissions, an agent of Ziziwork Services
+// a user of a walk-local group with the permissions, an agent of Biziwork Services
 function buyingUser(kind, permissions) {
     const id = prefix + "_" + kind
     system(() => {

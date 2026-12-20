@@ -1,5 +1,5 @@
 // Insights P8's "usable when" (impl-insights P8; design-insights §8 and §13.3 "Business alert semantics"), server side through
-// the screens on the demo data, with artifact authorization on: a distributor of Ziziwork Retail copies Customer Service's
+// the screens on the demo data, with artifact authorization on: a distributor of Biziwork Retail copies Customer Service's
 // service level breach template, which stays inactive until they activate it; adds a Retail colleague who reads what they
 // read, while the ORG_ZIZI_SERVICES reader cannot be added and learns the reason; a breach in a Retail queue then tells the
 // two of them, each in a notification of their own on Insights' private topic with the value and a link to AlertDetail, where

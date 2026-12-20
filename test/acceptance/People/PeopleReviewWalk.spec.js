@@ -1,6 +1,6 @@
 // The design §14.3 review of People, "Confidentiality across every path" (impl-people P31, §8; design-people §1.1, §2 "Public
 // directory projections", §14.3, §15), as one cross-cutting acceptance walk with artifact authorization on. The walk sets five secrets
-// in Ziziwork Retail, each with the readers the design gives it:
+// in Biziwork Retail, each with the readers the design gives it:
 // - pay: Tomas's salary (48,213.57 a year), the payroll readers' of Retail (people.payroll, people.payapprover, people.admin);
 // - private person data: Ines's home phone, and her passport, whose number HR reads only masked (its last four); people.hr's;
 // - a confidential case Tomas files with Retail's intake handler, with the handler's note and a file: people.case's and Tomas's;

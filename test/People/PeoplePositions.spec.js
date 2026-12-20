@@ -34,7 +34,7 @@ feature(
             rendered.errors.length == 0
             rendered.output.includes("Sales associate 1")
             rendered.output.includes("Store Operations")
-            rendered.output.includes("Ziziwork Retail")
+            rendered.output.includes("Biziwork Retail")
             rendered.output.includes("Associate")
             rendered.output.includes("Tomas Lindqvist")
             rendered.output.includes("Filled")

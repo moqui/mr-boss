@@ -45,9 +45,9 @@ feature(
         then({rendered, readerUnit}) {
             rendered.status == 200
             rendered.errors.length == 0
-            rendered.output.includes("Ziziwork Retail")
+            rendered.output.includes("Biziwork Retail")
             rendered.output.includes("Store Operations")
-            rendered.output.includes("Department of Ziziwork Retail")
+            rendered.output.includes("Department of Biziwork Retail")
             rendered.output.includes("lead Hannah Okafor")
             rendered.output.includes("Rafael Mbeki")
             rendered.output.includes("New unit")
@@ -80,7 +80,7 @@ feature(
         },
         then({retail, retailErrors, store, services}) {
             retailErrors == ""
-            retail == ["Merchandising department", "Store Operations department", "Ziziwork Returns Center organization"]
+            retail == ["Biziwork Returns Center organization", "Merchandising department", "Store Operations department"]
             store == [ids.teamId]
             services.includes("RECORD_UNAVAILABLE")
         }

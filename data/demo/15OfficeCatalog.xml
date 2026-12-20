@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <entity-facade-xml type="demo">
-    <!-- Ziziwork Retail's mail-order line. Keep the original catalog, its product ids and its routes intact. -->
+    <!-- Biziwork Retail's mail-order line. Keep the original catalog, its product ids and its routes intact. -->
     <mantle.product.category.ProductCategory productCategoryId="ZIZI_OFFICE" productCategoryTypeEnumId="PctCatalog"
             categoryName="Office supplies" description="Interoffice mail equipment, supplies and spare parts."
             ownerPartyId="ORG_ZIZI_RETAIL"/>

@@ -1,6 +1,6 @@
 // Admin P18's "usable when" (impl-admin P18; design-admin §6 Devices, §14 shared-device registration; crosscut CX-DEVICE),
 // as an acceptance walk with artifact authorization on, through the screens and their transitions. The identity operator
-// makes a display account for Ziziwork Retail holding only the Insights reader bundle (Users, NewDisplayAccount); admin.access
+// makes a display account for Biziwork Retail holding only the Insights reader bundle (Users, NewDisplayAccount); admin.access
 // registers a browser for the Playlists route group with it (Security › Devices, RegisterDevice) and reads its code once on
 // Devices; the code makes one browser the device at /Device and a second use of it makes none; that browser opens nothing
 // outside the route group (Admin, Insights' other screens, its account's notifications, a REST path, the app list), a

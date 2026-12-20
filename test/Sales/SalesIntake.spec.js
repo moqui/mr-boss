@@ -77,7 +77,7 @@ feature(
     {
         when() {
             const offered = asUser(users.rep, () => extActions("Comms/Inbox/Mail"))
-            // a Sales user who cannot read the intake mailbox (sales.rep3, Ziziwork Sales) files nothing, refused as for a message
+            // a Sales user who cannot read the intake mailbox (sales.rep3, Biziwork Sales) files nothing, refused as for a message
             // that is not there (P5 review)
             const unread = asUser(users.otherRep, () => post("Inbox/Mail/createRecord", {kind: "lead", emailMessageId: MESSAGE}))
             const missing = asUser(users.otherRep, () =>

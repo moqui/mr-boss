@@ -62,15 +62,15 @@ feature("the administrator sets an organization default and a plant override; th
     expect() {
         const page = pages.resource
         page.goto(settings + "ProductionSettings").status == 200
-        waitForText(page, "Organization default of Ziziwork Retail")
+        waitForText(page, "Organization default of Biziwork Retail")
         changeOverproduction(page, "5", "Walk: organization default")
         page.text().includes("5%")
         page.text().includes("Organization default")
         page.goto(settings + "ProductionSettings?plantId=ZIRET_WH").status == 200
-        waitForText(page, "Plant override at Ziziwork Retail Warehouse")
+        waitForText(page, "Plant override at Biziwork Retail Warehouse")
         page.text().includes("Nothing is set here; every value is inherited.")
         changeOverproduction(page, "8", "Walk: plant override")
-        page.text().includes("Plant override: Ziziwork Retail Warehouse")
+        page.text().includes("Plant override: Biziwork Retail Warehouse")
         page.text().includes("8%")
         page.text().includes("Built-in default")
         !/Error rendering|Exception in render/.test(page.text())

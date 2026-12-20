@@ -192,8 +192,8 @@ along with this software (see the LICENSE.md file). If not, see
                         createdDate: new Date(nowMs - 20 * day)})
                     if (haveUser('joe')) make('moqui.resource.ResourceDriveMember', {resourceDriveMemberId: 'BOSS_DEMO_WEB_JOE', driveId: 'BOSS_DEMO_WEB', userId: ids.joe,
                         permissionEnumId: 'RdpEdit', fromDate: new Date(nowMs - 20 * day)})
-                    as('john', 19, () => text('BOSS_DEMO_WEB', 'README.md', '# Website\n\nThe pages of ziziwork.example, one file per page.\n', 'Start the website notes'))
-                    as('joe', 8, () => text('BOSS_DEMO_WEB', 'pages/about.md', '# About us\n\nZiziwork Services helps small teams run their office.\n', 'About page draft'))
+                    as('john', 19, () => text('BOSS_DEMO_WEB', 'README.md', '# Website\n\nThe pages of biziwork.example, one file per page.\n', 'Start the website notes'))
+                    as('joe', 8, () => text('BOSS_DEMO_WEB', 'pages/about.md', '# About us\n\nBiziwork Services helps small teams run their office.\n', 'About page draft'))
                 } else if (part === 'shares') {
                     const driveId = personalDrive()
                     if (ec.entity.find('moqui.resource.ResourceShare').condition('resourceShareId', 'BOSS_DEMO_LINK_PHOTOS').one() != null) return

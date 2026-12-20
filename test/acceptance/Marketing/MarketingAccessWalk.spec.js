@@ -1,6 +1,6 @@
 // The Marketing access and isolation walk (impl-marketing P23, §2 "Scope through services", "Secrets stay on the server"; design-marketing
 // §1.1, §14.3, §16.3 scenario 1, organization and private contacts), an acceptance test with artifact authorization on, on SalesAccessWalk's
-// pattern. Two sides, Ziziwork Retail and Ziziwork Services, each with a user of every Marketing group but the administrator and no
+// pattern. Two sides, Biziwork Retail and Biziwork Services, each with a user of every Marketing group but the administrator and no
 // other launcher: Retail's are the demo users (marketing.author, .audience, .approver, .dispatch, .events, .analyst, .reader), Services'
 // are made here in the same groups (mkaw.author and the rest) beside the demo's marketing.author2. Each side gets a campaign, a list
 // with one member (a person of that side alone, with an address of their own), a segment and a draft send, each with a secret name;
@@ -159,7 +159,7 @@ function visitor(service, input) {
     }
 }
 
-// the users of Services' side: one in each Marketing group but the administrator, agents of Ziziwork Services alone
+// the users of Services' side: one in each Marketing group but the administrator, agents of Biziwork Services alone
 function makeServicesUsers() {
     const make = (entity, values) =>
         ec.service

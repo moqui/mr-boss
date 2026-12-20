@@ -409,7 +409,7 @@ Design §1.1, §1.2 and §3 Home; COM-ACCESS.
   `support` mounts, Billing and Support targeting the store's organization). BossUsersDemoData's `commerce.*` users:
   manager, merchandiser, designer, developer, publisher, operator, channel, subscriptions, admin (in
   `BOSS_COMMERCE_ADMIN` alone), read (the root group alone, no other launcher), storestaff (a manager of Retail and
-  Services limited to POPC_DEFAULT) and services (Ziziwork Services' manager).
+  Services limited to POPC_DEFAULT) and services (Biziwork Services' manager).
 - Specs: `test/Commerce/CommerceSpecLib.js` (ids, users, `asUser`, `system`, `refusal`, `invoke`, `page`, `shell`) and
   `CommerceAccess` (7 features, 3.3 s feature time, the slowest the menu at 1.0 s: the context and its refusals, a
   Projects client and a PASS public account among them; the menu, providers and launcher per group; Home's one qvt render;
@@ -1039,7 +1039,7 @@ Design §5 site pages, Pages, PageDetail and Navigation (X14); COM-THEME's page 
   redirect live, a referenced page's withdrawal confirmed, the generation +4). BOSS `CommerceSitePages` (3 features,
   0.3 s: Pages scoped to the user's stores' sites; PagePublication's one qvt render; F65's refusal) and a `CommerceAccess`
   case (0.16 s: the designer edits ZIZI_SHOP's returns page, the reader is refused, the designer is refused a page on
-  Ziziwork Services' site; the `sites` choice). Also run, all pass: mr-pass Forum, ForumAccess, Operations, Integrations,
+  Biziwork Services' site; the `sites` choice). Also run, all pass: mr-pass Forum, ForumAccess, Operations, Integrations,
   Portals, SupplierPages, ShopAccess, ShopThemes, Transport (57 features; the Schema/Routes mirrors unchanged); Mantle
   Mailboxes, PassAuthority, ThemeReleases, StoreAdmin, StorePublication, AccountingPortals, SupportPortal (77 with
   SitePages); mr-boss Knowledge, KnowledgeReview, Notes, CustomerServiceKnowledge, CustomerServiceAccess, ProjectsAccess,
@@ -1274,7 +1274,7 @@ Design §5 Themes, ThemeDetail, ThemeEditor and TemplateEditor; COM-THEME, with 
     preview's address from the request's scheme and port). Website.xml lists Themes third.
   - Commerce.js (appended): `linkPaths` Website/Themes, ThemeDetail, ThemeEditor, TemplateEditor; choices `themes`,
     `themeStarters`, `storeReleases`, `themeSites`; get#Choices takes `themeId`. Demo.js: steps `theme` (POPC_DEFAULT's
-    draft "Ziziwork Retail theme" from `mr-pass/starter`) and `preview` (ZIZI_SHOP's preview host).
+    draft "Biziwork Retail theme" from `mr-pass/starter`) and `preview` (ZIZI_SHOP's preview host).
 - Specs: Mantle `test/public/ThemeAuthoring` (6 features, 4.7 s: a stale revision refused with nothing changed, a move
   and settings saved, an unknown setting and another organization refused; a `<script>` and an `onclick` refused at
   their lines, the designer refused source, a developer's edit with its history and diff; a checkout section neither
@@ -2700,7 +2700,7 @@ Shop P7's records and coordinator. Ends stage C3/S3.
     264 s), so no raise is asked.
 - Acceptance (usable when, design §12.2 scenarios 11 and 14): mr-pass `test/acceptance/ShopSubscriptionsInCommerce` (4 features
   on ZIZI_DIGITAL's demo offer, as ShopOrdersInCommerce needs mr-boss and ignores every feature without it; a spec-local
-  subscription operator of Ziziwork Services, as the demo one works Retail): a verified buyer subscribes and the operator
+  subscription operator of Biziwork Services, as the demo one works Retail): a verified buyer subscribes and the operator
   finds the contract, with Subscriptions, SubscriptionDetail and Customer360 opening for the operator in qvt; a declined
   renewal started by the hourly job is retried by the operator, one charge, the same key answering alreadyApplied; the
   operator cancels and the paid term stays; a refund of the first term revokes that source grant only (the renewed term's
@@ -3049,7 +3049,7 @@ Design §9 Feeds and FeedDetail, §3 ChannelHealth; COM-FEED. Ends stage C4/S4 w
     another failing, channel health's message counts with no secret or payload and both failing feeds.
   - mr-pass `test/Shop/ShopFeeds` (1 feature, 0.06 s): the route (and two refused paths), the CSV through the local facade
     and a remote frontend alike, another extension and an unknown key 404, a withdrawal 404.
-  - BOSS `test/Commerce/CommerceFeeds` (2 features, 0.30 s, on a spec store of Ziziwork Retail with its own site, so the
+  - BOSS `test/Commerce/CommerceFeeds` (2 features, 0.30 s, on a spec store of Biziwork Retail with its own site, so the
     demo store's sites stay as they are): FeedDetail (preview, publish action, a product) and Feeds rendered once each
     (qvt); Channel health for the channel operator, its catalogue entry, the merchandiser refused. `CommerceAccess` +1
     feature (0.10 s): the channel operator lists the demo store's feeds, the merchandiser is refused, another organization's

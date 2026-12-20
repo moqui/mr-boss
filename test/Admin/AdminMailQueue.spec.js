@@ -1,5 +1,5 @@
 // Protocols and the mail queue in Admin (impl-admin P12; design-admin §9 ProtocolsHome, MailQueue and ServerConfiguration,
-// §15.3 "Protocol readiness" and "Unknown provider outcome"): MailQueue's one qvt render as Ziziwork Retail's operations
+// §15.3 "Protocol readiness" and "Unknown provider outcome"): MailQueue's one qvt render as Biziwork Retail's operations
 // operator lists a failed send with its owner's link and the next step, and no subject, body or address; ProtocolsHome's and
 // ServerConfiguration's one qvt render each, as the integration administrator, tell a protocol that is off from one that is
 // not in the build and show the configuration read only; the queue's actions go through the screen's transitions (a

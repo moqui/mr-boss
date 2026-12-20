@@ -1,11 +1,11 @@
 // The Sales access and isolation walk (impl-sales P20, §2 "Scope in three steps" and "Borrowed authority stays borrowed"; design-sales
 // §1.1, §1.3, §1.4, §14.3 scenario 3), an acceptance test with artifact authorization on, on MaintenanceAccessWalk's and
 // CustomerServiceAccessWalk's pattern. Each side gets a lead, an opportunity, a quote, a request for quote and a placed sales order
-// with a secret name, made by its own representative: Ziziwork Retail's by sales.rep (Retail East, for Wingtip Traders; the order is
-// approved, shipped and so invoiced, and a second order is put on a Credit hold) and Ziziwork Sales' by sales.rep3 (its only
+// with a secret name, made by its own representative: Biziwork Retail's by sales.rep (Retail East, for Wingtip Traders; the order is
+// approved, shipped and so invoiced, and a second order is put on a Credit hold) and Biziwork Sales' by sales.rep3 (its only
 // organization, for Fabrikam Industrial); each side's account gets a phone number for the call context. Then:
 // - another organization's records: no Retail-only Sales user (rep, rep2, manager, approver, change operator, agreement keeper,
-//   reader, and Marketing's salesperson marketing.sales) sees Ziziwork Sales' records, and sales.rep3 sees none of Retail's (nor
+//   reader, and Marketing's salesperson marketing.sales) sees Biziwork Sales' records, and sales.rep3 sees none of Retail's (nor
 //   Retail's account, contact, agreement, shipment or invoice);
 // - another team's records: within Retail the East rep's lead, deal, quote and request show to no one outside East but a holder of
 //   SALES_TEAM_VIEW (not rep2 of West, the approver, the change operator, the agreement keeper or marketing.sales), and the orders to no
@@ -707,7 +707,7 @@ feature("the Comms providers give no other organization's or team's deal, and it
             if (!JSON.stringify(plain(ownRing.recordList || [])).includes(s.secrets.deal))
                 problems.push(`${s.owner}'s call context misses their deal: ${ownRing.error}`)
         }
-        // "Create lead" and "Create RFQ" from Retail's RFQ intake mail: Ziziwork Sales' rep cannot read it; without the edit grant refused
+        // "Create lead" and "Create RFQ" from Retail's RFQ intake mail: Biziwork Sales' rep cannot read it; without the edit grant refused
         const message = {emailMessageId: ids.rfqs.mailMessage, organizationPartyId: ids.otherOrganizationId}
         const otherLead = ask(users.otherRep, C + "create#LeadFromMessage", message)
         if (!/RECORD_UNAVAILABLE/.test(otherLead.error))
@@ -919,7 +919,7 @@ feature("costs: no Sales user gets a cost or margin from a quote, an order or th
             const keys = Array.from(analysis.analysisRows || []).flatMap(row => costKeys(plain(row)))
             if (keys.length) problems.push(`${user}'s analysis rows carry ${[...new Set(keys)]}`)
         }
-        // Ziziwork Sales' rep reads no Retail analysis
+        // Biziwork Sales' rep reads no Retail analysis
         const other = direct(users.otherRep, "mantle.sales.SalesReportServices.run#SalesAnalysis", {organizationPartyId: s.org})
         if (!refusedText.test(other.error)) problems.push(`${users.otherRep} reads Retail's analysis: ${other.error || "given"}`)
         const control = direct("john.doe", "mantle.sales.SalesReportServices.run#SalesAnalysis", {organizationPartyId: s.org})

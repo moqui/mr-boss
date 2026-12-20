@@ -16,13 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
     each (Party.ownerPartyId) and managed by their representatives (PrtAccountManager, data/10-seed/Sales.xml in Mantle), a
     parent account, a contact of two accounts and a duplicate pair for MergeAccounts. Named to load after 42Users.xml,
     whose Sales users manage them; kept apart from 70Sales.xml, the pipeline setup's (P2).
-    - Ziziwork Retail (sales.rep, sales.rep2): Wingtip Group, the parent of Wingtip Traders (a customer, sales.rep's);
+    - Biziwork Retail (sales.rep, sales.rep2): Wingtip Group, the parent of Wingtip Traders (a customer, sales.rep's);
       Contoso Labs (a prospect, sales.rep2's); Dana Morales, a contact of Wingtip Traders and of Contoso Labs; Adatum Corporation
       and Adatum Corp, a duplicate pair with one email (the duplicate scan's flags set); Kim Park, an individual customer.
-    - Ziziwork Sales (sales.rep3): Fabrikam Industrial (a customer, with its contact Lee Chen) and Tailspin Outfitters (a
+    - Biziwork Sales (sales.rep3): Fabrikam Industrial (a customer, with its contact Lee Chen) and Tailspin Outfitters (a
       prospect). -->
 <entity-facade-xml type="demo">
-    <!-- Ziziwork Retail -->
+    <!-- Biziwork Retail -->
     <mantle.party.Party partyId="BOSS_SAL_ACC_WTGROUP" pseudoId="WTGROUP" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_RETAIL" disabled="N"/>
     <mantle.party.Organization partyId="BOSS_SAL_ACC_WTGROUP" organizationName="Wingtip Group"/>
     <mantle.party.PartyRole partyId="BOSS_SAL_ACC_WTGROUP" roleTypeId="Account"/>
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.contact.PartyContactMech partyContactMechId="PCM_a0f56ef9e33f723e883225c9" partyId="BOSS_SAL_ACC_ADATUM2" contactMechId="BOSS_SAL_ADATUM2_EM" contactMechPurposeId="EmailPrimary"
             fromDate="2026-10-20 09:00:00"/>
 
-    <!-- Ziziwork Sales -->
+    <!-- Biziwork Sales -->
     <mantle.party.Party partyId="BOSS_SAL_ACC_FABRIKAM" pseudoId="FABRIKAM" partyTypeEnumId="PtyOrganization" ownerPartyId="ORG_ZIZI_SALES" disabled="N"/>
     <mantle.party.Organization partyId="BOSS_SAL_ACC_FABRIKAM" organizationName="Fabrikam Industrial"/>
     <mantle.party.PartyRole partyId="BOSS_SAL_ACC_FABRIKAM" roleTypeId="Account"/>

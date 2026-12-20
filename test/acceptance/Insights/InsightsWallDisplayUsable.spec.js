@@ -1,5 +1,5 @@
 // Insights P11's "usable when" (impl-insights P11; design-insights §4 Playlists, crosscut CX-DEVICE), as an acceptance walk with
-// artifact authorization on, through the screens and their transitions: an author makes Ziziwork Retail's operations playlist
+// artifact authorization on, through the screens and their transitions: an author makes Biziwork Retail's operations playlist
 // (a dashboard of store checkouts by organization) and shares both with the wall displays (Playlists' Share with wall displays,
 // Dashboard's share); the identity operator makes a display account for Retail with the reader and wall display bundles;
 // admin.access registers a plant wall screen for the playlist (Security › Devices, RegisterDevice, from Playlists' Register as

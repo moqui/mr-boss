@@ -1,5 +1,5 @@
 // Admin P6's "usable when" (impl-admin P6; design-admin §15.3 "Offboarding", its access half; its schedules half comes with
-// Insights P7), as an acceptance walk with artifact authorization on, over a shared identity of Ziziwork Retail and Ziziwork
+// Insights P7), as an acceptance walk with artifact authorization on, over a shared identity of Biziwork Retail and Biziwork
 // Services made here (so the demo's shared.staff is left as it is): the Retail identity operator (admin.identity) removes it from
 // Retail on UserDetail, and it keeps its Services relationship, its BOSS users membership and its Commons contact book; then the
 // administrator (admin.admin, every organization) disables it globally, which signs it out everywhere and revokes its app

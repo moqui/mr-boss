@@ -17,7 +17,7 @@ feature("SegmentDetail renders a segment's header, rules, filter, explicit membe
     then({detail}) {
         detail.status == 200 && detail.errors.length == 0
         detail.output.includes("Garden newsletter readers")
-        detail.output.includes("Ziziwork Retail")
+        detail.output.includes("Biziwork Retail")
         detail.output.includes("Preview audience")
         // the filter in words, over the engagement source
         detail.output.includes("Engagement · Subscribed list includes BOSS_MKT_LIST_GARDEN")

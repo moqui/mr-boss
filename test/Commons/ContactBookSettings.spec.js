@@ -42,7 +42,7 @@ feature("the settings list john.doe's personal and shared books with their size 
         shown.output.includes("My Contacts")
         shown.output.includes("Personal · default")
         shown.output.includes("Team Contacts")
-        shown.output.includes("Shared · Ziziwork Services")
+        shown.output.includes("Shared · Biziwork Services")
         shown.output.includes("John Doe (manage), Joe Developer (edit)")
         shown.output.includes("Customers")
         shown.output.includes("Phones and desktop apps (CardDAV)")

@@ -60,7 +60,7 @@ feature(
                     if (text.includes(secret)) problems.push(`${label} shows ${secret}`)
             }
             const list = asUser(users.reader, () => page("Employees", {term: "Varga"}, "html"))
-            if (!opened(list) || !list.output.includes("Ines Varga") || !list.output.includes("ines.varga@ziziwork.example"))
+            if (!opened(list) || !list.output.includes("Ines Varga") || !list.output.includes("ines.varga@biziwork.example"))
                 problems.push(`the list: ${list.status} ${list.errors}`)
             leaks("the list", list.output)
             const palette = asUser(users.reader, () => invoke("ironstone.people.ContextServices.search#Records", {text: "Varga"}))

@@ -1,7 +1,7 @@
 // Admin P12's "usable when" (impl-admin P12; design-admin §9 ProtocolsHome, MailQueue and ServerConfiguration, §15.3 "Protocol
 // readiness" and "Unknown provider outcome", its mail half), as an acceptance walk with artifact authorization on, through
 // the screens and their transitions, on the demo:
-// - ProtocolsHome, as Ziziwork Retail's integration administrator, shows SMTP reception off (smtp-server@enabled is false),
+// - ProtocolsHome, as Biziwork Retail's integration administrator, shows SMTP reception off (smtp-server@enabled is false),
 //   calendars, contacts and files as the web listener stands (ready on a running server; "configured" in a command-line run,
 //   which opens no listeners) and a protocol the build leaves out as not in the build, each apart with its reason. On the
 //   demo's package call media is built and off (impl-admin F-P12-4; on in a test run, as basic-comms' test conf sets

@@ -91,7 +91,7 @@ feature("a reader reads the effective policy at their facility with its sources 
         posted.includes("PERMISSION_DENIED")
         policy.available == true
         policy.canManage == false
-        policy.traceRows.find(row => row.field === "deliverySteps").sourceText == "Organization: Ziziwork Retail & Wholesale"
+        policy.traceRows.find(row => row.field === "deliverySteps").sourceText == "Organization: Biziwork Retail & Wholesale"
         policy.traceRows.find(row => row.field === "deliverySteps").valueText == "3 steps: pick, pack, then ship"
         policy.traceRows.find(row => row.field === "overReceiptPercent").sourceText == "Built-in default"
         policy.traceRows.find(row => row.field === "overReceiptPercent").valueText == "0%"
@@ -135,7 +135,7 @@ feature("a manager sets a facility to two-step receipt and a facility reservatio
         operation == ""
         reservation == ""
         after.traceRows.find(row => row.field === "receiptSteps").valueText.startsWith("2 steps")
-        after.traceRows.find(row => row.field === "receiptSteps").sourceText == "Facility: Ziziwork Retail East Warehouse"
+        after.traceRows.find(row => row.field === "receiptSteps").sourceText == "Facility: Biziwork Retail East Warehouse"
         after.traceRows.find(row => row.field === "receivingLocationSeqId").valueText == "E0801"
         after.traceRows.find(row => row.field === "reservationOrderEnumId").valueText == "FIFO Expire"
         after.operationHistory.length == before.operationHistory.length + 1
@@ -156,8 +156,8 @@ feature("the preview names the store's own reservation order for that store's or
         }))
     },
     then({store, facility}) {
-        store.traceRows.find(row => row.field === "reservationOrderEnumId").sourceText == "Store: Ziziwork Retail Store"
-        store.store.storeName == "Ziziwork Retail Store"
+        store.traceRows.find(row => row.field === "reservationOrderEnumId").sourceText == "Store: Biziwork Retail Store"
+        store.store.storeName == "Biziwork Retail Store"
         facility.traceRows.find(row => row.field === "reservationOrderEnumId").sourceText == "Built-in default"
     }
 })
@@ -183,8 +183,8 @@ feature("a store that leaves its timing unset takes the facility default, named 
     then({stored, store}) {
         stored == ""
         store.facilityId == ids.facilityId
-        store.traceRows.find(row => row.field === "reservationAutoEnumId").sourceText == "Facility: Ziziwork Retail Warehouse"
-        store.traceRows.find(row => row.field === "reservationOrderEnumId").sourceText == "Store: Ziziwork Retail Store"
+        store.traceRows.find(row => row.field === "reservationAutoEnumId").sourceText == "Facility: Biziwork Retail Warehouse"
+        store.traceRows.find(row => row.field === "reservationOrderEnumId").sourceText == "Store: Biziwork Retail Store"
     },
     cleanup() {
         asUser("john.doe", () => {
@@ -224,7 +224,7 @@ feature("pools and tracking exceptions stay in the user's organizations", {
         own.partyRows[0].assetPoolPartyId == "BOSS_POOL_CUST"
         own.storeRows[0].assetPoolStoreId == "BOSS_POOL_STORE"
         own.partyRows[0].partyName == "Joe Q Public"
-        own.storeRows[0].storeName == "Ziziwork Retail Store"
+        own.storeRows[0].storeName == "Biziwork Retail Store"
         other.includes("POOL_UNAVAILABLE")
         exceptions.includes("BOSS_WH_LOTTED")
         exceptions.includes("BOSS_WH_SERIAL")
@@ -274,7 +274,7 @@ const screens = [
     {
         path: "Settings/StockPolicies/PolicyPreview",
         parameters: {productStoreId: "POPC_DEFAULT"},
-        text: "Store: Ziziwork Retail Store"
+        text: "Store: Biziwork Retail Store"
     },
     {
         path: "Settings/ReservationPolicies/FacilityReservation",
@@ -284,7 +284,7 @@ const screens = [
     {
         path: "Settings/ReservationPolicies/StoreReservation",
         parameters: {productStoreId: "POPC_DEFAULT"},
-        text: "Ziziwork Retail Store"
+        text: "Biziwork Retail Store"
     },
     {
         path: "Settings/ReservationPolicies/ReservationCheck",
@@ -348,7 +348,7 @@ feature("FacilityDetail's Policies tab renders on its own: a manager changes the
         manager.errors.length == 0
         manager.output.includes("Change operations")
         manager.output.includes("Change reservation default")
-        manager.output.includes("Organization: Ziziwork Retail")
+        manager.output.includes("Organization: Biziwork Retail")
         reader.errors.length == 0
         reader.output.includes("Delivery steps")
         // Change operations is shown disabled with the reason, no dialog

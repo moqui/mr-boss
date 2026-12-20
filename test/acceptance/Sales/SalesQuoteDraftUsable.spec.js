@@ -23,7 +23,7 @@ spec({
     setupSpec() {
         login("john.doe")
         system(() => {
-            // Ziziwork Sales' products: one with Fabrikam's own price, one priced at zero (a giveaway the seller set), one with none
+            // Biziwork Sales' products: one with Fabrikam's own price, one priced at zero (a giveaway the seller set), one with none
             for (const productId of [priced, zero, unpriced])
                 call("create#mantle.product.Product", {
                     productId,

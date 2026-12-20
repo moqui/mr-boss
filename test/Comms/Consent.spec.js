@@ -77,10 +77,10 @@ feature("the registry: one row per contact with consent data, the chips of its l
         // one row per contact; a row's chips are all of its lists, the filtered one and the other (the list names are also the filter's
         // options, so the chips are read in the row)
         new Set(rowsOf(shown.output)).size == rowsOf(shown.output).length
-        listsOf(shown.output, ALEX).includes("Ziziwork News") && listsOf(shown.output, ALEX).includes("Events and workshops")
-        listsOf(shown.output, CASEY).includes("Ziziwork News") && !listsOf(shown.output, CASEY).includes("Events and workshops")
+        listsOf(shown.output, ALEX).includes("Biziwork News") && listsOf(shown.output, ALEX).includes("Events and workshops")
+        listsOf(shown.output, CASEY).includes("Biziwork News") && !listsOf(shown.output, CASEY).includes("Events and workshops")
         shown.output.includes("Alex Rivera")
-        shown.output.includes("Ziziwork News")
+        shown.output.includes("Biziwork News")
         shown.output.includes("Events and workshops")
         shown.output.includes("Marketing Email")
         shown.output.includes("Record consent")
@@ -148,12 +148,12 @@ feature("one contact's consent: the addresses with their contact flag, the lists
         !page.broken
         page.output.includes("alex.rivera@example.com")
         page.output.includes("Allows contact")
-        page.output.includes("Ziziwork News")
+        page.output.includes("Biziwork News")
         page.output.includes("Product updates")
         page.output.includes("The contact as a whole")
         page.output.includes("Data Processing")
         page.output.includes("History")
-        page.output.includes("Signup form at shop.ziziwork.example")
+        page.output.includes("Signup form at shop.biziwork.example")
         page.output.includes("Export for a data request")
         terminalStatus == 200
         terminalErrors == ""
@@ -307,7 +307,7 @@ feature("the contact record's Consent tab: the state and the changes for a conta
         phone.statusId == "PconWithdrawn"
         other.shown.errors == ""
         other.shown.output.includes("taylor.brooks@example.com")
-        other.shown.output.includes("Ziziwork News")
+        other.shown.output.includes("Biziwork News")
         !other.shown.output.includes("Record consent")
         !other.shown.output.includes("History and export in Comms Consent")
         other.changed.errors.includes("Consent is managed by contact admins and Marketing consent editors")

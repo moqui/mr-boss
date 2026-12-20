@@ -448,7 +448,7 @@ feature("a narrow project billing editor sends only a linked visible invoice wit
 })
 
 // SEC-BOS-101: a rate of no project is an organization's, or shared by every organization; a Projects manager of one organization
-// (joe.developer, of Ziziwork Services, made one for the moment) lists only those of their own and the shared ones, adds one for their
+// (joe.developer, of Biziwork Services, made one for the moment) lists only those of their own and the shared ones, adds one for their
 // own organization, and neither changes a shared one nor ends another organization's
 feature("a Projects manager's rates of no project are their organization's; a shared one is an administrator's and another's not theirs (SEC-BOS-101)", {
     when() {

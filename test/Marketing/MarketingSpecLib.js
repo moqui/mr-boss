@@ -141,8 +141,8 @@ const ids = {
     webinarOfferId: "BOSS_MKT_OFFER_WEBINAR",
     webinarTicketId: "BOSS_MKT_TT_WEBINAR"
 }
-// The demo users of each group (each but the administrator also in BOSS_MARKETING), agents of Ziziwork Retail but
-// marketing.author2 (Ziziwork Services only), none in ADMIN; a Projects client contact, a PASS public account and another app's
+// The demo users of each group (each but the administrator also in BOSS_MARKETING), agents of Biziwork Retail but
+// marketing.author2 (Biziwork Services only), none in ADMIN; a Projects client contact, a PASS public account and another app's
 // user; and an instance administrator (ADMIN).
 const users = {
     author: "marketing.author",

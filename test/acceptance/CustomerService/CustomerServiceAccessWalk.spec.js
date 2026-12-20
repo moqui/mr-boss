@@ -1,6 +1,6 @@
 // The Customer Service access and isolation walk (design-customer-service §10 "Unauthorized actions, cancellations, closed
 // period and standalone use", crosscut §6 standalone operation, impl-customer-service P16), an acceptance test with artifact
-// authorization on, on PurchasingAccessWalk's pattern. Each side, Ziziwork Retail and Ziziwork Services, has its demo case,
+// authorization on, on PurchasingAccessWalk's pattern. Each side, Biziwork Retail and Biziwork Services, has its demo case,
 // customer and order, and the walk adds an internal note with a secret text to each side's case; Retail's thermostat gets a
 // standard cost and a supplier price with odd amounts. Then:
 // - each Customer Service demo user opens Customer Service and none of eight other app roots, the W agent (Warehouse's receive

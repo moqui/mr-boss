@@ -1,7 +1,7 @@
 // Admin P13's "usable when" (impl-admin P13; design-admin §8 SystemMessages and SystemMessageDetail, §15.3 "Unknown provider
 // outcome" and "Independent failure"), as an acceptance walk with artifact authorization on, through the screens and their
 // transitions, on the demo:
-// - Ziziwork Retail's operations operator retries a failed Commerce channel order through Commerce's own action
+// - Biziwork Retail's operations operator retries a failed Commerce channel order through Commerce's own action
 //   (retry#StoreMessages, registered by Mantle's store channels as a recovery): the message keeps its id and external ID and
 //   its order is made once. The registration adds no right: until the operator also holds Commerce's channel capability
 //   the queue says which permission is missing and nothing is retried; a store integration's message is then listed with

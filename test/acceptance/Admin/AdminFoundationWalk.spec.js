@@ -134,7 +134,7 @@ feature(
                 // the palette source is refused outright (the root's services are not granted to them) or answers no rows
                 const rows = asUser(user, () => {
                     try {
-                        return lib.invoke("ironstone.admin.ContextServices.search#Records", {text: "Ziziwork"}).rows || []
+                        return lib.invoke("ironstone.admin.ContextServices.search#Records", {text: "Biziwork"}).rows || []
                     } catch (error) {
                         if (/ADMIN_UNAVAILABLE|is not authorized/.test(String(error.message))) return []
                         throw error

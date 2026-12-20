@@ -63,7 +63,7 @@ spec({
             const account = ec.entity.find("moqui.security.UserAccount").condition("userId", "BOSS_MNT_PLANNER").one()
             state.plannerEmail = account.emailAddress || null
             if (!state.plannerEmail) {
-                account.emailAddress = "maint.planner@ziziwork.example"
+                account.emailAddress = "maint.planner@biziwork.example"
                 account.update()
             }
         })

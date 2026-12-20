@@ -94,7 +94,7 @@ feature("a planner approves the stock request and the move group allocates it by
         waitForText(mover, "Items and progress")
         const allocate = openDialog(mover, "Allocate")
         choose(mover, allocate, "Item", "", "Transfer demo filter")
-        choose(mover, allocate, "From", "", "Ziziwork Retail Warehouse")
+        choose(mover, allocate, "From", "", "Biziwork Retail Warehouse")
         allocate.getByLabel("Quantity", {exact: true}).fill("4")
         allocate.getByRole("button", {name: "Allocate", exact: true}).click()
         waitForMessage(mover, "Allocated on transfer")
@@ -119,6 +119,6 @@ feature("components dispatched to the vendor-custody facility by move stay the o
         waitForText(page, "Stock at suppliers")
         page.text().includes("BOSS_WH_SHIP_SUB")
         page.text().includes("Ziddleman")
-        page.text().includes("Ziziwork Retail")
+        page.text().includes("Biziwork Retail")
     }
 })

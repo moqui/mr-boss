@@ -16,7 +16,7 @@ const ids = {
     adminGroupId: "BOSS_ADMIN_ADMIN",
     delegateGroupId: "BOSS_ADMIN_DEMO_DELEGATE"
 }
-// The demo users of each group (each also in BOSS_ADMIN but the administrator), all agents of Ziziwork Retail, none in ADMIN;
+// The demo users of each group (each also in BOSS_ADMIN but the administrator), all agents of Biziwork Retail, none in ADMIN;
 // the delegated access administrator; the shared identity; and an instance administrator (ADMIN).
 const users = {
     reader: "admin.reader",

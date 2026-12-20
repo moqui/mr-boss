@@ -93,7 +93,7 @@ feature(
                 organizationPartyId: ids.organizationId,
                 firstName: "Una",
                 lastName: "Usable" + run,
-                workEmail: "una.usable." + run + "@ziziwork.example",
+                workEmail: "una.usable." + run + "@biziwork.example",
                 confirmNewPerson: true,
                 departmentPartyId: ids.departmentId,
                 managerPartyId: ids.managerPartyId,

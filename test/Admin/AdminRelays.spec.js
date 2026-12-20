@@ -1,5 +1,5 @@
 // Connections and mail relays in Admin (impl-admin P11; design-admin §8 Connections and ConnectionDetail, §9 MailRelays and
-// MailRelayDetail, §15.3 "Relay scope", "Endpoint change" and "Settings ownership"): MailRelays' one qvt render as Ziziwork
+// MailRelayDetail, §15.3 "Relay scope", "Endpoint change" and "Settings ownership"): MailRelays' one qvt render as Biziwork
 // Retail's integration administrator lists SYSTEM and no mail account's server; ConnectionDetail's one qvt render shows a
 // payment gateway's own form, its organizations and no secret; a relay is started, given its sign-in and repointed through
 // the screens' transitions (the password cleared and the relay disabled), a mail account's server is changed on no path, and a
@@ -199,7 +199,7 @@ feature(
                 detail.output.includes("(endpoint)") &&
                 detail.output.includes("apitest.authorize.net")
             // the organizations it is permitted for, those the administrator administers; the checks and the uses
-            detail.output.includes("OrganizationAvailability") && detail.output.includes("Ziziwork Retail")
+            detail.output.includes("OrganizationAvailability") && detail.output.includes("Biziwork Retail")
             detail.output.includes("ConnectionChecks") && detail.output.includes("Consumers")
             !detail.output.includes(secret) && !relays.output.includes(secret)
             // a secret is entered under a name the framework takes for a credential (kept in no session after a refusal)

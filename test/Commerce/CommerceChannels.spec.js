@@ -57,7 +57,7 @@ feature(
             outcome["BOSS-CC-2"].outcome == "failed"
             outcome["BOSS-CC-2"].detail.startsWith("ITEM_UNKNOWN")
             pages.detail.errors.length == 0
-            pages.detail.output.includes("Ziziwork Marketplace orders")
+            pages.detail.output.includes("Biziwork Marketplace orders")
             pages.detail.output.includes("NO_SUCH_ITEM")
             !pages.detail.output.includes("sharedSecret")
             pages.batch.errors.length == 0

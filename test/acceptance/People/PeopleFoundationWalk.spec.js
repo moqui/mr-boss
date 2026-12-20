@@ -1,6 +1,6 @@
 // People P1's "usable when" (impl-people P1), as an acceptance walk with artifact authorization on: the menu renders for each group
-// and each entry of it opens while the others are refused; people.hr opens Home with Ziziwork Retail's counts and due work and not
-// Ziziwork Services'; people.employee is refused the root but for the areas their own grants open (from P10); a Projects client
+// and each entry of it opens while the others are refused; people.hr opens Home with Biziwork Retail's counts and due work and not
+// Biziwork Services'; people.employee is refused the root but for the areas their own grants open (from P10); a Projects client
 // and a PASS public account are refused the root and every ironstone.people service; Admin's Health shows People's setup check and
 // Admin's settings index People's entry, each only to a user who may open it. The rules themselves are PeopleAccess's and Mantle's
 // PeopleScope.

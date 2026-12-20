@@ -1,7 +1,7 @@
 // Commerce's demo (impl-commerce P1, F17; DemoServices.load#CommerceDemo, run from demo/58CommerceSites.xml): the two PASS
 // sites of the demo stores, disabled until published, with their Shop mounts (Shop P1): ZIZI_SHOP on
-// shop.zizi.localhost for POPC_DEFAULT's organization, Ziziwork Retail, and ZIZI_DIGITAL on digital.zizi.localhost for
-// BOSS_COM_DIGITAL's, Ziziwork Services, each with Shop, Account, Billing and Support mounts (Billing and Support targeting the
+// shop.zizi.localhost for POPC_DEFAULT's organization, Biziwork Retail, and ZIZI_DIGITAL on digital.zizi.localhost for
+// BOSS_COM_DIGITAL's, Biziwork Services, each with Shop, Account, Billing and Support mounts (Billing and Support targeting the
 // store's organization, F38); (P4) ZIZI_SHOP's published returns policy page and main menu; and (P6 review) its published
 // terms policy page, which checkout readiness asks of each Shop site; (P5) POPC_DEFAULT's starter theme with its
 // initial release and ZIZI_SHOP's theme preview host, preview.shop.zizi.localhost (PshkPreview, never canonical). Each site, and
@@ -14,7 +14,7 @@ const {one, call} = lib
 const sites = {
     shop: {
         siteId: "ZIZI_SHOP",
-        name: "Ziziwork Retail Store",
+        name: "Biziwork Retail Store",
         hostname: "shop.zizi.localhost",
         organizationPartyId: "ORG_ZIZI_RETAIL",
         productStoreId: "POPC_DEFAULT",
@@ -22,7 +22,7 @@ const sites = {
     },
     digital: {
         siteId: "ZIZI_DIGITAL",
-        name: "Ziziwork Digital Store",
+        name: "Biziwork Digital Store",
         hostname: "digital.zizi.localhost",
         organizationPartyId: "ORG_ZIZI_SERVICES",
         productStoreId: "BOSS_COM_DIGITAL",
@@ -138,7 +138,7 @@ function ensureMenu() {
 }
 
 // P5: the demo store's theme draft (Commerce's designer edits it) and ZIZI_SHOP's preview host (its ThemeEditor's preview)
-const demoTheme = {productStoreId: "POPC_DEFAULT", starter: "mr-pass/starter", name: "Ziziwork Retail theme"}
+const demoTheme = {productStoreId: "POPC_DEFAULT", starter: "mr-pass/starter", name: "Biziwork Retail theme"}
 const previewHost = {hostname: "preview.shop.zizi.localhost", siteId: "ZIZI_SHOP"}
 function ensureTheme() {
     if (lib.rows("mantle.public.PublicTheme", {productStoreId: demoTheme.productStoreId}).length) return
@@ -166,7 +166,7 @@ function ensureTheme() {
         settings: {showSku: true}
     })
     const {ok, diagnostics, validationHash} = call(service + "validate#Theme", {themeId})
-    if (!ok) throw new Error("Ziziwork theme validation failed: " + JSON.stringify(diagnostics))
+    if (!ok) throw new Error("Biziwork theme validation failed: " + JSON.stringify(diagnostics))
     call(service + "publish#Theme", {
         themeId,
         siteId,
@@ -240,7 +240,7 @@ function ensurePaidCategory() {
             operationId: "commerce-demo-members-" + siteId,
             name: categoryName,
             slug: categorySlug,
-            rules: "<p>For Ziziwork Digital members: a monthly membership opens this category.</p>"
+            rules: "<p>For Biziwork Digital members: a monthly membership opens this category.</p>"
         })
         category = one("mantle.forum.ForumCategory", {contactListId: made.contactListId})
     }

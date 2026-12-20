@@ -81,7 +81,7 @@ feature("a Commerce store's readiness appears on Health for the administrative r
     then({health, store}) {
         opened(health)
         health.output.includes("Store readiness")
-        health.output.includes("Ziziwork Retail Store")
+        health.output.includes("Biziwork Retail Store")
         !health.output.includes("/qapps/Commerce/Stores/StoreDetail")
         !opened(store)
     }

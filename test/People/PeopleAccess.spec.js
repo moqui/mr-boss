@@ -466,7 +466,7 @@ feature(
             settings.output.includes("Setup readiness")
             // the administrator reads every employer, spec-local ones of the shared test database among them, so the demo
             // employers' department checks are read per employer in the next feature (impl-maintenance F353)
-            settings.output.includes("Ziziwork Services")
+            settings.output.includes("Biziwork Services")
             unauthorized(hrSettings)
             unauthorized(readerSettings)
         }

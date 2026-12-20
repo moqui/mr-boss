@@ -79,7 +79,7 @@ feature("Create RFQ on a mail message makes the rep's request with the message o
     when() {
         const offered = asUser(users.rep, () => extActions("Comms/Inbox/Mail"))
         const chatOffered = asUser(users.rep, () => extActions("Comms/Chat"))
-        // sales.rep3 (Ziziwork Sales) does not read the intake mailbox: refused as for a message that is not there, nothing written
+        // sales.rep3 (Biziwork Sales) does not read the intake mailbox: refused as for a message that is not there, nothing written
         const unread = asUser(users.otherRep, () =>
             post("Inbox/Mail/createRecord", {kind: "quoteRequest", emailMessageId: MESSAGE})
         )
