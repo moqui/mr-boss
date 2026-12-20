@@ -185,6 +185,8 @@ feature("InvoiceDetail shows the lines and the time behind them; john.doe approv
         const afterApprove = one("mantle.account.invoice.Invoice", { invoiceId: made.invoiceId }).statusId
         const sent = post("Billing/InvoiceDetail/sendInvoice", { invoiceId: made.invoiceId, toAddresses: "billing@walk-bakery.example", note: "Thank you for June." })
         const afterSend = one("mantle.account.invoice.Invoice", { invoiceId: made.invoiceId }).statusId
+        // the send's deliveries are attempted once it commits, on a service worker, which makes the email: wait for it
+        ec.factory.waitWorkerPoolEmpty(50)
         const email = sys(() => Array.from(ec.entity.find("moqui.basic.email.EmailMessage").condition("emailTemplateId", "BOSS_PROJECT_INVOICE").orderBy("-sentDate").list())[0])
         const print = render("apps/Projects/Billing/InvoicePrint", { invoiceId: made.invoiceId }, "html-print")
         const sentList = render("apps/Projects/Billing/Invoices", { list: "sent", rootWorkEffortId: PROJECT })

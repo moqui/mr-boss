@@ -152,10 +152,12 @@ feature("a storeless order's placement sends one confirmation and its invoice ca
             )
         )
         const orderId = orderNamed(users.otherRep, name)?.orderId
+        // the seller's own line upgrade kit (data/demo/70Sales.xml): the organization filter gives Biziwork Sales' representative
+        // no product of Retail's
         asUser(users.otherRep, () =>
             page(
                 "Orders/OrderDetail/salesStoreOrderLine",
-                {orderId, orderRevision: revisionOf(orderId), productId: "DEMO_1_1", quantity: "2"},
+                {orderId, orderRevision: revisionOf(orderId), productId: "BOSS_SAL_PRD_UPGRADE", quantity: "2"},
                 "html"
             )
         )

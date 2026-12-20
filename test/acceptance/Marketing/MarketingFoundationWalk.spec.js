@@ -130,7 +130,9 @@ feature("marketing.reader opens Home and no settings", {
         home.output.includes("Marketing at a glance")
         !opened(settings)
         !opened(adoption)
-        readiness.includes("PERMISSION_DENIED")
+        // refused by the Marketing configure grant's launcher deny, before the service's own check (the December 2026 authorization
+        // review)
+        readiness.includes("is not authorized for AT_SERVICE")
     }
 })
 

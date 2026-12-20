@@ -10,6 +10,9 @@ const lib = ec.resource.script("component://mr-boss/test/Commerce/CommerceSpecLi
 const {ids, users, asUser, system} = lib
 const S = "mantle.product.store."
 const opened = rendered => rendered.status === 200 && rendered.errors.length === 0
+// a save refused for want of store editing (COMMERCE_STORE_EDIT): by the store edit grant's launcher deny, which comes before
+// the service's own check since the December 2026 authorization review
+const storeEditRefused = text => text.includes("not authorized for AT_SERVICE [mantle.product.StoreAdminServices.store#Store]")
 // a transition posted as the user, as its form submits it: the messages it leaves
 function post(user, path, parameters) {
     return asUser(user, () => {
@@ -218,8 +221,7 @@ feature("a merchandiser reads StoreDetail but cannot save; another organization'
         read.output.includes("Biziwork Retail Store")
         opened(readGeneral)
         !readGeneral.output.includes("Reason for the change")
-        // the refusal names the access in words (COMMERCE_STORE_EDIT is its permission)
-        save.errors.join(" ").includes("PERMISSION_DENIED") && save.errors.join(" ").includes("store editing access")
+        storeEditRefused(save.errors.join(" "))
         name == "Biziwork Retail Store"
         other.status == 200
         other.output.includes("is not available")

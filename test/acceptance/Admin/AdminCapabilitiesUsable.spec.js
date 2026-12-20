@@ -1,11 +1,12 @@
 // Admin P9's "usable when" (impl-admin P9; design-admin §5 Capabilities and RowRules, §16 the access and grant review), as an
 // acceptance walk with artifact authorization on: Biziwork Retail's access administrator (admin.access, not an instance
 // administrator) creates a custom group, gives it the Warehouse reader bundle through Capabilities (the launcher with its
-// organization and private-contact row rules, and the catalog view, proposed in the matrix, previewed and applied at the
-// previewed revision), sees the row rules in RowRules, adds a Retail member who then holds the view and no stock change, and
-// prints the review (html-print) and takes its CSV; a rule no registered bundle describes (the demo delegate group's Access
-// area grant) shows read only and a proposal to end it is refused with nothing changed; and a proposal applied at a stale
-// revision is refused and named. The rules are the framework's AdminAccessServices and AdminAccessCapabilities and BOSS's
+// organization, stock facility and private-contact row rules, and the catalog view, proposed in the matrix, previewed and
+// applied at the previewed revision), sees the row rules in RowRules, adds a Retail member who then holds the view and no
+// stock change, and prints the review (html-print) and takes its CSV; a rule no registered bundle describes (the demo
+// delegate group's grant on an app gate the spec makes, which no bundle registers; its Access area grant is registered since
+// the December 2026 authorization review) shows read only and a proposal to end it is refused with nothing changed; and a
+// proposal applied at a stale revision is refused and named. The rules are the framework's AdminAccessServices and AdminAccessCapabilities and BOSS's
 // AdminCapabilities.
 // Run: ./moq accept mr-boss --spec AdminCapabilitiesUsable
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
@@ -16,6 +17,9 @@ const launcher = "BOSS_WAREHOUSE"
 const viewPermission = "PRODUCT_CATALOG_VIEW"
 const bundleTokens = [groupId + "~a~a:" + launcher, groupId + "~a~p:" + viewPermission].join(",")
 const selection = {appName: "Warehouse", groups: groupId}
+// an app gate no bundle registers, and the demo delegate group's grant on it: the third feature's advanced rule
+const unregisteredGate = "ACCEPT_CAP_UNREGISTERED"
+const unregisteredAuthzId = "ACCEPT_CAP_UNREGISTERED_DELEGATE"
 const rowsOf = (entityName, conditions) => system(() => Array.from(ec.entity.find(entityName).condition(conditions).list()))
 const filters = () =>
     rowsOf("moqui.security.ArtifactAuthz", {userGroupId: groupId, artifactGroupId: launcher})
@@ -34,12 +38,30 @@ const clean = () =>
             "moqui.security.UserGroup"
         ])
             ec.entity.find(entityName).condition({userGroupId: groupId}).deleteAll()
+        ec.entity.find("moqui.security.ArtifactAuthz").condition({artifactGroupId: unregisteredGate}).deleteAll()
+        ec.entity.find("moqui.security.ArtifactGroup").condition({artifactGroupId: unregisteredGate}).deleteAll()
     })
 
 spec({
     setupSpec() {
         login("john.doe")
         clean()
+        system(() => {
+            const make = (entityName, fields) => {
+                const value = ec.entity.makeValue(entityName)
+                value.setFields(fields, true, null, null)
+                value.create()
+            }
+            // a gate of no artifact, so the grant opens nothing
+            make("moqui.security.ArtifactGroup", {artifactGroupId: unregisteredGate, description: "Acceptance unregistered gate"})
+            make("moqui.security.ArtifactAuthz", {
+                artifactAuthzId: unregisteredAuthzId,
+                userGroupId: ids.delegateGroupId,
+                artifactGroupId: unregisteredGate,
+                authzTypeEnumId: "AUTHZT_ALWAYS",
+                authzActionEnumId: "AUTHZA_ALL"
+            })
+        })
     },
     cleanupSpec() {
         ec.message.clearErrors()
@@ -87,16 +109,17 @@ feature("the access administrator gives a custom group the Warehouse reader bund
         context.proposal.canApply == true
         applied.errors.length == 0
         // the launcher with the bundle's row rules, and the view; no change, export or sensitive permission came with them
-        filters().join() == "MANTLE_PRIVATE_CONTACT,MANTLE_USER_ORG"
+        filters().join() == "MANTLE_PRIVATE_CONTACT,MANTLE_STOCK_FACILITY,MANTLE_USER_ORG"
         openGrants()
             .map(row => row.userPermissionId)
             .join() == viewPermission
-        after.matrixRows.find(row => row.kind === "launcher").cells[0].state == "granted"
-        after.matrixRows.find(row => row.kind === "view").cells[0].state == "granted"
+        // the app has other gates (its registered operation grants) beside the launcher: the bundle's rows by their ids
+        after.matrixRows.find(row => row.kind === "launcher" && row.id === launcher).cells[0].state == "granted"
+        after.matrixRows.find(row => row.kind === "view" && row.id === viewPermission).cells[0].state == "granted"
         after.matrixRows.filter(row => row.kind === "edit").every(row => row.cells[0].state === "none")
         after.changeCount == 0
         rules.errors.length == 0
-        rules.output.includes("MANTLE_USER_ORG")
+        rules.output.includes("MANTLE_USER_ORG") && rules.output.includes("MANTLE_STOCK_FACILITY")
         rules.output.includes("As bundle BOSS_WAREHOUSE registers it")
         !rules.output.includes("BindScope_")
     }
@@ -128,7 +151,7 @@ feature("a member of the group holds the view and no stock change, and the revie
         printed.output.includes("Access review")
         printed.output.includes("Acceptance warehouse readers")
         printed.output.includes(viewPermission)
-        printed.output.includes("MANTLE_PRIVATE_CONTACT, MANTLE_USER_ORG")
+        printed.output.includes("MANTLE_PRIVATE_CONTACT, MANTLE_STOCK_FACILITY, MANTLE_USER_ORG")
         printed.output.includes("commerce.manager")
         csv.errors.length == 0
         csv.output.includes("Group,Group ID,Entry")
@@ -140,7 +163,7 @@ feature("a member of the group holds the view and no stock change, and the revie
 
 feature("a rule no registered bundle describes shows read only, and a proposal to change it is refused", {
     when() {
-        const token = ids.delegateGroupId + "~e~a:BOSS_ADM_ACCESS"
+        const token = ids.delegateGroupId + "~e~a:" + unregisteredGate
         const authzBefore = rowsOf("moqui.security.ArtifactAuthz", {userGroupId: ids.delegateGroupId}).length
         const taken = asUser(users.access, () => {
             const screen = page("Access/Capabilities", {appName: "Admin", groups: ids.delegateGroupId})
@@ -161,9 +184,9 @@ feature("a rule no registered bundle describes shows read only, and a proposal t
         screen.status == 200 && screen.errors.length == 0
         screen.output.includes("Advanced rules (read only)")
         screen.output.includes("Not a registered app gate")
-        // the Access area is no row of the matrix, so no cell offers to change it
-        !context.matrixRows.some(row => row.id === "BOSS_ADM_ACCESS")
-        context.unsupportedRows.some(row => row.id === "BOSS_ADM_ACCESS" && row.typeText === "Always")
+        // the gate is no row of the matrix, so no cell offers to change it
+        !context.matrixRows.some(row => row.id === unregisteredGate)
+        context.unsupportedRows.some(row => row.id === unregisteredGate && row.typeText === "Always")
         context.proposal.canApply == false
         result.appliedCount == 0 && result.refusedCount == 1
         result.resultList[0].reasonCode == "UNREGISTERED_GRANT"

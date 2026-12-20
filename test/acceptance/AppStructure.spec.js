@@ -249,6 +249,8 @@ const demoRecords = {
     "Projects/Projects/ProjectDetail/Team": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
     "Projects/Projects/ProjectDetail/Files": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
     "Projects/Projects/ProjectDetail/Settings": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
+    // the project's work requirements and their coverage (Mantle's find#WorkRequirements)
+    "Projects/Projects/ProjectDetail/Requirements": { parameters: { workEffortId: "IRON" }, text: "ProjectStatusBar" },
     "Projects/Projects/StatusReport": { parameters: { workEffortId: "IRON" }, text: "Open the printable status report" },
     // P4b: the roadmap, a milestone and a release (data/demo/30Projects.xml)
     "Projects/Projects/Roadmap": { text: "General availability" },

@@ -14,6 +14,9 @@ const {ids, users, system, invoke, page} = lib
 const P = "mantle.humanres.PeopleServices."
 const S = "mantle.party.IdentityServices."
 const T = "org.moqui.admin.DataTransferServices."
+// the screens whose transitions call the employment services (the wizard's grant, and the People root's for Employee360)
+const CHANGE_SCREEN = "component://mr-boss/screen/People/Employees/EmploymentChange.xml"
+const PEOPLE_ROOT = "component://mr-boss/screen/People.xml"
 const run = String(Date.now()).slice(-6)
 const state = {}
 // the new employee's own password, chosen when they accept the invitation (the demo users' is the test login's default)
@@ -35,7 +38,9 @@ function asUser(username, action) {
 }
 const opened = rendered => rendered.status === 200 && rendered.errors.length === 0
 const codeOf = message => /[A-Z][A-Z0-9_]{3,}(?=:)/.exec(message)?.[0] || message
-// a service call as the user (the screen's grant opens it; the service checks the user), with its refusal's code
+// a service call as the user (the screen's grant opens it; the service checks the user), with its refusal's code; with a
+// screen's location for open it runs under that screen's checked grant, as the screen's transition calls it (a wizard's
+// ALWAYS, which authorization disabled around the call no longer supplies to a signed-in user's nested and after-commit work)
 function as(user, service, parameters, open = true) {
     return asUser(user, () => {
         const body = () => {
@@ -50,6 +55,7 @@ function as(user, service, parameters, open = true) {
                 ec.message.popErrors()
             }
         }
+        if (typeof open === "string") return ec.artifactExecution.runAsUser(open, body)
         return open ? system(body) : body()
     })
 }
@@ -89,17 +95,22 @@ feature(
     {
         when() {
             const out = {}
-            const hired = as(users.hr, P + "hire#Employee", {
-                organizationPartyId: ids.organizationId,
-                firstName: "Una",
-                lastName: "Usable" + run,
-                workEmail: "una.usable." + run + "@biziwork.example",
-                confirmNewPerson: true,
-                departmentPartyId: ids.departmentId,
-                managerPartyId: ids.managerPartyId,
-                requestAccount: true,
-                operationKey: "PPL-USABLE-HIRE-" + run
-            })
+            const hired = as(
+                users.hr,
+                P + "hire#Employee",
+                {
+                    organizationPartyId: ids.organizationId,
+                    firstName: "Una",
+                    lastName: "Usable" + run,
+                    workEmail: "una.usable." + run + "@biziwork.example",
+                    confirmNewPerson: true,
+                    departmentPartyId: ids.departmentId,
+                    managerPartyId: ids.managerPartyId,
+                    requestAccount: true,
+                    operationKey: "PPL-USABLE-HIRE-" + run
+                },
+                "component://mr-boss/screen/People/Employees/HireEmployee.xml"
+            )
             Object.assign(state, {hired})
             out.hired = hired.code
             const checklist = waitFor(() =>
@@ -184,13 +195,23 @@ feature(
             }).code
             // separated (Hannah approves): the Leaver checklist's tasks are protected, off the phone
             const employment = state.hired.partyRelationshipId
-            const asked = as(users.hr, P + "apply#EmploymentChange", {
-                partyRelationshipId: employment,
-                changeKind: "separation",
-                reason: "Changed her mind",
-                expectedRevision: revisionOf(employment)
-            })
-            const decided = as(users.manager, P + "decide#EmploymentChange", {employmentChangeId: asked.employmentChangeId})
+            const asked = as(
+                users.hr,
+                P + "apply#EmploymentChange",
+                {
+                    partyRelationshipId: employment,
+                    changeKind: "separation",
+                    reason: "Changed her mind",
+                    expectedRevision: revisionOf(employment)
+                },
+                CHANGE_SCREEN
+            )
+            const decided = as(
+                users.manager,
+                P + "decide#EmploymentChange",
+                {employmentChangeId: asked.employmentChangeId},
+                PEOPLE_ROOT
+            )
             out.separated = [asked.code, decided.code, decided.applied]
             const leaver = waitFor(() =>
                 rows("mantle.humanres.checklist.EmploymentChecklist", {employmentChangeId: asked.employmentChangeId}).find(
@@ -229,14 +250,24 @@ feature(
             // then) and she stays employed for the walks that run after this one in a whole run (her transfer, her leave, a manager
             // change to her)
             const lastDay = ec.l10n.format(new Date(ec.user.timestampMillis(ec.user.nowTimestamp) + 365 * 86400000), "yyyy-MM-dd")
-            const asked = as(users.hr, P + "apply#EmploymentChange", {
-                partyRelationshipId: employment.partyRelationshipId,
-                changeKind: "separation",
-                effectiveDate: lastDay,
-                reason: "Moving abroad",
-                expectedRevision: revisionOf(employment.partyRelationshipId)
-            })
-            const decided = as(users.manager, P + "decide#EmploymentChange", {employmentChangeId: asked.employmentChangeId})
+            const asked = as(
+                users.hr,
+                P + "apply#EmploymentChange",
+                {
+                    partyRelationshipId: employment.partyRelationshipId,
+                    changeKind: "separation",
+                    effectiveDate: lastDay,
+                    reason: "Moving abroad",
+                    expectedRevision: revisionOf(employment.partyRelationshipId)
+                },
+                CHANGE_SCREEN
+            )
+            const decided = as(
+                users.manager,
+                P + "decide#EmploymentChange",
+                {employmentChangeId: asked.employmentChangeId},
+                PEOPLE_ROOT
+            )
             out.separated = [asked.code, decided.code, decided.applied]
             const task = waitFor(() =>
                 rows("mantle.work.effort.WorkEffortAssetAssign", {assetId: ids.laptopAssetId})

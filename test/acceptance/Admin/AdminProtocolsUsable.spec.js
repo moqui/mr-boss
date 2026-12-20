@@ -140,16 +140,23 @@ feature(
     {
         when() {
             const out = {}
-            // the instance sends a notice through the relay that has no address
+            // the instance sends a notice through the relay that has no address: as the system, with no user signed in, for a
+            // signed-in user's disabled authorization does not cover the nested calls of the failure's record (the rules on
+            // a message whose send failed)
             capture.disable()
-            out.send = system(() =>
-                invoke("org.moqui.mail.EmailServices.send#EmailTemplate", {
-                    emailTemplateId: templateId,
-                    toAddresses: address,
-                    bodyParameters: {title: "Acceptance"}
-                })
-            )
-            ec.message.clearErrors()
+            logout()
+            try {
+                out.send = system(() =>
+                    invoke("org.moqui.mail.EmailServices.send#EmailTemplate", {
+                        emailTemplateId: templateId,
+                        toAddresses: address,
+                        bodyParameters: {title: "Acceptance"}
+                    })
+                )
+            } finally {
+                ec.message.clearErrors()
+                login("john.doe")
+            }
             capture.enable()
             capture.clear()
             const failedId = out.send.emailMessageId
