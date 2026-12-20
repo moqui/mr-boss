@@ -140,9 +140,10 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P2: quick create's campaign form (QuickCampaign), hidden from the menu -->
         <subscreens-item name="QuickCreate" location="component://mr-boss/screen/Marketing/QuickCreate.xml" menu-include="false"/>
         <!-- P1: Settings (design §12), the administrator's (MARKETING_CONFIGURE); BOSS_MKT_SETTINGS denies the root user group, and
-            Mantle's settings and adoption services check the permission again -->
+            Mantle's settings and adoption services check the permission again. Shown when the grant opens it and the screen's
+            guard passes: a custom group given Marketing has no area deny, so the grant alone would show a Settings that refuses it -->
         <subscreens-item name="Settings" location="component://mr-boss/screen/Marketing/Settings.xml" menu-index="12"
-                menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Marketing/Settings')"/>
+                menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Marketing/Settings') &amp;&amp; ec.user.hasPermission('MARKETING_CONFIGURE')"/>
         <!-- the old placeholders' links (F2, design §1.2), hidden from the menu: Segments to Audiences › Segments (P5), Newsletters to
             Sends (P8) -->
         <subscreens-item name="Segments" location="component://mr-boss/screen/Marketing/Segments.xml" menu-include="false"/>

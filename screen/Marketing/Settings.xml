@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     vocabulary. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="10" menu-image="sym_o_settings" menu-image-type="icon"
-        default-menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Marketing/Settings')">
+        default-menu-include="ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Marketing/Settings') &amp;&amp; ec.user.hasPermission('MARKETING_CONFIGURE')">
     <always-actions>
         <script>ec.resource.script('component://mr-boss/service/ironstone/marketing/Marketing.js').guard('settings', marketing)</script>
         <!-- P13: Sales' context for this root, for its LeadSources (none for a user without Sales) -->
