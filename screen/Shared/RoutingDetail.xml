@@ -173,6 +173,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <text type="qvt"><![CDATA[${routingState ? '<q-chip dense square class="q-ma-none m-tonal text-' + routingState.color + '">' + WebUtilities.encodeHtml(routingState.text) + '</q-chip>' : ''}]]></text>
                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "RoutingState", text: routingState ? routingState.text : ""})}]]></text>
                 </render-mode>
+                <link url="//Manufacturing/Routings/RoutingDetail" text="Edit in Manufacturing" icon="sym_o_precision_manufacturing"
+                        condition="!!workEffortId &amp;&amp; !!methodAccess.manufacturingRouting" parameter-map="{workEffortId:workEffortId}"/>
                 <section name="ApproveRouting" condition="!!workEffortId &amp;&amp; methodAccess.approve">
                     <widgets>
                         <container-dialog id="RoutingReleaseDialog" button-text="Approve routing" type="primary" icon="sym_o_verified" title="Approve routing" width="720">

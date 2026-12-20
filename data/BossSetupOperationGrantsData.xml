@@ -843,7 +843,8 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_PRICES"/>
         </authz>
     </artifactGroups>
-    <!-- Products' shared routing screen posts as the method approver, whose Products root is read-only. -->
+    <!-- A method approver releases a routing (release#RoutingDraft checks METHOD_APPROVE again). Methods are edited in
+        Manufacturing only, whose root grants its members this as well; Products shows them read only and offers no release. -->
     <artifactGroups artifactGroupId="BOSS_SVC_METHOD_APPROVE">
         <artifacts artifactName="ironstone.products.MethodServices.release#RoutingDraft" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="SVC_METHOD_APPROVE_1" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">

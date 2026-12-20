@@ -183,6 +183,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions m-method-actions">
                             <section name="MethodActions" condition="!kit">
                                 <widgets>
+                                    <!-- methods are edited in Manufacturing only: under another app they show read only -->
+                                    <link url="//Manufacturing/BillsOfMaterials/BillOfMaterialsDetail" text="Edit in Manufacturing" icon="sym_o_precision_manufacturing"
+                                            condition="!!methodAccess.manufacturingBom" parameter-map="{productId:productId,productBomId:productBomId}"/>
                                     <section name="ApprovePrimary" condition="!!productBomId &amp;&amp; methodAccess.approve">
                                         <widgets>
                                             <container-dialog id="BomReleaseDialog" button-text="Approve method" type="primary" icon="sym_o_verified" title="Approve method" width="720">

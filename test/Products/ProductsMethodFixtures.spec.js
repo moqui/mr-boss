@@ -113,7 +113,9 @@ feature("method fixtures provide approved dated methods and operation standards 
             })
             const c = call(M + "get#MethodContext", {productId: "DEMO_1_1"})
             c.releaseHistory.length == 2
-            c.methodAccess.edit == true
+            // Products shows the method read only (it is edited in Manufacturing)
+            c.methodAccess.read == true
+            c.methodAccess.edit == false
             ec.user.isInGroup("BOSS_MANUFACTURING") == false
         })
     }

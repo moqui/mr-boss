@@ -38,7 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <section name="NoMethod" condition="!productBomId">
                     <widgets>
-                        <label text="This product has no manufacturing method yet. Start one with New method, or import its legacy components from More." type="p" style="m-muted"/>
+                        <label text="This product has no manufacturing method yet. Start one with New method, or import its legacy components from More." type="p" style="m-muted" condition="methodAccess.edit"/>
+                        <label text="This product has no manufacturing method yet." type="p" style="m-muted" condition="!methodAccess.edit"/>
                     </widgets>
                 </section>
                 <section name="HasBom" condition="!!productBomId">

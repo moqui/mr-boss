@@ -63,6 +63,23 @@ function run(op, parameters) {
         if (!found.access.read || !found.access[need]) throw new Error("Manufacturing " + need + " authority is required")
         return found
     }
+    // The method access a screen shows (the answer of a view, once the owner's details are merged in). Methods are edited in
+    // Manufacturing only: under another app (Products' and Purchasing's BOM tab) they show read only, and a user who may change
+    // them is offered the same record in Manufacturing when they may open it there (manufacturingBom, manufacturingRouting).
+    function shown(result) {
+        const access = result?.methodAccess
+        if (!access || local.access().appRoot === "Manufacturing") return result
+        const writer = access.edit || access.approve || access.resources,
+            app = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
+        result.methodAccess = Object.assign({}, access, {
+            edit: false,
+            approve: false,
+            resources: false,
+            manufacturingBom: !!writer && app.mayOpen("Manufacturing/BillsOfMaterials/BillOfMaterialsDetail"),
+            manufacturingRouting: !!writer && app.mayOpen("Manufacturing/Routings/RoutingDetail")
+        })
+        return result
+    }
     // The screen context of the method screens: the method with its edit defaults, options and the rows to show.
     function context(p, found = method(p)) {
         const {product, productId, access, detail} = found,
@@ -413,10 +430,10 @@ function run(op, parameters) {
             "componentProductBomId",
             "expectedRevision"
         ])
-        if (op === "context") return context(p)
+        if (op === "context") return shown(context(p))
         if (op === "storeBom") return storeBom(p)
         if (op === "storeItem") return storeItem(p)
-        if (op === "routing") return routing(p)
+        if (op === "routing") return shown(routing(p))
         if (op === "explosion") {
             const result = report(p, S + "get#BomExplosion"),
                 costAccess = ec.resource.script("component://mr-mantle/service/mantle/product/CostPolicy.js").capabilities()
@@ -452,10 +469,10 @@ function run(op, parameters) {
                     ec.message.popErrors()
                 }
             }
-            return result
+            return shown(result)
         }
-        if (op === "compare") return report(p, S + "compare#BomDates")
-        if (op === "whereUsed") return report(p, S + "get#BomWhereUsed")
+        if (op === "compare") return shown(report(p, S + "compare#BomDates"))
+        if (op === "whereUsed") return shown(report(p, S + "get#BomWhereUsed"))
         const route = {
             importLegacy: [S + "import#LegacyBom", "edit"],
             validate: [S + "validate#BomDraft"],
