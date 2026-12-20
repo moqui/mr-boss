@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="assetId">
                                 <conditional-field condition="handheld" title="Stock">
-                                    <scan-input resolver="ironstone.warehouse.AccessServices.resolve#Scan" allowed-types="asset"
+                                    <scan-input resolver="ironstone.warehouse.AccessServices.resolve#Scan" allowed-types="asset" scan-id-field="assetScanId"
                                             placeholder="Scan the stock">
                                         <parameter name="facilityId" from="moveFacilityId"/>
                                     </scan-input>

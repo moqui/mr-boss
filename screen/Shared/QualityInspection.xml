@@ -720,14 +720,14 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </box-body-nopad>
                 </container-box>
-                <container-box>
+                <container-box condition="appRoot != 'Manufacturing'">
                     <box-header title="Evidence"/>
                     <box-body>
                         <record-files id="WarehouseInspectionFiles" record-entity="mantle.product.quality.QualityInspection"
                                 record-id="${qualityInspectionId}"/>
                     </box-body>
                 </container-box>
-                <container-box>
+                <container-box condition="appRoot != 'Manufacturing'">
                     <box-header title="Conversation"/>
                     <box-body>
                         <chatter id="WarehouseInspectionConversation" record-entity="mantle.product.quality.QualityInspection"

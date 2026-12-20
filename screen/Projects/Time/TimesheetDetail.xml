@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
             </dashboard>
 
             <container style="row q-col-gutter-sm">
-                <container style="col-12 col-lg-8">
+                <container style="${appRoot == 'People' ? 'col-12' : 'col-12 col-lg-8'}">
                     <container-box><box-header title="Entries by day · ${entryRowsCount}"/><box-body-nopad>
                         <form-list name="TimesheetEntries" list="entryRows" skip-form="true" paginate="false">
                             <field name="span"><default-field title="Day / time">
@@ -184,10 +184,12 @@ along with this software (see the LICENSE.md file). If not, see
                         </row-col>
                     </container-row>
                 </container>
-                <!-- Chatter, the return reasons and the answers, beside the boxes from 1440 px -->
-                <container style="col-12 col-lg-4">
-                    <chatter id="TimesheetChatter" record-entity="mantle.work.time.Timesheet" record-id="${timesheetId}" default-tab="log"/>
-                </container>
+                <!-- People does not serve Timesheet panels. Keep its own access checks in place. -->
+                <section name="TimesheetConversation" condition="appRoot != 'People'"><widgets>
+                    <container style="col-12 col-lg-4">
+                        <chatter id="TimesheetChatter" record-entity="mantle.work.time.Timesheet" record-id="${timesheetId}" default-tab="log"/>
+                    </container>
+                </widgets></section>
             </container>
         </widgets></section>
     </widgets>
