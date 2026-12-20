@@ -133,7 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0417" userGroupId="BOSS_USERS" userId="BOSS_PRD_METHOD" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0235" userGroupId="BOSS_PRODUCTS" userId="BOSS_PRD_METHOD" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0168" userGroupId="BOSS_MANUFACTURING_METHOD" userId="BOSS_PRD_METHOD" fromDate="2026-01-01 00:00:00"/>
-    <!-- the method roles edit methods in Manufacturing (Products shows them read only), so they open it too -->
+    <!-- the method and resource roles edit methods and work centers in Manufacturing (Products shows them read only), so they
+        open it too -->
     <moqui.security.UserGroupMember userGroupMemberId="BOSS_UGM_BOSS_PRD_METHOD_MFG" userGroupId="BOSS_MANUFACTURING" userId="BOSS_PRD_METHOD" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_PRD_METHOD_APPROVE" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_PRD_METHOD_APPROVE" firstName="Catalog" lastName="Method approver"/>
@@ -157,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0420" userGroupId="BOSS_USERS" userId="BOSS_PRD_METHOD_RESOURCE" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0238" userGroupId="BOSS_PRODUCTS" userId="BOSS_PRD_METHOD_RESOURCE" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0186" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userId="BOSS_PRD_METHOD_RESOURCE" fromDate="2026-01-01 00:00:00"/>
+    <moqui.security.UserGroupMember userGroupMemberId="BOSS_UGM_BOSS_PRD_METHOD_RESOURCE_MFG" userGroupId="BOSS_MANUFACTURING" userId="BOSS_PRD_METHOD_RESOURCE" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0252" userGroupId="BOSS_PRODUCTS_COST_ESTIMATE" userId="BOSS_PRD_METHOD_RESOURCE" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0249" userGroupId="BOSS_PRODUCTS_COST_APPROVE" userId="BOSS_PRD_METHOD_RESOURCE" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_PRD_METHOD_WALK" partyTypeEnumId="PtyPerson"/>
