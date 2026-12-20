@@ -81,16 +81,21 @@ feature("the work list names Granite Peak's overdue, next action and collector, 
                 lib().call("ironstone.accounting.CollectionServices.find#Work", Object.assign({organizationPartyId: org}, p))
             )
         const granite = rows => rows.workRows.find(row => row.customerPartyId == "BOSS_ACCT_COLLECT")
+        // The invoice was 20 days overdue when the demo was loaded. A restored snapshot can be older.
+        const policy = ec.resource.script("component://mr-mantle/service/mantle/ledger/AccountingPolicy.js")
+        const invoice = policy.one("mantle.account.invoice.Invoice", {invoiceId: "BOSS_ACCT_AR_OVERDUE"})
+        const dueDay = policy.calendarDateText(invoice.dueDate)
         return {
+            expectedDays: (Date.parse(policy.todayOf(org)) - Date.parse(dueDay)) / 86400000,
             all: granite(work({})),
             collector: granite(work({collectorPartyId: "BOSS_ACCT_AR"})),
             later: granite(work({bucket: "d60"}))
         }
     },
-    then({all, collector, later}) {
+    then({all, collector, later, expectedDays}) {
         all.overdueTotal.eq(380)
         all.invoiceCount == 2
-        all.daysOverdue == 20
+        all.daysOverdue == expectedDays
         all.bucketText == "1–30 days"
         all.disputedCount == 1
         all.collectorPartyId == "BOSS_ACCT_AR"
