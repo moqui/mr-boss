@@ -144,9 +144,9 @@ feature("a Manufacturing user gets the context; a user without the root group is
             const message = context(user)
             if (message !== "") problems.push(`${user} is refused the context: ${message}`)
         }
-        // the plant display holds no root group; Products' method engineer holds a Manufacturing capability group but not the
+        // the plant display holds no root group; Products' method reader holds a Manufacturing capability group but not the
         // root group
-        for (const user of [users.display, "finance.read", "warehouse.read", "catalog.method"]) {
+        for (const user of [users.display, "finance.read", "warehouse.read", "catalog.method.read"]) {
             const message = context(user)
             if (!refused(message)) problems.push(`${user} gets the context: ${message || "accepted"}`)
         }
@@ -160,7 +160,7 @@ feature("a Manufacturing user gets the context; a user without the root group is
             asUser(user, () => refusal("ironstone.products.CatalogServices.get#SharedContext", {appRoot: "Manufacturing"}), false)
         const readerShared = shared(users.read)
         if (readerShared !== "") problems.push(`the reader is refused the shared screens' context: ${readerShared}`)
-        for (const user of ["warehouse.read", "catalog.method"])
+        for (const user of ["warehouse.read", "catalog.method.read"])
             if (shared(user) === "") problems.push(`${user} gets the shared screens' Manufacturing context`)
         // the record links: a method opens under Manufacturing for its users only
         const link = user =>
@@ -175,8 +175,8 @@ feature("a Manufacturing user gets the context; a user without the root group is
         const methodLink = link(users.method)
         if (methodLink !== "/qapps/Manufacturing/BillsOfMaterials/BillOfMaterialsDetail?productBomId=" + ids.methodId)
             problems.push(`the method engineer's link is ${methodLink}`)
-        const productsLink = link("catalog.method")
-        if (productsLink.includes("/Manufacturing/")) problems.push(`catalog.method's link is ${productsLink}`)
+        const productsLink = link("catalog.method.read")
+        if (productsLink.includes("/Manufacturing/")) problems.push(`catalog.method.read's link is ${productsLink}`)
         return {problems}
     },
     then({problems}) {

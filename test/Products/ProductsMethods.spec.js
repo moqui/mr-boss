@@ -65,17 +65,21 @@ feature("Products shows methods read only and offers Manufacturing to who may ed
         return {
             engineer: context("catalog.method", "Products"),
             approver: context("catalog.method.approve", "Products"),
+            reader: context("catalog.method.read", "Products"),
             // the administrator works in every organization: the method's is chosen
             admin: context("john.doe", "Products", "ORG_ZIZI_RETAIL"),
             manufacturing: context("manufacturing.method", "Manufacturing")
         }
     },
-    then({engineer, approver, admin, manufacturing}) {
+    then({engineer, approver, reader, admin, manufacturing}) {
         engineer.methodAccess.read == true
         engineer.methodAccess.edit == false
-        engineer.methodAccess.manufacturingBom == false
+        engineer.methodAccess.manufacturingBom == true
         approver.methodAccess.approve == false
-        approver.methodAccess.manufacturingRouting == false
+        approver.methodAccess.manufacturingRouting == true
+        reader.methodAccess.read == true
+        reader.methodAccess.manufacturingBom == false
+        reader.methodAccess.manufacturingRouting == false
         admin.productBomId != null
         admin.methodAccess.edit == false
         admin.methodAccess.resources == false
@@ -174,12 +178,13 @@ feature("routing resource summaries distinguish current drafts from retained rel
 // RoutingDetail, and RoutingDetail in html too, where its reader's durations are withheld; the other screens' html and tui
 // renders are the acceptance ProductsMethodScreens
 const paths = ["BOM", "BOM/BillOfMaterialsExplosion", "BOM/BillOfMaterialsCompare", "BOM/WhereUsed", "BOM/RoutingDetail"]
-feature("Manufacturing owned #path renders in Products without a Manufacturing launcher in #mode", {
+feature("Manufacturing owned #path renders in Products read only in #mode", {
     where: paths
         .map(path => ({path, mode: "qvt"}))
         .concat([{path: "BOM", mode: "tui"}, {path: "BOM/RoutingDetail", mode: "html"}, {path: "BOM/RoutingDetail", mode: "tui"}]),
     expect({path, mode}) {
-        const result = as(path === "BOM/RoutingDetail" && mode === "html" ? "catalog.method.read" : "catalog.method.walk", () => {
+        const user = path === "BOM/RoutingDetail" && mode === "html" ? "catalog.method.read" : "catalog.method.walk"
+        const result = as(user, () => {
             const c = call(M + "get#MethodContext", {productId: "DEMO_1_1"})
             return ec.screen
                 .makeTest()
@@ -203,9 +208,12 @@ feature("Manufacturing owned #path renders in Products without a Manufacturing l
         result.errorMessages.length == 0
         !/Error rendering|Exception in render/.test(result.output)
         !result.output.includes("actualCost")
-        // read only for a method engineer and approver (methods are edited in Manufacturing, which this user does not open)
-        const offered = ["Import legacy components", "Approve method", "New routing", "Add operation", "Edit in Manufacturing"]
+        // read only for a method engineer and approver: methods are edited in Manufacturing, which the walk's user is offered
+        // on the BOM tab, and the reader is not
+        const offered = ["Import legacy components", "Approve method", "New routing", "Add operation"]
         offered.filter(action => result.output.includes(action)).join(", ") == ""
+        if (user === "catalog.method.read") !result.output.includes("Edit in Manufacturing")
+        if (path === "BOM" && mode === "qvt") result.output.includes("Edit in Manufacturing")
         if (path === "BOM/RoutingDetail" && resourceRoutingId) {
             result.output.includes("Review tooling")
             result.output.includes("Review assembly skill")
@@ -270,26 +278,31 @@ feature("method files and record links keep owner permissions inside generic Com
                     Object.assign({}, record, {contentFile: [{name: "refused.txt"}]})
                 )
             )
-        const link = as("catalog.method", () =>
-                call("ironstone.commons.PaletteServices.get#RecordLink", {
-                    recordEntityName: record.recordEntityName,
-                    id: c.productBomId
-                })
-            ),
+        // a method opens where its user works on it: Manufacturing for the engineer, Products for the reader
+        const linkOf = user =>
+                as(user, () =>
+                    call("ironstone.commons.PaletteServices.get#RecordLink", {
+                        recordEntityName: record.recordEntityName,
+                        id: c.productBomId
+                    })
+                ),
+            link = linkOf("catalog.method.read"),
+            engineerLink = linkOf("catalog.method"),
             hidden = as("catalog.admin", () =>
                 call("ironstone.commons.PaletteServices.get#RecordLink", {
                     recordEntityName: record.recordEntityName,
                     id: c.productBomId
                 })
             )
-        return {file, reader, denied, link, hidden}
+        return {file, reader, denied, link, engineerLink, hidden}
     },
-    then({file, reader, denied, link, hidden}) {
+    then({file, reader, denied, link, engineerLink, hidden}) {
         file.productBomContentId != null
         reader.canUpload == false
         reader.fileCount >= 1
         denied.error.includes("may not add")
         link.url.includes("/Product360/BOM?")
+        engineerLink.url.includes("/Manufacturing/BillsOfMaterials/BillOfMaterialsDetail?")
         hidden.url == null
     }
 })

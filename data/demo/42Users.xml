@@ -133,6 +133,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0417" userGroupId="BOSS_USERS" userId="BOSS_PRD_METHOD" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0235" userGroupId="BOSS_PRODUCTS" userId="BOSS_PRD_METHOD" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0168" userGroupId="BOSS_MANUFACTURING_METHOD" userId="BOSS_PRD_METHOD" fromDate="2026-01-01 00:00:00"/>
+    <!-- the method roles edit methods in Manufacturing (Products shows them read only), so they open it too -->
+    <moqui.security.UserGroupMember userGroupMemberId="BOSS_UGM_BOSS_PRD_METHOD_MFG" userGroupId="BOSS_MANUFACTURING" userId="BOSS_PRD_METHOD" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_PRD_METHOD_APPROVE" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_PRD_METHOD_APPROVE" firstName="Catalog" lastName="Method approver"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_PRD_METHOD_APPROVE_ORG" relationshipTypeEnumId="PrtAgent" fromPartyId="BOSS_PRD_METHOD_APPROVE" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgInternal" fromDate="2026-01-01 00:00:00"/>
@@ -140,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0418" userGroupId="BOSS_USERS" userId="BOSS_PRD_METHOD_APPROVE" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0236" userGroupId="BOSS_PRODUCTS" userId="BOSS_PRD_METHOD_APPROVE" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0171" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userId="BOSS_PRD_METHOD_APPROVE" fromDate="2026-01-01 00:00:00"/>
+    <moqui.security.UserGroupMember userGroupMemberId="BOSS_UGM_BOSS_PRD_METHOD_APPROVE_MFG" userGroupId="BOSS_MANUFACTURING" userId="BOSS_PRD_METHOD_APPROVE" fromDate="2026-01-01 00:00:00"/>
     <mantle.party.Party partyId="BOSS_PRD_METHOD_READ" partyTypeEnumId="PtyPerson"/>
     <mantle.party.Person partyId="BOSS_PRD_METHOD_READ" firstName="Catalog" lastName="Method reader"/>
     <mantle.party.PartyRelationship partyRelationshipId="BOSS_PRD_METHOD_READ_ORG" relationshipTypeEnumId="PrtAgent" fromPartyId="BOSS_PRD_METHOD_READ" toPartyId="ORG_ZIZI_RETAIL" toRoleTypeId="OrgInternal" fromDate="2026-01-01 00:00:00"/>
@@ -163,6 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0421" userGroupId="BOSS_USERS" userId="BOSS_PRD_METHOD_WALK" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0239" userGroupId="BOSS_PRODUCTS" userId="BOSS_PRD_METHOD_WALK" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0169" userGroupId="BOSS_MANUFACTURING_METHOD" userId="BOSS_PRD_METHOD_WALK" fromDate="2026-01-01 00:00:00"/>
+    <moqui.security.UserGroupMember userGroupMemberId="BOSS_UGM_BOSS_PRD_METHOD_WALK_MFG" userGroupId="BOSS_MANUFACTURING" userId="BOSS_PRD_METHOD_WALK" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0172" userGroupId="BOSS_MANUFACTURING_METHOD_APPROVE" userId="BOSS_PRD_METHOD_WALK" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0187" userGroupId="BOSS_MANUFACTURING_RESOURCE_ADMIN" userId="BOSS_PRD_METHOD_WALK" fromDate="2026-01-01 00:00:00"/>
     <moqui.security.UserGroupMember userGroupMemberId="SEED_UGM_0253" userGroupId="BOSS_PRODUCTS_COST_ESTIMATE" userId="BOSS_PRD_METHOD_WALK" fromDate="2026-01-01 00:00:00"/>

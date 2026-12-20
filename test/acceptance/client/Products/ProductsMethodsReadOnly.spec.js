@@ -1,6 +1,6 @@
 // Products shows a product's method read only (methods are edited in Manufacturing, ManufacturingLegacyMethodWalk): its BOM and
 // Routing tabs offer no change, and a user who may change the method there (the administrator) is linked to the same record
-// in Manufacturing, which a Products user without Manufacturing (catalog.method.walk, a method engineer and approver) is not.
+// in Manufacturing; a method reader (catalog.method.read), who may change nothing there, is not.
 // DEMO_1_1's method and routing are ProductsMethodFixtures'.
 // Run: ./moq accept mr-boss --spec ProductsMethodsReadOnly
 const changes = ["Import legacy components", "Approve method", "New method", "Request release", "Add operation", "Approve routing"]
@@ -35,9 +35,9 @@ feature("the BOM and Routing tabs show the method read only with a link to edit 
         page.text().includes("Add operation")
     }
 })
-feature("a Products user without Manufacturing reads the method with no link", {
+feature("a method reader reads the method with no link", {
     expect() {
-        const page = browser.newPage({user: "catalog.method.walk", viewport: {width: 1280, height: 1100}, timeout: 30})
+        const page = browser.newPage({user: "catalog.method.read", viewport: {width: 1280, height: 1100}, timeout: 30})
         page.allowProblems(/userPhoto\?userId=/)
         page.goto("/qapps/Products/Products/Product360/BOM?productId=DEMO_1_1").status == 200
         page.waitFor(() => (document.querySelector(".q-page")?.innerText || "").includes("Compare dates"))

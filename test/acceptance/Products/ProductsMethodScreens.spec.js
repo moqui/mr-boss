@@ -1,5 +1,5 @@
 // The Manufacturing-owned method screens Products mounts (Product360's BOM, its explosion, comparison and where used) in html,
-// and all but BOM in tui, as a Products user without a Manufacturing launcher (ProductsMethodFixtures' catalog.method.walk).
+// and all but BOM in tui, read only in Products (ProductsMethodFixtures' catalog.method.walk, who edits them in Manufacturing).
 // Their qvt renders, BOM's tui render (its own template) and RoutingDetail's in every mode with its reader's rule are the
 // regression ProductsMethods.
 // Run: ./moq accept mr-boss --spec ProductsMethodScreens
