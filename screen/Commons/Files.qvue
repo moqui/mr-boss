@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <m-screen-context :record-entity="contextRecordEntity" :record-id="contextRecordId" :title="contextTitle" selection-form="FileList"></m-screen-context>
 
     <template v-if="!subActive">
-    <div class="boss-files-frame column no-wrap" :style="{height: height + 'px'}">
+    <div class="boss-files-frame column no-wrap m-page-fill" :style="{height: height + 'px'}">
         <!-- ===== the top bar: search and the view's tools ===== -->
         <div class="row items-center no-wrap q-px-sm q-py-xs q-gutter-x-xs">
             <q-btn v-if="!wide" flat round dense icon="sym_o_menu" :aria-label="t('Drives and views')" @click="railOpen = true">
@@ -1961,13 +1961,7 @@ module.exports = {
         measure() {
             const box = this.$el && this.$el.querySelector ? this.$el.querySelector('.boss-files-frame') : null;
             if (!box || !box.getBoundingClientRect) return;
-            const top = box.getBoundingClientRect().top + (window.scrollY || 0);
-            const footer = document.querySelector('.q-footer');
-            this.height = Math.max(this.isPhone ? 440 : 480, window.innerHeight - top - (footer ? footer.offsetHeight : 0) - 6);
-            this.$nextTick(() => {
-                const over = document.documentElement.scrollHeight - window.innerHeight;
-                if (over > 0 && over < 80 && this.height - over >= (this.isPhone ? 440 : 480)) this.height -= over;
-            });
+            this.height = moqui.contentHeight(box, this.isPhone ? 440 : 480);
         },
 
         // ---- words ----
@@ -2011,6 +2005,7 @@ module.exports = {
         moqui.registerScreenForm && moqui.registerScreenForm(this);
         this.measure();
         this.onResize = () => this.measure();
+        this.layoutObserver = moqui.observeContent(this.$el, this.onResize);
         window.addEventListener('resize', this.onResize);
         this.registerKeys();
         this.loadRail().then(() => { this.applyParams(); this.$nextTick(() => this.measure()); });
@@ -2023,6 +2018,7 @@ module.exports = {
         clearTimeout(this.transcript.timer);
         if (moqui.unregisterScreenForm) moqui.unregisterScreenForm(this);
         window.removeEventListener('resize', this.onResize);
+        if (this.layoutObserver) this.layoutObserver.disconnect();
         if (this.unregisterKeys) this.unregisterKeys();
     }
 };
