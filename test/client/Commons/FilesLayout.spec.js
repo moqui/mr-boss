@@ -18,6 +18,7 @@ feature("Files follows the page bottom and the edge of the reserved area in the 
             moqui.request = async () => ({json: {}})
             const app = Vue.createApp({
                 data() { return {basePath: "/apps", linkBasePath: "/qapps", currentPathList: ["Commons", "Files"], currentParameters: {}} },
+                methods: {addSubscreen() {}},
                 template: "<files-screen/>"
             })
             app.use(Quasar)
@@ -27,6 +28,8 @@ feature("Files follows the page bottom and the edge of the reserved area in the 
             return true
         })
         page.waitFor(() => document.querySelector(".boss-files-frame")?.getBoundingClientRect().bottom === innerHeight)
+        // The empty child screen below the browser used to add a second scrollable page.
+        page.evaluate(() => document.documentElement.scrollHeight === innerHeight)
         page.evaluate(() => {
             document.body.classList.add("m-layout-open")
             document.body.style.setProperty("--m-layout-height", "1449px")
@@ -40,6 +43,10 @@ feature("Files follows the page bottom and the edge of the reserved area in the 
             return true
         })
         page.waitFor(() => document.querySelector(".boss-files-frame").getBoundingClientRect().bottom === innerHeight - 260)
+        page.evaluate(() => {
+            const page = document.querySelector(".m-layout-page")
+            return page.scrollHeight === page.clientHeight
+        })
         page.evaluate(() => getComputedStyle(document.querySelector(".m-layout-page")).paddingBottom === "0px")
         page.close()
     }

@@ -134,8 +134,9 @@ along with this software (see the LICENSE.md file). If not, see
                         </q-item>
                     </q-list>
                 </div>
-                <!-- the open drive's storage -->
-                <div v-if="usageDrive && usage.driveId === usageDrive.driveId && usage.usedBytes != null" class="q-px-md q-py-sm">
+                <!-- In the wide rail, leave the lower left corner clear for Arrange windows. -->
+                <div v-if="usageDrive && usage.driveId === usageDrive.driveId && usage.usedBytes != null"
+                        class="q-pr-md q-py-sm" :class="wide ? 'q-pl-xl' : 'q-pl-md'">
                     <q-separator class="q-mb-sm"></q-separator>
                     <div class="text-caption ellipsis">{{t('Storage')}} · {{usageDrive.isPersonal ? t('My files') : usageDrive.driveName}}</div>
                     <q-linear-progress v-if="usage.usedPercent != null" :value="usage.usedPercent / 100" rounded size="6px" class="q-my-xs"
@@ -458,7 +459,8 @@ along with this software (see the LICENSE.md file). If not, see
     </div>
     </template>
 
-    <m-subscreens-active></m-subscreens-active>
+    <!-- Keep child navigation registered without adding its empty placeholder below the file list. -->
+    <div v-show="subActive"><m-subscreens-active></m-subscreens-active></div>
 
     <!-- ===== Preview: the file over the page, with the one before and the one after ===== -->
     <m-dialog v-model="preview.open" :title="preview.row ? preview.row.name : ''" width="1100">
