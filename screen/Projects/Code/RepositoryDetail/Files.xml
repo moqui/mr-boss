@@ -143,6 +143,13 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="${file.name}"/>
                     <box-toolbar>
                         <link url="commits" text="History" icon="sym_o_history" parameter-map="{repositoryId:repositoryId, ref:ref, path:file.path}"/>
+                        <render-mode><text type="qvt"><![CDATA[
+                            <q-btn v-if="${clientUser ? 'false' : 'true'} && moqui.assist?.featureOn('documents')" flat dense no-caps icon="sym_o_auto_awesome"
+                                label="${WebUtilities.encodeHtml(ec.l10n.localize('Ask Assist'))}" data-repo="${WebUtilities.encodeHtml(repositoryId)}"
+                                data-commit="${WebUtilities.encodeHtml(commitId)}" data-path="${WebUtilities.encodeHtml(file.path)}"
+                                @click="moqui.assist.addDocument({kind:'git', repositoryId:$event.currentTarget.dataset.repo,
+                                    revision:$event.currentTarget.dataset.commit, path:$event.currentTarget.dataset.path}, $event.currentTarget.dataset.path)"></q-btn>
+                        ]]></text><text type="tui" template="false">[]</text></render-mode>
                         <link url="raw" text="Raw" icon="sym_o_open_in_new" target-window="_blank" parameter-map="rawParams"/>
                         <link url="raw" text="Download" icon="sym_o_download" parameter-map="downloadParams"/>
                         <link url="." text="Permalink" icon="sym_o_link" parameter-map="{repositoryId:repositoryId, ref:commitId, path:file.path}"/>

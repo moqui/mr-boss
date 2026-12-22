@@ -75,6 +75,7 @@ suite(
         "ManufacturingWorkOrdersPhone",
         "SalesBoardWalk",
         "MarketingCheckInWalk",
+        "AssistInvoiceComparison",
         "VaultPersonal"
     ],
     {

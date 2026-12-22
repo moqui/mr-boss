@@ -281,6 +281,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <q-item v-if="phone" clickable @click="openHistory()"><q-item-section avatar><q-icon name="sym_o_history"></q-icon></q-item-section><q-item-section>{{t('History')}}</q-item-section></q-item>
                                         <q-item v-if="canPublish && !wide" clickable @click="publishCurrent"><q-item-section avatar><q-icon name="sym_o_public"></q-icon></q-item-section><q-item-section>{{t('Publish this version')}}</q-item-section></q-item>
                                         <q-item v-if="canRequestReview && !wide" clickable @click="openRequestReview"><q-item-section avatar><q-icon name="sym_o_rate_review"></q-icon></q-item-section><q-item-section>{{t('Request review')}}</q-item-section></q-item>
+                                        <q-item v-if="canAskAssist && !inCommerce && page.exists && page.wikiPageId && !editing" clickable @click="askPage()">
+                                            <q-item-section avatar><q-icon name="sym_o_auto_awesome"></q-icon></q-item-section><q-item-section>{{t('Ask Assist')}}</q-item-section></q-item>
                                         <q-item v-if="!inCommerce && space && space.canUpdate && page.wikiSpaceId === spaceId" clickable @click="openNewPage(page.pagePath)"><q-item-section avatar><q-icon name="sym_o_add"></q-icon></q-item-section><q-item-section>{{t('New page under this one')}}</q-item-section></q-item>
                                         <q-item v-if="!inCommerce && canEdit && !page.isRoot && page.wikiPageId" clickable @click="openRename"><q-item-section avatar><q-icon name="sym_o_edit_square"></q-icon></q-item-section><q-item-section>{{t('Rename')}}</q-item-section></q-item>
                                         <q-item v-if="!inCommerce && canEdit && !page.isRoot && page.wikiPageId" clickable @click="openMove"><q-item-section avatar><q-icon name="sym_o_drive_file_move"></q-icon></q-item-section><q-item-section>{{t('Move to…')}}</q-item-section></q-item>
@@ -455,6 +457,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </q-item-section>
                                     <q-item-section side>
                                         <div class="row no-wrap">
+                                            <q-btn v-if="canAskAssist && !page.viewingOld" flat round dense size="sm" icon="sym_o_auto_awesome" :aria-label="t('Ask Assist')" @click="askPage(file)"><q-tooltip>{{t('Ask Assist')}}</q-tooltip></q-btn>
                                             <q-btn flat round dense size="sm" icon="sym_o_download" @click="download(fileUrl(file, false))"><q-tooltip>{{t('Download')}}</q-tooltip></q-btn>
                                             <q-btn v-if="page.canUpdate" flat round dense size="sm" color="negative" icon="sym_o_delete" @click="confirmRemoveFile(file)"><q-tooltip>{{t('Remove')}}</q-tooltip></q-btn>
                                         </div>
@@ -688,6 +691,7 @@ module.exports = {
         };
     },
     computed: {
+        canAskAssist() { return !!(moqui.assist?.addDocument && moqui.assist.featureOn('documents')); },
         phone() { return this.$q.screen.lt.sm; },
         wide() { return this.$q.screen.gt.sm; },
         showOutline() { return this.$q.screen.gt.md; },
@@ -797,6 +801,13 @@ module.exports = {
         'history.open'(open) { if (!open) { this.diff.open = false; this.history.review = null; } }
     },
     methods: {
+        askPage(file) {
+            const page = this.page;
+            const source = { kind: page.wikiType === 'excalidraw' && !file && !page.viewingOld ? 'board' : 'wiki', wikiPageId: page.wikiPageId };
+            if (file) source.attachment = file.filename;
+            if (page.viewingOld) source.versionName = page.versionName;
+            moqui.assist.addDocument(source, file ? file.filename : page.pageName || page.pagePath || page.wikiSpaceId);
+        },
         t(text) { return moqui.t(text); },
         url(name) { return this.screenPath + '/' + name; },
         // in a project's Docs tab every request names the project (ProjectDetail's parameter, which fixes the space)

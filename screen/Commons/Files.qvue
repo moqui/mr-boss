@@ -685,6 +685,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-linear-progress v-if="transcriptActive" :value="transcript.job.progress" :indeterminate="transcript.job.state === 'pending'"
                         rounded size="5px" class="q-mt-xs"></q-linear-progress>
             </div>
+            <q-btn v-if="canAskAssist && transcript.job.state === 'done' && transcript.job.canAskAssist" flat dense no-caps
+                    icon="sym_o_auto_awesome" :label="t('Ask Assist')" @click="askTranscript(transcript.job)"></q-btn>
             <q-btn v-if="transcript.job.state === 'done'" flat dense no-caps color="primary" class="boss-files-transcript-save" :label="t('Save')" @click="transcriptOpen"></q-btn>
             <q-btn flat round dense size="sm" icon="close" class="boss-files-transcript-discard" :aria-label="transcriptActive ? t('Stop') : t('Discard')"
                     @click="transcriptDiscard"><q-tooltip>{{transcriptActive ? t('Stop') : t('Discard')}}</q-tooltip></q-btn>
@@ -753,6 +755,7 @@ module.exports = {
         };
     },
     computed: {
+        canAskAssist() { return !!(moqui.assist?.addDocument && moqui.assist.featureOn('documents')); },
         params() { return this.$root.currentParameters || {}; },
         transcriptActive() { const job = this.transcript.job; return !!job && (job.state === 'pending' || job.state === 'running'); },
         transcriptHeading() {
@@ -959,6 +962,9 @@ module.exports = {
         selectedKeys() { if (moqui.webrootVue && typeof moqui.webrootVue.formsVersion === 'number') moqui.webrootVue.formsVersion += 1; }
     },
     methods: {
+        askTranscript(job) {
+            moqui.assist.addDocument({ kind: 'transcript', fileTranscriptId: job.fileTranscriptId }, job.title);
+        },
         t,
         url(name) { return this.screenPath + '/' + name; },
         go(target) { if (target) this.$root.setUrl(target); },
@@ -1186,6 +1192,9 @@ module.exports = {
                 return actions;
             }
             add('open', row.isDirectory ? t('Open') : t('Preview'), row.isDirectory ? 'sym_o_folder_open' : 'sym_o_visibility');
+            if (this.canAskAssist && !row.isDirectory && !this.isRecordsView && !row.pending && !this.canTranscribe(row)
+                    && this.drive?.driveKindEnumId !== 'RdkMirror' && this.drive?.repositoryKind !== 'remote')
+                add('assist', t('Ask Assist'), 'sym_o_auto_awesome');
             add('download', row.isDirectory ? t('Download as zip') : t('Download'), 'sym_o_download');
             if (this.view === 'drive' && this.canShareHere) add('share', t('Share'), 'sym_o_person_add');
             add('copyLink', t('Copy a link to it'), 'sym_o_link');
@@ -1205,6 +1214,7 @@ module.exports = {
         },
         runRowAction(key, row) {
             const actions = {
+                assist: () => moqui.assist.addDocument({ kind: 'drive', driveId: row.driveId || this.driveId, path: row.path }, row.name),
                 open: () => this.openRow(row), openFolder: () => (row.isDirectory ? this.openDrive(row.driveId, row.path) : this.openPreview(row)),
                 download: () => this.downloadRow(row), share: () => this.openShare(row), copyLink: () => this.copyItemLink(row), edit: () => this.openEditor(row),
                 rename: () => this.openRename(row), move: () => this.openMove('move', [row]), copy: () => this.openMove('copy', [row]),

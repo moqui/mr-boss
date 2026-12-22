@@ -91,6 +91,8 @@ along with this software (see the LICENSE.md file). If not, see
                     </q-item-section>
                     <q-item-section side>
                         <div class="row no-wrap">
+                            <q-btn v-if="canAskAssist && file.hasFile && recordEntity === 'mantle.account.invoice.Invoice'" flat round dense size="sm"
+                                    icon="sym_o_auto_awesome" :aria-label="t('Ask Assist')" @click="askInvoice(file)"><q-tooltip>{{t('Ask Assist')}}</q-tooltip></q-btn>
                             <q-btn v-if="file.hasFile" flat round dense size="sm" icon="sym_o_download" :aria-label="t('Download')" @click="download(fileUrl(file, false))">
                                 <q-tooltip>{{t('Download')}}</q-tooltip></q-btn>
                             <q-btn v-if="file.drivePath" flat round dense size="sm" icon="sym_o_history" :aria-label="t('Versions')" @click="openVersions(file)">
@@ -245,6 +247,7 @@ module.exports = {
         };
     },
     computed: {
+        canAskAssist() { return !!(moqui.assist?.addDocument && moqui.assist.featureOn('documents')); },
         dark() { return this.$q.dark.isActive; },
         panel() { return unwrap(this.mRecordPanel) || {}; },
         recordEntity() { return this.panel.recordEntity || ''; },
@@ -268,6 +271,10 @@ module.exports = {
         panelKey() { this.state = 'loading'; this.files = []; this.loggedHidden = false; this.load(); }
     },
     methods: {
+        askInvoice(file) {
+            const key = JSON.parse(file.contentKey);
+            moqui.assist.addDocument({ kind: 'record', providerId: 'invoice', recordId: this.recordId, recordContentId: key.recordContentId }, file.fileName);
+        },
         t(text) { return moqui.t(text); },
         url(name) { return this.base + '/' + name; },
         action(name) {

@@ -93,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <q-btn flat dense round icon="more_vert" :aria-label="t('Note actions')">
                             <q-menu auto-close>
                                 <q-list dense style="min-width:220px">
+                                    <q-item v-if="canAskAssist && !dirty" clickable @click="askNote"><q-item-section avatar><q-icon name="sym_o_auto_awesome"></q-icon></q-item-section><q-item-section>{{isBoard ? t('Ask Assist') : t('Ask Assist about the saved note')}}</q-item-section></q-item>
                                     <q-item clickable @click="openNamed"><q-item-section avatar><q-icon name="sym_o_bookmark_add"></q-icon></q-item-section><q-item-section>{{t('Save a named version')}}</q-item-section></q-item>
                                     <q-item v-if="phone" clickable @click="openHistory"><q-item-section avatar><q-icon name="sym_o_history"></q-icon></q-item-section><q-item-section>{{t('History')}}</q-item-section></q-item>
                                     <q-item clickable @click="openMove"><q-item-section avatar><q-icon name="sym_o_drive_file_move"></q-icon></q-item-section><q-item-section>{{t('Move to a space')}}</q-item-section></q-item>
@@ -223,6 +224,7 @@ module.exports = {
         };
     },
     computed: {
+        canAskAssist() { return !!(moqui.assist?.addDocument && moqui.assist.featureOn('documents')); },
         phone() { return this.$q.screen.lt.sm; },
         wide() { return this.$q.screen.gt.sm; },
         dark() { return this.$q.dark.isActive; },
@@ -262,6 +264,9 @@ module.exports = {
         }
     },
     methods: {
+        askNote() {
+            moqui.assist.addDocument({ kind: this.isBoard ? 'board' : 'wiki', wikiPageId: this.note.wikiPageId }, this.note.title);
+        },
         t(text) { return moqui.t(text); },
         url(name) { return this.screenPath + '/' + name; },
         request(name, params, method) {
