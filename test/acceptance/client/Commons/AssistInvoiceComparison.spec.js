@@ -39,7 +39,8 @@ feature("compare the selected mail invoice and workbook, then reselect the repla
                 return {source, fileName, preview}
             }
             const cite = (ref, at) => {
-                const row = {kind: "step", toolCallId: "T" + ref, result: JSON.stringify({documentRef: ref,
+                const row = {kind: "step", toolCallId: "T" + ref, name: "run_tool",
+                    arguments: JSON.stringify({name: "document_read", parameters: {ref}}), result: JSON.stringify({documentRef: ref,
                     callId: "T" + ref, citations: [{cite: ref + ".1", at}]})}
                 const [citation] = assist.documentCitations(row)
                 return assist.openDocument(citation.ref, citation.at)
@@ -51,11 +52,12 @@ feature("compare the selected mail invoice and workbook, then reselect the repla
             mail.exports.methods.askAttachment({store: invoice.store}, {id: invoice.attachmentId, name: "July.pdf"})
             await choose()
             await assist.send("Compare the price per widget", true)
-            const price = async ref => Number((await cite(ref, ref === "D1" ? {page: 2} : {cells: "D8"})).preview.split(" ")[1])
+            const cell = {sheetIndex: 1, cells: "D8"}
+            const price = async ref => Number((await cite(ref, ref === "D1" ? {pages: [2, 2]} : cell)).preview.split(" ")[1])
             const billed = await price("D1")
             const before = billed - await price("D2")
             replaced = true
-            await cite("D2", {cells: "D8"})
+            await cite("D2", cell)
             const changed = !!assist.state.error && dialogs.length === 2
             await choose()
             await assist.send("Check the replacement workbook", true)
