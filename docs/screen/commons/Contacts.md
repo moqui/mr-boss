@@ -55,8 +55,9 @@ contact that is the same person or organization.
 ### Duplicates and merging
 
 Duplicates (for contact admins) lists possible pairs among the directory, by reason: **Same email**, **Same phone**,
-**Same name**, **Same address** or **Same identification**, with a score; **Run the scan** looks again. Narrow it by
-reason, book and **Minimum score**. Each pair is marked **Not a duplicate**, or opened with **Compare**.
+**Same name**, **Same address** or **Same identification**, with a score; **Run the scan** looks again. The scan
+runs in the background, one at a time: the page shows it, and a notification tells you when it is done. Narrow the list
+by reason, book and **Minimum score**. Each pair is marked **Not a duplicate**, or opened with **Compare**.
 
 **Compare and merge** shows both side by side. Choose which one to **Keep** and, for each field both have, which value
 to keep, then **Merge**. The kept contact gets the other's emails, phones, addresses, books, groups, relationships,

@@ -1432,6 +1432,47 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
+    <service verb="scan" noun="Duplicates" allow-remote="false" transaction="ignore" semaphore="fail">
+        <description>The duplicate scan Duplicates starts (contact admins), in the background since a big directory takes longer
+            than a request is let to: mantle.party.DuplicateServices.check#AllPartyDuplicates, then the parties flagged now
+            checked again (the scan skips one checked in the last day), so a flag whose duplicate was merged, disabled or
+            marked not a duplicate clears; one party's failure is logged and the rest go on. The user is told by a
+            notification on the topic DuplicateScan when it is done or failed. One at a time: its semaphore's row says that it
+            runs (get#DuplicateScan).</description>
+        <actions><script><![CDATA[
+            if (!ec.user.hasPermission('CONTACT_ADMIN')) {
+                ec.message.addError(ec.l10n.localize('Only contact admins review duplicates')); return }
+            let failed = false
+            try {
+                ec.service.sync().name('mantle.party.DuplicateServices.check#AllPartyDuplicates').call()
+                if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+                const flagged = Array.from(ec.entity.find('mantle.party.Party').condition('hasDuplicates', 'Y')
+                        .condition(ec.entity.conditionFactory.makeCondition('privateOwnerUserId', 'equals', null)).selectField('partyId').orderBy('partyId').limit(500).list())
+                for (const party of flagged) {
+                    ec.service.sync().name('mantle.party.DuplicateServices.find#PartyDuplicates').parameters({partyId: party.partyId}).call()
+                    if (ec.message.hasError()) {
+                        ec.logger.warn(`Duplicates of ${party.partyId} not checked again: ${ec.message.getErrorsString()}`)
+                        ec.message.clearErrors()
+                    }
+                }
+            } catch (error) {
+                failed = true
+                ec.logger.error('The duplicate scan stopped: ' + error.message)
+                ec.message.clearErrors()
+            }
+            ec.makeNotificationMessage().topic('DuplicateScan').userId(ec.user.userId).type(failed ? 'danger' : 'success')
+                .message({progressKey: 'DuplicateScan', finished: true, failed: failed}).send()
+        ]]></script></actions>
+    </service>
+    <service verb="get" noun="DuplicateScan" authz-action="view" allow-remote="false">
+        <description>Whether a duplicate scan runs now (scan#Duplicates, whoever started it), from its semaphore's lease.</description>
+        <out-parameters><parameter name="running" type="Boolean"/></out-parameters>
+        <actions><script><![CDATA[
+            const name = 'ironstone.commons.ContactServices.scan#Duplicates'
+            running = ec.entity.find('moqui.server.NamedLock').condition({lockScope: 'ServiceSemaphore', lockKey: 's' + name.length + ':' + name})
+                .condition('leaseExpireDate', 'greater', ec.user.nowTimestamp).disableAuthz().count() > 0
+        ]]></script></actions>
+    </service>
     <service verb="mark" noun="NotDuplicate">
         <description>Records that two directory parties the user may see are not duplicates (contact admins, and a merger Mantle's
             merge guards admit for the pair, a Sales manager or administrator for accounts of their organization, impl-sales P3):

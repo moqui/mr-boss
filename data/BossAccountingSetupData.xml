@@ -655,6 +655,8 @@ along with this software (see the LICENSE.md file). If not, see
             linkTemplate="/qapps/Accounting/Records/OrderDetail?orderId=${orderId}&amp;organizationPartyId=${organizationPartyId}"/>
     <moqui.security.user.NotificationTopic topic="RecurringInvoiceFailed"
             linkTemplate="/qapps/Accounting/Receivables/RecurringInvoices?organizationPartyId=${organizationPartyId}&amp;previewScheduleId=${invoiceScheduleId}"/>
+    <moqui.security.user.NotificationTopic topic="PeriodClose"
+            linkTemplate="/qapps/Accounting/PeriodClose/PeriodCloseDetail?timePeriodId=${timePeriodId}&amp;organizationPartyId=${organizationPartyId}"/>
     <!-- impl-manufacturing P15 (F69): Manufacturing's cost review opens Accounting's cost close of the run -->
     <moqui.security.user.NotificationTopic topic="ProductionCostReview" digestDefault="Y"
             linkTemplate="/qapps/Accounting/Inventory/ProductionCostClose?workEffortId=${workEffortId}&amp;organizationPartyId=${organizationPartyId}"/>

@@ -79,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="CreditHoldRelease"/>
         <notification-topic topic="RecurringInvoiceFailed"/>
         <notification-topic topic="ProductionCostReview"/>
+        <notification-topic topic="PeriodClose"/>
         <!-- Big-Reviews1 6.2 (Joins D-9): the approvals Mantle sends Accounting's people, declared so that an approver can
             choose email or the digest for them (Settings › Notifications lists a private topic only when an app declares it): a bill
             to approve and a bill hold to release (decided on the bill), a budget Stop to override (on the source document), a

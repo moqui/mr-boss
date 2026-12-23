@@ -63,9 +63,9 @@ own machine relies on that machine's protection.
 | Supply planning | When a person starts it, or by `run_ScheduledSupplyPlans` each 15 minutes | 500 products a plan; past it the plan says so |
 | Calculating a pay run | In a request, each employment in a transaction of its own | A call takes 100 employments (500 at most) and stops after a minute; the rest wait for the next call. 10,000 employees a pay group |
 | Exchanging a pay run with a provider, repairing cost data, making shipment loads | In a request, at most 10 minutes | - |
-| Closing a period | In a request, at most 30 minutes | The permission to close |
+| Closing a period or a year | In the background as the user who asks, each period at most 30 minutes; the page follows it, and a notification tells how it ended | The permission to close; one close of a period at a time |
 | Importing contacts or work items | More than 100 rows as a job that tells its progress, fewer in the request; at most an hour | - |
-| Finding duplicate parties | Nightly, a job that is paused until someone turns it on; or in a request, at most an hour | - |
+| Finding duplicate parties | Nightly, a job that is paused until someone turns it on; or in the background when someone asks, at most an hour, with a notification at its end | One scan at a time that a person started |
 | Applying an audience import, merging lists, starting a review cycle | In a request, at most 30 minutes | 1000 rows an audience import |
 | Leave accruals, assignments, reminders, invitations to give feedback, scheduled publications, purges; mailing overdue invoices, which is paused until someone turns it on | Jobs, at most 30 minutes, the mailing an hour | The pool of job workers |
 | Recalculating account summaries | An hourly job | One at a time for an organization (a semaphore); 30 minutes |
@@ -73,9 +73,9 @@ own machine relies on that machine's protection.
 | Committing a store channel's import | In a request, at most 30 minutes | 500 orders of 200 lines |
 | Searches of Insights and dashboards | In requests | `search-facade@query-timeout-seconds`, 10, for a search with no budget of its own |
 
-A request is answered 504 after `web-protection/requests@request-timeout`, 300 seconds, though the work of a close, a
-channel's or audience's import, a list merge, a review cycle, a payroll exchange, a cost repair, shipment loads or a
-duplicate scan is allowed longer. Nothing keeps the caller of these from waiting, or moves them to a job: whether one
+A request is answered 504 after `web-protection/requests@request-timeout`, 300 seconds, though the work of a
+channel's or audience's import, a list merge, a review cycle, a payroll exchange, a cost repair or shipment loads is
+allowed longer. Nothing keeps the caller of these from waiting, or moves them to a job: whether one
 that took longer was done is seen on the record. How many requests run at once, and what a full server answers, is in
 [External-Systems](https://github.com/moqui/mr-moqui/blob/master/docs/security/External-Systems.md#the-servers-own-pools).
 

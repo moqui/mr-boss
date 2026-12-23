@@ -146,19 +146,56 @@ feature("Not a duplicate keeps a pair out of the list (Mantle's PartyNotDuplicat
         const after = render("apps/Commons/Contacts/Duplicates", {})
         const rendered = one("mantle.party.Party", { partyId: stale })
         // last, as each list after a scan has more flagged parties to read
-        const scan = post("Contacts/Duplicates/runScan", {})
-        return { marked, after, rendered, checked, scan, scanned: one("mantle.party.Party", { partyId: stale }),
+        const capture = ec.factory.getTool("NotificationCapture")
+        capture.enable()
+        capture.clear()
+        let scan, told
+        try {
+            scan = post("Contacts/Duplicates/runScan", {})
+            ec.factory.waitWorkerPoolEmpty(600)
+            told = capture.getMessages("DuplicateScan").map((row) => [Array.from(row.userIds), row.message.finished, row.message.failed])
+        } finally {
+            capture.disable()
+            capture.clear()
+        }
+        return { marked, after, rendered, checked, scan, told, scanned: one("mantle.party.Party", { partyId: stale }),
             decision: one("mantle.party.PartyNotDuplicate", { partyId: QUINN_ORG, otherPartyId: QUINN_LLC }) }
     },
-    then({ marked, after, rendered, checked, scan, scanned, decision }) {
+    then({ marked, after, rendered, checked, scan, told, scanned, decision }) {
         marked.errors == ""
         decision.decidedByUserId == "EX_JOHN_DOE"
         !after.output.includes("Quinn Consulting LLC")
         !after.output.includes(PATRICIA)
         rendered.hasDuplicates == "Y"
         ec.user.timestampMillis(rendered.lastDupCheckDate) == checked
+        // the scan runs in the background, and its end is told to who started it
         scan.errors == ""
+        !after.output.includes("ScanProgress") && after.output.includes("runScan")
+        told == [[["EX_JOHN_DOE"], true, false]]
         scanned.hasDuplicates == "N"
+    },
+})
+
+feature("while a scan runs the page follows it and starts no second one", {
+    when() {
+        const name = "ironstone.commons.ContactServices.scan#Duplicates"
+        const lease = () => ec.entity.makeValue("moqui.server.NamedLock").setAll({ lockScope: "ServiceSemaphore", lockKey: "s" + name.length + ":" + name,
+            leaseOwner: "spec", leaseToken: "spec", claimedDate: ec.user.nowTimestamp, leaseExpireDate: new Date(Date.now() + 600000) })
+        sys(() => lease().createOrUpdate())
+        try {
+            const page = render("apps/Commons/Contacts/Duplicates", {})
+            const started = ec.screen.makeTest().rootScreen(commons).render("Contacts/Duplicates/runScan", {}, "post")
+            const messages = ec.message.messages.join(" | ")
+            ec.message.clearAll()
+            return { page, errors: started.errorMessages.join(" | "), messages: messages + String(started.output || "") }
+        } finally { sys(() => lease().delete()) }
+    },
+    then({ page, errors, messages }) {
+        page.errors == ""
+        page.output.includes("/Commons/Contacts/ScanProgress") && page.output.includes("topic=DuplicateScan")
+        !page.output.includes("runScan")
+        errors == ""
+        messages.includes("A scan is running already")
     },
 })
 
