@@ -1,7 +1,7 @@
 // Customer Service order changes (impl-customer-service P10): OrderChangeDetail's one qvt render of an approved proposal for
 // the order desk (its state, the impact with the line's reserved quantity, the decision and Apply as the one primary action)
 // and OrderChanges' one qvt render listing it; an approved order's record offering a proposal in place of an edit, and an agent's
-// proposal asked to be applied at once waiting for its decision; the order desk taking and editing its organization's order with
+// and the desk's proposals asked to be applied at once waiting for a decision the desk may not make; the order desk taking and editing its organization's order with
 // its own grants, with every read of Sales as closed to it as to the agent, who only proposes. The rules are Mantle's OrderChanges
 // and SalesOrderEdits specs; the access rule is CustomerServiceRecordAccess's; the usable-when is the acceptance
 // CustomerServiceOrderChangesWalk. The proposals are the spec's own, removed at the end.
@@ -19,7 +19,7 @@ spec({
     }
 })
 
-feature("an approved order takes a proposal, not an edit; an agent's proposal waits for its decision", {
+feature("an approved order takes a proposal, not an edit; an agent's and the desk's wait for another person's decision", {
     when() {
         const record = user =>
             asUser(user, () =>
@@ -40,10 +40,10 @@ feature("an approved order takes a proposal, not an edit; an agent's proposal wa
         const edited = asUser(users.orderDesk, () =>
             lib.refusal("mantle.order.SalesOrderServices.store#SalesOrderLine", parameters)
         )
-        let proposed = null
-        try {
-            proposed = asUser(
-                users.agent,
+        const requestIds = []
+        const propose = (user, lineQuantity) => {
+            const proposed = asUser(
+                user,
                 () =>
                     ec.service
                         .sync()
@@ -54,14 +54,31 @@ feature("an approved order takes a proposal, not an edit; an agent's proposal wa
                             expectedOrderRevision: agent.order.orderRevision,
                             applyNow: true,
                             reason: "Screen spec: one filter fewer",
-                            lines: [{orderItemSeqId: "01", quantity: 1}]
+                            lines: [{orderItemSeqId: "01", quantity: lineQuantity}]
                         })
                         .call(),
                 false
             )
-            return {desk, agent, edited, proposed, after: record(users.agent)}
+            if (proposed.requestId) requestIds.push(proposed.requestId)
+            return proposed
+        }
+        try {
+            const proposed = propose(users.agent, 1)
+            const after = record(users.agent)
+            lib.removeOrderChange(requestIds.pop())
+            const deskProposed = propose(users.orderDesk, 1)
+            const deskDecides = asUser(
+                users.orderDesk,
+                () =>
+                    lib.refusal("mantle.order.OrderChangeServices.decide#OrderChange", {
+                        requestId: deskProposed.requestId,
+                        sourceRevision: deskProposed.sourceRevision
+                    }),
+                false
+            )
+            return {desk, agent, edited, proposed, after, deskProposed, deskDecides}
         } finally {
-            if (proposed?.requestId) lib.removeOrderChange(proposed.requestId)
+            requestIds.forEach(lib.removeOrderChange)
         }
     },
     then(r) {
@@ -71,6 +88,10 @@ feature("an approved order takes a proposal, not an edit; an agent's proposal wa
         r.desk.parts[0].lines[0].can.edit.allowed == false
         r.edited.includes("ORDER_APPROVED")
         r.desk.can.proposeChange.allowed == true
+        r.desk.can.proposeChange.kinds.every(kind => !kind.oneStep)
+        r.desk.can.resendConfirmation.shown == true
+        r.desk.can.newCase.allowed == true
+        r.desk.can.approve.shown == false
         r.agent.can.edit.shown == false
         r.agent.can.proposeChange.allowed == true
         r.agent.can.proposeChange.kinds.some(kind => kind.value == "OckCancel" && !kind.oneStep)
@@ -78,6 +99,8 @@ feature("an approved order takes a proposal, not an edit; an agent's proposal wa
         r.proposed.reason != ""
         r.after.changes.some(change => change.requestId == r.proposed.requestId)
         r.after.order.orderRevision == r.agent.order.orderRevision
+        r.deskProposed.outcome == "waiting"
+        r.deskDecides.includes("PERMISSION_DENIED")
     }
 })
 

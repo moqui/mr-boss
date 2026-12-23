@@ -1,8 +1,9 @@
 ## Store orders, carts and recovery
 
 A cart is an order a shopper has not submitted yet. When the shopper checks out and pays, the cart is placed as an
-order and shows under Orders; until then it shows under Carts. Orders and Carts are for store operators, subscription
-operators and the Commerce administrator.
+order and shows under Orders; until then it shows under Carts. Orders and Carts are for store managers, store operators,
+subscription operators and the Commerce administrator. No one changes an order here: **Order again** starts a new cart
+from it.
 
 ### Orders
 

@@ -22,7 +22,9 @@ your stores, and each action checks again when it is saved.
 Home, Stores, Merchandising and Promotions open for every Commerce user; a reader sees them without their actions. The
 other areas open by role:
 
-- A **store manager** creates and changes stores, store groups and promotions, and keeps the checkout settings.
+- A **store manager** creates and changes stores, store groups and promotions, and keeps the checkout settings. They read
+  the orders of their stores, with amounts and payments, and the carts, returns, customers and cases that go with them, and
+  change none of the orders.
 - A **merchandiser** keeps the assortment, categories, reviews and the sites' navigation; a **designer** edits themes
   and pages; a **theme developer** also edits template source; a **publisher** publishes the assortment, pages and
   themes. Editing never includes publishing.

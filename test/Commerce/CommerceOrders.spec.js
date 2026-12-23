@@ -208,6 +208,82 @@ feature("the order record in Commerce: the operator reads their store's order an
     }
 })
 
+// A store manager of two organizations limited to one store (StoreStaff): its orders with their amounts and payments, no change of
+// one, and nothing of the other store's by any list, search, count or link; the other organization's manager the other way round
+feature("a store manager reads the orders of their own stores with amounts and changes none; another store's are nowhere", {
+    when() {
+        const page = "ironstone.shared.OrderPageServices.get#OrderPage"
+        const seen = user => {
+            const read = (service, parameters = {}) => as(user, service, Object.assign({pageSize: 100}, parameters))
+            const search = text =>
+                asUser(user, () => invoke("ironstone.commerce.ContextServices.search#Records", {text, limit: 20}))
+            const link = id =>
+                asUser(user, () =>
+                    invoke("ironstone.commons.PaletteServices.get#RecordLink", {
+                        recordEntityName: "mantle.order.OrderHeader",
+                        id
+                    })
+                )
+            const summary = read("get#StoreWorkSummary")
+            const answers = {
+                orders: read("find#StoreOrders", {term: prefix}),
+                everyStore: read("find#StoreOrders", {productStoreId: ""}),
+                carts: read("find#StoreCarts"),
+                recent: summary.recentOrders,
+                palette: search(prefix),
+                record: search(otherOrderId),
+                link: link(otherOrderId)
+            }
+            return {
+                orderIds: answers.orders.orders.map(row => row.orderId),
+                paymentHolds: summary.counts.paymentHolds,
+                text: JSON.stringify(answers),
+                link: link(orderId).url || "",
+                own: asUser(user, () => invoke(page, {orderId, appRoot: "Commerce"}), false),
+                other: asUser(user, () => invoke(page, {orderId: otherOrderId, appRoot: "Commerce"}), false),
+                otherStore: refused(user, O + "get#StoreOrder", {orderId: otherOrderId}),
+                named: refused(user, O + "find#StoreOrders", {productStoreId: ids.otherStoreId})
+            }
+        }
+        const line = {orderId, orderRevision: 1, orderItemSeqId: "01"}
+        const writes = [
+            ["mantle.order.SalesOrderServices.store#SalesOrderLine", Object.assign({quantity: 3}, line)],
+            ["mantle.order.SalesOrderServices.cancel#SalesOrder", {orderId, orderRevision: 1, reason: "Spec"}],
+            ["mantle.order.SalesOrderServices.hold#SalesOrder", {orderId, holdTypeEnumId: "OhtManual", holdComment: "Spec"}],
+            ["mantle.order.OrderServices.release#OrderHold", {orderHoldReasonId: holdId, releaseComment: "Spec"}],
+            [
+                "mantle.order.OrderChangeServices.propose#OrderChange",
+                {orderId, orderChangeKindEnumId: "OckCancel", reason: "Spec"}
+            ]
+        ]
+        return {
+            manager: seen(users.storeStaff),
+            services: seen(users.services),
+            writes: writes.map(([service, parameters]) => refused(users.storeStaff, service, parameters)).filter(text => !text)
+        }
+    },
+    then({manager, services, writes}) {
+        manager.orderIds == [orderId]
+        manager.paymentHolds > 0
+        manager.link == "/qapps/Commerce/Orders/OrderDetail?orderId=" + orderId
+        !manager.text.includes(otherOrderId)
+        manager.own.orderFound == true
+        manager.own.parts[0].lines[0].totalText == "$25.00"
+        manager.own.can.edit.allowed == false &&
+            manager.own.can.hold.allowed == false &&
+            manager.own.can.addPayment.allowed == false
+        manager.other.orderFound == false && manager.other.order == null
+        code(manager.otherStore) == "RECORD_UNAVAILABLE"
+        manager.named != ""
+        writes == []
+        services.orderIds == [otherOrderId]
+        services.paymentHolds == 0
+        !services.text.includes(orderId)
+        services.own.orderFound == false
+        services.other.orderFound == true
+    }
+})
+
 // OrderDetail under Commerce and CartDetail, each rendered once (qvt): the held order's header, its Payment hold banner read
 // only and Order again; the cart's summary, activity and recovery history (P10: none sent, the store's recovery off)
 feature("OrderDetail's Commerce branch shows the Payment hold read only with Order again, and CartDetail the cart", {
