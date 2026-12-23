@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Duplicates" default-menu-include="false">
     <parameter name="reason"/>
     <!-- hemp: mr-boss:outline/MergeAccounts#e14hm -->
-    <transition name="notDuplicate">
+    <transition name="notDuplicate" method="post">
         <actions>
             <service-call name="ironstone.commons.ContactServices.mark#NotDuplicate" in-map="{partyId:partyId, otherPartyId:otherPartyId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Marked as not duplicates</message></if>

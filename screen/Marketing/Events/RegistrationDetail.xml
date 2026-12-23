@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="correctRegistration" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="reissueRegistrationCode" location="component://mr-boss/template/MarketingRegistrations.xml"/>
     <transition-include name="applyRegistrations" location="component://mr-boss/template/MarketingRegistrations.xml"/>
-    <transition name="registrationList"><default-response url="../Registrations"/></transition>
+    <transition name="registrationList" method="get"><default-response url="../Registrations"/></transition>
     <actions>
         <if condition="marketing.capabilities.registrationRead">
             <service-call name="mantle.work.EventRegistrationServices.get#Registration" out-map="found" transaction="force-new" ignore-error="true"

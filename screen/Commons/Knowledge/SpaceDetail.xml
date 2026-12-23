@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="wikiSpaceId" required="true"/>
 
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#eqlqh -->
-    <transition name="updateSettings">
+    <transition name="updateSettings" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.update#SpaceSettings" in-map="{wikiSpaceId:wikiSpaceId, description:description,
                 publicPageUrl:(publicPageUrl || ''), publicAttachmentUrl:(publicAttachmentUrl || ''), restrictView:restrictView, restrictUpdate:restrictUpdate,
                 allowAnyHtml:(allowAnyHtml || null)}"/>
@@ -34,18 +34,18 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
-    <transition name="storeMember">
+    <transition name="storeMember" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.store#SpaceMember" in-map="{wikiSpaceId:wikiSpaceId, userId:userId, permission:(permission || 'view')}"/>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
-    <transition name="removeMember">
+    <transition name="removeMember" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.remove#SpaceMember" in-map="{wikiSpaceId:wikiSpaceId, userId:userId}"/>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
     <!-- a page restricted, or opened up again: by its path in the space -->
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
-    <transition name="restrictPage">
+    <transition name="restrictPage" method="post">
         <actions><script><![CDATA[
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId || null,
                 wikiSpaceId: wikiPageId ? null : wikiSpaceId, pagePath: pagePath || '', need: 'admin'}).call()
@@ -57,24 +57,24 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
-    <transition name="storePageMember">
+    <transition name="storePageMember" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.store#PageMember" in-map="{wikiPageId:wikiPageId, userId:userId, permission:(permission || 'view')}"/>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
-    <transition name="removePageMember">
+    <transition name="removePageMember" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.remove#PageMember" in-map="{wikiPageId:wikiPageId, userId:userId}"/>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
-    <transition name="searchUsers" read-only="true">
+    <transition name="searchUsers" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found.userList || []).map((user) =&gt; ({value: user.value, label: user.label})))</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="openSpace"><default-response url=".."/></transition>
-    <transition name="spaces"><default-response url="../Spaces"/></transition>
+    <transition name="openSpace" method="get"><default-response url=".."/></transition>
+    <transition name="spaces" method="get"><default-response url="../Spaces"/></transition>
 
     <actions>
         <!-- a space the user may not read is "not available" (its error is not shown) -->

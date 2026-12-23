@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/CatalogDocuments#emcvi -->
-    <transition name="save">
+    <transition name="save" method="post">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>
             <service-call name="mantle.product.ContentServices.store#CatalogContent" in-map="context" out-map="result" />
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/CatalogDocuments#etk1s -->
-    <transition name="restore">
+    <transition name="restore" method="post">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>
             <service-call name="mantle.product.ContentServices.restore#CatalogContent" in-map="context" out-map="result" />
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Big-Reviews1 (Easy-Wins A2-05): a product image's sized copies at the widths the editor picks (Mantle's
         create#ProductImageSizes checks the edit permission and the product's organization) -->
     <!-- hemp: mr-boss:outline/CatalogDocuments#e5i39 -->
-    <transition name="sizeImages">
+    <transition name="sizeImages" method="post">
         <actions>
             <service-call name="mantle.product.ContentServices.create#ProductImageSizes" out-map="sized"
                     in-map="{productContentId:productContentId, pixelWidthLarge:pixelWidthLarge, pixelWidthMedium:pixelWidthMedium,
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         saved: the draft is kept for the next render alone (a session attribute, removed as it is read) and opens in Edit
         document, where the editor checks it and saves it as any edit. No transaction, as a model call is never in one. -->
     <!-- hemp: mr-boss:outline/CatalogDocuments#esc42 -->
-    <transition name="draftCopy" begin-transaction="false">
+    <transition name="draftCopy" method="post" begin-transaction="false">
         <actions>
             <service-call name="mantle.product.ContentServices.draft#ProductCopy" out-map="drafted" in-map="{productContentId:productContentId}"/>
             <script>if (!ec.message.hasError() &amp;&amp; drafted.draftText) ec.web.sessionAttributes['productCopyDraft_' + productContentId] = drafted.draftText</script>

@@ -224,7 +224,8 @@ feature(
             const toolsBody = bodyOf(toolsRuleId)
             const toolsDeleted = tools("AlertRule/deleteAlert", {definitionId: toolsRuleId})
             // the people a distributor is offered: Insights' readers by name
-            const choices = insights(users.distributor, "AlertDetail/recipientChoices", {term: "insights r"})
+            // the drop-down of the form asks with a GET, as the transition declares
+            const choices = transition(users.distributor, webroot, "apps/Insights/Alerts/AlertDetail/recipientChoices", {term: "insights r"}, "get")
             return {
                 readerStore,
                 stewardStore,

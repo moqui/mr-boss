@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="finishPick" location="component://mr-boss/template/WarehousePickParts.xml"/>
     <!-- PickScan: the line's product must be the scanned one (the scanner cannot change the product) -->
     <!-- hemp: mr-boss:outline/PickStock#evhdm -->
-    <transition name="pickCurrent">
+    <transition name="pickCurrent" method="post">
         <actions>
             <if condition="scannedProductId &amp;&amp; scannedProductId != productId">
                 <return error="true" message="PRODUCT_MISMATCH: Scanned ${scannedProductId}, but this line is ${productId}"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a scanned picklist or shipment (the handheld) chooses the work -->
     <!-- hemp: mr-boss:outline/PickStock#et0nr -->
-    <transition name="selectWork">
+    <transition name="selectWork" method="post">
         <actions>
             <set field="shipmentId" from="workCode"/>
         </actions>

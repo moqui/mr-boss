@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DefineProduction#a78kc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#NewTemplate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#EditTemplate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#storeTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#storeTemplate:post"/>
         </element>
         <element id="eq1bc" kind="form" label="Archive">
             <response>it is no longer offered for copying</response>
@@ -43,14 +43,14 @@ along with this software (see the LICENSE.md file). If not, see
                 changed</response>
             <link type="designs" ref="mr-mantle:story/DefineProduction#at0kb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#PublishInstruction"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#publishInstruction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#publishInstruction:post"/>
         </element>
         <element id="e46rm" kind="table" label="Instructions">
             <shows>every version with its dates and file</shows>
             <link type="designs" ref="mr-mantle:story/DefineProduction#at0kb"/>
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#InstructionList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#instructionFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#instructionFile:get"/>
         </element>
         <element id="en4fc" kind="table" label="Notes and files">
             <link type="designs" ref="story/WorkOnRecord#akod1"/>

@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- opens a report with its options and changes nothing: a report reader's, whose grant is view only -->
     <!-- hemp: mr-boss:outline/AccountingReports#eicf7 -->
-    <transition name="openReport" authz-action="view">
+    <transition name="openReport" method="post" authz-action="view">
         <actions>
             <service-call name="ironstone.accounting.ReportServices.check#ReportChoice"
                     in-map="{organizationPartyId:organizationPartyId, reportId:reportId}"

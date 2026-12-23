@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
                 is for</interaction>
             <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#Identity"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#toStep:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#toStep:post"/>
         </element>
         <element id="e7opp" kind="form" label="The method">
             <shows>its routing, and what is wrong with the method; with no released method there is no work
@@ -43,14 +43,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5f2f" kind="button" label="Create draft">
             <response>the draft is made also when something is short; its release waits</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#createDraft:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#createDraft:post"/>
         </element>
         <element id="eer8a" kind="form" label="New work order">
             <interaction>only product, quantity, plant or line and due day; the product's main method is
                 used</interaction>
             <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/QuickCreate.xml#QuickDraft"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/QuickCreate.xml#createDraft:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/QuickCreate.xml#createDraft:post"/>
         </element>
     </section>
 </screen-outline>

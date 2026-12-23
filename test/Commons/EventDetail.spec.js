@@ -484,7 +484,7 @@ feature("Quick create refuses an attendee the user may not reach, and an export 
         const id = quickEvent("BOSS_TEST guest addresses", day(6) + " 11:00", day(6) + " 12:00", { attendeePartyIds: "ORG_ZIZI_JD" })
         sys(() => call("create#mantle.work.effort.WorkEffortParty", { workEffortId: id, partyId: "BOSS_DEMO_PC_SAM", roleTypeId: "Assignee",
             statusId: "WeptOffered", fromDate: ec.user.nowTimestamp }))
-        const str = ec.screen.makeTest().rootScreen(commons).render("Calendar/EventDetail/exportIcs", { workEffortId: id }, null)
+        const str = ec.screen.makeTest().rootScreen(commons).render("Calendar/EventDetail/exportIcs", { workEffortId: id }, "post")
         const ics = String(str.output || "")
         ec.message.clearErrors()
         return { refused, madeAnyway, ics }
@@ -504,7 +504,7 @@ feature("Duplicate makes a planned copy with the attendees to invite again; Expo
         const copies = sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortName", "BOSS_TEST detail meeting")
                 .condition("workEffortId", "not-equals", made.meeting).list()))
         const copyId = copies.length ? copies[0].workEffortId : null
-        const str = ec.screen.makeTest().rootScreen(commons).render("Calendar/EventDetail/exportIcs", { workEffortId: "BOSS_DEMO_EV_SYNC" }, null)
+        const str = ec.screen.makeTest().rootScreen(commons).render("Calendar/EventDetail/exportIcs", { workEffortId: "BOSS_DEMO_EV_SYNC" }, "post")
         const ics = String(str.output || "")
         ec.message.clearErrors()
         return { copy, copyId, copyRow: copies[0] || {}, joe: current("mantle.work.effort.WorkEffortParty", { workEffortId: copyId, partyId: "ORG_ZIZI_JD" })[0] || {},

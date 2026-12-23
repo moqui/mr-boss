@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="systemMessageId"/>
     <parameter name="systemMessageRemoteId"/>
     <!-- hemp: mr-boss:outline/StoreIntegrations#em5kf -->
-    <transition name="prepare">
+    <transition name="prepare" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.prepare#ChannelImport" out-map="prepared"
                     in-map="{systemMessageRemoteId:systemMessageRemoteId, formatEnumId:formatEnumId, importFile:importFile,
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="systemMessageRemoteId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/StoreIntegrations#epc4q -->
-    <transition name="commit">
+    <transition name="commit" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.commit#ChannelImport" out-map="committed"
                     in-map="{systemMessageId:systemMessageId, digest:digest, reason:reason}"/>

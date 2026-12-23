@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- SplitSelection: the screen again with the evidence chosen (a link form) -->
     <!-- hemp: mr-boss:outline/CaseMerge#eqebs -->
-    <transition name="previewSplit">
+    <transition name="previewSplit" method="get">
         <default-response url=".">
             <parameter name="requestId"/>
             <parameter name="communicationEventIds"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <!-- hemp: mr-boss:outline/CaseMerge#eku35 -->
-    <transition name="splitCase">
+    <transition name="splitCase" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>

@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#PostingMappings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#PostingMapping"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#EditMapping"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#save:post"/>
         </element>
         <element id="evmkm" kind="table" label="Missing mappings">
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk"/>
@@ -49,8 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#SettlementTerms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#DueTerm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#TermLines"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#save:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#saveLines:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#save:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#saveLines:post"/>
         </element>
         <element id="en9zd" kind="table" label="Payment methods">
             <interaction>name, currency, dates, and which of the payment processors allowed for the organization it
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#PaymentMethodList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#NewMethod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#EditMethod"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#save:post"/>
         </element>
     </section>
 </screen-outline>

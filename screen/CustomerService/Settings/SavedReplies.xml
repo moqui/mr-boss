@@ -30,12 +30,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="text"/>
     <parameter name="previewRequestId"/>
     <!-- hemp: mr-boss:outline/SavedReplies#exehp -->
-    <transition name="findReplies">
+    <transition name="findReplies" method="get">
         <default-response url="."><parameter name="text"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- the cases the user sees, by id or subject, for the preview -->
-    <transition name="caseSearch" read-only="true">
+    <transition name="caseSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.CaseServices.find#Cases" out-map="found"
                     in-map="{appRoot:appRoot, view:'all', text:(term || null), pageSize:20}"/>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/SavedReplies#e89ks -->
-    <transition name="saveReply">
+    <transition name="saveReply" method="post">
         <actions>
             <service-call name="ironstone.customerservice.ReplyServices.save#SavedReplyAction" out-map="saved"
                     in-map="{appRoot:appRoot, emailTextBlockId:(emailTextBlockId || null), title:title, shortcut:(shortcut ?? ''),
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an action row added, changed or removed -->
     <!-- hemp: mr-boss:outline/SavedReplies#e8eb3 -->
-    <transition name="saveAction">
+    <transition name="saveAction" method="post">
         <actions>
             <service-call name="ironstone.customerservice.ReplyServices.save#SavedReplyAction"
                     in-map="{appRoot:appRoot, emailTextBlockId:emailTextBlockId, actionAction:(actionAction || 'update'),
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SavedReplies#e9k9c -->
-    <transition name="previewReply">
+    <transition name="previewReply" method="get">
         <default-response url="."><parameter name="emailTextBlockId"/><parameter name="previewRequestId"/></default-response>
     </transition>
     <actions>

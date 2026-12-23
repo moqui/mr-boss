@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the list opens as a draft</response>
             <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceLists.xml#NewPriceList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceLists.xml#store:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceLists.xml#store:post"/>
         </element>
     </section>
     <section id="s94o7" title="Price list">
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#PriceRules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#NewPriceRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#ChangePriceRule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#rule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#rule:post"/>
             <field id="fid7n" label="Base">
                 <link type="maps" artifact="field:mantle.product.ProductPriceRule.baseType"/>
             </field>
@@ -60,15 +60,15 @@ along with this software (see the LICENSE.md file). If not, see
                 keep theirs</response>
             <link type="designs" ref="mr-mantle:story/PriceProducts#a1rlj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#PublishPriceList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#publish:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#publish:post"/>
         </element>
         <element id="evsjj" kind="form" label="Create dated list successor, End price list">
             <response>the new list is a draft of its own; an ended list counts until its date</response>
             <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#DatedPriceList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#EndPriceListForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#store:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#retire:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#store:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#retire:post"/>
         </element>
         <element id="es06l" kind="table" label="Resolved product prices">
             <shows>the price each product has by this list</shows>

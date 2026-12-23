@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Count now on selected due rows: a planned count of each row's location or product, with its schedule's mode, blind
         flag and assignee (the rows of the page posted back by key and checked again by create#Count) -->
     <!-- hemp: mr-boss:outline/StockCounts#e4dwq -->
-    <transition name="countDue">
+    <transition name="countDue" method="post">
         <actions>
             <service-call name="ironstone.warehouse.CountServices.get#CountList" out-map="due"
                     in-map="{facilityId:facilityId || warehouse.facilityId, view:'due',

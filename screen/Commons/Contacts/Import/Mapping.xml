@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="importId"/>
 
     <!-- hemp: mr-boss:outline/ContactImport#ey2t7 -->
-    <transition name="saveMapping">
+    <transition name="saveMapping" method="post">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.commons.ContactServices.get#ImportDraft').parameters({importId: importId}).call()
             if (!current?.found) { ec.message.addError(ec.l10n.localize('This import is not available; start again from the file')); return }
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- back to the preset's mapping -->
     <!-- hemp: mr-boss:outline/ContactImport#ey2t7 -->
-    <transition name="autoMap">
+    <transition name="autoMap" method="post">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.commons.ContactServices.get#ImportDraft').parameters({importId: importId}).call()
             if (!current?.found) { ec.message.addError(ec.l10n.localize('This import is not available; start again from the file')); return }

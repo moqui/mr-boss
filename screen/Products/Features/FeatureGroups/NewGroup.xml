@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/FeatureGroups -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="New feature group" default-menu-include="false">
     <!-- hemp: mr-boss:outline/FeatureGroups#e1un4 -->
-    <transition name="create">
+    <transition name="create" method="post">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureGroup" in-map="Object.assign({},context,{createOnly:true})" out-map="created"/>
             <if condition="!ec.message.hasError()">

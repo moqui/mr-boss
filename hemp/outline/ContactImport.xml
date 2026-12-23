@@ -28,15 +28,15 @@ along with this software (see the LICENSE.md file). If not, see
                 spreadsheet</interaction>
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Source.xml#ImportSource"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Source.xml#saveSource:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Source.xml#saveSource:post"/>
         </element>
         <element id="ey2t7" kind="form" label="Map the columns">
             <shows>each column with its first values and what it was taken for</shows>
             <interaction>corrected, or left out</interaction>
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Mapping.xml#ImportMapping"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Mapping.xml#saveMapping:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Mapping.xml#autoMap:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Mapping.xml#saveMapping:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Mapping.xml#autoMap:post"/>
         </element>
         <element id="eutxd" kind="form" label="Where and how">
             <interaction>as the user's own contacts or into the directory; the book and the groups; and whether a
@@ -45,20 +45,20 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>
             <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Options.xml#ImportOptions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Options.xml#saveOptions:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Options.xml#saveOptions:post"/>
         </element>
         <element id="e3tpg" kind="table" label="What will happen">
             <shows>for each row what it would do, the contact it matches, and what is wrong with it</shows>
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Preview.xml#ImportPreviewRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Preview.xml#ImportPreviewConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Preview.xml#confirmPreview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Preview.xml#confirmPreview:post"/>
         </element>
         <element id="eyduv" kind="button" label="Import">
             <response>each row is imported on its own; a large file goes on when the page is left</response>
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#ImportRun"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#runImport:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#runImport:post"/>
         </element>
         <element id="er0dr" kind="table" label="Imported, Rows that failed">
             <shows>how many were created, updated and left out, and each failed row with its reason</shows>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#ImportCounts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#ImportFailures"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#failuresCsv:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Import/Result.xml#failuresCsv:post"/>
         </element>
     </section>
 </screen-outline>

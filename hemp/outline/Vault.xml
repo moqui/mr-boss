@@ -44,9 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
             <response>once a member is removed the vault has a new key, and its items can be encrypted again at
                 once</response>
             <link type="designs" ref="framework:story/Secrets#a6h9s"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#userChoices:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#userChoices:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#userNames:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#groupChoices:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#groupChoices:get"/>
         </element>
     </section>
     <section id="s5hqm" title="Items">

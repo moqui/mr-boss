@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- the labor costing rates: start one (or change one, ending the rate in effect), and end one -->
     <!-- hemp: mr-boss:outline/AccountingPolicies#ely4e -->
-    <transition name="saveCostingRate">
+    <transition name="saveCostingRate" method="post">
         <actions>
             <service-call name="mantle.humanres.RateServices.store#CostingRate" in-map="{organizationPartyId:(rateOrganizationPartyId || null),
                     emplPositionClassId:(emplPositionClassId || null),
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AccountingPolicies#ely4e -->
-    <transition name="endCostingRate">
+    <transition name="endCostingRate" method="post">
         <actions>
             <service-call name="mantle.humanres.RateServices.end#CostingRate" in-map="{rateAmountId:rateAmountId}"/>
             <if condition="!ec.message.hasError()">
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AccountingPolicies#egecn -->
-    <transition name="savePolicy">
+    <transition name="savePolicy" method="post">
         <actions>
             <service-call name="mantle.ledger.ProductionCostServices.store#AllocationPolicy" in-map="context"/>
             <if condition="!ec.message.hasError()">

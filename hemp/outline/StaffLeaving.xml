@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/AdministerSuite#aozvr"/>
             <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#LifecycleSteps"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#retryStep:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#retryStep:post"/>
         </element>
         <element id="eu0kf" kind="form" label="Transfer">
             <interaction>what was shared or was theirs to do, each given to a colleague who can sign in: drives,
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                 themselves, and what is personal stays as it is</response>
             <link type="designs" ref="story/AdministerSuite#agh3h"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#TransferOwnership"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#transferOwnership:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#transferOwnership:post"/>
         </element>
     </section>
 </screen-outline>

@@ -37,13 +37,13 @@ along with this software (see the LICENSE.md file). If not, see
             <response>asked for by who manages the project; changed by them while it waits, later by who approves
                 allocations</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#saveAllocation:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#moveAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#saveAllocation:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#moveAllocation:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#people:get"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiMove"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#moveAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#moveAllocation:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations/EditAllocation.xml#AllocationForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations/EditAllocation.xml#saveAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations/EditAllocation.xml#saveAllocation:post"/>
         </element>
         <element id="ed0lb" kind="table" label="Allocations">
             <shows>those asked for, not filled yet, and one's own</shows>
@@ -52,17 +52,17 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#AllocationList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#BulkApprove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#BulkReject"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations.xml#bulkAction:post"/>
         </element>
         <element id="ewdd2" kind="form" label="Approve, Reject, Cancel allocation">
             <response>by an approver other than who asked, unless a rule of the organization allows it; who is
                 approved joins the project, and both hear of it</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations.xml#decide:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#decideAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations.xml#decide:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#decideAllocation:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiDecide"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#decideAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#decideAllocation:post"/>
         </element>
         <element id="e1a2f" kind="table" label="Staff">
             <shows>who could fill the role: first those free in every week, then by skill and role, and whether
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/HelpYourself#aicf8"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml#StaffCandidates"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml#staff:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml#staff:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#candidates:get"/>
         </element>
     </section>

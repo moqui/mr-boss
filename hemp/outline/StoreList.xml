@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
             <link type="target" ref="outline/StoreRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/Stores.xml#NewStoreForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/Stores.xml#createStore:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/Stores.xml#createStore:post"/>
         </element>
     </section>
     <section id="sz8iy" title="Store groups">
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#GroupList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#NewStoreGroupForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#GroupEdit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveGroup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveGroup:post"/>
         </element>
         <element id="egaem" kind="table" label="Stores and people of a group">
             <interaction>a store or a member of staff added from a date, or ended</interaction>
@@ -53,8 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#AddGroupStoreForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#Parties"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#AddGroupPartyForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveParty:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveParty:post"/>
         </element>
     </section>
 </screen-outline>

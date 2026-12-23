@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="show"/>
     <parameter name="pageIndex"/>
     <!-- hemp: mr-boss:outline/ConfidentialCases#ex8o1 -->
-    <transition name="fileCase">
+    <transition name="fileCase" method="post">
         <actions>
             <service-call name="mantle.request.RequestServices.create#PeopleCase" out-map="filed"
                     in-map="{partyRelationshipId:(partyRelationshipId || null), subject:(subject ?? null), details:(details ?? null),

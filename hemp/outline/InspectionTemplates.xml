@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#Revisions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#TemplateChanges"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#AsOf"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InspectionTemplates.xml#showAsOf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InspectionTemplates.xml#showAsOf:get"/>
         </element>
     </section>
 </screen-outline>

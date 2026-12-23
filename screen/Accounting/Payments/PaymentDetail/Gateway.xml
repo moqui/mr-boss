@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="paymentId"/>
     <!-- hemp: mr-boss:outline/PaymentRecord#eq0ya -->
-    <transition name="lookupGatewayDetails">
+    <transition name="lookupGatewayDetails" method="post">
         <actions>
             <service-call name="mantle.account.PaymentServices.lookup#PaymentGatewayDetails"
                     in-map="{organizationPartyId:organizationPartyId, paymentId:paymentId}"

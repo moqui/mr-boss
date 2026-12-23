@@ -76,6 +76,11 @@ along with this software (see the LICENSE.md file). If not, see
         addresses too, do not hold it: the adapter's reach (every party of the user's organizations) is wider than Sales' own. -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0428" userGroupId="BOSS_CONTACT_ADMIN" userPermissionId="PARTY_LOCATION_EDIT" fromDate="0"/>
     <ironstone.commons.ContactServices.migrate-NotDuplicateSettings/>
+    <!-- the end of a duplicate scan, told to who started it (ironstone.commons.ContactServices.scan#Duplicates) -->
+    <moqui.security.user.NotificationTopic topic="DuplicateScan" inboxEnumId="NinNotifications" description="Duplicate scan done"
+            typeString="info" showAlert="Y" persistOnSend="Y" receiveNotifications="Y" isPrivate="Y" emailTemplateId="NOTIFICATION"
+            titleTemplate="${failed ? 'The duplicate scan stopped before its end' : 'The duplicate scan is done'}"
+            linkTemplate="/qapps/Commons/Contacts/Duplicates"/>
 
     <!-- Files (design-drawers-commons.md §9 Records, impl-drawers-commons.md M8, R25): the Records drive, a view over the record
         attachment folders Mantle's save#*ContentFile services write under the mantle@content-root setting (the default

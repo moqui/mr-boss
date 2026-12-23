@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     it is now, a PDF, for one who reads it; Sales P20 review). A screen includes each transition it uses by name. -->
 <!-- hemp: mr-boss:outline/CustomerAgreement mr-boss:outline/CustomerAgreements mr-boss:outline/CustomerSelling -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="salesAgreementPrint" read-only="true">
+    <transition name="salesAgreementPrint" method="get" read-only="true">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.get#SalesAgreementPrint" out-map="printed" in-map="{agreementId:agreementId}"/>
             <script>ec.web.sendBytesResponse(ec.resource.xslFoTransform(printed.printHtml, null, null, 'application/pdf'), 'application/pdf', true, printed.fileName)</script>
@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."><parameter name="agreementId"/></error-response>
     </transition>
-    <transition name="createSalesAgreement">
+    <transition name="createSalesAgreement" method="post">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.create#SalesAgreement" out-map="created"
                     in-map="{organizationPartyId:(organizationPartyId || null), customerPartyId:(customerPartyId || null),
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="salesStoreAgreement">
+    <transition name="salesStoreAgreement" method="post">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.store#SalesAgreement"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision, description:(description ?? null),
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."><parameter name="agreementId"/></error-response>
     </transition>
-    <transition name="salesStoreAgreementParty">
+    <transition name="salesStoreAgreementParty" method="post">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.store#AgreementParty"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision, partyId:partyId, roleTypeId:(roleTypeId || null),
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."><parameter name="agreementId"/></error-response>
     </transition>
-    <transition name="salesStoreAgreementTerm">
+    <transition name="salesStoreAgreementTerm" method="post">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.store#AgreementTerm"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision, agreementTermId:(agreementTermId || null),
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."><parameter name="agreementId"/></error-response>
     </transition>
-    <transition name="salesStoreAgreementItem">
+    <transition name="salesStoreAgreementItem" method="post">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.store#AgreementItem"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision, agreementItemSeqId:(agreementItemSeqId || null),
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."><parameter name="agreementId"/></error-response>
     </transition>
-    <transition name="salesActivateAgreement">
+    <transition name="salesActivateAgreement" method="post">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.activate#SalesAgreement" out-map="activated"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision, fromDate:(fromDate || null),
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."><parameter name="agreementId"/></error-response>
     </transition>
-    <transition name="salesEndAgreement">
+    <transition name="salesEndAgreement" method="post">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.end#SalesAgreement" out-map="ended"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision, endDate:(endDate || null), reason:(reason || null)}"/>
@@ -108,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."><parameter name="agreementId"/></error-response>
     </transition>
-    <transition name="salesRenewAgreement">
+    <transition name="salesRenewAgreement" method="post">
         <actions>
             <service-call name="mantle.party.SalesAgreementServices.renew#SalesAgreement" out-map="renewed"
                     in-map="{agreementId:agreementId, agreementRevision:agreementRevision, fromDate:(fromDate || null), thruDate:(thruDate || null)}"/>
@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."><parameter name="agreementId"/></error-response>
     </transition>
-    <transition name="salesAgreementContent">
+    <transition name="salesAgreementContent" method="post">
         <actions>
             <service-call name="ironstone.sales.ContextServices.check#Record" out-map="checkedAgreement"
                     in-map="{appRoot:'Sales', recordType:'agreement', recordId:agreementId, capability:'agreementEdit'}"/>

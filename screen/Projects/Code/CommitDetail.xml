@@ -28,10 +28,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="commitId" required="true"/>
     <parameter name="diffPath"/>
 
-    <transition name="repositoryDetail"><default-response url="../RepositoryDetail"/></transition>
-    <transition name="files"><default-response url="../RepositoryDetail/Files"/></transition>
+    <transition name="repositoryDetail" method="get"><default-response url="../RepositoryDetail"/></transition>
+    <transition name="files" method="get"><default-response url="../RepositoryDetail/Files"/></transition>
     <!-- hemp: mr-boss:outline/RepositoryRecord#e02da -->
-    <transition name="linkItem">
+    <transition name="linkItem" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#CommitItem" out-map="linkOut" in-map="{repositoryId:repositoryId, commitId:commitId, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RepositoryRecord#e02da -->
-    <transition name="unlinkItem">
+    <transition name="unlinkItem" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#CommitItem" out-map="linkOut" in-map="{repositoryId:repositoryId, commitId:commitId, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>

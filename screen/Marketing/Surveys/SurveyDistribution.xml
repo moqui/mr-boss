@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="formId"/>
     <parameter name="publicationId"/>
     <!-- hemp: mr-boss:outline/SurveyDistribution#evwrg -->
-    <transition name="storePublication">
+    <transition name="storePublication" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.store#Publication" out-map="stored"
                     in-map="{publicationId:(publicationId || null), formId:(publicationId ? null : formId), expectedRevision:(expectedRevision || null),
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="formId"/><parameter name="publicationId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/SurveyDistribution#e2rcn -->
-    <transition name="publishPublication">
+    <transition name="publishPublication" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.publish#Publication"
                     in-map="{publicationId:publicationId, expectedRevision:(expectedRevision || null), fromDate:(fromDate || null)}"/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="publicationId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/SurveyDistribution#er1yt -->
-    <transition name="closePublication">
+    <transition name="closePublication" method="post">
         <actions>
             <service-call name="mantle.party.FormPublicationServices.close#Publication"
                     in-map="{publicationId:publicationId, expectedRevision:(expectedRevision || null), thruDate:(thruDate || null)}"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="publicationId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/SurveyDistribution#e3g3n -->
-    <transition name="createInvitations">
+    <transition name="createInvitations" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.create#Invitations" out-map="invited"
                     in-map="{publicationId:publicationId, contactListId:contactListId, sendName:(sendName || null),

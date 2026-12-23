@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Summary.xml#Category"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail.xml#save:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail.xml#delete:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail.xml#save:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail.xml#delete:post"/>
         </element>
         <element id="elvb3" kind="table" label="Parents, Children">
             <shows>the categories it is under, and those under it, each with its dates</shows>
@@ -46,10 +46,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#ChildrenList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#AddChildren"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#EditChildren"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#storeParents:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#storeChildren:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#moveParent:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#endParent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#storeParents:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#storeChildren:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#moveParent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#endParent:post"/>
         </element>
         <element id="etnzc" kind="table" label="Products">
             <interaction>a product put in the category with its dates and its place in the order</interaction>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#ProductsRowsList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#AddProductsRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#EditProductsRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#storeProductsRows:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#storeProductsRows:post"/>
         </element>
     </section>
     <section id="sqwr5" title="More">
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#FeatureDefaultsRowsList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#AddFeatureDefaultsRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#EditFeatureDefaultsRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#storeFeatureDefaultsRows:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#storeFeatureDefaultsRows:post"/>
         </element>
         <element id="ennat" kind="table" label="Identifiers">
             <shows>the part of a web address the category has in a store</shows>
@@ -79,8 +79,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#AddIdentifiersRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#EditIdentifiersRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#GenerateCategoryIdentifier"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#storeIdentifiersRows:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#previewSlug:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#storeIdentifiersRows:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#previewSlug:post"/>
         </element>
         <element id="edwuf" kind="table" label="Content">
             <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x"/>

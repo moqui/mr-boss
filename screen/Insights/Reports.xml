@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/InsightsReports#e5w0f -->
-    <transition name="openReport">
+    <transition name="openReport" method="post">
         <!-- the range (reportDate, half-open) goes to the owner as its first and last days, the last inclusive; a report with
             no start takes the as-of day (thruDate) alone, one with no end its first day (fromDate) alone. A caller that posts
             fromDate and thruDate days (thru inclusive), as before the range was one field, is read as that range. -->
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the fiscal periods of the organization chosen in the options, as it changes (ACC-UI-042): get#ReportOptions checks
         the entry and the organization -->
     <!-- hemp: mr-boss:outline/InsightsReports#e5w0f -->
-    <transition name="periodChoices" read-only="true">
+    <transition name="periodChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.insights.RegistryServices.get#ReportOptions" out-map="periodOptions"
                     in-map="{entryId:entryId, organizationPartyId:(organizationPartyId || null)}"/>

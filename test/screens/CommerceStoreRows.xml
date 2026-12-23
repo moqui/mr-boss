@@ -3,7 +3,7 @@
     organizations and a store-limited staff member's stores into the user context, then a raw ProductStore find under the
     fixture's authorization, which carries MANTLE_USER_ORG and COMMERCE_STORE. -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="rows" read-only="true">
+    <transition name="rows" method="get" read-only="true">
         <actions>
             <service-call name="mantle.party.PartyServices.setup#UserOrganizationInfo" out-map="context"/>
             <service-call name="ironstone.commerce.ContextServices.setup#StoreScope"/>

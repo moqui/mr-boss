@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#ScorecardFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#ScorecardList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#EvaluateSuppliers"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#evaluateSuppliers:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#evaluateSuppliers:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#exportCsv:get"/>
         </element>
         <element id="e4ck4" kind="table" label="Measures, Evidence">
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#EvidenceFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#ScoreEvidence"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#ScorecardHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#recalculate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#recalculate:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#exportCsv:get"/>
         </element>
         <element id="ey9xx" kind="table" label="Risks">
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#SupplierRisk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#SupplierRisks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#EndRisk"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#storeRisk:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#storeRisk:post"/>
         </element>
     </section>
     <section id="svv63" title="How they are scored">
@@ -64,8 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScorePolicyHistory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreCriteria"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreCriterion"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storePolicy:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storeCriterion:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storePolicy:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storeCriterion:post"/>
         </element>
         <element id="e9b3z" kind="table" label="Response rules">
             <interaction>below which score or from which risk on, new requests and orders get a warning, need a
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreActions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreAction"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#EndScoreAction"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storeAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storeAction:post"/>
         </element>
     </section>
 </screen-outline>

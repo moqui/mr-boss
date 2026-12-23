@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <!-- hemp: mr-boss:outline/Lots#e9jd0 -->
-    <transition name="createLot">
+    <transition name="createLot" method="post">
         <actions>
             <service-call name="ironstone.warehouse.InventoryServices.create#Lot"
                     in-map="{lotNumber:lotNumber, mfgPartyId:mfgPartyId, manufacturedDate:manufacturedDate || null,
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Lots#ee9z8 -->
-    <transition name="correctLot">
+    <transition name="correctLot" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record" in-map="{recordType:'lot', recordId:lotId}"/>
             <service-call name="mantle.shipment.WarehouseTaskServices.correct#LotMetadata" out-map="corrected"

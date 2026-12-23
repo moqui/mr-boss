@@ -32,11 +32,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="previewPriority"/>
     <parameter name="previewChannelEnumId"/>
     <parameter name="previewCustomerPartyId"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
-    <transition name="ruleChoices" read-only="true">
+    <transition name="ruleChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.AssignmentServices.get#RuleChoices" out-map="found"
                     in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId, choice:choice, term:term, selected:selected,
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/AssignmentRules#enxuk -->
-    <transition name="saveRule">
+    <transition name="saveRule" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#AssignmentRule" out-map="saved"
                     in-map="{assignmentRuleId:(assignmentRuleId || null), organizationPartyId:organizationPartyId, requestCategoryId:requestCategoryId,
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AssignmentRules#esktl -->
-    <transition name="endRule">
+    <transition name="endRule" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#AssignmentRule"
                     in-map="{assignmentRuleId:assignmentRuleId, end:true, fromDate:(fromDate || null)}"/>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a condition row added, changed or removed (a published rule's change starts its new row: the response opens it) -->
     <!-- hemp: mr-boss:outline/AssignmentRules#ex6s5 -->
-    <transition name="saveCondition">
+    <transition name="saveCondition" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#AssignmentRule" out-map="saved"
                     in-map="{assignmentRuleId:assignmentRuleId, conditionAction:(conditionAction || 'update'), conditionSeqId:(conditionSeqId || null),
@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AssignmentRules#ekgu0 -->
-    <transition name="preview">
+    <transition name="preview" method="get">
         <default-response url=".">
             <parameter name="organizationPartyId"/><parameter name="assignmentRuleId"/><parameter name="previewCategoryId"/>
             <parameter name="previewTypeEnumId"/><parameter name="previewPriority"/><parameter name="previewChannelEnumId"/>

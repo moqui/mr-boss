@@ -499,7 +499,7 @@ feature("the contact info shows each kind's primary first, as Mantle's get#Party
                 pcm("BOSS_TEST_PRIM_PA2", "PostalHome", "2026-10-01 09:00:00")
                 mech("BOSS_TEST_PRIM_PA1", "CmtPostalAddress")
                 create("mantle.party.contact.PostalAddress", { contactMechId: "BOSS_TEST_PRIM_PA1", address1: "1 Main Street", city: "Springfield", countryGeoId: "USA",
-                    telecomContactMechId: "BOSS_TEST_PRIM_TN" })
+                    telecomContactMechId: "BOSS_TEST_PRIM_TN", accessCode: "DOOR-5512" })
                 pcm("BOSS_TEST_PRIM_PA1", "PostalPrimary", "2026-10-02 09:00:00")
             }
         })
@@ -520,6 +520,10 @@ feature("the contact info shows each kind's primary first, as Mantle's get#Party
         rec.contactMechList.find((mech) => mech.kind === "phone").purposeText == "Of the primary address"
         rec.addressList.map((address) => address.address1) == ["1 Main Street", "9 Side Road"]
         rec.addressList[0].isPrimary
+        // the one with a door code says so in its form, with the box that removes it, and neither says which
+        rec.addressList.map((address) => address.accessCodeIsSet) == [true, false]
+        shown.output.split("(one is on file)").length == 2 && shown.output.split("Remove the door or gate code").length == 2
+        !JSON.stringify([rec, shown.output]).includes("DOOR-5512")
         rec.record.primaryEmail == "prim.main@example.com"
         shown.status == 200
         !shown.broken

@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectGeneral"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveGeneral:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#clientSearch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveGeneral:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#clientSearch:get"/>
         </element>
         <element id="eovph" kind="form" label="Modules, Work items">
             <interaction>the kinds of work item and their steps, estimates in hours or points, whether several
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectModules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectWorkItemSettings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:post"/>
         </element>
         <element id="ecwx9" kind="form" label="Intake">
             <interaction>a mail address and a public form through which requests reach the project, and who sorts
@@ -42,32 +42,32 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="target" ref="outline/RequestForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectIntake"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveIntake:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#changeForm:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#triageSearch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveIntake:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#changeForm:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#triageSearch:get"/>
         </element>
         <element id="ekjl3" kind="form" label="Code">
             <interaction>how branches are named after a work item, and whether a merge request moves it on</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectCodeSettings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:post"/>
         </element>
         <element id="eilrs" kind="form" label="Client access">
             <interaction>whether the customer's people, once they have an account, see the project, and whether they
                 can read its repositories</interaction>
             <link type="designs" ref="story/FollowProjects#a4qsd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ClientAccess"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:post"/>
         </element>
         <element id="en2gw" kind="button" label="This project is a template">
             <link type="designs" ref="story/FollowProjects#a23ou"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#setTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#setTemplate:post"/>
         </element>
         <element id="eoh5l" kind="button" label="Close, Complete, Cancel the project, Delete">
             <response>only a project with no work item, time, invoice or commit can be deleted</response>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#setStatus:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#deleteProject:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#setStatus:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#deleteProject:post"/>
         </element>
     </section>
 </screen-outline>

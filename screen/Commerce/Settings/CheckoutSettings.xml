@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="taxShipping"/>
 
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
-    <transition name="checkoutOptions" read-only="true">
+    <transition name="checkoutOptions" method="get" read-only="true">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.find#CheckoutOptions" out-map="found"
                     in-map="{productStoreId:productStoreId, choice:choice, carrierPartyId:(carrierPartyId || null), term:(term || null),
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CheckoutSettings#ekt1e -->
-    <transition name="savePolicy">
+    <transition name="savePolicy" method="post">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#CheckoutPolicy" out-map="saved"
                     in-map="{productStoreId:productStoreId, scheduleRevision:scheduleRevision, accountMode:accountMode, destinations:(destinations ?? ''),
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CheckoutSettings#e7ee0 -->
-    <transition name="saveShipOption">
+    <transition name="saveShipOption" method="post">
         <actions>
             <set field="parts" from="String(carrierAndMethod || (carrierPartyId + ':' + shipmentMethodEnumId)).split(':')"/>
             <service-call name="mantle.product.StoreAdminServices.store#ShippingOption"
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CheckoutSettings#e7ee0 -->
-    <transition name="saveShipGateway">
+    <transition name="saveShipGateway" method="post">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreShippingGateway"
                     in-map="{productStoreId:productStoreId, carrierPartyId:carrierPartyId, shippingGatewayConfigId:(shippingGatewayConfigId || null),
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CheckoutSettings#e369s -->
-    <transition name="saveRate">
+    <transition name="saveRate" method="post">
         <actions>
             <set field="parts" from="carrierAndMethod ? String(carrierAndMethod).split(':') : [null, null]"/>
             <set field="rateIn" from="{productStoreId:productStoreId, shippingRateId:(shippingRateId || null), end:(end == 'Y'),
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CheckoutSettings#eglew -->
-    <transition name="savePayment">
+    <transition name="savePayment" method="post">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StorePaymentGateway"
                     in-map="{productStoreId:productStoreId, paymentInstrumentEnumId:paymentInstrumentEnumId,
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CheckoutSettings#e7ojq -->
-    <transition name="saveTax">
+    <transition name="saveTax" method="post">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreTax" out-map="saved"
                     in-map="{productStoreId:productStoreId, scheduleRevision:scheduleRevision, taxGatewayConfigId:(taxGatewayConfigId ?? ''), taxDisplay:taxDisplay,
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CheckoutSettings#eadn0 -->
-    <transition name="saveRecovery">
+    <transition name="saveRecovery" method="post">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#CartRecoveryPolicy" out-map="saved"
                     in-map="{productStoreId:productStoreId, scheduleRevision:scheduleRevision, enabled:enabled, delayMinutes:delayMinutes, sender:sender, maxSends:maxSends,
@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- hemp: mr-boss:outline/CheckoutSettings#e2o7t -->
-    <transition name="saveOffer">
+    <transition name="saveOffer" method="post">
         <actions>
             <service-call name="mantle.product.ShopSubscriptionServices.store#RecurringOffer" out-map="saved"
                     in-map="{productStoreId:productStoreId, offerId:(offerId || null), productId:(productId || null), offerName:(offerName ?? null),

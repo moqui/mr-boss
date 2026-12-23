@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#ab4bj"/>
             <link type="designs" ref="mr-mantle:story/MakeProducts#alshp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#Reconcile"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#recordQuantity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#recordQuantity:post"/>
         </element>
         <element id="ekkul" kind="form" label="Record loss">
             <interaction>a component spoiled, output spoiled, a loss of the process or units for rework, with its
@@ -46,14 +46,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/ProductionLosses"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#RecordLoss"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#RunLosses"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#recordLoss:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#recordLoss:post"/>
         </element>
         <element id="efacw" kind="form" label="Change quantity">
             <response>never below what is made and lost already; the materials change with it, but not below what
                 was issued; for planners</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#av2p0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#ChangeQuantity"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#changeQuantity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#changeQuantity:post"/>
         </element>
         <element id="eu4j4" kind="table" label="Waiting for your approval">
             <shows>losses above the limit of their reason, and more output than planned</shows>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#abg8l"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#Decisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#decide:post"/>
         </element>
         <element id="e7ude" kind="form" label="Complete">
             <shows>what is not accounted for yet</shows>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                 runs; for supervisors</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#adu0s"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#Complete"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#completeRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#completeRun:post"/>
         </element>
         <element id="eaafl" kind="link" label="Backorder remainder">
             <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>

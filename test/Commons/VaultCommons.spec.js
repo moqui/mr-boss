@@ -10,7 +10,7 @@
 // Run: ./moq test mr-boss --spec VaultCommons
 const RUN = String(Date.now()).slice(-9)
 const USERNAME = "vc.ana." + RUN
-const PASSWORD = "Vault-commons-9!"
+const PASSWORD = "Lagoon-quartz-9!"
 const SERVICES = "org.moqui.security.VaultServices."
 const DAV = "org.moqui.resource.DavServices.serve#DavRequest"
 // the shape of a password wrap at the Argon2id floor (the vault crate's JSON); the server keeps it and never opens it
@@ -180,12 +180,12 @@ feature("a recovery key's holders and the recovery groups are not told to a user
     }
 })
 
-feature("the recovery register answers the holder and group pickers' POST searches", {
+feature("the recovery register answers the holder and group pickers' searches", {
     when() {
         login("admin.access")
         const lookup = (transition, parameters) => {
             const response = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml")
-                .render("Security/RecoveryKeys/" + transition, parameters, "post")
+                .render("Security/RecoveryKeys/" + transition, parameters, "get")
             return {status: response.status, output: String(response.output || "").trim()}
         }
         return {people: lookup("userChoices", {holders: "true", term: "vault"}), groups: lookup("groupChoices", {term: "vault"})}

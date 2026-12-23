@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#PreviewProblems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#PreviewWarnings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#RequestLeave"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequests.xml#requestLeave:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequests.xml#requestLeave:post"/>
         </element>
         <element id="edg99" kind="table" label="Leave requests">
             <shows>one's own, those to decide, and for managers and human resources those of their people; never a
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/TakeLeave#a75xa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#ApproveLeave"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#RefuseLeave"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#decide:post"/>
         </element>
         <element id="e4vly" kind="form" label="Withdraw, Ask to cancel, Cancel leave">
             <response>approved leave is given back once the approver agrees; human resources cancel it at once, with
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#WithdrawLeave"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#AskCancelLeave"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#CancelLeave"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#decide:post"/>
         </element>
     </section>
     <section id="swane" title="Who is away">

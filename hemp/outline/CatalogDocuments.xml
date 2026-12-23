@@ -35,8 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Documents.xml#AddCatalogText"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Documents.xml#UploadCatalogFiles"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Documents.xml#storeContent:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Documents.xml#uploadContents:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Documents.xml#storeContent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Documents.xml#uploadContents:post"/>
             <field id="f7yph" label="Product content type">
                 <link type="maps" artifact="field:mantle.product.ProductContent.productContentTypeEnumId"/>
             </field>
@@ -51,14 +51,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepCatalog#aocd5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DocumentDetail.xml#ProductContentMetadata"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DocumentDetail.xml#ContentConflicts"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#save:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#download:get"/>
         </element>
         <element id="esc42" kind="button" label="Draft from the product record">
             <response>a model writes a text from what is recorded of the product; it is kept only when a person has
                 checked and saved it</response>
             <link type="designs" ref="story/KeepCatalog#azp72"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#draftCopy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#draftCopy:post"/>
         </element>
         <element id="etk1s" kind="table" label="Retained versions, Restore a version">
             <shows>each version with its author and date, and what differs between two of them</shows>
@@ -67,14 +67,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DocumentDetail.xml#ContentVersions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DocumentDetail.xml#CompareContentVersions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DocumentDetail.xml#RestoreCatalogContent"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#restore:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#restore:post"/>
         </element>
         <element id="e5i39" kind="form" label="Make sized images">
             <interaction>a width for the large, the medium and the small picture</interaction>
             <response>a copy of each size is made for the stores</response>
             <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DocumentDetail.xml#SizeImagesForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#sizeImages:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DocumentDetail.xml#sizeImages:post"/>
         </element>
         <element id="e1p4m" kind="button" label="Product datasheet">
             <response>a printable page with the facts, texts and picture of the product opens</response>

@@ -25,14 +25,14 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- the suggestions for other words (a link form: the tab again with articleText) -->
-    <transition name="searchArticles">
+    <transition name="searchArticles" method="get">
         <default-response url=".">
             <parameter name="requestId"/>
             <parameter name="tab" value="knowledge"/>
             <parameter name="articleText"/>
         </default-response>
     </transition>
-    <transition name="linkArticle">
+    <transition name="linkArticle" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab" value="knowledge"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="unlinkArticle">
+    <transition name="unlinkArticle" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Send to customer: Compose for the case's contact with the published address (the case is its record) -->
-    <transition name="sendArticle">
+    <transition name="sendArticle" method="post">
         <actions>
             <service-call name="ironstone.customerservice.KnowledgeServices.prepare#ArticleSend" out-map="sendOut"
                     in-map="{appRoot:appRoot, requestId:requestId, wikiPageId:wikiPageId}"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${composeUrl}" url-type="plain"/>
         <error-response url="."/>
     </transition>
-    <transition name="suggestArticleEdit">
+    <transition name="suggestArticleEdit" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab" value="knowledge"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="rateArticle">
+    <transition name="rateArticle" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>

@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#a9iwm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#ExchangeRates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#ExchangeRate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#rate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#rate:post"/>
         </element>
         <element id="ef9fm" kind="table" label="Fetch rates">
             <shows>the rates the provider gave</shows>
@@ -35,9 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#RateProposals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#AcceptRates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#RejectRates"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#fetchRates:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#acceptRates:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#rejectRates:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#fetchRates:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#acceptRates:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#rejectRates:post"/>
         </element>
         <element id="e5gvn" kind="form" label="Import rates">
             <shows>row by row whether it was taken, or why not</shows>
@@ -46,13 +46,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#awzi6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#ImportRates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#RateImportResults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#import:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#import:post"/>
         </element>
         <element id="ewg6e" kind="table" label="Currency units">
             <link type="designs" ref="story/SetUpApp#ayorb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#CurrencyList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Currencies.xml#Currency"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#currency:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Currencies.xml#currency:post"/>
         </element>
     </section>
 </screen-outline>

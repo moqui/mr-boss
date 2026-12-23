@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="importId"/>
 
     <!-- hemp: mr-boss:outline/WorkItemImport#ehlfk -->
-    <transition name="saveOptions">
+    <transition name="saveOptions" method="post">
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             if (!['skip', 'update'].includes(existingPolicy)) { ec.message.addValidationError(null, 'existingPolicy', null, L('Choose what to do with rows already imported'), null); return }

@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#a0qt1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#RecoverCartForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#RecoveryHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#sendRecovery:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#sendRecovery:post"/>
         </element>
         <element id="enu7k" kind="form" label="Resolve placement">
             <shows>for a cart that was paid but not placed, what went wrong</shows>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                 confirms it</response>
             <link type="designs" ref="mr-mantle:story/RunStore#axgl4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#ResolvePlacementForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#resolvePlacement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/CartDetail.xml#resolvePlacement:post"/>
         </element>
     </section>
 </screen-outline>

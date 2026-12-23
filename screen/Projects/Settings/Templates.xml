@@ -21,9 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Templates" default-menu-index="4" menu-image="sym_o_style" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/WorkItemSettings#eb12l -->
-    <transition name="projectDetail"><default-response url="//Projects/Projects/ProjectDetail"/></transition>
+    <transition name="projectDetail" method="get"><default-response url="//Projects/Projects/ProjectDetail"/></transition>
     <!-- hemp: mr-boss:outline/WorkItemSettings#eb12l -->
-    <transition name="createTemplate">
+    <transition name="createTemplate" method="post">
         <service-call name="ironstone.projects.ProjectServices.save#ProjectAsTemplate" in-map="{baseWorkEffortId:baseWorkEffortId, workEffortId:workEffortId,
                 workEffortName:workEffortName}" out-map="templateOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(templateOut.message, 'success')</script></if></actions>

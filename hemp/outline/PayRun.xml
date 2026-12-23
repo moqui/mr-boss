@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#FindRuns"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#RunList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#NewRun"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRuns.xml#createRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRuns.xml#createRun:post"/>
         </element>
     </section>
     <section id="shp24" title="A run">
@@ -39,14 +39,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#PopulationList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ExcludeEmployment"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#IncludeEmployment"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#selectEmployments:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#selectEmployments:post"/>
         </element>
         <element id="ef4ny" kind="form" label="Inputs">
             <shows>how many are ready, blocked or changed since</shows>
             <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u"/>
             <link type="target" ref="outline/PayrollInputs"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#PrepareInputs"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#prepareInputs:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#prepareInputs:post"/>
         </element>
         <element id="evfli" kind="table" label="Calculate and review">
             <shows>for each employee gross, deductions, net, cost and the change from the last run; each line with
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#UnitList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ResultLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#TakenInputs"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#calculateRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#calculateRun:post"/>
         </element>
         <element id="ea93p" kind="form" label="Approval">
             <response>by a payroll approver who did not prepare or calculate it and is not paid by it; approved,
@@ -70,8 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ApproveRun"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ReturnRun"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ExcludedList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#submitRun:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#decideRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#submitRun:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#decideRun:post"/>
         </element>
         <element id="eat45" kind="button" label="Finalize">
             <shows>for a group that is not live, why the run stays a preview</shows>
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#FinalizeRun"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#LiveReasons"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#finalizeRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#finalizeRun:post"/>
         </element>
         <element id="e0sop" kind="table" label="Settlement">
             <shows>what is to be paid to whom, what is paid, and what is to be taken back</shows>
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                 with a reason</response>
             <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#CancelRun"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#cancelRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#cancelRun:post"/>
         </element>
     </section>
 </screen-outline>

@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <subscreens default-item="General" always-use-full-path="true"/>
 
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
-    <transition name="stores"><default-response url="../Stores"/></transition>
+    <transition name="stores" method="get"><default-response url="../Stores"/></transition>
     <!-- P15: the store's readiness and configuration summary (design §13), as CSV and as a page to print, credentials redacted
         (mantle.product.StoreAdminServices.get#StoreSummary, which reads through the store services' own checks) -->
     <!-- hemp: mr-boss:outline/StoreRecord#eijrn -->
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/StoreRecord#etprn -->
-    <transition name="cloneStore">
+    <transition name="cloneStore" method="post">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.clone#Store" out-map="cloned"
                     in-map="{baseProductStoreId:productStoreId, storeName:cloneStoreName, organizationPartyId:(cloneOrganizationPartyId || null),

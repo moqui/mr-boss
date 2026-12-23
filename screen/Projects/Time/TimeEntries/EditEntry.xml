@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="myTimePartyId"/>
 
     <!-- hemp: mr-boss:outline/TimeEntries#e6xqg -->
-    <transition name="saveEntry">
+    <transition name="saveEntry" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.save#TimeEntry" out-map="saveOut" in-map="{timeEntryId:(timeEntryId || null), partyId:(partyId || null),
                     workEffortId:(entryItemId || null), day:(day || null), fromTime:(fromTime || null), thruTime:(thruTime || null), hours:(hours || null),
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url=".."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/TimeEntries#egeb5 -->
-    <transition name="saveRates">
+    <transition name="saveRates" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.store#TimeEntryRates" out-map="ratesOut" in-map="{timeEntryId:timeEntryId, clientHourRate:clientHourRate,
                     vendorHourRate:vendorHourRate, reset:(reset == 'Y')}"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url=".."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/TimeEntries#e6xqg -->
-    <transition name="deleteEntry">
+    <transition name="deleteEntry" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.delete#WeekEntry" out-map="deleteOut" in-map="{timeEntryId:timeEntryId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(deleteOut.message, 'success')</script></if>

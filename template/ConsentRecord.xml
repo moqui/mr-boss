@@ -28,14 +28,14 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-include="false">
 
-    <transition name="consentRecord">
+    <transition name="consentRecord" method="post">
         <actions>
             <service-call name="ironstone.comms.ConsentServices.record#Consent" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Consent recorded</message></if>
         </actions>
         <default-response url="."/>
     </transition>
-    <transition name="consentListSet">
+    <transition name="consentListSet" method="post">
         <actions>
             <service-call name="ironstone.comms.ConsentServices.set#ListSubscription" out-map="setOut"
                     in-map="{partyId:partyId, contactListId:contactListId, subscribe:(subscribe == 'Y'), contactMechId:(contactMechId || null), evidenceText:evidenceText}"/>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- the contact's whole history as CSV, for a data request -->
-    <transition name="consentHistoryExport">
+    <transition name="consentHistoryExport" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.comms.ConsentServices.export#ConsentHistory').parameters({partyId: partyId}).call()
             if (!ec.message.hasError() && out?.csvText) ec.web.sendTextResponse(out.csvText, 'text/csv', out.fileName)

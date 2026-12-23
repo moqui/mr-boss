@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 there</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#au3uy"/>
             <link type="target" ref="outline/OperationWork"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/Station.xml#startOperation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/Station.xml#startOperation:post"/>
         </element>
         <element id="e150g" kind="link" label="Instructions">
             <link type="designs" ref="story/RunShopFloor#a70ui"/>

@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- hemp: mr-boss:outline/PeopleSettings#e3w15 -->
-    <transition name="storeClocking">
+    <transition name="storeClocking" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Settings" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, clocking:clocking, reason:(reason || null),
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PeopleSettings#e3w15 -->
-    <transition name="storeIntake">
+    <transition name="storeIntake" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Settings" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, intakeHandlerIds:(intakeHandlerIds || ''), reason:(reason || null),

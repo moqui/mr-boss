@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/RecurringInvoices#e0fw2 mr-boss:outline/RecurringInvoices#e2o8u -->
-    <transition name="storeSchedule">
+    <transition name="storeSchedule" method="post">
         <actions>
             <service-call name="mantle.account.RecurringInvoiceServices.store#Schedule" in-map="context" out-map="stored"/>
             <message type="success">Schedule ${stored.invoiceScheduleId} saved</message>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the period the confirmation named (occurrenceDate): a second confirmation of the same prompt answers that
         period's draft rather than making the next one (ACC-UI-032) -->
     <!-- hemp: mr-boss:outline/RecurringInvoices#e0fw2 -->
-    <transition name="generateInvoice">
+    <transition name="generateInvoice" method="post">
         <actions>
             <service-call name="mantle.account.RecurringInvoiceServices.generate#Invoices" in-map="context" out-map="made"/>
             <message type="success">${made.alreadyGenerated ? 'Already made for ' + made.occurrenceDate + ': draft '

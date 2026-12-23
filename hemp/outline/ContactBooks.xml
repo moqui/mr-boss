@@ -22,30 +22,30 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/ContactList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#Books"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#EditBook"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#updateBook:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#deleteBook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#updateBook:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#deleteBook:post"/>
         </element>
         <element id="eac2p" kind="form" label="New book">
             <interaction>a book for the user alone, or one to share</interaction>
             <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#NewBook"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#createBook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#createBook:post"/>
         </element>
         <element id="e6dw3" kind="form" label="Share">
             <interaction>a user or a group, and what they may do</interaction>
             <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#ShareBook"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#BookShareList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#shareBook:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#unshareBook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#shareBook:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#unshareBook:post"/>
         </element>
         <element id="e4u9l" kind="table" label="Groups">
             <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#Groups"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#NewGroup"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#createGroup:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#updateGroup:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#deleteGroup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#createGroup:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#updateGroup:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#deleteGroup:post"/>
         </element>
         <element id="elcug" kind="table" label="Phones and desktop apps">
             <link type="designs" ref="framework:story/FilesAndPages#avosv"/>

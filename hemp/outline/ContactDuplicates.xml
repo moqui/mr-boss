@@ -20,9 +20,10 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s0nqt" title="Duplicate contacts">
         <element id="eywkn" kind="button" label="Run the scan">
             <response>the directory is searched for contacts with the same email, phone, name, address or
-                number</response>
+                number, one scan at a time; it runs on when the page is left, and who started it is told when it is
+                done</response>
             <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#runScan:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#runScan:post"/>
         </element>
         <element id="emq55" kind="table" label="Possible duplicates">
             <shows>each pair with what they have in common and how much speaks for it, grouped by the reason</shows>
@@ -34,8 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e6q8i" kind="button" label="Not a duplicate">
             <response>the pair is not proposed again</response>
             <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#notDuplicate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Compare.xml#notDuplicate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#notDuplicate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Compare.xml#notDuplicate:post"/>
         </element>
         <element id="ewq4j" kind="table" label="Side by side">
             <shows>both contacts field by field</shows>
@@ -48,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                 other is disabled and leads to it; it is not taken apart again</response>
             <link type="designs" ref="mr-mantle:story/ManageParties#a3pd4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Compare.xml#MergeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Compare.xml#mergeContacts:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Compare.xml#mergeContacts:post"/>
         </element>
     </section>
 </screen-outline>

@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
       (the invoice's canSend). No finalize, credit or payment action: those stay Accounting's. -->
 <!-- hemp: mr-boss:outline/InvoiceRecord mr-boss:outline/SalesOrders mr-boss:outline/ShipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="salesInvoiceSend">
+    <transition name="salesInvoiceSend" method="post">
         <actions>
             <service-call name="ironstone.sales.ContextServices.check#Record" in-map="{appRoot:appRoot, recordType:'invoice', recordId:invoiceId}"/>
             <service-call name="mantle.account.InvoiceServices.send#Invoice" out-map="sent"

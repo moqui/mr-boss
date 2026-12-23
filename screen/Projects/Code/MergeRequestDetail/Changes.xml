@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a comment on a line, or a reply to a thread (parentCommEventId) -->
     <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
-    <transition name="comment">
+    <transition name="comment" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.CodeServices.comment#MergeRequest').parameters({mergeRequestId: mergeRequestId || '', body: body || '',
                 path: path || null, oldLine: oldLine ? Number(oldLine) : null, newLine: newLine ? Number(newLine) : null, lineText: lineText || null,
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
-    <transition name="resolveThread">
+    <transition name="resolveThread" method="post">
         <actions><script><![CDATA[
             // the thread must be of this merge request
             const anchor = communicationEventId ? ec.service.sync().name('mantle.work.GitServices.get#ReviewThreads').parameters({mergeRequestId: mergeRequestId || ''}).call()
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#e3twj -->
-    <transition name="submitReview">
+    <transition name="submitReview" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.CodeServices.submit#Review').parameters({mergeRequestId: mergeRequestId || '', decision: decision || '',
                 note: note || null}).call() || {}

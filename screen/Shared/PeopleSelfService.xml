@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="clock" location="component://mr-boss/template/PeopleClock.xml"/>
     <!-- P17 review: one of the user's own issued letters, as it was stored (Mantle admits the caller's own alone) -->
     <!-- hemp: mr-boss:outline/PeopleSelfService#erbrw -->
-    <transition name="myLetter" read-only="true">
+    <transition name="myLetter" method="get" read-only="true">
         <parameter name="employmentLetterId"/>
         <actions>
             <service-call name="mantle.humanres.PeopleServices.get#MyLetter" out-map="letterFound"
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P30 review: the user's own badge PIN, set or changed (Mantle admits the caller's own badge alone and asks the PIN they have);
         both fields are named with "password", which the framework never echoes or keeps after an error -->
     <!-- hemp: mr-boss:outline/PeopleSelfService#elsen -->
-    <transition name="setMyPin">
+    <transition name="setMyPin" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.set#MyKioskPin"
                     in-map="{kioskBadgeId:kioskBadgeId, currentPin:(currentPassword || null), newPin:(newPassword || null)}"/>

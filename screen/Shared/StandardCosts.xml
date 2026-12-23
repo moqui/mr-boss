@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
-    <transition name="store">
+    <transition name="store" method="post">
         <actions>
             <service-call name="ironstone.products.CostServices.store#StandardCost" in-map="Object.assign({},context,{productStandardCostId:null})" out-map="saved"/>
             <set field="productStandardCostId" from="saved.productStandardCostId"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
-    <transition name="component">
+    <transition name="component" method="post">
         <actions>
             <service-call name="ironstone.products.CostServices.store#CostComponent" in-map="context" out-map="saved"/>
         </actions>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
-    <transition name="clone">
+    <transition name="clone" method="post">
         <actions>
             <service-call name="ironstone.products.CostServices.clone#StandardCost" in-map="context" out-map="saved"/>
             <set field="productStandardCostId" from="saved.productStandardCostId"/>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductCosts#eyxl4 -->
-    <transition name="approve">
+    <transition name="approve" method="post">
         <actions>
             <service-call name="ironstone.products.CostServices.approve#StandardCost" in-map="context" out-map="saved"/>
         </actions>
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductCosts#eyxl4 -->
-    <transition name="approvedPdf" read-only="true">
+    <transition name="approvedPdf" method="get" read-only="true">
         <actions>
             <service-call name="mantle.product.CostServices.get#ProductStandardCost" in-map="{productStandardCostId:productStandardCostId}" out-map="pdfCost"/>
             <script>if (!pdfCost.standardCost.approvedPdfLocation) throw new Error('This estimate has no approved PDF'); ec.web.sendResourceResponse(pdfCost.standardCost.approvedPdfLocation,true,'standard-estimate-'+productStandardCostId+'.pdf')</script>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductCosts#eyxl4 -->
-    <transition name="estimatePrint" read-only="true">
+    <transition name="estimatePrint" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.products.CostServices.get#CostPrint" in-map="context" out-map="printed"/>
             <script>ec.web.sendTextResponse(printed.printHtml,'text/html',null)</script>

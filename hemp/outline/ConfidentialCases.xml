@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>it goes to the employer's case handlers alone; files are added on the case</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/Grievances.xml#SubmitCase"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/Grievances.xml#fileCase:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/Grievances.xml#fileCase:post"/>
         </element>
         <element id="edyrx" kind="table" label="Grievances">
             <shows>the cases the user filed or handles, open or closed, with who handles each</shows>

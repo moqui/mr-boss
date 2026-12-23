@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/PaymentRun#ex8dq -->
-    <transition name="createRun">
+    <transition name="createRun" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.create#Run" in-map="context" out-map="created"/>
             <set field="paymentRunId" from="created.paymentRunId"/>

@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a new value, a value's name, code or order, its end, or a failure mode's applicability: Mantle checks the administrator,
         the family and the revision -->
     <!-- hemp: mr-boss:outline/MaintenanceTeams#em4mv -->
-    <transition name="storeLookup">
+    <transition name="storeLookup" method="post">
         <actions>
             <service-call name="mantle.work.MaintenanceSettingsServices.store#MaintenanceLookup"
                     in-map="{enumTypeId:enumTypeId, enumId:(enumId || null), description:(description ?? null), enumCode:(enumCode ?? null),
