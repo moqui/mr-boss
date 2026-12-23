@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${review.statusId ? 'primary' : 'grey'}">${
                                 WebUtilities.encodeHtml(review.statusText || '')}</q-chip>]]></text>
                             <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: "Cost review: " + (review.statusText || "")})}]]></text>
-                            <text type="html">Cost review: ${review.statusText}</text>
+                            <text type="html">Cost review: ${WebUtilities.encodeHtml(review.statusText)}</text>
                         </render-mode>
                         <!-- CloseReview, while the review can be requested (the header's lifecycle action is the screen's primary) -->
                         <container-dialog id="CloseReviewDialog" condition="review.canRequest"

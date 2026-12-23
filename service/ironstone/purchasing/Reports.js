@@ -135,14 +135,8 @@ const supplierFilter = p =>
 const productFilter = p => (blank(p.productId) ? null : "Product: " + (productNames([p.productId])[p.productId] || p.productId))
 
 // ===== the export =====
-// A cell for a spreadsheet: a number column's value as a plain number; any other text that a spreadsheet would read as a
-// formula (starting =, +, -, @, a tab or a carriage return) behind an apostrophe; quoted when it holds a comma, a quote
-// or a line break.
-function csvCell(value, numeric) {
-    let text = value == null ? "" : String(value)
-    if (!(numeric && /^-?\d+(\.\d+)?$/.test(text)) && /^[=+\-@\t\r]/.test(text)) text = "'" + text
-    return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text
-}
+// A cell for a spreadsheet: mr-mantle's CatalogCsv.js has the rule.
+const {cell: csvCell} = ec.resource.script("component://mr-mantle/service/mantle/product/CatalogCsv.js")
 // The export: the report's title, filters, snapshot time and what it left out, then the columns and rows.
 function csvOf(title, answer, columns, list) {
     const lines = [
@@ -151,9 +145,9 @@ function csvOf(title, answer, columns, list) {
         ["As of", answer.asOfText],
         ["Left out", answer.omittedText || "Nothing"],
         []
-    ].map(cells => cells.map(cell => csvCell(cell, false)).join(","))
-    lines.push(columns.map(column => csvCell(column.title, false)).join(","))
-    for (const row of list) lines.push(columns.map(column => csvCell(row[column.field], !!column.number)).join(","))
+    ].map(cells => cells.map(cell => csvCell(cell)).join(","))
+    lines.push(columns.map(column => csvCell(column.title)).join(","))
+    for (const row of list) lines.push(columns.map(column => csvCell(row[column.field])).join(","))
     return lines.join("\r\n") + "\r\n"
 }
 function exported(p, answer, title, fileBase, columns, list) {
@@ -448,7 +442,7 @@ function getScorecard(p) {
                 evaluatedByText: row.evaluatedByUserId || "",
                 previousScorecardId: row.previousScorecardId || null,
                 previousUrl: row.previousScorecardId
-                    ? "/qapps/Purchasing/Performance/ScorecardDetail?supplierScorecardId=" + row.previousScorecardId
+                    ? "/qapps/Purchasing/Performance/ScorecardDetail?supplierScorecardId=" + encodeURIComponent(row.previousScorecardId)
                     : null,
                 supplierUrl: purchasing.recordUrl("supplier", row.supplierPartyId)
             }),

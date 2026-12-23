@@ -46,13 +46,18 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><message type="success">Access token revoked</message></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
-    <!-- sign out of another session of mine (impl-admin P4, F17): the framework ends it on every server, never the current one -->
+    <!-- sign out of another session of mine (impl-admin P4, F17): the framework ends it on every server, never the current one;
+        after a sign-in or confirmation in the last five minutes, as signOutEverywhere below -->
     <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
     <transition name="signOutSession">
-        <service-call name="org.moqui.admin.IdentityServices.revoke#Sessions" out-map="revokeOut" in-map="{userId:ec.user.userId, sessionKeyList:[sessionKey]}"/>
-        <actions><if condition="!ec.message.hasError()">
-            <script>ec.message.addMessage(revokeOut.sessionCount ? 'That session is signed out' : 'That session had already ended', revokeOut.sessionCount ? 'success' : 'info')</script>
-        </if></actions>
+        <actions>
+            <service-call name="org.moqui.sso.RecentAuthServices.require#RecentAuth"/>
+            <if condition="ec.message.hasError()"><return/></if>
+            <service-call name="org.moqui.admin.IdentityServices.revoke#Sessions" out-map="revokeOut" in-map="{userId:ec.user.userId, sessionKeyList:[sessionKey]}"/>
+            <if condition="!ec.message.hasError()">
+                <script>ec.message.addMessage(revokeOut.sessionCount ? 'That session is signed out' : 'That session had already ended', revokeOut.sessionCount ? 'success' : 'info')</script>
+            </if>
+        </actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- sign out everywhere and end my keys and app passwords (SEC-WEB-06): every session (this one at its next request),

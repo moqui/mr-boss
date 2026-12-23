@@ -452,8 +452,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                     + WebUtilities.encodeHtml(holdText) + '</q-chip>' : ''}]]></text>
                                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text",
                                                     text: holdText || ""})}]]></text>
-                                                <text type="html">${holdText || ''}</text>
-                                                <text type="html-print">${holdText || ''}</text>
+                                                <text type="html">${WebUtilities.encodeHtml(holdText || '')}</text>
+                                                <text type="html-print">${WebUtilities.encodeHtml(holdText || '')}</text>
                                             </render-mode>
                                         </default-field>
                                     </field>

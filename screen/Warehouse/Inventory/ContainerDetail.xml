@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         WebUtilities.encodeHtml(containerId)}</q-chip>]]></text>
                                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "ContainerKey", style: "strong",
                                         text: containerId})}]]></text>
-                                    <text type="html">${containerId}</text>
+                                    <text type="html">${WebUtilities.encodeHtml(containerId)}</text>
                                 </render-mode>
                                 <label text="${container.description || container.serialNumber || containerId}" type="h5"/>
                             </container>

@@ -49,11 +49,19 @@ feature("v5.0.0-3.2.2: Chatter shows a summary as text and a note's markup witho
         assert(added.workEffortId && added.communicationEventId,
             `the activity or the note was not saved: ${planned.text.slice(0, 200)} ${logged.text.slice(0, 200)}`)
 
-        const page = browser.newPage({ user: username, password })
+        // signed in by the form with the record to return to, so the app's own first page is not loaded before it (half the time)
+        const page = browser.newPage()
         // the image the cleaned body may keep has no file, nor has a person without a photo (the avatar shows initials)
         page.allowProblems(`boss-probe-${stamp}`)
         page.allowProblems(/userPhoto\?userId=/)
-        page.goto(`/qapps/Commons/Requests/RequestDetail?requestId=${encodeURIComponent(REQUEST)}`)
+        const recordPage = `/qapps/Commons/Requests/RequestDetail?requestId=${encodeURIComponent(REQUEST)}`
+        page.goto(`/Login?returnTo=${encodeURIComponent(recordPage)}`)
+        page.evaluate(({ username, password }) => {
+            const form = document.getElementById("login_form")
+            form.username.value = username
+            form.password.value = password
+            form.requestSubmit()
+        }, { username, password })
         page.waitFor((stamp) => document.body.innerText.includes(`Proof ${stamp} note`) && document.body.innerText.includes(`Proof ${stamp} &lt;i`),
             { arg: stamp, timeout: 20 })
         const seen = page.evaluate((stamp) => {

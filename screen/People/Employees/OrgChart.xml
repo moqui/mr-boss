@@ -156,7 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <text type="qvt"><![CDATA[${noManager ? '<q-chip dense square class="q-ma-none m-tonal text-warning">No manager</q-chip>'
                                                     : WebUtilities.encodeHtml(managerName)}]]></text>
                                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: noManager ? "No manager" : managerName})}]]></text>
-                                                <text type="html">${noManager ? 'No manager' : managerName}</text>
+                                                <text type="html">${WebUtilities.encodeHtml(noManager ? 'No manager' : managerName)}</text>
                                             </render-mode>
                                         </default-field>
                                     </field>
