@@ -12,10 +12,10 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- The transitions Customer Service has of its own on the sales order page (Shared/OrderDetail, SalesOrderRecord.xml), each after its
-    check of the user and the record: serviceChoices (what its drop-downs choose from), resendConfirmation
-    (mantle.order.OrderConfirmationServices.resend#OrderConfirmation: the confirmation of the order as it is, to a recipient of the
-    customer's, from a mail account the user sends from), linkOrderCase (one of the customer's open cases) and confirmationFile (the
+<!-- Transitions of the sales order page (Shared/OrderDetail, SalesOrderRecord.xml), each after its check of the user and the record:
+    resendConfirmation (ironstone.shared.OrderPageServices.resend#Confirmation: the confirmation of the order as it is, to a recipient of
+    the customer's, from a mail account the user sends from; in each app), and those Customer Service has of its own: serviceChoices
+    (what its drop-downs choose from), linkOrderCase (one of the customer's open cases) and confirmationFile (the
     stored PDF, for a reader of the order's amounts). -->
 <!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/ServiceOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
@@ -27,19 +27,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <transition name="resendConfirmation">
-        <actions>
-            <service-call name="ironstone.shared.OrderPageServices.resend#Confirmation" out-map="resent"
-                    in-map="{appRoot:appRoot, orderId:orderId, toAddress:toAddress, emailAccountId:(emailAccountId || null), note:(note || null),
-                        operationKey:operationKey}"/>
-            <script><![CDATA[if (!ec.message.hasError()) ec.message.addMessage(resent.status === 'sent'
-                    ? ec.resource.expand('The confirmation of order ${orderId} is sent to ${recipient}', '', {orderId: orderId, recipient: resent.recipient})
-                    : resent.status === 'failed'
-                        ? ec.resource.expand('The confirmation of order ${orderId} is not sent to ${recipient}', '', {orderId: orderId, recipient: resent.recipient})
-                        : ec.resource.expand('The confirmation of order ${orderId} is on its way to ${recipient}', '', {orderId: orderId, recipient: resent.recipient}),
-                    resent.status === 'failed' ? 'warning' : 'success')]]></script>
-        </actions>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('resend', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
-        <error-response url="."/>
+        <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <transition name="linkOrderCase">
         <actions>

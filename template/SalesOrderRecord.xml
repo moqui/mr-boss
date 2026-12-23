@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     Every button is drawn from the record's can: one the user has no right to is not there, one that is refused now says why. The
     dialogs that need a choice of values are the screens of Shared/OrderDetail; the transitions are SalesOrders.xml's, which call
     services that check the user and the order again. -->
-<!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/SalesOrders -->
+<!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/SalesOrders mr-boss:outline/StoreOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
         <section name="SalesOrderRecord" condition="orderPage">
@@ -338,7 +338,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     parameter-map="{orderId:orderId, orderRevision:so.orderRevision, paymentId:alert.payment?.paymentId, lastUpdated:alert.payment?.lastUpdated, operationKey:'authorize-' + tryKey}"
                                                                     confirmation="Authorize ${alert.payment?.amountText} by ${alert.payment?.methodText || alert.payment?.instrumentText}?"/>
                                                             <link url="${alert.url}" url-type="plain" link-type="anchor-button" icon="sym_o_open_in_new" condition="alert.url"
-                                                                    text="${alert.action == 'createShipment' ? 'Ship it in Warehouse' : alert.action == 'lookup' ? 'Ask the gateway' : 'Record the outcome'}"/>
+                                                                    text="${alert.action == 'createShipment' ? 'Ship it in Warehouse' : alert.action == 'lookup' ? 'Ask the gateway'
+                                                                            : alert.action == 'openChange' ? 'Open the change' : 'Record the outcome'}"/>
                                                         </widgets>
                                                     </section>
                                                 </container>

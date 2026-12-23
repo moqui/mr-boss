@@ -399,7 +399,7 @@ function open(p) {
 // the shipment or the invoice in the way and what may be done instead.
 const staleText =
     "Not saved: someone changed this order while this was open. What you entered is still here; close this and open it again to see the order as it is now"
-const staleCodes = ["REVISION_CHANGED", "REVISION_REQUIRED", "STALE_ORDER"]
+const staleCodes = ["REVISION_CHANGED", "REVISION_REQUIRED", "STALE_ORDER", "STALE_REVISION"]
 const wordsOf = Object.assign(Object.fromEntries(staleCodes.map(code => [code, staleText])), {
     PERMISSION_DENIED: "You may not do this",
     PROMOTION_LINE: "A promotion made this line and changes it by itself",
@@ -868,6 +868,32 @@ const saves = {
         act(S + "clone#SalesOrder", {orderId: p.orderId}, out => [
             ec.resource.expand("Order ${copy} copied from ${orderId}", "", {copy: out.orderId, orderId: p.orderId})
         ]),
+    reorder: p =>
+        act(
+            "mantle.order.StoreOperationsServices.reorder#StoreOrder",
+            Object.assign({operationKey: p.operationKey || null}, revised(p)),
+            out => [out.message]
+        ),
+    resend: p =>
+        act(
+            "ironstone.shared.OrderPageServices.resend#Confirmation",
+            {
+                appRoot: p.appRoot,
+                orderId: p.orderId,
+                toAddress: p.toAddress,
+                emailAccountId: p.emailAccountId || null,
+                note: p.note || null,
+                operationKey: p.operationKey
+            },
+            ({status, recipient}) => {
+                const values = {orderId: p.orderId, recipient}
+                const said = message => ec.resource.expand(message, "", values)
+                if (status === "sent") return [said("The confirmation of order ${orderId} is sent to ${recipient}")]
+                if (status === "failed")
+                    return [said("The confirmation of order ${orderId} is not sent to ${recipient}"), "warning"]
+                return [said("The confirmation of order ${orderId} is on its way to ${recipient}")]
+            }
+        ),
     facility: p =>
         act(S + "update#SalesOrderFacility", Object.assign({facilityId: p.facilityId || null}, revised(p)), () => [
             ec.resource.expand("${orderId} ships from the facility chosen", "", {orderId: p.orderId})

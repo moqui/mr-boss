@@ -1,8 +1,8 @@
 // Commerce orders, carts and customers (impl-commerce P8; design-commerce §6, §10): the store operations in Commerce's
 // context by store scope (the operator's demo-store order with its Payment hold, which the operator cannot release; the
-// reader and the other organization refused), its order record in Commerce's context, read only, the record link and palette of a store order under Commerce for a user
-// Customer Service does not take (F8, F42) while a Customer Service user keeps its own, and the one qvt render of
-// OrderDetail's Commerce branch and of CartDetail. The worklist rules themselves are Mantle's (StoreOperations). The walk is
+// reader and the other organization refused), its order record in Commerce's context, read only, the record link and palette of a
+// store order under Commerce for a user Customer Service does not take (F8, F42) while a Customer Service user keeps its own, and the
+// one qvt render of the order page and of CartDetail. The worklist rules themselves are Mantle's (StoreOperations). The walk is
 // the acceptance CommerceOrdersWalk.
 // Run: ./moq test mr-boss --spec CommerceOrders
 const lib = ec.resource.script("component://mr-boss/test/Commerce/CommerceSpecLib.js")
@@ -284,9 +284,9 @@ feature("a store manager reads the orders of their own stores with amounts and c
     }
 })
 
-// OrderDetail under Commerce and CartDetail, each rendered once (qvt): the held order's header, its Payment hold banner read
-// only and Order again; the cart's summary, activity and recovery history (P10: none sent, the store's recovery off)
-feature("OrderDetail's Commerce branch shows the Payment hold read only with Order again, and CartDetail the cart", {
+// OrderDetail under Commerce and CartDetail, each rendered once (qvt): the held order on the order page, its Payment hold an alert
+// that says who releases it, and Order again; the cart's summary, activity and recovery history (P10: none sent, the store's recovery off)
+feature("OrderDetail in Commerce shows the Payment hold to read with Order again and no edit, and CartDetail the cart", {
     when() {
         return asUser(users.operator, () => ({
             order: lib.page("Orders/OrderDetail", {orderId}),
@@ -297,9 +297,11 @@ feature("OrderDetail's Commerce branch shows the Payment hold read only with Ord
     then(r) {
         r.order.status == 200
         r.order.errors == []
-        r.order.output.includes("Payment hold")
+        r.order.output.includes("On hold: Payment")
         r.order.output.includes("The capture failed after placement")
-        r.order.output.includes("an Accounting payment operator releases the hold")
+        r.order.output.includes("A payment operator in Accounting releases it")
+        !r.order.output.includes("SalesOrderRelease")
+        !r.order.output.includes("SalesOrderEdit") && !r.order.output.includes("ProposeChange")
         r.order.output.includes("Order again")
         // the order has no ship-to address: no View map (design-crosscut §3.32; MapLinks.js placeShown)
         !r.order.output.includes("View map")

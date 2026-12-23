@@ -165,8 +165,8 @@ feature("the rep edits the placed order's part and lines; the approver reads the
         r.opened.rep.status == 200 && r.opened.rep.errors.length == 0
         r.opened.other.errors.length > 0
         r.opened.other.errors.join().replaceAll(orderId, "") == r.opened.missing.errors.join().replaceAll("BOSS_SAL_NONE", "")
-        r.resend.rep.includes("PERMISSION_DENIED")
-        r.resend.approver.includes("RECIPIENT_UNCHECKED")
+        r.resend.rep == "You may not do this"
+        r.resend.approver.includes("nobody@example.com")
     }
 })
 

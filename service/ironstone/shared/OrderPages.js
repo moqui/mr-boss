@@ -77,6 +77,10 @@ function linksOf(app, context) {
     }
 }
 const firstText = values => values.filter(Boolean).join(" · ")
+// a requested change opens in the app, else in Customer Service for who may open it there
+const changeUrl = (row, urlTo, operations) =>
+    urlTo("change", row.requestId) ||
+    (operations.orderChange ? operations.orderChange + encodeURIComponent(row.requestId) : null)
 // The records beside the order, by kind: {key, title, total, rows: [{text, note, statusText, url}] first ones, all}.
 function linkedOf(record, urlTo, operations, agreements) {
     const {order, sales, store} = record
@@ -98,9 +102,7 @@ function linkedOf(record, urlTo, operations, agreements) {
             text: row.requestId,
             note: firstText([row.kindText, row.linesText, row.requestedText]),
             statusText: row.stateText,
-            url:
-                urlTo("change", row.requestId) ||
-                (operations.orderChange ? operations.orderChange + encodeURIComponent(row.requestId) : null)
+            url: changeUrl(row, urlTo, operations)
         }))
     )
     add(
@@ -431,6 +433,24 @@ function alertsOf(record, primary, elsewhere) {
         })
     })
 }
+// A change of the order somebody asked for that nobody has applied or refused yet, a cancellation too: said above the order, so that no
+// one ships or edits it unaware. A store's changes are its open ones and have no state.
+function changeAlerts(record, urlTo, operations) {
+    if (finished.includes(record.order.statusId)) return []
+    return (record.changes || [])
+        .filter(row => !row.state || ["requested", "needsInfo", "approved"].includes(row.state))
+        .map(row => {
+            const url = changeUrl(row, urlTo, operations)
+            return {
+                key: "change",
+                level: "info",
+                text: L("Change requested") + ": " + firstText([row.kindText, row.linesText]),
+                note: firstText([row.requestId, row.stateText, row.requestedText]),
+                action: url ? "openChange" : null,
+                url
+            }
+        })
+}
 // The totals to show under the lines, the kinds that come to nothing left out: the total alone for a reader without the amounts.
 function totalRows(record) {
     const {totals} = record
@@ -534,7 +554,9 @@ function page(p) {
     const mayOpen = screenOpener()
     const elsewhere = elsewhereOf(p.appRoot, orderId, mayOpen)
     const payments = paymentRows(record, mayOpen)
-    const alerts = alertsOf(Object.assign({}, record, {payments}), primary, elsewhere)
+    const alerts = alertsOf(Object.assign({}, record, {payments}), primary, elsewhere).concat(
+        changeAlerts(record, urlTo, operations)
+    )
     return Object.assign({}, record, {
         can,
         primary,

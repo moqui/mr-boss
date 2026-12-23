@@ -158,7 +158,7 @@ feature(
             records[0].emailMessageId != records[1].emailMessageId
             detail.output.includes("joe@public.com")
             detail.output.includes("As placed")
-            reader.errors.includes("PERMISSION_DENIED")
+            reader.errors.includes("You may not do this")
         }
     }
 )

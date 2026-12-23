@@ -65,6 +65,14 @@ feature("an approved order takes a proposal, not an edit; an agent's and the des
         try {
             const proposed = propose(users.agent, 1)
             const after = record(users.agent)
+            const alerts = asUser(users.agent, () =>
+                lib.system(() =>
+                    lib.invoke("ironstone.shared.OrderPageServices.get#OrderPage", {
+                        orderId: ids.pickOrderId,
+                        appRoot: "CustomerService"
+                    })
+                )
+            ).alerts
             lib.removeOrderChange(requestIds.pop())
             const deskProposed = propose(users.orderDesk, 1)
             const deskDecides = asUser(
@@ -76,7 +84,7 @@ feature("an approved order takes a proposal, not an edit; an agent's and the des
                     }),
                 false
             )
-            return {desk, agent, edited, proposed, after, deskProposed, deskDecides}
+            return {desk, agent, edited, proposed, after, alerts, deskProposed, deskDecides}
         } finally {
             requestIds.forEach(lib.removeOrderChange)
         }
@@ -98,6 +106,8 @@ feature("an approved order takes a proposal, not an edit; an agent's and the des
         r.proposed.outcome == "waiting"
         r.proposed.reason != ""
         r.after.changes.some(change => change.requestId == r.proposed.requestId)
+        // the change waits, which the page says above the order with a link to it
+        r.alerts.some(row => row.key == "change" && row.url?.includes("requestId=" + r.proposed.requestId))
         r.after.order.orderRevision == r.agent.order.orderRevision
         r.deskProposed.outcome == "waiting"
         r.deskDecides.includes("PERMISSION_DENIED")

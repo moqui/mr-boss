@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Orders/Orders.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Orders/LogNote.xml"/>
     <link type="code" file="template/CommerceOrderDetail.xml"/>
+    <link type="code" file="template/SalesOrderRecord.xml"/>
     <section id="s5lbv" title="Orders">
         <element id="eizfg" kind="table" label="Orders">
             <shows>each order with how far it is paid and shipped, and a mark if its cancellation was asked for</shows>
@@ -34,13 +35,14 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
     </section>
     <section id="sebxq" title="The order">
-        <element id="ey71x" kind="label" label="On hold, Payment hold, Cancellation requested">
-            <shows>why it is held and since when, and what the customer asked for; to read, with a link to who
-                decides it</shows>
+        <element id="ey71x" kind="label" label="On hold, Change requested">
+            <shows>why it is held and who releases it, and what the customer asked to have changed or cancelled; to
+                read, with a link to who decides it</shows>
             <link type="designs" ref="story/TendStores#acigv"/>
         </element>
-        <element id="er3gj" kind="table" label="Items, Payments, Shipments, Invoices, Cases, Returns, Notices">
-            <shows>also which messages about it reached the customer and which did not</shows>
+        <element id="er3gj" kind="table" label="Items, Payments, Shipments, Linked records">
+            <shows>the same as for the other apps, to read; among the records also which messages about it reached the
+                customer and which did not</shows>
             <link type="designs" ref="story/TendStores#acigv"/>
             <link type="designs" ref="story/WorkOnRecord#agb5p"/>
             <link type="target" ref="outline/ShipmentRecord"/>

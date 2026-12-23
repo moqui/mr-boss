@@ -43,19 +43,16 @@ along with this software (see the LICENSE.md file). If not, see
     organizations, its header with Place, Approve or Send by status and More (hold, release, close remainder, clone, print as
     of, cancel), its holds, lines (a draft's edited here; a service line's acceptance), approvals, documents and emails, and
     history; each action through the Mantle purchase services.
-    Customer Service and Sales (mounted at CustomerService/Orders/OrderDetail and Sales/Orders/OrderDetail; crosscut §3.6;
-    ironstone.shared.OrderPageServices.get#OrderPage; template/SalesOrderRecord.xml): a sales order of a customer the user serves, or
-    of their sales scope, on the sales order page, whose dialogs are the screens in OrderDetail/. It draws what the user may do with
-    the order: the order desk and the order's rep edit it while it is not approved, hold and cancel it and take a payment, an approver
-    approves it, who works cases opens, links and resends, others read.
+    Customer Service, Sales and Commerce (mounted at CustomerService, Sales and Commerce, Orders/OrderDetail; crosscut §3.6;
+    ironstone.shared.OrderPageServices.get#OrderPage; template/SalesOrderRecord.xml): a sales order of a customer the user serves, of
+    their sales scope or of a store they work, on the sales order page, whose dialogs are the screens in OrderDetail/. It draws what the
+    user may do with the order: the order desk and the order's rep edit it while it is not approved, hold and cancel it and take a
+    payment, an approver approves it, who works cases opens, links and resends, others read. In Commerce everyone reads, with links to
+    the order in Customer Service and Accounting, and Order again makes a new open order at today's prices.
     Maintenance (appRoot Maintenance, mounted at Maintenance/WorkOrders/OrderDetail; crosscut §3.6, design-maintenance §3 the
     OrderDetail mount row, impl-maintenance P10; mantle.work.MaintenanceServices.get#MaintenanceOrder;
     template/MaintenancePurchaseParts.xml): read only, a purchase order with lines of work orders the user reads, each with its work
     orders and what was accepted, prices only for a price reader; buying stays Purchasing's.
-    Commerce (appRoot Commerce, mounted at Commerce/Orders/OrderDetail; crosscut §3.6, design-commerce §10, impl-commerce P8;
-    mantle.order.StoreOperationsServices.get#StoreOrder; template/CommerceOrderDetail.xml): a submitted order of the user's
-    stores, read only, its Payment hold shown for Accounting to release, cancellation proposals linking Customer Service, and
-    Order again (a new open order at today's prices).
     A quote in Sales, at the same route when no order of that ID is found (design-sales §5; mantle.order.SalesQuoteServices.get#Quote;
     template/SalesOrderDetail.xml): of the user's sales scope, its draft's lines priced by the one resolver with their provenance and
     entered prices, the shipping charge, its tax, validity, history, Chatter and Files. -->
@@ -122,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="resendConfirmation" location="component://mr-boss/template/CustomerServiceOrderDetail.xml"/>
     <transition-include name="linkOrderCase" location="component://mr-boss/template/CustomerServiceOrderDetail.xml"/>
     <transition-include name="confirmationFile" location="component://mr-boss/template/CustomerServiceOrderDetail.xml"/>
-    <!-- Commerce (impl-commerce P8): Order again -->
+    <!-- Commerce: Order again -->
     <transition-include name="commerceReorder" location="component://mr-boss/template/CommerceOrderDetail.xml"/>
     <!-- Sales (impl-sales P7): a quote draft's lines, its terms and the product choices -->
     <transition-include name="salesChoices" location="component://mr-boss/template/SalesOrderDetail.xml"/>
@@ -188,36 +185,13 @@ along with this software (see the LICENSE.md file). If not, see
                     out-map="purchaseOrderOut" transaction="force-new" ignore-error="true"/>
             <set field="purchaseOrder" from="purchaseOrderOut?.purchaseOrder || null"/>
             <set field="recordFound" from="false"/>
-        </else-if><else-if condition="appRoot == 'CustomerService'">
-            <!-- the sales order page (OrderPageApps.js registers the app); a longer order shows the lines asked for: lines, showAll -->
+        </else-if><else-if condition="['CustomerService', 'Sales', 'Commerce'].includes(appRoot)">
+            <!-- the sales order page (OrderPageApps.js registers the apps); a longer order shows the lines asked for: lines, showAll -->
             <service-call name="ironstone.shared.OrderPageServices.get#OrderPage" out-map="orderPage" transaction="force-new" ignore-error="true"
                     in-map="{appRoot:appRoot, orderId:orderId, lines:(lines || null), showAll:(showAll || null)}"/>
             <script>ec.message.clearErrors()</script>
-            <set field="recordFound" from="false"/>
-        </else-if><else-if condition="appRoot == 'Maintenance'">
-            <!-- Maintenance (impl-maintenance P10): read only, the lines of the user's work orders -->
-            <service-call name="mantle.work.MaintenanceServices.get#MaintenanceOrder" in-map="{orderId:orderId}"
-                    out-map="maintenanceOrderOut" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
-            <set field="maintenanceOrder" from="maintenanceOrderOut?.maintenanceOrder || null"/>
-            <set field="recordFound" from="false"/>
-        </else-if><else-if condition="appRoot == 'Commerce'">
-            <!-- Commerce (crosscut §3.6, impl-commerce P8): a submitted order of the user's stores, read only -->
-            <service-call name="mantle.order.StoreOperationsServices.get#StoreOrder" in-map="{orderId:orderId}"
-                    out-map="storeOrder" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
-            <set field="storeOrder" from="storeOrder?.order ? storeOrder : null"/>
-            <service-call name="ironstone.commerce.ContextServices.get#OperationLinks" out-map="linksOut" transaction="force-new" ignore-error="true"/>
-            <script>ec.message.clearErrors()</script>
-            <set field="operationLinks" from="linksOut?.links || {}"/>
-            <set field="recordFound" from="false"/>
-        </else-if><else-if condition="appRoot == 'Sales'">
-            <!-- Sales: the order page for a sales order of the user's sales scope (a direct order, a quote once placed, another sales
-                order), else a quote of it, in place of the page -->
-            <service-call name="ironstone.shared.OrderPageServices.get#OrderPage" out-map="orderPage" transaction="force-new" ignore-error="true"
-                    in-map="{appRoot:appRoot, orderId:orderId, lines:(lines || null), showAll:(showAll || null)}"/>
-            <script>ec.message.clearErrors()</script>
-            <if condition="!orderPage?.orderFound">
+            <!-- in Sales a quote of the user's sales scope has the same route: its own section in place of the page -->
+            <if condition="appRoot == 'Sales' &amp;&amp; !orderPage?.orderFound">
                 <service-call name="mantle.order.SalesQuoteServices.get#Quote" in-map="{orderId:orderId}" out-map="salesQuoteOut"
                         transaction="force-new" ignore-error="true"/>
                 <script>ec.message.clearErrors()</script>
@@ -226,6 +200,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <set field="orderPage" from="null"/>
                 </if>
             </if>
+            <set field="recordFound" from="false"/>
+        </else-if><else-if condition="appRoot == 'Maintenance'">
+            <!-- Maintenance (impl-maintenance P10): read only, the lines of the user's work orders -->
+            <service-call name="mantle.work.MaintenanceServices.get#MaintenanceOrder" in-map="{orderId:orderId}"
+                    out-map="maintenanceOrderOut" transaction="force-new" ignore-error="true"/>
+            <script>ec.message.clearErrors()</script>
+            <set field="maintenanceOrder" from="maintenanceOrderOut?.maintenanceOrder || null"/>
             <set field="recordFound" from="false"/>
         </else-if><else>
         <script><![CDATA[
@@ -268,7 +249,6 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="ManufacturingOrder" location="component://mr-boss/template/ManufacturingSubcontractParts.xml"/>
         <section-include name="PurchasingOrder" location="component://mr-boss/template/PurchasingOrderDetail.xml"/>
         <section-include name="SalesOrderRecord" location="component://mr-boss/template/SalesOrderRecord.xml"/>
-        <section-include name="CommerceOrder" location="component://mr-boss/template/CommerceOrderDetail.xml"/>
         <section-include name="MaintenanceOrder" location="component://mr-boss/template/MaintenancePurchaseParts.xml"/>
         <section-include name="SalesOrder" location="component://mr-boss/template/SalesOrderDetail.xml"/>
         <section name="OrderNotFound"
