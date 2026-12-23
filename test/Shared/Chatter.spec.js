@@ -532,12 +532,19 @@ feature("the record card of the demo request, from lookup#ById and its Commons s
     },
 })
 
-feature("an order's card has its total for a reader of the books, and not for a colleague with no permission on order amounts", {
+feature("an order's card and search result have its total for a reader of the books, and not for a colleague with no permission on order amounts", {
     when() {
         const order = { recordEntity: "mantle.order.OrderHeader", recordId: "BOSS_DEMO_ACME_SO" }
-        return { reader: call_("recordCard", order), colleague: as("joe.developer", () => call_("recordCard", order)) }
+        // what Commons Search shows of the order's result (Search.xml)
+        const found = { entityType: "MantleOrder", id: "BOSS_DEMO_ACME_SO", key: { orderId: "BOSS_DEMO_ACME_SO" },
+            attributes: { status: "Approved", grandTotal: 24000, currencyUomId: "USD" } }
+        const result = () => ec.resource.script("component://mr-boss/service/ironstone/shared/OrderAmounts.js").resultAttributes(found)
+        return { reader: call_("recordCard", order), readerResult: result(),
+            ...as("joe.developer", () => ({ colleague: call_("recordCard", order), colleagueResult: result() })) }
     },
-    then({ reader, colleague }) {
+    then({ reader, colleague, readerResult, colleagueResult }) {
+        readerResult.grandTotal == 24000 && readerResult.currencyUomId == "USD"
+        colleagueResult.status == "Approved" && colleagueResult.grandTotal == null && colleagueResult.currencyUomId == null
         reader.status == 200
         reader.json.fields.some((field) => field.label === "Total" && field.value.includes("24,000.00"))
         colleague.status == 200

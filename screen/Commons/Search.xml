@@ -102,9 +102,12 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // more contacts' staff notes matched the words than the party results took in
             noteMatchesTruncated = !!searchOut?.noteMatchesTruncated
+            const orderAmounts = ec.resource.script('component://mr-boss/service/ironstone/shared/OrderAmounts.js')
             for (const result of results) {
-                result.detailText = (details[result.entityType] || []).filter((name) => result.attributes[name] != null)
-                        .map((name) => dateFields.includes(name) ? ec.l10n.format(result.attributes[name], 'dd MMM yyyy') : String(result.attributes[name]))
+                // an order's total only for a reader of its amounts, as on its card
+                const shown = orderAmounts.resultAttributes(result)
+                result.detailText = (details[result.entityType] || []).filter((name) => shown[name] != null)
+                        .map((name) => dateFields.includes(name) ? ec.l10n.format(shown[name], 'dd MMM yyyy') : String(shown[name]))
                         .join(' · ')
                 // the snippet is HTML already: a highlight fragment (its text escaped around the <em> marks) or a forum post's
                 // cleaned text with its tags dropped; in the qvt page (a Vue template) its braces are references, as the

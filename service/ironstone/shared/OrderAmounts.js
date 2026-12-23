@@ -1,8 +1,8 @@
 /* This software is in the public domain under CC0 1.0 Universal plus a Grant of Patent License. */
-// Whether the user is shown an order's amounts where any reader of the record meets it (the record card), as the app that keeps
-// the order has it: a purchase's to Purchasing's readers of amounts (purchasing/Orders.js amountsVisible), a sale's to a reader
-// of prices or of the books (customerservice/Orders.js amountRead) and to one Sales, or for a store's order Commerce, opens the
-// order for.
+// Whether the user is shown an order's amounts where any reader of the record meets it (the record card, a search result), as the
+// app that keeps the order has it: a purchase's to Purchasing's readers of amounts (purchasing/Orders.js amountsVisible), a
+// sale's to a reader of prices or of the books (customerservice/Orders.js amountRead) and to one Sales, or for a store's order
+// Commerce, opens the order for.
 const {find, one, access} = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const salePermissions = ["PRICE_VIEW", "ACCOUNTING_VIEW", "RECEIVABLE_VIEW"]
 const purchasePermissions = [
@@ -29,4 +29,13 @@ function amountsShown(orderId) {
             .recordLink(order.statusId === "OrderOpen" ? "cart" : "order", orderId)
     )
 }
-;({amountsShown})
+// A search result's attributes (search#Universal) as the user is shown them: an order's without its total and currency for whom
+// its amounts are not shown to.
+function resultAttributes(result) {
+    const attributes = result.attributes || {}
+    if (result.entityType !== "MantleOrder" || attributes.grandTotal == null) return attributes
+    const key = result.key || {}
+    if (amountsShown(key[Object.keys(key)[0]] || result.id)) return attributes
+    return Object.assign({}, attributes, {grandTotal: null, currencyUomId: null})
+}
+;({amountsShown, resultAttributes})
