@@ -10,7 +10,7 @@
 // Run: ./moq test mr-boss --spec VaultCommons
 const RUN = String(Date.now()).slice(-9)
 const USERNAME = "vc.ana." + RUN
-const PASSWORD = "Vault-commons-9!"
+const PASSWORD = "Lagoon-quartz-9!"
 const SERVICES = "org.moqui.security.VaultServices."
 const DAV = "org.moqui.resource.DavServices.serve#DavRequest"
 // the shape of a password wrap at the Argon2id floor (the vault crate's JSON); the server keeps it and never opens it

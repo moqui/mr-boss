@@ -6,9 +6,9 @@
 // permission, so the seal of it alone is lifted in this scratch server while the users are made), to split the walk's organization recovery key. Not demo data: no production load reaches them. Run with the
 // acceptance client suite (./moq accept mr-boss).
 const USERS = [
-    ["vault.ana", "VaultAna1!!", "BOSS_VAULT_ANA", "70319001", false],
-    ["vault.ben", "VaultBen1!!", "BOSS_VAULT_BEN", "70319002", true],
-    ["vault.cal", "VaultCal1!!", "BOSS_VAULT_CAL", "70319003", true]
+    ["vault.ana", "Juno-ridge-85!", "BOSS_VAULT_ANA", "70319001", false],
+    ["vault.ben", "Koala-ridge-86!", "BOSS_VAULT_BEN", "70319002", true],
+    ["vault.cal", "Larch-ridge-87!", "BOSS_VAULT_CAL", "70319003", true]
 ]
 const RECOVERY_GROUP = "BOSS_VAULT_RECOVERY_TEST"
 const SEALED = "user-facade/authz@sealed-permissions"

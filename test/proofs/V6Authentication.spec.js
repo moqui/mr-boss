@@ -23,7 +23,7 @@ const loggedIn = (res) => res.status == 200 && res.text.replace(/\s/g, "").toLow
 
 // ProofFixtures' boss.pw.proof: its password is set again on every run.
 const PW_USER = "boss.pw.proof"
-const PW = "BossPwProof1!!"
+const PW = "Birch-ridge-52!"
 
 // Commons › Settings › Account's Change password (changePassword: the framework's update#Password for the signed-in user,
 // with the current password).

@@ -391,7 +391,7 @@ feature("Sign out everywhere ends my own keys and app passwords, after a recent 
         const userId = sys(() => {
             const partyId = call("mantle.party.PartyServices.create#Person", { firstName: "Everywhere", lastName: run }).partyId
             return call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, username, emailAddress: username + "@example.com",
-                newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }).userId
+                newPassword: "Lantern-quartz-41!", newPasswordVerify: "Lantern-quartz-41!" }).userId
         })
         sys(() => {
             call("create#moqui.security.UserLoginKey", { loginKey: "CMS_EVERYWHERE_KEY_" + run, userId, fromDate: ec.user.nowTimestamp })
@@ -407,7 +407,7 @@ feature("Sign out everywhere ends my own keys and app passwords, after a recent 
             const stale = post("Settings/Account/signOutEverywhere", {})
             const keptKey = key().thruDate == null
             const keptApp = app().revokedDate == null
-            sys(() => ec.service.sync().name("org.moqui.sso.RecentAuthServices.reauthenticate#User").parameters({ password: "moqui1!!" }).call())
+            sys(() => ec.service.sync().name("org.moqui.sso.RecentAuthServices.reauthenticate#User").parameters({ password: "Lantern-quartz-41!" }).call())
             const done = post("Settings/Account/signOutEverywhere", {})
             return { stale, keptKey, keptApp, done, keyAfter: key(), appAfter: app() }
         } finally {
