@@ -1432,23 +1432,27 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <service verb="scan" noun="Duplicates" allow-remote="false" transaction="ignore" semaphore="fail">
+    <service verb="scan" noun="Duplicates" allow-remote="false" transaction="ignore" semaphore="fail" semaphore-ignore="600">
         <description>The duplicate scan Duplicates starts (contact admins), in the background since a big directory takes longer
             than a request is let to: mantle.party.DuplicateServices.check#AllPartyDuplicates, then the parties flagged now
             checked again (the scan skips one checked in the last day), so a flag whose duplicate was merged, disabled or
             marked not a duplicate clears; one party's failure is logged and the rest go on. The user is told by a
             notification on the topic DuplicateScan when it is done or failed. One at a time: its semaphore's row says that it
-            runs (get#DuplicateScan).</description>
+            runs (get#DuplicateScan), on a lease of ten minutes that it renews as it goes, so that a scan of hours keeps it and
+            one whose server stopped soon loses it.</description>
         <actions><script><![CDATA[
             if (!ec.user.hasPermission('CONTACT_ADMIN')) {
                 ec.message.addError(ec.l10n.localize('Only contact admins review duplicates')); return }
             let failed = false
+            const semaphoreOf = 'ironstone.commons.ContactServices.scan#Duplicates'
+            const renew = ec.resource.script('component://mr-mantle/service/mantle/other/SemaphoreLease.js').renewer(semaphoreOf, 600)
             try {
-                ec.service.sync().name('mantle.party.DuplicateServices.check#AllPartyDuplicates').call()
+                ec.service.sync().name('mantle.party.DuplicateServices.check#AllPartyDuplicates').parameters({semaphoreOf: semaphoreOf, leaseSeconds: 600}).call()
                 if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                 const flagged = Array.from(ec.entity.find('mantle.party.Party').condition('hasDuplicates', 'Y')
                         .condition(ec.entity.conditionFactory.makeCondition('privateOwnerUserId', 'equals', null)).selectField('partyId').orderBy('partyId').limit(500).list())
                 for (const party of flagged) {
+                    renew()
                     ec.service.sync().name('mantle.party.DuplicateServices.find#PartyDuplicates').parameters({partyId: party.partyId}).call()
                     if (ec.message.hasError()) {
                         ec.logger.warn(`Duplicates of ${party.partyId} not checked again: ${ec.message.getErrorsString()}`)
@@ -1468,9 +1472,7 @@ along with this software (see the LICENSE.md file). If not, see
         <description>Whether a duplicate scan runs now (scan#Duplicates, whoever started it), from its semaphore's lease.</description>
         <out-parameters><parameter name="running" type="Boolean"/></out-parameters>
         <actions><script><![CDATA[
-            const name = 'ironstone.commons.ContactServices.scan#Duplicates'
-            running = ec.entity.find('moqui.server.NamedLock').condition({lockScope: 'ServiceSemaphore', lockKey: 's' + name.length + ':' + name})
-                .condition('leaseExpireDate', 'greater', ec.user.nowTimestamp).disableAuthz().count() > 0
+            running = !!ec.resource.script('component://mr-mantle/service/mantle/other/SemaphoreLease.js').held('ironstone.commons.ContactServices.scan#Duplicates')
         ]]></script></actions>
     </service>
     <service verb="mark" noun="NotDuplicate">

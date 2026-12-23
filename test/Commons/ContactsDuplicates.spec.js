@@ -176,21 +176,47 @@ feature("Not a duplicate keeps a pair out of the list (Mantle's PartyNotDuplicat
     },
 })
 
-feature("while a scan runs the page follows it and starts no second one", {
+// The lock is the row that the framework made for the scan above, so its key is the framework's. Does not prove: that the scan
+// itself hands its semaphore to Mantle's check, which only a scan of over a minute shows.
+feature("while a scan runs the page follows it and starts no second one, and its lease is renewed as the parties are checked, another run's not", {
     when() {
-        const name = "ironstone.commons.ContactServices.scan#Duplicates"
-        const lease = () => ec.entity.makeValue("moqui.server.NamedLock").setAll({ lockScope: "ServiceSemaphore", lockKey: "s" + name.length + ":" + name,
-            leaseOwner: "spec", leaseToken: "spec", claimedDate: ec.user.nowTimestamp, leaseExpireDate: new Date(Date.now() + 600000) })
-        sys(() => lease().createOrUpdate())
+        const locks = sys(() => Array.from(ec.entity.find("moqui.server.NamedLock").condition("lockScope", "ServiceSemaphore")
+            .condition("lockKey", "like", "%ContactServices.scan#Duplicates%").list()))
+        const lease = (leaseToken, seconds) => sys(() => locks[0].setAll({ leaseOwner: "spec", leaseToken, claimedDate: ec.user.nowTimestamp,
+            leaseExpireDate: new Date(Date.now() + seconds * 1000) }).update())
+        const left = () => Math.round((ec.user.timestampMillis(one("moqui.server.NamedLock", { lockScope: "ServiceSemaphore", lockKey: locks[0].lockKey })
+            .leaseExpireDate) - Date.now()) / 1000)
+        const state = () => JSON.parse(ec.screen.makeTest().rootScreen(commons).render("Contacts/ScanProgress/state", { importId: "DuplicateScan" }, "get").output)
+        lease("spec", 20)
         try {
             const page = render("apps/Commons/Contacts/Duplicates", {})
             const started = ec.screen.makeTest().rootScreen(commons).render("Contacts/Duplicates/runScan", {}, "post")
             const messages = ec.message.messages.join(" | ")
             ec.message.clearAll()
-            return { page, errors: started.errorMessages.join(" | "), messages: messages + String(started.output || "") }
-        } finally { sys(() => lease().delete()) }
+            const during = state()
+            const party = one("mantle.party.Party", { partyId: "DUP_STALE_ORG" })
+            sys(() => party.setAll({ lastDupCheckDate: null }).update())
+            const before = left()
+            sys(() => call("mantle.party.DuplicateServices.check#AllPartyDuplicates", { semaphoreOf: "ironstone.commons.ContactServices.scan#Duplicates" }))
+            const renewed = left()
+            // a run that lost its lease to a later one leaves that one's alone
+            const renew = sys(() => ec.resource.script("component://mr-mantle/service/mantle/other/SemaphoreLease.js")
+                .renewer("ironstone.commons.ContactServices.scan#Duplicates", 600))
+            lease("later", 20)
+            sys(renew)
+            const later = left()
+            return { page, errors: started.errorMessages.join(" | "), messages: messages + String(started.output || ""), locks: locks.length, during, before,
+                renewed, later }
+        } finally {
+            sys(() => locks[0].setAll({ leaseOwner: null, leaseToken: null, leaseExpireDate: null }).update())
+        }
     },
-    then({ page, errors, messages }) {
+    then({ page, errors, messages, locks, during, before, renewed, later }) {
+        locks == 1
+        during == { finished: false }
+        before <= 20
+        renewed > 500
+        later <= 20
         page.errors == ""
         page.output.includes("/Commons/Contacts/ScanProgress") && page.output.includes("topic=DuplicateScan")
         !page.output.includes("runScan")
