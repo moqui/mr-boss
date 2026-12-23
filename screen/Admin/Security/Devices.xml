@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     ADMIN_ACCESS_VIEW or ADMIN_ACCESS_MANAGE and the caller's identity scope
     itself, whatever opens the screen: another organization's display account or device is not available, and is counted,
     never named. No code, secret or hash is listed; the code is in no request or message, and in the session only until the page
-    after the redirect reads it, so a load of this page makes none (SEC-BOS-134). Another app opens
+    after the redirect takes it (template/ShownOnce.js), so a load of this page makes none (SEC-BOS-134). Another app opens
     RegisterDevice for its route group with newRouteGroupId and newParameterValue (Insights' Playlists, P11), and links one device
     with deviceId (its mount route adminDevice: People's clocking kiosk notice, impl-people follow-up 4), listed whatever its
     state. -->
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>ec.message.addMessage(registered.reason, 'warning')</script></if>
             <if condition="!ec.message.hasError() &amp;&amp; registered.applied &amp;&amp; !registered.repeated">
                 <service-call name="mantle.party.IdentityServices.reveal#SharedDeviceCode" out-map="revealed" in-map="{deviceId:registered.deviceId}"/>
-                <script>if (revealed?.applied) ec.web.sessionAttributes.deviceCodeShown = JSON.stringify({deviceName: revealed.deviceName,
+                <script>if (revealed?.applied) ec.resource.script('component://mr-boss/template/ShownOnce.js').keep('deviceCodesShown', registered.deviceId, {deviceName: revealed.deviceName,
                         registrationCode: revealed.registrationCode, codeExpireDate: Number(revealed.codeExpireDate) || null})
                     else if (revealed?.reason) ec.message.addMessage(revealed.reason, 'warning')</script>
             </if>
@@ -85,9 +85,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <!-- the registration code just made, shown this once -->
-        <set field="revealed" from="(() =&gt; { try { return JSON.parse(ec.web?.sessionAttributes?.remove('deviceCodeShown') || 'null') } catch (err) { return null } })()"/>
-        <set field="registrationCode" from="revealed?.registrationCode || null"/>
+        <!-- the registration codes just made, shown this once -->
+        <set field="codesShown" from="ec.resource.script('component://mr-boss/template/ShownOnce.js').take('deviceCodesShown')"/>
         <service-call name="mantle.party.IdentityServices.find#SharedDevices" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{text:(text || null), routeGroupId:(routeGroupId || null), facilityId:(facilityId || null),
                     deviceId:(deviceId || null), state:(state &amp;&amp; state != 'all' ? state : null),
@@ -127,7 +126,6 @@ along with this software (see the LICENSE.md file). If not, see
                 idleTimeoutMinutes: chosenGroup?.defaultIdleMinutes || 10080, lifetimeDays: chosenGroup?.defaultLifetimeDays || 365,
                 operationKey: 'device-' + ec.user.userId + '-' + Date.now()}
             parameterTitle = chosenGroup?.parameterTitle || 'Shows'
-            codeExpiresText = revealed?.codeExpireDate ? ec.l10n.format(Number(revealed.codeExpireDate), 'HH:mm') : ''
             try { devicePageUrl = (ec.web.getWebappRootUrl() || '') + '/Device' } catch (err) { devicePageUrl = '/Device' }
         ]]></script>
         <set field="filtered" from="!!(text || routeGroupId || facilityId || state || seenSinceDays || deviceId)"/>
@@ -185,16 +183,18 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
-        <section name="CodeShown" condition="registrationCode"><widgets>
+        <section-iterate name="CodesShown" list="codesShown" entry="revealed">
+            <actions><set field="codeExpiresText" from="revealed.codeExpireDate ? ec.l10n.format(Number(revealed.codeExpireDate), 'HH:mm') : ''"/></actions>
+            <widgets>
             <container-box type="warning"><box-header title="Registration code for ${revealed.deviceName}"/><box-body>
                 <label type="p" text="On the device, open ${devicePageUrl} and enter this code before ${codeExpiresText}. It works once and is shown only now: to get another, revoke the device and register it again."/>
                 <section name="CodeKept" ai-opt-out="true"><widgets><render-mode>
-                    <text type="qvt"><![CDATA[<q-input class="m-device-code" readonly outlined dense model-value="${WebUtilities.encodeHtml(registrationCode)}" aria-label="Registration code" input-class="text-h6" style="max-width: 24em"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="Copy the code" @click="$q.copyToClipboard ? $q.copyToClipboard('${WebUtilities.encodeHtmlJsSafe(registrationCode)}') : navigator.clipboard.writeText('${WebUtilities.encodeHtmlJsSafe(registrationCode)}')"></q-btn></template></q-input>]]></text>
-                    <text type="html"><![CDATA[<p><strong>${WebUtilities.encodeHtml(registrationCode)}</strong></p>]]></text>
-                    <text type="tui">${JSON.stringify({t: 'text', text: registrationCode})}</text>
+                    <text type="qvt"><![CDATA[<q-input class="m-device-code" readonly outlined dense model-value="${WebUtilities.encodeHtml(revealed.registrationCode)}" aria-label="Registration code" input-class="text-h6" style="max-width: 24em"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="Copy the code" @click="$q.copyToClipboard ? $q.copyToClipboard('${WebUtilities.encodeHtmlJsSafe(revealed.registrationCode)}') : navigator.clipboard.writeText('${WebUtilities.encodeHtmlJsSafe(revealed.registrationCode)}')"></q-btn></template></q-input>]]></text>
+                    <text type="html"><![CDATA[<p><strong>${WebUtilities.encodeHtml(revealed.registrationCode)}</strong></p>]]></text>
+                    <text type="tui">${JSON.stringify({t: 'text', text: revealed.registrationCode})}</text>
                 </render-mode></widgets></section>
             </box-body></container-box>
-        </widgets></section>
+        </widgets></section-iterate>
 
         <label type="p" style="text-negative" condition="!available" text="Devices are not available to you."/>
         <section name="DeviceSection" condition="available"><widgets>

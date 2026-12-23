@@ -55,7 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; invited.applied &amp;&amp; invited.linkPending">
                 <service-call name="mantle.party.IdentityServices.reveal#InvitationLink" out-map="revealed"
                         in-map="{invitationId:invited.invitationId, baseUrl:baseUrl}"/>
-                <script>if (revealed?.applied) ec.web.sessionAttributes.invitationLinkShown = JSON.stringify({emailAddress: revealed.emailAddress, acceptUrl: revealed.acceptUrl})
+                <script>if (revealed?.applied) ec.resource.script('component://mr-boss/template/ShownOnce.js').keep('invitationLinksShown', invited.invitationId,
+                            {emailAddress: revealed.emailAddress, acceptUrl: revealed.acceptUrl})
                     else if (revealed?.reason) ec.message.addMessage(revealed.reason, 'warning')</script>
             </if>
         </actions>

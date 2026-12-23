@@ -18,8 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     InvitationList shows each one's person, organization, access, state, expiry and sends, with Resend and Revoke
     (resend#Invitation, revoke#Invitation at the row's revision, ADMIN_IDENTITY_MANAGE, each confirmed). Invite users opens
     InviteStaff. When the instance cannot send mail, the POST of an invitation or a resend also makes the acceptance link
-    (reveal#InvitationLink, audited), and this page shows it once after the redirect (a session attribute, removed as it is
-    read), as text with a copy button, not a link: a load of this page makes nothing (SEC-BOS-134). Bulk invite is Data import's (P15). -->
+    (reveal#InvitationLink, audited), and this page shows it once after the redirect (template/ShownOnce.js), as
+    text with a copy button, not a link: a load of this page makes nothing (SEC-BOS-134). Bulk invite is Data import's (P15). -->
 <!-- hemp: mr-boss:outline/StaffInvitations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invitations" menu-image="sym_o_forward_to_inbox" menu-image-type="icon">
@@ -50,7 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; resent.applied &amp;&amp; resent.linkPending">
                 <service-call name="mantle.party.IdentityServices.reveal#InvitationLink" out-map="revealed"
                         in-map="{invitationId:invitationId, baseUrl:baseUrl}"/>
-                <script>if (revealed?.applied) ec.web.sessionAttributes.invitationLinkShown = JSON.stringify({emailAddress: revealed.emailAddress, acceptUrl: revealed.acceptUrl})
+                <script>if (revealed?.applied) ec.resource.script('component://mr-boss/template/ShownOnce.js').keep('invitationLinksShown', invitationId,
+                            {emailAddress: revealed.emailAddress, acceptUrl: revealed.acceptUrl})
                     else if (revealed?.reason) ec.message.addMessage(revealed.reason, 'warning')</script>
             </if>
         </actions>
@@ -70,9 +71,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <!-- the acceptance link just made (no mail server), shown this once -->
-        <set field="revealed" from="(() =&gt; { try { return JSON.parse(ec.web?.sessionAttributes?.remove('invitationLinkShown') || 'null') } catch (err) { return null } })()"/>
-        <set field="acceptUrl" from="revealed?.acceptUrl || null"/>
+        <!-- the acceptance links just made (no mail server), shown this once -->
+        <set field="linksShown" from="ec.resource.script('component://mr-boss/template/ShownOnce.js').take('invitationLinksShown')"/>
         <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it, F129) -->
         <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.party.IdentityServices.find#Invitations', {text:(text || null), organizationPartyId:(organizationPartyId || null), state:(state || null),
                     pageIndex:(pageIndex || 0), pageSize:50}, ec.l10n.localize('Invitations are not available to you.'))"/>
@@ -107,16 +107,16 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
-        <section name="LinkShown" condition="acceptUrl"><widgets>
+        <section-iterate name="LinksShown" list="linksShown" entry="revealed"><widgets>
             <container-box type="warning"><box-header title="Acceptance link for ${revealed.emailAddress}"/><box-body>
                 <label type="p" text="This instance has no mail server, so the invitation was not emailed. Copy this link and pass it to ${revealed.emailAddress} yourself. It is shown only now: resend the invitation for a new one."/>
                 <section name="LinkKept" ai-opt-out="true"><widgets><render-mode>
-                    <text type="qvt"><![CDATA[<q-input class="m-invitation-link" readonly outlined dense model-value="${WebUtilities.encodeHtml(acceptUrl)}" aria-label="Acceptance link"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="Copy the link" @click="$event.currentTarget.ownerDocument.defaultView.navigator.clipboard.writeText('${WebUtilities.encodeHtmlJsSafe(acceptUrl)}').then(() => $q.notify({message: 'Copied', type: 'positive', timeout: 1200}))"><q-tooltip>Copy</q-tooltip></q-btn></template></q-input>]]></text>
-                    <text type="html"><![CDATA[<p>${WebUtilities.encodeHtml(acceptUrl)}</p>]]></text>
-                    <text type="tui">${JSON.stringify({t: 'text', text: acceptUrl})}</text>
+                    <text type="qvt"><![CDATA[<q-input class="m-invitation-link" readonly outlined dense model-value="${WebUtilities.encodeHtml(revealed.acceptUrl)}" aria-label="Acceptance link"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="Copy the link" @click="$event.currentTarget.ownerDocument.defaultView.navigator.clipboard.writeText('${WebUtilities.encodeHtmlJsSafe(revealed.acceptUrl)}').then(() => $q.notify({message: 'Copied', type: 'positive', timeout: 1200}))"><q-tooltip>Copy</q-tooltip></q-btn></template></q-input>]]></text>
+                    <text type="html"><![CDATA[<p>${WebUtilities.encodeHtml(revealed.acceptUrl)}</p>]]></text>
+                    <text type="tui">${JSON.stringify({t: 'text', text: revealed.acceptUrl})}</text>
                 </render-mode></widgets></section>
             </box-body></container-box>
-        </widgets></section>
+        </widgets></section-iterate>
 
         <!-- hemp: mr-boss:outline/StaffInvitations#emkbv -->
         <form-single name="InvitationFind" transition="." map="findValues">
