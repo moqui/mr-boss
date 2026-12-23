@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml"/>
     <link type="code" file="template/PurchasingSupplierApproval.xml"/>
     <link type="code" file="template/PurchasingSupplierPortal.xml"/>
+    <link type="code" file="template/OutsideContacts.xml"/>
     <section id="su6bf" title="Head">
         <element id="e6n33" kind="label" label="Supplier">
             <shows>its name, contacts, addresses and roles, and why nothing may be bought from it if that is so</shows>

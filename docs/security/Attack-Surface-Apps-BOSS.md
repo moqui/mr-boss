@@ -555,6 +555,14 @@ bound to Billing, the organization and the customer for the address given, for 1
 customer's contact grant, no user group. Its link is shown once, in an `ai-opt-out` section on the page after the redirect,
 never in a message (Big-Reviews1 6.11).
 
+**Ending a contact's access.** Customer360, Supplier360 and Customer Service's ContactDetail show Outside access
+(`template/OutsideContacts.xml`): the contacts who redeemed an invitation for that customer or supplier, of the apps and
+organizations the user may invite to (`find#Contacts`), and End access (`end#Contact`), which asks the invitation's permission
+in the organization. Ending it ends the links the contact made to those records and revokes an invitation of the contact's not
+used yet; the other contacts and the organization's own links stay. A contact, employee or representative relationship to the
+customer or supplier that ends (entity ECA `ContactEndsAccess`) ends the access of that person, found by their account or by one
+of their email addresses, at the same time.
+
 ## Products
 
 `mr-boss/screen/Products.xml` is the root: `BOSS_PRODUCTS` holds an ALLOW with `MANTLE_USER_ORG` and `MANTLE_PRIVATE_CONTACT`, and `ADMIN` and `BOSS_PRODUCTS_ADMIN` an ALWAYS with `MANTLE_ACTIVE_ORG` (`BossSetupData01GroupsAndLaunchers.xml:285-291`); the service group `BOSS_PRODUCTS_SERVICES` gives the launcher an ALLOW with the same two sets (`BossSetupData01GroupsAndLaunchers.xml:294-312`, [Row isolation](#row-isolation)). Prices (`BossSetupData01GroupsAndLaunchers.xml:312-349`), SupplierPrices (`BossSetupData01GroupsAndLaunchers.xml:350-366`), Settings (`BossSetupData01GroupsAndLaunchers.xml:367-374`), PriceLists and PriceExplain (`BossSetupData03CommonsAndPermissions.xml:246-248`), the cost screens (`BossSetupData03CommonsAndPermissions.xml:299-304`) and BulkPrice (`BossSetupData03CommonsAndPermissions.xml:221`) deny the launcher and open to the role groups, whose permissions are `PRICE_VIEW`, `PRICE_EDIT`, `SUPPLIER_PRICE_VIEW`, `SUPPLIER_PRICE_EDIT`, `PRODUCT_COST_VIEW`, `PRODUCT_COST_ESTIMATE`, `PRODUCT_COST_APPROVE` and `PRODUCT_CATALOG_ADMIN` (`BossSetupData03CommonsAndPermissions.xml:348-366`); each of those ALWAYS rows carries the root's filter sets. `mantle.product.ProductServices.get#CatalogOwnerScope` (`ProductServices.xml:204-209`) gives the caller's own organizations and `_NA_`, from their memberships, so every catalog reader reads a shared product and only a system administrator writes one (`ironstone/products/CatalogServices.xml:99-115`, `mantle/product/CatalogPolicy.js:30-37`); product writes keep the owner in the user's organizations and refuse an owner change (`CatalogRecords.js:66-75`). `appRoot` is set in always-actions (`Products.xml:20`) and a screen parameter takes the context value first.

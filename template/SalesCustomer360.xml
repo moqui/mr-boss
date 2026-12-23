@@ -63,6 +63,11 @@ along with this software (see the LICENSE.md file). If not, see
                                             <section-include name="SalesInviteSection" location="component://mr-boss/template/SalesInvite.xml"/>
                                         </widgets>
                                     </section>
+                                    <!-- the contacts who see the record on the public pages, and End access (template/OutsideContacts.xml) -->
+                                    <section name="SalesOutsideContacts">
+                                        <actions><set field="outsideContactsFor" from="{outsidePartyId: customerPartyId}"/></actions>
+                                        <widgets><section-include name="OutsideContacts" location="component://mr-boss/template/OutsideContacts.xml"/></widgets>
+                                    </section>
                                     <!-- View map (design-crosscut §3.32): the app's LocalMap with Mantle's party adapter, the
                                         customer's own point else its first readable address; Choose location only to the adapter's
                                         editors.
