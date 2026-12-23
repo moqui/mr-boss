@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                 not found</response>
             <link type="designs" ref="story/RunWarehouse#ahphk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Home.xml#ScanOrPack"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Home.xml#lookup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Home.xml#lookup:post"/>
         </element>
         <element id="esf6e" kind="label" label="Stock at the facility">
             <shows>products in stock, stock lines on hold and stock lines in quarantine, and the way to the

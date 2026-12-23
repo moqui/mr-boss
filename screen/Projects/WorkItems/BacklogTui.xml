@@ -26,11 +26,11 @@ along with this software (see the LICENSE.md file). If not, see
 
     <parameter name="rootWorkEffortId"/>
 
-    <transition name="workItemDetail"><default-response url="../WorkItemDetail"/></transition>
-    <transition name="sprintDetail"><default-response url="../SprintDetail"/></transition>
+    <transition name="workItemDetail" method="get"><default-response url="../WorkItemDetail"/></transition>
+    <transition name="sprintDetail" method="get"><default-response url="../SprintDetail"/></transition>
     <!-- Move: the items to the backlog (no sprint) or a sprint, at the top, the bottom or after an item of that list -->
     <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
-    <transition name="move">
+    <transition name="move" method="post">
         <actions><script><![CDATA[
             const ids = (workEffortIds == null ? [] : typeof workEffortIds === 'string' ? workEffortIds.split(',') : Array.from(workEffortIds)).map((id) => String(id).trim()).filter((id) => id)
             const sprint = sprintWorkEffortId && sprintWorkEffortId !== 'BACKLOG' ? sprintWorkEffortId : null
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../Backlog"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/Backlog#e7skt -->
-    <transition name="saveSprint">
+    <transition name="saveSprint" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.save#Sprint').parameters({rootWorkEffortId: rootWorkEffortId || null,
                 workEffortName: workEffortName || null, description: description || null, startDay: startDay || null, endDay: endDay || null,
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../Backlog"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/Backlog#ei25z -->
-    <transition name="startSprint">
+    <transition name="startSprint" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.start#Sprint').parameters({workEffortId: sprintWorkEffortId || '',
                 description: description || null, startDay: startDay || null, endDay: endDay || null}).call() || {}
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../Backlog"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/Backlog#ei25z -->
-    <transition name="completeSprint">
+    <transition name="completeSprint" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.complete#Sprint').parameters({workEffortId: sprintWorkEffortId || '',
                 carryTo: carryTo || 'next', newSprintName: newSprintName || null}).call() || {}
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../Backlog"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/Backlog#ewuf5 -->
-    <transition name="turnOnSprints">
+    <transition name="turnOnSprints" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.turnOn#Sprints').parameters({rootWorkEffortId: rootWorkEffortId || ''}).call() || {}
             if (!ec.message.hasError() && out.message) ec.message.addMessage(out.message, 'success')

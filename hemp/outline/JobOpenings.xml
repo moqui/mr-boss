@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HirePeople#a6i6z"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Openings.xml#NewOpening"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Openings.xml#EditOpening"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Openings.xml#storeOpening:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Openings.xml#storeOpening:post"/>
             <field id="f4mbp" label="Mail tag">
                 <description>a word in the address applications are mailed to, so they arrive at this
                     opening</description>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eu9p0" kind="button" label="Open, Close">
             <response>its positions are checked again when it opens; closing keeps the applications</response>
             <link type="designs" ref="mr-mantle:story/HirePeople#a6i6z"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Openings.xml#storeOpening:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Openings.xml#storeOpening:post"/>
         </element>
     </section>
 </screen-outline>

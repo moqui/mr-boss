@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a drag: only an event of the campaign calendar (check#CalendarEvent), as Commons Calendar moves it; a send or any other item is
         refused -->
     <!-- hemp: mr-boss:outline/CampaignCalendar#ekgqe -->
-    <transition name="moveEvent">
+    <transition name="moveEvent" method="post">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.marketing.move({workEffortId, instanceStart, scope, start, end, allDay, notify, allowConflicts})
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CampaignCalendar#ebg3j -->
-    <transition name="cancelEvent">
+    <transition name="cancelEvent" method="post">
         <actions><script><![CDATA[
             const id = workEffortId || ''
             ec.service.sync().name('mantle.marketing.MarketingWorkspaceServices.check#CalendarEvent').parameters({workEffortId: id}).call()
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CampaignCalendar#ebg3j -->
-    <transition name="respond">
+    <transition name="respond" method="post">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.marketing.respond({workEffortId, response, message})

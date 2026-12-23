@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/PurchaseRequests#ee3zz -->
-    <transition name="createRequest">
+    <transition name="createRequest" method="post">
         <actions>
             <service-call name="mantle.request.RequestServices.create#PurchaseRequest" out-map="created"
                     in-map="{organizationPartyId:organizationPartyId, requestName:requestName, facilityId:(facilityId || null),
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the selected requests to RequestSourcing (a transition with an action, so the row selection posts its ids) -->
     <!-- hemp: mr-boss:outline/PurchaseRequests#ei1ua -->
-    <transition name="sourceRequests">
+    <transition name="sourceRequests" method="post">
         <actions>
             <set field="requestIds" from="(Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(','))
                     .filter((id) =&gt; id).join(',')"/>

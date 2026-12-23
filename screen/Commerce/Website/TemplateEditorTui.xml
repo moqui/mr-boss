@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="themeId" required="true"/>
     <parameter name="path"/>
     <!-- hemp: mr-boss:outline/ThemeSource#ef1h3 -->
-    <transition name="saveFile">
+    <transition name="saveFile" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#ThemeFile" out-map="saved"
                     in-map="{themeId:themeId, expectedRevision:expectedRevision, path:path, text:fileText, baseDigest:(baseDigest || null),
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ThemeSource#es5k7 -->
-    <transition name="fileOperation">
+    <transition name="fileOperation" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.change#ThemeFile" out-map="changed"
                     in-map="{themeId:themeId, expectedRevision:expectedRevision, operation:operation, path:operationPath, toPath:(toPath || null),

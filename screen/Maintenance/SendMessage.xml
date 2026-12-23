@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <!-- the people and mailboxes the user may message (Comms' internal recipients) -->
     <!-- hemp: mr-boss:outline/MaintenanceAnswers#e0gut -->
-    <transition name="recipients" read-only="true">
+    <transition name="recipients" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.comms.ComposeServices.search#Recipients" in-map="{term:term, mode:'internal'}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found?.optionList || []).map(option =&gt; ({value: option.value, label: option.label})))</script>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/MaintenanceAnswers#e0gut -->
-    <transition name="sendMessage">
+    <transition name="sendMessage" method="post">
         <actions>
             <script><![CDATA[
                 const words = String(messageText || '').trim()

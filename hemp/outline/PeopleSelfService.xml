@@ -68,14 +68,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyEmployments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyLetters"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyPayslips"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleSelfService.xml#myLetter:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleSelfService.xml#myLetter:get"/>
         </element>
         <element id="elsen" kind="form" label="My clocking badge">
             <interaction>a PIN of their own set or changed, with the old one</interaction>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#SetMyPin"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyBadges"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleSelfService.xml#setMyPin:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleSelfService.xml#setMyPin:post"/>
         </element>
         <element id="eakeu" kind="form" label="Emergency contacts">
             <link type="designs" ref="mr-mantle:story/EmployPeople#ac2dg"/>

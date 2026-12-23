@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="EditAllocation" location="component://mr-boss/screen/Projects/Resources/Allocations/EditAllocation.xml" menu-include="false"/>
     </subscreens>
 
-    <transition name="planner"><default-response url="../TeamPlanner"/></transition>
+    <transition name="planner" method="get"><default-response url="../TeamPlanner"/></transition>
 
     <actions><script><![CDATA[
         if (!personFound) return

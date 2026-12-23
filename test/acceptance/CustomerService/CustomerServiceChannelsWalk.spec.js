@@ -401,8 +401,8 @@ feature(
                     partyId,
                     username: "cscw.member",
                     emailAddress: "rae.cscw@example.test",
-                    newPassword: "moqui1!!",
-                    newPasswordVerify: "moqui1!!"
+                    newPassword: "Lantern-quartz-41!",
+                    newPasswordVerify: "Lantern-quartz-41!"
                 })
                 const at = Date.now()
                 invoke("create#mantle.public.PublicSiteParty", {
@@ -441,7 +441,7 @@ feature(
                 }
                 return partyId
             })
-            login("cscw.member", "moqui1!!")
+            login("cscw.member", "Lantern-quartz-41!")
             const rootId = forum(F + "publish#Post", {
                 siteId: site,
                 contactListId: categoryId,
@@ -492,7 +492,7 @@ feature(
                 operationId: "cscw-" + requestId
             })
             // the topic as its member reads it
-            login("cscw.member", "moqui1!!")
+            login("cscw.member", "Lantern-quartz-41!")
             const posts = forum(F + "get#Posts", {siteId: site, rootCommEventId: rootId}).postList
             login("john.doe")
             return {

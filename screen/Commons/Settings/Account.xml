@@ -35,13 +35,13 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
 
     <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->
-    <transition name="createAccessToken">
+    <transition name="createAccessToken" method="post">
         <service-call name="org.moqui.impl.UserServices.create#UserAccessToken" out-map="tokenOut" in-map="{description:description, expireDays:expireDays}"/>
         <actions><script>ec.web.sessionAttributes.newAccessToken = tokenOut.accessToken ?? ''</script></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->
-    <transition name="revokeAccessToken">
+    <transition name="revokeAccessToken" method="post">
         <service-call name="org.moqui.impl.UserServices.revoke#UserAccessToken" in-map="{loginKey:loginKey}"/>
         <actions><message type="success">Access token revoked</message></actions>
         <default-response url="."/><error-response url="."/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- sign out of another session of mine (impl-admin P4, F17): the framework ends it on every server, never the current one;
         after a sign-in or confirmation in the last five minutes, as signOutEverywhere below -->
     <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
-    <transition name="signOutSession">
+    <transition name="signOutSession" method="post">
         <actions>
             <service-call name="org.moqui.sso.RecentAuthServices.require#RecentAuth"/>
             <if condition="ec.message.hasError()"><return/></if>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         the login and device keys and the app passwords, after a sign-in or confirmation in the last five minutes
         (org.moqui.admin.IdentityServices.revoke#OwnAccess; its reauthRequired answer asks the browser to confirm) -->
     <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
-    <transition name="signOutEverywhere">
+    <transition name="signOutEverywhere" method="post">
         <service-call name="org.moqui.admin.IdentityServices.revoke#OwnAccess" out-map="ownOut"/>
         <actions><if condition="!ec.message.hasError() &amp;&amp; !ownOut.reasonCode">
             <script>ec.message.addMessage('Signed out everywhere; your keys and app passwords are ended', 'success')</script>
@@ -73,20 +73,20 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the desktop and mobile apps signed in with a key of their own (plans/archive/Mobile-Desktop.md in mr-moqui) -->
     <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
-    <transition name="revokeDevice">
+    <transition name="revokeDevice" method="post">
         <service-call name="org.moqui.impl.UserServices.revoke#UserDeviceKey" in-map="{loginKey:loginKey}"/>
         <actions><message type="success">The device is signed out</message></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
-    <transition name="updateAccount">
+    <transition name="updateAccount" method="post">
         <service-call name="mantle.party.PartyServices.update#Account" in-map="{userId:ec.user.userId, partyId:ec.user.userAccount?.partyId,
                 firstName:firstName, lastName:lastName, emailAddress:emailAddress, locale:locale, timeZone:timeZone}"/>
         <actions><message type="success">Account saved</message></actions>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
-    <transition name="storeContactInfo">
+    <transition name="storeContactInfo" method="post">
         <service-call name="mantle.party.ContactServices.store#PartyContactInfo" in-map="{partyId:ec.user.userAccount?.partyId,
                 telecomContactMechId:telecomContactMechId, telecomContactMechPurposeId:'PhonePrimary',
                 countryCode:countryCode, areaCode:areaCode, contactNumber:contactNumber,
@@ -97,13 +97,13 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the photo: a new one takes the place of the one before; remove leaves the initials -->
     <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
-    <transition name="uploadPhoto">
+    <transition name="uploadPhoto" method="post">
         <service-call name="ironstone.commons.CommonsServices.upload#MyPhoto" in-map="{contentFile:contentFile}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Photo saved</message></if></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
-    <transition name="removePhoto">
+    <transition name="removePhoto" method="post">
         <service-call name="ironstone.commons.CommonsServices.remove#MyPhoto" out-map="removeOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Photo removed</message></if></actions>
         <default-response url="."/><error-response url="."/>
@@ -128,43 +128,43 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <transition name="getCountryStates" read-only="true">
+    <transition name="getCountryStates" method="get" read-only="true">
         <service-call name="org.moqui.impl.BasicServices.get#GeoRegionsForDropDown" in-map="{geoId:countryGeoId, term:term}"
                 web-send-json-response="resultList"/>
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnAccount#ehlzy -->
-    <transition name="changePassword">
+    <transition name="changePassword" method="post">
         <service-call name="org.moqui.impl.UserServices.update#Password" in-map="{userId:ec.user.userId, oldPassword:oldPassword,
                 newPassword:newPassword, newPasswordVerify:newPasswordVerify, code:code, endCredentials:endCredentials == 'true'}"/>
         <default-response url="."/><error-response url="."/>
     </transition>
 
     <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
-    <transition name="createUserAuthcFactorTotp"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorTotp"
+    <transition name="createUserAuthcFactorTotp" method="post"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorTotp"
             in-map="{userId:ec.user.userId, thruDate:thruDate}"/>
         <default-response url="."/></transition>
     <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
-    <transition name="createUserAuthcFactorSingleUse">
+    <transition name="createUserAuthcFactorSingleUse" method="post">
         <service-call name="org.moqui.impl.UserServices.create#SingleUseAuthcCodes" in-map="{userId:ec.user.userId, thruDate:thruDate,
                 numberOfCodes:numberOfCodes}" out-map="codesOut"/>
         <actions><!-- session attributes are text: keep the list as JSON -->
             <script>ec.web.sessionAttributes.singleUseCodes = JSON.stringify(codesOut.singleUseCodes || [])</script></actions>
         <default-response url="."/></transition>
     <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
-    <transition name="createUserAuthcFactorEmail"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorEmail"
+    <transition name="createUserAuthcFactorEmail" method="post"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorEmail"
             in-map="{userId:ec.user.userId, thruDate:thruDate, factorOption:factorOption}"/>
         <default-response url="."/></transition>
     <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
-    <transition name="createUserAuthcFactorSms"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorSms"
+    <transition name="createUserAuthcFactorSms" method="post"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorSms"
             in-map="{userId:ec.user.userId, thruDate:thruDate, factorOption:factorOption}"/>
         <default-response url="."/></transition>
     <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
-    <transition name="removeFactor"><service-call name="org.moqui.impl.UserServices.invalidate#UserAuthcFactorEntry"
+    <transition name="removeFactor" method="post"><service-call name="org.moqui.impl.UserServices.invalidate#UserAuthcFactorEntry"
             in-map="{userId:ec.user.userId, factorId:factorId}"/>
         <default-response url="."/></transition>
     <!-- hemp: mr-boss:outline/OwnAccount#ehlzy -->
-    <transition name="sendOtp">
+    <transition name="sendOtp" method="post">
         <service-call name="org.moqui.impl.UserServices.send#ExternalAuthcCode" in-map="{factorId:factorId}"/>
         <default-response url="."/>
     </transition>
@@ -244,9 +244,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="localeStringList" from="[]"/>
         <iterate list="ec.l10n.getAvailableLocales()" entry="lcl"><script>localeStringList.push({locale: lcl.locale, name: lcl.name})</script></iterate>
         <order-map-list list="localeStringList"><order-by field-name="name"/></order-map-list>
-        <!-- a factor by text is offered only when the system has a number to text from -->
+        <!-- a factor by text is offered only when the system has a number to text from and its policy takes phones -->
         <service-call name="org.moqui.SmsServices.check#SystemSender" out-map="smsSender"/>
-        <set field="isSmsActive" from="!!smsSender?.available"/>
+        <set field="isSmsActive" from="!!smsSender?.available &amp;&amp; ec.user.loginRules.phoneCodes"/>
     </actions>
 
     <widgets>
@@ -359,13 +359,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="AddTotpDialog" button-text="Authenticator app" icon="sym_o_qr_code_2" width="480" title="Add an authenticator app">
                         <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorTotp" transition="createUserAuthcFactorTotp">
-                            <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
+                            <field name="thruDate"><default-field title="Valid until (empty: no end)"><date-time/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
                     <container-dialog id="AddEmailFactorDialog" button-text="Email" icon="sym_o_mail" width="480" title="Add an email factor">
                         <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorEmail" transition="createUserAuthcFactorEmail">
-                            <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
+                            <field name="thruDate"><default-field title="Valid until (empty: no end)"><date-time/></default-field></field>
                             <field name="factorOption" from="ec.user.userAccount?.emailAddress"><default-field title="Email"><text-line size="30"/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
@@ -374,7 +374,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="text-caption m-muted" text="A text message can be redirected to another phone (a SIM swap, a forwarded number). An authenticator app is safer."/>
                         <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorSms" transition="createUserAuthcFactorSms">
-                            <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
+                            <field name="thruDate"><default-field title="Valid until (empty: no end)"><date-time/></default-field></field>
                             <field name="factorOption"><default-field title="Phone"><text-line size="15"/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>

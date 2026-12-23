@@ -31,10 +31,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="skillTypeEnumId"/>
     <parameter name="teamPartyId"/>
 
-    <transition name="allocations"><default-response url="../Allocations"/></transition>
+    <transition name="allocations" method="get"><default-response url="../Allocations"/></transition>
     <!-- Move and Decide (as TeamPlanner.xml's moveAllocation and decideAllocation); the planner again on the same find -->
     <!-- hemp: mr-boss:outline/TeamPlanner#ecege -->
-    <transition name="moveAllocation">
+    <transition name="moveAllocation" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ResourceServices.move#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
                 shiftDays: shiftDays ? Number(shiftDays) : null, fromDate: shiftDays ? null : (allocFromDate || null), thruDate: shiftDays ? null : (allocThruDate || null)}).call() || {}
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="roleTypeId"/><parameter name="skillTypeEnumId"/><parameter name="teamPartyId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
-    <transition name="decideAllocation">
+    <transition name="decideAllocation" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
                 action: action || '', reason: reason || null}).call() || {}

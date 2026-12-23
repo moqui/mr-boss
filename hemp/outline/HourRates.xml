@@ -26,8 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#RateList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#EditRate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#saveRate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#endRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#saveRate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#endRate:post"/>
         </element>
         <element id="esn3h" kind="form" label="New rate">
             <interaction>for whom, for what, from which day and the amount</interaction>
@@ -36,15 +36,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#NewRate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#saveRate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#people:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#saveRate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#people:get"/>
         </element>
         <element id="eynpb" kind="form" label="Which rate">
             <shows>the rates that apply then, and why these</shows>
             <interaction>a person, a project or work item, the kind of work and a day</interaction>
             <link type="designs" ref="story/FollowProjects#ay1gr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#WhichRate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#whichRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#whichRate:get"/>
         </element>
     </section>
 </screen-outline>

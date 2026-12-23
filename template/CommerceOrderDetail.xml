@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     hold and cancel stay the owners' screens'. -->
 <!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/StoreOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="commerceReorder">
+    <transition name="commerceReorder" method="post">
         <actions>
             <service-call name="mantle.order.StoreOperationsServices.reorder#StoreOrder" in-map="{orderId:orderId, orderRevision:(orderRevision || null), operationKey:(operationKey || null)}" out-map="reordered"/>
             <if condition="!ec.message.hasError()">

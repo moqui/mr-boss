@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderSendEstimateForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderProjects"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderMilestoneShares"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderDetail.xml#sendEstimate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderDetail.xml#sendEstimate:post"/>
         </element>
     </section>
 </screen-outline>

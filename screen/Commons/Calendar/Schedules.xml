@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RoomsAndEquipment#ehsb9 -->
-    <transition name="bookSlot">
+    <transition name="bookSlot" method="post">
         <actions><script><![CDATA[
             // a resource as type and id, or as its key (room|id); the time as start and end, or a day with from and to
             const key = String(resource || '')
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RoomsAndEquipment#emdju -->
-    <transition name="cancelBooking">
+    <transition name="cancelBooking" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.ScheduleServices.cancel#MyBooking').parameters({workEffortId: workEffortId || '',
                 resourceType: resourceType || '', resourceId: resourceId || '', workEffortAssetAssignId: workEffortAssetAssignId || null}).call()

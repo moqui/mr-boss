@@ -29,9 +29,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
 
     <!-- hemp: mr-boss:outline/Repositories#e0tco -->
-    <transition name="repositoryDetail"><default-response url="../RepositoryDetail"/></transition>
+    <transition name="repositoryDetail" method="get"><default-response url="../RepositoryDetail"/></transition>
     <!-- hemp: mr-boss:outline/Repositories#evh5s -->
-    <transition name="createRepository">
+    <transition name="createRepository" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.create#Repository" out-map="createOut" in-map="{workEffortId:workEffortId, repositoryId:repositoryId,
                     description:description, repositoryKind:repositoryKind, contentRepository:(contentRepository || 'N'), importUrl:importUrl}"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Repositories#e5ggd -->
-    <transition name="linkRepository">
+    <transition name="linkRepository" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#Repository" out-map="linkOut" in-map="{repositoryId:repositoryId, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Repositories#eyu1c -->
-    <transition name="createMirror">
+    <transition name="createMirror" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.create#Mirror" out-map="mirrorOut" in-map="{repositoryId:repositoryId, remoteUrl:remoteUrl, description:description,
                     username:username, accessToken:accessToken, fetchIntervalMinutes:fetchIntervalMinutes, workEffortId:workEffortId}"/>

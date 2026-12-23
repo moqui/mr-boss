@@ -34,18 +34,18 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#Account"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#ContactInfo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#PhotoUpload"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#updateAccount:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#storeContactInfo:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#uploadPhoto:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#removePhoto:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#updateAccount:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#storeContactInfo:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#uploadPhoto:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#removePhoto:post"/>
         </element>
         <element id="ehlzy" kind="form" label="Password">
             <interaction>the current and the new one, with a code if the account has a second factor; a choice to
                 end the account's keys, app passwords and connected AI clients too</interaction>
             <link type="designs" ref="framework:story/SignIn#aqbd3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#ChangePassword"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#changePassword:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#sendOtp:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#changePassword:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#sendOtp:post"/>
         </element>
         <element id="eu85w" kind="table" label="Two-factor sign-in">
             <interaction>an authenticator app, a code by mail or text, or codes for a single use, added, proven or
@@ -56,28 +56,28 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#CreateUserAuthcFactorEmail"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#CreateUserAuthcFactorSms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#CreateUserAuthcFactorSingleUse"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorTotp:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorEmail:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorSms:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorSingleUse:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#removeFactor:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorTotp:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorEmail:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorSms:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorSingleUse:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#removeFactor:post"/>
         </element>
         <element id="eea5b" kind="table" label="Git access">
             <response>a token is shown once and opens repositories only</response>
             <link type="designs" ref="framework:story/SignIn#aph84"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#AccountAccessToken"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#AccountAccessTokens"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createAccessToken:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#revokeAccessToken:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createAccessToken:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#revokeAccessToken:post"/>
         </element>
         <element id="e7t9i" kind="table" label="Where you are signed in, Apps and devices">
             <interaction>one signed out, or all of them with every key and app password</interaction>
             <link type="designs" ref="framework:story/SignIn#anb06"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#Sessions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#Devices"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#signOutSession:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#signOutEverywhere:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#revokeDevice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#signOutSession:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#signOutEverywhere:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#revokeDevice:post"/>
         </element>
     </section>
 </screen-outline>

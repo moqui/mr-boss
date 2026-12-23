@@ -66,8 +66,9 @@ or Running (a timer).
 - Selected entries take **Move** (to another work item), **Work type**, **Billable**, **Not billable**, **Update
   rates** (those who manage money) and **Delete**. Each entry changes on its own; invoiced entries stay, and those of
   submitted weeks change only in billable and rates.
-- **Import** reads a time entries CSV in three steps (Source, Preview, Import). Each row goes in on its own; a row on
-  a submitted week, or naming a person or item not found, fails and is named. A file imported again adds nothing.
+- **Import** reads a time entries CSV (at most 5,000 rows and 10 MB) in three steps (Source, Preview, Import). Each row
+  goes in on its own; a row on a submitted week, or naming a person or item not found, fails and is named. A file
+  imported again adds nothing.
 - **Print** gives the found entries as a team timesheet: by day, with the hours by person and lines to sign.
 
 A project's Time tab is this list with the project fixed, with its hours by person, work item and work type above.

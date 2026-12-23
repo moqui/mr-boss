@@ -71,8 +71,8 @@ along with this software (see the LICENSE.md file). If not, see
                 technician</response>
             <link type="designs" ref="story/DispatchMaintenance#acgxc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#VideoCallForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#addVideoCall:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#videoAttendees:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#addVideoCall:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#videoAttendees:get"/>
         </element>
         <element id="eqgcf" kind="link" label="Print work order, Add to calendar">
             <shows>the work with its steps, what is to be recorded at each and room to sign, and a code that opens
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/DispatchMaintenance#adoeu"/>
             <link type="designs" ref="story/WorkOnRecord#akxu7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Instructions.xml#InstructionSteps"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#calendarFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#calendarFile:get"/>
         </element>
     </section>
 </screen-outline>

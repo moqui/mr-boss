@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="contactSearch" location="component://mr-boss/template/ContactRecord.xml"/>
 
     <!-- hemp: mr-boss:outline/ConsentRecord#ec5o4 -->
-    <transition name="recordConsent">
+    <transition name="recordConsent" method="post">
         <actions>
             <service-call name="ironstone.comms.ConsentServices.record#Consent" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Consent recorded</message></if>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the selected rows (selectedPartyIds, a comma list) unsubscribed from a list -->
     <!-- hemp: mr-boss:outline/ConsentRecord#e1ivi -->
-    <transition name="unsubscribeParties">
+    <transition name="unsubscribeParties" method="post">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select the contacts to unsubscribe')); return }
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- every match as CSV -->
     <!-- hemp: mr-boss:outline/ConsentRecord#ed8j2 -->
-    <transition name="exportCsv" read-only="true">
+    <transition name="exportCsv" method="post" read-only="true">
         <actions><script><![CDATA[
             const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
             const findDates = ec.resource.script('component://mr-boss/template/FindDates.js')

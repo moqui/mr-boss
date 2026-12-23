@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the request made, with its reason: Mantle assesses it again under the employment's lock and refuses it with what blocks it -->
     <!-- hemp: mr-boss:outline/LeaveRequests#eepl2 -->
-    <transition name="requestLeave">
+    <transition name="requestLeave" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.submit#Request" out-map="made"
                     in-map="{partyRelationshipId:(rqEmploymentId || null), leaveTypeEnumId:(rqTypeEnumId || null), fromDate:(rqFromDate || null),

@@ -23,14 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/CalendarView"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Calendars"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#EditCalendar"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#updateCalendar:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#deleteCalendar:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#exportCalendar:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#updateCalendar:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#deleteCalendar:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#exportCalendar:post"/>
         </element>
         <element id="er86b" kind="form" label="New calendar">
             <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#NewCalendar"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#createCalendar:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#createCalendar:post"/>
         </element>
         <element id="eohm7" kind="form" label="Share">
             <interaction>for a calendar the user manages: a person, and whether they see only when the user is busy,
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ShareCalendar"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#CalendarShareList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#shareCalendar:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#unshareCalendar:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#shareCalendar:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#unshareCalendar:post"/>
         </element>
         <element id="ey0e3" kind="form" label="Subscribe">
             <interaction>the address of a calendar kept elsewhere, such as holidays or a school's</interaction>
@@ -48,15 +48,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Subscribe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Subscriptions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#subscribe:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#fetchNow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#subscribe:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#fetchNow:post"/>
         </element>
         <element id="ejc3d" kind="form" label="Import .ics">
             <response>an event that was imported before is updated</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
             <link type="designs" ref="framework:story/PrintAndConvert#a3pf0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ImportIcs"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#importIcs:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#importIcs:post"/>
         </element>
         <element id="eygab" kind="table" label="Phones and desktop apps">
             <link type="designs" ref="framework:story/FilesAndPages#avosv"/>

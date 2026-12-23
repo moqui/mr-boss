@@ -4,7 +4,7 @@
 
 // ProofFixtures' boss.factor.proof: its password is set again, and its second factors removed, on every run.
 const FACTOR_USER = "boss.factor.proof"
-const FACTOR_PASSWORD = "BossFactorProof1!!"
+const FACTOR_PASSWORD = "Amber-ridge-51!"
 const ACCOUNT = "/apps/Commons/Settings/Account"
 // A session signed in through the sign-in form, with the session token its pages carry.
 const signIn = (username, password) => {

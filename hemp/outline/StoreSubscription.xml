@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 payment is under way</response>
             <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#RetryRenewalForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#retryRenewal:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#retryRenewal:post"/>
         </element>
         <element id="eipv9" kind="form" label="Cancel renewal">
             <interaction>the reason</interaction>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                 can retry or cancel</response>
             <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#CancelRenewalForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#cancelRenewal:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#cancelRenewal:post"/>
         </element>
     </section>
 </screen-outline>

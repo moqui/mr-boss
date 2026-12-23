@@ -150,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </q-list>
                 <div v-if="!projectLinked.length" class="text-caption m-muted q-px-xs">{{t('No pages of other spaces linked yet')}}</div>
                 <div v-if="project && project.canLink" class="q-mt-xs">
-                    <m-drop-down id="boss-knowledge-link-page" name="linkWikiPageId" v-model="linkPageValue" server-search :server-min-length="1" :options-url="url('searchLinkPages')" :options-parameters="withProject({})"
+                    <m-drop-down id="boss-knowledge-link-page" name="linkWikiPageId" v-model="linkPageValue" server-search :server-min-length="1" :options-url="url('searchLinkPages')" options-method="get" :options-parameters="withProject({})"
                             :label="t('Link a page of another space')" @update:model-value="linkPage"></m-drop-down>
                 </div>
             </div>
@@ -435,7 +435,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <div v-else class="text-body2 m-muted">{{t('None yet')}}</div>
                             <div v-if="page.canUpdate && page.wikiPageId" class="q-mt-xs">
                                 <m-drop-down id="boss-knowledge-record" name="linkRecord" :model-value="linkRecordValue" server-search :server-min-length="2" allow-empty
-                                        :options-url="url('searchRecords')" :options-parameters="withProject({})" :label="t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
+                                        :options-url="url('searchRecords')" options-method="get" :options-parameters="withProject({})" :label="t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
                             </div>
                         </m-container-box>
                     </div>
@@ -613,7 +613,7 @@ along with this software (see the LICENSE.md file). If not, see
     <m-dialog v-model="reviewRequest.open" :title="t('Request review')" width="560">
         <div class="q-gutter-y-sm">
             <div class="text-body2">{{t('Version')}} {{page && page.currentShort}}{{page && page.publishedShort ? ' · ' + t('compared with the published') + ' ' + page.publishedShort : ''}}</div>
-            <m-drop-down id="boss-knowledge-reviewers" name="reviewerUserIds" v-model="reviewRequest.reviewers" multiple server-search :server-min-length="1" :options-url="url('searchUsers')" :options-parameters="withProject({})"
+            <m-drop-down id="boss-knowledge-reviewers" name="reviewerUserIds" v-model="reviewRequest.reviewers" multiple server-search :server-min-length="1" :options-url="url('searchUsers')" options-method="get" :options-parameters="withProject({})"
                     :label="t('Reviewers (none: anyone who may edit the page)')"></m-drop-down>
             <m-date-time id="boss-knowledge-due" name="dueDate" type="date" v-model="reviewRequest.dueDate" :label="t('Due (optional)')"></m-date-time>
             <m-text-area id="boss-knowledge-reviewnote" name="note" v-model="reviewRequest.note" rows="3" :label="t('Note to the reviewers')"></m-text-area>

@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#ScanSelect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#MoveSelect"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Move.xml#selectScan:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Move.xml#selectScan:post"/>
         </element>
         <element id="e1l2q" kind="table" label="Stock">
             <shows>what is there, how much of it is reserved and free, whose it is and when it expires</shows>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
                 for people who may move stock</response>
             <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#MoveConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Move.xml#moveStock:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Move.xml#moveStock:post"/>
         </element>
         <element id="et26y" kind="label" label="Staging for production">
             <shows>when opened from a work order, the order the stock is brought for</shows>

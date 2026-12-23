@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/CaseMerge mr-boss:outline/CaseRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="followUpCase">
+    <transition name="followUpCase" method="post">
         <actions>
             <!-- a follow-up is a new case, every agent's to open from a closed case they see, a colleague's too: the case is
                 checked as visible, not as theirs to change, and Mantle's create#FollowUpCase requires SUPPORT_CASE_EDIT -->

@@ -27,12 +27,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#abxhe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportUpload"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportSheet"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#stage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#stage:post"/>
         </element>
         <element id="erjkg" kind="button" label="Download sample CSV">
             <link type="designs" ref="story/BringInRecords#abxhe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportSample"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#sample:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#sample:any"/>
         </element>
     </section>
     <section id="sscif" title="Columns">
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportValueMapping"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportDefaults"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportValueMappings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#mapping:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#mapping:post"/>
         </element>
         <element id="esrne" kind="form" label="Formats and clearing, Options of the whole import">
             <interaction>only new records, only changes or both; how dates and numbers are written; the fields an
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#a825n"/>
             <link type="designs" ref="story/BringInRecords#a0m0h"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportPreview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#validate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#validate:post"/>
         </element>
         <element id="e01nj" kind="form" label="Apply reviewed valid rows">
             <interaction>all rows that are right, or only some of them</interaction>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#aczdm"/>
             <link type="designs" ref="story/BringInRecords#aay5z"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportApply"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#apply:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#apply:post"/>
         </element>
         <element id="ed6tz" kind="table" label="Rows and results">
             <shows>each row with the values it brings, what it changes, warnings, its error or the record it

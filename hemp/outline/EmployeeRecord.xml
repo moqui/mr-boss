@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#AddResumeLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#ResumeRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#ReviewRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#storeResumeLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#storeResumeLine:post"/>
         </element>
     </section>
     <section id="spt6t" title="Employment">
@@ -64,11 +64,11 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#WithdrawChange"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#RequestAccess"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#IssueLetter"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#decideChange:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#withdrawChange:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#requestAccess:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#issueLetter:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#employmentLetter:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#decideChange:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#withdrawChange:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#requestAccess:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#issueLetter:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#employmentLetter:get"/>
         </element>
         <element id="ekdlp" kind="form" label="Compensation">
             <shows>for payroll only: the salary now and before, and what pay is made of</shows>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#PayChangesWaiting"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#SalaryHistory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#PayAssignmentRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#changePay:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#changePay:post"/>
         </element>
         <element id="e7ytn" kind="form" label="Clocking badge">
             <interaction>a badge issued, printed or revoked, or its PIN reset</interaction>
@@ -90,9 +90,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#ResetBadgePin"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#RevokeBadge"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#BadgeFacts"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#issueBadge:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#resetBadgePin:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#revokeBadge:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#issueBadge:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#resetBadgePin:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#revokeBadge:post"/>
         </element>
         <element id="egs0k" kind="table" label="Employment history">
             <shows>each employment and position held, with department, manager and place</shows>
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#EditPersonalInfoForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#PersonalRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#Identifications"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#storePersonalInfo:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#storePersonalInfo:post"/>
         </element>
         <element id="eajsg" kind="table" label="Files and activity">
             <shows>files and notes of the employment, for human resources only</shows>

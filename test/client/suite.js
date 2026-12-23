@@ -8,6 +8,8 @@ suite(
         "ProjectsTimeAsync",
         "ProjectsResourcesAsync",
         "AccountingReceivablesWalk",
+        "AccountingQuickClose",
+        "ProgressAsync",
         "ProductsWalk",
         "ProductsVariantResponses",
         "WarehouseReceivingWalk",

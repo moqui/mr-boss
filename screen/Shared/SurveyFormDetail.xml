@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <always-actions>
         <set field="survey" from="ec.resource.script('component://mr-boss/service/ironstone/shared/SurveyApps.js').context(appRoot)"/>
     </always-actions>
-    <transition name="conditionValues" read-only="true">
+    <transition name="conditionValues" method="get" read-only="true">
         <actions>
             <if condition="!survey"><return error="true" message="The survey forms are not available here"/></if>
             <if condition="survey.services.conditionValues">
@@ -57,11 +57,11 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the preview's form submits nothing: back to the page -->
-    <transition name="previewForm">
+    <transition name="previewForm" method="get">
         <default-response url="."><parameter name="formId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/SurveyForms#edlvy -->
-    <transition name="publishForm">
+    <transition name="publishForm" method="post">
         <actions>
             <service-call name="${survey.services.publish}" out-map="published"
                     in-map="{formId:formId, fromDate:(fromDate || null)}"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SurveyForms#edlvy -->
-    <transition name="renameForm">
+    <transition name="renameForm" method="post">
         <actions>
             <service-call name="${survey.services.rename}"
                     in-map="{formId:formId, description:description, comments:(comments ?? '')}"/>
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SurveyForms#e0aq3 -->
-    <transition name="saveField">
+    <transition name="saveField" method="post">
         <actions>
             <service-call name="${survey.services.saveField}" out-map="savedField"
                     in-map="{formId:formId, fieldName:(fieldName || null), title:title, tooltip:(tooltip || null),
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SurveyForms#e0aq3 -->
-    <transition name="endPart">
+    <transition name="endPart" method="post">
         <actions>
             <service-call name="${survey.services.endPart}"
                     in-map="{formId:formId, part:part, fieldName:(fieldName || null), sequenceNum:(sequenceNum || null),
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SurveyForms#ezuci -->
-    <transition name="saveCondition">
+    <transition name="saveCondition" method="post">
         <actions>
             <service-call name="${survey.services.saveCondition}"
                     in-map="{formId:formId, dependencySeqId:(dependencySeqId || null), sourceFieldName:sourceFieldName,

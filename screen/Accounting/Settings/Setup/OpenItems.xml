@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="pageIndex"/>
     <!-- hemp: mr-boss:outline/AccountingSetup#euoac -->
-    <transition name="importItems">
+    <transition name="importItems" method="post">
         <actions>
             <service-call name="mantle.ledger.SetupServices.import#OpenItems"
                     in-map="{organizationPartyId:organizationPartyId, csvText:csvText, openItemFile:openItemFile,
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the open items CSV's columns, as a file to fill in -->
     <!-- hemp: mr-boss:outline/AccountingSetup#euoac -->
-    <transition name="template" read-only="true">
+    <transition name="template" method="get" read-only="true">
         <actions>
             <script><![CDATA[
                 const today = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')

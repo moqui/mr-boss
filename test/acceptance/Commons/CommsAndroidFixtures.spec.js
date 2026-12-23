@@ -8,7 +8,7 @@
 // and a3.droid's place in each of its rooms are set on every run; a room is made only when missing.
 // Not demo data: no production load reaches it. The server half of the walk:
 //     moqui test ... mr-boss --acceptance --spec CommsAndroidFixtures --serve ...
-const PASSWORD = "A3Droid1!!"
+const PASSWORD = "Copper-quartz-44!"
 const USERS = [
     {username: "a3.droid", fullName: "Ann Droid"},
     {username: "a3.peer", fullName: "Pat Peer"},

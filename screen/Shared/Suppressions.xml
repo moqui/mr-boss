@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="state"/>
     <parameter name="pageIndex"/>
     <!-- hemp: mr-boss:outline/Suppressions#ep80b mr-boss:outline/Suppressions#ewbm8 -->
-    <transition name="storeSuppression">
+    <transition name="storeSuppression" method="post">
         <actions>
             <service-call name="mantle.party.MessageServices.store#Suppression" out-map="stored"
                     in-map="{action:(action || 'add'), suppressionId:(suppressionId || null), destination:(destination || null),

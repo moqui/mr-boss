@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Spaces" default-menu-index="1" menu-image="sym_o_domain" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#ejd29 -->
-    <transition name="createSpace">
+    <transition name="createSpace" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.create#Space" in-map="{wikiSpaceId:wikiSpaceId, description:description, storage:(storage || 'db'),
                 remoteUrl:remoteUrl, restrictView:(restrictView == 'Y' ? 'Y' : 'N'), restrictUpdate:(restrictUpdate == 'Y' ? 'Y' : 'N')}" out-map="createOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Space ${description} created</message></if></actions>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#ejd29 -->
-    <transition name="cloneSpace">
+    <transition name="cloneSpace" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.clone#Space" in-map="{baseWikiSpaceId:baseWikiSpaceId, wikiSpaceId:wikiSpaceId,
                 description:description, storage:(storage || 'db'), copyHistory:(copyHistory == 'Y'), copyAttachments:(copyAttachments != 'N')}" out-map="cloneOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Space ${wikiSpaceId} cloned${cloneOut.versionCount ? ' with ' + cloneOut.versionCount + ' versions' : ''}</message></if></actions>
@@ -38,9 +38,9 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#eyl1n -->
-    <transition name="spaceDetail"><default-response url="../SpaceDetail"/></transition>
+    <transition name="spaceDetail" method="get"><default-response url="../SpaceDetail"/></transition>
     <!-- hemp: mr-boss:outline/KnowledgeSpaces#eyl1n -->
-    <transition name="openSpace"><default-response url=".."/></transition>
+    <transition name="openSpace" method="get"><default-response url=".."/></transition>
 
     <actions>
         <service-call name="ironstone.commons.KnowledgeServices.get#SpaceList" out-map="listOut"/>

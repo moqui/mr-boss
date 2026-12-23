@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="setEnabled" location="component://tools/template/ConnectionParts.xml"/>
     <!-- a payment gateway's use by an organization: permit, change the dates, enable or disable, or end it (remove) -->
     <!-- hemp: mr-boss:outline/AdminConnections#eaqzu -->
-    <transition name="storeAvailability">
+    <transition name="storeAvailability" method="post">
         <actions>
             <service-call name="mantle.account.GatewayConnectionServices.store#PaymentGatewayOrganization" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, paymentGatewayConfigId:connectionKey, expectedRevision:(bindingRevision || null),

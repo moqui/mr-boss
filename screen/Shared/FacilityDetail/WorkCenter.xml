@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- P12: a planned offline time, previewed first (the operations it moves), then recorded with or without the moves -->
     <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
-    <transition name="previewOffline">
+    <transition name="previewOffline" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId}"/>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
-    <transition name="applyOffline">
+    <transition name="applyOffline" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId}"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
-    <transition name="withdrawOffline">
+    <transition name="withdrawOffline" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId}"/>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkCenterRecord#ei8b7 -->
-    <transition name="storeCenter">
+    <transition name="storeCenter" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:facilityId, capability:'methodResources'}"/>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkCenterRecord#esaf8 -->
-    <transition name="storeCapacity">
+    <transition name="storeCapacity" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId, capability:'methodResources'}"/>
@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkCenterRecord#evq9u -->
-    <transition name="storeAlternate">
+    <transition name="storeAlternate" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId, capability:'methodResources'}"/>
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkCenterRecord#e8tql -->
-    <transition name="storeRate">
+    <transition name="storeRate" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId, capability:'methodResources'}"/>

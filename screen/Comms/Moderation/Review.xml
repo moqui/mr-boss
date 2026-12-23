@@ -24,12 +24,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="scope"/>
 
     <!-- hemp: mr-boss:outline/ForumModeration#ej3kc -->
-    <transition name="claimReview">
+    <transition name="claimReview" method="post">
         <service-call name="ironstone.comms.ModerationServices.claim#Review" in-map="context"/>
         <default-response url="." parameter-map="{siteId:siteId, reviewId:reviewId, scope:scope}"/>
     </transition>
     <!-- hemp: mr-boss:outline/ForumModeration#e25bl -->
-    <transition name="decideReview">
+    <transition name="decideReview" method="post">
         <actions>
             <service-call name="ironstone.comms.ModerationServices.decide#Review" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Decision recorded</message></if>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="{siteId:siteId, reviewId:reviewId, scope:scope}"/>
     </transition>
     <!-- hemp: mr-boss:outline/ForumModeration#e027t -->
-    <transition name="addReviewNote">
+    <transition name="addReviewNote" method="post">
         <service-call name="ironstone.comms.ModerationServices.add#ReviewNote" in-map="context"/>
         <default-response url="." parameter-map="{siteId:siteId, reviewId:reviewId, scope:scope}"/>
     </transition>

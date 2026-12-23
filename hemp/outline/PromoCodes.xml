@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#CodeFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#CodeList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#NewCodeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#createCode:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#createCode:post"/>
         </element>
         <element id="e5uz3" kind="form" label="Generate codes">
             <shows>how many would be made and which are there already; then they are made, and one that could not be
@@ -34,24 +34,24 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#GenerateCodesForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#GenerateCodesConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#previewCodes:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#generateCodes:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#previewCodes:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#generateCodes:post"/>
         </element>
         <element id="ecrq8" kind="form" label="Code">
             <interaction>dates and limits changed with a reason; Expire the code</interaction>
             <response>a code is never deleted, so that it stays known what it was used for</response>
             <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodeDetail.xml#CodeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#saveCode:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#expireCode:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#saveCode:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#expireCode:post"/>
         </element>
         <element id="e68v3" kind="table" label="Customers">
             <interaction>the customers named who alone may use it</interaction>
             <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodeDetail.xml#AddCodePartyForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodeDetail.xml#CodeParties"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#addParty:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#removeParty:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#addParty:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#removeParty:post"/>
         </element>
         <element id="e4fbo" kind="table" label="Usage">
             <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>

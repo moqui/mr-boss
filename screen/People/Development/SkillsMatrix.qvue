@@ -16,11 +16,11 @@
             <div class="col-12 col-md-3" v-if="organizationOptions.length > 1"><m-drop-down v-model="filter.organizationPartyId" name="organizationPartyId"
                     :label="t('Employer')" :options="organizationOptions" allow-empty></m-drop-down></div>
             <div class="col-12 col-md-3"><m-drop-down v-model="filter.unitPartyId" name="unitPartyId" :label="t('Department or team')" allow-empty
-                    :options-url="url('choices')" :options-parameters="{choice: 'units', selected: filter.unitPartyId}" server-search :server-min-length="1"></m-drop-down></div>
+                    :options-url="url('choices')" options-method="get" :options-parameters="{choice: 'units', selected: filter.unitPartyId}" server-search :server-min-length="1"></m-drop-down></div>
             <div class="col-12 col-md-3"><m-drop-down v-model="filter.emplPositionClassId" name="emplPositionClassId" :label="t('Job class')" allow-empty
-                    :options-url="url('choices')" :options-parameters="{choice: 'jobClasses', selected: filter.emplPositionClassId}" server-search :server-min-length="1"></m-drop-down></div>
+                    :options-url="url('choices')" options-method="get" :options-parameters="{choice: 'jobClasses', selected: filter.emplPositionClassId}" server-search :server-min-length="1"></m-drop-down></div>
             <div class="col-12 col-md-3"><m-drop-down v-model="filter.skillTypeEnumId" name="skillTypeEnumId" :label="t('Skill')" allow-empty
-                    :options-url="url('choices')" :options-parameters="{choice: 'skillTypes', selected: filter.skillTypeEnumId}" server-search :server-min-length="1"></m-drop-down></div>
+                    :options-url="url('choices')" options-method="get" :options-parameters="{choice: 'skillTypes', selected: filter.skillTypeEnumId}" server-search :server-min-length="1"></m-drop-down></div>
             <div class="col-12 col-md-3"><m-text-line v-model="filter.term" name="term" :label="t('Person')" @keydown.enter.prevent="load(0)"></m-text-line></div>
             <div class="col-auto"><q-btn unelevated no-caps color="primary" :label="t('Show')" :loading="loading" @click="load(0)"></q-btn></div>
         </div>
@@ -99,7 +99,7 @@
     <m-dialog v-model="available.open" :title="t('Find who is available')" width="720">
         <div class="row q-col-gutter-sm">
             <div class="col-12 col-sm-6"><m-drop-down v-model="available.skillTypeEnumId" name="availableSkill" :label="t('Skill')" allow-empty
-                    :options-url="url('choices')" :options-parameters="{choice: 'skillTypes', selected: available.skillTypeEnumId}" server-search :server-min-length="1"></m-drop-down></div>
+                    :options-url="url('choices')" options-method="get" :options-parameters="{choice: 'skillTypes', selected: available.skillTypeEnumId}" server-search :server-min-length="1"></m-drop-down></div>
             <div class="col-12 col-sm-6"><m-text-line v-model="available.hoursPerWeek" name="hoursPerWeek" input-type="number" :label="t('Hours a week')"></m-text-line></div>
             <div class="col-6"><m-date-time v-model="available.fromDate" name="availableFrom" type="date" :label="t('From')"></m-date-time></div>
             <div class="col-6"><m-date-time v-model="available.thruDate" name="availableThru" type="date" :label="t('Through')"></m-date-time></div>

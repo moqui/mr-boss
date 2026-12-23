@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="productTypeEnumId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/StoreAssortment#e1znh -->
-    <transition name="storeProduct">
+    <transition name="storeProduct" method="post">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.store#StoreProduct"
                     in-map="{productStoreId:productStoreId, productId:productId, productStoreProductId:productStoreProductId,
@@ -46,9 +46,10 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
-    <!-- the selected rows (or the proposal's products) to PublishProducts' preview, with the action -->
+    <!-- the selected rows (or the proposal's products) to PublishProducts' preview, with the action; any: the selection's form
+        posts it and the proposal's link is a GET -->
     <!-- hemp: mr-boss:outline/StoreAssortment#ew219 -->
-    <transition name="reviewPublication" read-only="true">
+    <transition name="reviewPublication" method="any" read-only="true">
         <actions>
             <set field="productIds" from="(Array.isArray(productIds) ? productIds : String(productIds || '').split(',')).filter(Boolean).join(',')"/>
         </actions>

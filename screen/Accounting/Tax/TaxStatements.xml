@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/TaxStatements#eq8bl -->
-    <transition name="createSalesTaxStatement">
+    <transition name="createSalesTaxStatement" method="post">
         <actions>
             <service-call name="mantle.other.TaxServices.create#SalesTaxStatement" in-map="context" out-map="made"/>
             <set field="taxStatementId" from="made.taxStatementId"/>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/TaxStatements#eq964 -->
-    <transition name="run1099">
+    <transition name="run1099" method="post">
         <actions>
             <service-call name="mantle.other.TaxServices.run#Vendor1099Statements" in-map="context" out-map="run"/>
             <message type="success">1099 data made for ${run.created.length} vendors; ${run.failures.length} failed,
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/TaxStatements#ek7z3 -->
-    <transition name="deleteStatement">
+    <transition name="deleteStatement" method="post">
         <actions>
             <service-call name="ironstone.accounting.TaxServices.get#StatementDetail"
                     in-map="{organizationPartyId:organizationPartyId, taxStatementId:taxStatementId}"

@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 late; it ends with the work</response>
             <link type="designs" ref="story/DispatchMaintenance#a92ip"/>
             <link type="designs" ref="framework:story/MapsAndLocation#an3dj"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml#info:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml#info:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml#share:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml#sendLink:post"/>
         </element>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>what was done, the parts and hours it took and the claim; never a price or a cost</shows>
             <link type="designs" ref="story/DispatchMaintenance#avz0m"/>
             <link type="designs" ref="story/WorkOnRecord#akxu7"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml#reportPdf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml#reportPdf:get"/>
         </element>
         <element id="efwiv" kind="form" label="Store for the customer">
             <interaction>the sheet the customer signed, and who acknowledged it</interaction>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
                 service sends the report that is kept</response>
             <link type="designs" ref="story/DispatchMaintenance#avz0m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml#StoreInterventionReportForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml#storeReport:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml#storeReport:post"/>
         </element>
     </section>
 </screen-outline>

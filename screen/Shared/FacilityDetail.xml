@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- the facility's identity and contact (Mantle's store#Facility checks FACILITY_EDIT, the owner and the parent cycle) -->
     <!-- hemp: mr-boss:outline/FacilityRecord#e8gy2 -->
-    <transition name="updateFacility">
+    <transition name="updateFacility" method="post">
         <actions>
             <!-- the mounting app's own record check (impl-maintenance F22): Maintenance's under Maintenance, Warehouse's otherwise -->
             <if condition="appRoot == 'Maintenance'"><then>
@@ -387,6 +387,22 @@ along with this software (see the LICENSE.md file). If not, see
                                             <text-line size="10"/>
                                         </default-field>
                                     </field>
+                                    <!-- says that a code is on file, never which -->
+                                    <field name="accessCode" from="null">
+                                        <conditional-field condition="contact.accessCodeIsSet" title="Door or gate code (one is on file)"
+                                                tooltip="A code is on file and is not shown. Leave this empty to keep it. Another street, unit, city, postal code or country removes it.">
+                                            <text-line size="20" maxlength="60"/>
+                                        </conditional-field>
+                                        <default-field title="Door or gate code" tooltip="Shown only to who ships to the address">
+                                            <text-line size="20" maxlength="60"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="clearAccessCode" from="null">
+                                        <conditional-field condition="contact.accessCodeIsSet" title=" ">
+                                            <check><option key="true" text="Remove the door or gate code"/></check>
+                                        </conditional-field>
+                                        <default-field title=""><ignored/></default-field>
+                                    </field>
                                     <field name="contactNumber">
                                         <default-field title="Phone">
                                             <text-line size="16"/>
@@ -436,6 +452,10 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field-row>
                                             <field-ref name="city"/>
                                             <field-ref name="postalCode"/>
+                                        </field-row>
+                                        <field-row>
+                                            <field-ref name="accessCode"/>
+                                            <field-ref name="clearAccessCode"/>
                                         </field-row>
                                         <field-row>
                                             <field-ref name="contactNumber"/>

@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
     <!-- hemp: mr-boss:outline/IdentificationTypes#exdrf -->
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogAdmin)throw new Error(ec.l10n.localize('Catalog administrator access is required'))</script>
             <service-call name="mantle.product.IdentifierServices.store#IdentifierPolicy" in-map="context" out-map="result" />

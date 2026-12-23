@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#Preferences"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#save:post"/>
             <field id="f7b81" label="Self approval">
                 <description>whether someone may approve what they made themselves</description>
                 <link type="maps" artifact="field:mantle.ledger.config.PartyAcctgPreference.allowAccountingSelfApproval"/>
@@ -50,8 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#ClonePreferences"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#CloneConflicts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#ApplyClone"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#clone:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#applyClone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#clone:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#applyClone:post"/>
         </element>
         <element id="ezj4t" kind="form" label="Document settings">
             <shows>an example of an invoice</shows>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="designs" ref="story/SetUpApp#ayorb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/DocumentSettings.xml#DocumentDefaults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/DocumentSettings.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/DocumentSettings.xml#save:post"/>
         </element>
     </section>
 </screen-outline>

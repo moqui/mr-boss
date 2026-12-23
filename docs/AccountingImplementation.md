@@ -245,9 +245,10 @@ What the user sees is in [screen/accounting/Period-Close.md](screen/accounting/P
 
 - **PeriodCloseDetail** shows `get#Checklist`: each row that is not clear with its count and items, each item linked to
   the screen that resolves it (an invoice, bill, payment, journal entry, bank account or period) where the user may open
-  that screen; Close period (FISCAL_CLOSE) when nothing blocks, Reopen period (FISCAL_REOPEN) under More once closed,
-  the period's trial balance, invoice reconciliation and period runs, and the close history. Periods links each period
-  here.
+  that screen; Close period (FISCAL_CLOSE) when nothing blocks, which runs in the background (`start#PeriodClose`) while
+  the page follows it (CloseProgress, the island of the contact import) and shows why the last one did not close; Reopen
+  period (FISCAL_REOPEN) under More once closed, the period's trial balance, invoice reconciliation and period runs, and
+  the close history. Periods links each period here.
 - **PeriodRuns** lists `ironstone.accounting.PeriodRunServices.find#Runs`; Start a run calls `preview#Run`, a run chosen
   from the list shows `get#Run`'s results, and Post run posts the version shown.
 - **InvoiceReconciliation** shows `run#InvoiceReconciliation` for an organization's period, receivables or payables.

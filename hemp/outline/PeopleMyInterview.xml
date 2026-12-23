@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>only what the recruiter shared with those who take part</shows>
             <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyInterview.xml#SharedFiles"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleMyInterview.xml#sharedFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleMyInterview.xml#sharedFile:get"/>
         </element>
         <element id="eqxq5" kind="form" label="Your scorecard">
             <interaction>the questions answered, once</interaction>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HirePeople#aaahh"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyInterview.xml#MyScorecard"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyInterview.xml#MyAnswers"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleMyInterview.xml#submitScorecard:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleMyInterview.xml#submitScorecard:post"/>
         </element>
     </section>
 </screen-outline>

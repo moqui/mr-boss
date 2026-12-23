@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/TendStores#a3r38"/>
             <link type="designs" ref="story/StartTheDay#ay6ip"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/LogNote.xml#LogNoteForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/LogNote.xml#logNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/LogNote.xml#logNote:post"/>
         </element>
     </section>
 </screen-outline>

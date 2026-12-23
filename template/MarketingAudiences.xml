@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new list: its ListDetail, else the list again -->
-    <transition name="createList">
+    <transition name="createList" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.create#List" out-map="created"
                     in-map="{organizationPartyId:organizationPartyId, contactListName:contactListName, description:(description || null),
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ListHeader: the list's identity at the revision read -->
-    <transition name="storeList">
+    <transition name="storeList" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.store#List"
                     in-map="{contactListId:contactListId, expectedRevision:expectedRevision, contactListName:contactListName,
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="archiveList">
+    <transition name="archiveList" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.archive#List"
                     in-map="{contactListId:contactListId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- SubscriptionPolicy: a new dated policy, the one in effect named by ID and revision -->
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.store#SubscriptionPolicy"
                     in-map="{contactListId:contactListId, contactListPolicyId:(contactListPolicyId || null),
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ListTemplates: bind a template of a kind, or end a binding -->
-    <transition name="storeListEmail">
+    <transition name="storeListEmail" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.store#ContactListEmail"
                     in-map="{contactListId:contactListId, emailTypeEnumId:emailTypeEnumId, action:(action || 'add'),
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- AddMembers and MemberDetail's actions: evidenced requests of the chosen contacts, pending or accepted with the evidence -->
-    <transition name="requestSubscriptions">
+    <transition name="requestSubscriptions" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.request#Subscriptions" out-map="filed"
                     in-map="{contactListId:contactListId, partyIdList:(partyIdList ? (partyIdList instanceof Array ? partyIdList : String(partyIdList).split(',')) : []),
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="withdrawSubscription">
+    <transition name="withdrawSubscription" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.withdraw#Subscription"
                     in-map="{contactListId:contactListId, partyId:partyId, evidenceText:(evidenceText || null), reasonText:(reasonText || null)}"/>
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ===== the Sales bulk action (owner contract: Sales' Leads and Accounts include these two by name) ===== -->
     <!-- the selection (leads' id@revision keys or accounts' party ids, a comma list) filed to the chosen list with the evidence -->
-    <transition name="addToList">
+    <transition name="addToList" method="post">
         <actions>
             <set field="selection" from="String(selectedKeys || selectedPartyIds || '').split(',').map(key =&gt; key.trim()).filter(key =&gt; key)"/>
             <service-call name="mantle.marketing.AudienceServices.request#Subscriptions" out-map="filed"
@@ -132,7 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the lists the caller may file to (Marketing's choices, after its own check of the user) -->
-    <transition name="audienceListChoices" read-only="true">
+    <transition name="audienceListChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.marketing.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:'Marketing', choice:'audienceLists', term:(term || null), selected:(selected || null)}"/>
@@ -144,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== P4: the audience import, the list merge and the members' export (design §4 AudienceImport, AudienceMerge, §18) ===== -->
     <!-- ImportFile, ImportEvidence and the mapping step: stage a file (or preview a staged import again at its revision); the import
         opens on its preview -->
-    <transition name="previewImport">
+    <transition name="previewImport" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.preview#AudienceImport" out-map="previewed"
                     in-map="{contactListId:(contactListId || null), audienceImportId:(audienceImportId || null), expectedRevision:(expectedRevision || null),
@@ -162,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ImportResults: apply the previewed import at its revision, or retry its failed rows -->
-    <transition name="applyImport">
+    <transition name="applyImport" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.apply#AudienceImport" out-map="applied"
                     in-map="{audienceImportId:audienceImportId, expectedRevision:expectedRevision, retryFailed:(retryFailed == 'Y')}"/>
@@ -174,7 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="audienceImportId"/></error-response>
     </transition>
     <!-- the error rows as the file held them, with their reasons (CSV) -->
-    <transition name="downloadImportErrors" read-only="true">
+    <transition name="downloadImportErrors" method="get" read-only="true">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.get#AudienceImportErrors" out-map="errorRows"
                     in-map="{audienceImportId:audienceImportId}"/>
@@ -184,7 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="audienceImportId"/></error-response>
     </transition>
     <!-- ApplyMerge: the previewed merge with its key, a reason and an operation key made of the key (a second submit answers the first) -->
-    <transition name="mergeLists">
+    <transition name="mergeLists" method="post">
         <actions>
             <set field="sourceListIdList" from="sourceListIds ? (sourceListIds instanceof Array ? sourceListIds : String(sourceListIds).split(',')) : []"/>
             <service-call name="mantle.marketing.AudienceServices.merge#Lists" out-map="merged"
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the list's members as a file through the framework's export (MARKETING_AUDIENCE_EXPORT; the address for an audience reader) -->
-    <transition name="exportMembers" read-only="true">
+    <transition name="exportMembers" method="get" read-only="true">
         <actions>
             <service-call name="org.moqui.admin.DataTransferServices.run#Export" out-map="exported"
                     in-map="{targetId:'marketingAudienceMembers', scopeKey:contactListId, selection:{memberStatus:(memberStatus || 'current')}}"/>

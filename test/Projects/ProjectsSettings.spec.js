@@ -151,6 +151,32 @@ feature("a move of the Development flow added and removed, and a status's color 
     },
 })
 
+feature("a project manager changes the projects' own flow; the Default flow is an administrator's, and another app's flow is changed in Tools", {
+    when() {
+        const move = (statusFlowId, more) => Object.assign({ statusFlowId, statusId: "WeInTesting", toStatusId: "WeOnHold", transitionName: "Park" }, more)
+        const change = (parameters) => post("Settings/Workflows/storeTransition", parameters).errors
+        const locked = (statusFlowId) => sys(() => call("ironstone.projects.ProjectServices.get#Workflows", { statusFlowId }).lockedText) || null
+        const admin = { added: change(move("Default")), removed: change(move("Default", { remove: "Y" })), locked: locked("Default") }
+        sys(() => call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD", fromDate: 0 }))
+        try {
+            return as("joe.developer", () => ({ admin, added: change(move("WorkEffortDevelopment")), removed: change(move("WorkEffortDevelopment", { remove: "Y" })),
+                inDefault: change(move("Default")), run: change(move("WorkEffortProduction")),
+                kept: change({ statusFlowId: "WorkEffortDevelopment", statusId: "WeApproved", toStatusId: "WeInPlanning" }),
+                locked: ["WorkEffortDevelopment", "Default", "WorkEffortProduction"].map((id) => !!locked(id)) }))
+        } finally {
+            sys(() => ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll())
+        }
+    },
+    then({ admin, added, removed, inDefault, run, kept, locked }) {
+        [admin.added, admin.removed, admin.locked] == ["", "", null]
+        added == "" && removed == ""
+        inDefault.includes("an administrator changes it")
+        run.includes("not one of the projects' own")
+        kept.includes("kept for a permission")
+        locked == [false, true, true]
+    },
+})
+
 feature("labels: one made, renamed with another color, merged into another and deleted", {
     when() {
         const made = post("Settings/Labels/changeLabel", { action: "create", description: "BOSS_TEST Backend", colorName: "indigo" })

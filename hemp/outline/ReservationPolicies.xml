@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                 in stock can be ordered</interaction>
             <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#StoreReservation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#storeStoreReservation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#storeStoreReservation:post"/>
         </element>
         <element id="ejsdl" kind="form" label="Reservation check">
             <shows>the reservations that do not fit any more, each with why: stock no longer available, stock set
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
                 changed since the check</response>
             <link type="designs" ref="story/RunWarehouse#age2f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#RepairReservations"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#repairReservations:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#repairReservations:post"/>
         </element>
     </section>
 </screen-outline>

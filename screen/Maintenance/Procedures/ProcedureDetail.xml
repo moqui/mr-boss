@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="approveProcedure" location="component://mr-boss/template/MaintenanceProcedureParts.xml"/>
     <transition-include name="retireProcedure" location="component://mr-boss/template/MaintenanceProcedureParts.xml"/>
     <!-- hemp: mr-boss:outline/ProcedureRecord#eh1au -->
-    <transition name="publishedPdf" read-only="true">
+    <transition name="publishedPdf" method="get" read-only="true">
         <actions>
             <service-call name="mantle.work.ProcessServices.get#WorkProcess" out-map="pdfDetail" in-map="{workEffortId:workEffortId}"/>
             <set field="contentId" from="pdfDetail?.procedure?.publishedContentId"/>

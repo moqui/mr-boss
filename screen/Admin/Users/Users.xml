@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="bulkUserIds"/>
     <parameter name="bulkReason"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffList#ezuzb -->
-    <transition name="createStaffAccount">
+    <transition name="createStaffAccount" method="post">
         <actions>
             <set field="bundleIds" from="Array.from(typeof bundleGroupIdList === 'string' ? bundleGroupIdList.split(',') : (bundleGroupIdList || []))
                     .map(id => String(id).trim()).filter(Boolean)"/>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         registered in Security › Devices runs as; create#DisplayAccount checks ADMIN_IDENTITY_MANAGE, the organization and
         the grant proposal itself -->
     <!-- hemp: mr-boss:outline/StaffList#eed68 -->
-    <transition name="createDisplayAccount">
+    <transition name="createDisplayAccount" method="post">
         <actions>
             <set field="bundleIds" from="Array.from(typeof displayBundleIdList === 'string' ? displayBundleIdList.split(',') : (displayBundleIdList || []))
                     .map(id => String(id).trim()).filter(Boolean)"/>
@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- one lifecycle operation per identity, each on its own (P6) -->
     <!-- hemp: mr-boss:outline/StaffList#et5tj -->
-    <transition name="bulkDisable">
+    <transition name="bulkDisable" method="post">
         <actions>
             <set field="bulk" from="ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').bulkDisable({userIds:userIds, reason:reason})"/>
             <if condition="!ec.message.hasError()">

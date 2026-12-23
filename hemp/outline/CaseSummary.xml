@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only the customer's copy can be sent; it is kept with the files of the case</response>
             <link type="designs" ref="story/AnswerCustomers#aq2uc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/CaseSummary.xml#SendCaseSummaryForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/CaseSummary.xml#sendSummary:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/CaseSummary.xml#sendSummary:post"/>
         </element>
     </section>
 </screen-outline>

@@ -26,14 +26,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
             <link type="target" ref="outline/KnowledgePages"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Review.xml#ReviewList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#openPage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#openPage:get"/>
         </element>
         <element id="et8c1" kind="button" label="Approve">
             <interaction>by the reviewer named, or, if none is, by another who may edit the page</interaction>
             <response>the version is published</response>
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
             <link type="designs" ref="framework:story/FilesAndPages#adf53"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#decideReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#decideReview:post"/>
         </element>
         <element id="eodff" kind="form" label="Request changes">
             <interaction>what should change</interaction>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ee0h1" kind="button" label="Cancel request">
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#cancelReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#cancelReview:post"/>
         </element>
     </section>
 </screen-outline>
