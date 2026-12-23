@@ -1,6 +1,6 @@
 // Commerce orders, carts and customers (impl-commerce P8; design-commerce §6, §10): the store operations in Commerce's
 // context by store scope (the operator's demo-store order with its Payment hold, which the operator cannot release; the
-// reader and the other organization refused), the record link and palette of a store order under Commerce for a user
+// reader and the other organization refused), its order record in Commerce's context, read only, the record link and palette of a store order under Commerce for a user
 // Customer Service does not take (F8, F42) while a Customer Service user keeps its own, and the one qvt render of
 // OrderDetail's Commerce branch and of CartDetail. The worklist rules themselves are Mantle's (StoreOperations). The walk is
 // the acceptance CommerceOrdersWalk.
@@ -48,7 +48,9 @@ function storeOrder(id, statusId, productStoreId = ids.storeId, vendorPartyId = 
         itemTypeEnumId: "ItemProduct",
         productId: "BOSS_CS_FILTER",
         itemDescription: "Commerce spec item",
+        // what is left of two after one was cancelled (cancel#OrderItem takes it off the quantity)
         quantity: 1,
+        quantityCancelled: 1,
         unitAmount: 25
     })
 }
@@ -118,6 +120,8 @@ feature("the demo store's held order by store scope: the operator reads its hold
     then(r) {
         r.held.some(row => row.orderId == orderId && row.paymentHold)
         r.detail.holds[0].payment == true
+        r.detail.items[0].cancelledText == "1"
+        r.detail.items[0].amountText == "$25.00"
         code(r.release) == "PERMISSION_DENIED"
         code(r.reader) == "PERMISSION_DENIED"
         code(r.other) == "RECORD_UNAVAILABLE"
@@ -127,6 +131,64 @@ feature("the demo store's held order by store scope: the operator reads its hold
         r.palette.some(row => row.recordId == orderId && row.recordEntity == "mantle.order.OrderHeader")
         r.palette.some(row => row.url == "/qapps/Commerce/Orders/CartDetail?orderId=" + cartId)
         r.readerPalette == []
+    }
+})
+
+// The order record (Mantle's OrderRecords.js) by Commerce's own check: the operator reads their store's order with its amounts,
+// without who changed a price or placed a hold and why, and changes nothing of it; a cart and another organization's order are
+// not found, and a user without COMMERCE_ORDER_VIEW is refused.
+feature("the order record in Commerce: the operator reads their store's order and changes nothing; others are refused", {
+    when() {
+        const service = "mantle.order.OrderRecordServices.get#OrderRecord"
+        // a price entered with its reason, and back
+        system(() => {
+            for (const unitAmount of [21, 25])
+                call("update#mantle.order.OrderItem", {
+                    orderId,
+                    orderItemSeqId: "01",
+                    unitAmount,
+                    unitAmount_changeReason: "Matched a competitor",
+                    priceOverrideReason: "Matched a competitor",
+                    priceOverrideUserId: ec.user.userId
+                })
+        })
+        const record = id => asUser(users.operator, () => invoke(service, {orderId: id, appRoot: "Commerce"}), false)
+        return {
+            own: record(orderId),
+            // the same order as Sales' record: the operator has no read of Sales
+            sales: asUser(users.operator, () => invoke(service, {orderId}), false),
+            other: record(otherOrderId),
+            cart: record(cartId),
+            reader: refused(users.read, service, {orderId, appRoot: "Commerce"})
+        }
+    },
+    then(r) {
+        r.own.orderFound == true
+        r.own.order.storeName != ""
+        r.own.order.held == true
+        r.own.parts[0].lines[0].totalText == "$25.00"
+        r.own.holds[0].typeText == "Payment"
+        r.own.holds[0].placedByName == ""
+        r.own.parts[0].lines[0].priceHistory == []
+        // the unit price and amount, and nothing of how the price came to be
+        r.own.parts[0].lines[0].listText == ""
+        r.own.parts[0].lines[0].calculatedText == ""
+        r.own.parts[0].lines[0].priceSourceText == ""
+        r.own.parts[0].lines[0].priceSource == null
+        r.own.history.every(row => row.userName == "" && row.reason == "" && row.fieldName != "unitAmount")
+        JSON.stringify(r.own).includes("Matched a competitor") == false
+        r.own.holds[0].can.release.allowed == false
+        r.own.alerts.some(alert => alert.key == "hold")
+        r.own.can.edit.allowed == false
+        r.own.can.addPayment.allowed == false
+        r.own.can.hold.allowed == false
+        r.own.store.canReorder == true
+        r.sales.orderFound == false
+        r.sales.order == null
+        r.other.orderFound == false
+        r.other.order == null
+        r.cart.orderFound == false
+        code(r.reader) == "PERMISSION_DENIED"
     }
 })
 

@@ -471,7 +471,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="unlinkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <transition name="parentSearch" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.WorkItemServices.search#ParentOptions" in-map="{workEffortId:workEffortId, term:term}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemOptions" in-map="{workEffortId:workEffortId, term:term, use:'parent'}" out-map="found"/>
             <script>ec.web.sendJsonResponse([{value: '', label: ec.l10n.localize('None (a top-level item)')}].concat(found.optionList || []))</script>
         </actions>
         <default-response type="none"/>
@@ -1419,7 +1419,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="lagText" align="right"><default-field title="Lag (days)"><display/></default-field></field>
                             <field name="remove" align="right"><conditional-field condition="canUpdate" title="">
                                 <link url="removeLink" link-type="hidden-form-link" icon="sym_o_link_off" text="" tooltip="Remove the link" style="m-btn-flat"
-                                        parameter-map="{workEffortId:workEffortId, fromWorkEffortId:workEffortId, toWorkEffortId:toWorkEffortId,
+                                        parameter-map="{workEffortId:workEffortId, fromWorkEffortId:fromWorkEffortId, toWorkEffortId:toWorkEffortId,
                                             workEffortAssocTypeEnumId:workEffortAssocTypeEnumId, workEffortAssocId:workEffortAssocId}"/>
                             </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
                         </form-list>
