@@ -119,9 +119,9 @@ feature("an administrator's factor waits for a second administrator, who approve
     then({byOperator, unapproved, byFirst, kept, approved, ready, code, cancelled}) {
         // the operator holds none of an administrator's sealed access
         byOperator == 0
-        unapproved.statusId == "FrecRequested" && unapproved.approvalRequired == "Y"
+        unapproved.statusId == "FrecRequested" && !unapproved.approvedAccess
         byFirst.approvedDate == null && kept == ""
-        approved.approvedByUserId == APPROVER && approved.statusId == "FrecRequested"
+        approved.approvedByUserId == APPROVER && approved.approvedAccess.includes("ADMIN") && approved.statusId == "FrecRequested"
         ready.statusId == "FrecReady" && codesIn(code).size == 1
         cancelled.statusId == "FrecCancelled" && cancelled.codeHash == null
     }

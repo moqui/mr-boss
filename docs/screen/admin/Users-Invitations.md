@@ -62,9 +62,11 @@ see it.
   verified them and write what you did; you get a code, shown once, to hand over in the same conversation. Within the
   hour they sign in with their password, choose **I lost my second factor**, enter the code and set up a new
   authenticator app. Until then their present factor works. They are told by mail, and can cancel it there.
-  For an account with sealed permissions or in a privileged group, another administrator presses **Approve** on the same
-  page first, then you press **Show the code**. Where there is no other administrator who could, `moqui operator
-  factor-recovery` on the server approves it. Three recoveries of an account in a week is the most.
+  If the browser closes on the way, they enter the same code again within the hour. For an account that has or lately had
+  sealed permissions or a privileged group, another administrator presses **Approve** on the same page within three days, then
+  you press **Show the code**. Where there is no other administrator who could, `moqui operator factor-recovery` on the server
+  approves it, and starts one for the only administrator. Three recoveries of an account in a week is the most. A warning
+  says when the server could not mail the person: tell them yourself.
 - **Release sign-in lock** appears when failed sign-ins locked the account.
 - **Revoke** on a key, app password, SSH key or phone ends that one; **Revoke all access** signs the user out everywhere
   and revokes all of them, and the account stays enabled.

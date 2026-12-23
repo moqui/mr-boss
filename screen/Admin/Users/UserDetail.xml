@@ -145,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.party.IdentityServices.request#FactorRecovery" out-map="recovery"
                     in-map="{userId:userId, verifyMethodEnumId:(verifyMethodEnumId || null), verifyNote:(verifyNote || null)}"/>
             <if condition="!ec.message.hasError() &amp;&amp; !recovery.applied"><script>ec.message.addMessage(recovery.reason, 'warning')</script></if>
+            <if condition="!ec.message.hasError() &amp;&amp; recovery.applied &amp;&amp; !recovery.personTold"><script>ec.message.addMessage(ec.l10n.localize('The server cannot mail the person about this. Tell them yourself that a recovery started. Readiness says what the mails lack.'), 'warning')</script></if>
             <if condition="!ec.message.hasError() &amp;&amp; recovery.applied &amp;&amp; recovery.approvalRequired">
                 <script>ec.message.addMessage(recovery.operatorApproves
                     ? ec.l10n.localize('No other administrator can approve this: on the server, moqui operator factor-recovery approves it. Then show the code here.')
@@ -439,7 +440,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section-iterate name="RecoveryCodesShown" list="recoveryCodesShown" entry="shownCode">
                     <actions><set field="codeExpiresText" from="shownCode.codeExpireDate ? ec.l10n.format(Number(shownCode.codeExpireDate), 'HH:mm') : ''"/></actions>
                     <widgets><container-box type="warning"><box-header title="Recovery code for ${shownCode.username}"/><box-body>
-                        <label type="p" text="Give it to the person now, in the conversation in which you verified them. They sign in with their password, choose that they lost their second factor, and enter it before ${codeExpiresText}. It works once and is shown only now."/>
+                        <label type="p" text="Give it to the person now, in the conversation in which you verified them. They sign in with their password, choose that they lost their second factor, and enter it before ${codeExpiresText}. It sets up one new app and is shown only now."/>
                         <section name="RecoveryCode" ai-opt-out="true"><widgets><render-mode>
                             <text type="qvt"><![CDATA[<q-input class="m-recovery-code" readonly outlined dense model-value="${WebUtilities.encodeHtml(shownCode.recoveryCode)}" aria-label="Recovery code" input-class="text-h6" style="max-width: 24em"></q-input>]]></text>
                             <text type="html"><![CDATA[<p><strong>${WebUtilities.encodeHtml(shownCode.recoveryCode)}</strong></p>]]></text>

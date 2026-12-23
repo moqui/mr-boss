@@ -206,7 +206,7 @@ function authenticatorCode(secret, at = Date.now()) {
 }
 
 // Does not prove: that the administrator verified anybody (their word, kept in the audit log), nor that the person is told
-// (a client reads no mailbox: the framework's FactorRecovery.spec.js).
+// (a client reads no mailbox: the framework's FactorRecovery.spec.js), nor that a used code opens nothing (mr-pass's proof).
 feature("v5.0.0-6.4.4: an administrator says how they verified the person; the code shown once, with the password, sets up a new factor", {
     given() { needsFixtures(`the user ${LOST.username} with an authenticator`) },
     when() {
@@ -229,11 +229,15 @@ feature("v5.0.0-6.4.4: an administrator says how they verified the person; the c
         const used = s.post("/SecondFactor/useRecoveryCode", { form: { code } })
         const key = enrolKey(s)
         const beforeApp = inApps(s)
-        const again = passwordGiven(LOST.username)
-        again.post("/SecondFactor/useRecoveryCode", { form: { code } })
-        const confirmed = s.post("/FactorRecovery/confirmFactor", { form: { code: authenticatorCode(key) } })
+        // the code given again in another session, as after a closed page: that one goes on, and this one is told so
+        const last = passwordGiven(LOST.username)
+        last.post("/SecondFactor/useRecoveryCode", { form: { code } })
+        const lastKey = enrolKey(last)
+        const replaced = s.post("/FactorRecovery/confirmFactor", { form: { code: authenticatorCode(key) } })
+        const told = s.get("/Login").text
+        const confirmed = last.post("/FactorRecovery/confirmFactor", { form: { code: authenticatorCode(lastKey) } })
         return { unverified, asked, code, shown, later, noPassword, nobodyKey: enrolKey(nobody), before, afterWrong, used, key, beforeApp,
-            againKey: enrolKey(again), confirmed, after: inApps(s) }
+            lastKey, replaced, told, confirmed, after: inApps(last) }
     },
     then(r) {
         // the administrator is offered it, and is told no code for the asking
@@ -251,7 +255,10 @@ feature("v5.0.0-6.4.4: an administrator says how they verified the person; the c
         (r.used.location ?? "").endsWith("/FactorRecovery")
         r.key.length == 32
         !r.beforeApp
-        r.againKey == null
+        r.lastKey.length == 32
+        r.lastKey != r.key
+        r.replaced.status == 302
+        r.told.includes("A new authenticator app was not set up here")
         r.confirmed.status == 302
         r.after
     },
