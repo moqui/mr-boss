@@ -30,31 +30,53 @@ alone: other workers clock on, the worker's account still signs in, and HR and t
 | Where | Types | Size | A file that is refused |
 | --- | --- | --- | --- |
 | The public request form (`/r`) | png, jpg, gif, webp, bmp, pdf, txt, log, csv, md, json, xml, office documents, rtf, zip, gz, eml, by the name | 10 MB unless the form sets up to 50; 5 files unless it sets up to 10 | The whole request, naming the file |
+| A client's request in a project | The same, by the name | 10 MB a file, 5 files | The same |
 | Expense receipts | png, jpg, gif, webp, heic, heif, pdf, txt by the name, and an image, PDF or text by the declared type; never SVG or HTML | 10 MB | The receipt |
-| Time and payroll imports | A CSV file or a spreadsheet | 1 MiB, 5000 rows, 30 columns | The import, with the reason |
-| Exchange rates and opening balances | CSV | 2 MiB | The import |
-| Files of records, drives and mail | Any | The framework's `web-protection/requests@max-upload`, 2 GiB | - |
+| Photos of people and contacts | PNG, JPEG, GIF, WebP, by the name and the declared type | 5 MB | The photo |
+| Bank statements; NACHA returns | Text: OFX, BAI2, CSV; NACHA | 10 MB, a statement 5000 lines | The file, with the reason |
+| Catalog and shared data imports; exchange rates, opening balances and open items | CSV; the first two a spreadsheet as well | 2 MiB, 5000 rows | The import, with the reason |
+| A store channel's orders | CSV or JSON | 2 MiB, 500 orders of 200 lines | The same |
+| Marketing audiences | CSV or vCard | 1 MiB, 1000 rows | The same |
+| Time and payroll imports | A CSV file or a spreadsheet | 1 MiB, 5000 rows, 30 columns | The same |
+| Inventory counts, bills of material and routings | CSV | 2 MiB | The same |
+| Contacts, work items, time sheets, a calendar's `.ics` | CSV, vCard, iCalendar | **No limit of their own**: as the last row | - |
+| A store theme | `.tar.gz` of theme files; its images and fonts png, jpg, gif, webp, woff2, by their first bytes | 8 MiB unpacked, 300 files, 512 KiB a file, 384 KiB an image or a font | The package, naming the file |
+| Attachments of mail; of chat | Any | 25 MB; `chat@attachment-max-bytes`, 25 MiB | The file |
+| Bills and invoices, quotes, agreements, resumes, signed letters, files of records, Knowledge pages, problem reports, drives and their shared upload links | Any | The framework's `web-protection/requests@max-upload`, 2 GiB; a drive's quota | - |
 
-No file is scanned for malware, and an archive is not unpacked on the way in, so what is inside it is not looked at. A
+**Unpacked.** A spreadsheet is at most 64 MiB when it is expanded, and 500,000 cells in a request; the old `.xls` is refused. A
+picture that the server decodes is at most 64 megapixels. A zip among the files is not unpacked, so what is inside it
+is not looked at.
+
+A theme's images and fonts are taken only once the scanner that `pass@scanner-service` names has passed them, and are
+refused where there is none. No other file is scanned for malware. A
 user's file is sent back with the headers that keep a browser from running it in the application's origin
 ([Files](https://github.com/moqui/mr-moqui/blob/master/docs/security/Attack-Surface-Files.md)); who opens one on their
 own machine relies on that machine's protection.
 
 ## Heavy work
 
+"In a request" means that the person who asks waits for it.
+
 | Work | Runs | Held in by |
 | --- | --- | --- |
 | Supply planning | When a person starts it, or by `run_ScheduledSupplyPlans` each 15 minutes | 500 products a plan; past it the plan says so |
-| Calculating a pay run | In a transaction of at most 10 minutes | 10,000 employees a pay group |
-| Closing a period | In a transaction of at most 30 minutes | The permission to close |
+| Calculating a pay run | In a request, each employment in a transaction of its own | A call takes 100 employments (500 at most) and stops after a minute; the rest wait for the next call. 10,000 employees a pay group |
+| Exchanging a pay run with a provider, repairing cost data, making shipment loads | In a request, at most 10 minutes | - |
+| Closing a period | In a request, at most 30 minutes | The permission to close |
+| Importing contacts or work items | More than 100 rows as a job that tells its progress, fewer in the request; at most an hour | - |
+| Finding duplicate parties | Nightly, a job that is paused until someone turns it on; or in a request, at most an hour | - |
+| Applying an audience import, merging lists, starting a review cycle | In a request, at most 30 minutes | 1000 rows an audience import |
+| Leave accruals, assignments, reminders, invitations to give feedback, scheduled publications, purges; mailing overdue invoices, which is paused until someone turns it on | Jobs, at most 30 minutes, the mailing an hour | The pool of job workers |
 | Recalculating account summaries | An hourly job | One at a time for an organization (a semaphore); 30 minutes |
 | Product feeds | An hourly job | The pool of job workers |
-| Committing a store channel's import | In a transaction of at most 30 minutes | - |
+| Committing a store channel's import | In a request, at most 30 minutes | 500 orders of 200 lines |
 | Searches of Insights and dashboards | In requests | `search-facade@query-timeout-seconds`, 10, for a search with no budget of its own |
 
-A request ends at `web-protection/requests@request-timeout`, 300 seconds, though a pay run or a close is allowed longer:
-one that needs more is not answered, and whether it was done is seen on the record. How many requests run at once, and
-what a full server answers, is in
+A request is answered 504 after `web-protection/requests@request-timeout`, 300 seconds, though the work of a close, a
+channel's or audience's import, a list merge, a review cycle, a payroll exchange, a cost repair, shipment loads or a
+duplicate scan is allowed longer. Nothing keeps the caller of these from waiting, or moves them to a job: whether one
+that took longer was done is seen on the record. How many requests run at once, and what a full server answers, is in
 [External-Systems](https://github.com/moqui/mr-moqui/blob/master/docs/security/External-Systems.md#the-servers-own-pools).
 
 ## Fields with a rule of their own
@@ -65,7 +87,7 @@ A field is read and changed with its record, by the permission for the record, b
 | --- | --- |
 | Pay, payslips and what tells of pay | `PAYROLL_VIEW` of the employer, and `PAYROLL_EDIT` for a change; a worker reads their own issued payslips |
 | Whole card and bank account numbers | `PAYMENT_NUMBER_VIEW`, or the owner; a card number is entered with `CARD_NUMBER_EDIT` |
-| Identification numbers | Their last four characters; a tax identification never |
+| Identification numbers of a party (`PartyIdentification`) | Their last four characters; a tax identification never. The tax id of a tax registration (`TaxAuthorityParty.partyTaxId`) is another field, shown whole with the customer's or supplier's record |
 | The cost behind a price floor | Read on the server for the rule, and not answered |
 
 ## What a decision looks at besides the user
@@ -90,5 +112,5 @@ Besides the framework's [logs](https://github.com/moqui/mr-moqui/blob/master/doc
 
 ## What the deployer decides
 
-Which request forms take files and how large; whether files are scanned, by a program of the deployer's; how long
+Which request forms take files and how large; whether a scanner is set up for theme files, and whether other files are scanned by a program of the deployer's; how long
 records are kept.
