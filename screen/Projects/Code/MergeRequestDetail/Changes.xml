@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="submitReview" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.CodeServices.submit#Review').parameters({mergeRequestId: mergeRequestId || '', decision: decision || '',
-                note: note || null}).call() || {}
+                expectedHeadCommitId: expectedHeadCommitId || null, note: note || null}).call() || {}
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>
         <default-response type="none"/>
