@@ -3,7 +3,7 @@
 // on HIRE; impl-projects.md F1), what the searches for a parent, a sub-item, a link or a taker of time name, its people, a clone,
 // a move to another project with the subtree, and a delete, with the time it moves. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemLinks
-const {detail, post, sys, as, one, all, current, keep, itemOfNobody, projectsRoot} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {detail, post, sys, as, one, all, current, keep, itemOfNobody, projectsRoot, postTo} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
 // a service as Projects' screens call it
 function ask(name, parameters) {
@@ -182,6 +182,9 @@ feature("the searches of an item name only what the user sees: the parent, sub-i
             john: uses(middle),
             joe: as("joe.developer", () => ({...uses(middle), hidden: uses(ids.hidden),
                 screen: post("WorkItems/WorkItemDetail/parentSearch", {workEffortId: middle, term: "boss_test pick"}, "get").json,
+                // from a request in Commons, where Projects' entity filters do not apply
+                request: postTo("component://mr-boss/screen/Commons.xml")("Requests/RequestDetail/workItemSearch", {term: "boss_test pick"}, "get")
+                    .json.map(({value}) => names[value]).sort().join(),
                 hire: search({term: "HIRE-1"}).optionList, key: search({term: "iron-1", workEffortId: middle}).optionList[0].value})),
             bad: search({workEffortId: middle, use: "other"}).errors, top, other: ids.other,
         }
@@ -194,6 +197,7 @@ feature("the searches of an item name only what the user sees: the parent, sub-i
         joe.moveTime == "low,other,top"
         joe.hidden == {parent: "", subItem: "", link: "", moveTime: ""}
         joe.screen.map(({value}) => value).sort() == ["", top, other].sort()
+        joe.request == "acme,cancelled,low,middle,other,top"
         joe.hire == []
         joe.key == "IRON-1"
         bad.includes("is not a use of a work item")
@@ -222,10 +226,13 @@ feature("a person put on an item in a role and taken off it, by one who may chan
         change(joe)
         out.again = people()
         out.hire = as("joe.developer", () => ["HIRE-1", "NO_SUCH-1"].map((id) => change({...joe, workEffortId: id}).errors.replace(id, "it")))
+        // the time of one's own on an item or a project one does not see
+        out.timer = as("joe.developer", () => ["HIRE-1", "NO_SUCH-1", "HIRE"].map((id) =>
+            ask("projects.TimeServices.start#Timer", {workEffortId: id}).errors.replace(id, "it")))
         sys(() => ec.entity.find("mantle.party.Party").condition("partyId", "BOSS_TEST_PRIVATE").deleteAll())
         return out
     },
-    then({added, both, refused, taken, left, declined, again, hire}) {
+    then({added, both, refused, taken, left, declined, again, hire, timer}) {
         added == ["Joe Developer added as Assignee", "Joe Developer added as Manager"]
         both == "ORG_ZIZI_BD Assignee,ORG_ZIZI_JD Assignee,ORG_ZIZI_JD Manager"
         refused.slice(0, 3).every((error) => error.includes("is not a role of a person on a work item"))
@@ -236,6 +243,7 @@ feature("a person put on an item in a role and taken off it, by one who may chan
         again == left
         hire[0].includes("is not available")
         hire[0] == hire[1]
+        timer.every((error) => error.endsWith(": Task it is not available"))
     },
 })
 
@@ -262,6 +270,14 @@ feature("an item with time is deleted when its time goes to another item of the 
         week("TmshCompleted")
         out.submitted = remove(to).errors
         week(statusId)
+        sys(() => {
+            call("create#mantle.humanres.payroll.PayrollInput", {payrollInputId: "BOSS_TEST_PAID", statusId: "PinFinalized"})
+            call("create#mantle.humanres.payroll.PayrollInputSource", {payrollInputId: "BOSS_TEST_PAID", recordEntityName: "mantle.work.time.TimeEntry",
+                recordId: mine, activeSourceKey: "BOSS_TEST_PAID"})
+        })
+        out.paid = remove(to).errors
+        sys(() => ["PayrollInputSource", "PayrollInput"].forEach((name) =>
+            ec.entity.find("mantle.humanres.payroll." + name).condition("payrollInputId", "BOSS_TEST_PAID").deleteAll()))
         // Joe owns the item but not John's time
         sys(() => call("update#mantle.work.effort.WorkEffort", {workEffortId: from, ownerPartyId: "ORG_ZIZI_JD"}))
         out.byJoe = as("joe.developer", () => remove(to).errors)
@@ -270,13 +286,14 @@ feature("an item with time is deleted when its time goes to another item of the 
         return {...out, moved: where(), gone: one("mantle.work.effort.WorkEffort", {workEffortId: from}) == null,
             hours: one("mantle.work.effort.WorkEffort", {workEffortId: to}).actualWorkTime}
     },
-    then({ids, errors, locked, submitted, byJoe, stayed, done, moved, gone, hours}) {
+    then({ids, errors, locked, submitted, paid, byJoe, stayed, done, moved, gone, hours}) {
         errors[0].includes("has time logged")
         errors[1].includes("Choose another open item of the same project")
         errors[2].includes("Choose another open item of the same project")
         errors[3].includes("Task NO_SUCH-1 is not available")
         locked.includes("not all of its 3 time entries may be moved: 1 invoiced, 1 with the timer running")
         submitted.includes("may be moved: 2 in a submitted week")
+        paid.includes("may be moved: 1 paid by payroll")
         byJoe.includes("may be moved: 2 not yours to change")
         stayed == [ids.from, ids.from, ids.from]
         done.errors == ""

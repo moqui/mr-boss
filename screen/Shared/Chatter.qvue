@@ -30,7 +30,9 @@ along with this software (see the LICENSE.md file). If not, see
     that form and reloads what it changed. Brand color names only, no style colors (style-guide §4.8, §5). -->
 <template><div class="m-chatter-panel">
     <m-container-box v-if="state !== 'hidden'" :title="t('Chatter')">
-        <template v-slot:toolbar>
+        <!-- in the heading's own row, which a toolbar is below on a phone -->
+        <template v-slot:header>
+            <q-space></q-space>
             <span v-if="state === 'ready' && record" class="text-caption m-muted q-mr-xs ellipsis gt-xs">{{record.typeLabel}} {{record.id}}</span>
             <!-- the record's chat room (Comms Chat makes it on first use, design §13 and §15) -->
             <q-btn v-if="state === 'ready' && record && !forClient" flat dense no-caps size="sm" color="primary" icon="sym_o_forum" :label="narrow ? undefined : t('Discuss')"
@@ -89,17 +91,17 @@ along with this software (see the LICENSE.md file). If not, see
                                     :mention-url="url('searchUsers')" :record-url="url('searchRecords')"></m-rich-text>
                             <!-- a private note takes no files, so one with files is not made private -->
                             <m-file v-if="attaching && !formProps.fields.isPrivate" v-model="formProps.fields.contentFile" name="contentFile" multiple :label="t('Files')" class="q-mt-xs"></m-file>
-                            <div class="row items-center q-gutter-sm q-mt-xs">
+                            <div class="row items-center q-mt-xs">
                                 <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_edit_note" :label="t('Log')"></q-btn>
-                                <q-checkbox v-if="canPrivateNote" v-model="formProps.fields.isPrivate" dense size="sm" :label="t('Private')"
+                                <q-checkbox v-if="canPrivateNote" v-model="formProps.fields.isPrivate" class="q-mx-sm" dense size="sm" :label="t('Private')"
                                         :disable="!!(formProps.fields.contentFile && formProps.fields.contentFile.length)"></q-checkbox>
-                                <q-btn v-if="canAttach && !attaching" flat dense no-caps size="sm" color="primary" icon="sym_o_attach_file" :label="t('Attach files')"
+                                <q-btn v-if="canAttach && !attaching" flat dense no-caps color="primary" icon="sym_o_attach_file" :label="t('Attach files')"
                                         :disable="formProps.fields.isPrivate" @click="attaching = true"></q-btn>
-                                <span class="text-caption m-muted">{{formProps.fields.isPrivate ? t('Only you and those who may read private notes')
-                                    : t('Only people who can see this record')}}</span>
                                 <q-space></q-space>
                                 <q-btn v-if="phone" flat round dense size="sm" icon="sym_o_close" :aria-label="t('Close')" @click="composeOpen = false"></q-btn>
                             </div>
+                            <div class="text-caption m-muted">{{formProps.fields.isPrivate ? t('Only you and those who may read private notes')
+                                : t('Only people who can see this record')}}</div>
                         </m-form>
                     </chatter-done>
 

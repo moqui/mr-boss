@@ -50,7 +50,8 @@ function without(find, vis, field) {
 }
 /* The conditions of a find of the work items of the projects the user sees, or of one of them (rootWorkEffortId): never those of
  * a template, a Restricted or Confidential one for its parties and the project's managers, and for a client contact those shared
- * with it. Null for one who sees no project. */
+ * with it. Null for one who sees no project. The entity filters hide the Restricted ones in Projects alone, and a request in Commons
+ * or Customer Service searches through this too. */
 function seen(vis, rootWorkEffortId) {
     const info = vis || read()
     const cf = ec.entity.conditionFactory

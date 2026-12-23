@@ -118,7 +118,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="check" noun="TimeItem" allow-remote="false">
         <description>Whether the user may log their own time on a work item: a task they may update in the app
             (mantle.work.TaskServices.get#TaskAccess), or a project they are on (or see, with TIMESHEET_APPROVE as
-            a Projects manager or ADMIN holds it). An error otherwise.</description>
+            a Projects manager or ADMIN holds it). An error otherwise, in the same words for one that is missing and one the
+            user may not see.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="app" default-value="projects"><description>commons or projects (get#TaskAccess)</description></parameter>
@@ -126,19 +127,17 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="workEffort" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             const item = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()
-            const notAvailable = ec.resource.expand('Work item ${workEffortId} is not available', '', {workEffortId})
-            if (!item) { ec.message.addError(notAvailable); return }
-            workEffort = item.getMap()
-            if (item.workEffortTypeEnumId === 'WetProject') {
-                const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-                const manager = ec.user.hasPermission('TIMESHEET_APPROVE')
-                const ok = vis.allProjects || Array.from(vis.memberProjectIds || []).includes(workEffortId)
-                        || (manager && Array.from(vis.visibleProjectIds || []).includes(workEffortId))
-                if (!ok) ec.message.addError(ec.resource.expand('You are not on project ${workEffortId}', '', {workEffortId}))
+            const vis = item?.workEffortTypeEnumId === 'WetProject'
+                    ? ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {} : null
+            if (vis && (vis.allProjects || Array.from(vis.visibleProjectIds || []).includes(workEffortId))) {
+                if (vis.allProjects || Array.from(vis.memberProjectIds || []).includes(workEffortId) || ec.user.hasPermission('TIMESHEET_APPROVE'))
+                    workEffort = item.getMap()
+                else ec.message.addError(ec.resource.expand('You are not on project ${workEffortId}', '', {workEffortId}))
                 return
             }
-            if (item.workEffortTypeEnumId !== 'WetTask') { ec.message.addError(notAvailable); return }
+            // a task; one that is missing or hidden, and what is no task, is refused in the same words
             ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: app}).call()
+            if (!ec.message.hasError()) workEffort = item.getMap()
         ]]></script></actions>
     </service>
 

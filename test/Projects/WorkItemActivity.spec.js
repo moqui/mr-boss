@@ -95,6 +95,30 @@ feature("what a save changed and the note written with it are one entry, on one 
     }
 })
 
+feature("the hours that remained when time was logged are in the time's entry, where the save changed nothing else", {
+    when() {
+        const workEffortId = itemOfNobody("BOSS_TEST Logged item", {estimatedWorkTime: 2, remainingWorkTime: 2})
+        const change = parameters => save({workEffortId, timeDay: "2026-07-02", ...parameters})
+        change({hours: 1.5})
+        change({values: {remaining: "3"}})
+        change({hours: 1, values: {priority: "2"}})
+        const lines = kinds => shown(workEffortId, {kinds}).map(line => line.split(" · ")[0])
+        return {all: lines(), changes: lines("changes"), time: lines("time").sort()}
+    },
+    then({all, changes, time}) {
+        time == ["Time logged | 1 h", "Time logged | 1.5 h, remaining 0.5 h"]
+        changes ==
+            [
+                "Change | Priority: 5 → 2; Remaining: 3 → 2",
+                "Change | Remaining: 0.5 → 3",
+                "Change | Remaining: 2 → 0.5",
+                "Change | Status: Set to In Planning"
+            ]
+        all.filter(line => line.startsWith("Change")) == [changes[0], changes[1], changes[3]]
+        all.length == 5
+    }
+})
+
 feature("the filters of a work item: comments, changes, time and commits, as the user chose last for all of them", {
     when() {
         for (const [repositoryId, commitId, summary] of [
