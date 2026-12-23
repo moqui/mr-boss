@@ -433,10 +433,7 @@ function casesOf(userScope, recordEntityName, recordId) {
 }
 // The stored confirmation and its sends: each with its recipient, when, and the result on its message.
 function confirmationOf(orderId) {
-    const stored =
-        rows("mantle.order.OrderContent", {orderId, orderContentTypeEnumId: "OctOrderConfirmation"}).sort(
-            (a, b) => ms(a.contentDate) - ms(b.contentDate)
-        )[0] || null
+    const stored = ec.resource.script("component://mr-mantle/service/mantle/order/OrderConfirmations.js").storedOf(orderId)
     const sends = rows("mantle.order.OrderEmailMessage", {orderId})
         .filter(row => row.orderContentId)
         .map(row => {

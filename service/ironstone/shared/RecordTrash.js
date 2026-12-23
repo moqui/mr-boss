@@ -1,6 +1,7 @@
 // Record attachment trash is visible only to operators who could remove the same attachment today.
 
 const files = ec.resource.script("component://mr-mantle/service/mantle/record/RecordContent.js")
+const orderFiles = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFiles.js")
 // A retained version is read through its own content use. Only a working file of this record may be opened by path.
 const working = row => !!row && !row.contentUseId && row.isImmutable !== "Y" && !row.importedEvidenceStatus && files.validLocation(row)
 // Only a direct, ordinary file in a request's folder can be an extra. Attachment subdirectories need a current row.
@@ -57,7 +58,8 @@ function recordOf(recordEntityName, recordId, known) {
 }
 // Whether a content row's file is kept as it is, never replaced or removed by anyone: one marked immutable (an issued
 // invoice's), a posted payment's, a published production instruction (only ended, Mantle's store#OperationInstruction), an
-// agreement's PDF as approved, and the evidence a check names. content is RecordFilesServices.get#ContentType's contentType.
+// agreement's PDF as approved, an order's confirmation, issued documents and suppliers' evidence (Mantle OrderFiles.js), and the
+// evidence a check names. content is RecordFilesServices.get#ContentType's contentType.
 function kept(content, row, entityName) {
     return (
         row.isImmutable === "Y" ||
@@ -67,6 +69,7 @@ function kept(content, row, entityName) {
         !!content.paymentContentLocked ||
         (entityName === "mantle.work.effort.WorkEffort" && row.contentTypeEnumId === "WectInstruction") ||
         (entityName === "mantle.party.agreement.Agreement" && row.contentTypeEnumId === "AcntApprovedVersion") ||
+        (entityName === "mantle.order.OrderHeader" && orderFiles.issued(row)) ||
         (content.protectedContentIds || []).includes(String(row.workEffortContentId))
     )
 }
