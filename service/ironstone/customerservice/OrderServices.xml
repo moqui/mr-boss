@@ -34,6 +34,20 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="detail" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Orders.js').execute('orderDetail', context)"/>
         </actions>
     </service>
+    <service verb="get" noun="OrderRecord" allow-remote="false" read-only="true">
+        <description>The order record of Customer Service's order page (mantle.order.OrderRecordServices.define#OrderRecord): an order
+            of the user's organizations for a customer they serve, else orderFound false. Prices and totals only for PRICE_VIEW,
+            ACCOUNTING_VIEW or RECEIVABLE_VIEW; invoice amounts and payments only for ACCOUNTING_VIEW or RECEIVABLE_VIEW, and the
+            payments also for who may change the order (SALES_ORDER_EDIT), who adds them; who changed a price or placed a hold, a
+            price's reason, source, list and calculated prices and the earlier prices only for SALES_ORDER_EDIT; a credit hold's type and reason only for
+            CUSTOMER_CREDIT_VIEW.</description>
+        <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
+        <implements service="mantle.order.OrderRecordServices.define#OrderRecord"/>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Orders.js').execute('orderRecord', context)"/>
+            <script>ec.context.putAll(found.record)</script>
+        </actions>
+    </service>
     <service verb="get" noun="ShipmentDetail" allow-remote="false">
         <description>Shared/ShipmentDetail's Customer Service branch: a shipment to or a return from a customer the user
             serves, of their organization: its items, tracking, packages, the orders and returns it carries, the linked cases

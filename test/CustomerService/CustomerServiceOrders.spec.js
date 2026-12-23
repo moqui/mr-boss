@@ -5,8 +5,8 @@
 // withheld without price read, invoice amounts without receivables read, the credit status only for a credit reader, no payment details); a case's linked
 // records opening Customer Service; Products' Customer Service context (no cost or supplier price, price read by permission,
 // the customer-serving facilities, F52); the order lookup's filters (the Ordered period's boundary, a tracking code, store and
-// sales channel), its order in the query before the paging (Total only for a price reader) and the truncated flag; and the
-// one render of Orders (html), and of OrderDetail's and Customer360's Customer Service branches (qvt).
+// sales channel), its order in the query before the paging (Total only for a price reader) and the truncated flag; and the one
+// render of Orders (html), and of OrderDetail's and Customer360's Customer Service branches (qvt).
 // Run: ./moq test mr-boss --spec CustomerServiceOrders
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib

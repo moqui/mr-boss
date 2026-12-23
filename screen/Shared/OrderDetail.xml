@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     Customer Service (appRoot CustomerService, mounted at CustomerService/Orders/OrderDetail; crosscut §3.6 Customer Service
     row, impl-customer-service P3; ironstone.customerservice.OrderServices.get#OrderDetail;
     template/CustomerServiceOrderDetail.xml): a sales order of a customer the user serves, read only but for New case, Link
-    to case and Resend confirmation (the stored confirmation as placed); its holds read only.
+    to case and Resend confirmation (the order as it is); its holds read only.
     Maintenance (appRoot Maintenance, mounted at Maintenance/WorkOrders/OrderDetail; crosscut §3.6, design-maintenance §3 the
     OrderDetail mount row, impl-maintenance P10; mantle.work.MaintenanceServices.get#MaintenanceOrder;
     template/MaintenancePurchaseParts.xml): read only, a purchase order with lines of work orders the user reads, each with its work

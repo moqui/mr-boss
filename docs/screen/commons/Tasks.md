@@ -11,7 +11,8 @@ can go back In Progress too, and a Cancelled or Closed one can be opened again. 
 **Approved** and **Closed**, and for a development project **In Review** and **In Testing**; a task in one of those
 shows it here. Approved and Closed are set only in Projects; a task in review or testing moves on here along its flow.
 A task is open until it is Complete, Closed or Cancelled. Each move follows the task's status flow, which may refuse
-one.
+one. A task is not completed while a sub-task or a task it is blocked by is open, and not cancelled while a sub-task is;
+the message names them.
 
 ### The lists
 
@@ -46,7 +47,8 @@ as the main one, then the due date, the priority and the assignees.
   empty removes it.
 - **Add to Today** shows it on your Today panel, clearing a snooze, and makes it due today when it had no due date or
   a later one (which only its owner or an assignee may do).
-- Under **More**: **Clone** makes a copy for you, In Planning, with its files and notes but no time or other people.
+- Under **More**: **Clone** makes a copy for you, In Planning, with its files and notes but no time or other people; in
+  a project it takes the project's next number, and you must be on the project.
   **Convert to request** drafts a request from the task, linked to it; the task stays. **Delete** is for the task's
   owner, only while it has no time, sub-tasks, comments or files: otherwise cancel it.
 

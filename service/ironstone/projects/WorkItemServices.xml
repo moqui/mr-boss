@@ -539,7 +539,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="estimatedWorkTime" type="BigDecimal"/>
             <parameter name="estimatedPoints" type="BigDecimal"/>
             <parameter name="sprintWorkEffortId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="recordEntity"/>
             <parameter name="recordId"/>
         </in-parameters>
@@ -614,7 +614,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="field" required="true"/>
-            <parameter name="value"/>
+            <parameter name="value" allow-html="any"><description>Only the description, which is markdown, may have a &lt;</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="valueText"/></out-parameters>
         <actions>
@@ -622,6 +622,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
                 const text = value == null ? '' : String(value).trim()
+                if (field !== 'description' && text.includes('<')) {
+                    ec.message.addError(ec.l10n.localize('HTML not allowed including less-than (<), greater-than (>), etc symbols')); return }
                 const name = access.workEffort.workEffortName || workEffortId
                 const call = (service, parameters) => { ec.service.sync().name(service).parameters(parameters).call(); return !ec.message.hasError() }
                 const update = (fields) => call('mantle.work.TaskServices.update#Task', Object.assign({workEffortId: workEffortId}, fields))
@@ -682,10 +684,8 @@ along with this software (see the LICENSE.md file). If not, see
                     message = ec.resource.expand('${name}: ${value}', '', {name, value: valueText})
                 } else if (field === 'assignee') {
                     if (text) {
-                        const party = ec.entity.find('mantle.party.PartyDetail').condition('partyId', text).one()
-                        if (party == null || party.disabled === 'Y' || (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId)) {
-                            ec.message.addError(ec.resource.expand('${text} is not someone a work item can be assigned to', '', {text})); return
-                        }
+                        const party = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').assignable(text)
+                        if (!party) return
                         if (!call('mantle.work.WorkEffortServices.replace#WorkEffortParty', {workEffortId, roleTypeId: 'Assignee', newPartyId: text, statusId: 'WeptAssigned'})) return
                         valueText = party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || text
                         message = ec.resource.expand('${name} is assigned to ${assignee}', '', {name, assignee: valueText})
@@ -727,6 +727,132 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
 
+    <service verb="get" noun="WorkItemEdit">
+        <description>The values the Edit form of a work item is opened with, by the field names of update#WorkItem, for one who may
+            change it: the form posts them back in readValues, so update#WorkItem can tell what changed meanwhile.</description>
+        <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
+        <out-parameters><parameter name="values" type="Map"/></out-parameters>
+        <actions>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
+            <if condition="ec.message.hasError()"><return/></if>
+            <script>values = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').values(workEffortId)</script>
+        </actions>
+    </service>
+    <service verb="update" noun="WorkItem">
+        <description>
+            The Edit form's save of a work item, in one transaction: the fields that changed, logged time and a note. One part
+            refused, as by a rule of its own service, refuses the whole and nothing is saved.
+
+            values has the fields to save by name (WorkItemEdit.js): title, type, description, priority, start and due
+            (yyyy-MM-dd), estimate, remaining, points, budget, parent, milestone, release, component, sprint, labels and
+            assignees (comma lists of ids, the whole set), status, resolution and visibility; empty clears one, and one left
+            out stays. readValues has the values the form was opened with (get#WorkItemEdit): a field that still has its read
+            value is left as it is now, and one that someone else changed meanwhile to something other than the value sent is
+            a conflict. With a conflict nothing is saved: saved is false and conflictList names each such field, its value now
+            and who changed it when. The form sends the values now as readValues to save over them.
+
+            Each part goes through the service that saves it alone: update#WorkItemField, the status along the item's flow
+            (ironstone.commons.TaskServices.set#TaskStatus), the time (add#TimeOnTask) and the note
+            (ironstone.shared.ChatterServices.log#Note). The people put on the item are saved before those taken off and before the
+            visibility, then the note, which only those who may see the item then are told of, and last the user's own
+            assignment when it ends, since their right to change the item may end with it. A note is refused when the visibility
+            saved with it keeps the user from the item.
+
+            What a save would drop is refused too: a resolution for an item whose status is open, and timeFromDate or
+            timeComments with no hours.
+        </description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="values" type="Object" allow-html="any"><description>A map, or its JSON text</description></parameter>
+            <parameter name="readValues" type="Object" allow-html="any"><description>A map, or its JSON text</description></parameter>
+            <parameter name="note" allow-html="app"/>
+            <parameter name="notePrivate" type="Boolean" default="false"><description>The note is a private one (log#Note's isPrivate)</description></parameter>
+            <parameter name="hours" type="BigDecimal"/>
+            <parameter name="timeFromDate" type="Timestamp"><description>When the time started; by default now less the hours</description></parameter>
+            <parameter name="timeComments"/>
+            <parameter name="recordUrl"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="saved" type="Boolean"/>
+            <parameter name="changedFields" type="List"/>
+            <parameter name="conflictList" type="List"><parameter name="conflict" type="Map">
+                <parameter name="field"/><parameter name="label"/>
+                <parameter name="value"/><parameter name="valueText"/>
+                <parameter name="yourValue"/><parameter name="yourText"/>
+                <parameter name="changedByUserId"/><parameter name="changedByName"/><parameter name="changedDate" type="Timestamp"/>
+            </parameter></parameter>
+            <parameter name="communicationEventId"/>
+            <parameter name="timeEntryId"/>
+            <parameter name="message"/>
+        </out-parameters>
+        <actions>
+            <set field="saved" from="false"/><set field="changedFields" from="[]"/><set field="conflictList" from="[]"/>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:'projects'}"/>
+            <if condition="ec.message.hasError()"><return/></if>
+            <script><![CDATA[
+                const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
+                const posted = edit.mapOf('values', values)
+                const read = posted && edit.mapOf('readValues', readValues)
+                if (!read) return
+                const unknown = Object.keys(posted).filter((field) => !edit.FIELDS[field])
+                if (unknown.length) { ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field: unknown.join(', ')})); return }
+                // two saves at once: the second waits here, then sees what the first wrote; a person's lock goes before the item's
+                const [periods, work] = ['PeriodGuard.js', 'work/WorkPeriods.js'].map((file) => ec.resource.script('component://mr-mantle/service/mantle/' + file))
+                if ('assignees' in posted) periods.lockParties(...edit.listOf(edit.values(workEffortId).assignees), ...edit.listOf(posted.assignees))
+                work.lockWork(workEffortId)
+                const {changes, conflicts, current: now} = edit.compare(workEffortId, posted, read)
+                if (conflicts.length) {
+                    conflictList = conflicts
+                    message = ec.resource.expand('Not saved: changed since you opened the form: ${changes}', '', {changes: conflicts.map((row) =>
+                        row.changedByName ? ec.resource.expand('${label} by ${name}', '', {label: row.label, name: row.changedByName}) : row.label).join(', ')})
+                    return
+                }
+                if (!edit.complete(workEffortId, changes, {hours, timeFromDate, timeComments})) return
+                const call = (name, parameters) => {
+                    const out = ec.service.sync().name(name).parameters(Object.assign({workEffortId: workEffortId}, parameters)).call()
+                    return ec.message.hasError() ? null : (out || {})
+                }
+                const save = (field, value) => call('ironstone.projects.WorkItemServices.update#WorkItemField', {field: field, value: value})
+                // the ids a save puts in a set and those it takes out
+                const added = (field) => field in changes ? edit.listOf(changes[field]).filter((id) => !edit.listOf(now[field]).includes(id)) : []
+                const removed = (field) => field in changes ? edit.listOf(now[field]).filter((id) => !edit.listOf(changes[field]).includes(id)) : []
+                const assign = (partyId) => edit.assignable(partyId)
+                    && call('mantle.work.WorkEffortServices.add#WorkEffortParty', {partyId: partyId, roleTypeId: 'Assignee', statusId: 'WeptAssigned'})
+                const unassign = (partyId) => call('mantle.work.WorkEffortServices.remove#WorkEffortParty', {partyId: partyId, roleTypeId: 'Assignee'})
+                const own = ec.user.userAccount?.partyId
+                const writers = {
+                    labels: () => removed('labels').every((id) => save('unlabel', id)) && added('labels').every((id) => save('label', id)),
+                    status: (value) => call('ironstone.commons.TaskServices.set#TaskStatus', {toStatusId: value, resolutionEnumId: changes.resolution || null, app: 'projects'}),
+                    // with a status that closes it, the resolution went along
+                    resolution: (value) => 'status' in changes && edit.DONE.includes(changes.status) ? {} : save('resolution', value || 'WerUnresolved'),
+                    // the user's own assignment ends last
+                    assignees: () => added('assignees').every(assign) && removed('assignees').filter((id) => id !== own).every(unassign)
+                }
+                // the time first: it lowers the remaining hours, which a value typed here then sets
+                if (hours != null && hours !== '') {
+                    const time = call('ironstone.commons.TaskServices.add#TimeOnTask', {hours: hours, fromDate: timeFromDate || null, comments: timeComments || null, app: 'projects'})
+                    if (!time) return
+                    timeEntryId = time.timeEntryId
+                }
+                changedFields = Object.keys(changes)
+                // the visibility after the people, which it may keep the user from changing
+                const order = changedFields.filter((field) => field !== 'visibility').concat('visibility' in changes ? ['visibility'] : [])
+                for (const field of order) if (!(writers[field] ? writers[field](changes[field]) : save(field, changes[field]))) return
+                if (note != null && String(note).trim()) {
+                    if ('visibility' in changes && !edit.mayName(workEffortId)) {
+                        ec.message.addError(ec.l10n.localize('With this visibility you may not open the item yourself: save the note first, or without it')); return }
+                    const logged = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: 'mantle.work.effort.WorkEffort',
+                        recordId: workEffortId, body: note, isPrivate: notePrivate, recordUrl: recordUrl || null}).call()
+                    if (ec.message.hasError()) return
+                    communicationEventId = logged.communicationEventId
+                }
+                if (removed('assignees').includes(own) && !unassign(own)) return
+                saved = true
+                message = changedFields.length || communicationEventId || timeEntryId ? ec.l10n.localize('Work item saved') : ec.l10n.localize('Nothing changed')
+            ]]></script>
+        </actions>
+    </service>
+
     <service verb="move" noun="WorkItemCard">
         <description>A card moved on the WorkItems board to another column of the field it is grouped by (groupField): the status
             along the item's flow (set#TaskStatus), else the assignee, priority, milestone, release or sprint (update#WorkItemField).</description>
@@ -754,7 +880,7 @@ along with this software (see the LICENSE.md file). If not, see
             unassign, status (statusId), priority, due (empty clears), milestone, release, sprint (empty takes them out), label and
             unlabel (labelId), visibility, move to project (rootWorkEffortId; each moves with its subtree, update#Task), move
             under an item (parentWorkEffortId, empty to the top level) and delete (managers; items with no time, sub-items,
-            comments or files). Each item in its own transaction: one the user may not change, or whose change fails, is
+            comments or files). A status goes to sub-items and blockers first, whatever the order chosen. Each item in its own transaction: one the user may not change, or whose change fails, is
             logged and counted with its reason, and the others go on.</description>
         <in-parameters>
             <parameter name="action" required="true"/>
@@ -769,7 +895,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             doneCount = 0; failedCount = 0; failures = []
-            const ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
+            let ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
             const fields = {assign: 'assignee', unassign: 'assignee', priority: 'priority', due: 'due', milestone: 'milestone', release: 'release',
                 sprint: 'sprint', label: 'label', unlabel: 'unlabel', visibility: 'visibility', moveUnder: 'parent'}
             const actions = Object.keys(fields).concat(['status', 'moveToProject', 'delete'])
@@ -778,42 +904,47 @@ along with this software (see the LICENSE.md file). If not, see
             if (['assign', 'status', 'priority', 'label', 'unlabel', 'visibility', 'moveToProject'].includes(action) && !value) {
                 ec.message.addError(ec.l10n.localize('Choose the value to set')); return
             }
-            for (const id of ids) {
-                ec.message.pushErrors()
-                let reason = null
-                try {
-                    const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
-                    if (!access.visible) reason = ec.l10n.localize('not available')
-                    else if (!access.canUpdate || (action === 'delete' && !access.canManage && !access.isOwner)) reason = ec.l10n.localize('you may not change it')
-                    else {
-                        let call
-                        if (action === 'status') call = ['ironstone.commons.TaskServices.set#TaskStatus', {workEffortId: id, toStatusId: value, app: 'projects'}]
-                        else if (action === 'moveToProject') call = ['mantle.work.TaskServices.update#Task', {workEffortId: id, rootWorkEffortId: value}]
-                        else if (action === 'delete') call = ['ironstone.commons.TaskServices.delete#OwnTask', {workEffortId: id, app: 'projects'}]
-                        else call = ['ironstone.projects.WorkItemServices.update#WorkItemField', {workEffortId: id, field: fields[action], value: action === 'unassign' ? '' : (value || '')}]
-                        // the target and the item's own project by Commons' check#Project: a member, or a Projects manager of a project
-                        // the user sees, or ADMIN (SEC-BOS-110); each in its own transaction, so a refusal marks no other item's
-                        if (action === 'moveToProject') for (const project of [value, access.workEffort.rootWorkEffortId].filter((id) => id && !reason)) {
-                            ec.service.sync().name('ironstone.commons.TaskServices.check#Project').parameters({rootWorkEffortId: project}).requireNewTransaction(true).call()
-                            if (ec.message.hasError()) reason = ec.message.getErrorsString()
+            // sub-items and blockers first, so an item closes after those that hold it open
+            if (action === 'status') ids = ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').order(ids)
+            // one notice a user for all the items
+            ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').together(() => {
+                for (const id of ids) {
+                    ec.message.pushErrors()
+                    let reason = null
+                    try {
+                        const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
+                        if (!access.visible) reason = ec.l10n.localize('not available')
+                        else if (!access.canUpdate || (action === 'delete' && !access.canManage && !access.isOwner)) reason = ec.l10n.localize('you may not change it')
+                        else {
+                            let call
+                            if (action === 'status') call = ['ironstone.commons.TaskServices.set#TaskStatus', {workEffortId: id, toStatusId: value, app: 'projects'}]
+                            else if (action === 'moveToProject') call = ['mantle.work.TaskServices.update#Task', {workEffortId: id, rootWorkEffortId: value}]
+                            else if (action === 'delete') call = ['ironstone.commons.TaskServices.delete#OwnTask', {workEffortId: id, app: 'projects'}]
+                            else call = ['ironstone.projects.WorkItemServices.update#WorkItemField', {workEffortId: id, field: fields[action], value: action === 'unassign' ? '' : (value || '')}]
+                            // the target and the item's own project by Commons' check#Project: a member, or a Projects manager of a project
+                            // the user sees, or ADMIN (SEC-BOS-110); each in its own transaction, so a refusal marks no other item's
+                            if (action === 'moveToProject') for (const project of [value, access.workEffort.rootWorkEffortId].filter((id) => id && !reason)) {
+                                ec.service.sync().name('ironstone.commons.TaskServices.check#Project').parameters({rootWorkEffortId: project}).requireNewTransaction(true).call()
+                                if (ec.message.hasError()) reason = ec.message.getErrorsString()
+                            }
+                            if (!reason) {
+                                ec.service.sync().name(call[0]).parameters(call[1]).requireNewTransaction(true).call()
+                                if (ec.message.hasError()) reason = ec.message.getErrorsString()
+                            }
                         }
-                        if (!reason) {
-                            ec.service.sync().name(call[0]).parameters(call[1]).requireNewTransaction(true).call()
-                            if (ec.message.hasError()) reason = ec.message.getErrorsString()
-                        }
+                    } catch (err) {
+                        reason = String(err && err.message ? err.message : err)
+                    } finally {
+                        ec.message.clearErrors()
+                        ec.message.popErrors()
                     }
-                } catch (err) {
-                    reason = String(err && err.message ? err.message : err)
-                } finally {
-                    ec.message.clearErrors()
-                    ec.message.popErrors()
+                    if (reason) {
+                        failedCount++
+                        failures.push({workEffortId: id, reason: reason})
+                        ec.logger.warn(`Work items bulk ${action}: ${id} skipped: ${reason}`)
+                    } else doneCount++
                 }
-                if (reason) {
-                    failedCount++
-                    failures.push({workEffortId: id, reason: reason})
-                    ec.logger.warn(`Work items bulk ${action}: ${id} skipped: ${reason}`)
-                } else doneCount++
-            }
+            })
             message = ec.resource.expand('${count} work ${items} changed', '', {count: doneCount, items: doneCount === 1 ? ec.l10n.localize('item') : ec.l10n.localize('items')})
                     + (failedCount ? ec.resource.expand('; ${count} skipped: ${reasons}', '', {count: failedCount,
                         reasons: failures.map((failure) => failure.workEffortId + ' ' + failure.reason).join(', ')}) : '')
@@ -920,7 +1051,8 @@ along with this software (see the LICENSE.md file). If not, see
                     // a relation to a confidential issue's task the user is no Owner of is not shown
                     const other = hiddenItems.shown(otherId) ? find(otherId) : null
                     if (other == null) return
-                    relationList.push({workEffortAssocId: assoc.workEffortAssocId, workEffortId: assoc.workEffortId, toWorkEffortId: assoc.toWorkEffortId, workEffortAssocTypeEnumId: assoc.workEffortAssocTypeEnumId,
+                    // fromWorkEffortId, not workEffortId: a row field of that name would stand in for the screen's own item in the list's links
+                    relationList.push({workEffortAssocId: assoc.workEffortAssocId, fromWorkEffortId: assoc.workEffortId, toWorkEffortId: assoc.toWorkEffortId, workEffortAssocTypeEnumId: assoc.workEffortAssocTypeEnumId,
                         fromDate: assoc.fromDate, kindText: ec.l10n.localize(kinds[assoc.workEffortAssocTypeEnumId][outward ? 0 : 1]),
                         otherId: otherId, otherName: other.workEffortName || otherId, otherStatus: statusLabel(other.statusId),
                         otherUrl: other.workEffortTypeEnumId === 'WetTask' ? path + encodeURIComponent(otherId) : null,

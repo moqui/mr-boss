@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="estimatedCompletionDate" type="Timestamp"/>
             <parameter name="assignToPartyId" default="ec.user.userAccount?.partyId"/>
             <parameter name="priority" type="Long" default="5"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="purposeEnumId" default-value="WepTask"/>
             <parameter name="recordEntity"/>
             <parameter name="recordId"/>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="dueDate" type="Timestamp" required="true"/>
             <parameter name="endDate" type="Timestamp"/>
             <parameter name="assignToPartyId" default="ec.user.userAccount?.partyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="recordEntity" required="true"/>
             <parameter name="recordId" required="true"/>
             <parameter name="recordUrl"/>
