@@ -1,4 +1,4 @@
-// What the specs of the sales order page's dialogs share (OrderDialogs.spec.js, OrderPaymentDialogs.spec.js): a rep's order of Wingtip,
+// What the specs of the sales order page's dialogs share (OrderDialogs, OrderDialogFields and OrderPaymentDialogs): a rep's order of Wingtip,
 // a dialog as a user has it, its form posted as the browser posts it, and Wingtip's cards at the test gateways.
 const lib = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {ids, users, asUser, invoke, system} = lib

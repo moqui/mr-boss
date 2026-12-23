@@ -3,11 +3,16 @@
 //
 // - What may be changed, and why not, is the record's can (OrderPages.js recordOf); Mantle's services decide again at the save, under
 //   the order's revision as the dialog read it. An app without an order page saves nothing.
-// - Every edit moves the revision, so a dialog opened before someone else's is refused as stale. A dialog also posts back its values
-//   as it read them (asRead), and only what the user changed is sent, so a field that may no longer change does not stop the rest.
+// - An edit of the order, its parts or its lines moves the revision, so a dialog opened before someone else's is refused as stale. A
+//   payment does not move it: one that is changed or sent is named with its own stamp (lastUpdated), and a new one with what the order
+//   still needed when its dialog opened (unpaidAmount), so two people do not pay the same amount.
+// - A dialog posts back its values as it read them (asRead), and only what the user changed is sent, so a field that may no longer
+//   change does not stop the rest. A field emptied is sent empty: Mantle clears it, or says that it may not be empty.
+// - Numbers are shown and read in the user's number format, amounts with their currency's digits.
 // - A refusal is an error in words for the reader, and the client keeps the dialog open with what was typed. A save that did what it
 //   could and has more to say (a declined card, a proposal that waits) is not an error: the dialog closes and the page says it.
-// - A payment is saved and committed before anything is sent to its gateway, each in a transaction of its own (savePayment).
+// - A payment is saved and committed before anything is sent to its gateway, each in a transaction of its own (savePayment). When the
+//   gateway was not asked, the payment is read again and what is true of it now is said (sendPayment).
 // hemp: mr-boss:outline/OrderRecord
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const {recordOf} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderPages.js")
@@ -34,6 +39,8 @@ const addressFields = [
 ]
 // rows of Add lines, beside its pasted list
 const entryRows = [1, 2, 3, 4, 5]
+// as many lines as Mantle adds at a time (SalesOrderEdits.js addLines)
+const lineCap = 100
 // as many as the record reads (SalesQuotes.js history)
 const recordedHistory = 50
 const usualPriority = 5
@@ -41,6 +48,30 @@ const usualPriority = 5
 // ===== what a dialog shows =====
 const dayValue = date => (date ? ec.l10n.format(date, "yyyy-MM-dd") : "")
 const flagValue = value => (value ? "Y" : "N")
+// How the user's number format groups digits and starts a fraction.
+function separators() {
+    const [, group, point] = /^1(\D*)234\D*567(\D)5$/.exec(ec.l10n.format(1234567.5, "#,##0.0")) || [null, ",", "."]
+    return {group, point}
+}
+const escaped = separator => separator.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+// A number as the user's number format writes it, grouped or not, or null for text that is none: with a comma for thousands 1,000 is
+// a thousand and 1,5 is no number.
+function numberOf(said) {
+    const {group, point} = separators()
+    const between = /^\s$/.test(group) ? "\\s" : escaped(group)
+    const grouped = between ? "|\\d{1,3}(?:" + between + "\\d{2,3})*" + between + "\\d{3}" : ""
+    const [, sign, whole, fraction] =
+        new RegExp("^(-?)(\\d+" + grouped + ")?(?:" + escaped(point) + "(\\d+))?$").exec(text(said)) || []
+    if (!whole && !fraction) return null
+    return toDecimal(sign + (whole || "0").replace(/\D/g, "") + (fraction ? "." + fraction : ""))
+}
+const numberValue = (value, pattern) => (blank(value) ? "" : ec.l10n.format(toDecimal(value), pattern))
+const quantityValue = value => numberValue(value, "0.######")
+// an amount with its currency's digits, and more where a unit price has them
+function amountValue(value, currencyUomId) {
+    const digits = (/\D(\d+)$/.exec(ec.l10n.formatCurrencyNoSymbol(0, currencyUomId)) || [null, ""])[1].length
+    return numberValue(value, "0." + "0".repeat(digits) + "######")
+}
 const optionOf = (value, label) => ({value, label})
 const withPresent = (options, value, label) =>
     !value || options.some(row => row.value === value) ? options : options.concat(optionOf(value, label || value))
@@ -183,14 +214,15 @@ const readers = {
         }
     },
     Line(p, record) {
+        const {currencyUomId} = record.order
         const part = record.parts[0]
         const line = part?.lines[0]
         if (!line) return {available: false}
         const quantityRefused = refusedOf(line.can.edit)
         const values = Object.assign(baseValues(record), {
             orderItemSeqId: line.orderItemSeqId,
-            quantity: line.quantity,
-            unitAmount: line.unitAmount ?? "",
+            quantity: quantityValue(line.quantity),
+            unitAmount: amountValue(line.unitAmount, currencyUomId),
             useCalculatedPrice: "",
             overrideReason: "",
             itemDescription: line.description,
@@ -219,6 +251,7 @@ const readers = {
         return {
             refusedText,
             values,
+            organizationPartyId: record.order.organizationPartyId,
             partOptions: parts.length > 1 ? parts.map(part => optionOf(part.orderPartSeqId, partLabel(part))) : [],
             // a store's rules work the shipping charge out
             chargeShown: !record.order.productStoreId
@@ -253,8 +286,11 @@ const readers = {
             lastUpdated: payment?.lastUpdated ?? "",
             payBy,
             payInstrument,
-            amount: payment ? payment.amount : order.unpaidAmount || "",
+            amount: amountValue(payment ? payment.amount : order.unpaidAmount, order.currencyUomId),
             comments: "",
+            // of a new payment: what the order still needs, and the payments there are, as they are now
+            unpaidAmount: payment ? "" : (can.addPayment.unpaidAmount ?? ""),
+            paymentsRead: payment ? "" : record.payments.map(stampedPayment).join(","),
             // one try of this dialog: pressed again, it answers the payment made and sends nothing more
             // a key is at most 40 characters, with the "-send" its authorization adds
             operationKey: "opay-" + ec.user.randomString(24)
@@ -288,12 +324,13 @@ const readers = {
                   orderPartSeqId: part?.orderPartSeqId || null
               })
         const asked = kinds.find(row => row.value === p.orderChangeKindEnumId) || kinds[0]
+        const oneStepKinds = kinds.filter(row => row.oneStep).map(row => row.value)
         const values = Object.assign(baseValues(record), {
             orderChangeKindEnumId: asked?.value || "",
             orderItemSeqId: line?.orderItemSeqId || "",
             orderPartSeqId: part?.orderPartSeqId || "",
-            quantity: line ? line.quantity : "",
-            proposedUnitAmount: line?.unitAmount ?? "",
+            quantity: quantityValue(line?.quantity),
+            proposedUnitAmount: amountValue(line?.unitAmount, order.currencyUomId),
             requiredByDate: dayValue(line?.requiredByDate),
             productId: "",
             addressContactMechId: "",
@@ -301,12 +338,15 @@ const readers = {
             carrierPartyId: part?.carrierPartyId || "",
             reason: "",
             customerConsentRef: "",
-            operationKey: "order-change-" + ec.user.randomString(24)
+            operationKey: "order-change-" + ec.user.randomString(24),
+            // the kinds the dialog says are applied at once
+            atOnceKinds: oneStepKinds.join(",")
         })
         return {
             refusedText,
             line,
             values,
+            organizationPartyId: order.organizationPartyId,
             kindOptions: kinds.map(row => optionOf(row.value, row.label)),
             lineOptions: lines.map(row =>
                 optionOf(row.orderItemSeqId, [row.orderItemSeqId, row.description, row.quantityText].filter(Boolean).join(" · "))
@@ -316,7 +356,7 @@ const readers = {
             methodOptions: Array.from(options.methodOptions || []),
             carrierOptions: Array.from(options.carrierOptions || []),
             // the kinds that go through at once for this user, and those that wait
-            oneStepKinds: kinds.filter(row => row.oneStep).map(row => row.value),
+            oneStepKinds,
             waitingKinds: kinds.filter(row => !row.oneStep).map(row => row.value)
         }
     },
@@ -336,8 +376,11 @@ const readers = {
         return {refusedText: "", history, cut: history.length >= recordedHistory}
     }
 }
+const stampedPayment = payment => payment.paymentId + ":" + payment.lastUpdated
 const editSignatures = (options, part) =>
     withPresent(Array.from(options.signatureOptions || []), part.signatureRequiredEnumId, part.signatureText)
+// The order's record without the approval's warnings, which the page alone shows.
+const readRecord = (p, more = {}) => recordOf(p.appRoot, p.orderId, Object.assign({approvalWarnings: false}, more))
 // What a dialog shows: available false for an order, a line or a payment that is not there for the user, and for an app without an
 // order page, all alike; refusedText why nothing can be saved in it now.
 function open(p) {
@@ -345,23 +388,32 @@ function open(p) {
     const reader = Object.hasOwn(readers, String(p.dialog)) ? readers[p.dialog] : null
     if (!reader) throw new Error("Unknown order dialog " + p.dialog)
     if (p.dialog === "Line" && blank(p.orderItemSeqId)) return unavailable
-    const record = recordOf(p.appRoot, p.orderId, p.dialog === "Line" ? p.orderItemSeqId : null)
+    const record = readRecord(p, p.dialog === "Line" ? {orderItemSeqId: p.orderItemSeqId} : {})
     if (!record.orderFound) return unavailable
     const found = Object.assign({available: true, order: record.order}, reader(p, record))
     return found.available ? found : unavailable
 }
 
 // ===== saves =====
-// Words for the refusals whose own would not tell this reader what to do; the others are Mantle's own sentences.
+// Words for the refusals whose own would not tell this reader what to do; the others are Mantle's own sentences, which name the state,
+// the shipment or the invoice in the way and what may be done instead.
 const staleText =
     "Not saved: someone changed this order while this was open. What you entered is still here; close this and open it again to see the order as it is now"
-const wordsOf = {
-    REVISION_CHANGED: staleText,
-    REVISION_REQUIRED: staleText,
-    STALE_ORDER: staleText,
+const staleCodes = ["REVISION_CHANGED", "REVISION_REQUIRED", "STALE_ORDER"]
+const wordsOf = Object.assign(Object.fromEntries(staleCodes.map(code => [code, staleText])), {
     PERMISSION_DENIED: "You may not do this",
+    PROMOTION_LINE: "A promotion made this line and changes it by itself",
     CAPTURE_DENIED: "This payment's gateway takes the money at once, which Accounting does",
-    CONSENT_REQUIRED: "Enter how the customer agreed"
+    CONSENT_REQUIRED: "Enter how the customer agreed",
+    KIND_INVALID: "Choose what is to change",
+    LINES_REQUIRED: "Choose the line",
+    OPERATION_KEY_CONFLICT: "This was already saved with other values. Close this and open it again to see what was saved"
+})
+// what the reader may do next, after Mantle's sentence
+const nextOf = {
+    PAYMENT_NOT_EDITABLE: "Accounting changes it",
+    GROUP_PAYMENT: "Accounting changes it",
+    PAYMENT_UNAVAILABLE: "Close this to see the order's payments"
 }
 // Calls a save in a transaction of its own: {out}, or {code, message} of its refusal in the reader's words. A fault, and a sign-in or
 // an authorization the server asks for, stay the errors they are.
@@ -374,8 +426,9 @@ function attempt(service, parameters) {
         const code = /^([A-Z][A-Z0-9_]+): /.exec(said)?.[1] || ""
         const errorClass = ec.message.errorClass()
         if (errorClass === "fault") return {code: "FAULT", message: said, errorClass}
-        const words = Object.hasOwn(wordsOf, code) ? L(wordsOf[code]) : said.slice(code ? code.length + 2 : 0)
-        return {code: code || "REFUSED", message: words, errorClass}
+        const own = said.slice(code ? code.length + 2 : 0).trim()
+        const words = Object.hasOwn(nextOf, code) ? own + ". " + L(nextOf[code]) : own
+        return {code: code || "REFUSED", message: Object.hasOwn(wordsOf, code) ? L(wordsOf[code]) : words, errorClass}
     } finally {
         ec.message.clearErrors()
         ec.message.popErrors()
@@ -394,28 +447,66 @@ const movedTexts = {
     OrderCancelled: "Nothing of the order is left open, so it is cancelled"
 }
 const statusOf = orderId => (blank(orderId) ? null : lib.one("mantle.order.OrderHeader", {orderId: String(orderId)})?.statusId)
-// One call of an order service: its answer after saying what was saved and what became of the order's status, or null, refused.
-function run(p, service, parameters, saidText) {
+// One call of an order service: its answer after saying what was saved and what became of the order's status, or null, refused, in the
+// words made for its code when words has any.
+function run(p, service, parameters, saidText, words = {}) {
     const before = statusOf(p.orderId)
     const {out, ...refused} = attempt(service, Object.assign({orderId: p.orderId, orderRevision: p.orderRevision}, parameters))
-    if (!out) return refuse(refused)
+    if (!out) return refuse(words[refused.code] ? Object.assign(refused, {message: words[refused.code]()}) : refused)
     say(L(saidText))
     if (out.statusId && before && out.statusId !== before && movedTexts[out.statusId]) say(L(movedTexts[out.statusId]), "warning")
     return out
 }
-const sameValue = (a, b) =>
-    text(a) === text(b) ||
-    (/^-?\d+(\.\d+)?$/.test(text(a)) && /^-?\d+(\.\d+)?$/.test(text(b)) && toDecimal(a).compare(toDecimal(b)) === 0)
-// The fields a dialog posted that differ from the values it was opened with: those the user changed.
-function changedIn(p, names) {
-    let read = {}
-    try {
-        read = JSON.parse(text(p.asRead) || "{}")
-    } catch (error) {
-        read = {}
+const isDate = said => ec.l10n.parseTimestamp(said) != null
+// the fields that hold a number or a date, with the words for one that holds something else
+const numberFields = {quantity: "Quantity", unitAmount: "Price", amount: "Amount", proposedUnitAmount: "New price"}
+const dateFields = {
+    requiredByDate: "Required by",
+    shipAfterDate: "Ship after",
+    shipBeforeDate: "Ship by",
+    estimatedShipDate: "Expected to ship",
+    estimatedDeliveryDate: "Expected to arrive"
+}
+// The number and date fields among these that a form posts, the numbers as Decimals and an empty one "", or null, refused in words.
+function typedIn(p, names) {
+    const typed = {}
+    for (const name of names.filter(key => p[key] !== undefined)) {
+        const said = text(p[name])
+        const number = Object.hasOwn(numberFields, name)
+        if (!number && !Object.hasOwn(dateFields, name)) continue
+        typed[name] = number && said ? numberOf(said) : said
+        if (typed[name] == null || (!number && said && !isDate(said)))
+            return refuse({
+                message: L((number ? numberFields : dateFields)[name]) + ": " + said + " " + L(number ? "is not a number" : "is not a date")
+            })
     }
+    return typed
+}
+// text as it is stored: a browser posts the end of a line as CR LF
+const plainText = value => text(value).replace(/\r\n?/g, "\n")
+function sameValue(name, a, b) {
+    if (plainText(a) === plainText(b)) return true
+    if (!Object.hasOwn(numberFields, name)) return false
+    const [first, second] = [numberOf(a), numberOf(b)]
+    return !!first && !!second && first.compare(second) === 0
+}
+// the values a dialog was opened with, as it posts them back
+function readValues(p) {
+    try {
+        return JSON.parse(text(p.asRead) || "{}")
+    } catch (error) {
+        return {}
+    }
+}
+// The fields a dialog posted that differ from the values it was opened with: those the user changed, null when one is refused.
+function changedIn(p, names) {
+    const typed = typedIn(p, names)
+    if (!typed) return null
+    const read = readValues(p)
     return Object.fromEntries(
-        names.filter(name => p[name] !== undefined && !sameValue(p[name], read[name])).map(name => [name, text(p[name])])
+        names
+            .filter(name => p[name] !== undefined && !sameValue(name, p[name], read[name]))
+            .map(name => [name, typed[name] ?? plainText(p[name])])
     )
 }
 const nothingChanged = () => {
@@ -438,16 +529,40 @@ const deliveryFields = [
     "maySplit",
     "signatureRequiredEnumId"
 ]
-// "product, quantity" on each line of a pasted list, also split by a tab, a semicolon or the last space; a quantity left out is 1.
+// "product, quantity" on each line of a pasted list, as they are written: split by a tab or a semicolon, else by the comma or the space
+// before a number at its end; a quantity left out is "".
 function pastedLines(pasted) {
     return text(pasted)
-        .split(/\r?\n/)
-        .map(row => row.trim())
-        .filter(Boolean)
+        .split(/\r\n?|\n/)
+        .filter(row => row.trim())
         .map(row => {
-            const [, product, quantity] = /^(.*?)(?:\s*[,;\t]\s*|\s+)(\d[\d.]*)$/.exec(row) || [null, row, "1"]
-            return {productId: product.trim(), quantity}
+            const cells = row.split(/[\t;]/)
+            const [, product, quantity] =
+                cells.length > 1 ? [null, ...cells] : /^(.*?)\s*[,\s]\s*(\d[\d.,'\u00a0\u202f]*)$/.exec(row.trim()) || [null, row, ""]
+            return {product: product.trim(), quantity: quantity.trim()}
         })
+}
+// The lines entered in Add lines, its rows and its pasted list, or null, refused in words with the place of the one that is wrong.
+function enteredLines(p) {
+    const typed = entryRows.map(row => ({
+        at: L("Row") + " " + row,
+        product: text(p["productId" + row]),
+        quantity: text(p["quantity" + row])
+    }))
+    const pasted = pastedLines(p.pasted).map((row, index) => Object.assign({at: L("Line") + " " + (index + 1) + " " + L("of the list")}, row))
+    const entered = typed.concat(pasted).filter(row => row.product || row.quantity)
+    if (!entered.length) return refuse({message: L("Enter a product, or paste a list")})
+    // before anything is looked up
+    if (entered.length > lineCap)
+        return refuse({
+            message: L("Add at most") + " " + lineCap + " " + L("lines at a time") + "; " + L("this has") + " " + entered.length
+        })
+    for (const row of entered) {
+        if (!row.product) return refuse({message: row.at + ": " + L("enter the product")})
+        row.number = row.quantity ? numberOf(row.quantity) : toDecimal(1)
+        if (!row.number) return refuse({message: row.at + ": " + row.quantity + " " + L("is not a quantity")})
+    }
+    return entered.map(row => ({productId: productIdOf(row.product), quantity: row.number}))
 }
 // a product as people write it: its ID, or the ID it is known by when one product alone has it
 function productIdOf(said) {
@@ -469,19 +584,79 @@ function answered(paymentId, out) {
         return {text: at + L("was sent and has no answer yet; nothing more is sent until it has") + said, type: "warning"}
     return {text: at + L("was not authorized") + said, type: "warning"}
 }
-const stampOf = paymentId => lib.one("mantle.account.payment.Payment", {paymentId: String(paymentId)})?.lastUpdatedStamp
-function authorizePayment(p) {
+const paidStatuses = ["PmntAuthorized", "PmntDelivered", "PmntConfirmed"]
+// Sends a payment to its gateway and says what became of it. When that is refused, the gateway was not asked by this try: what is true
+// of the payment is read again, as another one may have sent it while this one waited. saved is whether this dialog has just saved it;
+// an unchanged one that was not sent is an error, which leaves the dialog open. False for that alone.
+function sendPayment(p, {paymentId, orderRevision, lastUpdated, operationKey}, saved) {
     const {out, ...refused} = attempt(S + "authorize#SalesOrderPayment", {
         orderId: p.orderId,
-        orderRevision: p.orderRevision,
-        paymentId: p.paymentId,
-        lastUpdated: p.lastUpdated,
-        operationKey: p.operationKey || null
+        orderRevision,
+        paymentId,
+        lastUpdated,
+        operationKey
     })
-    if (!out) return refuse(refused)
-    const answer = answered(p.paymentId, out)
-    say(answer.text, answer.type)
-    return out
+    const tell = ({text: said, type}) => {
+        say(said, type)
+        return true
+    }
+    const warn = (said, more = "") => tell({text: L("Payment") + " " + paymentId + " " + L(said) + (more && ": " + more), type: "warning"})
+    if (out) return tell(answered(paymentId, out))
+    const stale = staleCodes.includes(refused.code)
+    const now = readRecord(p).payments?.find(row => row.paymentId === String(paymentId))
+    if (paidStatuses.includes(now?.statusId)) return tell(answered(paymentId, {outcome: "authorized"}))
+    if (refused.code === "GATEWAY_OUTCOME_UNKNOWN" || now?.outcomeUnknown)
+        return warn("was sent to its gateway and the answer is not known; nothing more is sent until the gateway is asked")
+    if (now?.gatewayHeld) return tell(answered(paymentId, {outcome: "pending"}))
+    // the answer to the try that was first
+    if (stale && saved && now?.gatewayText) return warn("was not authorized", now.gatewayText)
+    if (saved)
+        return warn("is saved, and was not sent to its gateway", stale ? L("the order changed meanwhile; open the payment to send it") : refused.message)
+    return !!refuse(
+        stale
+            ? {message: L("Payment") + " " + paymentId + " " + L("was not sent: the order or the payment changed since you opened this. Close this to see it as it is now")}
+            : refused
+    )
+}
+const authorizePayment = p =>
+    sendPayment(
+        p,
+        {paymentId: p.paymentId, orderRevision: p.orderRevision, lastUpdated: p.lastUpdated, operationKey: p.operationKey || null},
+        false
+    )
+// Who made a payment, by its first recorded status.
+function madeBy(paymentId) {
+    const made = lib
+        .find("moqui.entity.EntityAuditLog", {
+            changedEntityName: "mantle.account.payment.Payment",
+            changedFieldName: "statusId",
+            pkPrimaryValue: String(paymentId)
+        })
+        .orderBy("changedDate")
+        .limit(1)
+        .list()[0]
+    const account = made?.changedByUserId ? lib.one("moqui.security.UserAccount", {userId: made.changedByUserId}) : null
+    return account?.userFullName || account?.username || ""
+}
+// Why a new payment is refused after the order's payments changed: those made or changed since the dialog opened, and what is open now.
+function paymentsChangedText(p) {
+    const {order, payments = []} = readRecord(p)
+    const read = text(p.paymentsRead).split(",")
+    const since = payments
+        .filter(payment => !read.includes(stampedPayment(payment)))
+        .map(payment => {
+            const isNew = !read.some(row => row.startsWith(payment.paymentId + ":"))
+            const what = [payment.amountText, payment.methodText || payment.instrumentText].filter(Boolean).join(", ")
+            const by = isNew ? madeBy(payment.paymentId) : ""
+            return L(isNew ? "payment" : "changed payment") + " " + payment.paymentId + " (" + what + ")" + (by && " " + L("by") + " " + by)
+        })
+    return [
+        L("Not saved: the order's payments changed since you opened this"),
+        since.length ? since.join("; ") : "",
+        order?.unpaidText ? L("still open now") + ": " + order.unpaidText : L("nothing more is to be paid")
+    ]
+        .filter(Boolean)
+        .join(". ")
 }
 // Save, and with authorize Save and authorize: the payment first, in a transaction that ends before the gateway is asked, so whatever
 // the gateway does, or its adapter, the payment stays. What went wrong with it then is said, never an error: the save is done, and an
@@ -489,76 +664,70 @@ function authorizePayment(p) {
 function savePayment(p) {
     const other = text(p.payBy) === otherWay
     const {paymentMethodId, paymentInstrumentEnumId} = payFields(other ? p.payInstrument : p.payBy)
-    if (other && !paymentInstrumentEnumId) return refuse({message: L("Choose how it is paid")})
-    let out
-    if (blank(p.paymentId)) {
-        out = run(
-            p,
-            S + "add#SalesOrderPayment",
+    if (!paymentMethodId && !paymentInstrumentEnumId) return refuse({message: L("Choose how it is paid")})
+    const out = blank(p.paymentId)
+        ? newPayment(p, {paymentMethodId, paymentInstrumentEnumId})
+        : changedPayment(p, {paymentMethodId: paymentMethodId || "", paymentInstrumentEnumId: paymentInstrumentEnumId || ""})
+    if (!out || !p.authorize) return out
+    const {paymentId, orderRevision, lastUpdated, unchanged} = out
+    const operationKey = blank(p.operationKey) ? null : p.operationKey + "-send"
+    return sendPayment(p, {paymentId, orderRevision, lastUpdated, operationKey}, !unchanged) ? out : null
+}
+function newPayment(p, payBy) {
+    const typed = typedIn(p, ["amount"])
+    if (!typed) return null
+    // the dialog fills in what is open where the user may see it; left empty elsewhere, the payment is for all of it
+    if (typed.amount === "" && readValues(p).amount) return refuse({message: L("Enter the amount")})
+    return run(
+        p,
+        S + "add#SalesOrderPayment",
+        Object.assign(
             {
                 orderPartSeqId: p.orderPartSeqId || null,
-                paymentMethodId,
-                paymentInstrumentEnumId,
-                amount: blank(p.amount) ? null : p.amount,
+                amount: typed.amount || null,
                 comments: p.comments || null,
+                unpaidAmount: blank(p.unpaidAmount) ? null : toDecimal(p.unpaidAmount),
                 operationKey: p.operationKey || null
             },
-            "Payment saved"
-        )
-    } else {
-        const changed = changedIn(p, ["payBy", "amount"].concat(other ? "payInstrument" : []))
-        const values = {paymentId: p.paymentId, lastUpdated: p.lastUpdated}
-        if (changed.payBy || changed.payInstrument)
-            Object.assign(values, {
-                paymentMethodId: paymentMethodId || "",
-                paymentInstrumentEnumId: paymentInstrumentEnumId || ""
-            })
-        if (changed.amount) values.amount = p.amount
-        out = Object.keys(changed).length
-            ? run(p, S + "update#SalesOrderPayment", values, "Payment saved")
-            : {paymentId: p.paymentId, orderRevision: p.orderRevision, unchanged: true}
-        if (out?.unchanged && !p.authorize) return nothingChanged()
-    }
-    if (!out || !p.authorize) return out
-    const sent = attempt(S + "authorize#SalesOrderPayment", {
-        orderId: p.orderId,
-        orderRevision: out.orderRevision,
-        paymentId: out.paymentId,
-        lastUpdated: out.unchanged ? p.lastUpdated : stampOf(out.paymentId),
-        operationKey: blank(p.operationKey) ? null : p.operationKey + "-send"
-    })
-    const at = said => L("Payment") + " " + out.paymentId + " " + L(said)
-    const unknown = sent.code === "GATEWAY_OUTCOME_UNKNOWN"
-    const answer = sent.out
-        ? answered(out.paymentId, sent.out)
-        : unknown
-          ? {
-                text: at("was sent to its gateway and the answer is not known; nothing more is sent until the gateway is asked"),
-                type: "warning"
-            }
-          : {text: at("was not authorized") + ": " + sent.message, type: "warning"}
-    say(answer.text, answer.type)
-    return out
+            payBy
+        ),
+        "Payment saved",
+        {PAYMENTS_CHANGED: () => paymentsChangedText(p)}
+    )
+}
+function changedPayment(p, payBy) {
+    const changed = changedIn(p, ["payBy", "amount"].concat(text(p.payBy) === otherWay ? "payInstrument" : []))
+    if (!changed) return null
+    const {paymentId, lastUpdated} = p
+    if (!Object.keys(changed).length)
+        return p.authorize ? {paymentId, orderRevision: p.orderRevision, lastUpdated, unchanged: true} : nothingChanged()
+    const values = Object.assign({paymentId, lastUpdated}, "amount" in changed ? {amount: changed.amount} : {})
+    if ("payBy" in changed || "payInstrument" in changed) Object.assign(values, payBy)
+    return run(p, S + "update#SalesOrderPayment", values, "Payment saved")
 }
 function proposeChange(p) {
     const kind = text(p.orderChangeKindEnumId)
-    const record = recordOf(p.appRoot, p.orderId)
-    const found = record.can?.proposeChange.kinds.find(row => row.value === kind)
+    if (!kind) return refuse({message: L("Choose what is to change")})
+    const typed = typedIn(p, {OckCancel: ["quantity"], OckQuantity: ["quantity"], OckPrice: ["proposedUnitAmount"], OckShipDate: ["requiredByDate"]}[kind] || [])
+    if (!typed) return null
+    // applied at once only where the dialog said so and it is so now: a change that waited when it was read still waits
+    const applyNow =
+        text(p.atOnceKinds).split(",").includes(kind) &&
+        !!readRecord(p).can?.proposeChange.kinds.some(row => row.value === kind && row.oneStep)
     const isNewLine = kind === "OckQuantity" && blank(p.orderItemSeqId)
     const lineKinds = ["OckCancel", "OckPrice", "OckQuantity", "OckShipDate"]
     const line = {
         orderItemSeqId: p.orderItemSeqId || null,
         productId: isNewLine ? p.productId || null : null,
-        quantity: ["OckCancel", "OckQuantity"].includes(kind) ? p.quantity || null : null,
-        proposedUnitAmount: kind === "OckPrice" ? (p.proposedUnitAmount ?? null) : null,
-        requiredByDate: kind === "OckShipDate" ? p.requiredByDate || null : null
+        quantity: typed.quantity || null,
+        proposedUnitAmount: typed.proposedUnitAmount || null,
+        requiredByDate: typed.requiredByDate || null
     }
     const {out, ...refused} = attempt("mantle.order.OrderChangeServices.propose#OrderChange", {
         orderId: p.orderId,
         orderChangeKindEnumId: kind || null,
         expectedOrderRevision: p.orderRevision,
-        // applied at once for who may, as the dialog said it would be
-        applyNow: !!found?.oneStep,
+        applyNow,
         reason: p.reason || null,
         cancellationReason: kind === "OckCancel" ? p.reason || null : null,
         customerConsentRef: p.customerConsentRef || null,
@@ -582,11 +751,13 @@ function proposeChange(p) {
 const saves = {
     order(p) {
         const changed = changedIn(p, ["orderName", "otherPartyOrderId", "settlementTermId"])
+        if (!changed) return null
         if (!Object.keys(changed).length) return nothingChanged()
         return run(p, S + "update#SalesOrder", Object.assign({orderPartSeqId: p.orderPartSeqId || null}, changed), "Order saved")
     },
     delivery(p) {
         const changed = changedIn(p, deliveryFields)
+        if (!changed) return null
         if (changed.postalContactMechId === newAddress) {
             delete changed.postalContactMechId
             changed.address = Object.fromEntries(addressFields.filter(name => !blank(p[name])).map(name => [name, text(p[name])]))
@@ -603,6 +774,7 @@ const saves = {
     },
     line(p) {
         const changed = changedIn(p, ["quantity", "unitAmount", "itemDescription", "requiredByDate"])
+        if (!changed) return null
         if (yes(p.useCalculatedPrice)) {
             delete changed.unitAmount
             changed.useCalculatedPrice = "Y"
@@ -612,32 +784,29 @@ const saves = {
         return run(p, S + "store#SalesOrderLine", Object.assign({orderItemSeqId: p.orderItemSeqId}, changed), "Line saved")
     },
     lines(p) {
-        const entered = entryRows
-            .map(row => ({productId: text(p["productId" + row]), quantity: text(p["quantity" + row]) || "1"}))
-            .concat(pastedLines(p.pasted))
-            .filter(row => row.productId)
-            .map(row => ({productId: productIdOf(row.productId), quantity: row.quantity}))
-        return run(
-            p,
-            S + "add#SalesOrderLines",
-            {orderPartSeqId: p.orderPartSeqId || null, lines: entered},
-            entered.length === 1 ? "Line added" : "Lines added"
-        )
+        const lines = enteredLines(p)
+        if (!lines) return null
+        const saidText = lines.length === 1 ? "Line added" : "Lines added"
+        return run(p, S + "add#SalesOrderLines", {orderPartSeqId: p.orderPartSeqId || null, lines}, saidText)
     },
-    charge: p =>
-        run(
+    charge(p) {
+        const typed = typedIn(p, ["unitAmount"])
+        if (!typed) return null
+        if (!typed.unitAmount) return refuse({message: L("Enter the amount")})
+        return run(
             p,
             S + "store#SalesOrderLine",
             {
                 orderPartSeqId: p.orderPartSeqId || null,
                 itemTypeEnumId: "ItemShipping",
                 quantity: 1,
-                unitAmount: p.unitAmount || null,
+                unitAmount: typed.unitAmount,
                 overrideReason: L("Shipping charge"),
                 itemDescription: p.itemDescription || null
             },
             "Shipping charge added"
-        ),
+        )
+    },
     payment: savePayment,
     proposeChange,
     authorize: authorizePayment,
@@ -657,17 +826,17 @@ function save(name, p) {
     return saves[name](p)
 }
 
-// The products of an app's own choice (get#Choices), those of the order's seller first asked for where the app takes one.
+// The products of an app's own choice (get#Choices), those of the seller the dialog names, which that choice checks as it does for its
+// own screens; the order itself is not read here.
 function products(p) {
     const choices = appOf(p.appRoot)?.choices
     if (!choices) return []
-    const seller = blank(p.orderId) ? null : lib.one("mantle.order.OrderPart", {orderId: String(p.orderId), orderPartSeqId: "01"})
     const found = lib.call(choices, {
         appRoot: p.appRoot,
         choice: "products",
         term: p.term || null,
         selected: p.selected || null,
-        organizationPartyId: seller?.vendorPartyId || null
+        organizationPartyId: p.organizationPartyId || null
     })
     return found.options || []
 }

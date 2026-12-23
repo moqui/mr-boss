@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="productChoices" read-only="true">
         <actions>
             <service-call name="ironstone.shared.OrderPageServices.get#ProductChoices" out-map="choicesOut"
-                    in-map="{appRoot:appRoot, orderId:orderId, term:(term || null), selected:(selected || null)}"/>
+                    in-map="{appRoot:appRoot, organizationPartyId:(organizationPartyId || null), term:(term || null), selected:(selected || null)}"/>
             <script>ec.web.sendJsonResponse(choicesOut.options)</script>
         </actions>
         <default-response type="none"/>
@@ -66,19 +66,24 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field><hidden/></default-field>
                     </field>
                     <field name="productId1"><default-field title="Product"><drop-down allow-empty="true">
-                        <dynamic-options transition="productChoices" server-search="true" min-length="1"/></drop-down></default-field></field>
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
                     <field name="quantity1"><default-field title="Quantity"><text-line size="6"/></default-field></field>
                     <field name="productId2"><default-field title="Product"><drop-down allow-empty="true">
-                        <dynamic-options transition="productChoices" server-search="true" min-length="1"/></drop-down></default-field></field>
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
                     <field name="quantity2"><default-field title="Quantity"><text-line size="6"/></default-field></field>
                     <field name="productId3"><default-field title="Product"><drop-down allow-empty="true">
-                        <dynamic-options transition="productChoices" server-search="true" min-length="1"/></drop-down></default-field></field>
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
                     <field name="quantity3"><default-field title="Quantity"><text-line size="6"/></default-field></field>
                     <field name="productId4"><default-field title="Product"><drop-down allow-empty="true">
-                        <dynamic-options transition="productChoices" server-search="true" min-length="1"/></drop-down></default-field></field>
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
                     <field name="quantity4"><default-field title="Quantity"><text-line size="6"/></default-field></field>
                     <field name="productId5"><default-field title="Product"><drop-down allow-empty="true">
-                        <dynamic-options transition="productChoices" server-search="true" min-length="1"/></drop-down></default-field></field>
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down></default-field></field>
                     <field name="quantity5"><default-field title="Quantity"><text-line size="6"/></default-field></field>
                     <field name="pasted"><default-field title="Or paste a list">
                         <text-area rows="4" cols="50"/></default-field></field>

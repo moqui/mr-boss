@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="productChoices" read-only="true">
         <actions>
             <service-call name="ironstone.shared.OrderPageServices.get#ProductChoices" out-map="choicesOut"
-                    in-map="{appRoot:appRoot, orderId:orderId, term:(term || null), selected:(selected || null)}"/>
+                    in-map="{appRoot:appRoot, organizationPartyId:(organizationPartyId || null), term:(term || null), selected:(selected || null)}"/>
             <script>ec.web.sendJsonResponse(choicesOut.options)</script>
         </actions>
         <default-response type="none"/>
@@ -56,10 +56,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="orderId"><default-field><hidden/></default-field></field>
                     <field name="orderRevision"><default-field><hidden/></default-field></field>
                     <field name="operationKey"><default-field><hidden/></default-field></field>
+                    <field name="atOnceKinds"><default-field><hidden/></default-field></field>
                     <field name="orderChangeKindEnumId"><default-field title="Change"><drop-down allow-empty="false"><list-options list="found.kindOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
                     <field name="orderItemSeqId"><default-field title="Line"><drop-down allow-empty="true"><list-options list="found.lineOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCancel,OckPrice,OckQuantity,OckShipDate"/></default-field></field>
                     <field name="productId"><default-field title="Product of a new line" tooltip="Leave the line empty to add a product"><drop-down allow-empty="true">
-                        <dynamic-options transition="productChoices" server-search="true" min-length="1"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckQuantity"/></default-field></field>
+                        <dynamic-options transition="productChoices" server-search="true" min-length="1"
+                                parameter-map="{organizationPartyId:found.organizationPartyId}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckQuantity"/></default-field></field>
                     <field name="quantity"><default-field title="Quantity" tooltip="To cancel, how many; else the line's new quantity"><text-line size="8"/><visible-when field="orderChangeKindEnumId" value="OckCancel,OckQuantity"/></default-field></field>
                     <field name="proposedUnitAmount"><default-field title="New price"><text-line size="10"/><visible-when field="orderChangeKindEnumId" value="OckPrice"/></default-field></field>
                     <field name="requiredByDate"><default-field title="New ship date"><date-time type="date"/><visible-when field="orderChangeKindEnumId" value="OckShipDate"/></default-field></field>

@@ -1,12 +1,12 @@
 // The dialogs of the sales order page (Shared/OrderDetail's screens; OrderDialogs.js, OrderPageServices.get#OrderDialog) in Sales, on a
 // rep's placed order of Wingtip: each opens filled for the rep, says why where the approver may not save, and is not there for another
 // app, a hidden order or a line of another order; and each save sends only what was changed, once, and refuses in words an order that
-// someone changed meanwhile. The payment's dialog is OrderPaymentDialogs. The rules of the edits are Mantle's SalesOrderEdits,
-// SalesOrderParts and SalesOrderPayments.
+// someone changed meanwhile. OrderDialogFields has what an emptied or wrong field does and the changes proposed, OrderPaymentDialogs
+// the payment's dialog. The rules of the edits are Mantle's SalesOrderEdits, SalesOrderParts and SalesOrderPayments.
 // Run: ./moq test mr-boss --spec OrderDialogs
 const {users, asUser, invoke, system, page} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const dialogs = ec.resource.script("component://mr-boss/test/Shared/OrderDialogsSpecLib.js")
-const {S, product, one, rows, revisionOf, partOf, repOrder, post} = dialogs
+const {S, P, product, one, rows, revisionOf, partOf, repOrder, post} = dialogs
 const capture = ec.factory.getTool("MailCapture")
 const state = {}
 // a dialog of the spec's order, unless it names another
@@ -17,7 +17,6 @@ spec({
     setupSpec() {
         capture.enable()
         state.orderId = repOrder("Dialogs spec order")
-        state.otherId = repOrder("Dialogs spec other order")
     },
     cleanupSpec() {
         capture.reset()
@@ -55,6 +54,13 @@ feature(
                 ],
                 noLine: open("Line", {orderItemSeqId: "77"}),
                 noPayment: open("Payment", {paymentId: "ODL_NONE"}),
+                // the products of a new line are the app's own choice for the seller the dialog names; one that is not the user's is as
+                // none named
+                products: [open("AddLines").organizationPartyId, "ORG_ZIZI_SERVICES", null].map(organizationPartyId =>
+                    asUser(users.rep, () =>
+                        system(() => invoke(P + "get#ProductChoices", {appRoot: "Sales", organizationPartyId, term: "DEMO"}))
+                    ).options.map(row => row.value)
+                ),
                 // the save of a dialog mounted in another app, by a rep who may change the order in Sales
                 foreignSave: asUser(users.rep, () => {
                     ec.resource
@@ -84,6 +90,7 @@ feature(
             }
             r.closed.flat().every(row => row.available == false && Object.keys(row).length == 2)
             r.noLine.available == false && r.noPayment.available == false
+            r.products[0].includes(product) && r.products[1] == r.products[2]
             r.foreignSave.includes("This is not available")
             r.name == "Dialogs spec order"
         }
@@ -223,42 +230,3 @@ feature(
         }
     }
 )
-
-feature("a change proposed from an approved order says whether it waits, and an order is cancelled with its reason", {
-    when() {
-        const orderId = state.otherId
-        const reason = post("salesCancelOrder", {orderId, orderRevision: revisionOf(orderId), reason: ""})
-        system(() => invoke("mantle.order.OrderServices.approve#Order", {orderId}))
-        const edit = open("Edit", {orderId})
-        const values = open("ProposeChange", {orderId, orderItemSeqId: "01", orderChangeKindEnumId: "OckPrice"}).values
-        const proposed = post(
-            "ProposeChange/proposeChange",
-            Object.assign({}, values, {proposedUnitAmount: "9.5", reason: "Agreed"})
-        )
-        const requests = () => rows("mantle.order.OrderChangeRequest", {orderId})
-        const first = requests().length
-        const again = post(
-            "ProposeChange/proposeChange",
-            Object.assign({}, values, {proposedUnitAmount: "9.5", reason: "Agreed"})
-        )
-        const cancelId = repOrder("Dialogs spec cancelled order")
-        const cancelled = post("salesCancelOrder", {
-            orderId: cancelId,
-            orderRevision: revisionOf(cancelId),
-            reason: "Ordered twice"
-        })
-        return {reason, edit, values, proposed, first, again, second: requests().length, cancelled, cancelId}
-    },
-    then(r) {
-        r.reason.errors.includes("reason")
-        r.edit.refusedText.includes("propose a change")
-        r.values.orderChangeKindEnumId == "OckPrice" && r.values.orderItemSeqId == "01"
-        r.proposed.errors == ""
-        r.proposed.said.includes("waits for an approver")
-        r.first == 1
-        r.again.errors == ""
-        r.second == 1
-        r.cancelled.errors == ""
-        one("mantle.order.OrderHeader", {orderId: r.cancelId}).statusId == "OrderCancelled"
-    }
-})

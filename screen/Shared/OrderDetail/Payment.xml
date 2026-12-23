@@ -51,6 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="lastUpdated"><default-field><hidden/></default-field></field>
                     <field name="asRead"><default-field><hidden/></default-field></field>
                     <field name="operationKey"><default-field><hidden/></default-field></field>
+                    <field name="unpaidAmount"><default-field><hidden/></default-field></field>
+                    <field name="paymentsRead"><default-field><hidden/></default-field></field>
                     <field name="payBy">
                         <conditional-field title="How it is paid" condition="found.payByListed"><radio><list-options list="found.payByOptions" key="${value}" text="${label}"/></radio></conditional-field>
                         <default-field title="How it is paid"><drop-down allow-empty="true"><list-options list="found.payByOptions" key="${value}" text="${label}"/></drop-down></default-field>

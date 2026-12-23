@@ -431,7 +431,7 @@ const orderAudience = userScope => orderId => {
         newCase: !!userScope.capabilities.caseEdit
     })
 }
-const orderRecord = p => ({record: orderRecords.read(p.orderId, orderAudience(cs.required()), p.orderItemSeqId)})
+const orderRecord = p => ({record: orderRecords.read(p, orderAudience(cs.required()))})
 // get#OrderPrint: the order as it is now, for a reader of its amounts.
 const orderPrint = p => orderRecords.printOf(p.orderId, orderAudience(cs.required()))
 

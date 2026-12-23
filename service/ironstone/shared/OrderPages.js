@@ -24,13 +24,13 @@ const yes = {shown: true, allowed: true, reason: ""}
 const call = (service, parameters) => lib.call(service, parameters) || {}
 // the reason code of a refused service call, whose errors read "Error: CODE: message"
 const codeOf = error => /^(?:Error: )*([A-Z][A-Z0-9_]+):/.exec(String(error?.message ?? error))?.[1] || lib.reasonCode(error)
-// The record of an order in an app, whole or with one line alone; an app that is not registered, and a user the app or its orders
+// The record of an order in an app, with more of its service's parameters (one line alone, the approval's warnings left out); an app that is not registered, and a user the app or its orders
 // are closed to, is answered as a missing order. Read apart, so that a refusal ends nothing of the caller's.
-function recordOf(appRoot, orderId, orderItemSeqId = null) {
+function recordOf(appRoot, orderId, more = {}) {
     const app = appOf(appRoot)
     if (!app || !orderId) return missing
     try {
-        return lib.probe(app.record, Object.assign({appRoot, orderId: String(orderId)}, orderItemSeqId ? {orderItemSeqId} : {}))
+        return lib.probe(app.record, Object.assign({appRoot, orderId: String(orderId)}, more))
     } catch (error) {
         if (!/^(PERMISSION_DENIED|SALES_CONTEXT|[A-Z_]+_UNAVAILABLE)$/.test(codeOf(error) || "")) throw error
         return missing
@@ -522,7 +522,7 @@ function page(p) {
 
 const operations = {
     getOrderPage: p => page(p),
-    getOrderRecord: p => recordOf(p.appRoot, p.orderId, p.orderItemSeqId),
+    getOrderRecord: p => recordOf(p.appRoot, p.orderId, {orderItemSeqId: p.orderItemSeqId || null}),
     getOrderPrint: p => printOf(p.appRoot, p.orderId)
 }
 ;({
