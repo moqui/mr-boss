@@ -295,7 +295,8 @@ feature("TaskDetail: Add to Today, and Delete own only for a task john.doe made 
         shown.may.delete && shown.may.today
         deleted.errors == ""
         gone == null
-        withTime.errors.includes("has sub-items, so it is not deleted: cancel it instead")
+        // a task of no project has no other item its time may go to
+        withTime.errors.includes("has sub-items, time logged, so it is not deleted: cancel it instead")
         kept != null
         watched != null
     },

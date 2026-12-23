@@ -787,11 +787,12 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="app"><description>commons or projects: whose rule and fields the item has there</description></parameter>
             <parameter name="shows" type="Map"/>
             <parameter name="may" type="Map"/>
+            <parameter name="back" type="Map"><description>Where the page came from</description></parameter>
         </out-parameters>
         <actions><script>
             const context = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemContexts.js').required(workEffortId, appRoot, part, itemId)
             recordId = workEffortId
-            ;({app, shows, may} = context)
+            ;({app, shows, may, back} = context)
         </script></actions>
     </service>
     <service verb="get" noun="WorkItemFieldValue" allow-remote="false">

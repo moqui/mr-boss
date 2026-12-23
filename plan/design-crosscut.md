@@ -1480,9 +1480,9 @@ the same table (`check#WorkItemContext`), so the panels show in every app that h
 
 | App | Sections | Filters fixed | Action set | Emphasis |
 | --- | --- | --- | --- | --- |
-| Customer Service | the case (the way back), Commons' sections | work items linked to a case, feedback follow-up or article review | as in Commons, by the owner and the assignees | what the customer is waiting for |
-| Manufacturing | the linked run or operation and source evidence, Commons' sections | corrective-action and maintenance tasks of authorized plants | update and complete the task; no production transition | follow-up of production findings |
-| Maintenance | the work orders it follows up, Commons' sections | authorized maintenance-linked tasks | ordinary follow-up actions; process steps require ProcessServices response/completion guard and link to WorkOrderDetail | no generic task completion bypass of checklist requirements |
+| Customer Service | the case (the way back), Commons' sections | work items linked to a case, feedback follow-up or article review | as in Commons, by the owner and the assignees; no Delete, as the work of a request is not deleted | what the customer is waiting for |
+| Manufacturing | the linked run or operation and source evidence, Commons' sections | corrective-action and maintenance tasks of authorized plants | update and complete the task; no Delete, as in Customer Service; no production transition | follow-up of production findings |
+| Maintenance | the work orders it follows up, Commons' sections | authorized maintenance-linked tasks | ordinary follow-up actions; no Clone, as a copy would follow up no work order; after Delete, the work order; process steps require ProcessServices response/completion guard and link to WorkOrderDetail | no generic task completion bypass of checklist requirements |
 | Sales (`Sales/Pipeline/WorkItemDetail`) | the deals, People, Files, Related, Chatter; no sub-items or time | authorized Sales host and organization | complete, reschedule, reassign within team; no qualify or close | next commercial step |
 
 ### 3.13 Calendar and schedules

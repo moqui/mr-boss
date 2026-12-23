@@ -130,6 +130,8 @@ feature("in the other apps an item has its row's sections and actions, one who m
         make("mantle.humanres.checklist.ChecklistStep", { workEffortId: step, visibilityEnumId: "ChvEmployee", isProtected: "Y" })
         const reads = as("people.hr", () => pageOf(step, "People"))
         make(WORK + "Party", { workEffortId: step, partyId: partyOf("people.hr"), roleTypeId: "Assignee", statusId: "WeptAssigned", fromDate: Date.now() - 1000 })
+        const { workEffortId: followUp } = asNobody(() => call("mantle.work.TaskServices.create#Task", { workEffortName: "BOSS_TEST follow-up", ownerPartyId: "EX_JOHN_DOE", assignToPartyId: "EX_JOHN_DOE" }))
+        make(WORK + "Assoc", { workEffortId: followUp, toWorkEffortId: "BOSS_MNT_WO_AHU", workEffortAssocTypeEnumId: "WeatCausedBy", fromDate: Date.now() - 1000 })
         const save = (app, path, workEffortId) => {
             const { json, errors } = rootOf(app)(path + "/saveField", { workEffortId, field: "priority", value: "2", currentValue: String(one(WORK, { workEffortId }).priority ?? "") })
             return errors || json.messageInfos?.[0]?.type
@@ -145,11 +147,12 @@ feature("in the other apps an item has its row's sections and actions, one who m
             sales: as("sales.rep", () => flags(pageOf("BOSS_SAL_ACT_WINGTIP", "Sales"))),
             reads: [reads.available, reads.readOnly, ...flags(reads)], does: as("people.hr", () => [...flags(pageOf(step, "People")), save("People", "Tasks/WorkItemDetail", step)]),
             watcher: flags(pageOf("BOSS_DEMO_TASK_WATCH", "Commons")),
+            may: pageOf(followUp, "Maintenance").may, deleted: rootOf("Maintenance")("WorkOrders/WorkItemDetail/Delete/deleteItem", { workEffortId: followUp }), left: one(WORK, { workEffortId: followUp }),
             order: as("maint.tech", () => flags(pageOf("BOSS_MNT_TASK_AHU_GASKET", "Maintenance"))),
         }
     },
-    then({ follow, joe, followers, hr, cases, sales, reads, does, watcher, order }) {
-        cases == ["activity,files,people,records,subItems,time", "addSubItem,clone,delete,edit,logTime,request,timer,today,watch", "success"]
+    then({ follow, joe, followers, hr, cases, sales, reads, does, watcher, may, deleted, left, order }) {
+        cases == ["activity,files,people,records,subItems,time", "addSubItem,clone,edit,logTime,request,timer,today,watch", "success"]
         sales == ["activity,files,people,records", "edit,watch"]
         reads == [false, true, "", ""]
         does == ["activity,files,people,records", "edit,today,watch", "success"]
@@ -159,7 +162,11 @@ feature("in the other apps an item has its row's sections and actions, one who m
         joe[0] == "" && joe[1].includes("Bob Developer")
         watcher == ["activity,files,people,records,subItems,time", "clone,request,watch"]
         // on the task, not its owner: no delete
-        order == ["activity,files,people,records,subItems,time", "addSubItem,clone,edit,logTime,request,timer,watch"]
+        order == ["activity,files,people,records,subItems,time", "addSubItem,edit,logTime,request,timer,watch"]
+        // its owner deletes a follow-up task, and is then at its work order
+        may.delete && !may.clone
+        deleted.errors == "" && left == null
+        deleted.location.includes("/Maintenance/WorkOrders/WorkOrderDetail?workEffortId=BOSS_MNT_WO_AHU")
     },
 })
 

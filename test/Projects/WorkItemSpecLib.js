@@ -18,7 +18,7 @@ function render(path, parameters) {
     }
 }
 const detail = parameters => render("apps/Projects/WorkItems/WorkItemDetail", parameters)
-// posts to a screen under an app's root, as postTo(root)(path, parameters, method)
+// posts to a screen under an app's root, as postTo(root)(path, parameters, method); location is where the answer goes
 const postTo = root => (path, parameters, method) => {
     const str = ec.screen
         .makeTest()
@@ -32,7 +32,8 @@ const postTo = root => (path, parameters, method) => {
         json = null
     }
     ec.message.clearErrors()
-    return {status: str.status, errors: str.errorMessages.join(" | "), json: json || {}, output}
+    const location = Object.entries(str.headers || {}).find(([name]) => name.toLowerCase() === "location")?.[1] || ""
+    return {status: str.status, errors: str.errorMessages.join(" | "), json: json || {}, output, location}
 }
 const post = postTo(projectsRoot)
 function sys(run) {

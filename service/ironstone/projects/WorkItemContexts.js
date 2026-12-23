@@ -18,6 +18,10 @@ const COMMONS = {
     shows: "people,subItems,files,time,records,activity",
     may: "edit,logTime,timer,addSubItem,today,clone,request,delete,watch"
 }
+// the work of a request, which is not deleted while it serves one (WorkItemDelete.js)
+const REQUEST_WORK = {...COMMONS, may: "edit,logTime,timer,addSubItem,today,clone,request,watch"}
+// a follow-up task of a work order, whose copy would be none
+const ORDER_WORK = {...COMMONS, may: "edit,logTime,timer,addSubItem,today,request,delete,watch"}
 // a task that another record of the app is followed up with: no sub-items, no time and nothing made of it
 const FOLLOW_UP = {app: "commons", shows: "people,files,records,activity", may: "edit,today,watch"}
 // what the project shares with its client, and nothing they would be refused
@@ -55,7 +59,7 @@ const caseOf = workEffortId =>
 
 // Each app by its appRoot. admit(workEffortId, visible) answers {available, back, own, missing}: whether the app has the item
 // (one with no admit has each item its rule shows), where the page came from ({text} and url, a sharedLinks screen with its
-// parameters, or list for the list the page is under), the data of the app's own box, and what to say of an item it has not
+// parameters, or list for the list the page is under; with delete, the url or the list), the data of the app's own box, and what to say of an item it has not
 // ({text, url, link}).
 const CONTEXTS = {
     Projects: {
@@ -68,7 +72,7 @@ const CONTEXTS = {
         missing: {list: true, link: "Back to Tasks"}
     },
     CustomerService: {
-        ...COMMONS,
+        ...REQUEST_WORK,
         missing: {
             text: "Work item ${workEffortId} is not available in Customer Service: it is not the work of a case you see.",
             screen: "Cases/Cases",
@@ -88,7 +92,7 @@ const CONTEXTS = {
         }
     },
     Manufacturing: {
-        ...COMMONS,
+        ...REQUEST_WORK,
         back: {screen: "WorkCenters/Downtime", text: "Downtime"},
         missing: {
             text: "Task ${workEffortId} is not available in Manufacturing: it is not a follow-up task of a maintenance request of your plants.",
@@ -109,7 +113,7 @@ const CONTEXTS = {
         }
     },
     Maintenance: {
-        ...COMMONS,
+        ...ORDER_WORK,
         missing: {
             text: "Task ${workEffortId} is not available in Maintenance: it is not a follow-up task of a work order you see.",
             screen: "WorkOrders/Find",

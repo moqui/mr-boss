@@ -1040,13 +1040,13 @@ options of a field, the Edit form, all time, Development) is read when it is ope
 | AllTime (`ItemTime`) | dialog screen | Everyone's time on it (Projects) or the user's own | date, person, hours, work type, billable, client and vendor amount (those who manage money), the week's status, comment; Edit | the latest 100, a link to Time entries | `ironstone.projects.TimeServices.get#ItemTime` | `Task/EditTimeEntries` `TimeEntryList`; `MyAccount/User/TimeEntries` `TimeEntryList` |
 | LogTime | dialog screen | An entry added or changed | person (managers), date, from and to or hours, break, billable, work type, position class, comment, remaining work | the Time box has the user's last three entries, and says when a timer runs here or on another item | `store#TimeEntry`, `mantle.work.TimeServices.delete#TimeEntry` | `EditTimeEntries` `AddTaskTime`; `PartyTimeEntries/EditTimeEntry` `AddTimeForm` |
 | Timer | actions | Start or stop | elapsed in the header | `m-elapsed` | `ironstone.commons.TaskServices.clockIn#Task`, `clockOut#Task` | `TaskSummary` `ClockInForm`; `EditTimeEntries` `ClockInForm` |
-| Delete | dialog screen | Delete it | what goes with it; the item that takes its time | refused with the reasons | `ironstone.commons.TaskServices.delete#OwnTask` | |
+| Delete | dialog screen | Delete it | what goes with it; the item that takes its time; whose timer keeps it from being deleted | refused with the reasons, the item chosen kept; then the page the item was opened from in the app (its list, or the work order) | `ironstone.commons.TaskServices.delete#OwnTask` | |
 | `Chatter`, `RecordFiles` | component | Timeline and files | | `chatter`, `record-files` | Shared/Chatter, Shared/RecordFiles | `TaskSummary` `AddCommentForm`, `NewContentForm`, `UpdateContentForm`; `TaskCommentReply` and `TaskCommentUpdate` `ReplyCommentForm` |
 
 - **Actions:** the next status (primary); Edit; Log time; the timer; Repeat and Stop repeating (`set#WorkItemRecurrence`); Create
   branch; Move to project (`bulk#WorkItems`, which takes its plan items off and its subtree along); Clone
   (`ironstone.commons.TaskServices.clone#Task`); Convert to request (Commons'); Delete, which takes the item's links, labels
-  and followers with it and is refused for one with sub-items, comments, files, requests, branches, commits or merge requests.
+  and followers with it and is refused for one with sub-items, time of a task of no project, comments, files, requests, branches, commits or merge requests.
 - **Time of a deleted item:** with `moveTimeTo` every entry goes to another item and the item is deleted, in one transaction. Only
   an open item of the same project takes it, as rates and billing are the project's (`WorkItemDelete.js` `takers`). Nothing is moved
   or deleted when one entry is invoiced, paid by payroll, in a submitted week, running or not the user's to change; the message

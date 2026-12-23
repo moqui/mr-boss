@@ -31,9 +31,10 @@ const LINKS = [
     ["mantle.record.RecordFollower", "recordId", RECORD]
 ]
 const rows = ([entity, field = "workEffortId", more = {}], workEffortId) => find(entity, {[field]: workEffortId, ...more})
-/* Why the item is not deleted, in a few words each; empty when it may be. Its time is no reason: it goes to another item. */
+/* Why the item is not deleted, in a few words each; empty when it may be. Its time is no reason in a project: it goes to another item. */
 function hindrances(workEffortId) {
     const found = HOLD.filter(([, ...places]) => places.some(place => rows(place, workEffortId).count())).map(([word]) => L(word))
+    if (!one(WORK, {workEffortId})?.rootWorkEffortId && rows([ENTRY], workEffortId).count()) found.push(L("time logged"))
     // private notes go with it, unsaid (Mantle's delete#WorkEffort)
     const known = [WORK, WORK + "Party", ENTRY, "mantle.party.communication.CommunicationEvent"]
     const settled = [...known, ...LINKS.map(([entity]) => entity), ...HOLD.flatMap(([, ...places]) => places.map(([entity]) => entity))]
@@ -50,6 +51,27 @@ function goesWith(workEffortId) {
     ]
         .filter(Boolean)
         .join(L(" and "))
+}
+/* The item's time, null for none: text, what becomes of it, and running, whether a timer on it keeps the item for now. */
+function timeOf(workEffortId) {
+    const entries = Array.from(rows([ENTRY], workEffortId).selectField("partyId,fromDate,thruDate").list())
+    if (!entries.length) return null
+    const timers = entries.filter(({fromDate, thruDate}) => fromDate != null && thruDate == null)
+    const count = entries.length
+    return {
+        running: timers.length > 0,
+        text: !timers.length
+            ? ec.resource.expand(
+                  count === 1
+                      ? "Its time entry goes to another open item of the same project"
+                      : "Its ${count} time entries go to another open item of the same project",
+                  "",
+                  {count}
+              )
+            : timers.some(({partyId}) => partyId === ec.user.userAccount?.partyId)
+              ? L("Your timer runs on it: stop it first, then delete the item")
+              : L("A timer runs on it: the item can be deleted once the timer is stopped")
+    }
 }
 /* Removes the links of the item; false with an error. */
 function unlink(workEffortId) {
@@ -118,7 +140,9 @@ function moveAll(item, toWorkEffortId, app) {
             .join(", ")
         ec.message.addError(
             ec.resource.expand(
-                "${workEffortId} is not deleted, as not all of its ${total} time entries may be moved: ${why}",
+                ids.length === 1
+                    ? "${workEffortId} is not deleted, as its time entry may not be moved: ${why}"
+                    : "${workEffortId} is not deleted, as not all of its ${total} time entries may be moved: ${why}",
                 "",
                 {workEffortId, total: ids.length, why}
             )
@@ -130,4 +154,4 @@ function moveAll(item, toWorkEffortId, app) {
         return !ec.message.hasError()
     })
 }
-;({hindrances, goesWith, unlink, takers, moveAll})
+;({hindrances, goesWith, timeOf, unlink, takers, moveAll})

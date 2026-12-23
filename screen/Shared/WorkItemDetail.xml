@@ -440,6 +440,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             roleOptions = [...(may.edit ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').roles(workItem.app) : []),
                 ...(may.watch ? [{key: 'Follower', text: ec.l10n.localize('Follower')}] : [])]
+            moreShown = ['repeat', 'branch', 'move', 'clone', 'request', 'delete'].some((name) => may[name])
             typeOptions = may.addSubItem ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').types() : []
             relatedShown = workItem.requests.length > 0 || workItem.records.length > 0
             timeShown = !!workItem.time && !!(workItem.time.running || workItem.time.count)
@@ -521,7 +522,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <status-bar id="WorkItemStatusBar" status-id="${item.statusId}" status-flow-id="${workItem.statusBar.statusFlowId}" stages="${workItem.statusBar.stages}"
                                 allowed-status-ids="${workItem.statusBar.allowed}" transition="changeStatus" parameter-name="toStatusId"
                                 parameter-map="{workEffortId, allSubItems, taskListFind}" title="${item.name}"/>
-                        <section name="WorkItemActions" condition="may.edit || may.clone || may.today"><widgets>
+                        <section name="WorkItemActions" condition="may.edit || may.today || moreShown"><widgets>
                         <container style="row items-center m-row-gap m-record-foot m-record-actions">
                             <section name="WorkItemTimer" condition="may.timer"><widgets>
                                 <section name="WorkItemTimerRunning" condition="workItem.time?.running"><widgets>
@@ -536,7 +537,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="stopTimer" link-type="hidden-form" text="Stop timer" icon="sym_o_timer_off" condition="may.timer &amp;&amp; workItem.time?.running" parameter-map="{workEffortId}"/>
                             <link url="startTimer" link-type="hidden-form" text="Start timer" icon="sym_o_timer" condition="may.timer &amp;&amp; !workItem.time?.running" parameter-map="{workEffortId}"/>
                             <link url="addToToday" link-type="hidden-form" text="Add to Today" icon="sym_o_today" condition="may.today" parameter-map="{workEffortId}"/>
-                            <button-menu text="More" icon="more_horiz" condition="may.clone">
+                            <button-menu text="More" icon="more_horiz" condition="moreShown">
                                 <container-dialog id="WorkItemRepeatDialog" button-text="Repeat" icon="sym_o_repeat" width="560" title="Repeat ${workEffortId}" condition="may.repeat">
                                     <!-- hemp: mr-boss:outline/WorkItemRecord#echrq -->
                                     <form-single name="WorkItemRepeat" transition="setRepeat" map="workItem.recurrence || {frequency:'MONTHLY', interval:'1', fromCompletion:'N'}">
@@ -572,7 +573,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <link url="cloneTask" link-type="hidden-form-link" text="Clone" icon="sym_o_content_copy" parameter-map="{workEffortId}"/>
+                                <link url="cloneTask" link-type="hidden-form-link" text="Clone" icon="sym_o_content_copy" condition="may.clone" parameter-map="{workEffortId}"/>
                                 <link url="convertToRequest" link-type="hidden-form-link" text="Convert to request" icon="sym_o_support" condition="may.request"
                                         confirmation="Draft a request from ${item.name}?" parameter-map="{workEffortId}"/>
                                 <dynamic-dialog id="WorkItemDeleteDialog" button-text="Delete" icon="sym_o_delete" transition="Delete" width="520" condition="may.delete"

@@ -248,15 +248,21 @@ feature("an item with time is deleted when its time goes to another item of the 
         const [from, to, acme] = [itemOfNobody("BOSS_TEST Time from"), itemOfNobody("BOSS_TEST Time to"), itemOfNobody("BOSS_TEST Time away", {rootWorkEffortId: "ACME"})]
         const at = (hour) => new Date(`2026-07-02T${hour}:00:00Z`)
         const log = (partyId, hour) => sys(() => call("mantle.work.TimeServices.store#TimeEntry", {partyId, workEffortId: from, fromDate: at(hour), hours: 1})).timeEntryId
-        const [mine, second, joes] = [log("EX_JOHN_DOE", "08"), log("EX_JOHN_DOE", "10"), log("ORG_ZIZI_JD", "08")]
+        const invoiceId = all("mantle.account.invoice.Invoice", {}).map((row) => row.invoiceId).sort()[0]
+        const mine = log("EX_JOHN_DOE", "08")
         const set = (timeEntryId, fields) => sys(() => call("update#mantle.work.time.TimeEntry", {timeEntryId, ...fields}))
         const remove = (moveTimeTo) => ask("commons.TaskServices.delete#OwnTask", {workEffortId: from, app: "projects", moveTimeTo})
+        const said = () => { const { timeOf } = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemDelete.js"); return sys(() => timeOf(from)) }
+        set(mine, {invoiceId})
+        const single = [said().text, remove(to).errors]
+        set(mine, {invoiceId: null})
+        const [second, joes] = [log("EX_JOHN_DOE", "10"), log("ORG_ZIZI_JD", "08")]
         const where = () => [mine, second, joes].map((timeEntryId) => one("mantle.work.time.TimeEntry", {timeEntryId}).workEffortId)
-        const out = {ids: {from, to}, errors: [remove(null), remove(acme), remove(from), remove("NO_SUCH-1")].map(({errors}) => errors)}
-        const invoiceId = all("mantle.account.invoice.Invoice", {}).map((row) => row.invoiceId).sort()[0]
+        const out = {ids: {from, to}, single, time: [said()], errors: [remove(null), remove(acme), remove(from), remove("NO_SUCH-1")].map(({errors}) => errors)}
         set(mine, {invoiceId})
         set(second, {thruDate: null, hours: null})
         out.locked = remove(to).errors
+        out.time.push(said(), as("joe.developer", said))
         set(mine, {invoiceId: null})
         set(second, {thruDate: at("11"), hours: 1})
         const {timesheetId} = one("mantle.work.time.TimeEntry", {timeEntryId: mine})
@@ -281,11 +287,17 @@ feature("an item with time is deleted when its time goes to another item of the 
         return {...out, moved: where(), gone: one("mantle.work.effort.WorkEffort", {workEffortId: from}) == null,
             hours: one("mantle.work.effort.WorkEffort", {workEffortId: to}).actualWorkTime}
     },
-    then({ids, errors, locked, submitted, paid, byJoe, stayed, done, moved, gone, hours}) {
+    then({ids, single, time, errors, locked, submitted, paid, byJoe, stayed, done, moved, gone, hours}) {
         errors[0].includes("has time logged")
         errors[1].includes("Choose another open item of the same project")
         errors[2].includes("Choose another open item of the same project")
         errors[3].includes("Task NO_SUCH-1 is not available")
+        single[0] == "Its time entry goes to another open item of the same project"
+        single[1].includes("is not deleted, as its time entry may not be moved: 1 invoiced")
+        // the dialog's words: what becomes of the time, or whose timer keeps the item
+        time.map(({running}) => running) == [false, true, true]
+        time[0].text == "Its 3 time entries go to another open item of the same project"
+        time[1].text.startsWith("Your timer runs on it") && time[2].text.startsWith("A timer runs on it")
         locked.includes("not all of its 3 time entries may be moved: 1 invoiced, 1 with the timer running")
         submitted.includes("may be moved: 2 in a submitted week")
         paid.includes("may be moved: 1 paid by payroll")
