@@ -102,10 +102,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // more contacts' staff notes matched the words than the party results took in
             noteMatchesTruncated = !!searchOut?.noteMatchesTruncated
-            const orderAmounts = ec.resource.script('component://mr-boss/service/ironstone/shared/OrderAmounts.js')
             for (const result of results) {
-                // an order's total only for a reader of its amounts, as on its card
-                const shown = orderAmounts.resultAttributes(result)
+                const shown = result.attributes || {}
                 result.detailText = (details[result.entityType] || []).filter((name) => shown[name] != null)
                         .map((name) => dateFields.includes(name) ? ec.l10n.format(shown[name], 'dd MMM yyyy') : String(shown[name]))
                         .join(' · ')
