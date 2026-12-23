@@ -32,7 +32,7 @@ const PW = "Birch-ridge-52!"
 feature("v5.0.0-6.2.2: a BOSS user changes their password on Commons Account; only the new one signs in", {
     given() { needsFixtures(`the user ${PW_USER}`) },
     when() {
-        const fresh = `BossPw${Date.now() % 1000000}!a`
+        const fresh = `Harbour${Date.now() % 1000000}!a`
         const s = signIn(PW_USER, PW)
         const page = s.get("/apps/Commons/Settings/Account")
         const res = s.post("/apps/Commons/Settings/Account/changePassword", {
