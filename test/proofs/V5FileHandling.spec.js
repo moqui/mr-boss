@@ -84,7 +84,7 @@ feature("v5.0.0-5.4.2: a record file's uploaded name cannot add a header or a pa
 // resource-facade/malware-scan@address names, before BOSS sees it (mr-moqui docs/Run-Deploy.md, "Malware scan"); none is
 // set as shipped, and the proof fails on a deployment without one. The project's server has a stand-in (scanner in this
 // suite's server). Two ways into BOSS: a signed-in person's file on a record, and a visitor's through a shared folder's
-// link (/s/<token>). The probe is the EICAR test file, which scanners flag by agreement, in two halves so that no scanner
+// link (/s/<token>), where a text in the file's place, which no scan of uploaded files sees, is taken by neither. The probe is the EICAR test file, which scanners flag by agreement, in two halves so that no scanner
 // takes the repository for infected.
 // Does not prove: that a scanner finds real malware; the other forms with files (/r requests, receipts, imports), which
 // come the same way; what is refused while the scanner is down (mr-moqui crates/moqui-host/tests/it/malware_scan.rs).
@@ -111,9 +111,10 @@ feature("v5.0.0-5.4.3: a record's file and a visitor's upload that the malware s
         const drop = (fileName, text) => DROP == null ? null : session().post(`/s/${DROP}/upload`, {
             multipart: { uploaderName: "Proof", contentFile: { fileName, text, contentType: "text/plain" } }, accept: "json",
         })
-        return { flagged, passed, files, dropped: drop(`flagged${stamp}.txt`, EICAR), kept: drop(`passed${stamp}.txt`, "An ordinary file.") }
+        const typed = DROP == null ? null : session().post(`/s/${DROP}/upload`, { form: { uploaderName: "Proof", contentFile: EICAR }, accept: "json" })
+        return { flagged, passed, files, typed, dropped: drop(`flagged${stamp}.txt`, EICAR), kept: drop(`passed${stamp}.txt`, "An ordinary file.") }
     },
-    then({ flagged, passed, files, dropped, kept }) {
+    then({ flagged, passed, files, typed, dropped, kept }) {
         flagged.status == 422
         flagged.text.includes("the check for malware found something in it")
         passed.status == 200
@@ -121,6 +122,7 @@ feature("v5.0.0-5.4.3: a record's file and a visitor's upload that the malware s
         files.length == 1
         files[0].fileName.startsWith("passed")
         dropped == null || dropped.status == 422
+        typed == null || (!/"outcome"\s*:\s*"(created|renamed)"/.test(typed.text) && typed.text.includes("Choose a file to upload"))
         kept == null || (kept.status == 200 && kept.json().uploadedList.length == 1)
     },
     cleanup() {
