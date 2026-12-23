@@ -266,7 +266,7 @@ framework status is a Gap is a gap for BOSS too.
 | v5.0.0-10.1.2 | 2 | Callback values tied to the starting browser session | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)); Comms mail sign-in takes the framework's state, PKCE and nonce | - |
 | v5.0.0-10.2.1 | 2 | Code flow protected from forged token requests | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
 | v5.0.0-10.2.2 | 2 | Defense when several authorization servers are used | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)); Comms signs in to Google and Microsoft mail through the framework | - |
-| v5.0.0-10.2.3 | 3 | Client asks only for scopes it needs | Inherited | framework: Gap ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
+| v5.0.0-10.2.3 | 3 | Client asks only for scopes it needs | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
 | v5.0.0-10.3.1 | 2 | Resource server checks a token's audience | N/A | BOSS takes no OAuth access token: `/rest/s1/mantle` and the apps take the framework's session and keys | - |
 | v5.0.0-10.3.2 | 2 | Access decided by the token's delegation claims | N/A | as 10.3.1 | - |
 | v5.0.0-10.3.3 | 2 | User taken from claims that never move | N/A | as 10.3.1 | - |
