@@ -1,7 +1,7 @@
 ---
 name: reset-factor
 title: Resetting a user's sign-in
-description: Use when an administrator asks why a staff user cannot sign in, or to reset a user's password or sign-in lock, recover a lost second factor, or sign out a lost device.
+description: Use when an administrator asks why a staff user cannot sign in, to reset a password or sign-in lock, recover a lost second factor or sign out a lost device.
 kind: procedure
 aliases: [cannot sign in, locked out, lost phone, reset factor, reset two-factor, reset password, sign-in lock, sign out everywhere]
 screens: [/qapps/Admin/Users/UserDetail]
