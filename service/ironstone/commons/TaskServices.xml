@@ -1074,7 +1074,7 @@ along with this software (see the LICENSE.md file). If not, see
             </if>
             <set field="cloneName" from="ec.resource.expand('${name} (copy)', '', {name:(base.workEffortName || workEffortId)})"/>
             <service-call name="mantle.work.WorkEffortServices.clone#WorkEffort" out-map="cloneOut" in-map="{baseWorkEffortId:workEffortId,
-                    idPrefix:(base.rootWorkEffortId || null), workEffortName:cloneName, statusId:'WeInPlanning', resolutionEnumId:'WerUnresolved', clearDates:true,
+                    workEffortName:cloneName, statusId:'WeInPlanning', resolutionEnumId:'WerUnresolved', clearDates:true,
                     estimatedStartDate:base.estimatedStartDate, estimatedCompletionDate:base.estimatedCompletionDate,
                     ownerPartyId:ec.user.userAccount?.partyId, actualWorkTime:0, remainingWorkTime:base.estimatedWorkTime,
                     actualCost:0, actualClientCost:0, copyParty:false, copyAssetAssign:false}"/>
