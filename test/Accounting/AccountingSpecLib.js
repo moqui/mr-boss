@@ -138,22 +138,21 @@ function mismatches(rows) {
 function page(path, parameters = {}, mode = "qvt") {
     const renderer = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Accounting.xml").renderMode(mode)
     if (mode === "qvt") renderer.withStaticData()
-    const result = renderer.render(
-        path,
-        Object.assign(
-            {
-                organizationPartyId: ids.organizationPartyId,
-                lastStandalone:
-                    /^(?:Receivables\/(?:InvoiceDetail|Customer360)|Payments\/PaymentDetail|Payables\/(?:BillDetail|Supplier360))\//.test(
-                        path
-                    )
-                        ? "true"
-                        : "-2"
-            },
-            parameters
-        ),
-        null
+    const values = Object.assign(
+        {
+            organizationPartyId: ids.organizationPartyId,
+            lastStandalone:
+                /^(?:Receivables\/(?:InvoiceDetail|Customer360)|Payments\/PaymentDetail|Payables\/(?:BillDetail|Supplier360))\//.test(
+                    path
+                )
+                    ? "true"
+                    : "-2"
+        },
+        parameters
     )
+    let result = renderer.render(path, values, null)
+    // a transition that takes only a POST refuses a GET and runs nothing (405): it is sent as its form sends it
+    if (result.status === 405) result = renderer.render(path, values, "post")
     const output = String(result.output || "")
     return {
         status: result.status,

@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if>
     </always-actions>
     <!-- hemp: mr-boss:outline/FeatureGroups#e9cff -->
-    <transition name="save">
+    <transition name="save" method="post">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureGroup" in-map="context"/>
         </actions>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/FeatureGroups#e9cff -->
-    <transition name="delete">
+    <transition name="delete" method="post">
         <actions>
             <service-call name="ironstone.products.FeatureServices.delete#UnusedFeatureGroup" in-map="context"/>
         </actions>

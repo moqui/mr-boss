@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <transition-include name="storeContent" location="component://mr-boss/template/MarketingContent.xml"/>
     <transition-include name="createContentSend" location="component://mr-boss/template/MarketingContent.xml"/>
-    <transition name="contentList"><default-response url="../Content"/></transition>
+    <transition name="contentList" method="get"><default-response url="../Content"/></transition>
     <actions>
         <service-call name="mantle.marketing.MarketingContentServices.get#CampaignContent" out-map="detail" transaction="force-new" ignore-error="true"
                 in-map="{campaignContentId:campaignContentId}"/>

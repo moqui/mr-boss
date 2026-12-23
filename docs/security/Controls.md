@@ -39,7 +39,7 @@ alone: other workers clock on, the worker's account still signs in, and HR and t
 | Marketing audiences | CSV or vCard | 1 MiB, 1000 rows | The same |
 | Time and payroll imports | A CSV file or a spreadsheet | 1 MiB, 5000 rows, 30 columns | The same |
 | Inventory counts, bills of material and routings | CSV | 2 MiB | The same |
-| Contacts, work items, time sheets, a calendar's `.ics` | CSV, vCard, iCalendar | **No limit of their own**: as the last row | - |
+| Contacts, work items, time sheets, a calendar's `.ics` | CSV, vCard, iCalendar | 10 MB, 5000 rows, cards or events | The import, with the limit |
 | A store theme | `.tar.gz` of theme files; its images and fonts png, jpg, gif, webp, woff2, by their first bytes | 8 MiB unpacked, 300 files, 512 KiB a file, 384 KiB an image or a font | The package, naming the file |
 | Attachments of mail; of chat | Any | 25 MB; `chat@attachment-max-bytes`, 25 MiB | The file |
 | Bills and invoices, quotes, agreements, resumes, signed letters, files of records, Knowledge pages, problem reports, drives and their shared upload links | Any | The framework's `web-protection/requests@max-upload`, 2 GiB; a drive's quota | - |
@@ -63,9 +63,9 @@ own machine relies on that machine's protection.
 | Supply planning | When a person starts it, or by `run_ScheduledSupplyPlans` each 15 minutes | 500 products a plan; past it the plan says so |
 | Calculating a pay run | In a request, each employment in a transaction of its own | A call takes 100 employments (500 at most) and stops after a minute; the rest wait for the next call. 10,000 employees a pay group |
 | Exchanging a pay run with a provider, repairing cost data, making shipment loads | In a request, at most 10 minutes | - |
-| Closing a period | In a request, at most 30 minutes | The permission to close |
+| Closing a period or a year | In the background as the user who asks, each period at most 30 minutes; the page follows it, and a notification tells how it ended. A close ends with its server, and its user is told | The permission to close; one close of a period at a time, and none beside its year's |
 | Importing contacts or work items | More than 100 rows as a job that tells its progress, fewer in the request; at most an hour | - |
-| Finding duplicate parties | Nightly, a job that is paused until someone turns it on; or in a request, at most an hour | - |
+| Finding duplicate parties | Nightly, a job that is paused until someone turns it on; or in the background when someone asks, at most an hour, with a notification at its end | One scan at a time that a person started, by a lease of ten minutes that it renews as it goes |
 | Applying an audience import, merging lists, starting a review cycle | In a request, at most 30 minutes | 1000 rows an audience import |
 | Leave accruals, assignments, reminders, invitations to give feedback, scheduled publications, purges; mailing overdue invoices, which is paused until someone turns it on | Jobs, at most 30 minutes, the mailing an hour | The pool of job workers |
 | Recalculating account summaries | An hourly job | One at a time for an organization (a semaphore); 30 minutes |
@@ -73,9 +73,9 @@ own machine relies on that machine's protection.
 | Committing a store channel's import | In a request, at most 30 minutes | 500 orders of 200 lines |
 | Searches of Insights and dashboards | In requests | `search-facade@query-timeout-seconds`, 10, for a search with no budget of its own |
 
-A request is answered 504 after `web-protection/requests@request-timeout`, 300 seconds, though the work of a close, a
-channel's or audience's import, a list merge, a review cycle, a payroll exchange, a cost repair, shipment loads or a
-duplicate scan is allowed longer. Nothing keeps the caller of these from waiting, or moves them to a job: whether one
+A request is answered 504 after `web-protection/requests@request-timeout`, 300 seconds, though the work of a
+channel's or audience's import, a list merge, a review cycle, a payroll exchange, a cost repair or shipment loads is
+allowed longer. Nothing keeps the caller of these from waiting, or moves them to a job: whether one
 that took longer was done is seen on the record. How many requests run at once, and what a full server answers, is in
 [External-Systems](https://github.com/moqui/mr-moqui/blob/master/docs/security/External-Systems.md#the-servers-own-pools).
 
@@ -87,7 +87,9 @@ A field is read and changed with its record, by the permission for the record, b
 | --- | --- |
 | Pay, payslips and what tells of pay | `PAYROLL_VIEW` of the employer, and `PAYROLL_EDIT` for a change; a worker reads their own issued payslips |
 | Whole card and bank account numbers | `PAYMENT_NUMBER_VIEW`, or the owner; a card number is entered with `CARD_NUMBER_EDIT` |
-| Identification numbers of a party (`PartyIdentification`) | Their last four characters; a tax identification never. The tax id of a tax registration (`TaxAuthorityParty.partyTaxId`) is another field, shown whole with the customer's or supplier's record |
+| Identification numbers of a party (`PartyIdentification`) | Their last four characters, of one under eight characters none; a tax identification never |
+| The number of a tax registration (`TaxAuthorityParty.partyTaxId`) | Its last four characters, of one under eight characters none; whole in a dialog of its own to `TAX_STATEMENT_EDIT`, and to `ACCOUNTING_ADMIN` for the organization's own |
+| The door or gate code of an address (`PostalAddress.accessCode`) | Shown in Warehouse's Ship task, for where the shipment goes, to who ships; no other page or service answers it. Who may change the address may set, replace or remove it, and is told only that there is one; another street, unit, city, postal code, state or country removes it, and a code tried on an address is answered alike whether it is the right one or not |
 | The cost behind a price floor | Read on the server for the rule, and not answered |
 
 ## What a decision looks at besides the user

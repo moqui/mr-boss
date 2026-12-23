@@ -43,20 +43,20 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/Notify#a3t7f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#ApprovalList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#ApproveSelectedForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#approve:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#approveSelected:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#approve:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#approveSelected:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#ApprovalTuiList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#approve:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#approve:post"/>
         </element>
         <element id="efvv0" kind="form" label="Refuse">
             <interaction>the reason, where one is needed</interaction>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
             <link type="designs" ref="framework:story/Notify#a3t7f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#RefuseForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#refuse:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#refuse:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#RefuseForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#RefuseRowForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#refuse:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#refuse:post"/>
         </element>
     </section>
     <section id="s8hw9" title="Read">
@@ -66,23 +66,23 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/Notify#aoepi"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#NotificationList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#openRead:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#openNotification:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#openRead:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#openNotification:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#NotificationTuiList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#openNotification:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#openNotification:post"/>
         </element>
         <element id="egidx" kind="button" label="Mark read, Mark all read">
             <link type="designs" ref="framework:story/Notify#aoepi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#MarkSelectedReadForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#markRead:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#markAllRead:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#markRead:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#markAllRead:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#markRead:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#markAllRead:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#markRead:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#markAllRead:post"/>
         </element>
         <element id="e9076" kind="button" label="Snooze">
             <interaction>for a reminder, in the panel: 10 minutes, an hour or tomorrow</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#snooze:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#snooze:post"/>
         </element>
         <element id="eahs5" kind="link" label="Notification settings">
             <link type="designs" ref="framework:story/Notify#a92f3"/>

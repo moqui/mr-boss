@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/TaxSetup#ebl9l -->
-    <transition name="storeAuthority">
+    <transition name="storeAuthority" method="post">
         <actions>
             <service-call name="mantle.other.TaxServices.store#Authority" in-map="context" out-map="stored"/>
         </actions>
@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field>
                         </field>
                         <field name="partyTaxId">
-                            <default-field title="Registration number">
+                            <default-field title="Registration number" tooltip="A stored tax ID is shown by its last four characters. Leave it as it is to keep it.">
                                 <text-line/>
                             </default-field>
                         </field>
@@ -123,7 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field>
                         </field>
                         <field name="taxIdFormatPattern">
-                            <default-field title="Registration format" tooltip="A pattern customer registrations must match">
+                            <default-field title="Registration format" tooltip="A regular expression that the whole number of a registration must match">
                                 <text-line/>
                             </default-field>
                         </field>
@@ -211,6 +211,13 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
             <field name="authorityActions">
                 <default-field title="">
+                    <dynamic-dialog id="ShowTaxNumber_${taxAuthorityId}"
+                            button-text="Show number"
+                            title="Registration number"
+                            width="480"
+                            transition="//Accounting/TaxNumber"
+                            parameter-map="{organizationPartyId:organizationPartyId, taxAuthorityPartyId:taxAuthorityPartyId}"
+                            condition="partyTaxId"/>
                     <container-dialog id="EditAuthority_${taxAuthorityId}"
                             button-text="Edit"
                             icon="sym_o_edit"

@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
                 another event, cancelled or not confirmed is turned away</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#abifr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#EntryLookup"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Events/CheckIn.xml#checkIn:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Events/CheckIn.xml#checkIn:post"/>
         </element>
         <element id="e2avj" kind="form" label="Find an attendee, Check in">
             <interaction>a name, and the reason why there is no ticket, or that someone who was there was
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only for who manages the event, and only for a place that is held or not confirmed; what is
                 owed stays owed. Never for a place cancelled, run out, on the waiting list or under review</response>
             <link type="designs" ref="mr-mantle:story/HoldEvents#alswx"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Events/CheckIn.xml#checkIn:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Events/CheckIn.xml#checkIn:post"/>
         </element>
     </section>
 </screen-outline>

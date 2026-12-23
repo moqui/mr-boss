@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 has it is named</response>
             <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#BillUploadForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Bills.xml#uploadBill:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Bills.xml#uploadBill:post"/>
         </element>
         <element id="eevu0" kind="link" label="New bill">
             <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
             <link type="designs" ref="story/KeepAccounts#akgod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#HoldSelectedBills"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Bills.xml#holdSelected:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Bills.xml#holdSelected:post"/>
         </element>
         <element id="e0naz" kind="table" label="Bills on hold">
             <shows>each hold with its reason, who placed it, whether its release was asked for and what is
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                 bill that fails does not stop the others</response>
             <link type="designs" ref="story/KeepAccounts#a9q8q"/>
             <link type="designs" ref="story/KeepAccounts#akgod"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml#linkBills:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml#linkBills:post"/>
         </element>
     </section>
 </screen-outline>

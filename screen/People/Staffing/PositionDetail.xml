@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the seat's terms: Mantle checks the editor, the department, the class, the holders' dates and the revision read -->
     <!-- hemp: mr-boss:outline/PositionRecord#e6kqb -->
-    <transition name="storePosition">
+    <transition name="storePosition" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#Position"
                     in-map="{emplPositionId:emplPositionId, expectedRevision:(expectedRevision || null), description:(description ?? null),
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P5: a planned seat's activation asked for, at the revision read; Mantle checks the editor, the seat and its route -->
     <!-- hemp: mr-boss:outline/PositionRecord#elves -->
-    <transition name="requestApproval">
+    <transition name="requestApproval" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.request#PositionApproval" out-map="requested"
                     in-map="{emplPositionId:emplPositionId, expectedRevision:(expectedRevision || null), effectiveDate:(effectiveDate || null),
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P5: the step waiting decided by its approver; Mantle rechecks the approver and the seat's revision -->
     <!-- hemp: mr-boss:outline/PositionRecord#eznj2 -->
-    <transition name="decideApproval">
+    <transition name="decideApproval" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.decide#PositionApproval" out-map="decided"
                     in-map="{emplPositionId:emplPositionId, approvalId:(approvalId || null), decision:(decision || 'approve'),
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the seat's end: refused before a holder's last day -->
     <!-- hemp: mr-boss:outline/PositionRecord#ez34l -->
-    <transition name="endPosition">
+    <transition name="endPosition" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#Position"
                     in-map="{emplPositionId:emplPositionId, expectedRevision:(expectedRevision || null),

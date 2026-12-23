@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/FollowProjects#ah06k"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#SprintItems"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#moveCard:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#workItemDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#moveCard:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#workItemDetail:get"/>
         </element>
         <element id="eskpb" kind="table" label="Burndown, Scope changes">
             <shows>what is left day by day against an even pace, and what was added or taken out since the start, by
@@ -42,9 +42,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#StartSprint"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#CompleteSprint"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#SprintForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#startSprint:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#completeSprint:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#saveSprint:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#startSprint:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#completeSprint:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#saveSprint:post"/>
         </element>
         <element id="embd3" kind="link" label="Print">
             <link type="designs" ref="story/WorkOnRecord#akxu7"/>

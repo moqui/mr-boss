@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="containerId" required="true"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <!-- hemp: mr-boss:outline/Containers#e183q -->
-    <transition name="attachAsset">
+    <transition name="attachAsset" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'container', recordId:containerId, capability:'move'}"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Containers#e08fr -->
-    <transition name="detachAsset">
+    <transition name="detachAsset" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'asset', recordId:assetId, capability:'move'}"/>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Containers#evgdn -->
-    <transition name="moveContainer">
+    <transition name="moveContainer" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'container', recordId:containerId, capability:'move'}"/>

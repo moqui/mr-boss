@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <transition-include name="repairCost" location="component://mr-boss/template/AccountingInventory.xml"/>
     <!-- hemp: mr-boss:outline/StockValue#ery9n -->
-    <transition name="preview">
+    <transition name="preview" method="post">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.preview#Revaluation" in-map="context" out-map="result"/>
             <set field="previewId" from="result.previewId"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StockValue#ef2jl -->
-    <transition name="post">
+    <transition name="post" method="post">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.post#Revaluation" in-map="context" out-map="result"/>
         </actions>

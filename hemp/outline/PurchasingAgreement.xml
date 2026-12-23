@@ -29,9 +29,9 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>supplier, currency and dates; begun from a template, or meant to be one</interaction>
             <link type="designs" ref="mr-mantle:story/QualifySuppliers#ash3f"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementList.xml#NewAgreement"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementList.xml#newAgreement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementList.xml#newAgreement:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementFromTemplate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#newFromTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#newFromTemplate:post"/>
         </element>
     </section>
     <section id="sajft" title="Agreement">
@@ -43,10 +43,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AddAgreementItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementTerms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AddAgreementTerm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#storeItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#endItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#storeTerm:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#endTerm:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#storeItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#endItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#storeTerm:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#endTerm:post"/>
         </element>
         <element id="ei0ov" kind="form" label="Edit agreement, Signers, Files">
             <response>another supplier, currency or date is a new revision; nothing can be ordered from it until
@@ -58,9 +58,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementParties"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementUploadFile"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementFiles"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#updateAgreement:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#storeSigner:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#uploadFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#updateAgreement:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#storeSigner:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#uploadFile:post"/>
         </element>
         <element id="el9fu" kind="form" label="Send for approval, Approve, Refuse">
             <interaction>by an approver who did not write it, unless the organization allows that</interaction>
@@ -71,8 +71,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#RefuseAgreement"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementApprovalSteps"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementDecisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#submitAgreement:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#decideAgreement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#submitAgreement:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#decideAgreement:post"/>
         </element>
         <element id="ensx1" kind="form" label="Release from agreement, Releases">
             <shows>what was ordered of it and what is left, order by order</shows>
@@ -89,8 +89,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#CancelAgreement"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementAsOf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#AgreementHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#changeStatus:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#asOf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#changeStatus:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#asOf:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Agreements/AgreementDetail.xml#printAgreement:get"/>
         </element>
     </section>

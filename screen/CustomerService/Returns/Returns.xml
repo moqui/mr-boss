@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the selected returns authorized or cancelled, a result per return (a transition with actions, so the row selection posts
         its ids) -->
     <!-- hemp: mr-boss:outline/ServiceReturns#eg7pd -->
-    <transition name="batchReturns">
+    <transition name="batchReturns" method="post">
         <actions>
             <set field="returnIds" from="(Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(','))
                     .filter((id) =&gt; id)"/>

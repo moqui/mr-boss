@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#HandheldScan"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#HandheldCountForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#selectScan:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#selectScan:post"/>
         </element>
         <element id="e6d8k" kind="button" label="Submit for review">
             <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>

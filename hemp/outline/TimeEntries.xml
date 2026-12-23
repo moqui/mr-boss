@@ -38,15 +38,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkNotBillable"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkRates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkDelete"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries.xml#bulkAction:post"/>
         </element>
         <element id="e6xqg" kind="form" label="Log time, Edit">
             <shows>why an entry can no longer be changed</shows>
             <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a157c"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#EntryForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#saveEntry:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#deleteEntry:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#saveEntry:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#deleteEntry:post"/>
         </element>
         <element id="egeb5" kind="form" label="Rates">
             <interaction>a rate set by hand, or the rates looked up again</interaction>
@@ -55,8 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#a157c"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#RatesForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#saveRates:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries.xml#updateRates:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#saveRates:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries.xml#updateRates:post"/>
         </element>
         <element id="e5saq" kind="label" label="Time on the project">
             <shows>in a project, its hours by person, by work item against the estimate and by kind of work</shows>

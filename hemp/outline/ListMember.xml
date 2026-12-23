@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                 themselves</response>
             <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#AddContactToList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#addContactToList:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#addContactToList:post"/>
         </element>
         <element id="ev0ur" kind="link" label="Customer">
             <link type="designs" ref="story/WorkOnRecord#agb5p"/>

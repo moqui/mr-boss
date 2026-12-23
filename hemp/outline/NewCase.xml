@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HandleRequests#ail00"/>
             <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#CaseIdentity"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#identify:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#identify:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#customerSearch:any"/>
         </element>
         <element id="e1i05" kind="table" label="Is this one of them?">
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HandleRequests#a4net"/>
             <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#SubmitCase"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#createCase:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#createCase:post"/>
         </element>
         <element id="ebvu5" kind="link" label="New claim">
             <response>a case of a product that failed opens as a warranty claim, with its serial number, sale and

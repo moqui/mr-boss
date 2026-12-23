@@ -87,10 +87,10 @@ feature("a user on no project sees the first-run card", {
     when() {
         const partyId = sys(() => call("mantle.party.PartyServices.create#Person", { firstName: "Nora", lastName: "Newcomer" })).partyId
         sys(() => call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, emailAddress: "boss.test.nora@example.com", username: "boss.test.nora",
-            newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }))
+            newPassword: "Lantern-quartz-41!", newPasswordVerify: "Lantern-quartz-41!" }))
         sys(() => call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_PROJECT_TEAM", userId: ec.entity.find("moqui.security.UserAccount")
             .condition("username", "boss.test.nora").one().userId, fromDate: ec.user.nowTimestamp }))
-        login("boss.test.nora", "moqui1!!")
+        login("boss.test.nora", "Lantern-quartz-41!")
         try { return { home: sys(() => call("ironstone.projects.ProjectServices.get#ProjectsHome", {})).home, page: render("apps/Projects/Home", {}) } }
         finally { login("john.doe") }
     },

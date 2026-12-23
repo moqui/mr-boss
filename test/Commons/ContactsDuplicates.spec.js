@@ -146,19 +146,82 @@ feature("Not a duplicate keeps a pair out of the list (Mantle's PartyNotDuplicat
         const after = render("apps/Commons/Contacts/Duplicates", {})
         const rendered = one("mantle.party.Party", { partyId: stale })
         // last, as each list after a scan has more flagged parties to read
-        const scan = post("Contacts/Duplicates/runScan", {})
-        return { marked, after, rendered, checked, scan, scanned: one("mantle.party.Party", { partyId: stale }),
+        const capture = ec.factory.getTool("NotificationCapture")
+        capture.enable()
+        capture.clear()
+        let scan, told
+        try {
+            scan = post("Contacts/Duplicates/runScan", {})
+            ec.factory.waitWorkerPoolEmpty(600)
+            told = capture.getMessages("DuplicateScan").map((row) => [Array.from(row.userIds), row.message.finished, row.message.failed])
+        } finally {
+            capture.disable()
+            capture.clear()
+        }
+        return { marked, after, rendered, checked, scan, told, scanned: one("mantle.party.Party", { partyId: stale }),
             decision: one("mantle.party.PartyNotDuplicate", { partyId: QUINN_ORG, otherPartyId: QUINN_LLC }) }
     },
-    then({ marked, after, rendered, checked, scan, scanned, decision }) {
+    then({ marked, after, rendered, checked, scan, told, scanned, decision }) {
         marked.errors == ""
         decision.decidedByUserId == "EX_JOHN_DOE"
         !after.output.includes("Quinn Consulting LLC")
         !after.output.includes(PATRICIA)
         rendered.hasDuplicates == "Y"
         ec.user.timestampMillis(rendered.lastDupCheckDate) == checked
+        // the scan runs in the background, and its end is told to who started it
         scan.errors == ""
+        !after.output.includes("ScanProgress") && after.output.includes("runScan")
+        told == [[["EX_JOHN_DOE"], true, false]]
         scanned.hasDuplicates == "N"
+    },
+})
+
+// The lock is the row that the framework made for the scan above, so its key is the framework's. Does not prove: that the scan
+// itself hands its semaphore to Mantle's check, which only a scan of over a minute shows.
+feature("while a scan runs the page follows it and starts no second one, and its lease is renewed as the parties are checked, another run's not", {
+    when() {
+        const locks = sys(() => Array.from(ec.entity.find("moqui.server.NamedLock").condition("lockScope", "ServiceSemaphore")
+            .condition("lockKey", "like", "%ContactServices.scan#Duplicates%").list()))
+        const lease = (leaseToken, seconds) => sys(() => locks[0].setAll({ leaseOwner: "spec", leaseToken, claimedDate: ec.user.nowTimestamp,
+            leaseExpireDate: new Date(Date.now() + seconds * 1000) }).update())
+        const left = () => Math.round((ec.user.timestampMillis(one("moqui.server.NamedLock", { lockScope: "ServiceSemaphore", lockKey: locks[0].lockKey })
+            .leaseExpireDate) - Date.now()) / 1000)
+        const state = () => JSON.parse(ec.screen.makeTest().rootScreen(commons).render("Contacts/ScanProgress/state", { importId: "DuplicateScan" }, "get").output)
+        lease("spec", 20)
+        try {
+            const page = render("apps/Commons/Contacts/Duplicates", {})
+            const started = ec.screen.makeTest().rootScreen(commons).render("Contacts/Duplicates/runScan", {}, "post")
+            const messages = ec.message.messages.join(" | ")
+            ec.message.clearAll()
+            const during = state()
+            const party = one("mantle.party.Party", { partyId: "DUP_STALE_ORG" })
+            sys(() => party.setAll({ lastDupCheckDate: null }).update())
+            const before = left()
+            sys(() => call("mantle.party.DuplicateServices.check#AllPartyDuplicates", { semaphoreOf: "ironstone.commons.ContactServices.scan#Duplicates" }))
+            const renewed = left()
+            // a run that lost its lease to a later one leaves that one's alone
+            const renew = sys(() => ec.resource.script("component://mr-mantle/service/mantle/other/SemaphoreLease.js")
+                .renewer("ironstone.commons.ContactServices.scan#Duplicates", 600))
+            lease("later", 20)
+            sys(renew)
+            const later = left()
+            return { page, errors: started.errorMessages.join(" | "), messages: messages + String(started.output || ""), locks: locks.length, during, before,
+                renewed, later }
+        } finally {
+            sys(() => locks[0].setAll({ leaseOwner: null, leaseToken: null, leaseExpireDate: null }).update())
+        }
+    },
+    then({ page, errors, messages, locks, during, before, renewed, later }) {
+        locks == 1
+        during == { finished: false }
+        before <= 20
+        renewed > 500
+        later <= 20
+        page.errors == ""
+        page.output.includes("/Commons/Contacts/ScanProgress") && page.output.includes("topic=DuplicateScan")
+        !page.output.includes("runScan")
+        errors == ""
+        messages.includes("A scan is running already")
     },
 })
 

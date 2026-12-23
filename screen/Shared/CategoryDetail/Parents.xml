@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/CategoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Parents &amp; children" default-menu-index="2">
     <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
-    <transition name="storeParents">
+    <transition name="storeParents" method="post">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
-    <transition name="storeChildren">
+    <transition name="storeChildren" method="post">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
-    <transition name="moveParent">
+    <transition name="moveParent" method="post">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
-    <transition name="endParent">
+    <transition name="endParent" method="post">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->

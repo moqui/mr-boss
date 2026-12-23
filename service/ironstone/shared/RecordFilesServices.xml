@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                 idField: content.recordEntityName ? 'recordContentId' : found[1], enumTypeId: content.recordEntityName ? content.contentEnumTypeId : found[2], catalogCanChange: true, recordRule: false}
             // These types are issued by their owning service only. Generic uploads and drive copies cannot claim them.
             contentType.reservedIds = ['AcntApprovedVersion', 'BctApprovedDocument', 'RtcntAuthorization', 'RtcntReturnLabel',
-                'RqCntRfqPublished', 'RqCntCaseSummary', 'PctCheckImage', 'IctInvoiceDocument']
+                'RqCntRfqPublished', 'RqCntCaseSummary', 'PctCheckImage', 'IctInvoiceDocument', 'PcntConstitution']
             // recordRule: an owning app's rule decided catalogCanChange (SEC-BAP-95); with none, only a grant the user holds on the
             // record's entity themselves (mayChangeRecord) lets them change or remove another user's file
             const ruled = (allowed) => { contentType.recordRule = true; return allowed }
@@ -201,6 +201,10 @@ along with this software (see the LICENSE.md file). If not, see
                 } catch (error) { readable = false }
                 if (!readable) contentType.withheldTypeIds = ['OctPurchaseOrderIssued']
             }
+            // a payment method's signatures: for who prints checks or keeps them (Mantle's rule, as for a party's)
+            if (info.recordEntityName === 'mantle.account.method.PaymentMethod' && !ec.resource
+                    .script('component://mr-mantle/service/mantle/party/PartyContentReaders.js').readsSignatures())
+                contentType.withheldTypeIds = ['PmctSignaturePrimary', 'PmctSignatureSecondary']
             // P18: a qualification's files: the person while it waits or was rejected, and an HR editor of an employer of theirs, change
             // them (Mantle's check#QualificationAccess)
             if (info.recordEntityName === 'mantle.humanres.ability.PartyQualification') {
@@ -534,7 +538,9 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.addError(ec.l10n.localize('File is not available')); return }
                 contentRow = row.getMap()
                 if ((contentType.withheldTypeIds || []).includes(contentRow[contentType.typeField]))
-                    ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').denied('PERMISSION_DENIED: The issued purchase order shows its prices, which are withheld from you')
+                    ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').denied(contentRow[contentType.typeField] === 'OctPurchaseOrderIssued'
+                        ? 'PERMISSION_DENIED: The issued purchase order shows its prices, which are withheld from you'
+                        : 'PERMISSION_DENIED: This file is withheld from you')
                 if (recordOut.info.recordEntityName === 'mantle.account.payment.Payment') {
                     if (contentRow.contentTypeEnumId === 'PctCheckImage' && !contentType.paymentCanReadCheck)
                         ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').denied('PERMISSION_DENIED: Treasury authority is required to read an issued check')

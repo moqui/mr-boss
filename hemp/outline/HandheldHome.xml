@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>any code scanned</interaction>
             <link type="designs" ref="story/RunWarehouse#ahphk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Handheld/Home.xml#ScanAnything"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Handheld/Home.xml#scanned:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Handheld/Home.xml#scanned:post"/>
         </element>
         <element id="e2kvy" kind="link" label="Move it, Receive it, Pick it, Pack it">
             <response>the task opens with what was scanned filled in; only tasks the user may do are offered</response>

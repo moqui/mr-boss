@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="paymentRunId"/>
     <!-- hemp: mr-boss:outline/PaymentRun#e6sws -->
-    <transition name="selectBills">
+    <transition name="selectBills" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.select#Bills" in-map="context" out-map="selected"/>
             <message type="success">${selected.selectedCount} bills selected, ${selected.excludedCount} left out</message>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRun#e6sws -->
-    <transition name="storeItem">
+    <transition name="storeItem" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.store#RunItem" in-map="context"/>
         </actions>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRun#e5945 -->
-    <transition name="requestApproval">
+    <transition name="requestApproval" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.request#RunApproval" in-map="context"/>
             <message type="success">Payment run ${paymentRunId} sent for approval</message>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRun#e5945 -->
-    <transition name="approveRun">
+    <transition name="approveRun" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.approve#Run" in-map="context" out-map="approved"/>
             <set field="approvedText" from="approved.isSelfApproved == 'Y' ? 'approved (self-approved)' : 'approved'"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRun#egz1f -->
-    <transition name="executeRun">
+    <transition name="executeRun" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.execute#Run" in-map="context" out-map="executed"/>
             <set field="executedText" from="(executed.complete ? 'executed: ' : 'not finished: ') + executed.paidCount
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRun#e590p -->
-    <transition name="downloadFile">
+    <transition name="downloadFile" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.generate#RunFile" in-map="context" out-map="runFile"/>
             <if condition="!runFile.fileText">
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRun#epdk7 -->
-    <transition name="importReturn">
+    <transition name="importReturn" method="post">
         <actions>
             <!-- a return file is at most 10 MB, refused before it is read whole (SEC-BOS-124) -->
             <if condition="returnFile != null &amp;&amp; returnFile.size &gt; 10485760">
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRun#ezitd -->
-    <transition name="cancelRun">
+    <transition name="cancelRun" method="post">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.cancel#Run" in-map="context"/>
             <message type="success">Payment run ${paymentRunId} cancelled</message>

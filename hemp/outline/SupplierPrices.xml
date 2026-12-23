@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
                 the supplier's own number</interaction>
             <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#NewSupplierOffer"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#store:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#store:post"/>
             <field id="f6a73" label="Preference">
                 <link type="maps" artifact="field:mantle.product.ProductPrice.preferredOrderEnumId"/>
             </field>
@@ -50,14 +50,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#ScheduleOffer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#CorrectOffer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#EndOffer"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#replace:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#expire:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#replace:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#expire:post"/>
         </element>
         <element id="e0n78" kind="button" label="Review supplier price changes">
             <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
             <link type="target" ref="outline/BulkPrices"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#SupplierBulkSelection"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#bulk:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#bulk:get"/>
         </element>
     </section>
 </screen-outline>

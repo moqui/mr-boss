@@ -157,7 +157,7 @@ feature("an .ics file imported into Family, a calendar exported as .ics", {
         const grid = calendarEvents(D, day(6), "BOSS_DEMO_CAL_FAMILY").map((event) => event.title)
         const again = post("importIcs", { calendarId: "BOSS_DEMO_CAL_FAMILY", calendarFile: uploadedFile("family.ics", ics("boss-test-family-1@example.org", "Piano recital, hall B", day(4)), "text/calendar") })
         const recitals = all("mantle.work.effort.WorkEffort", { universalId: "boss-test-family-1@example.org" })
-        const exported = call_("Settings/Calendars/exportCalendar", { calendarId: "BOSS_DEMO_CAL_FAMILY" }, null)
+        const exported = call_("Settings/Calendars/exportCalendar", { calendarId: "BOSS_DEMO_CAL_FAMILY" }, "post")
         return { imported, grid, again, recitals, exported }
     },
     then({ imported, grid, again, recitals, exported }) {
@@ -222,7 +222,7 @@ feature("Joe Developer may not change or export john.doe's Family calendar", {
         return as("joe.developer", () => ({
             // a calendar not his is not found to every write (Mantle's rule): one shows it
             update: post("updateCalendar", { calendarId: "BOSS_DEMO_CAL_FAMILY", calendarName: "Mine now" }),
-            exported: call_("Settings/Calendars/exportCalendar", { calendarId: "BOSS_DEMO_CAL_FAMILY" }, null),
+            exported: call_("Settings/Calendars/exportCalendar", { calendarId: "BOSS_DEMO_CAL_FAMILY" }, "post"),
             page: render("apps/Commons/Settings/Calendars")
         }))
     },

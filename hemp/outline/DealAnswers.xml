@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#ay6ip"/>
             <link type="designs" ref="mr-mantle:story/ManageParties#acm9x"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/LogNote.xml#LogNoteForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/LogNote.xml#logNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/LogNote.xml#logNote:post"/>
         </element>
         <element id="ejevs" kind="form" label="Send as message">
             <interaction>to a colleague or a shared mailbox, with a subject</interaction>
@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#ay6ip"/>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/SendMessage.xml#SendMessageForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/SendMessage.xml#sendMessage:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/SendMessage.xml#recipients:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/SendMessage.xml#sendMessage:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/SendMessage.xml#recipients:get"/>
         </element>
     </section>
 </screen-outline>

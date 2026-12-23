@@ -17,13 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     the relationship, the access as registered bundles the user may assign that no invitation refuses (the invitationBundles
     choice; IronStone BOSS users is always included, impl-admin §4), an expiry and a note, through
     mantle.party.IdentityServices.invite#User (ADMIN_IDENTITY_MANAGE, which checks the scope and the proposal). The invitation
-    is mailed; when the instance cannot send mail, Invitations shows its acceptance link once (revealInvitationId). An address
+    is mailed; when the instance cannot send mail, Invitations shows its acceptance link once, made by this POST. An address
     with an account is matched when its owner accepts. -->
 <!-- hemp: mr-boss:outline/StaffInvitations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invite users" default-menu-include="false" menu-image="sym_o_person_add" menu-image-type="icon">
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffInvitations#e58v5 -->
-    <transition name="inviteStaff">
+    <transition name="inviteStaff" method="post">
         <actions>
             <set field="bundleIds" from="Array.from(typeof bundleGroupIdList === 'string' ? bundleGroupIdList.split(',') : (bundleGroupIdList || []))
                     .map(id => String(id).trim()).filter(Boolean)"/>
@@ -51,9 +51,15 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; invited.applied &amp;&amp; !invited.mailSent &amp;&amp; !invited.linkPending">
                 <message type="warning">The invitation was made but its email was not sent: resend it from Invitations</message>
             </if>
+            <!-- no mail server: the acceptance link, for Invitations to show once -->
+            <if condition="!ec.message.hasError() &amp;&amp; invited.applied &amp;&amp; invited.linkPending">
+                <service-call name="mantle.party.IdentityServices.reveal#InvitationLink" out-map="revealed"
+                        in-map="{invitationId:invited.invitationId, baseUrl:baseUrl}"/>
+                <script>if (revealed?.applied) ec.resource.script('component://mr-boss/template/ShownOnce.js').keep('invitationLinksShown', invited.invitationId,
+                            {emailAddress: revealed.emailAddress, acceptUrl: revealed.acceptUrl})
+                    else if (revealed?.reason) ec.message.addMessage(revealed.reason, 'warning')</script>
+            </if>
         </actions>
-        <conditional-response url="../Invitations" condition="invited?.applied &amp;&amp; invited?.linkPending">
-            <parameter name="revealInvitationId" from="invited.invitationId"/></conditional-response>
         <conditional-response url="../Invitations" condition="invited?.applied"/>
         <default-response url="."/>
         <error-response url="."/>

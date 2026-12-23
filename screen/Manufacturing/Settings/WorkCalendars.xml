@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work calendars" default-menu-index="3">
     <!-- hemp: mr-boss:outline/ProductionSettings#ei4uh -->
-    <transition name="storeHolidays">
+    <transition name="storeHolidays" method="post">
         <actions>
             <service-call name="mantle.work.CalendarServices.store#CalendarHolidays"
                     in-map="holidayCategoryId == null ? {calendarId:calendarId} : {calendarId:calendarId, holidayCategoryId:holidayCategoryId}"/>

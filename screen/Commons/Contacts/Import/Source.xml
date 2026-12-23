@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="fresh"><description>Y: a new import, leaving the one in the URL</description></parameter>
 
     <!-- hemp: mr-boss:outline/ContactImport#el6kc -->
-    <transition name="saveSource">
+    <transition name="saveSource" method="post">
         <service-call name="ironstone.commons.ContactServices.save#ImportSource" in-map="{importId:importId, contactFile:contactFile, presetId:presetId,
                 characterSet:characterSet}" out-map="sourceOut"/>
         <actions><set field="importId" from="sourceOut?.importId || importId"/></actions>

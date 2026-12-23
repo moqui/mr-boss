@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a new opening or a change of one: Mantle checks the recruiter, the employer, the seats, the owner, the tag and the
         revision read -->
     <!-- hemp: mr-boss:outline/JobOpenings#eu9p0 mr-boss:outline/JobOpenings#evvww -->
-    <transition name="storeOpening">
+    <transition name="storeOpening" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.store#Opening" out-map="stored"
                     in-map="{jobOpeningId:(jobOpeningId || null), organizationPartyId:(organizationPartyId || null), title:(title ?? null),

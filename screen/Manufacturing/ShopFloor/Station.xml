@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Start: the operation with the person timer; a timer elsewhere answers TIMER_SWITCH_REQUIRED until confirmSwitch -->
     <!-- hemp: mr-boss:outline/ShopFloorStation#ez1qn -->
-    <transition name="startOperation">
+    <transition name="startOperation" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.manufacturing.AccessServices.check#Record').requireNewTransaction(true).parameters({appRoot: 'Manufacturing',
                 recordType: 'operation', recordId: operationWorkEffortId || '', capability: 'operate'}).call()

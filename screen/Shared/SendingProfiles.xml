@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="pageIndex"/>
     <!-- hemp: mr-boss:outline/SendingProfiles#exdil -->
-    <transition name="storeProfile">
+    <transition name="storeProfile" method="post">
         <actions>
             <service-call name="mantle.party.MessageServices.store#SendingProfile" out-map="stored"
                     in-map="{sendingProfileId:(sendingProfileId || null), expectedRevision:(expectedRevision || null),
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P22: a text message profile -->
     <!-- hemp: mr-boss:outline/SendingProfiles#ega58 -->
-    <transition name="storeSmsProfile">
+    <transition name="storeSmsProfile" method="post">
         <actions>
             <service-call name="mantle.party.MessageServices.store#SendingProfile" out-map="stored"
                     in-map="{sendingProfileId:(sendingProfileId || null), expectedRevision:(expectedRevision || null),
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SendingProfiles#ern68 -->
-    <transition name="checkProfile">
+    <transition name="checkProfile" method="post">
         <actions>
             <service-call name="mantle.party.MessageServices.check#SendingProfile" in-map="{sendingProfileId:sendingProfileId, refresh:true}"/>
         </actions>

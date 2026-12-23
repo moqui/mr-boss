@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- hemp: mr-boss:outline/OperationWork#e5qco -->
-    <transition name="openScanned">
+    <transition name="openScanned" method="post">
         <actions>
             <if condition="!scannedOperationId">
                 <return error="true" message="Scan or type an operation or a work order"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/OperationWork#eq9bd -->
-    <transition name="startOperation">
+    <transition name="startOperation" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'operate'}"/>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/OperationWork#eq9bd -->
-    <transition name="stopTimer">
+    <transition name="stopTimer" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'operate'}"/>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/OperationWork#e5h3m -->
-    <transition name="overrideStart">
+    <transition name="overrideStart" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'supervise'}"/>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/OperationWork#ejrju -->
-    <transition name="pauseOperation">
+    <transition name="pauseOperation" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'operate'}"/>
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/OperationWork#ei0dw -->
-    <transition name="completeOperation">
+    <transition name="completeOperation" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'operate'}"/>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/OperationWork#et5uy -->
-    <transition name="machineRuntime">
+    <transition name="machineRuntime" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId, capability:'operate'}"/>

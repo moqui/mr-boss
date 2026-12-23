@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the Knowledge pages a step may link: the wiki's own search as the editor -->
     <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
-    <transition name="pageChoices" read-only="true">
+    <transition name="pageChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.find#MapPages" in-map="{term:term, selected:selected}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found?.pages || [])</script>

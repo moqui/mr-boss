@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new draft send: its Compose, else the screen again -->
-    <transition name="createSend">
+    <transition name="createSend" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.create#Send" out-map="created"
                     in-map="{marketingCampaignId:marketingCampaignId, sendName:sendName, contactListId:contactListId,
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="duplicateSend">
+    <transition name="duplicateSend" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.duplicate#Send" out-map="created"
                     in-map="{campaignSendId:campaignSendId, sendName:(sendName || null)}"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the header, topic, audience and sender at the revision read; an audience form names audienceForm so an emptied choice clears it -->
-    <transition name="storeSend">
+    <transition name="storeSend" method="post">
         <actions>
             <script><![CDATA[
                 const asList = value =>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- MessageContent: the variables a line each, name | label | fallback | required -->
-    <transition name="storeSendContent">
+    <transition name="storeSendContent" method="post">
         <actions>
             <set field="variableList" from="String(variablesText || '').split(/\r?\n/).map(line =&gt; line.trim()).filter(Boolean).map(line =&gt; {
                     const [name, label, fallback, required] = line.split(/\|/).map(part =&gt; part.trim())
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- MessageAssets: attach a file of the send or its campaign, or take one out -->
-    <transition name="storeSendAssets">
+    <transition name="storeSendAssets" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.store#SendAssets"
                     in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, action:(action || 'add'),
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- SendSchedule -->
-    <transition name="scheduleSend">
+    <transition name="scheduleSend" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.schedule#Send" out-map="stored"
                     in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, scheduledDate:(scheduledDate || null),
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- prepare: the recipients and the content kept at the revision read -->
-    <transition name="prepareSend">
+    <transition name="prepareSend" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.prepare#Send" out-map="prepared"
                     in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, resultHash:(resultHash || null)}"/>
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- TestSend: to an address of the organization's test list -->
-    <transition name="testSend">
+    <transition name="testSend" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.test#Send" out-map="tested"
                     in-map="{campaignSendId:campaignSendId, toAddress:toAddress, note:(note || null),
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- SendDecision: ask for approval, or decide, at the send's revision -->
-    <transition name="requestSendApproval">
+    <transition name="requestSendApproval" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.request#MarketingApproval" out-map="asked"
                     in-map="{targetKind:'send', targetId:campaignSendId, targetRevision:(targetRevision || null), reason:(reason || null)}"/>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="decideSendApproval">
+    <transition name="decideSendApproval" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.decide#MarketingApproval" out-map="decided"
                     in-map="{targetKind:'send', targetId:campaignSendId, targetRevision:targetRevision, decision:decision, reason:(reason || null)}"/>
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ===== Marketing P9: the send's control and its delivery (design §5 SendControl, CampaignDelivery RetryRecipients,
         RecipientDetail ResolveDelivery) ===== -->
     <!-- SendControl: release (or resume a paused send), pause, cancel -->
-    <transition name="releaseSend">
+    <transition name="releaseSend" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.release#Send" out-map="released"
                     in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
@@ -157,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="pauseSend">
+    <transition name="pauseSend" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.pause#Send" out-map="paused"
                     in-map="{campaignSendId:campaignSendId, reason:(reason || null)}"/>
@@ -166,7 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="cancelSend">
+    <transition name="cancelSend" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.cancel#Send" out-map="cancelled"
                     in-map="{campaignSendId:campaignSendId, reason:(reason || null)}"/>
@@ -176,7 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- RetryRecipients: the chosen recipients' known retryable failures (or every one of the send) asked of the ledger again -->
-    <transition name="retryRecipients">
+    <transition name="retryRecipients" method="post">
         <actions>
             <set field="chosenIds" from="campaignRecipientId == null || campaignRecipientId === '' ? [] : Array.from(typeof campaignRecipientId === 'string' ? campaignRecipientId.split(',') : campaignRecipientId).filter(Boolean)"/>
             <service-call name="mantle.marketing.CampaignSendServices.retry#Recipients" out-map="retried"
@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ResolveDelivery: a dispatcher's evidence on an uncertain delivery -->
-    <transition name="reconcileRecipient">
+    <transition name="reconcileRecipient" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.reconcile#Recipient" out-map="reconciled"
                     in-map="{campaignRecipientId:campaignRecipientId, outcome:outcome, providerReference:(providerReference || null),
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ===== Marketing P10: a send's experiment (design §5 ExperimentDetail: ExperimentSetup, Variants, ReleaseWinner) ===== -->
     <!-- ExperimentSetup: set up, change or remove (action remove) at the send's revision read -->
-    <transition name="storeExperiment">
+    <transition name="storeExperiment" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.store#Experiment" out-map="stored"
                     in-map="{campaignSendId:campaignSendId, expectedRevision:expectedRevision, action:(action || 'store'),
@@ -212,7 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Variants: a variant's name and content as it should read; a part equal to the send's stays the send's -->
-    <transition name="storeExperimentVariant">
+    <transition name="storeExperimentVariant" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.store#ExperimentVariant" out-map="stored"
                     in-map="{campaignSendId:campaignSendId, campaignExperimentVariantId:campaignExperimentVariantId,
@@ -224,7 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ReleaseWinner: the winner chosen with a reason, then released to the remainder once -->
-    <transition name="chooseExperimentWinner">
+    <transition name="chooseExperimentWinner" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.choose#ExperimentWinner"
                     in-map="{campaignSendId:campaignSendId, campaignExperimentVariantId:campaignExperimentVariantId,
@@ -234,7 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="releaseExperimentWinner">
+    <transition name="releaseExperimentWinner" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignSendServices.release#ExperimentWinner" out-map="released"
                     in-map="{campaignSendId:campaignSendId, campaignExperimentVariantId:(campaignExperimentVariantId || null), reason:(reason || null)}"/>

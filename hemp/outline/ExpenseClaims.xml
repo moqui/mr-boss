@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaims.xml#FindClaims"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaims.xml#ClaimList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaims.xml#NewClaim"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaims.xml#createClaim:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaims.xml#createClaim:post"/>
         </element>
         <element id="euy5m" kind="table" label="Expenses">
             <shows>how many have no receipt, and which came in by mail or chat and have to be looked at first</shows>
@@ -42,10 +42,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#ClaimHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#ClaimLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#AddLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#saveHeader:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#saveLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#removeLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#receipt:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#saveHeader:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#saveLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#removeLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#receipt:get"/>
         </element>
         <element id="ez2au" kind="form" label="Read receipt">
             <interaction>the text of the receipt, or its file if it is a PDF or text; a photo is not read</interaction>
@@ -53,14 +53,14 @@ along with this software (see the LICENSE.md file). If not, see
                 does</response>
             <link type="designs" ref="story/HelpYourself#aqxpp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#ReadNewReceipt"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#readReceipt:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#readReceipt:post"/>
         </element>
         <element id="emk0c" kind="button" label="Submit, Withdraw, Cancel claim">
             <response>a missing receipt does not stop it; an expense without an amount or not yet looked at
                 does</response>
             <link type="designs" ref="mr-mantle:story/ClaimExpenses#amauo"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#submitClaim:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#submitClaim:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#decide:post"/>
         </element>
         <element id="er19j" kind="form" label="Approve, Return, Refuse">
             <response>the manager decides unless a rule says otherwise, never their own claim or one they wrote for
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#RefuseClaim"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#ApprovalSteps"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#ApprovalDecisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#decide:post"/>
         </element>
         <element id="ehb2i" kind="table" label="Finance and settlement">
             <shows>whether finance checked and paid it, or it goes with the wages; advances still to be settled</shows>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eue1e" kind="link" label="Print, Evidence bundle">
             <shows>the claim on paper, or with all its receipts in one file</shows>
             <link type="designs" ref="story/WorkOnRecord#akxu7"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#evidence:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/ExpenseClaimDetail.xml#evidence:get"/>
         </element>
     </section>
     <section id="s9dd3" title="Advances">
@@ -94,13 +94,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/EmployeeAdvances.xml#RequestAdvance"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/EmployeeAdvances.xml#FindAdvances"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Expenses/EmployeeAdvances.xml#AdvanceList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/EmployeeAdvances.xml#requestAdvance:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/EmployeeAdvances.xml#requestAdvance:post"/>
         </element>
         <element id="equal" kind="button" label="Approve, Refuse">
             <response>the manager decides unless a rule says otherwise, never who asked; approved, it is a bill that
                 finance approves and pays</response>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/EmployeeAdvances.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Expenses/EmployeeAdvances.xml#decide:post"/>
         </element>
     </section>
 </screen-outline>

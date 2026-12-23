@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/EventRegistrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="enterRegistration">
+    <transition name="enterRegistration" method="post">
         <actions>
             <set field="requestKey" from="requestKey || ec.user.randomString(24).replace(/[^A-Za-z0-9]/g, 'x')"/>
             <!-- the ticket chosen names its offer: "offer:ticket" -->
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="applyRegistrations">
+    <transition name="applyRegistrations" method="post">
         <actions>
             <set field="selectedIds" from="registrationIds == null ? [] : (typeof registrationIds == 'string' ? registrationIds.split(',') : Array.from(registrationIds))"/>
             <service-call name="mantle.work.EventRegistrationServices.change#Registrations" out-map="changed"
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="confirmRegistration">
+    <transition name="confirmRegistration" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.confirm#Registration"
                     in-map="{registrationId:registrationId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="registrationId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="cancelRegistration">
+    <transition name="cancelRegistration" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.cancel#Registration" out-map="cancelled"
                     in-map="{registrationId:registrationId, expectedRevision:expectedRevision, reason:reason, refundPercent:(refundPercent || null)}"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="registrationId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="reissueRegistrationCode">
+    <transition name="reissueRegistrationCode" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.reissue#RegistrationCode" out-map="reissued"
                     in-map="{registrationId:registrationId, expectedRevision:expectedRevision, reason:reason}"/>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="registrationId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="correctRegistration">
+    <transition name="correctRegistration" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.correct#Registration" out-map="corrected"
                     in-map="{registrationId:registrationId, expectedRevision:expectedRevision, attendeeName:attendeeName,

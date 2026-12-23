@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>maintenance gets the request, and the user can follow it among their own requests</response>
             <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/ReportProblem.xml#ReportProblem"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/ReportProblem.xml#reportProblem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/ReportProblem.xml#reportProblem:post"/>
             <field id="f6nb9" label="Urgency">
                 <description>urgent if it stops work or is unsafe</description>
             </field>

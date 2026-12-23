@@ -15,7 +15,7 @@ choose a contact.
 Selecting rows offers **Add to group**, **Add to book**, **Remove from this book** (in a book you may change),
 **Export vCard**, **Export CSV**, **Merge two** (exactly two selected) and **Delete**. **Print** prints the list as
 found as a contact sheet of up to 200 rows. **New contact** adds one, **Import** reads contacts from a CSV or vCard
-file, and **Find duplicates** opens Duplicates.
+file (at most 5,000 contacts and 10 MB), and **Find duplicates** opens Duplicates.
 
 While one of your vaults is open, its private contacts are listed too, marked as private. They are decrypted in
 your browser only and never reach the server's search, mail address completion or a phone's contacts.
@@ -37,6 +37,19 @@ People), **Activity** (messages and notes), **Calendar** (events with the contac
 and **Consent**. The contact info's purposes say what each email, phone or address is for; **Show expired** lists the
 ones that ended.
 
+An **employee's birthday, home phone, mobile phone and home address** are shown only to the employee and to HR, as in
+People. Everyone else sees the employee with their work contacts, here and in the list, search, exports, printed cards,
+duplicates, chat, mail address completion and a phone's contacts. An employee's **Primary Email** is left out too while
+they have a **Work Email**, since it may be a personal address; without a work one it is shown. The same holds for someone
+who was an employee before. A contact admin may still add a home or mobile number or a home address to an employee: it is
+saved, and then shown to the employee and HR only. The Consent tab lists what was answered for such an address as
+**Private to the employee**. Their birthday is changed by them or HR, in People.
+
+An address may have a **Door or gate code**, which only the person who ships to it sees, in Warehouse. The form says that
+one is on file, not which. When you change an address, leave the code empty to keep the one there is, enter a new one, or
+tick **Remove the door or gate code**. Another street, number, unit, city, postal code, state or country removes it, since
+it belongs to the old place; other capitals, punctuation or a usual abbreviation (St. for Street) do not.
+
 ### Books and sharing
 
 Settings > Contact books lists your books and the ones shared with you. **New book** makes one, **Personal (only I see
@@ -55,8 +68,9 @@ contact that is the same person or organization.
 ### Duplicates and merging
 
 Duplicates (for contact admins) lists possible pairs among the directory, by reason: **Same email**, **Same phone**,
-**Same name**, **Same address** or **Same identification**, with a score; **Run the scan** looks again. Narrow it by
-reason, book and **Minimum score**. Each pair is marked **Not a duplicate**, or opened with **Compare**.
+**Same name**, **Same address** or **Same identification**, with a score; **Run the scan** looks again. The scan
+runs in the background, one at a time: the page shows it, and a notification tells you when it has ended. Narrow the list
+by reason, book and **Minimum score**. Each pair is marked **Not a duplicate**, or opened with **Compare**.
 
 **Compare and merge** shows both side by side. Choose which one to **Keep** and, for each field both have, which value
 to keep, then **Merge**. The kept contact gets the other's emails, phones, addresses, books, groups, relationships,

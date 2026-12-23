@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Spare parts" default-menu-index="14">
     <!-- hemp: mr-boss:outline/ProductUse#egtpm -->
-    <transition name="storeSparePart">
+    <transition name="storeSparePart" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow"
                     in-map="{appRoot:appRoot, kind:'association', productId:productId, toProductId:toProductId,
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductUse#egtpm -->
-    <transition name="endSparePart">
+    <transition name="endSparePart" method="post">
         <actions>
             <script>if (!productAssocId) throw new Error("RECORD_UNAVAILABLE: Select a spare part")</script>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow"

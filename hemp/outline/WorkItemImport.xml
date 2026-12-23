@@ -27,22 +27,22 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the file, where it comes from and into which project</interaction>
             <link type="designs" ref="story/BringInRecords#abxhe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Source.xml#ImportSource"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Source.xml#saveSource:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Source.xml#saveSource:post"/>
         </element>
         <element id="ej7fh" kind="form" label="Mapping">
             <interaction>a column for each field, and what the file's own kinds, states and priorities stand
                 for</interaction>
             <link type="designs" ref="story/BringInRecords#agyn9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml#ImportMapping"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml#saveMapping:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml#autoMap:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml#saveMapping:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml#autoMap:post"/>
         </element>
         <element id="ehlfk" kind="form" label="Options">
             <interaction>whether missing milestones, releases, sprints and labels are made, and whether items
                 imported before are left or updated</interaction>
             <link type="designs" ref="story/BringInRecords#agyn9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Options.xml#ImportOptions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Options.xml#saveOptions:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Options.xml#saveOptions:post"/>
         </element>
         <element id="evsv8" kind="table" label="Preview">
             <shows>the first fifty rows as they will be made, with what is wrong; people who are not found leave an
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#a0m0h"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml#ImportPreviewRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml#ImportPreviewConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml#confirmPreview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml#confirmPreview:post"/>
         </element>
         <element id="eirq9" kind="table" label="Result">
             <response>each row is recorded on its own, also when the page is left; the rows that failed can be taken
@@ -62,8 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportCounts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportFailures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportWarnings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#runImport:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#failuresCsv:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#runImport:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#failuresCsv:post"/>
         </element>
     </section>
 </screen-outline>

@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="addBlogCategory" location="component://mr-boss/template/MarketingContent.xml"/>
     <transition-include name="removeBlogCategory" location="component://mr-boss/template/MarketingContent.xml"/>
     <transition-include name="storeContent" location="component://mr-boss/template/MarketingContent.xml"/>
-    <transition name="blogPosts"><default-response url="../BlogPosts"/></transition>
+    <transition name="blogPosts" method="get"><default-response url="../BlogPosts"/></transition>
     <actions>
         <service-call name="mantle.marketing.MarketingContentServices.get#BlogPost" out-map="detail" transaction="force-new" ignore-error="true"
                 in-map="{wikiBlogId:wikiBlogId}"/>

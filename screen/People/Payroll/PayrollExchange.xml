@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="outcome"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- hemp: mr-boss:outline/PayrollExchange#eeznh -->
-    <transition name="previewBatch">
+    <transition name="previewBatch" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollExchangeServices.preview#Batch" out-map="previewed"
                     in-map="{exchangeKind:exchangeKind, organizationPartyId:(organizationPartyId || null), payrollGroupId:(payrollGroupId || null),
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="exchangeKind"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PayrollExchange#ezduz -->
-    <transition name="reconcileBatch">
+    <transition name="reconcileBatch" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollExchangeServices.reconcile#Batch"
                     in-map="{payrollExchangeBatchId:payrollExchangeBatchId, expectedCount:(expectedCount || null),
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollExchangeBatchId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PayrollExchange#eg927 -->
-    <transition name="executeBatch">
+    <transition name="executeBatch" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollExchangeServices.execute#Batch" out-map="executed"
                     in-map="{payrollExchangeBatchId:payrollExchangeBatchId}"/>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an export's stored file or manifest, never made again -->
     <!-- hemp: mr-boss:outline/PayrollExchange#eg927 -->
-    <transition name="exchangeFile" read-only="true">
+    <transition name="exchangeFile" method="get" read-only="true">
         <parameter name="part"/>
         <actions>
             <service-call name="mantle.humanres.PayrollExchangeServices.get#Batch" out-map="fileFound"

@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     </subscreens>
 
     <!-- hemp: mr-boss:outline/UnbilledWork#e6ven -->
-    <transition name="invoiceMilestone">
+    <transition name="invoiceMilestone" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.invoice#Milestone" out-map="invoiceOut" in-map="{workEffortId:milestoneId, invoiceId:(invoiceId || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(invoiceOut.message, 'success')</script></if>

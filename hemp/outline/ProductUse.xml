@@ -33,8 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#MaintenanceRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#AddMaintenance"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#EditMaintenance"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Equipment.xml#storeRow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Equipment.xml#storeMaintenance:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Equipment.xml#storeRow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Equipment.xml#storeMaintenance:post"/>
         </element>
         <element id="egtpm" kind="table" label="Spare parts">
             <shows>the parts this model takes, with their quantity</shows>
@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/SpareParts.xml#SparePartRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/SpareParts.xml#AddSparePart"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/SpareParts.xml#storeSparePart:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/SpareParts.xml#endSparePart:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/SpareParts.xml#storeSparePart:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/SpareParts.xml#endSparePart:post"/>
         </element>
     </section>
     <section id="sg7vz" title="Supply">
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SellSubscriptions#ab1t1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/PaidAccess.xml#PaidAccess"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/PaidAccess.xml#AddPaidAccessForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/PaidAccess.xml#savePaidAccess:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/PaidAccess.xml#savePaidAccess:post"/>
             <field id="fijn2" label="Resource">
                 <link type="maps" artifact="field:mantle.product.subscription.ProductSubscriptionResource.subscriptionResourceId"/>
             </field>

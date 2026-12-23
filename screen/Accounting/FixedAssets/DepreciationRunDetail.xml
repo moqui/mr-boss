@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="periodRunId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/PeriodRuns#ea9p1 -->
-    <transition name="previewDepreciation">
+    <transition name="previewDepreciation" method="post">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.preview#Depreciation" out-map="previewed"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, classEnumId:classEnumId,
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PeriodRuns#emyw0 -->
-    <transition name="postDepreciation">
+    <transition name="postDepreciation" method="post">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.post#Depreciation"
                     in-map="{periodRunId:periodRunId, calculationVersion:calculationVersion, operationKey:operationKey}"/>

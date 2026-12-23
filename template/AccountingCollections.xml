@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/Collections mr-boss:outline/CustomerMoney mr-boss:outline/OrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="recordActivity">
+    <transition name="recordActivity" method="post">
         <actions>
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.account.CollectionServices.record#Activity" in-map="context" out-map="recorded"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="storePromise">
+    <transition name="storePromise" method="post">
         <actions>
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.account.CollectionServices.store#Promise" in-map="context" out-map="stored"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="storeCreditPolicy">
+    <transition name="storeCreditPolicy" method="post">
         <actions>
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.account.CreditServices.store#Policy" in-map="context" out-map="stored"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="releaseCreditHold">
+    <transition name="releaseCreditHold" method="post">
         <actions>
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.account.CreditServices.release#CreditHold" in-map="context" out-map="released"/>

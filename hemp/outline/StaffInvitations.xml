@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/AdministerSuite#a0ecp"/>
             <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/InviteStaff.xml#InviteStaff"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/InviteStaff.xml#inviteStaff:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/InviteStaff.xml#inviteStaff:post"/>
         </element>
         <element id="emkbv" kind="table" label="Invitations">
             <shows>each with its organization, access, who sent it, until when it holds and whether it was
@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="egcfn" kind="button" label="Resend, Revoke">
             <response>either way the earlier link no longer works</response>
             <link type="designs" ref="story/AdministerSuite#a0ecp"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Invitations.xml#resendInvitation:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Invitations.xml#revokeInvitation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Invitations.xml#resendInvitation:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Invitations.xml#revokeInvitation:post"/>
         </element>
         <element id="eh9rh" kind="label" label="Acceptance link">
             <shows>if the instance cannot send mail, the link to be handed over by the user, once and never

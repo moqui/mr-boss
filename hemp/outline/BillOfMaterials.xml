@@ -35,8 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#NewBom"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#ImportLegacyBom"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#saveHeader:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#importLegacy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#saveHeader:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#importLegacy:post"/>
             <field id="f4433" label="Base quantity">
                 <link type="maps" artifact="field:mantle.product.bom.ProductBom.baseQuantity"/>
             </field>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#DraftBomItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#BomItem"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#saveItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#saveItem:post"/>
             <field id="ft0qr" label="Scrap factor">
                 <link type="maps" artifact="field:mantle.product.bom.ProductBomItem.scrapFactor"/>
             </field>
@@ -74,9 +74,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomRelease"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#BomReleaseHistory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#LegacyImportIssues"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#validate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#requestRelease:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#release:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#validate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#requestRelease:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#release:post"/>
         </element>
         <element id="e3an0" kind="table" label="Method discussion and files">
             <link type="designs" ref="story/WorkOnRecord#akod1"/>

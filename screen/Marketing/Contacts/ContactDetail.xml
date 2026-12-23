@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Add to list: one evidenced subscription request (P3's filing), and the lists the caller may file to -->
     <transition-include name="audienceListChoices" location="component://mr-boss/template/MarketingAudiences.xml"/>
     <!-- hemp: mr-boss:outline/ListMember#e0lb7 -->
-    <transition name="addContactToList">
+    <transition name="addContactToList" method="post">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.request#Subscriptions" out-map="filed"
                     in-map="{contactListId:addToListId, partyIdList:[partyId], sourceEnumId:(sourceEnumId || null),
