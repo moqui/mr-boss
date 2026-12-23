@@ -998,7 +998,7 @@ actions.
   Secondary menu: Assign to me, Start or stop the timer, Log time, Create branch (opens the Development tab, whose
   Branches box has the dialog; Create merge request is a branch row's New merge request there, for a branch ahead of the
   default), Repeat, Watch or Unwatch, Move to project, Clone, Convert to request, Print,
-  Delete (the owner or a manager, for an item with no time, sub-items, comments or links).
+  Delete (the owner or a manager, for an item with no sub-items, comments or files, and no time unless it is moved).
 - **Recurring work items:** periodic work (a monthly report, a quarterly filing, a weekly backup check, a yearly
   renewal) repeats by a rule on the item, Commons' RRULE (`WorkEffortRecurrence`, design-drawers-commons §7). One
   item is open at a time: when it is completed, or cancelled (Cancel on a recurring item asks: skip this one, or stop
@@ -1032,7 +1032,7 @@ actions.
 | `WorkItemDescription` | single | The description | description | `text-area editor-type="md"`, `markdown-view` when read | `update#Task` | `TaskSummary` TaskDescription |
 | `WorkItemFields` | single | The details | type, priority, project, parent, milestone, release, sprint, component, labels, start, due, estimate (hours or points), remaining, visibility, hours budget (top-level items, for the subtree) | each field `editable` in place; project, parent and plan items `drop-down` `server-search` scoped to the project (`mantle.work.ProjectServices.get#ProjectMilestones`, `get#ProjectTasks`), the parent's search leaving out the item and its descendants | `update#Task`; `move#Task` (new) for the parent; `set#TaskMilestone`; `set#TaskRelease`, `set#TaskSprint`, `set#TaskComponent` (new); `WorkEffortCategoryAppl` (`entity`) | `EditTask` `EditTask`; OpenProject work-package form; Redmine issue attributes |
 | `WorkItemRecurrence` | dialog | Repeat the item | frequency, interval, by weekday or month day, ends never, after n or on a date, count from (the due date, the completion date); Stop repeating | the RRULE editor of Commons' `Recurrence` form by `render-mode` | `mantle.work.TaskServices.set#TaskRecurrence` (new) | Commons EventDetail `Recurrence`; Odoo recurring tasks; Todoist and Microsoft To Do repeats |
-| `WorkItemPeople` | list, editable rows | Who is on it | person or team, role (`RgpTask`), from, thru, expectation, position class, status, notifications | Add person (the project's people first, `mantle.work.ProjectServices.get#ProjectParties`), Add team dialogs | `add#WorkEffortParty`, `mantle.work.WorkEffortServices.replace#WorkEffortParty`; `WorkEffortParty` (`entity`) | `Task/EditUsers` `AddUserAssignForm`, `AddTeamAssignForm`, `UpdateAssignForm`; `Party/PartyTasks` `AddUserAssignForm`, `UpdateUserAssignForm` |
+| `WorkItemPeople` | list, editable rows | Who is on it | person or team, role (`RgpTask`), from, thru, expectation, position class, status, notifications | Add person (the project's people first, `mantle.work.ProjectServices.get#ProjectParties`), Add team dialogs | `ironstone.projects.WorkItemServices.change#WorkItemPerson` (an assignee, and in Projects a manager or reporter) | `Task/EditUsers` `AddUserAssignForm`, `AddTeamAssignForm`, `UpdateAssignForm`; `Party/PartyTasks` `AddUserAssignForm`, `UpdateUserAssignForm` |
 | `WorkItemRequests` | list | The requests it serves | request (link), name, type, status; Unlink | Link request (a search) | `RequestWorkEffort` (`entity`) | `Task/EditRequests` `AddRweForm`, `DeleteRweForm` |
 | `LinkedRecords` | list | Records it is on (orders, parties, pages) | record card, linked by, when; Unlink | `m-record-card` | `mantle.work.WorkEffortServices.link#WorkEffortRecord`, `unlink#WorkEffortRecord`; `WikiPageWorkEffort` (`entity`) | Commons EventDetail `LinkedRecords`; `Task/EditWikiPages` |
 | `SubItems` | list, `view-tree` | The subtree | type, key, title, status chip, assignee, due, estimate, remaining, actual; for a parent row its roll-up and done of total | `WorkItemTree` with this item as the root: expand and collapse, drag to reorder or re-parent within the subtree, indent and outdent, estimates edited in place | `get#WorkItemTree` (new); `move#Task` (new); `update#Task` | `TaskSummary` Child Tasks; `ProjectSummary` `TaskTree`; Odoo sub-tasks |
@@ -1050,7 +1050,15 @@ actions.
   Compare with the branch); Repeat and Stop repeating (`set#TaskRecurrence`); Watch; Move to project (`update#Task`
   with `rootWorkEffortId`, which takes its plan items off and takes its subtree with it); Move under (`move#Task`);
   Clone (`mantle.work.WorkEffortServices.clone#WorkEffort`, with its sub-items by `deepClone` when asked); Convert to request (Commons'); Delete
-  (`delete#WorkEffort`, confirms).
+  (`ironstone.commons.TaskServices.delete#OwnTask`, confirms).
+- **Time of a deleted item:** with `moveTimeTo` every entry goes to another item and the item is deleted, in one transaction. Only
+  an open item of the same project takes it, as rates and billing are the project's (`WorkItemTime.js` `takers`). Nothing is moved
+  or deleted when one entry is invoiced, paid by payroll, in a submitted week, running or not the user's to change; the message
+  counts them by reason.
+- **Choosing another item:** one search, `WorkItemServices.search#WorkItemOptions`, for the parent, a sub-item, a link and the item
+  that takes the time (`use`); a request's Link work item uses it too. It leaves out what the user does not see
+  (`HiddenItems.js` `seen`, the rule of the list of work items) and what cannot be chosen: the item itself, for a parent the items
+  below it, for a sub-item those above it.
 - **Navigation:** from WorkItems, the board, the tree, Backlog, Timeline, a notification, the palette, a commit or
   merge request, a request's Work tab, Today; up the breadcrumbs to an ancestor. A key in Chatter or a commit message renders as a record card.
 - **States:** a user who may see but not change the item sees the same layout without the edits and actions;

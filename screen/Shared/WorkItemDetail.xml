@@ -471,7 +471,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="unlinkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <transition name="parentSearch" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.WorkItemServices.search#ParentOptions" in-map="{workEffortId:workEffortId, term:term}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemOptions" in-map="{workEffortId:workEffortId, term:term, use:'parent'}" out-map="found"/>
             <script>ec.web.sendJsonResponse([{value: '', label: ec.l10n.localize('None (a top-level item)')}].concat(found.optionList || []))</script>
         </actions>
         <default-response type="none"/>

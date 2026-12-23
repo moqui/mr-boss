@@ -1,9 +1,22 @@
 // Projects WorkItemDetail between items, projects and people (screen/Shared/WorkItemDetail.xml; design-projects.md §5
 // WorkItemDetail): the links with a dependency's lag, who may see, change and link an item (Joe Developer on IRON's team, not
-// on HIRE; impl-projects.md F1), a clone, a move to another project with the subtree, and a delete. Authorization stays on.
+// on HIRE; impl-projects.md F1), what the searches for a parent, a sub-item, a link or a taker of time name, its people, a clone,
+// a move to another project with the subtree, and a delete, with the time it moves. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemLinks
-const {detail, post, sys, as, one, all, current, keep} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {detail, post, sys, as, one, all, current, keep, itemOfNobody, projectsRoot} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
+// a service as Projects' screens call it
+function ask(name, parameters) {
+    ec.artifactExecution.push(projectsRoot, "AT_XML_SCREEN", "AUTHZA_VIEW", true)
+    try {
+        return {...call("ironstone." + name, parameters), errors: ec.message.getErrorsString() || ""}
+    } catch (error) {
+        return {errors: String(error.message || error)}
+    } finally {
+        ec.artifactExecution.pop()
+        ec.message.clearErrors()
+    }
+}
 
 spec({
     setupSpec() {
@@ -149,5 +162,126 @@ feature("Clone numbers the copy in the project; Move to project takes the item w
         withChild.errors.includes("sub-tasks")
         childDeleted.errors == ""
         childRow == null
+    },
+})
+
+feature("the searches of an item name only what the user sees: the parent, sub-item, link and time of each, a key typed first", {
+    allowMessageErrors: true,
+    when() {
+        const item = (name, more) => itemOfNobody("BOSS_TEST Pick " + name, more)
+        const top = item("top")
+        const middle = item("middle", {parentWorkEffortId: top})
+        const ids = {top, middle, low: item("low", {parentWorkEffortId: middle}), other: item("other"),
+            hidden: item("hidden", {visibilityEnumId: "WevRestricted"}), cancelled: item("cancelled", {statusId: "WeCancelled"}),
+            acme: item("acme", {rootWorkEffortId: "ACME"})}
+        const names = Object.fromEntries(Object.entries(ids).map(([name, id]) => [id, name]))
+        const search = (parameters) => ask("projects.WorkItemServices.search#WorkItemOptions", {term: "boss_test pick", ...parameters})
+        const picks = (parameters) => search(parameters).optionList.map(({value}) => names[value]).sort().join()
+        const uses = (workEffortId) => Object.fromEntries(["parent", "subItem", "link", "moveTime"].map((use) => [use, picks({workEffortId, use})]))
+        return {
+            john: uses(middle),
+            joe: as("joe.developer", () => ({...uses(middle), hidden: uses(ids.hidden),
+                screen: post("WorkItems/WorkItemDetail/parentSearch", {workEffortId: middle, term: "boss_test pick"}, "get").json,
+                hire: search({term: "HIRE-1"}).optionList, key: search({term: "iron-1", workEffortId: middle}).optionList[0].value})),
+            bad: search({workEffortId: middle, use: "other"}).errors, top, other: ids.other,
+        }
+    },
+    then({john, joe, bad, top, other}) {
+        john == {parent: "hidden,other,top", subItem: "hidden,other", link: "acme,cancelled,hidden,low,other,top", moveTime: "hidden,low,other,top"}
+        joe.parent == "other,top"
+        joe.subItem == "other"
+        joe.link == "acme,cancelled,low,other,top"
+        joe.moveTime == "low,other,top"
+        joe.hidden == {parent: "", subItem: "", link: "", moveTime: ""}
+        joe.screen.map(({value}) => value).sort() == ["", top, other].sort()
+        joe.hire == []
+        joe.key == "IRON-1"
+        bad.includes("is not a use of a work item")
+    },
+})
+
+feature("a person put on an item in a role and taken off it, by one who may change it", {
+    allowMessageErrors: true,
+    when() {
+        const workEffortId = itemOfNobody("BOSS_TEST People")
+        const change = (parameters) => ask("projects.WorkItemServices.change#WorkItemPerson", {workEffortId, ...parameters})
+        const people = () => current("mantle.work.effort.WorkEffortParty", {workEffortId}).filter((row) => row.statusId === "WeptAssigned")
+            .map((row) => row.partyId + " " + row.roleTypeId).sort().join()
+        sys(() => call("create#mantle.party.Party", {partyId: "BOSS_TEST_PRIVATE", partyTypeEnumId: "PtyPerson", privateOwnerUserId: "ORG_ZIZI_JD"}))
+        const joe = {partyId: "ORG_ZIZI_JD"}
+        const out = {
+            added: [change(joe), change({...joe, roleTypeId: "Manager"})].map(({message, errors}) => errors || message), both: people(),
+            refused: [change({...joe, roleTypeId: "Customer"}), change({...joe, roleTypeId: "Watcher"}), change({...joe, roleTypeId: "Manager", remove: true, app: "commons"}),
+                change({partyId: "BOSS_TEST_PRIVATE"}), change({partyId: "NO_SUCH_PARTY"})].map(({errors}) => errors),
+            taken: change({partyId: "ORG_ZIZI_BD", remove: true}).message, left: people(),
+        }
+        // one who declined is asked again
+        const row = current("mantle.work.effort.WorkEffortParty", {workEffortId, roleTypeId: "Assignee"})[0]
+        sys(() => call("update#mantle.work.effort.WorkEffortParty", {workEffortPartyId: row.workEffortPartyId, statusId: "WeptDeclined"}))
+        out.declined = people()
+        change(joe)
+        out.again = people()
+        out.hire = as("joe.developer", () => ["HIRE-1", "NO_SUCH-1"].map((id) => change({...joe, workEffortId: id}).errors.replace(id, "it")))
+        sys(() => ec.entity.find("mantle.party.Party").condition("partyId", "BOSS_TEST_PRIVATE").deleteAll())
+        return out
+    },
+    then({added, both, refused, taken, left, declined, again, hire}) {
+        added == ["Joe Developer added as Assignee", "Joe Developer added as Manager"]
+        both == "ORG_ZIZI_BD Assignee,ORG_ZIZI_JD Assignee,ORG_ZIZI_JD Manager"
+        refused.slice(0, 3).every((error) => error.includes("is not a role of a person on a work item"))
+        refused.slice(3).every((error) => error.includes("is not someone a work item can be assigned to"))
+        taken.includes("is not Assignee any more")
+        left == "ORG_ZIZI_JD Assignee,ORG_ZIZI_JD Manager"
+        declined == "ORG_ZIZI_JD Manager"
+        again == left
+        hire[0].includes("is not available")
+        hire[0] == hire[1]
+    },
+})
+
+feature("an item with time is deleted when its time goes to another item of the project: all of it or none", {
+    allowMessageErrors: true,
+    when() {
+        const [from, to, acme] = [itemOfNobody("BOSS_TEST Time from"), itemOfNobody("BOSS_TEST Time to"), itemOfNobody("BOSS_TEST Time away", {rootWorkEffortId: "ACME"})]
+        const at = (hour) => new Date(`2026-07-02T${hour}:00:00Z`)
+        const log = (partyId, hour) => sys(() => call("mantle.work.TimeServices.store#TimeEntry", {partyId, workEffortId: from, fromDate: at(hour), hours: 1})).timeEntryId
+        const [mine, second, joes] = [log("EX_JOHN_DOE", "08"), log("EX_JOHN_DOE", "10"), log("ORG_ZIZI_JD", "08")]
+        const set = (timeEntryId, fields) => sys(() => call("update#mantle.work.time.TimeEntry", {timeEntryId, ...fields}))
+        const remove = (moveTimeTo) => ask("commons.TaskServices.delete#OwnTask", {workEffortId: from, app: "projects", moveTimeTo})
+        const where = () => [mine, second, joes].map((timeEntryId) => one("mantle.work.time.TimeEntry", {timeEntryId}).workEffortId)
+        const out = {ids: {from, to}, errors: [remove(null), remove(acme), remove(from), remove("NO_SUCH-1")].map(({errors}) => errors)}
+        const invoiceId = all("mantle.account.invoice.Invoice", {}).map((row) => row.invoiceId).sort()[0]
+        set(mine, {invoiceId})
+        set(second, {thruDate: null, hours: null})
+        out.locked = remove(to).errors
+        set(mine, {invoiceId: null})
+        set(second, {thruDate: at("11"), hours: 1})
+        const {timesheetId} = one("mantle.work.time.TimeEntry", {timeEntryId: mine})
+        const week = (statusId) => sys(() => ec.entity.find("mantle.work.time.Timesheet").condition({timesheetId}).updateAll({statusId}))
+        const {statusId} = one("mantle.work.time.Timesheet", {timesheetId})
+        week("TmshCompleted")
+        out.submitted = remove(to).errors
+        week(statusId)
+        // Joe owns the item but not John's time
+        sys(() => call("update#mantle.work.effort.WorkEffort", {workEffortId: from, ownerPartyId: "ORG_ZIZI_JD"}))
+        out.byJoe = as("joe.developer", () => remove(to).errors)
+        out.stayed = where()
+        out.done = remove(to)
+        return {...out, moved: where(), gone: one("mantle.work.effort.WorkEffort", {workEffortId: from}) == null,
+            hours: one("mantle.work.effort.WorkEffort", {workEffortId: to}).actualWorkTime}
+    },
+    then({ids, errors, locked, submitted, byJoe, stayed, done, moved, gone, hours}) {
+        errors[0].includes("has time logged")
+        errors[1].includes("Choose another open item of the same project")
+        errors[2].includes("Choose another open item of the same project")
+        errors[3].includes("Task NO_SUCH-1 is not available")
+        locked.includes("not all of its 3 time entries may be moved: 1 invoiced, 1 with the timer running")
+        submitted.includes("may be moved: 2 in a submitted week")
+        byJoe.includes("may be moved: 2 not yours to change")
+        stayed == [ids.from, ids.from, ids.from]
+        done.errors == ""
+        moved == [ids.to, ids.to, ids.to]
+        gone
+        hours == 3
     },
 })

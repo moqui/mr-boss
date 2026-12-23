@@ -1127,11 +1127,13 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="delete" noun="OwnTask">
-        <description>Delete own: a task the user created (owns) with no time logged, no sub-tasks, no comments and no files
-            (mantle.work.WorkEffortServices.delete#WorkEffort with its parties, after its record links and followers, which
-            are links only). Anything else is refused: cancel the task instead.</description>
+        <description>Delete a task the user owns, or an item of a project they manage: one with no time logged, no sub-tasks, no
+            comments and no files (mantle.work.WorkEffortServices.delete#WorkEffort with its parties, after its record links and
+            followers, which are links only). Anything else is refused: cancel the task instead. With moveTimeTo its time is no
+            hindrance: every entry goes to that item and the task goes, or neither (projects/WorkItemTime.js).</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
+            <parameter name="moveTimeTo"><description>The item of the same project that takes the time logged</description></parameter>
             <parameter name="app" default-value="commons"><description>commons or projects (get#TaskAccess)</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
@@ -1143,10 +1145,11 @@ along with this software (see the LICENSE.md file). If not, see
                 const refuse = (why) => ec.message.addError(ec.resource.expand('Task ${workEffortId} has ${why}, so it is not deleted: cancel it instead', '',
                         {workEffortId: workEffortId, why: ec.l10n.localize(why)}))
                 const count = (entityName, field) => ec.entity.find(entityName).condition(field || 'workEffortId', workEffortId).count()
-                if (count('mantle.work.time.TimeEntry')) return refuse('time logged')
+                if (!moveTimeTo && count('mantle.work.time.TimeEntry')) return refuse('time logged')
                 if (count('mantle.work.effort.WorkEffort', 'parentWorkEffortId') || count('mantle.work.effort.WorkEffort', 'rootWorkEffortId')) return refuse('sub-tasks')
                 if (count('mantle.work.effort.WorkEffortCommEvent')) return refuse('comments')
                 if (count('mantle.work.effort.WorkEffortContent')) return refuse('files')
+                if (moveTimeTo && !ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemTime.js').moveAll(access.workEffort, moveTimeTo, app)) return
                 // the links and followers are only links
                 const removeAll = (entityName, conditions) => {
                     for (const row of ec.entity.find(entityName).condition(conditions).list())

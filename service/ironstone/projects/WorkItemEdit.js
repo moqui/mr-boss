@@ -9,6 +9,8 @@ const {find, one, blank, toMillis, enumText, statusText} = ec.resource.script(
 const {openable, DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const HIDDEN = "hidden"
+// the statuses of one who is on a work item in name only
+const AWAY = ["WeptDeclined", "WeptUnassigned"]
 const L = text => ec.l10n.localize(text)
 // each field: its label, its kind, the entity field when it is one, and its name in the history (WorkHistory.js)
 const FIELDS = {
@@ -112,7 +114,7 @@ function values(workEffortId) {
                     .conditionDate("fromDate", "thruDate", now)
                     .list()
             )
-                .filter(row => !["WeptDeclined", "WeptUnassigned"].includes(row.statusId))
+                .filter(row => !AWAY.includes(row.statusId))
                 .map(row => row.partyId)
         else if (kind === "day") value = item[name] == null ? "" : ec.l10n.format(new Date(toMillis(item[name])), "yyyy-MM-dd")
         else if (kind === "work") value = item[name] && !mayName(item[name]) ? HIDDEN : item[name]
@@ -138,6 +140,29 @@ function assignable(partyId) {
         return party
     ec.message.addError(ec.resource.expand("${partyId} is not someone a work item can be assigned to", "", {partyId}))
     return null
+}
+// The roles a person is given on a work item in an app, {key, text}: Mantle's of a task, less the watcher, who follows it.
+const roles = app =>
+    Array.from(
+        find("mantle.party.RoleGroupMember", {roleGroupEnumId: "RgpTask"}).useCache(true).orderBy("roleTypeId").list(),
+        row => row.roleTypeId
+    )
+        .filter(key => (app === "projects" ? key !== "Watcher" : key === "Assignee"))
+        .map(key => ({key, text: L(one("mantle.party.RoleType", {roleTypeId: key})?.description || key)}))
+// Puts a person on a work item in a role; one who declined it, or was unassigned, is assigned again. False, with an error, when
+// they may not be chosen or the user may not add them.
+function assign(workEffortId, partyId, roleTypeId) {
+    if (!assignable(partyId)) return false
+    const call = (name, parameters) =>
+        ec.service
+            .sync()
+            .name("mantle.work.WorkEffortServices." + name)
+            .parameters({workEffortId, statusId: "WeptAssigned", ...parameters})
+            .call()
+    const {workEffortPartyId} = call("add#WorkEffortParty", {partyId, roleTypeId}) || {}
+    if (ec.message.hasError()) return false
+    if (AWAY.includes(one(WORK + "Party", {workEffortPartyId})?.statusId)) call("update#WorkEffortParty", {workEffortPartyId})
+    return !ec.message.hasError()
 }
 // A priority of 1 to 9 as the lists show it.
 const priorityText = priority => L(priority <= 3 ? "High" : priority <= 6 ? "Normal" : "Low") + " (" + priority + ")"
@@ -252,6 +277,9 @@ function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComment
     mapOf,
     values,
     assignable,
+    roles,
+    assign,
+    partyName,
     priorityText,
     textOf,
     compare,
