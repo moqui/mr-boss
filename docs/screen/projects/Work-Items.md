@@ -93,6 +93,18 @@ lists its changes. **Follow** in the conversation chooses what you hear of (mess
 turning **changes** off there stops these notices for an item you are assigned to or reported too. The topic **Work Item
 Changed** in **Notification settings** says how they reach you.
 
+### Private notes
+
+**Log note** has a **Private** box for those who may write private notes, by default the project managers and
+administrators. A private note is read by its author and by those who may read private notes, on the item's conversation
+alone, where it is named **Private note** with a lock. A reply to one is private too. To anyone else, a client contact
+included, it is not there: not in the conversation or its counts, in search, in the project's activity, in exports, nor in a
+notice. Someone mentioned in one who may not read it is told nothing, and the message after **Log** says so.
+
+Its author changes it; its author, or an administrator who may read it, deletes it, and the replies stay. It holds no files,
+and it goes with the item when that is deleted. The two rights are **Record Note Private View** and **Record Note Private
+Add**, granted apart to a user group in Admin.
+
 ### Visibility and who may change it
 
 **General** shares an item with the project's client, **Work group** keeps it internal, and **Restricted** keeps it to

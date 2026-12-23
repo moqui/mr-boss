@@ -86,7 +86,9 @@ along with this software (see the LICENSE.md file). If not, see
                                     :mention-url="url('searchUsers')" :record-url="url('searchRecords')"></m-rich-text>
                             <div class="row items-center q-gutter-sm q-mt-xs">
                                 <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_edit_note" :label="t('Log')"></q-btn>
-                                <span class="text-caption m-muted">{{t('Only people who can see this record')}}</span>
+                                <q-checkbox v-if="canPrivateNote" v-model="formProps.fields.isPrivate" dense size="sm" :label="t('Private')"></q-checkbox>
+                                <span class="text-caption m-muted">{{formProps.fields.isPrivate ? t('Only you and those who may read private notes')
+                                    : t('Only people who can see this record')}}</span>
                                 <q-space></q-space>
                                 <q-btn v-if="phone" flat round dense size="sm" icon="sym_o_close" :aria-label="t('Close')" @click="composeOpen = false"></q-btn>
                             </div>
@@ -416,7 +418,7 @@ module.exports = {
     data() {
         chatterCount += 1;
         return {
-            uid: chatterCount, state: 'loading', record: null, me: {}, forClient: false, canMessage: false, canSchedule: false, mayUpdate: false,
+            uid: chatterCount, state: 'loading', record: null, me: {}, forClient: false, canMessage: false, canPrivateNote: false, canSchedule: false, mayUpdate: false,
             followers: [], isFollowing: false, myKinds: [], planned: [], files: [], fileCount: 0, parties: [], dataFailed: [],
             entries: [], hasMore: false, nextBeforeDate: null, nextSeenKeys: [], timelineFailed: [], loadingTimeline: false, filter: 'all', search: '',
             tab: null, composeOpen: false, formKeys: { message: 0, log: 0, activity: 0, kinds: 0, followers: 0, edit: 0, reply: 0, done: 0, editEntry: 0 },
@@ -451,7 +453,7 @@ module.exports = {
         messageInitial() {
             return Object.assign({ recordUrl: this.recordUrl, toUserIds: [], subject: this.record ? this.record.subject : '', body: '' }, this.common);
         },
-        logInitial() { return Object.assign({ recordUrl: this.recordUrl, body: '' }, this.common); },
+        logInitial() { return Object.assign({ recordUrl: this.recordUrl, body: '', isPrivate: false }, this.common); },
         activityInitial() {
             return Object.assign({ recordUrl: this.recordUrl, activityType: 'todo', workEffortName: '', dueDate: this.me.defaultDue || '',
                 endDate: this.me.defaultEnd || '', assignToPartyId: this.me.partyId || '', description: '' }, this.common);
@@ -552,6 +554,7 @@ module.exports = {
             this.me = json.me || {};
             this.forClient = !!json.forClient;
             this.canMessage = !!json.canMessage;
+            this.canPrivateNote = !!json.canPrivateNote;
             this.canSchedule = !!json.canSchedule && !this.forClient;
             this.mayUpdate = !!json.mayUpdate;
             this.followers = json.followerList || [];

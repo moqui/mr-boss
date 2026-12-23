@@ -758,6 +758,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="values" type="Object" allow-html="any"><description>A map, or its JSON text</description></parameter>
             <parameter name="readValues" type="Object" allow-html="any"><description>A map, or its JSON text</description></parameter>
             <parameter name="note" allow-html="app"/>
+            <parameter name="notePrivate" type="Boolean" default="false"><description>The note is a private one (log#Note's isPrivate)</description></parameter>
             <parameter name="hours" type="BigDecimal"/>
             <parameter name="timeFromDate" type="Timestamp"><description>When the time started; by default now less the hours</description></parameter>
             <parameter name="timeComments"/>
@@ -826,7 +827,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 if (note != null && String(note).trim()) {
                     const logged = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: 'mantle.work.effort.WorkEffort',
-                        recordId: workEffortId, body: note, recordUrl: recordUrl || null}).call()
+                        recordId: workEffortId, body: note, isPrivate: notePrivate, recordUrl: recordUrl || null}).call()
                     if (ec.message.hasError()) return
                     communicationEventId = logged.communicationEventId
                 }

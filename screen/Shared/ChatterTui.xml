@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             const record = ec.service.sync().name('ironstone.shared.ChatterServices.get#RecordInfo').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || ''}).call()
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: recordEntity, recordId: recordId,
-                body: html, recordUrl: record?.url || null}).call()
+                body: html, isPrivate: String(isPrivate) === 'true', recordUrl: record?.url || null}).call()
             if (!ec.message.hasError() && out?.message) ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
         <default-response url=".."><parameter name="recordEntity"/><parameter name="recordId"/><parameter name="appRoot"/></default-response>
@@ -69,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         visible = false
         recordTitle = ''
         canMessage = false
+        canPrivateNote = false
         forClient = false
         entryList = []
         hasMore = false
@@ -86,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (visible) {
                 recordTitle = [data.record?.typeLabel, data.record?.title].filter((part) => part).join(': ')
                 canMessage = data.canMessage === true
+                canPrivateNote = data.canPrivateNote === true
                 forClient = data.forClient === true
                 const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#Timeline').parameters({recordEntityName: recordEntity,
                     recordId: recordId, kinds: 'all'}).call()
@@ -119,6 +121,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="recordId"><default-field><hidden/></default-field></field>
                     <field name="appRoot"><default-field><hidden/></default-field></field>
                     <field name="body"><default-field title="Note"><text-area rows="4" cols="60"/></default-field></field>
+                    <field name="isPrivate">
+                        <conditional-field condition="canPrivateNote" title="Private">
+                            <check><option key="true" text="Only you and those who may read private notes"/></check></conditional-field>
+                        <default-field><ignored/></default-field></field>
                     <field name="submitButton"><default-field title="Log note"><submit/></default-field></field>
                 </form-single>
             </box-body></container-box></widgets></section>

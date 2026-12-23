@@ -1095,6 +1095,15 @@ the save assigns is told by `WorkItemAssigned` alone, and a user who may not ope
 logged time, tell no one. Who may open the item is asked under the screens of the conf attribute `mantle@work-item-screens`
 (`WorkNotices.js`, `RecordReaders.js`).
 
+**Private notes.** A note of an item may be private: `RECORD_NOTE_PRIVATE_VIEW` reads them, `RECORD_NOTE_PRIVATE_ADD` writes
+them, the project managers hold both, a client contact never does, and an author always reads their own. Everyone else is not
+told that one exists. So a private note is kept apart instead of being left out by each reader: a `CommunicationEvent` with
+the audience `RecPrivate` that names its item itself (`noteWorkEffortId`), with no link row and no party, which the finds by
+link and by party (timelines, counts, search documents, activity, exports, clones, client views) do not meet; the filter
+`MANTLE_PRIVATE_NOTE` keeps it from every find with authorization on, and a reader by id answers it as missing.
+`PrivateNotes.js` alone writes and reads them, for the item's own conversation; a reply is private as its parent is, and a
+notice goes to those followers and people mentioned who may read it, the others told nothing. Work items only.
+
 **Per-app context (Task / work item).**
 
 | App | Tabs or panes shown | Filters fixed | Action set | Emphasis |
@@ -2751,6 +2760,7 @@ record is read through a service that checks the repository's rights (R21).
 | Story points are optional per project; hours are the default estimate | Service providers bill hours; agile teams plan in points |
 | Open sub-items and blockers refuse completing, everywhere alike (§5 Closing) | A parent done over open work makes every list and report wrong |
 | A work item's history is the entity audit log, read as saves (§5 History) | No second log to keep in step; the log already serves sprint and status reports |
+| A private note is kept apart from the record's notes, not filtered from each list of them (§5 Private notes) | A reader that forgets a filter would show it; one that does not know of it finds nothing |
 | Work item import with Jira, Redmine and GitHub presets is in the first release | The audience is moving from those tools |
 | No custom fields on work items in the first release; labels, components and types cover most uses | Proper customization comes with the visual developer tools under way, and perhaps a general form extension mechanism that attaches custom fields to any entity by its primary key, rather than a field mechanism for work items alone |
 | WorkItems has a Peek pane: WorkItemDetail, compact, in a wide right pane of `container-split` beside the list | OpenProject's split view and Ever Gauzy's quick look; a triager reads items without leaving the list |

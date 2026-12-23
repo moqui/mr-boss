@@ -446,6 +446,48 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
     },
 })
 
+// Joe, on the item's project, may not read private notes: his panel, its actions and the project's activity say nothing of one
+// (Mantle's RecordNotes spec has the other readers); the managers group holds both rights
+feature("a private note on an item: written in its conversation and in the Edit form's save, read and answered by those who may, nothing to Joe", {
+    allowMessageErrors: true,
+    when() {
+        const record = { recordEntity: "mantle.work.effort.WorkEffort", recordId: made.quick }
+        const entries = () => Array.from(post("Chatter/timeline", record, "get").json.entryList || []).filter((entry) => entry.kind === "note")
+        const data = () => post("Chatter/chatterData", record, "get").json.canPrivateNote
+        const logged = post("Chatter/logNote", Object.assign({ body: "<p>BOSS_TEST private</p>", isPrivate: "true" }, record)).json
+        const saved = sys(() => call("ironstone.projects.WorkItemServices.update#WorkItem", { workEffortId: made.quick, note: "<p>BOSS_TEST private save</p>", notePrivate: true }))
+        const reply = post("Chatter/reply", Object.assign({ parentCommEventId: logged.communicationEventId, body: "<p>BOSS_TEST private answer</p>" }, record))
+        const john = { entries: entries().filter((entry) => entry.isPrivate), may: data() }
+        const joe = as("joe.developer", () => ({ entries: entries(), may: data(),
+            log: post("Chatter/logNote", Object.assign({ body: "<p>BOSS_TEST Joe's</p>", isPrivate: "true" }, record)).json.errors,
+            by: ["reply", "unlink", "editEntry", "deleteEntry"].map((action) => [logged.communicationEventId, "BOSS_TEST_NONE"].map((id) =>
+                String(post("Chatter/" + action, Object.assign({ communicationEventId: id, parentCommEventId: id, body: "<p>Mine</p>" }, record)).json.errors).split(id).join(""))),
+            activity: JSON.stringify(sys(() => call("mantle.work.ProjectServices.get#ProjectActivity", { workEffortId: one("mantle.work.effort.WorkEffort",
+                { workEffortId: made.quick }).rootWorkEffortId, pageSize: 100 }))) }))
+        const kept = one("mantle.party.communication.CommunicationEvent", { communicationEventId: logged.communicationEventId })
+        const managers = all("moqui.security.UserGroupPermission", { userGroupId: "BOSS_PROJECT_MANAGER" }).map((row) => row.userPermissionId)
+        return { logged, saved, reply, john, joe, kept, managers }
+    },
+    then({ logged, saved, reply, john, joe, kept, managers }) {
+        logged.messageInfos[0].message == "Private note logged"
+        saved.saved == true
+        reply.errors == ""
+        john.may == true
+        john.entries.length == 3
+        john.entries.every((entry) => entry.kindLabel === "Private note" && entry.canReply && !entry.canUnlink && entry.canDelete)
+        joe.may == false
+        joe.entries.some((entry) => entry.bodyHtml.includes("BOSS_TEST why"))
+        !JSON.stringify(joe.entries).includes("private")
+        joe.log.includes("may not write private notes")
+        joe.by.every(([note, none]) => note === none && note !== "undefined" && note !== "")
+        joe.activity.includes("BOSS_TEST why")
+        !joe.activity.includes("BOSS_TEST private")
+        kept.body.includes("BOSS_TEST private")
+        managers.includes("RECORD_NOTE_PRIVATE_VIEW")
+        managers.includes("RECORD_NOTE_PRIVATE_ADD")
+    },
+})
+
 // impl-projects.md P4a: the sprint find, the quick add into a sprint, the board's sprint group and the bulk Sprint
 feature("the sprints of WorkItems: the current sprint find, the quick add into a sprint, a board move to a sprint and the bulk Sprint", {
     when() {
