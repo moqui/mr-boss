@@ -335,7 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="requestName" required="true"/>
             <parameter name="requestTypeEnumId"/>
             <parameter name="customerPartyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="priority"/>
             <parameter name="responseRequiredDate"/>
             <parameter name="assigneePartyId"/>
@@ -555,7 +555,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="rootWorkEffortId"/>
             <parameter name="assigneePartyId"/>
             <parameter name="responseRequiredDate"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -647,7 +647,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="estimatedCompletionDate"/>
             <parameter name="estimatedWorkTime"/>
             <parameter name="assignToPartyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="workEffortId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[

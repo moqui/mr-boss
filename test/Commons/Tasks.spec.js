@@ -630,10 +630,19 @@ feature("TaskDetail: clone copies the task for john.doe; convert to request draf
         const converted = post("Tasks/TaskDetail/convertToRequest", { workEffortId: "BOSS_DEMO_TASK_FROMJOE" })
         const link = all("mantle.request.RequestWorkEffort", { workEffortId: "BOSS_DEMO_TASK_FROMJOE" })[0]
         const request = link ? one("mantle.request.Request", { requestId: link.requestId }) : null
-        return { cloned, copy, copyParties: copy ? current("mantle.work.effort.WorkEffortParty", { workEffortId: copy.workEffortId }) : [],
+        // a description with a < goes along as text, and the request may be edited with it
+        const text = "A List<String> when a < b"
+        sys(() => call("mantle.work.WorkEffortServices.update#WorkEffort", { workEffortId: copy.workEffortId, description: text }))
+        post("Tasks/TaskDetail/convertToRequest", { workEffortId: copy.workEffortId })
+        const textLink = all("mantle.request.RequestWorkEffort", { workEffortId: copy.workEffortId })[0]
+        const texts = [one("mantle.request.Request", { requestId: textLink?.requestId })?.description]
+        sys(() => call("mantle.request.RequestServices.update#Request", { requestId: textLink?.requestId, description: text + " or c" }))
+        texts.push(one("mantle.request.Request", { requestId: textLink?.requestId })?.description)
+        return { texts, cloned, copy, copyParties: copy ? current("mantle.work.effort.WorkEffortParty", { workEffortId: copy.workEffortId }) : [],
             converted, link, request, reporter: request ? current("mantle.request.RequestParty", { requestId: request.requestId, roleTypeId: "Reporter" }) : [] }
     },
-    then({ cloned, copy, copyParties, converted, link, request, reporter }) {
+    then({ texts, cloned, copy, copyParties, converted, link, request, reporter }) {
+        texts == ["A List<String> when a < b", "A List<String> when a < b or c"]
         cloned.errors == ""
         copy != null
         copy.ownerPartyId == "EX_JOHN_DOE"
