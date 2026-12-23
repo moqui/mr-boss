@@ -65,7 +65,8 @@ operator** on a People request, **On the date**, **Failed**, **Skipped**), attem
 - After a separation recorded by an identity operator who may not act on the leaver's account, the steps that sign the
   person out, close the account and end the memberships are **Failed**, and say so: the access stays open until someone
   who may runs them with **Retry**. For an app's administrator that is an Admin administrator, who holds identity and
-  access management both.
+  access management both, or a member of `ADMIN`; for an administrator of the Marble application only a member of
+  `ADMIN` or a holder of `ADMIN_IDENTITY_GLOBAL`.
 - **Retry** runs a failed step again once its cause is fixed. A failed step never undoes the access already revoked.
 - **Transfer** hands a waiting resource to a **New owner**: someone of your organizations other than you who can sign
   in. The owning app checks that they may own it, and refuses with its reason otherwise. Some assignments can be moved

@@ -134,9 +134,9 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <!-- P18: a purchase order's bill link and the pay links of invoices; the services check RECEIVABLE_EDIT or
             PAYABLE_EDIT in the record's organization -->
-        <artifacts artifactName="mantle\.party\.ExternalAccessServices\.(create#AccessCapability|find#AccessCapabilities)"
+        <artifacts artifactName="mantle\.party\.ExternalAccessServices\.(create#AccessCapability|find#AccessCapabilities|find#Contacts)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle\.party\.ExternalAccessServices\.(revoke#AccessCapability|invite#Contact)"
+        <artifacts artifactName="mantle\.party\.ExternalAccessServices\.(revoke#AccessCapability|invite#Contact|end#Contact)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <!-- the public run operations; claim, pay, write and apply run inside execute#Run and generate#RunFile -->
         <artifacts artifactName="mantle\.account\.PaymentRunServices\.(create#Run|select#Bills|store#RunItem|request#RunApproval)"
@@ -156,7 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle\.account\.PaymentServices\.(find#OpenItems|find#SettlementAdjustmentAccounts|preview#Settlement|get#SettlementPreview|store#SettlementDraft|get#SettlementDraft|apply#Settlement|preview#PaymentAutoApplication|autoApply#Payment)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(find#Payments|get#PaymentFinanceDetail|find#PaymentMethods|create#PaymentDraft|store#PaymentDraft|preview#PaymentState|get#PaymentStatePreview)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(change#PaymentState|preview#PaymentUnapply|get#PaymentUnapplyPreview|unapply#ReviewedPayment|get#PaymentOutput|approve#PaymentValidationNotice|refuse#PaymentValidationNotice)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction|lookup#PaymentGatewayDetails)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentGatewayActions|find#PaymentGatewayProviders|find#PaymentGatewayTransactions|preview#PaymentGatewayAction|get#PaymentGatewayActionPreview|execute#PaymentGatewayAction|lookup#PaymentGatewayDetails|record#PaymentGatewayOutcome)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(get#PaymentRefundSummary|preview#PaymentRefund|get#PaymentRefundPreview|refund#ReviewedPayment)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="mantle\.account\.PaymentServices\.(find#InternalTransferMethods|find#InternalTransferFeeAccounts|preview#InternalTransfer|get#InternalTransferPreview|create#InternalTransfer)" artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <!-- what two organizations owe each other, settled: each service checks payment authority in both -->

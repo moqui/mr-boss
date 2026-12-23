@@ -710,6 +710,25 @@ feature(
     }
 )
 
+feature("the hours logged under a list of work items are the sum of the hours its rows show", {
+    when() {
+        const listOf = (user, rootWorkEffortId) =>
+            as(user, () => service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", rootWorkEffortId, pageSize: 200}))
+        return {shared: listOf(SHELDON, "ACME"), kept: listOf(GOB, "BLUTH"), team: listOf("john.doe", "BLUTH")}
+    },
+    then({shared, kept, team}) {
+        const sumOf = list => list.rowList.reduce((sum, row) => sum + Number(String(row.actualWorkTime ?? 0)), 0)
+        shared.rowList.length > 0
+        sumOf(shared) > 0
+        Number(shared.totals.actualText) == Math.round(sumOf(shared) * 100) / 100
+        kept.rowList.length > 0
+        Number(kept.totals.actualText) == 0
+        sumOf(kept) == 0
+        sumOf(team) > 0
+        Number(team.totals.actualText) == Math.round(sumOf(team) * 100) / 100
+    }
+})
+
 feature("a status update posted for the client is emailed to Acme's contact only; one for the team is emailed to no one", {
     when() {
         const before = emailIds("MANTLE_PROJECT_UPDATE")

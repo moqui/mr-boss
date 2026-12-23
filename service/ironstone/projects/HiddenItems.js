@@ -6,7 +6,9 @@
  * tasks BOSS makes itself. BOSS adds no rule. It fails closed: when the list cannot be read, no task is shown. vis is
  * get#VisibleProjectInfo's answer when the caller has it; one read of it serves every call on one instance of this script.
  * mayName is BOSS's own visibility rule for one work effort by id (a task: get#TaskAccess; a project, or what is in one: a
- * project the user sees), for the reads and writes that take an id from a request. CC0 plus patent grant. */
+ * project the user sees; anything else, as an event of no project: Mantle's WorkItems.js openable), for the reads and writes
+ * that take an id from a request. CC0 plus patent grant. */
+const {openable} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 let own = null
 function read() {
     if (own) return own
@@ -46,6 +48,44 @@ function without(find, vis, field) {
     const left = condition(vis, field)
     return left ? find.condition(left) : find
 }
+/* The conditions of a find of the work items of the projects the user sees, or of one of them (rootWorkEffortId): never those of
+ * a template, a Restricted or Confidential one for its parties and the project's managers, and for a client contact those shared
+ * with it. Null for one who sees no project. The entity filters hide the Restricted ones in Projects alone, and a request in Commons
+ * or Customer Service searches through this too. */
+function seen(vis, rootWorkEffortId) {
+    const info = vis || read()
+    const cf = ec.entity.conditionFactory
+    const inList = (field, ids) => cf.makeCondition(field, "in", Array.from(ids))
+    const conditions = [
+        cf.makeCondition("workEffortTypeEnumId", "equals", "WetTask"),
+        cf.makeCondition("rootWorkEffortId", "is-not-null", null)
+    ]
+    const notHidden = condition(vis)
+    if (notHidden) conditions.push(notHidden)
+    if (rootWorkEffortId) conditions.push(cf.makeCondition("rootWorkEffortId", "equals", rootWorkEffortId))
+    if (!info.allProjects) {
+        if (!info.visibleProjectIds?.length) return null
+        conditions.push(inList("rootWorkEffortId", info.visibleProjectIds))
+        const unrestricted = [
+            cf.makeCondition("visibilityEnumId", "is-null", null),
+            cf.makeCondition("visibilityEnumId", "not-in", ["WevRestricted", "WevConfidential"])
+        ]
+        if (info.managedProjectIds?.length) unrestricted.push(inList("rootWorkEffortId", info.managedProjectIds))
+        if (info.restrictedItemIds?.length) unrestricted.push(inList("workEffortId", info.restrictedItemIds))
+        conditions.push(cf.makeCondition(unrestricted, "or"))
+        if (info.itemVisibilityIds) conditions.push(inList("visibilityEnumId", info.itemVisibilityIds))
+    }
+    const templates = Array.from(
+        ec.entity
+            .find("mantle.work.effort.WorkEffort")
+            .condition({workEffortTypeEnumId: "WetProject", isTemplate: "Y"})
+            .selectField("workEffortId")
+            .list(),
+        row => row.workEffortId
+    )
+    if (templates.length) conditions.push(cf.makeCondition("rootWorkEffortId", "not-in", templates))
+    return conditions
+}
 /* Rows (or ids, with a null field) without them. */
 function rows(list, vis, field) {
     const hidden = ids(vis)
@@ -71,7 +111,7 @@ function shown(workEffortId) {
     }
 }
 /* Whether the user may be told of a work effort by its id: a task the user may see (get#TaskAccess, in Projects for a
- * project's task), a project the user sees, or anything else of such a project. */
+ * project's task), a project the user sees or anything else of such a project, or another record the user may open. */
 function mayName(workEffortId) {
     if (!workEffortId) return false
     const effort = ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", String(workEffortId)).disableAuthz().one()
@@ -92,8 +132,8 @@ function mayName(workEffortId) {
         }
     }
     const projectId = effort.workEffortTypeEnumId === "WetProject" ? effort.workEffortId : effort.rootWorkEffortId
-    if (!projectId) return true
+    if (!projectId) return openable([effort.workEffortId]).has(effort.workEffortId)
     const info = read()
     return !!info.allProjects || Array.from(info.visibleProjectIds || []).includes(projectId)
 }
-;({ids, condition, without, rows, shown, mayName})
+;({ids, condition, without, seen, rows, shown, mayName})

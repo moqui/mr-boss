@@ -91,7 +91,7 @@ function movementsOf(shipmentIds) {
     for (const issuance of Array.from(
         find("mantle.product.issuance.AssetIssuance").condition("shipmentId", "in", shipmentIds).list()
     ))
-        add(issuance, "issued", Math.max(0, number(issuance.quantity) - number(issuance.quantityCancelled)))
+        add(issuance, "issued", Math.max(0, number(issuance.quantity)))
     const receipts = find("mantle.product.receipt.AssetReceipt").condition("shipmentId", "in", shipmentIds).list()
     for (const receipt of Array.from(receipts)) {
         add(receipt, "accepted", number(receipt.quantityAccepted))
@@ -408,7 +408,7 @@ function transferDetail(p) {
         productName: products.get(row.productId) || row.productId,
         lotText: lotText(assets.get(row.assetId)),
         serialNumber: assets.get(row.assetId)?.serialNumber || "",
-        quantity: Math.max(0, number(row.quantity) - number(row.quantityCancelled)),
+        quantity: Math.max(0, number(row.quantity)),
         issuedText: dateText(row.issuedDate),
         byName: userNames.get(row.issuedByUserId) || row.issuedByUserId || ""
     }))

@@ -26,7 +26,9 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the stages of the task, and those it may go to from here</shows>
             <interaction>the next one chosen, or another such as On Hold or Cancelled</interaction>
             <response>a request that waited for the work is completed with the last of it; a case is left to
-                customer service, who hear of it</response>
+                customer service, who hear of it; with open work under it or in its way a task is not completed, and
+                that work is named to who may open it; its duplicates are completed after it, but one that repeats,
+                that has open work of its own or that the user may not change, which is named with the reason</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
@@ -38,6 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <response>an edit is saved whole or not at all; a field that someone else changed since it was opened is
+                named, with who changed it; those who follow the task, do it or reported it are told of each save by
+                someone else, once, and only of what they may see</response>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskReassign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskSetDue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskEdit"/>
@@ -113,6 +118,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTime:post"/>
         </element>
         <element id="ejg2f" kind="table" label="Files, Chatter">
+            <shows>beside the notes and messages, each save of the task with who changed what from what to what, its
+                people, labels and links too, and the change of its description line by line; what is linked to it and
+                the reader may not see is not named; a private note, to its author and those who may read private
+                notes, and no sign of it to others</shows>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="designs" ref="story/WorkOnRecord#a252s"/>
             <link type="target" ref="outline/RecordParts"/>

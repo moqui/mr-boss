@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- The terminal twin of Chatter (style-guide §4.8): Chatter.xml mounts this screen as its hidden ChatterTui subscreen, so it is
     under the app root the panel is (the app's authorization and entity filters apply, R5), and its tui text is a dynamic
-    container of it. The record's timeline newest first (when, who, what, the text) and Log note. As Chatter's transitions it
+    container of it. The record's timeline newest first (when, who, what, the text) with its filters, and Log note. As Chatter's transitions it
     first finds the record under the user's filters (ChatterServices get#ChatterData): a record the user may not see shows
     nothing of it. The timeline is get#Timeline and the note log#Note, the services of Chatter.qvue; messages, activities,
     followers and files are the browser's. -->
@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordEntity"/>
     <parameter name="recordId"/>
     <parameter name="appRoot"/>
+    <parameter name="kinds"/>
 
     <!-- Log note: the text as a paragraph of safe HTML (the browser's editor sends HTML), then Chatter on the record again -->
     <!-- hemp: mr-boss:outline/RecordParts#eqh0k -->
@@ -37,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             const record = ec.service.sync().name('ironstone.shared.ChatterServices.get#RecordInfo').parameters({recordEntityName: recordEntity || '',
                 recordId: recordId || ''}).call()
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: recordEntity, recordId: recordId,
-                body: html, recordUrl: record?.url || null}).call()
+                body: html, isPrivate: String(isPrivate) === 'true', recordUrl: record?.url || null}).call()
             if (!ec.message.hasError() && out?.message) ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
         <default-response url=".."><parameter name="recordEntity"/><parameter name="recordId"/><parameter name="appRoot"/></default-response>
@@ -69,7 +70,10 @@ along with this software (see the LICENSE.md file). If not, see
         visible = false
         recordTitle = ''
         canMessage = false
+        canPrivateNote = false
         forClient = false
+        filterList = []
+        filter = 'all'
         entryList = []
         hasMore = false
         if (asked) {
@@ -86,15 +90,22 @@ along with this software (see the LICENSE.md file). If not, see
             if (visible) {
                 recordTitle = [data.record?.typeLabel, data.record?.title].filter((part) => part).join(': ')
                 canMessage = data.canMessage === true
+                canPrivateNote = data.canPrivateNote === true
                 forClient = data.forClient === true
+                filterList = Array.from(data.filterList || [])
+                filter = filterList.some((item) => item.value === kinds) ? kinds : data.filter
                 const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#Timeline').parameters({recordEntityName: recordEntity,
-                    recordId: recordId, kinds: 'all'}).call()
+                    recordId: recordId, kinds: filter}).call()
                 if (!ec.message.hasError()) {
                     hasMore = out.hasMore === true
+                    const reactionLabels = Object.fromEntries(Array.from(data.reactionList || []).map((item) => [item.key, item.label]))
                     entryList = Array.from(out.entryList || []).map((entry) => ({dateText: entry.dateFull || entry.dateText || '',
                         authorName: entry.authorName || '', whatText: [entry.kindLabel, entry.title].filter((part) => part).join(': ')
                             + (entry.edited ? ' (' + L('edited') + ')' : ''),
-                        bodyText: textOf(entry.bodyHtml)}))
+                        bodyText: [entry.changesHtml, entry.bodyHtml].filter((html) => html).map(textOf)
+                            .concat(entry.attachments.length ? [L('Files') + ': ' + entry.attachments.map((item) => item.name).join(', ')] : [])
+                            .concat(entry.reactions.length ? [entry.reactions.map((item) => (reactionLabels[item.key] || item.key) + ' ' + item.count).join(' · ')] : [])
+                            .join('\n')}))
                 }
             }
         }
@@ -119,9 +130,18 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="recordId"><default-field><hidden/></default-field></field>
                     <field name="appRoot"><default-field><hidden/></default-field></field>
                     <field name="body"><default-field title="Note"><text-area rows="4" cols="60"/></default-field></field>
+                    <field name="isPrivate">
+                        <conditional-field condition="canPrivateNote" title="Private">
+                            <check><option key="true" text="Only you and those who may read private notes"/></check></conditional-field>
+                        <default-field><ignored/></default-field></field>
                     <field name="submitButton"><default-field title="Log note"><submit/></default-field></field>
                 </form-single>
             </box-body></container-box></widgets></section>
+            <section-iterate name="ChatterTuiFilters" list="filterList" entry="item"><widgets>
+                <link url="." text="${item.label}" link-type="anchor" condition="item.value != filter"><parameter name="recordEntity"/><parameter name="recordId"/>
+                    <parameter name="appRoot"/><parameter name="kinds" from="item.value"/></link>
+                <label text="${item.label}" type="strong" condition="item.value == filter"/>
+            </widgets></section-iterate>
             <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
             <form-list name="ChatterTuiTimeline" list="entryList" skip-form="true" paginate="false">
                 <field name="dateText"><default-field title="When"><display/></default-field></field>
