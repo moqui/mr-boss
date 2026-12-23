@@ -93,6 +93,11 @@ function addressOf(contactMechId) {
         validateMessage: mech?.validateMessage || null
     }
 }
+// Where the shipment goes, with the door or gate code of the place for whoever delivers it: no other read answers it.
+function destinationOf(contactMechId) {
+    const address = addressOf(contactMechId)
+    return address && Object.assign(address, {accessCode: one("mantle.party.contact.PostalAddress", {contactMechId}).accessCode || null})
+}
 const originPostalOf = (segment, facilityId) =>
     segment?.originPostalContactMechId ||
     call("mantle.facility.ContactServices.get#FacilityDefaultShipOrigin", {facilityId}).postalContactMechId ||
@@ -257,7 +262,7 @@ function shipContext(p) {
               }
             : null,
         origin: addressOf(originPostalOf(segment, sh.facility.facilityId)),
-        destination: addressOf(segment?.destPostalContactMechId),
+        destination: destinationOf(segment?.destPostalContactMechId),
         gateway: gateway
             ? {
                   shippingGatewayConfigId: gateway.shippingGatewayConfigId,

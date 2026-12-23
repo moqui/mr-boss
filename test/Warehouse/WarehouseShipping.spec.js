@@ -50,6 +50,9 @@ feature("Ship shows the packed shipment's addresses, rates and packages to the s
         context.labelsByGateway == true
         context.gateway.shippingGatewayConfigId == "TEST_SHIPPING"
         context.destination.postalCode == "89119"
+        // the door code of where it goes, for who ships it and no one else
+        context.destination.accessCode == "#4417"
+        context.origin.accessCode == null
         context.canShip == false
         context.blockers.some(row => row.code == "TRACKING_REQUIRED")
         toShip.shipmentRows.some(row => row.shipmentId == "BOSS_WH_SHIP_SHIP")
@@ -61,8 +64,10 @@ feature("Ship shows the packed shipment's addresses, rates and packages to the s
         shipper.output.includes("Ship demo bracket")
         shipper.output.includes("Buy labels")
         shipper.output.includes("Test Carrier")
+        shipper.output.includes("Door or gate code: #4417")
         reader.errors == []
         !reader.output.includes("Ship demo bracket")
+        !reader.output.includes("#4417")
         reader.output.includes("Shipping needs the ship permission")
         readerContext.includes("PERMISSION_DENIED")
         queue.readyCount >= 1

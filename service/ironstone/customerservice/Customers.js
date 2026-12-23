@@ -262,9 +262,14 @@ function customer360(p) {
         value: row.valueText,
         expireText: dayText(row.expireDate)
     }))
+    const taxIds = ec.resource.script("component://mr-mantle/service/mantle/other/TaxIds.js")
     const taxRows = rows("mantle.other.tax.TaxAuthorityParty", {partyId: customerPartyId})
         .filter(row => lib.active(row))
-        .map(row => ({authorityText: row.taxAuthorityId, partyTaxId: row.partyTaxId || "", exempt: row.isExempt === "Y"}))
+        .map(row => ({
+            authorityText: row.taxAuthorityId,
+            partyTaxId: taxIds.masked(row.partyTaxId),
+            exempt: row.isExempt === "Y"
+        }))
     return {
         customerFound: true,
         customerPartyId,

@@ -4,6 +4,7 @@
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const policy = lib.policy
 const {find, rows, one} = policy
+const taxIds = ec.resource.script("component://mr-mantle/service/mantle/other/TaxIds.js")
 const salesTaxForm = "LocalSalesTaxReturn"
 const vendorForm = "UsaIrs1099Misc"
 // The taxpayer numbers of a 1099's payer and recipient show only their last four digits; the export has them in full.
@@ -78,7 +79,7 @@ function authorities(p) {
             taxAuthorityPartyId: registration?.taxAuthorityPartyId || null,
             registrationRevision: String(registration?.lastUpdatedStamp ?? 0),
             isNexus: registration?.isNexus === "Y" ? "Y" : "N",
-            partyTaxId: registration?.partyTaxId || "",
+            partyTaxId: taxIds.masked(registration?.partyTaxId),
             glAccountId: glAccount?.glAccountId || "",
             glAccountText: glAccount ? (glAccount.accountCode || glAccount.glAccountId) + " — " + glAccount.accountName : "",
             currentRateCount: rateCounts[row.taxAuthorityId] || 0
