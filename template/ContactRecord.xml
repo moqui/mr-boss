@@ -52,7 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
             ec.service.sync().name('ironstone.commons.ContactServices.store#ContactInfo').parameters({partyId: partyId, kind: kind, contactMechId: contactMechId || null,
                 partyContactMechId: partyContactMechId || null, contactMechPurposeId: purposeId, emailAddress: emailAddress || null, webAddress: webAddress || null, phone: phone || null,
                 address1: address1 || null, address2: address2 || null, unitNumber: unitNumber || null, city: city || null,
-                stateProvinceGeoId: stateProvinceGeoId || null, postalCode: postalCode || null, countryGeoId: countryGeoId || null}).call()
+                stateProvinceGeoId: stateProvinceGeoId || null, postalCode: postalCode || null, countryGeoId: countryGeoId || null,
+                accessCode: accessCode || null, clearAccessCode: clearAccessCode === 'Y'}).call()
         ]]></script></actions>
         <default-response url="."/>
     </transition>
@@ -632,11 +633,13 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <drop-down allow-empty="true">
                                                                 <dynamic-options transition="contactGeoRegions" server-search="false" depends-optional="true"><depends-on field="countryGeoId" parameter="geoId"/></dynamic-options>
                                                             </drop-down></default-field></field>
+                                                        <field name="accessCode"><default-field title="Door or gate code" tooltip="Shown only to who ships to the address"><text-line size="20" maxlength="60"/></default-field></field>
                                                         <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                                                         <field-layout>
                                                             <field-ref name="contactMechPurposeId"/><field-ref name="address1"/><field-ref name="address2"/>
                                                             <field-row><field-ref name="city"/><field-ref name="postalCode"/></field-row>
                                                             <field-row><field-ref name="countryGeoId"/><field-ref name="stateProvinceGeoId"/></field-row>
+                                                            <field-ref name="accessCode"/>
                                                             <field-ref name="submitButton"/>
                                                         </field-layout>
                                                     </form-single>
@@ -675,11 +678,14 @@ along with this software (see the LICENSE.md file). If not, see
                                                                         <drop-down allow-empty="true">
                                                                             <dynamic-options transition="contactGeoRegions" server-search="false" depends-optional="true"><depends-on field="countryGeoId" parameter="geoId"/></dynamic-options>
                                                                         </drop-down></default-field></field>
+                                                                    <field name="accessCode" from="null"><default-field title="Door or gate code" tooltip="Leave it empty to keep the one there is, which is not shown. A new street, city or postal code removes it."><text-line size="20" maxlength="60"/></default-field></field>
+                                                                    <field name="clearAccessCode" from="null"><default-field title=" "><check><option key="Y" text="Remove the door or gate code"/></check></default-field></field>
                                                                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                                                     <field-layout>
                                                                         <field-ref name="address1"/><field-ref name="address2"/>
                                                                         <field-row><field-ref name="city"/><field-ref name="postalCode"/></field-row>
                                                                         <field-row><field-ref name="countryGeoId"/><field-ref name="stateProvinceGeoId"/></field-row>
+                                                                        <field-row><field-ref name="accessCode"/><field-ref name="clearAccessCode"/></field-row>
                                                                         <field-ref name="submitButton"/>
                                                                     </field-layout>
                                                                 </form-single>

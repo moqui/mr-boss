@@ -37,6 +37,10 @@ People), **Activity** (messages and notes), **Calendar** (events with the contac
 and **Consent**. The contact info's purposes say what each email, phone or address is for; **Show expired** lists the
 ones that ended.
 
+An address may have a **Door or gate code**, which only the person who ships to it sees, in Warehouse. When you change
+an address, leave the code empty to keep the one there is, enter a new one, or tick **Remove the door or gate code**. A
+new street, city or postal code removes it, since it belongs to the old place.
+
 ### Books and sharing
 
 Settings > Contact books lists your books and the ones shared with you. **New book** makes one, **Personal (only I see

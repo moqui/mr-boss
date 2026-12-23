@@ -944,7 +944,8 @@ along with this software (see the LICENSE.md file). If not, see
             contactMechId a change of that one (mantle.party.ContactServices.store#PartyContactInfo, which keeps the purpose and
             makes a new contact mechanism for the changed value). kind is email, phone, web or postal; a phone is digits, ten of
             them an area code and number, eleven starting with 1 also the country code, or countryCode, areaCode and
-            contactNumber as given.</description>
+            contactNumber as given. An address's door or gate code is stored and never answered: empty keeps it, or removes it
+            with a new street, city or postal code, and clearAccessCode removes it.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="kind" required="true"/>
@@ -957,6 +958,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="countryCode"/><parameter name="areaCode"/><parameter name="contactNumber"/>
             <parameter name="address1"/><parameter name="address2"/><parameter name="unitNumber"/><parameter name="city"/>
             <parameter name="stateProvinceGeoId"/><parameter name="postalCode"/><parameter name="countryGeoId"/>
+            <parameter name="accessCode"/><parameter name="clearAccessCode" type="Boolean" default="false"/>
         </in-parameters>
         <out-parameters><parameter name="contactMechId"/><parameter name="partyContactMechId"/></out-parameters>
         <actions><script><![CDATA[
@@ -998,6 +1000,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!address1 || !city) { ec.message.addValidationError(null, 'address1', null, L('Enter the street and city'), null); return }
                 Object.assign(params, {address1: address1, address2: address2 || null, unitNumber: unitNumber || null, city: city,
                     stateProvinceGeoId: stateProvinceGeoId || null, postalCode: postalCode || null, countryGeoId: countryGeoId || null,
+                    accessCode: accessCode || null, clearAccessCode: clearAccessCode,
                     postalContactMechId: contactMechId || null, postalContactMechPurposeId: contactMechPurposeId || 'PostalPrimary'})
             } else { ec.message.addError(ec.resource.expand('Unknown kind of contact information ${kind}', '', {kind: kind})); return }
             const out = ec.service.sync().name('mantle.party.ContactServices.store#PartyContactInfo').parameters(params).call()
