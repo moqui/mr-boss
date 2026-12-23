@@ -28,3 +28,8 @@ afterwards. The rows with the earlier names stay beside the new ones and do no h
 A case's page in Commerce lists what was said with the customer. The case's internal notes and messages are read in Customer
 Service only, and Commerce opens no notes and files panel of a request. Store staff can still write an internal note there,
 for the people who work the case. Somebody who has to read them needs Customer Service.
+
+## A separation closes the account (December 2026)
+
+**Close their account** in People's Separation is ticked at first (mr-mantle `docs/Upgrading.md`). Untick it for somebody who
+goes on signing in, such as a customer's contact.
