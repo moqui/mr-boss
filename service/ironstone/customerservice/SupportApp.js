@@ -10,12 +10,13 @@ const configuration = ec.resource.script("component://mr-boss/service/ironstone/
 const customers = ec.resource.script("component://mr-boss/service/ironstone/customerservice/Customers.js")
 const apps = ec.resource.script("component://mr-mantle/service/mantle/public/PublicApps.js")
 const {find, one, rows, call, denied} = lib
+const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 
 const {blank, enumText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 // The contact's own email addresses (current, of the email type).
 function emailsOf(partyId) {
     const out = []
-    for (const row of rows("mantle.party.contact.PartyContactMech", {partyId}).filter(row => lib.active(row))) {
+    for (const row of shownContacts(rows("mantle.party.contact.PartyContactMech", {partyId})).filter(row => lib.active(row))) {
         const mech = one("mantle.party.contact.ContactMech", {contactMechId: row.contactMechId})
         if (mech?.contactMechTypeEnumId === "CmtEmailAddress" && mech.infoString && !out.includes(mech.infoString.toLowerCase()))
             out.push(mech.infoString.toLowerCase())

@@ -601,6 +601,10 @@ const servingFacilities = userScope =>
 // The finds of the palette (design §1: permitted cases, customers, orders and RMAs): each kind by its id and names, ignoring
 // case, limited in the query to the user's organizations or customer scope, and each row checked again by recordOf. P2 adds
 // cases, P9 returns.
+// a contact an employee keeps private finds them only for themselves and HR: matching adds the find's criteria to searchLimits'
+const {searchLimits} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
+const shownOnly = (query, matching) =>
+    searchLimits(matching, "contactMechPurposeId").reduce((limited, limit) => limited.condition(limit), query)
 const searchFinds = [
     {
         kind: "order",
@@ -627,8 +631,9 @@ const searchFinds = [
     {
         kind: "customer",
         query: (userScope, condition) =>
-            checkedFind("mantle.party.contact.PartyContactMechInfo")
-                .condition(condition(["infoString"]))
+            shownOnly(checkedFind("mantle.party.contact.PartyContactMechInfo").condition(condition(["infoString"])), searched =>
+                searched.condition(condition(["emailAddress"]))
+            )
                 .selectField("partyId")
                 .distinct(true)
                 .orderBy("partyId"),
@@ -636,25 +641,26 @@ const searchFinds = [
     },
     {
         kind: "customer",
-        query: (userScope, condition, text) =>
-            checkedFind("mantle.party.contact.PartyContactMechTelecomNumber")
-                // the number as typed (with its separators) or its digits alone
-                .condition(
+        query: (userScope, condition, text) => {
+            // the number as typed (with its separators) or its digits alone
+            const number = ec.entity.conditionFactory.makeCondition(
+                [
+                    ec.entity.conditionFactory.makeCondition("contactNumber", "contains", text),
                     ec.entity.conditionFactory.makeCondition(
-                        [
-                            ec.entity.conditionFactory.makeCondition("contactNumber", "contains", text),
-                            ec.entity.conditionFactory.makeCondition(
-                                "contactNumber",
-                                "like",
-                                "%" + (String(text).replace(/[^0-9]/g, "") || "_NA_") + "%"
-                            )
-                        ],
-                        "or"
+                        "contactNumber",
+                        "like",
+                        "%" + (String(text).replace(/[^0-9]/g, "") || "_NA_") + "%"
                     )
-                )
+                ],
+                "or"
+            )
+            return shownOnly(checkedFind("mantle.party.contact.PartyContactMechTelecomNumber").condition(number), searched =>
+                searched.condition(number)
+            )
                 .selectField("partyId")
                 .distinct(true)
-                .orderBy("partyId"),
+                .orderBy("partyId")
+        },
         idField: "partyId",
         minimumDigits: 4
     },
