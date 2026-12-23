@@ -131,8 +131,9 @@ has the contracts). Mantle decides every financial question; BOSS shapes its ans
   dialog. Invoices is one list with list and calendar views. Statements show `get#Statements`. DocumentSettings'
   preview renders Mantle's invoice print template over a sample. Customer360's finance transitions are in its
   FinanceDetails tab only.
-- **Projects.** Billing's invoice services are inline XML Actions over Mantle's; its `send#Invoice` passes its
-  time-detail print to Mantle's `send#Invoice` (`printLocation`), so the emailed PDF keeps the time detail.
+- **Projects.** Billing's invoice services are inline XML Actions over Mantle's; its `send#Invoice` calls
+  Mantle's with `projectBilling`, which prints with the organization's project print screen
+  (`OrgTemplateProjectInvoicePrint`, BOSS's time-detail print by default), so the emailed PDF keeps the time detail.
 - **Settlement.** ReceivablesWorkbench keeps its selection in Mantle behind a `draftId` (`store#`/`get#SettlementDraft`)
   and confirms a review by its id, fingerprint and the operation key Mantle's preview returned.
 - **Payments.** The detail's dialogs review and confirm through Mantle's preview and confirm services: state changes,

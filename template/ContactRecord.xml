@@ -216,6 +216,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <service-call name="ironstone.commons.ContactServices.get#ContactRecord" out-map="rec"
                             in-map="{partyId:recordPartyId, showExpired:(showExpired == 'Y')}"/>
                 </if>
+                <!-- the kinds of relationship another app keeps and the user may not give (add#ContactRelationship refuses them) -->
+                <set field="withheldKinds" from="ec.resource.script('component://mr-mantle/service/mantle/party/Relationships.js').withheldKinds()"/>
                 <set field="act" from="{}"/>
                 <if condition="rec.found &amp;&amp; ['calendar', 'tasks', 'requests'].includes(tab)">
                     <service-call name="ironstone.commons.ContactServices.get#ContactActivity" in-map="{partyId:recordPartyId, tab:tab}" out-map="act"/>
@@ -780,6 +782,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <field name="relationshipTypeEnumId"><default-field title="Relationship">
                                                             <drop-down no-current-selected-key="PrtContact"><entity-options key="${enumId}" text="${description}">
                                                                 <entity-find entity-name="moqui.basic.Enumeration" cache="true"><econdition field-name="enumTypeId" value="PartyRelationshipType"/>
+                                                                    <econdition field-name="enumId" operator="not-in" from="withheldKinds" ignore-if-empty="true"/>
                                                                     <order-by field-name="description"/></entity-find></entity-options></drop-down></default-field></field>
                                                         <field name="direction"><default-field title="Which way"><radio no-current-selected-key="to">
                                                             <option key="to" text="${record.name} is this of the other"/><option key="from" text="The other is this of ${record.name}"/></radio></default-field></field>
