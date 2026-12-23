@@ -40,7 +40,9 @@ band, and the band's steps are decided in order. A step names:
 A decision is refused, and the reason shown, when you are not the step's approver, already approved this step, approved
 an earlier step it keeps separate, or entered the record yourself and the step does not allow it. Changing a record
 after it was sent for approval (a line, a quantity, a price) makes a new revision: the earlier decisions no longer
-count, the first step is asked again, and a decision on the older revision is refused.
+count, the first step is asked again, and a decision on the older revision is refused. An approved purchase order no longer
+changes by hand: revise it, or take it back to Placed, change it and have it approved again. Who changes a placed order is one of
+those who wrote it, so someone else approves it unless the step allows it.
 
 ### What a decision does
 
