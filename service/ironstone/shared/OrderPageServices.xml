@@ -30,6 +30,12 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters>
             <parameter name="unavailableText"/>
             <parameter name="primary"><description>place, approve, newCase, reorder, edit, proposeChange or empty</description></parameter>
+            <parameter name="second"><description>Beside it: edit, proposeChange, why (an edit that is refused now, for can.edit.reason) or empty</description></parameter>
+            <parameter name="stages" type="Map"><description>Of the status bar: statusIds, labels</description></parameter>
+            <parameter name="addLines"><description>As a part's offers: open, why (refused now, for a reason of its own) or empty</description></parameter>
+            <parameter name="totalRows" type="List"><description>Under the lines, each {label, text}</description></parameter>
+            <parameter name="paymentTotals" type="List"><description>Under the payments, each {label, text}: what was taken and what is still open</description></parameter>
+            <parameter name="files" type="Map"><description>count and canUpload</description></parameter>
             <parameter name="facts" type="List"><description>Of the header, each {key, label, text, url, tracking, main}; those that are main are shown on a phone too</description></parameter>
             <parameter name="lineView" type="Map"><description>filter, cut (not every line is shown) and the counts all, open and short</description></parameter>
             <parameter name="linked" type="List"><description>The records beside the order by kind, each {key, title, total, rows (the first ones), all}, a row {text, note, statusText, url}</description></parameter>

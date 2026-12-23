@@ -544,21 +544,26 @@ feature("the order page's first action, links and More are what the user may do;
         r.agent.can.reorder.shown == false
         r.agent.facts.find(row => row.key == "total").text == r.agent.order.totalText
         r.agent.facts.filter(row => row.main).length <= 4
-        r.agent.alerts.some(row => row.key == "hold")
+        // held before its approval: the hold stands after the last stage the order reached, and the alert says who releases it
+        r.agent.stages.statusIds.join() == "OrderOpen,OrderPlaced,OrderHold,OrderApproved,OrderCompleted"
+        r.agent.stages.labels.OrderHold == r.agent.order.statusText
+        const holdAlert = r.agent.alerts.find(row => row.key == "hold")
+        holdAlert.action == null && holdAlert.note != "" && holdAlert.note == r.agent.holds[0].releaserText
+        r.agent.totalRows.at(-1).text == r.agent.order.totalText
+        r.agent.parts[0].facts.some(row => row.key == "customer" && row.text == r.agent.order.customerName)
         // of what has shipped: a return, and the shipment's tracking from the header
         r.delivered.can.return.allowed == true
         r.delivered.links.newReturn.startsWith("/qapps/CustomerService/Returns/NewReturn?orderId=")
         r.delivered.facts.find(row => row.key == "shipped").url != null
         r.delivered.linked.some(row => row.key == "invoices" && row.rows[0].url.includes("InvoiceDetail"))
         r.delivered.parts[0].lines[0].stateText.includes("Shipped")
-        // the order desk edits and takes no case
-        r.desk.primary == "edit"
-        // a hold placed by hand is an approver's to release
-        r.desk.holds[0].can.release.shown == false && r.desk.alerts[0].action == null
-
-
-        r.desk.can.linkCase.shown == false
-        r.reader.primary == ""
+        // the order desk takes a case first, and edits beside it
+        r.desk.primary == "newCase" && r.desk.second == "edit"
+        r.agent.second == "proposeChange"
+        // a hold placed by hand on an order that is not approved is the desk's to release, from its alert
+        r.desk.alerts.find(row => row.key == "hold").action == "release" && r.desk.holds[0].releaserText == ""
+        r.desk.can.linkCase.allowed == true
+        r.reader.primary == "" && r.reader.second == ""
         r.reader.order.totalText == "Withheld"
         Object.values(r.reader.can).every(row => !row.allowed || row === r.reader.can.changesLog)
         r.missing.orderFound == false
@@ -569,7 +574,6 @@ feature("the order page's first action, links and More are what the user may do;
         r.otherApps.every(row => row.orderFound == false && row.order == null && row.parts == null && row.unavailableText != "")
         r.readerPrint.includes("PERMISSION_DENIED")
         r.long == "20+5 10+0 cut, 25+0 10+0, 20+4 10+0 cut, 1+0 0+0"
-
     }
 })
 feature("a case's linked order opens OrderDetail here, named by its kind", {
@@ -645,6 +649,11 @@ feature("OrderDetail's and Customer360's Customer Service branches render for th
         held.output.includes("Waiting for the customer to confirm the delivery address")
         held.output.includes("Resend confirmation")
         held.output.includes("Link to case")
+        // who releases the hold in place of a button, no empty box, and nothing the agent has no right to
+        held.output.includes("releases it")
+        held.output.includes('id="ServiceResendConfirmation"') && held.output.includes('id="SalesOrderProposeChange"')
+        !["SalesOrderRelease", "SalesOrderEdit", "SalesOrderHold", "SalesOrderCancel", "SalesOrderAddLines"].some(id => held.output.includes('id="' + id))
+        !held.output.includes("Shipments · ") && !held.output.includes("Payments · ")
         // neither the order nor the customer (a person) has an address the agent reads: no View map (design-crosscut §3.32;
         // MapLinks.js placeShown)
         !held.output.includes("View map")

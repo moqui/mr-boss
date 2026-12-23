@@ -1,9 +1,9 @@
 // The payment's dialog of the sales order page (Shared/OrderDetail/Payment; OrderDialogs.js savePayment) in Sales, on orders of a rep's:
 // a payment is saved and committed before its gateway is asked, so it stays saved whatever the gateway does, or its adapter, and is not
-// made twice. The rules of payments are Mantle's SalesOrderPayments and PaymentAnswers.
+// made twice; the page then says what became of it. The rules of payments are Mantle's SalesOrderPayments and PaymentAnswers.
 // Run: ./moq test mr-boss --spec OrderPaymentDialogs
 const {users, asUser, invoke, system} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
-const {rows, paymentsOf, repOrder, open, post, cardAt} = ec.resource.script(
+const {P, rows, paymentsOf, repOrder, open, post, cardAt} = ec.resource.script(
     "component://mr-boss/test/Shared/OrderDialogsSpecLib.js"
 )
 const capture = ec.factory.getTool("MailCapture")
@@ -92,6 +92,10 @@ feature(
                 gatewayTexts: [declined, broken].map(
                     row => open("Payment", {orderId: row.orderId, paymentId: row.payments[0].paymentId}).payment.gatewayText
                 ),
+                // the page the save goes back to
+                pages: [declined, broken].map(row =>
+                    asUser(users.rep, () => system(() => invoke(P + "get#OrderPage", {appRoot: "Sales", orderId: row.orderId})))
+                ),
                 saved,
                 savedStatus: payment.statusId,
                 unnamed,
@@ -114,6 +118,13 @@ feature(
             r.declined.sends == 1
             r.declined.again.errors == ""
             r.gatewayTexts[0].includes("Declined") && r.gatewayTexts[1].startsWith("No answer yet")
+            // the page then says what became of the payment and the next step: another card, or what the gateway did
+            const [refused, unanswered] = r.pages.map(page => page.alerts.find(row => row.payment))
+            refused.key == "paymentDeclined" && refused.action == "addPayment"
+            refused.text.startsWith("Payment declined: ") && refused.text.includes("10.25")
+            refused.payment.paymentId == r.declined.payments[0].paymentId
+            r.pages[0].payments[0].gatewayText != r.pages[0].payments[0].statusText
+            unanswered.key == "paymentUnknown" && unanswered.payment.paymentId == r.broken.payments[0].paymentId
             r.broken.first.errors == ""
             r.broken.first.said.includes("Payment saved")
             r.broken.first.said.includes("the answer is not known")

@@ -44,9 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
     of, cancel), its holds, lines (a draft's edited here; a service line's acceptance), approvals, documents and emails, and
     history; each action through the Mantle purchase services.
     Customer Service (appRoot CustomerService, mounted at CustomerService/Orders/OrderDetail; crosscut §3.6 Customer Service
-    row, impl-customer-service P3; ironstone.customerservice.OrderServices.get#OrderDetail;
-    template/CustomerServiceOrderDetail.xml): a sales order of a customer the user serves, read only but for New case, Link
-    to case and Resend confirmation (the order as it is); its holds read only.
+    row; ironstone.shared.OrderPageServices.get#OrderPage; template/SalesOrderRecord.xml): a sales order of a customer the user
+    serves on the sales order page, whose dialogs are the screens in OrderDetail/: the order desk edits it while it is not
+    approved, holds and cancels it and takes a payment; who works cases opens, links and resends; others read.
     Maintenance (appRoot Maintenance, mounted at Maintenance/WorkOrders/OrderDetail; crosscut §3.6, design-maintenance §3 the
     OrderDetail mount row, impl-maintenance P10; mantle.work.MaintenanceServices.get#MaintenanceOrder;
     template/MaintenancePurchaseParts.xml): read only, a purchase order with lines of work orders the user reads, each with its work
@@ -193,12 +193,10 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="purchaseOrder" from="purchaseOrderOut?.purchaseOrder || null"/>
             <set field="recordFound" from="false"/>
         </else-if><else-if condition="appRoot == 'CustomerService'">
-            <!-- Customer Service (crosscut §3.6 Customer Service row, impl-customer-service P3): a sales order of a customer the
-                user serves -->
-            <service-call name="ironstone.customerservice.OrderServices.get#OrderDetail" in-map="{appRoot:appRoot, orderId:orderId}"
-                    out-map="serviceOrderOut" transaction="force-new" ignore-error="true"/>
+            <!-- the sales order page (OrderPageApps.js registers the app); a longer order shows the lines asked for: lines, showAll -->
+            <service-call name="ironstone.shared.OrderPageServices.get#OrderPage" out-map="orderPage" transaction="force-new" ignore-error="true"
+                    in-map="{appRoot:appRoot, orderId:orderId, lines:(lines || null), showAll:(showAll || null)}"/>
             <script>ec.message.clearErrors()</script>
-            <set field="serviceOrder" from="serviceOrderOut?.detail || null"/>
             <set field="recordFound" from="false"/>
         </else-if><else-if condition="appRoot == 'Maintenance'">
             <!-- Maintenance (impl-maintenance P10): read only, the lines of the user's work orders -->
@@ -259,9 +257,11 @@ along with this software (see the LICENSE.md file). If not, see
     ]]></script>
         </else></if>
         <!-- Purchasing P7: the order's drop-ship state for a purchasing user of its organization, in any app (an empty kind
-            for anyone else); template/PurchasingOrderDropShip.xml shows it -->
-        <service-call name="mantle.order.DropShipServices.get#OrderDropShip" in-map="{orderId:orderId}" out-map="dropShipOut"
-                transaction="force-new" ignore-error="true"/>
+            for anyone else, so the sales order page asks only for one); template/PurchasingOrderDropShip.xml shows it -->
+        <if condition="!orderPage || ['PURCHASE_ORDER_EDIT', 'PURCHASE_APPROVE', 'PURCHASE_ORDER_APPROVE'].some(permission =&gt; ec.user.hasPermission(permission))">
+            <service-call name="mantle.order.DropShipServices.get#OrderDropShip" in-map="{orderId:orderId}" out-map="dropShipOut"
+                    transaction="force-new" ignore-error="true"/>
+        </if>
         <set field="dropShip" from="dropShipOut?.dropShip || {kind: null, lines: []}"/>
     </actions>
 
@@ -270,7 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="WarehouseOrder" location="component://mr-boss/template/WarehouseOrderDetail.xml"/>
         <section-include name="ManufacturingOrder" location="component://mr-boss/template/ManufacturingSubcontractParts.xml"/>
         <section-include name="PurchasingOrder" location="component://mr-boss/template/PurchasingOrderDetail.xml"/>
-        <section-include name="CustomerServiceOrder" location="component://mr-boss/template/CustomerServiceOrderDetail.xml"/>
+        <section-include name="SalesOrderRecord" location="component://mr-boss/template/SalesOrderRecord.xml"/>
         <section-include name="CommerceOrder" location="component://mr-boss/template/CommerceOrderDetail.xml"/>
         <section-include name="MaintenanceOrder" location="component://mr-boss/template/MaintenancePurchaseParts.xml"/>
         <section-include name="SalesOrder" location="component://mr-boss/template/SalesOrderDetail.xml"/>

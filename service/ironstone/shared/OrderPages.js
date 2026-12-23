@@ -7,6 +7,8 @@
 // hemp: mr-boss:outline/OrderRecord
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const {appOf} = ec.resource.script("component://mr-boss/service/ironstone/shared/OrderPageApps.js")
+const labels = () => ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
+const appAccess = () => ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 const L = text => ec.l10n.localize(text)
 
 // a longer order shows the first lines of each part until all are asked for
@@ -94,7 +96,7 @@ function linkedOf(record, urlTo, operations) {
         "Invoices",
         (record.invoices || []).map(row => ({
             text: row.invoiceId,
-            note: firstText([row.dateText, row.totalText]),
+            note: firstText([row.dateText, row.totalText === L("Withheld") ? "" : row.totalText]),
             statusText: row.statusText,
             url: row.url || urlTo("invoice", row.invoiceId)
         }))
@@ -144,13 +146,32 @@ function linkedOf(record, urlTo, operations) {
     return kinds
 }
 
+// Where else the order opens for the user: what the other apps do with it, such as a shipment, an invoice or a refund, is done there.
+const otherApps = [
+    ["CustomerService", "Open in Customer Service", "CustomerService/Orders/OrderDetail"],
+    ["Sales", "Open in Sales", "Sales/Orders/OrderDetail"],
+    ["Warehouse", "Open in Warehouse", "Warehouse/Orders/OrderDetail"],
+    ["Accounting", "Open in Accounting", "Accounting/Records/OrderDetail"]
+]
+const elsewhereOf = (appRoot, orderId, mayOpen) =>
+    otherApps
+        .filter(([app, , path]) => app !== appRoot && mayOpen(path))
+        .map(([app, text, path]) => ({app, text: L(text), url: "/qapps/" + path + "?orderId=" + encodeURIComponent(orderId)}))
+// Whether a BOSS screen opens to the user, their screen authorizations read once for the page.
+function screenOpener() {
+    const {mayOpen, screenAuthz} = appAccess()
+    let authzRows = null
+    return path => mayOpen(path, (authzRows = authzRows || screenAuthz(Array.from(ec.user.getUserGroupIdSet() || []))))
+}
+
 // ===== lines =====
 // What became of a line, in one text.
 function stateOf(line) {
     const said = [
         ["Shipped", line.shippedText],
         ["Packed", line.packedText],
-        ["Reserved", line.shippedText || line.packedText ? "" : line.reservedText],
+        // reserved without any stock to pick is short alone
+        ["Reserved", line.shippedText || line.packedText || line.reservedText === shortOf(line) ? "" : line.reservedText],
         ["Short", shortOf(line)],
         ["Returned", line.returnedText],
         ["Cancelled", line.cancelledText]
@@ -169,7 +190,7 @@ const shortOf = line =>
         .join(" + ")
 const inFilter = {all: () => true, open: line => !!line.openText, short: line => !!shortOf(line)}
 // The parts with the lines to show: all of them up to allLinesUpTo, else the first ones of each part until all are asked for.
-function partsOf(record, filter, showAll) {
+function partsOf(record, filter = "all", showAll = false) {
     const all = record.parts.flatMap(part => part.lines)
     const counts = Object.fromEntries(lineFilters.map(key => [key, all.filter(inFilter[key]).length]))
     const cut = !showAll && counts[filter] > allLinesUpTo
@@ -178,7 +199,56 @@ function partsOf(record, filter, showAll) {
         const shown = cut ? lines.slice(0, firstLines) : lines
         return Object.assign({}, part, {lines: shown, lineCount: lines.length, hiddenCount: lines.length - shown.length})
     })
-    return {parts, lineView: Object.assign({filter, cut}, counts)}
+    return {parts, lineView: Object.assign({filter, cut, filtered: filter !== "all" || counts.all > allLinesUpTo}, counts)}
+}
+// How an action is offered: "open", "why" for one refused now for a reason of its own, else "" and nothing is drawn. The reason the
+// whole order takes no edit is said once, beside Edit.
+const offerOf = (one, orderReason) =>
+    one?.allowed ? "open" : one?.shown && one.reason && one.reason !== orderReason ? "why" : ""
+
+// ===== the parts' delivery =====
+const factRows = rows => rows.filter(row => row[2]).map(([key, label, text, url]) => ({key, label: L(label), text, url: url || null}))
+// Who the order is for and how it reaches them, a part's block of the page: the customer's facts are the first part's.
+function deliveryOf(record, part, index, count) {
+    const {order} = record
+    const customer = index
+        ? []
+        : [
+              ["customer", "Customer", order.customerName, order.customerUrl],
+              ["contact", "Contact", order.contactName],
+              ["email", "Email", [order.emailAddress, order.emailName === order.contactName ? "" : order.emailName].filter(Boolean).join(" · ")]
+          ]
+    const shipTo = part.shipTo
+    return factRows(
+        customer.concat([
+            ["phone", "Phone", part.phoneText],
+            ["shipTo", "Ship to", [shipTo?.text, shipTo?.trustText].filter(Boolean).join(" · ")],
+            ["method", "Delivery", [part.carrierName, part.methodText].filter(Boolean).join(" · ")],
+            ["facility", "Ships from", part.facilityName],
+            ["shipAfter", "Ship after", part.shipAfterText],
+            ["shipBy", "Ship by", part.shipBeforeText],
+            ["expectedShip", "Expected to ship", part.estimatedShipText],
+            ["expectedDelivery", "Expected to arrive", part.estimatedDeliveryText],
+            ["instructions", "Instructions", part.shippingInstructions],
+            ["gift", "Gift", part.isGift ? part.giftMessage || L("Yes") : ""],
+            ["split", "May ship in parts", part.maySplit === "Y" ? L("Yes") : part.maySplit === "N" ? L("No") : ""],
+            ["signature", "Signature", part.signatureText],
+            ["priority", "Priority", part.priorityText],
+            ["terms", "Payment terms", part.termText],
+            ["reference", "Customer reference", count > 1 ? part.otherPartyOrderId : ""]
+        ])
+    )
+}
+function partTitle(part, index, count) {
+    if (count === 1) return L("Customer and delivery")
+    return [
+        ec.resource.expand("Part ${number} of ${count}", "", {number: index + 1, count}),
+        // the first words of the address tell the parts apart; the whole of it is among the facts
+        part.shipTo?.text.split(", ").slice(0, 2).join(", ") || part.partName,
+        part.methodText
+    ]
+        .filter(Boolean)
+        .join(" · ")
 }
 
 // ===== header =====
@@ -245,6 +315,9 @@ function pageCan(app, record, context, urlTo) {
                 ? yes
                 : no,
         changesLog: record.history?.length ? yes : no,
+        // an order that takes the edit itself needs no proposal, and one of which nothing went is cancelled as a whole
+        proposeChange: can.edit.allowed ? no : can.proposeChange,
+        cancelRemainder: record.parts.some(part => part.lines.some(line => line.shippedText)) ? can.cancelRemainder : no,
         // ships from is one part's; with several parts each has it in its own menu
         changeFacility: record.parts.length === 1 ? record.parts[0].can.changeFacility : no
     })
@@ -255,6 +328,142 @@ function primaryOf(app, can, draft) {
     if (can.approve.shown) return "approve"
     if (app.primary !== "edit" && can[app.primary]?.allowed) return app.primary
     return can.edit.allowed ? "edit" : can.proposeChange.allowed ? "proposeChange" : ""
+}
+
+// What stands beside the first action: the edit, or for an order that takes none the proposal of a change, or "why" for an edit that is
+// refused now.
+function secondOf(can, primary) {
+    if (["edit", "proposeChange"].includes(primary)) return ""
+    return can.edit.allowed ? "edit" : can.proposeChange.allowed ? "proposeChange" : can.edit.shown ? "why" : ""
+}
+// The stages of the order for the status bar, with its words: one that is held or ended stands after the last one it reached.
+function stagesOf(order) {
+    const stages = ["OrderOpen", "OrderPlaced", "OrderApproved", "OrderCompleted"]
+    const {statusId} = order
+    if (!stages.includes(statusId)) {
+        const reached = order.approvedText ? 3 : order.placed ? 2 : 1
+        if (["OrderCancelled", "OrderRejected"].includes(statusId)) stages.splice(reached, stages.length, statusId)
+        else if (["OrderBeingChanged", "OrderRequested", "OrderProposed"].includes(statusId)) stages.splice(0, 1, statusId)
+        else stages.splice(statusId === "OrderSent" ? 3 : reached, 0, statusId)
+    }
+    return {statusIds: stages, labels: Object.assign(labels().statusLabels("salesOrder"), {[statusId]: order.statusText})}
+}
+// The record's alerts as the page draws them: each with the hold, payment and part it is about and the note of who can do something
+// about it when the reader cannot. An action stands once: at the alert it belongs to rather than at the one that
+// says the order is late, and not again where it is the page's first action.
+function alertsOf(record, primary, elsewhere) {
+    const open = record.approval.requirements.filter(row => row.state !== "approved")
+    const approver = open.length
+        ? open.map(row => [row.ruleText, row.approverText].filter(Boolean).join(": ")).join("; ")
+        : L("An order approver approves it")
+    // what another app does with the order or its payment opens there, for who has that app
+    const urlOf = (alert, payment) =>
+        alert.action === "createShipment"
+            ? elsewhere.find(row => row.app === "Warehouse")?.url
+            : ["lookup", "recordOutcome"].includes(alert.action)
+              ? payment?.url
+              : null
+    const same = (a, b) => ["action", "orderHoldReasonId", "paymentId"].every(name => (a[name] || null) === (b[name] || null))
+    return record.alerts.map(alert => {
+        const hold = record.holds.find(row => row.orderHoldReasonId === alert.orderHoldReasonId) || null
+        const repeated =
+            alert.key === "late" && record.alerts.some(row => row !== alert && row.action === alert.action && same(row, alert))
+        const payment = record.payments.find(row => row.paymentId === alert.paymentId) || null
+        const url = urlOf(alert, payment)
+        const nowhere = !url && ["createShipment", "lookup", "recordOutcome"].includes(alert.action)
+        const action = alert.action === primary || repeated || nowhere ? null : alert.action
+        const partIndex = Math.max(record.parts.findIndex(row => row.orderPartSeqId === alert.orderPartSeqId), 0)
+        return Object.assign({}, alert, {
+            action,
+            url,
+            hold,
+            part: record.parts[partIndex],
+            payment: payment || (action === "authorize" ? record.payments.find(row => row.can.authorize.allowed) : null),
+            note: alert.key === "hold" ? hold?.releaserText || "" : alert.key === "approval" && !record.can.approve.allowed ? approver : "",
+        })
+    })
+}
+// The totals to show under the lines, the kinds that come to nothing left out: the total alone for a reader without the amounts.
+function totalRows(record) {
+    const {totals} = record
+    const nothing = ec.l10n.formatCurrency(0, record.order.currencyUomId)
+    return [
+        ["Products", totals.productText],
+        ["Discounts", totals.discountText],
+        ["Shipping", totals.shippingText],
+        ["Tax", totals.taxText]
+    ]
+        .filter(([, text]) => record.amountsShown && text !== nothing)
+        .concat([["Total", record.order.totalText]])
+        .map(([label, text]) => ({label: L(label), text}))
+}
+// The payments with where each opens in Accounting, for who works them there.
+function paymentRows(record, mayOpen) {
+    const linked = record.payments.length && mayOpen("Accounting/Payments/PaymentDetail")
+    return record.payments.map(row => {
+        const {can} = row
+        const url = linked
+            ? call("ironstone.commons.PaletteServices.get#RecordLink", {
+                  recordEntityName: "mantle.account.payment.Payment",
+                  id: row.paymentId
+              }).url || null
+            : null
+        return Object.assign({}, row, {
+            url,
+            // what the gateway said, unless it is only the payment's state again
+            gatewayText: row.gatewayText === row.statusText ? "" : row.gatewayText,
+            mayAuthorize: can.authorize.allowed,
+            mayChange: can.change.allowed,
+            menu: can.change.allowed || can.authorize.allowed || !!row.gatewayHistory.length || !!url
+        })
+    })
+}
+// How many files the order has, and whether the user may add one.
+function filesOf(orderId) {
+    try {
+        const found = lib.probe("ironstone.shared.RecordFilesServices.get#RecordFiles", {
+            recordEntityName: "mantle.order.OrderHeader",
+            recordId: orderId,
+            limit: 1
+        })
+        return {count: Number(found.fileCount || 0), canUpload: !!(found.hasContent && found.canUpload)}
+    } catch (error) {
+        ec.logger.warn("The files of order " + orderId + " were not counted: " + error.message)
+        return {count: 0, canUpload: false}
+    }
+}
+// The parts as the page draws them: what each action is, the delivery's facts, and what a line's menu has.
+function pageParts(record, parts, can) {
+    const orderReason = can.edit.reason
+    const open = record.parts.flatMap(part => part.lines).filter(line => line.openText)
+    const shipped = record.parts.some(part => part.lines.some(line => line.shippedText))
+    const several = record.parts.length > 1
+    return parts.map((part, index) => {
+        const offers = Object.fromEntries(Object.entries(part.can).map(([name, one]) => [name, offerOf(one, orderReason)]))
+        const lines = part.lines.map(line => {
+            const last = !shipped && open.length === 1 && open[0].orderItemSeqId === line.orderItemSeqId
+            const propose = !can.edit.allowed && can.proposeChange.allowed && !!line.productId
+            const returned = can.return.allowed && !!line.shippedText
+            return Object.assign({}, line, {
+                propose,
+                returned,
+                mayDelete: line.can.delete.allowed,
+                mayClose: line.can.close.allowed && !line.can.delete.allowed,
+                menu: propose || returned || line.can.delete.allowed || line.can.close.allowed,
+                closeText: last
+                    ? L("Cancel what is left of this line? It is the last one with something left, so the order is cancelled.")
+                    : L("Cancel what is left of this line?")
+            })
+        })
+        return Object.assign({}, part, {
+            index,
+            offers,
+            lines,
+            title: partTitle(part, index, record.parts.length),
+            headed: several,
+            facts: deliveryOf(record, part, index, record.parts.length)
+        })
+    })
 }
 
 // ===== the page =====
@@ -270,12 +479,34 @@ function page(p) {
     const orderId = order.orderId
     const customerPartyId = order.customerPartyId
     const can = pageCan(app, record, context, urlTo)
+    const primary = primaryOf(app, can, order.draft)
     const filter = lineFilters.includes(p.lines) ? p.lines : "all"
-    const elsewhere = (url, text) => (url ? [{text: L(text), url: url + encodeURIComponent(orderId)}] : [])
-    return Object.assign({}, record, partsOf(record, filter, !!p.showAll), {
+    const {parts, lineView} = partsOf(record, filter, !!p.showAll)
+    const mayOpen = screenOpener()
+    const elsewhere = elsewhereOf(p.appRoot, orderId, mayOpen)
+    const payments = paymentRows(record, mayOpen)
+    return Object.assign({}, record, {
         can,
-        primary: primaryOf(app, can, order.draft),
+        primary,
+        second: secondOf(can, primary),
+        stages: stagesOf(order),
         facts: factsOf(record, urlTo),
+        alerts: alertsOf(Object.assign({}, record, {payments}), primary, elsewhere),
+        parts: pageParts(record, parts, can),
+        lineView,
+        addLines: offerOf(
+            record.parts.map(part => part.can.addLine).find(row => row.allowed) || record.parts[0]?.can.addLine,
+            can.edit.reason
+        ),
+        payments,
+        totalRows: totalRows(record),
+        paymentTotals: [
+            [L("Paid"), order.paidText],
+            [L("Still open"), order.unpaidText]
+        ]
+            .filter(([, text]) => text)
+            .map(([label, text]) => ({label, text})),
+        files: filesOf(orderId),
         order: Object.assign({}, order, {customerUrl: order.customerUrl || urlTo("customer", customerPartyId)}),
         shipments: record.shipments.map(row => Object.assign({}, row, {url: row.url || urlTo("shipment", row.shipmentId)})),
         linked: linkedOf(record, urlTo, operations),
@@ -284,9 +515,7 @@ function page(p) {
             newReturn: urlTo("newReturn", orderId, {customerPartyId}),
             recurring: urlTo("recurring", orderId, {_openDialog: "NewRecurrence"}),
             changes: urlTo("changes", orderId),
-            elsewhere: elsewhere(operations.serviceOrder, "Open in Customer Service").concat(
-                elsewhere(operations.accountingOrder, "Open in Accounting")
-            )
+            elsewhere
         }
     })
 }

@@ -1,0 +1,645 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The sales order page (style-guide §3.3; crosscut §3.6): the section Shared/OrderDetail includes for Customer Service, for Commerce
+    and for Sales when the order is not a quote. It draws orderPage (ironstone.shared.OrderPageServices.get#OrderPage, OrderPages.js):
+    the header with the order's facts and one first action, what stands out with who can do something about it, the items and shipments
+    beside the delivery, payments, linked records and files, and the order's conversation. An empty box is not drawn.
+    Every button is drawn from the record's can: one the user has no right to is not there, one that is refused now says why. The
+    dialogs that need a choice of values are the screens of Shared/OrderDetail; the transitions are SalesOrders.xml's, which call
+    services that check the user and the order again. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <widgets>
+        <section name="SalesOrderRecord" condition="orderPage">
+            <widgets>
+                <section name="SalesOrderMissing" condition="!orderPage.orderFound">
+                    <widgets>
+                        <container-box type="warning">
+                            <box-header title="Order not available"/>
+                            <box-body>
+                                <label type="p" text="Order ${orderId} is not available: ${orderPage.unavailableText}"/>
+                                <link url="${sharedLinks['Orders/Orders']}" text="Back to orders" link-type="anchor"/>
+                            </box-body>
+                        </container-box>
+                    </widgets>
+                </section>
+                <section name="SalesOrderFound" condition="orderPage.orderFound">
+                    <actions>
+                        <set field="so" from="orderPage.order"/>
+                        <set field="can" from="orderPage.can"/>
+                        <!-- one try of each action: a second press sends the same key -->
+                        <set field="tryKey" from="ec.user.randomString(20)"/>
+                        <set field="orderState" from="{orderId:orderId, orderRevision:so.orderRevision}"/>
+                        <set field="lineView" from="orderPage.lineView"/>
+                        <set field="viewState" from="{orderId:orderId, lines:(lineView.filter == 'all' ? null : lineView.filter), showAll:(showAll || null)}"/>
+                    </actions>
+                    <widgets>
+                        <context record-entity="mantle.order.OrderHeader" record-id="${orderId}" title="Order ${orderId} · ${so.customerName}"/>
+                        <!-- ===== the header ===== -->
+                        <section name="OrderHeader">
+                            <widgets>
+                                <container style="m-record-header">
+                                    <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
+                                        <container style="col-12 col-md m-record-title">
+                                            <container style="row items-center q-gutter-x-sm">
+                                                <label text="${ec.l10n.localize('Order')} ${orderId}" type="h5"/>
+                                                <label text="${so.orderName}" type="span" style="text-subtitle1" condition="so.orderName"/>
+                                            </container>
+                                            <link url="${so.customerUrl}" url-type="plain" text="${so.customerName}" link-type="anchor" condition="so.customerUrl"/>
+                                            <label text="${so.customerName}" type="span" condition="!so.customerUrl"/>
+                                        </container>
+                                        <container style="col-12 col-md-auto m-record-status">
+                                            <status-bar id="OrderStatusBar" status-id="${so.statusId}" status-flow-id="Default" read-only="true"
+                                                    stages="${orderPage.stages.statusIds}" labels="${orderPage.stages.labels}"/>
+                                        </container>
+                                    </container>
+                                    <!-- on a phone the actions stand above the facts -->
+                                    <container style="row reverse-wrap items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
+                                        <container style="col-12 col-md">
+                                            <container style="row items-center q-gutter-x-md">
+                                                <section-iterate name="OrderFacts" list="orderPage.facts" entry="fact">
+                                                    <widgets>
+                                                        <container style="${fact.main ? '' : 'gt-xs'}">
+                                                            <label text="${fact.label}" type="span" style="text-caption m-muted q-mr-xs"/>
+                                                            <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor"
+                                                                    target-window="_blank" condition="fact.url &amp;&amp; fact.tracking"/>
+                                                            <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor"
+                                                                    condition="fact.url &amp;&amp; !fact.tracking"/>
+                                                            <label text="${fact.text}" type="span" condition="!fact.url"/>
+                                                        </container>
+                                                    </widgets>
+                                                </section-iterate>
+                                            </container>
+                                            <container style="lt-sm">
+                                                <container-dialog id="OrderMoreFacts" button-text="More about this order" icon="sym_o_info" button-style="m-btn-flat"
+                                                        title="Order ${orderId}" width="480" condition="orderPage.facts.some(row =&gt; !row.main)">
+                                                    <container style="m-fact-grid">
+                                                        <container>
+                                                            <section-iterate name="OrderFactRows" list="orderPage.facts" entry="fact"><widgets>
+                                                                <section-include name="OrderFactRow" location="component://mr-boss/template/OrderPageParts.xml"/>
+                                                            </widgets></section-iterate>
+                                                        </container>
+                                                    </container>
+                                                </container-dialog>
+                                            </container>
+                                        </container>
+                                        <container style="col-12 col-md-auto row items-center q-gutter-xs m-record-actions">
+                                            <!-- the one first action, then the edit or the proposal of a change, and a return once something has shipped -->
+                                            <section name="OrderFirstActions">
+                                                <widgets>
+                                                    <container-dialog id="SalesOrderPlace" button-text="Place order" icon="sym_o_send" type="primary" width="600"
+                                                            title="Place order ${orderId}" condition="orderPage.primary == 'place'" disable-condition="!can.place.allowed"
+                                                            disable-message="${can.place.reason}">
+                                                        <label type="p" text="Placed as it is now, for ${so.totalText}. It then waits for approval."/>
+                                                        <!-- what stands out, said again before the order is placed -->
+                                                        <section name="OrderAlertTexts">
+                                                            <widgets>
+                                                                <section-iterate name="OrderAlertTextRows" list="orderPage.alerts" entry="alert">
+                                                                    <widgets><label type="div" text="${alert.text}" style="${alert.level == 'warning' ? 'text-warning' : ''}"/></widgets>
+                                                                </section-iterate>
+                                                            </widgets>
+                                                        </section>
+                                                        <form-single name="SalesOrderPlaceForm" transition="salesPlaceOrder" map="orderState">
+                                                            <field name="orderId"><default-field><hidden/></default-field></field>
+                                                            <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                            <field name="submitButton"><default-field title="Place order"><submit/></default-field></field>
+                                                        </form-single>
+                                                    </container-dialog>
+                                                    <container-dialog id="SalesOrderApprove" button-text="Approve" icon="sym_o_check" type="primary" width="600"
+                                                            title="Approve order ${orderId}" condition="orderPage.primary == 'approve'" disable-condition="!can.approve.allowed"
+                                                            disable-message="${can.approve.reason}">
+                                                        <label type="p" text="Approved as it is now, for ${so.totalText}. The credit check runs and may hold the order instead."/>
+                                                        <section-iterate name="OrderApprovalRules" list="orderPage.approval.requirements" entry="rule">
+                                                            <widgets>
+                                                                <label type="div" text="${rule.ruleText}: ${rule.stateText}"/>
+                                                                <label type="div" style="text-caption m-muted q-mb-sm"
+                                                                        text="${[rule.inputsText, rule.approverText, rule.decidedByName || rule.decideRefusal].filter(Boolean).join(' · ')}"/>
+                                                            </widgets>
+                                                        </section-iterate>
+                                                        <section-iterate name="OrderApprovalWarnings" list="orderPage.approval.warnings" entry="warning">
+                                                            <widgets><label type="div" text="${warning}" style="text-warning"/></widgets>
+                                                        </section-iterate>
+                                                        <form-single name="SalesOrderApproveForm" transition="salesApproveOrder"
+                                                                map="{orderId:orderId, orderRevision:so.orderRevision, operationKey:'approve-' + tryKey}">
+                                                            <field name="orderId"><default-field><hidden/></default-field></field>
+                                                            <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                            <field name="operationKey"><default-field><hidden/></default-field></field>
+                                                            <field name="submitButton"><default-field title="Approve"><submit/></default-field></field>
+                                                        </form-single>
+                                                    </container-dialog>
+                                                    <link url="${orderPage.links.newCase}" url-type="plain" text="New case" icon="sym_o_add" link-type="anchor-button" btn-type="primary"
+                                                            condition="orderPage.primary == 'newCase' &amp;&amp; orderPage.links.newCase"/>
+                                                    <container-dialog id="CommerceOrderAgain" button-text="Order again" icon="sym_o_replay" type="primary" width="600"
+                                                            title="Order again from order ${orderId}" condition="orderPage.primary == 'reorder'">
+                                                        <label type="p" text="A new open order for ${so.customerName} in ${so.storeName} with the items still available in this store at today's prices. No payment is copied and nothing is placed or charged."/>
+                                                        <form-single name="CommerceOrderAgainForm" transition="commerceReorder"
+                                                                map="{orderId:orderId, orderRevision:so.orderRevision, operationKey:'reorder-' + tryKey}">
+                                                            <field name="orderId"><default-field><hidden/></default-field></field>
+                                                            <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                            <field name="operationKey"><default-field><hidden/></default-field></field>
+                                                            <field name="submitButton"><default-field title="Make the new order"><submit/></default-field></field>
+                                                        </form-single>
+                                                    </container-dialog>
+                                                    <dynamic-dialog id="SalesOrderEdit" button-text="Edit" icon="sym_o_edit" transition="Edit" width="700" title="Edit order ${orderId}"
+                                                            type="${orderPage.primary == 'edit' ? 'primary' : 'default'}" parameter-map="{orderId:orderId}"
+                                                            condition="[orderPage.primary, orderPage.second].includes('edit')"/>
+                                                    <link url="." text="Edit" icon="sym_o_edit" condition="orderPage.second == 'why'" disable-condition="true"
+                                                            disable-message="${can.edit.reason}"/>
+                                                    <dynamic-dialog id="SalesOrderProposeChange" button-text="Propose change" icon="sym_o_edit_note" transition="ProposeChange" width="900"
+                                                            type="${orderPage.primary == 'proposeChange' ? 'primary' : 'default'}" title="Propose a change of order ${orderId}"
+                                                            parameter-map="{orderId:orderId}" condition="[orderPage.primary, orderPage.second].includes('proposeChange')"/>
+                                                    <link url="${orderPage.links.newReturn}" url-type="plain" text="Return" icon="sym_o_assignment_return" link-type="anchor-button"
+                                                            condition="can.return.allowed"/>
+                                                </widgets>
+                                            </section>
+                                            <section name="OrderMore">
+                                                <widgets>
+                                                    <button-menu text="More" icon="more_horiz">
+                                                        <dynamic-dialog id="SalesOrderProposeMore" button-text="Propose change" icon="sym_o_edit_note" transition="ProposeChange" width="900"
+                                                                title="Propose a change of order ${orderId}" parameter-map="{orderId:orderId}"
+                                                                condition="can.proposeChange.allowed &amp;&amp; ![orderPage.primary, orderPage.second].includes('proposeChange')"/>
+                                                        <container-dialog id="SalesOrderHold" button-text="Hold" icon="sym_o_pause_circle" width="600" title="Hold order ${orderId}"
+                                                                condition="can.hold.allowed">
+                                                            <form-single name="SalesOrderHoldForm" transition="salesHoldOrder"
+                                                                    map="{orderId:orderId, holdTypeEnumId:can.hold.types[0]?.value}">
+                                                                <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="holdTypeEnumId">
+                                                                    <default-field title="Hold">
+                                                                        <drop-down allow-empty="false"><list-options list="can.hold.types" key="${value}" text="${label}"/></drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="holdComment"><default-field title="Reason"><text-line size="50"/></default-field></field>
+                                                                <field name="submitButton"><default-field title="Hold"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                        <!-- the facility the order's one part ships from (the seller's default when it was made) -->
+                                                        <container-dialog id="SalesOrderFacility" button-text="Change ships from" icon="sym_o_warehouse" width="600"
+                                                                title="Change where order ${orderId} ships from" condition="can.changeFacility.allowed">
+                                                            <form-single name="SalesOrderFacilityForm" transition="salesUpdateOrderFacility"
+                                                                    map="{orderId:orderId, orderRevision:so.orderRevision, facilityId:orderPage.parts[0].facilityId}">
+                                                                <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                                <field name="facilityId">
+                                                                    <default-field title="Ships from" tooltip="A warehouse, store or plant of the seller">
+                                                                        <drop-down allow-empty="false" required-manual-select="true">
+                                                                            <dynamic-options transition="salesChoices" server-search="true" min-length="0"
+                                                                                    parameter-map="{choice:'facilities', organizationPartyId:so.organizationPartyId, selected:facilityId}"/>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                        <container-dialog id="ServiceResendConfirmation" button-text="Resend confirmation" icon="sym_o_forward_to_inbox" width="600"
+                                                                title="Resend the confirmation of order ${orderId}" condition="can.resendConfirmation.allowed">
+                                                            <form-single name="ServiceResendForm" transition="resendConfirmation"
+                                                                    map="{orderId:orderId, toAddress:(can.resendConfirmation.recipientOptions.find(row =&gt; row.value == so.emailAddress) || can.resendConfirmation.recipientOptions[0])?.value,
+                                                                        emailAccountId:can.resendConfirmation.senderOptions[0]?.value, operationKey:'resend-' + tryKey}">
+                                                                <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="operationKey"><default-field><hidden/></default-field></field>
+                                                                <field name="toAddress">
+                                                                    <default-field title="To" tooltip="An address of the customer or one of its contacts">
+                                                                        <drop-down><list-options list="can.resendConfirmation.recipientOptions" key="${value}" text="${label}"/></drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="emailAccountId">
+                                                                    <default-field title="From">
+                                                                        <drop-down><list-options list="can.resendConfirmation.senderOptions" key="${value}" text="${label}"/></drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="note"><default-field title="Message"><text-area rows="3" cols="50"/></default-field></field>
+                                                                <field name="submitButton"><default-field title="Send"><submit/></default-field></field>
+                                                            </form-single>
+                                                            <label type="p" style="text-warning" condition="!can.resendConfirmation.senderOptions.length"
+                                                                    text="You have no mail account to send from: ask your administrator for the service mailbox."/>
+                                                            <section-include name="OrderConfirmationSends" location="component://mr-boss/template/OrderPageParts.xml"/>
+                                                        </container-dialog>
+                                                        <container-dialog id="OrderConfirmationDialog" button-text="Confirmation" icon="sym_o_mail" width="600"
+                                                                title="The confirmation of order ${orderId}"
+                                                                condition="!can.resendConfirmation.allowed &amp;&amp; (orderPage.confirmation?.stored || orderPage.confirmation?.sends.length)">
+                                                            <section-include name="OrderConfirmationSends" location="component://mr-boss/template/OrderPageParts.xml"/>
+                                                        </container-dialog>
+                                                        <link url="confirmationFile" text="Stored confirmation (PDF)" icon="sym_o_picture_as_pdf" target-window="_blank"
+                                                                parameter-map="{orderId:orderId}" condition="can.storedConfirmation.allowed"/>
+                                                        <link url="salesPrintOrder" text="Print as it is now (PDF)" icon="sym_o_print" target-window="_blank"
+                                                                parameter-map="{orderId:orderId}" condition="can.print.allowed"/>
+                                                        <container-dialog id="ServiceLinkCase" button-text="Link to case" icon="sym_o_link" width="600"
+                                                                title="Put order ${orderId} on a case" condition="can.linkCase.allowed">
+                                                            <form-single name="ServiceLinkCaseForm" transition="linkOrderCase" map="{orderId:orderId}">
+                                                                <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="requestId">
+                                                                    <default-field title="Case" tooltip="The customer's open cases you see">
+                                                                        <drop-down>
+                                                                            <dynamic-options transition="serviceChoices" server-search="true" min-length="0"
+                                                                                    parameter-map="{choice:'customerCases', customerPartyId:so.customerPartyId}"/>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="submitButton"><default-field title="Link"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                        <dynamic-dialog id="SalesOrderChangesLog" button-text="Changes log" icon="sym_o_history" transition="ChangesLog" width="900"
+                                                                title="Changes of order ${orderId}" parameter-map="{orderId:orderId}" condition="can.changesLog.allowed"/>
+                                                        <link url="${orderPage.links.changes}" url-type="plain" text="Proposed changes" icon="sym_o_rule" condition="can.changeList.allowed"/>
+                                                        <link url="salesCloneOrder" link-type="hidden-form" text="Copy as a new order" icon="sym_o_content_copy"
+                                                                condition="can.clone.allowed" parameter-map="{orderId:orderId}" confirmation="Copy order ${orderId} into a new draft?"/>
+                                                        <link url="${orderPage.links.recurring}" url-type="plain" text="Make recurring" icon="sym_o_event_repeat"
+                                                                condition="can.recurring.allowed"/>
+                                                        <container-dialog id="SalesOrderCancelRemainder" button-text="Cancel what is left" icon="sym_o_block" width="600"
+                                                                title="Cancel what is left of order ${orderId}" condition="can.cancelRemainder.allowed">
+                                                            <label type="p" text="What has not shipped is cancelled; what was shipped and billed stays. With nothing shipped the whole order is cancelled. Payments stay as they are, for Accounting to void or refund."/>
+                                                            <form-single name="SalesOrderCancelRemainderForm" transition="salesCancelRemainder" map="orderState">
+                                                                <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                                <field name="submitButton"><default-field title="Cancel what is left"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                        <container-dialog id="SalesOrderCancel" button-text="Cancel order" icon="sym_o_cancel" width="600"
+                                                                title="Cancel order ${orderId}" condition="can.cancel.allowed">
+                                                            <label type="p" text="The whole order is cancelled. Payments stay as they are, for Accounting to void or refund."/>
+                                                            <form-single name="SalesOrderCancelForm" transition="salesCancelOrder" map="orderState">
+                                                                <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                                <field name="reason"><default-field title="Reason" required="true"><text-line size="50"/></default-field></field>
+                                                                <field name="submitButton"><default-field title="Cancel order"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                        <!-- the other apps the order opens in for the user, four at most (OrderPages.js otherApps) -->
+                                                        <link url="${orderPage.links.elsewhere[0]?.url}" url-type="plain" text="${orderPage.links.elsewhere[0]?.text}"
+                                                                icon="sym_o_open_in_new" condition="orderPage.links.elsewhere.length &gt; 0"/>
+                                                        <link url="${orderPage.links.elsewhere[1]?.url}" url-type="plain" text="${orderPage.links.elsewhere[1]?.text}"
+                                                                icon="sym_o_open_in_new" condition="orderPage.links.elsewhere.length &gt; 1"/>
+                                                        <link url="${orderPage.links.elsewhere[2]?.url}" url-type="plain" text="${orderPage.links.elsewhere[2]?.text}"
+                                                                icon="sym_o_open_in_new" condition="orderPage.links.elsewhere.length &gt; 2"/>
+                                                        <link url="${orderPage.links.elsewhere[3]?.url}" url-type="plain" text="${orderPage.links.elsewhere[3]?.text}"
+                                                                icon="sym_o_open_in_new" condition="orderPage.links.elsewhere.length &gt; 3"/>
+                                                    </button-menu>
+                                                </widgets>
+                                            </section>
+                                        </container>
+                                    </container>
+                                </container>
+                            </widgets>
+                        </section>
+                        <!-- ===== what stands out, a line each with its one action, or who can do something about it ===== -->
+                        <section name="OrderAlerts" condition="orderPage.alerts.length">
+                            <widgets>
+                                <container style="q-card m-container-box ${orderPage.alerts.some(row =&gt; row.level == 'warning') ? 'm-box-warning' : 'm-box-info'} q-px-md q-py-xs">
+                                    <section-iterate name="OrderAlertRows" list="orderPage.alerts" entry="alert">
+                                        <widgets>
+                                            <container style="row items-center no-wrap q-py-xs">
+                                                <container style="col">
+                                                    <label type="div" text="${alert.text}"/>
+                                                    <label type="div" text="${alert.note}" style="text-caption m-muted" condition="alert.note"/>
+                                                </container>
+                                                <container style="col-auto q-pl-sm">
+                                                    <section name="OrderAlertAction" condition="alert.action">
+                                                        <widgets>
+                                                            <container-dialog id="SalesOrderRelease" button-text="Release" icon="sym_o_play_circle" width="600"
+                                                                    title="Release the ${alert.hold?.typeText} hold of order ${orderId}" condition="alert.action == 'release'">
+                                                                <form-single name="SalesOrderReleaseForm" transition="salesReleaseHold"
+                                                                        map="{orderId:orderId, orderHoldReasonId:alert.orderHoldReasonId}">
+                                                                    <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                    <field name="orderHoldReasonId"><default-field><hidden/></default-field></field>
+                                                                    <field name="releaseComment"><default-field title="Why it is released" required="true"><text-line size="50"/></default-field></field>
+                                                                    <field name="submitButton"><default-field title="Release"><submit/></default-field></field>
+                                                                </form-single>
+                                                            </container-dialog>
+                                                            <container-dialog id="SalesOrderAddressConfirm" button-text="Confirm address" icon="sym_o_edit_location" width="600"
+                                                                    title="Confirm the carrier's correction of the address" condition="alert.action == 'confirmAddress'">
+                                                                <label type="p" text="Now: ${alert.part.shipTo?.text}"/>
+                                                                <label type="p" text="The carrier suggests: ${alert.part.shipTo?.correction?.text}"/>
+                                                                <label type="p" style="m-muted"
+                                                                        text="Confirming puts it on the order and on its shipments not yet shipped. A shipped shipment keeps the address it went to."/>
+                                                                <form-single name="SalesOrderAddressConfirmForm" transition="salesConfirmAddress"
+                                                                        map="{orderId:orderId, contactMechId:alert.part.shipTo?.correction?.contactMechId}">
+                                                                    <field name="orderId"><default-field><hidden/></default-field></field>
+                                                                    <field name="contactMechId"><default-field><hidden/></default-field></field>
+                                                                    <field name="submitButton"><default-field title="Confirm the correction"><submit/></default-field></field>
+                                                                </form-single>
+                                                            </container-dialog>
+                                                            <dynamic-dialog id="SalesOrderAlertDelivery" button-text="Add address" icon="sym_o_add_location" transition="Delivery" width="900"
+                                                                    title="Delivery of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:alert.part.orderPartSeqId}"
+                                                                    condition="alert.action == 'delivery'"/>
+                                                            <dynamic-dialog id="SalesOrderAlertPayment" button-text="${alert.action == 'addPayment' ? 'Add payment' : 'Change payment'}"
+                                                                    icon="sym_o_payments" transition="Payment" width="600" title="${alert.action == 'addPayment' ? 'Add a payment' : 'Change the payment'}"
+                                                                    parameter-map="{orderId:orderId, orderPartSeqId:(alert.orderPartSeqId || null), paymentId:(alert.action == 'addPayment' ? null : alert.payment?.paymentId)}"
+                                                                    condition="['addPayment', 'changePayment'].includes(alert.action)"/>
+                                                            <link url="salesAuthorizePayment" link-type="hidden-form" text="Authorize" icon="sym_o_credit_score"
+                                                                    condition="alert.action == 'authorize' &amp;&amp; alert.payment"
+                                                                    parameter-map="{orderId:orderId, orderRevision:so.orderRevision, paymentId:alert.payment?.paymentId, lastUpdated:alert.payment?.lastUpdated, operationKey:'authorize-' + tryKey}"
+                                                                    confirmation="Authorize ${alert.payment?.amountText} by ${alert.payment?.methodText || alert.payment?.instrumentText}?"/>
+                                                            <link url="${alert.url}" url-type="plain" link-type="anchor-button" icon="sym_o_open_in_new" condition="alert.url"
+                                                                    text="${alert.action == 'createShipment' ? 'Ship it in Warehouse' : alert.action == 'lookup' ? 'Ask the gateway' : 'Record the outcome'}"/>
+                                                        </widgets>
+                                                    </section>
+                                                </container>
+                                            </container>
+                                        </widgets>
+                                    </section-iterate>
+                                </container>
+                            </widgets>
+                        </section>
+                        <container style="m-record-body">
+                            <container style="m-record-columns">
+                                <container style="m-record-main">
+                                    <!-- ===== the items: a list for each part, with a heading when there are several, and the totals ===== -->
+                                    <section name="OrderItems">
+                                        <widgets>
+                                            <container-box>
+                                                <box-header title="Items · ${lineView.all}"/>
+                                                <box-toolbar>
+                                                    <section name="OrderLineFilter" condition="lineView.filtered">
+                                                        <widgets>
+                                                            <link url="." text="All ${lineView.all}" parameter-map="{orderId:orderId}"
+                                                                    style="${lineView.filter == 'all' ? 'text-weight-bold' : ''}"/>
+                                                            <link url="." text="Open ${lineView.open}" parameter-map="{orderId:orderId, lines:'open'}"
+                                                                    style="${lineView.filter == 'open' ? 'text-weight-bold' : ''}"/>
+                                                            <link url="." text="Short ${lineView.short}" parameter-map="{orderId:orderId, lines:'short'}"
+                                                                    style="${lineView.filter == 'short' ? 'text-weight-bold' : ''}"/>
+                                                        </widgets>
+                                                    </section>
+                                                    <dynamic-dialog id="SalesOrderAddLines" button-text="Add lines" icon="sym_o_add" transition="AddLines" width="900"
+                                                            title="Add lines to order ${orderId}" parameter-map="viewState" condition="orderPage.addLines == 'open'"/>
+                                                    <link url="." text="Add lines" icon="sym_o_add" condition="orderPage.addLines == 'why'" disable-condition="true"
+                                                            disable-message="${orderPage.parts[0].can.addLine.reason}"/>
+                                                </box-toolbar>
+                                                <box-body-nopad>
+                                                    <section-iterate name="OrderPartItems" list="orderPage.parts" entry="part">
+                                                        <widgets>
+                                                            <section name="OrderPartHeading" condition="part.headed">
+                                                                <widgets>
+                                                                    <container style="row items-center q-px-sm q-pt-sm">
+                                                                        <label text="${part.title}" type="span" style="col text-weight-medium"/>
+                                                                        <label text="${part.statusText} · ${part.totals.grandText}" type="span" style="m-muted"/>
+                                                                    </container>
+                                                                </widgets>
+                                                            </section>
+                                                            <section name="OrderPartLines" condition="part.lines.length">
+                                                                <widgets>
+                                                                    <form-list name="OrderPageLines" list="part.lines" skip-form="true" paginate="false">
+                                                                        <field name="description">
+                                                                            <default-field title="Item">
+                                                                                <dynamic-dialog id="OrderLine" button-text="${description}" icon="sym_o_edit_note" transition="Line" width="900"
+                                                                                        title="Line ${orderItemSeqId} of order ${orderId}"
+                                                                                        parameter-map="Object.assign({orderItemSeqId:orderItemSeqId}, viewState)"/>
+                                                                                <label type="div" style="text-caption m-muted q-pl-xs" text="${[productId, requiredText ? ec.l10n.localize('required by') + ' ' + requiredText : ''].filter(Boolean).join(' · ')}"
+                                                                                        condition="productId || requiredText"/>
+                                                                            </default-field>
+                                                                        </field>
+                                                                        <field name="quantityText" align="right"><default-field title="Quantity"><display text="${[quantityText, uomText].filter(Boolean).join(' ')}"/></default-field></field>
+                                                                        <field name="unitText" align="right"><default-field title="Price"><display/></default-field></field>
+                                                                        <field name="totalText" align="right"><default-field title="Amount"><display/></default-field></field>
+                                                                        <field name="stateText"><default-field title="State"><display/></default-field></field>
+                                                                        <field name="lineMenu" align="right">
+                                                                            <default-field title="">
+                                                                                <button-menu text="" icon="more_vert" tooltip="Actions on line ${orderItemSeqId}" condition="menu">
+                                                                                    <dynamic-dialog id="OrderLineChange" button-text="Propose change" icon="sym_o_edit_note" transition="ProposeChange"
+                                                                                            width="900" title="Propose a change of line ${orderItemSeqId}" condition="propose"
+                                                                                            parameter-map="{orderId:orderId, orderPartSeqId:orderPartSeqId, orderItemSeqId:orderItemSeqId}"/>
+                                                                                    <link url="${orderPage.links.newReturn}" url-type="plain" text="Return" icon="sym_o_assignment_return"
+                                                                                            condition="returned"/>
+                                                                                    <link url="salesDeleteOrderLine" link-type="hidden-form" text="Remove" icon="sym_o_delete" btn-type="danger"
+                                                                                            condition="mayDelete" confirmation="Remove ${description} from the order?"
+                                                                                            parameter-map="Object.assign({orderRevision:so.orderRevision, orderItemSeqId:orderItemSeqId}, viewState)"/>
+                                                                                    <link url="salesCloseOrderLine" link-type="hidden-form" text="Cancel what is left" icon="sym_o_block" btn-type="danger"
+                                                                                            condition="mayClose" confirmation="${description}: ${closeText}"
+                                                                                            parameter-map="Object.assign({orderRevision:so.orderRevision, orderItemSeqId:orderItemSeqId}, viewState)"/>
+                                                                                </button-menu>
+                                                                            </default-field>
+                                                                        </field>
+                                                                        <columns type="mobile">
+                                                                            <column><field-ref name="description"/><field-ref name="stateText"/></column>
+                                                                            <column><field-ref name="quantityText"/><field-ref name="totalText"/><field-ref name="lineMenu"/></column>
+                                                                        </columns>
+                                                                    </form-list>
+                                                                </widgets>
+                                                            </section>
+                                                            <link url="." text="Show all ${part.lineCount}" parameter-map="Object.assign({}, viewState, {showAll:'true'})"
+                                                                    condition="part.hiddenCount"/>
+                                                        </widgets>
+                                                    </section-iterate>
+                                                    <label type="p" style="m-muted q-pa-sm q-mb-none" condition="!lineView[lineView.filter]"
+                                                            text="${lineView.filter == 'all' ? 'No items yet.' : lineView.filter == 'open' ? 'Nothing is open.' : 'Nothing is short.'}"/>
+                                                    <container style="row justify-end q-pa-sm">
+                                                        <container style="col-12 col-sm-6 col-md-4">
+                                                            <section-iterate name="OrderTotals" list="orderPage.totalRows" entry="total">
+                                                                <widgets>
+                                                                    <container style="row justify-between ${total_index == orderPage.totalRows.length - 1 ? 'text-weight-medium' : ''}">
+                                                                        <label text="${total.label}" type="span"/>
+                                                                        <label text="${total.text}" type="span"/>
+                                                                    </container>
+                                                                </widgets>
+                                                            </section-iterate>
+                                                            <section-iterate name="OrderPromoCodes" list="orderPage.promoCodes" entry="promo">
+                                                                <widgets>
+                                                                    <container style="row items-center justify-between">
+                                                                        <label text="Promo code ${promo.promoCode}" type="span" style="m-muted"/>
+                                                                        <link url="salesPromoCode" link-type="hidden-form-link" text="Remove" confirmation="Take promo code ${promo.promoCode} off the order?"
+                                                                                parameter-map="{orderId:orderId, orderRevision:so.orderRevision, promoCodeId:promo.promoCodeId}"
+                                                                                condition="can.promoCode.allowed"/>
+                                                                    </container>
+                                                                </widgets>
+                                                            </section-iterate>
+                                                        </container>
+                                                    </container>
+                                                </box-body-nopad>
+                                            </container-box>
+                                        </widgets>
+                                    </section>
+                                    <section name="OrderShipments" condition="orderPage.shipments.length">
+                                        <widgets>
+                                            <container-box>
+                                                <box-header title="Shipments · ${orderPage.shipments.length}"/>
+                                                <box-body-nopad>
+                                                    <form-list name="OrderPageShipments" list="orderPage.shipments" skip-form="true" paginate="false">
+                                                        <field name="shipmentId">
+                                                            <default-field title="Shipment">
+                                                                <link url="${url}" url-type="plain" text="${shipmentId}" link-type="anchor" condition="url"/>
+                                                                <label text="${shipmentId}" type="span" condition="!url"/>
+                                                            </default-field>
+                                                        </field>
+                                                        <field name="statusText"><default-field title="State"><display/></default-field></field>
+                                                        <field name="quantityText" align="right"><default-field title="Quantity"><display/></default-field></field>
+                                                        <field name="shipText"><default-field title="Ships"><display/></default-field></field>
+                                                        <field name="arrivalText"><default-field title="Expected"><display/></default-field></field>
+                                                        <field name="trackingText">
+                                                            <default-field title="Tracking">
+                                                                <link url="${trackingUrl}" url-type="plain" text="${trackingText}" link-type="anchor" target-window="_blank"
+                                                                        condition="trackingUrl"/>
+                                                                <label text="${trackingText}" type="span" condition="!trackingUrl"/>
+                                                            </default-field>
+                                                        </field>
+                                                        <columns type="mobile">
+                                                            <column><field-ref name="shipmentId"/><field-ref name="trackingText"/></column>
+                                                            <column><field-ref name="statusText"/><field-ref name="arrivalText"/></column>
+                                                        </columns>
+                                                    </form-list>
+                                                </box-body-nopad>
+                                            </container-box>
+                                        </widgets>
+                                    </section>
+                                </container>
+                                <container style="m-record-side">
+                                    <!-- ===== beside the items: a block for each part, closed after the first ===== -->
+                                    <section name="OrderDelivery">
+                                        <widgets>
+                                            <section-iterate name="OrderDeliveryParts" list="orderPage.parts" entry="part">
+                                                <widgets>
+                                                    <container-box condition="!part.index">
+                                                        <box-header title="${part.title}"/>
+                                                        <box-toolbar><section-include name="OrderPartActions" location="component://mr-boss/template/OrderPageParts.xml"/></box-toolbar>
+                                                        <box-body><section-include name="OrderPartFacts" location="component://mr-boss/template/OrderPageParts.xml"/></box-body>
+                                                    </container-box>
+                                                    <container-box initial="closed" condition="part.index">
+                                                        <box-header title="${part.title}"/>
+                                                        <box-toolbar><section-include name="OrderPartActions" location="component://mr-boss/template/OrderPageParts.xml"/></box-toolbar>
+                                                        <box-body><section-include name="OrderPartFacts" location="component://mr-boss/template/OrderPageParts.xml"/></box-body>
+                                                    </container-box>
+                                                </widgets>
+                                            </section-iterate>
+                                        </widgets>
+                                    </section>
+                                    <section name="OrderPayments" condition="orderPage.payments.length">
+                                        <widgets>
+                                            <container-box>
+                                                <box-header title="Payments · ${orderPage.payments.length}"/>
+                                                <box-toolbar>
+                                                    <dynamic-dialog id="SalesOrderAddPayment" button-text="Add" icon="sym_o_add" transition="Payment" width="600" title="Add a payment"
+                                                            parameter-map="{orderId:orderId}" condition="can.addPayment.allowed"/>
+                                                </box-toolbar>
+                                                <box-body-nopad>
+                                                    <form-list name="OrderPagePayments" list="orderPage.payments" skip-form="true" paginate="false">
+                                                        <field name="methodText">
+                                                            <default-field title="Payment">
+                                                                <label text="${methodText || instrumentText}" type="div"/>
+                                                                <label text="${[statusText, gatewayText, shared ? ec.l10n.localize('also pays other orders') : ''].filter(Boolean).join(' · ')}"
+                                                                        type="div" style="text-caption m-muted"/>
+                                                            </default-field>
+                                                        </field>
+                                                        <field name="amountText" align="right"><default-field title="Amount"><display/></default-field></field>
+                                                        <field name="paymentMenu" align="right">
+                                                            <default-field title="">
+                                                                <button-menu text="" icon="more_vert" tooltip="Actions on payment ${paymentId}" condition="menu">
+                                                                    <link url="salesAuthorizePayment" link-type="hidden-form" text="Authorize" icon="sym_o_credit_score"
+                                                                            condition="mayAuthorize"
+                                                                            parameter-map="{orderId:orderId, orderRevision:so.orderRevision, paymentId:paymentId, lastUpdated:lastUpdated, operationKey:'authorize-' + tryKey}"
+                                                                            confirmation="Authorize ${amountText} by ${methodText || instrumentText}?"/>
+                                                                    <dynamic-dialog id="OrderPaymentChange" button-text="Change" icon="sym_o_edit" transition="Payment" width="600"
+                                                                            title="Change the payment" parameter-map="{orderId:orderId, paymentId:paymentId}" condition="mayChange"/>
+                                                                    <container-dialog id="OrderPaymentHistory" button-text="Gateway history" icon="sym_o_history" width="600"
+                                                                            title="What the gateway said of payment ${paymentId}" condition="gatewayHistory.length">
+                                                                        <section-iterate name="OrderPaymentAnswers" list="gatewayHistory" entry="answer">
+                                                                            <widgets>
+                                                                                <label type="div" text="${[answer.dateText, answer.operationText, answer.amountText, answer.resultText].filter(Boolean).join(' · ')}"/>
+                                                                                <label type="div" style="text-caption m-muted q-mb-sm"
+                                                                                        text="${[answer.message, answer.referenceNum, answer.approvalCode].filter(Boolean).join(' · ')}"/>
+                                                                            </widgets>
+                                                                        </section-iterate>
+                                                                    </container-dialog>
+                                                                    <link url="${url}" url-type="plain" text="Open in Accounting" icon="sym_o_open_in_new" condition="url"/>
+                                                                </button-menu>
+                                                            </default-field>
+                                                        </field>
+                                                        <columns type="mobile">
+                                                            <column><field-ref name="methodText"/></column>
+                                                            <column><field-ref name="amountText"/><field-ref name="paymentMenu"/></column>
+                                                        </columns>
+                                                    </form-list>
+                                                    <section-iterate name="OrderPaymentTotals" list="orderPage.paymentTotals" entry="total">
+                                                        <widgets>
+                                                            <container style="row justify-between q-px-sm q-py-xs">
+                                                                <label text="${total.label}" type="span"/>
+                                                                <label text="${total.text}" type="span" style="text-weight-medium"/>
+                                                            </container>
+                                                        </widgets>
+                                                    </section-iterate>
+                                                </box-body-nopad>
+                                            </container-box>
+                                        </widgets>
+                                    </section>
+                                    <section name="OrderLinked" condition="orderPage.linked.length">
+                                        <widgets>
+                                            <container-box>
+                                                <box-header title="Linked records"/>
+                                                <box-body-nopad>
+                                                    <section-iterate name="OrderLinkedKinds" list="orderPage.linked" entry="kind">
+                                                        <widgets>
+                                                            <label type="div" text="${kind.title} · ${kind.total}" style="text-weight-medium q-px-sm q-pt-sm"/>
+                                                            <form-list name="OrderLinkedRows" list="kind.rows" skip-form="true" skip-header="true" paginate="false">
+                                                                <field name="text">
+                                                                    <default-field title="Record">
+                                                                        <link url="${url}" url-type="plain" text="${text}" link-type="anchor" condition="url"/>
+                                                                        <label text="${text}" type="span" condition="!url"/>
+                                                                        <label text="${note}" type="div" style="text-caption m-muted" condition="note"/>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="statusText" align="right"><default-field title="State"><display/></default-field></field>
+                                                            </form-list>
+                                                            <container-dialog id="OrderLinkedAll" button-text="All ${kind.total}" icon="sym_o_list" button-style="m-btn-flat" width="700"
+                                                                    title="${kind.title} of order ${orderId}" condition="kind.total &gt; kind.rows.length">
+                                                                <form-list name="OrderLinkedAllRows" list="kind.all" skip-form="true" paginate="false">
+                                                                    <field name="text">
+                                                                        <default-field title="Record">
+                                                                            <link url="${url}" url-type="plain" text="${text}" link-type="anchor" condition="url"/>
+                                                                            <label text="${text}" type="span" condition="!url"/>
+                                                                        </default-field>
+                                                                    </field>
+                                                                    <field name="note"><default-field title="About"><display/></default-field></field>
+                                                                    <field name="statusText"><default-field title="State"><display/></default-field></field>
+                                                                </form-list>
+                                                            </container-dialog>
+                                                        </widgets>
+                                                    </section-iterate>
+                                                </box-body-nopad>
+                                            </container-box>
+                                        </widgets>
+                                    </section>
+                                    <record-files id="OrderFiles" record-entity="mantle.order.OrderHeader" record-id="${orderId}"
+                                            condition="orderPage.files.count"/>
+                                </container>
+                                <container style="m-record-last">
+                                    <!-- what is not there yet and may be added, in place of an empty box each -->
+                                    <section name="OrderAdds" condition="(can.addPayment.allowed &amp;&amp; !orderPage.payments.length) || can.promoCode.allowed || (orderPage.files.canUpload &amp;&amp; !orderPage.files.count)">
+                                        <widgets>
+                                            <container style="row items-center q-gutter-xs q-mt-xs">
+                                                <dynamic-dialog id="SalesOrderFirstPayment" button-text="Payment" icon="sym_o_add" transition="Payment" width="600" title="Add a payment"
+                                                        parameter-map="{orderId:orderId}" condition="can.addPayment.allowed &amp;&amp; !orderPage.payments.length"/>
+                                                <container-dialog id="SalesOrderPromoCode" button-text="Promo code" icon="sym_o_add" width="600" title="Add a promo code"
+                                                        condition="can.promoCode.allowed">
+                                                    <form-single name="SalesOrderPromoCodeForm" transition="salesPromoCode" map="orderState" focus-field="promoCode">
+                                                        <field name="orderId"><default-field><hidden/></default-field></field>
+                                                        <field name="orderRevision"><default-field><hidden/></default-field></field>
+                                                        <field name="promoCode"><default-field title="Promo code"><text-line size="20"/></default-field></field>
+                                                        <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
+                                                    </form-single>
+                                                </container-dialog>
+                                                <container-dialog id="SalesOrderFile" button-text="File" icon="sym_o_add" width="700" title="Files of order ${orderId}"
+                                                        condition="orderPage.files.canUpload &amp;&amp; !orderPage.files.count">
+                                                    <record-files id="OrderFirstFile" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
+                                                </container-dialog>
+                                            </container>
+                                        </widgets>
+                                    </section>
+                                    <chatter id="OrderChatter" record-entity="mantle.order.OrderHeader" record-id="${orderId}"/>
+                                </container>
+                            </container>
+                        </container>
+                    </widgets>
+                </section>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

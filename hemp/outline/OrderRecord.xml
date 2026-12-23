@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/AccountingRecords.xml"/>
     <link type="code" file="template/AccountingCollections.xml"/>
     <link type="code" file="template/PurchasingOrderDetail.xml"/>
+    <link type="code" file="template/SalesOrderRecord.xml"/>
     <link type="code" file="template/SalesOrderDetail.xml"/>
     <link type="code" file="template/WarehouseOrderDetail.xml"/>
     <link type="code" file="template/CustomerServiceOrderDetail.xml"/>
