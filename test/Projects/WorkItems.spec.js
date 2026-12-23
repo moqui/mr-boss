@@ -346,17 +346,22 @@ feature("the bulk changes take each selected item on its own: one Joe may not ch
         const labelled = post("WorkItems/List/bulkAction", { bulk: "label", selectedIds: `${made.quick},IRON-10`, value: "BOSS_DEMO_LBL_DOCS", keep: keep() })
         const unlabelled = post("WorkItems/List/bulkAction", { bulk: "unlabel", selectedIds: "IRON-10", value: "BOSS_DEMO_LBL_DOCS", keep: keep() })
         const joePriority = as("joe.developer", () => post("WorkItems/List/bulkAction", { bulk: "priority", selectedIds: `${made.quick},HIRE-1`, value: "7", keep: keep() }))
-        // a parent chosen before its sub-item: the sub-item goes first
-        const [parent, child] = sys(() => { const top = call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST Parent" }).workEffortId
-            return [top, call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST Part", parentWorkEffortId: top }).workEffortId] })
+        // a parent chosen before its sub-item: the sub-item goes first; Bob, who has both, gets one notice of them
+        const make = (more) => call("mantle.work.TaskServices.create#Task", Object.assign({ rootWorkEffortId: "IRON", assignToPartyId: "ORG_ZIZI_BD" }, more)).workEffortId
+        const [parent, child] = sys(() => { const top = make({ workEffortName: "BOSS_TEST Parent" }); return [top, make({ workEffortName: "BOSS_TEST Part", parentWorkEffortId: top })] })
         const cancelled = post("WorkItems/List/bulkAction", { bulk: "status", selectedIds: `${parent},${child}`, value: "WeCancelled", keep: keep() })
-        return { labelled, unlabelled, joePriority, cancelled, both: [parent, child].map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id }).statusId), quick: one("mantle.work.effort.WorkEffort", { workEffortId: made.quick }),
+        assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
+        const notices = all("moqui.security.user.NotificationMessage", { topic: "WorkItemChanged" }).map((row) => Object.assign(JSON.parse(row.messageJson), { title: row.titleText }))
+            .filter((row) => JSON.stringify(row).includes("BOSS_TEST Part"))
+        return { notices, labelled, unlabelled, joePriority, cancelled, both: [parent, child].map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id }).statusId), quick: one("mantle.work.effort.WorkEffort", { workEffortId: made.quick }),
             hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }),
             quickLabels: all("mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: made.quick }).map((row) => row.workEffortCategoryId),
             tenLabels: all("mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: "IRON-10" }).map((row) => row.workEffortCategoryId) }
     },
     allowMessageErrors: true,
-    then({ labelled, unlabelled, joePriority, cancelled, both, quick, hire, quickLabels, tenLabels }) {
+    then({ notices, labelled, unlabelled, joePriority, cancelled, both, quick, hire, quickLabels, tenLabels }) {
+        notices.map((row) => [row.itemCount, row.itemList.map((item) => item.workEffortName).join()]) == [[2, "BOSS_TEST Part,BOSS_TEST Parent"]]
+        notices[0].title.startsWith("John Doe changed 2 work items: ")
         labelled.errors == ""
         unlabelled.errors == ""
         quickLabels == ["BOSS_DEMO_LBL_DOCS"]

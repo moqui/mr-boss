@@ -1075,34 +1075,49 @@ their entities; title, description, type, priority, visibility, start, due and p
 changes of one user in one session within two seconds of each other are one. Each reader's entries leave out the items,
 projects and plan items that reader may not see, and a change that names nothing else is not shown.
 
-**Saving an edit.** `ironstone.projects.WorkItemServices.update#WorkItem` saves the fields, logged time and a note of the Edit
-form in one transaction, each through the service that saves it alone, and refuses the whole when one is refused. The form
-sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone stays as it is now, and one that
-someone else changed meanwhile comes back in `conflictList` with its value, who changed it and when, and nothing is saved.
+**What a user may open.** The closing rules' messages, the history, the notices and a save's conflicts name another work
+item only to a user who may open it. That is asked in the user's own scope, under the screens that open work items
+(`RecordReaders.js`, `WorkItems.js` `openable`), never under the grants of the screen the user is on: My Account, a
+public tracker and the REST API show or change records by grants of their own. The screens are the rows of
+`mantle.record.RecordLinkScreen`, which each component with such an app loads (Projects and Commons here, Task in
+mr-marble); a user who holds none of them is told no names.
 
-**Closing.** An item is completed only with no open sub-item and no open blocker, and cancelled only with no open sub-item: a
-blocker is no reason to keep what will not be done. The message names the open items the user may see and counts the others.
-The `WorkItemClosing` rule on WorkEffort refuses it whatever makes the change, and `set#TaskStatus`, which the page, the
-board, bulk edit, agents, commits and calendars call, asks first (`WorkClosing.js`); import and bulk edit take an item's
-sub-items and blockers before it. Completing an item completes its open duplicates with its resolution, one that has open
-work of its own or that the user may not change left open. Tasks and project items only: production, shipments, warehouse
-work, managed maintenance and People's checklists have status services of their own.
+**Saving an edit.** `ironstone.projects.WorkItemServices.update#WorkItem` saves the fields, logged time and a note of
+the Edit form in one transaction, each through the service that saves it alone, and refuses the whole when one is
+refused. The form sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone stays as it is
+now, and one that someone else changed meanwhile comes back in `conflictList` with its value, who changed it and when,
+and nothing is saved.
+
+**Closing.** An item is completed only with no open sub-item and no open blocker, and cancelled only with no open
+sub-item: a blocker is no reason to keep what will not be done. The message names the open items the user may open and
+counts the others; someone outside the organization (a client contact, an account of a public tracker) is told only that
+other work is open. The `WorkItemClosing` rule on WorkEffort refuses it whatever makes the change, and `set#TaskStatus`,
+which the page, the board, bulk edit, agents, commits and calendars call, asks first (`WorkClosing.js`); import and bulk
+edit take an item's sub-items and blockers before it. Completing an item completes its open duplicates with its
+resolution, by the update every completion makes, so their own rules run. One that has open work of its own, that
+repeats (completing it would make the next one) or that the user may not change stays open, and the message says so to
+who may open it. A completion with no user (a commit read by a job) completes the duplicates of the item's own project.
+Tasks and project items only: production, shipments, warehouse work, managed maintenance and People's checklists have
+status services of their own.
 
 **Notices of changes.** A save of an item someone else made tells the item's followers whose follow has changes on, its
-assignees and its reporter, on the topic `WorkItemChanged`: one notice a save, after it is committed, with the changes that
-reader may see. A user's own follow decides for them, so an assignee who follows the item with changes off is not told. One
-the save assigns is told by `WorkItemAssigned` alone, and a user who may not open the item is told nothing. A new item, and
-logged time, tell no one. Who may open the item is asked under the screens of the conf attribute `mantle@work-item-screens`
-(`WorkNotices.js`, `RecordReaders.js`).
+assignees and its reporter, on the topic `WorkItemChanged`: one notice a save, after it is committed, with the changes
+that reader may see, and one for a whole bulk change, import, or sprint or release completed (`WorkNotices.js`
+`together`), with the number of items and the first five. A user's own follow decides for them, so an assignee who
+follows the item with changes off is not told. One the save assigns is told by `WorkItemAssigned` alone, and a user who
+may not open the item is told nothing. A new item, and logged time, tell no one. A change with no user (a mirror's
+commit) is told with no author. Who may open the item is asked under the screens that open work items and, for the staff
+on the item, those the change was made in.
 
-**Private notes.** A note of an item may be private: `RECORD_NOTE_PRIVATE_VIEW` reads them, `RECORD_NOTE_PRIVATE_ADD` writes
-them, the project managers hold both, a client contact never does, and an author always reads their own. Everyone else is not
-told that one exists. So a private note is kept apart instead of being left out by each reader: a `CommunicationEvent` with
-the audience `RecPrivate` that names its item itself (`noteWorkEffortId`), with no link row and no party, which the finds by
-link and by party (timelines, counts, search documents, activity, exports, clones, client views) do not meet; the filter
-`MANTLE_PRIVATE_NOTE` keeps it from every find with authorization on, and a reader by id answers it as missing.
-`PrivateNotes.js` alone writes and reads them, for the item's own conversation; a reply is private as its parent is, and a
-notice goes to those followers and people mentioned who may read it, the others told nothing. Work items only.
+**Private notes.** A note of an item may be private: `RECORD_NOTE_PRIVATE_VIEW` reads them, `RECORD_NOTE_PRIVATE_ADD`
+writes them, the project managers hold both, and an author always reads their own. A client contact reads none, not even
+one they wrote before they became one. Everyone else is not told that one exists. So a private note is kept apart
+instead of being left out by each reader: a `CommunicationEvent` with the audience `RecPrivate` that names its item
+itself (`noteWorkEffortId`), with no link row and no party, which the finds by link and by party (timelines, counts,
+search documents, activity, exports, clones, client views) do not meet; the filter `MANTLE_PRIVATE_NOTE` keeps it from
+every find with authorization on, and a reader by id answers it as missing. `PrivateNotes.js` alone writes and reads
+them, for the item's own conversation; a reply is private as its parent is, and a notice goes to those followers and
+people mentioned who may read it, the others told nothing. Work items only.
 
 **Per-app context (Task / work item).**
 
@@ -2713,7 +2728,7 @@ record is read through a service that checks the repository's rights (R21).
 
 | Need | Kind | Proposed as | Used by | Stub spec |
 | --- | --- | --- | --- | --- |
-| Notification topics | seed data | `WorkItemAssigned` (Notifications inbox), `WorkItemChanged` (a save of an item I follow, am assigned or reported; Updates), `MergeRequestReview` (review requested), `MergeRequestUpdate` (new commits, approvals, comments, merged; Updates), `CommitStatusFailed` (the head's author and the merge request's), `TimesheetApproval` (approval), `TimesheetReturned`, `TimesheetApproved` (Updates; added in P6a), `TimesheetMissing` (reminder), `AllocationRequest` (approval), `AllocationDecision`, `MilestoneApproval` (approval), `ProjectStatusUpdate` (Updates), `RequestTriage` (a new request in a project I triage), `RequestUpdate` (a request moved by its work, to its followers; Updates; added in P5), `ReleasePublished` (Updates); each with title and link templates into Projects' screens | the screens above, the tray | design-drawers-commons §19 "Notification fields and approvals" |
+| Notification topics | seed data | `WorkItemAssigned` (Notifications inbox), `WorkItemChanged` (a save of an item I follow, am assigned or reported, or a bulk change with some of them; Updates), `MergeRequestReview` (review requested), `MergeRequestUpdate` (new commits, approvals, comments, merged; Updates), `CommitStatusFailed` (the head's author and the merge request's), `TimesheetApproval` (approval), `TimesheetReturned`, `TimesheetApproved` (Updates; added in P6a), `TimesheetMissing` (reminder), `AllocationRequest` (approval), `AllocationDecision`, `MilestoneApproval` (approval), `ProjectStatusUpdate` (Updates), `RequestTriage` (a new request in a project I triage), `RequestUpdate` (a request moved by its work, to its followers; Updates; added in P5), `ReleasePublished` (Updates); each with title and link templates into Projects' screens | the screens above, the tray | design-drawers-commons §19 "Notification fields and approvals" |
 | Search documents | seed data | `MantleTask` gains sprint, release, component and labels; `MantleProject` and `MantleRequest` link to Projects' screens; the `MantleTask` and `MantleRequest` topics' links (seeded by mr-marble with `/vapps/my/…`) map to Projects for its users | WorkItems search, palette | |
 
 ## 16. Decided

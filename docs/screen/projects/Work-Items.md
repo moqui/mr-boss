@@ -27,8 +27,9 @@ items to In Review when opened and to Complete when merged, and a commit with a 
 An item is not completed while a sub-item is open or an item it is blocked by is, and not cancelled while a sub-item is
 open: the message names them, and only counts those you may not see. This holds wherever the status is changed. A bulk
 change takes the selected sub-items and blockers first, so a parent and its sub-items can be completed together.
-Completing an item completes its duplicates with the same resolution; one that may not be completed, or that you may not
-change, stays open and is named.
+Completing an item completes its duplicates with the same resolution; one that may not be completed, that repeats, or
+that you may not change stays open, and the message says which and why. A client contact, or someone in a public issue
+tracker, is told only that other work is still open.
 
 Settings › Workflows (managers) shows each flow with the projects using it, its moves (**Add or rename a move**,
 **Remove**) and the work statuses with their sequence and color.
@@ -89,17 +90,19 @@ description line by line. A linked item, a parent or a project that you may not 
 sees only the status changes.
 
 Those who follow the item, its assignees and its reporter are told of a save made by someone else, in one notice that
-lists its changes. **Follow** in the conversation chooses what you hear of (messages, notes, activities, changes);
-turning **changes** off there stops these notices for an item you are assigned to or reported too. The topic **Work Item
-Changed** in **Notification settings** says how they reach you.
+lists its changes. A bulk change or an import gives one notice for all its items, with their number and the first five.
+**Follow** in the conversation chooses what you hear of (messages, notes, activities, changes); turning **changes** off
+there stops these notices for an item you are assigned to or reported too. The topic **Work Item Changed** in
+**Notification settings** says how they reach you.
 
 ### Private notes
 
 **Log note** has a **Private** box for those who may write private notes, by default the project managers and
 administrators. A private note is read by its author and by those who may read private notes, on the item's conversation
 alone, where it is named **Private note** with a lock. A reply to one is private too. To anyone else, a client contact
-included, it is not there: not in the conversation or its counts, in search, in the project's activity, in exports, nor in a
-notice. Someone mentioned in one who may not read it is told nothing, and the message after **Log** says so.
+included, it is not there: not in the conversation or its counts, in search, in the project's activity, in exports, nor
+in a notice, even if they wrote it before they became a client contact. Someone mentioned in one who may not read it is
+told nothing, and the message after **Log** says so.
 
 Its author changes it; its author, or an administrator who may read it, deletes it, and the replies stay. It holds no files,
 and it goes with the item when that is deleted. The two rights are **Record Note Private View** and **Record Note Private

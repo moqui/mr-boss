@@ -780,37 +780,40 @@ along with this software (see the LICENSE.md file). If not, see
                         .requireNewTransaction(true).call()
                 return ec.message.hasError() ? ec.message.getErrorsString() : null
             }
-            for (const id of ids) {
-                ec.message.pushErrors()
-                let reason = null
-                try {
-                    const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check'}).call() || {}
-                    if (!access.visible) reason = ec.l10n.localize('not available')
-                    else if (!access.canUpdate) reason = ec.l10n.localize('you may not change it')
-                    else if (action === 'complete' && ['WeComplete', 'WeClosed'].includes(access.workEffort.statusId)) reason = null
-                    else if (action === 'moveToProject' && (reason = leaveRefusal(access.workEffort))) { /* stays in its project */ }
-                    else {
-                        let call
-                        if (action === 'complete') call = ['ironstone.commons.TaskServices.set#TaskStatus', {workEffortId: id, toStatusId: 'WeComplete'}]
-                        else if (action === 'reassign') call = ['ironstone.commons.TaskServices.reassign#Task', {workEffortId: id, assignToPartyId: assignToPartyId}]
-                        else if (action === 'setDue') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'due', value: dueDate || ''}]
-                        else if (action === 'setPriority') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'priority', value: priority}]
-                        else call = ['mantle.work.TaskServices.update#Task', {workEffortId: id, rootWorkEffortId: rootWorkEffortId || null}]
-                        ec.service.sync().name(call[0]).parameters(call[1]).requireNewTransaction(true).call()
-                        if (ec.message.hasError()) reason = ec.message.getErrorsString()
+            // one notice a user for all the tasks
+            ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(() => {
+                for (const id of ids) {
+                    ec.message.pushErrors()
+                    let reason = null
+                    try {
+                        const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check'}).call() || {}
+                        if (!access.visible) reason = ec.l10n.localize('not available')
+                        else if (!access.canUpdate) reason = ec.l10n.localize('you may not change it')
+                        else if (action === 'complete' && ['WeComplete', 'WeClosed'].includes(access.workEffort.statusId)) reason = null
+                        else if (action === 'moveToProject' && (reason = leaveRefusal(access.workEffort))) { /* stays in its project */ }
+                        else {
+                            let call
+                            if (action === 'complete') call = ['ironstone.commons.TaskServices.set#TaskStatus', {workEffortId: id, toStatusId: 'WeComplete'}]
+                            else if (action === 'reassign') call = ['ironstone.commons.TaskServices.reassign#Task', {workEffortId: id, assignToPartyId: assignToPartyId}]
+                            else if (action === 'setDue') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'due', value: dueDate || ''}]
+                            else if (action === 'setPriority') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'priority', value: priority}]
+                            else call = ['mantle.work.TaskServices.update#Task', {workEffortId: id, rootWorkEffortId: rootWorkEffortId || null}]
+                            ec.service.sync().name(call[0]).parameters(call[1]).requireNewTransaction(true).call()
+                            if (ec.message.hasError()) reason = ec.message.getErrorsString()
+                        }
+                    } catch (err) {
+                        reason = String(err && err.message ? err.message : err)
+                    } finally {
+                        ec.message.clearErrors()
+                        ec.message.popErrors()
                     }
-                } catch (err) {
-                    reason = String(err && err.message ? err.message : err)
-                } finally {
-                    ec.message.clearErrors()
-                    ec.message.popErrors()
+                    if (reason) {
+                        failedCount++
+                        failures.push({workEffortId: id, reason: reason})
+                        ec.logger.warn(`Tasks bulk ${action}: task ${id} skipped: ${reason}`)
+                    } else doneCount++
                 }
-                if (reason) {
-                    failedCount++
-                    failures.push({workEffortId: id, reason: reason})
-                    ec.logger.warn(`Tasks bulk ${action}: task ${id} skipped: ${reason}`)
-                } else doneCount++
-            }
+            })
             const verbs = {complete: 'completed', reassign: 'reassigned', setDue: 'given the due date', setPriority: 'given the priority', moveToProject: 'moved'}
             message = ec.resource.expand('${count} ${tasks} ${verb}', '', {count: doneCount, tasks: doneCount === 1 ? ec.l10n.localize('task') : ec.l10n.localize('tasks'),
                 verb: ec.l10n.localize(verbs[action])}) + (failedCount ? ec.resource.expand('; ${count} skipped: ${reasons}', '',

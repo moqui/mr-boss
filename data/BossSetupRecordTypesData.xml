@@ -74,4 +74,11 @@ along with this software (see the LICENSE.md file). If not, see
             visibleService="mantle.humanres.PayrollRunServices.check#RunRecordVisible"/>
     <mantle.record.RecordLinkType recordEntityName="mantle.humanres.expense.ExpenseClaim" ownerText="IronStone People: an expense claim"
             visibleService="mantle.humanres.ExpenseServices.check#ClaimRecordVisible"/>
+
+    <!-- the apps that open any work item: a user who holds one is told of an item's changes and of the items it is linked to
+        as they see them there (mantle.record.RecordLinkScreen) -->
+    <mantle.record.RecordLinkScreen recordEntityName="mantle.work.effort.WorkEffort"
+            screenLocation="component://mr-boss/screen/Projects.xml" sequenceNum="10"/>
+    <mantle.record.RecordLinkScreen recordEntityName="mantle.work.effort.WorkEffort"
+            screenLocation="component://mr-boss/screen/Commons.xml" sequenceNum="20"/>
 </entity-facade-xml>

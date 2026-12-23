@@ -3,8 +3,6 @@
 <moqui-conf xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-moqui-conf.xsd">
     <!-- links to the Comms screens in notifications, mail and push go to BOSS's Comms, which mounts the BasicComms screens -->
     <comms app-root="/qapps/Comms"/>
-    <!-- the apps that open any work item: their users are asked under these who may be told of a change of one -->
-    <mantle work-item-screens="component://mr-boss/screen/Projects.xml,component://mr-boss/screen/Commons.xml"/>
     <!-- BOSS's settings: price-list-product-limit how many products' price rows the Prices list resolves when no product is
         chosen (the first by id with matching rows; choose a product, organization or store for the rest; SEC-BAP-109).
         vault: Commons › Vault in the browser (mr-moqui plans/archive/Vault-Instances.md §3.6): idle-minutes how long an open vault

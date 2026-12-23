@@ -1,9 +1,12 @@
 /* The fields of a work item that its Edit form saves together (WorkItemServices.xml update#WorkItem): the text of each as the
  * form has it, which of them a save changes, and which of those someone else changed since the form was opened. A field is
  * named as update#WorkItemField names it; assignees and labels are comma lists of party and label ids, status is a status id.
- * An item the user may not see is no id here but HIDDEN. The caller checks the user's access to the work item. */
-const {find, one, blank, toMillis, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-const {mayName} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
+ * An item the user may not see is no id here but HIDDEN: what they may see is asked as themselves (WorkItems.js openable),
+ * whatever screen saves. The caller checks the user's access to the work item. */
+const {find, one, blank, toMillis, enumText, statusText} = ec.resource.script(
+    "component://framework/service/org/moqui/ScriptLib.js"
+)
+const {openable} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const HIDDEN = "hidden"
 const L = text => ec.l10n.localize(text)
@@ -30,6 +33,8 @@ const FIELDS = {
     visibility: ["Visibility", "enum", "visibilityEnumId"],
     assignees: ["Assignee", "parties", "party:Assignee"]
 }
+// Whether the user may open a work effort, so may be told of it.
+const mayName = workEffortId => openable([workEffortId]).size > 0
 const historyName = field => (FIELDS[field][1] === "plan" ? field : FIELDS[field][2])
 const listOf = value =>
     Array.from(
