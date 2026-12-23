@@ -6,18 +6,18 @@ const {DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/Wor
 const ENTRY = "mantle.work.time.TimeEntry"
 const WORK = "mantle.work.effort.WorkEffort"
 const L = text => ec.l10n.localize(text)
+const RECORD = {recordEntityName: WORK}
 // What is lost with the item, so keeps it: the word for it and where it is, each entity with the field that names the item.
 const HOLD = [
     ["sub-items", [WORK, "parentWorkEffortId"], [WORK, "rootWorkEffortId"]],
     ["comments", [WORK + "CommEvent"]],
     ["files", [WORK + "Content"]],
-    ["requests", ["mantle.request.RequestWorkEffort"]],
+    ["requests", ["mantle.request.RequestWorkEffort"], ["mantle.request.RequestRecord", "recordId", RECORD]],
     ["branches", [WORK + "GitRef"]],
     ["commits", [WORK + "GitCommit"]],
     ["merge requests", [WORK + "GitMergeRequest"]]
 ]
-// What goes with it: its links and labels, its repeat rule and its place in a series, and who follows it.
-const RECORD = {recordEntityName: WORK}
+// What goes with it: its links and labels, its repeat rule and its place in a series, who follows it, and that users had it open.
 const LINKS = [
     [WORK + "Assoc", "workEffortId"],
     [WORK + "Assoc", "toWorkEffortId"],
@@ -28,7 +28,8 @@ const LINKS = [
     [WORK + "Recurrence", "workEffortId"],
     [WORK + "Reminder", "workEffortId"],
     ["mantle.work.effort.WikiPageWorkEffort", "workEffortId"],
-    ["mantle.record.RecordFollower", "recordId", RECORD]
+    ["mantle.record.RecordFollower", "recordId", RECORD],
+    ["moqui.screen.UserRecentRecord", "recordId", RECORD]
 ]
 const rows = ([entity, field = "workEffortId", more = {}], workEffortId) => find(entity, {[field]: workEffortId, ...more})
 /* Why the item is not deleted, in a few words each; empty when it may be. Its time is no reason in a project: it goes to another item. */

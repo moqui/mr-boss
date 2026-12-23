@@ -271,29 +271,33 @@ feature("TaskDetail: Add to Today, and Delete own only for a task john.doe made 
         const plain = quickAdd("BOSS_TEST Delete me", "", "all").id
         const shown = pageOf(plain, "Commons")
         const remove = (workEffortId) => post("Tasks/TaskDetail/Delete/deleteItem", { workEffortId })
+        const record = { recordEntityName: "mantle.work.effort.WorkEffort" }
+        const make = (entityName, fields) => { const row = ec.entity.makeValue(entityName); row.setFields(fields, true, null, null); row.create() }
+        // two users had it open
+        sys(() => ["EX_JOHN_DOE", "ORG_ZIZI_JD"].forEach((userId) => make("moqui.screen.UserRecentRecord", { ...record, userId, recordId: plain, title: "Delete me" })))
         const deleted = remove(plain)
         // the detail task has a sub-item and time
         const withTime = remove(made.detail)
-        // a task with a comment is not deleted, and the dialog says so in the place of its button
+        // a task with a comment and a request about it is not deleted, and the dialog says so in the place of its button
         const commented = quickAdd("BOSS_TEST Commented", "", "all").id
         sys(() => {
-            const make = (entityName, fields) => { const row = ec.entity.makeValue(entityName); row.setFields(fields, true, null, null); row.create() }
             make("mantle.party.communication.CommunicationEvent", { communicationEventId: "BOSS_TEST_CE_TASKDEL", body: "A comment", entryDate: ec.user.nowTimestamp })
             make("mantle.work.effort.WorkEffortCommEvent", { workEffortId: commented, communicationEventId: "BOSS_TEST_CE_TASKDEL" })
+            make("mantle.request.RequestRecord", { ...record, recordId: commented, requestId: "BOSS_DEMO_REQUEST" })
         })
         const commentedDialog = render("apps/Commons/Tasks/TaskDetail/Delete", { workEffortId: commented }).output
         const commentedDelete = remove(commented)
-        return { today, shown, deleted, withTime, commentedDialog, commentedDelete, gone: one("mantle.work.effort.WorkEffort", { workEffortId: plain }),
+        return { today, shown, deleted, recent: all("moqui.screen.UserRecentRecord", { ...record, recordId: plain }).length, withTime, commentedDialog, commentedDelete, gone: one("mantle.work.effort.WorkEffort", { workEffortId: plain }),
             kept: one("mantle.work.effort.WorkEffort", { workEffortId: made.detail }), watched: one("mantle.work.effort.WorkEffort", { workEffortId: "BOSS_DEMO_TASK_WATCH" }) }
     },
     allowMessageErrors: true,
-    then({ today, shown, deleted, withTime, commentedDialog, commentedDelete, gone, kept, watched }) {
-        commentedDialog.includes("has comments, so it is not deleted") && !commentedDialog.includes("deleteItem")
+    then({ today, shown, deleted, recent, withTime, commentedDialog, commentedDelete, gone, kept, watched }) {
+        commentedDialog.includes("has comments, requests, so it is not deleted") && !commentedDialog.includes("deleteItem")
         commentedDelete.errors.includes("has comments")
         // the detail task went to Joe: john.doe is not on it any more, so not on his Today
         today.errors.includes("assign this one to yourself first")
         shown.may.delete && shown.may.today
-        deleted.errors == ""
+        deleted.errors == "" && recent == 0
         gone == null
         // a task of no project has no other item its time may go to
         withTime.errors.includes("has sub-items, time logged, so it is not deleted: cancel it instead")
