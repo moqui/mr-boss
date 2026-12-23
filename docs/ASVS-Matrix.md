@@ -21,7 +21,7 @@ and not copied).
 | Gap | Not met today by BOSS's own code, or BOSS undoes what the framework meets. |
 | N/A | Does not apply to BOSS, with the reason. |
 
-Counts: 219 inherited, 49 met by BOSS, 4 configuration, 35 gaps, 38 not applicable, of 345. An inherited row whose
+Counts: 219 inherited, 50 met by BOSS, 4 configuration, 34 gaps, 38 not applicable, of 345. An inherited row whose
 framework status is a Gap is a gap for BOSS too.
 
 ## V1 Encoding and Sanitization
@@ -376,7 +376,7 @@ framework status is a Gap is a gap for BOSS too.
 | Requirement | L | Topic | Status | Evidence | Proof |
 | --- | --- | --- | --- | --- | --- |
 | v5.0.0-14.1.1 | 2 | Sensitive data inventoried and given protection levels | BOSS | mr-mantle's [Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md): the secret, restricted and confidential data of the shared model, by field (cards and accounts, pay and garnishments, health and personnel cases, identity, location, message content, credentials), with the ones that are not encrypted | the document (a documentation requirement); mr-mantle `SecurityDocuments` (every encrypted field is named; not that every sensitive one is) |
-| v5.0.0-14.1.2 | 2 | Each protection level has written handling rules | Gap | met: the framework's [Data-Classes](https://github.com/moqui/mr-moqui/blob/master/docs/security/Data-Classes.md) says what each class gets today (at rest, on the network, who reads it, logs, how long, backups), and mr-mantle's [Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md) what these fields get besides; not met: no rule says which encryption, integrity, retention, logging, access and privacy a class must have (the owner's to set) | - |
+| v5.0.0-14.1.2 | 2 | Each protection level has written handling rules | BOSS | the framework's [Data-Classes](https://github.com/moqui/mr-moqui/blob/master/docs/security/Data-Classes.md#goals) sets the goals of each class (encryption, integrity, access, privacy, logging, retention) and says where the code does less, which 14.2.4 counts; mr-mantle's [Data-Classes](https://github.com/moqui/mr-mantle/blob/master/docs/security/Data-Classes.md) puts the fields in the classes | the document (a documentation requirement) |
 | v5.0.0-14.2.1 | 1 | Secrets never in URLs or query strings | Gap | not met: tokens in the path by design (`/s`, `/u`, `/cal`, `/r`, `/i`; map), and a share's one-hour grant in the download address's query (`screen/PublicShare.qvue` `fileUrl`); met: the share's password goes in the body (SEC-BOS-05, SEC-BOS-143 fixed). SEC-BAP-121 (a reply draft in a redirect's query) is accepted (register) | - |
 | v5.0.0-14.2.2 | 2 | Server-side caches keep no sensitive data | Inherited | framework: Gap ([V14](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V14-Data-Protection.md)) | - |
 | v5.0.0-14.2.3 | 2 | No sensitive data to third-party trackers | BOSS | no screen, template or island loads a script, style, image, font or frame from another host or sends to one (SEC-BAP-137 fixed); Google's reCAPTCHA is loaded on a public request form only when the deployment set its keys and the form asks for it (`screen/RequestIntake.qvue`) | mr-mantle SourceRules "v5.0.0-14.2.3: a BOSS or PASS page loads nothing from another host, but the CAPTCHA a request form asks for" |
