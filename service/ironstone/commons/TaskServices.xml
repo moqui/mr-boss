@@ -409,7 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
                     parentWorkEffortId: task.parentWorkEffortId || null,
                     recordEntityName: links[id]?.recordEntityName || null, recordId: links[id]?.recordId || null,
                     recordCaption: link?.caption || '', recordUrl: link?.url || null,
-                    assigneeText: others.join(', '), estimatedText: hours(task.estimatedWorkTime), remainingText: hours(task.remainingWorkTime),
+                    assigneeCount: others.length, assigneeText: others.join(', '), estimatedText: hours(task.estimatedWorkTime), remainingText: hours(task.remainingWorkTime),
                     actualText: hours(task.actualWorkTime), onToday: onToday, snoozed: snoozed,
                     canAddToToday: isOpen && roles.length > 0 && !onToday && (canUpdate || (due != null && due < tomorrowStart)),
                     completedText: task.actualCompletionDate ? fmt(toMillis(task.actualCompletionDate), 'MMM d') : ''})

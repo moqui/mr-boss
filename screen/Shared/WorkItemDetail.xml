@@ -610,6 +610,11 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="text-line" parameter-map="{workEffortId, field:fact.field}">
                                                     <editable-load transition="fieldValue" parameter-map="{workEffortId, field:fact.field}"/></editable>
                                             </widgets></section>
+                                            <section name="FactForm" condition="fact.widget == 'form'"><widgets>
+                                                <label text="${fact.text}" type="span"/>
+                                                <dynamic-dialog id="Fact_${fact.field}Dialog" button-text="Change" icon="sym_o_edit" title="${fact.label}" button-style="m-btn-flat text-caption" transition="Edit" width="640"
+                                                        parameter-map="{workEffortId, fields:fact.field}"/>
+                                            </widgets></section>
                                             <section name="FactRead" condition="!fact.widget"><widgets>
                                                 <link url="${fact.url}" url-type="plain" link-type="anchor" text="${fact.text}" condition="fact.url"/>
                                                 <label text="${fact.text}" type="span" condition="!fact.url"/>
@@ -673,7 +678,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <editable id="SubItemPriority_${subItemId}" text="${priorityText || '–'}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'priority'}">
                                             <editable-load transition="fieldValue" parameter-map="{workEffortId, itemId:subItemId, field:'priority'}"/></editable></conditional-field>
                                     <default-field title="Priority"><display/></default-field></field>
-                                <field name="assigneeText"><conditional-field condition="canUpdate" title="Assignee">
+                                <field name="assigneeText"><conditional-field condition="canUpdate &amp;&amp; !(assigneeCount &gt; 1)" title="Assignee">
                                         <editable id="SubItemAssignee_${subItemId}" text="${assigneeText || '–'}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'assignees'}">
                                             <editable-load transition="fieldValue" parameter-map="{workEffortId, itemId:subItemId, field:'assignees'}"/></editable></conditional-field>
                                     <default-field title="Assignee"><display/></default-field></field>

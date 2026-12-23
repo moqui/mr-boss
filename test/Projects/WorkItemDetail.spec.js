@@ -144,6 +144,9 @@ feature("in the other apps an item has its row's sections and actions, one who m
             joe: as("customerservice.agent", () => ["ORG_ZIZI_JD", "ORG_ZIZI_BD"].map((partyId) => follow(partyId, "", "CustomerService", "Cases", caseTask))),
             followers: all("mantle.record.RecordFollower", { recordEntityName: WORK, recordId: step }).map(({ userId }) => userId), hr: one("moqui.security.UserAccount", { username: "people.hr" }).userId,
             cases: as("customerservice.agent", () => [...flags(pageOf(caseTask, "CustomerService")), save("CustomerService", "Cases/WorkItemDetail", caseTask)]),
+            // the agent and Joe are assigned
+            two: as("customerservice.agent", () => [pageOf(caseTask, "CustomerService").factGroups.flatMap(({ facts }) => Array.from(facts)).find(({ field }) => field === "assignees").widget,
+                rootOf("CustomerService")("Cases/WorkItemDetail/fieldValue", { workEffortId: caseTask, field: "assignees" }).errors]),
             sales: as("sales.rep", () => flags(pageOf("BOSS_SAL_ACT_WINGTIP", "Sales"))),
             reads: [reads.available, reads.readOnly, ...flags(reads)], does: as("people.hr", () => [...flags(pageOf(step, "People")), save("People", "Tasks/WorkItemDetail", step)]),
             watcher: flags(pageOf("BOSS_DEMO_TASK_WATCH", "Commons")),
@@ -153,8 +156,10 @@ feature("in the other apps an item has its row's sections and actions, one who m
             order: as("maint.tech", () => flags(pageOf("BOSS_MNT_TASK_AHU_GASKET", "Maintenance"))),
         }
     },
-    then({ follow, joe, followers, hr, cases, sales, reads, does, watcher, may, deleted, left, panels, order }) {
+    then({ follow, joe, followers, hr, cases, two, sales, reads, does, watcher, may, deleted, left, panels, order }) {
         cases == ["activity,files,people,records,subItems,time", "addSubItem,clone,edit,logTime,request,timer,today,watch", "success"]
+        // no one choice in the place of both
+        two[0] == "form" && two[1].includes("Several people are assigned")
         sales == ["activity,files,people,records", "edit,watch"]
         reads == [false, true, "", ""]
         does == ["activity,files,people,records", "edit,today,watch", "success"]

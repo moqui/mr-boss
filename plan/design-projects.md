@@ -1006,7 +1006,8 @@ options of a field, the Edit form, all time, Development) is read when it is ope
   Development, Related (the requests it serves and the other records it is on, as cards). **Under both**, as wide as the main
   column: the public conversation of an issue, then Chatter, without its followers and files: following is in People, files are
   in Files. A section with nothing in it is not drawn.
-- **Details:** the facts in groups, each changed in its place. Priority, assignees, milestone, due and estimate always show; the
+- **Details:** the facts in groups, each changed in its place; several assignees with Change, which opens Edit with that field
+  alone, as one choice would take the place of all. Priority, assignees, milestone, due and estimate always show; the
   others when they have a value: % done, points, resolution, visibility, sprint,
   release, component, start, remaining, spent, budget, repeats, labels; in Commons priority, assignees and due, then resolution,
   completed, project and part of. **Show all fields** at their foot shows the empty ones too (`m-show-all`), a choice kept as the user's
@@ -1118,7 +1119,8 @@ it and when, and nothing is saved.
 Which fields a save may change is one table (`WorkItemEdit.js` `fieldRules`), of each field: shown, only read, or
 required. The save, a change of one field from the list, the board or a bulk edit, and the Edit form all ask it. With
 `app` `commons` the save goes by Commons' rule of who may change a task and offers the title, type, description,
-priority, due date, status with its resolution, and assignees; `projects` offers every field. An issue's description is
+priority, due date, status with its resolution, and assignees; `projects` offers every field. An item is not saved to be due
+before it starts. An issue's description is
 only read, as it is the first post of its conversation. Whoever may change the item may change every field its app offers.
 
 **Closing.** An item is completed only with no open sub-item and no open blocker, and cancelled only with no open

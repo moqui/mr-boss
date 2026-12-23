@@ -468,7 +468,8 @@ function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis}
                     empty: isEmpty(field),
                     url: url[field] || null,
                     warn: field === "due" && !!row.overdue,
-                    widget: (mayEdit(field) && WIDGETS[field]) || null,
+                    // one choice would take the place of several assignees: they are changed in the Edit form
+                    widget: (mayEdit(field) && (field === "assignees" && row.assigneeCount > 1 ? "form" : WIDGETS[field])) || null,
                     assignMe: field === "assignees" && !!may.edit && !isMe
                 }))
             return {facts, empty: facts.every(({empty}) => empty)}
@@ -600,7 +601,7 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
 }
 
 // A field of a work item (item) as it is edited in its place: its value, whether it may be cleared, and the options of one that has
-// them. A status is one that it may be moved to.
+// them. A status is one that it may be moved to. Several assignees are no one value, so are not edited so.
 function fieldValue(item, field, app) {
     const {workEffortId} = item
     const rule = edit.isField(field) ? edit.fieldRules(item, item.purposeEnumId, app)[field] : null
@@ -609,6 +610,10 @@ function fieldValue(item, field, app) {
         return {}
     }
     const value = edit.values(workEffortId)[field]
+    if (field === "assignees" && edit.listOf(value).length > 1) {
+        ec.message.addError(ec.resource.expand("Several people are assigned to ${workEffortId}: change them with Edit", "", {workEffortId}))
+        return {}
+    }
     if (WIDGETS[field] !== "select" && field !== "status") return {value, allowEmpty: !rule.required}
     const options = edit.optionsOf(field, item, app, value)
     return {
