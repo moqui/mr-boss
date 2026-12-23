@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                     values:{[field]:value ?? ''}, readValues:{[field]:currentValue ?? ''}, app:itemContext.app}"/>
             <script><![CDATA[
                 if (!ec.message.hasError() && !saveOut.saved) ec.message.addError(saveOut.message)
-                const again = peek !== 'true' && (itemId ? field === 'status' : ['assignees', 'status'].includes(field))
+                const again = itemId ? field === 'status' : ['assignees', 'status'].includes(field)
                 ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: saveOut.valueTexts?.[field] || '–',
                     messageInfos: [{type: 'success', message: saveOut.message}],
                     screenUrl: again ? sri.buildUrl('.').addParameters({workEffortId, allSubItems, taskListFind}).getUrlWithParams() : null})
@@ -500,7 +500,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="row items-start no-wrap">
                             <render-mode><text type="qvt"><![CDATA[<q-icon name="${WebUtilities.encodeHtml(item.typeIcon)}" size="sm" class="q-mr-sm m-muted"></q-icon>]]></text><text type="tui" template="false">[]</text></render-mode>
                             <section name="WorkItemTitleEdit" condition="may.edit"><widgets>
-                                <editable id="WorkItemTitle" type="h5" text="${item.name}" transition="saveField" widget-type="text-line" parameter-map="{workEffortId, field:'title', peek}">
+                                <editable id="WorkItemTitle" type="h5" text="${item.name}" transition="saveField" widget-type="text-line" parameter-map="{workEffortId, field:'title'}">
                                     <editable-load transition="fieldValue" parameter-map="{workEffortId, field:'title'}"/></editable>
                             </widgets></section>
                             <label text="${item.name}" type="h5" style="${item.isDone ? 'm-muted' : ''}" condition="!may.edit"/>
@@ -531,7 +531,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </widgets></section>
                             </widgets></section>
                             <dynamic-dialog id="WorkItemEditDialog" button-text="Edit" icon="sym_o_edit" button-style="primary" transition="Edit" width="900" condition="may.edit"
-                                    parameter-map="{workEffortId, peek}"/>
+                                    parameter-map="{workEffortId}"/>
                             <dynamic-dialog id="WorkItemLogTimeDialog" button-text="Log time" icon="sym_o_more_time" transition="LogTime" width="560" condition="may.logTime"
                                     parameter-map="{workEffortId, itemId:workEffortId}"/>
                             <link url="stopTimer" link-type="hidden-form" text="Stop timer" icon="sym_o_timer_off" condition="may.timer &amp;&amp; workItem.time?.running" parameter-map="{workEffortId}"/>
@@ -599,7 +599,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label type="span" text="${fact.label}" style="m-field-text-label"/>
                                         <container style="m-field-text-value ${fact.warn ? 'text-warning text-weight-medium' : ''}">
                                             <section name="FactSelect" condition="fact.widget == 'select'"><widgets>
-                                                <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="select" parameter-map="{workEffortId, field:fact.field, allSubItems, peek, taskListFind}">
+                                                <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="select" parameter-map="{workEffortId, field:fact.field, allSubItems, taskListFind}">
                                                     <editable-load transition="fieldValue" parameter-map="{workEffortId, field:fact.field}"/></editable>
                                             </widgets></section>
                                             <section name="FactDate" condition="fact.widget == 'date'"><widgets>
@@ -666,7 +666,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="workEffortName"><default-field title="Item">
                                     <link url="${url}" url-type="plain" text="${subItemId} ${workEffortName}" style="${isDone ? 'm-muted' : ''}"/></default-field></field>
                                 <field name="statusLabel"><conditional-field condition="canUpdate" title="Status">
-                                        <editable id="SubItemStatus_${subItemId}" text="${statusLabel}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'status', allSubItems, peek, taskListFind}">
+                                        <editable id="SubItemStatus_${subItemId}" text="${statusLabel}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'status', allSubItems, taskListFind}">
                                             <editable-load transition="fieldValue" parameter-map="{workEffortId, itemId:subItemId, field:'status'}"/></editable></conditional-field>
                                     <default-field title="Status"><status-chip text="${statusLabel ?? ''}" color="${statusColor}"/></default-field></field>
                                 <field name="priorityText"><conditional-field condition="canUpdate" title="Priority">
