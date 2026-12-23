@@ -24,8 +24,9 @@ const yes = {shown: true, allowed: true, reason: ""}
 const call = (service, parameters) => lib.call(service, parameters) || {}
 // the reason code of a refused service call, whose errors read "Error: CODE: message"
 const codeOf = error => /^(?:Error: )*([A-Z][A-Z0-9_]+):/.exec(String(error?.message ?? error))?.[1] || lib.reasonCode(error)
-// The record of an order in an app, with more of its service's parameters (one line alone, the approval's warnings left out); an app that is not registered, and a user the app or its orders
-// are closed to, is answered as a missing order. Read apart, so that a refusal ends nothing of the caller's.
+// The record of an order in an app, with more of its service's parameters (one line alone, the approval's warnings left out); an app
+// that is not registered, and a user the app or its orders are closed to, is answered as a missing order. Read apart, so that a
+// refusal ends nothing of the caller's.
 function recordOf(appRoot, orderId, more = {}) {
     const app = appOf(appRoot)
     if (!app || !orderId) return missing
@@ -208,13 +209,15 @@ const offerOf = (one, orderReason) =>
 
 // ===== the parts' delivery =====
 const factRows = rows => rows.filter(row => row[2]).map(([key, label, text, url]) => ({key, label: L(label), text, url: url || null}))
-// Who the order is for and how it reaches them, a part's block of the page: the customer's facts are the first part's.
-function deliveryOf(record, part, index, count) {
+// Whether the order's parts say different things of this, so that each says its own; else the header says it for all of them.
+const differing = (record, name) => new Set(record.parts.map(part => part[name] || "")).size > 1
+// How the order reaches its customer, a part's block of the page: whom to ask is in the first part's. What the header says is not
+// said again.
+function deliveryOf(record, part, index) {
     const {order} = record
     const customer = index
         ? []
         : [
-              ["customer", "Customer", order.customerName, order.customerUrl],
               ["contact", "Contact", order.contactName],
               ["email", "Email", [order.emailAddress, order.emailName === order.contactName ? "" : order.emailName].filter(Boolean).join(" · ")]
           ]
@@ -226,7 +229,7 @@ function deliveryOf(record, part, index, count) {
             ["method", "Delivery", [part.carrierName, part.methodText].filter(Boolean).join(" · ")],
             ["facility", "Ships from", part.facilityName],
             ["shipAfter", "Ship after", part.shipAfterText],
-            ["shipBy", "Ship by", part.shipBeforeText],
+            ["shipBy", "Ship by", differing(record, "shipBeforeText") ? part.shipBeforeText : ""],
             ["expectedShip", "Expected to ship", part.estimatedShipText],
             ["expectedDelivery", "Expected to arrive", part.estimatedDeliveryText],
             ["instructions", "Instructions", part.shippingInstructions],
@@ -235,14 +238,16 @@ function deliveryOf(record, part, index, count) {
             ["signature", "Signature", part.signatureText],
             ["priority", "Priority", part.priorityText],
             ["terms", "Payment terms", part.termText],
-            ["reference", "Customer reference", count > 1 ? part.otherPartyOrderId : ""]
+            ["reference", "Reference", differing(record, "otherPartyOrderId") ? part.otherPartyOrderId : ""]
         ])
     )
 }
+const partText = (index, count) => ec.resource.expand("Part ${number} of ${count}", "", {number: index + 1, count})
+// the block of a part beside the items, where the heading of its lines says more
+const deliveryTitle = (index, count) => (count === 1 ? L("Customer and delivery") : partText(index, count))
 function partTitle(part, index, count) {
-    if (count === 1) return L("Customer and delivery")
     return [
-        ec.resource.expand("Part ${number} of ${count}", "", {number: index + 1, count}),
+        partText(index, count),
         // the first words of the address tell the parts apart; the whole of it is among the facts
         part.shipTo?.text.split(", ").slice(0, 2).join(", ") || part.partName,
         part.methodText
@@ -261,7 +266,8 @@ function newestShipment(record, urlTo) {
         ? {url: newest.trackingUrl, tracking: true}
         : {url: newest.url || urlTo("shipment", newest.shipmentId), tracking: false}
 }
-// The facts of the header, {key, label, text, url, tracking, main}: those that are main are shown on a phone too.
+// The facts of the header, {key, label, text, url, tracking, main}: those that are main are shown on a phone too. That the payments
+// are short is said by its alert, and its kind is a fact only of an order that came from a quote.
 function factsOf(record, urlTo) {
     const {order} = record
     const shipment = newestShipment(record, urlTo)
@@ -269,7 +275,7 @@ function factsOf(record, urlTo) {
     const short = record.alerts.find(row => row.key === "paymentDifference" && row.under)
     return [
         {key: "total", label: "Total", text: order.totalText, main: true},
-        {key: "payment", label: "Payment", text: short ? L("Payment short") : order.paymentText, main: true},
+        {key: "payment", label: "Payment", text: short ? "" : order.paymentText, main: true},
         {
             key: "shipped",
             label: "Shipped",
@@ -286,7 +292,7 @@ function factsOf(record, urlTo) {
         {key: "first", label: "Customer", text: order.firstOrder ? L("First order") : ""},
         {key: "owner", label: "Owner", text: firstText([order.ownerName, order.teamName])},
         {key: "priority", label: "Priority", text: Array.from(new Set(priorities)).join(", ")},
-        {key: "kind", label: "Kind", text: order.kindText},
+        {key: "kind", label: "Kind", text: order.fromQuote && !record.sales?.acceptedText ? order.kindText : ""},
         {key: "quote", label: "Quote", text: record.sales?.acceptedText || ""},
         {key: "external", label: "External ID", text: order.externalId}
     ]
@@ -459,9 +465,10 @@ function pageParts(record, parts, can) {
             index,
             offers,
             lines,
-            title: partTitle(part, index, record.parts.length),
+            title: several ? partTitle(part, index, record.parts.length) : "",
+            deliveryTitle: deliveryTitle(index, record.parts.length),
             headed: several,
-            facts: deliveryOf(record, part, index, record.parts.length)
+            facts: deliveryOf(record, part, index)
         })
     })
 }
@@ -485,19 +492,22 @@ function page(p) {
     const mayOpen = screenOpener()
     const elsewhere = elsewhereOf(p.appRoot, orderId, mayOpen)
     const payments = paymentRows(record, mayOpen)
+    const alerts = alertsOf(Object.assign({}, record, {payments}), primary, elsewhere)
     return Object.assign({}, record, {
         can,
         primary,
         second: secondOf(can, primary),
         stages: stagesOf(order),
         facts: factsOf(record, urlTo),
-        alerts: alertsOf(Object.assign({}, record, {payments}), primary, elsewhere),
+        alerts,
         parts: pageParts(record, parts, can),
         lineView,
         addLines: offerOf(
             record.parts.map(part => part.can.addLine).find(row => row.allowed) || record.parts[0]?.can.addLine,
             can.edit.reason
         ),
+        // where its alert offers one, the box of the payments does not offer it again
+        addPayment: can.addPayment.allowed && !alerts.some(alert => alert.action === "addPayment"),
         payments,
         totalRows: totalRows(record),
         paymentTotals: [

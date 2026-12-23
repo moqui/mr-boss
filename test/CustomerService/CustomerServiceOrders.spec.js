@@ -550,7 +550,8 @@ feature("the order page's first action, links and More are what the user may do;
         const holdAlert = r.agent.alerts.find(row => row.key == "hold")
         holdAlert.action == null && holdAlert.note != "" && holdAlert.note == r.agent.holds[0].releaserText
         r.agent.totalRows.at(-1).text == r.agent.order.totalText
-        r.agent.parts[0].facts.some(row => row.key == "customer" && row.text == r.agent.order.customerName)
+        // what the header says is not said again beside the items, and what its alert says is not said in the header
+        !r.agent.parts[0].facts.some(row => ["customer", "shipBy", "reference"].includes(row.key)) && r.agent.parts[0].facts.some(row => row.key == "email")
         // of what has shipped: a return, and the shipment's tracking from the header
         r.delivered.can.return.allowed == true
         r.delivered.links.newReturn.startsWith("/qapps/CustomerService/Returns/NewReturn?orderId=")
