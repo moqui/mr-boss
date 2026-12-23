@@ -84,14 +84,21 @@ the item to it, and **Unlink** removes the link, for those who may change the it
 
 ### History
 
-The conversation's **Changes** show each save of the item as one entry: who, when, and each thing it changed with its old
-and new value, the assignees, labels, links and plan items included. **Show the changes** opens the change of the
+The conversation shows each save of the item as one entry: who, when, and each thing it changed with its old
+and new value, the assignees, labels, links and plan items included; a note written in the same save is under its changes.
+Logged time, with the hours it left remaining, and, when the project uses code, the commits linked to the item are there too. The buttons above it show only
+**Comments**, **Changes**, **Time** or **Commits**; your choice stays for every item.
+
+**Attach files** under a note sends files with it; a private note takes none. In a comment's menu, **Quote** starts a reply
+with its text and **Copy link** copies an address that opens the item at that comment. The smile under another person's note
+adds a reaction: like, thanks, insightful, agree or laugh. Nobody gets a notice of one, and a second click takes yours off. **Show the changes** opens the change of the
 description line by line. A linked item, a parent or a project that you may not open is not named, and a client contact
 sees only the status changes.
 
 Those who follow the item, its assignees and its reporter are told of a save made by someone else, in one notice that
 lists its changes. A bulk change or an import gives one notice for all its items and the duplicates it completes with
-them, with their number and the first five. A link between two items you are on gives one notice too.
+them, with their number and the first five. A link between two items you are on gives one notice too. A note saved
+together with changes is quoted in their notice, for those who may read it.
 **Follow** in the conversation chooses what you hear of (messages, notes, activities, changes); turning **changes** off
 there stops these notices for an item you are assigned to or reported too. The topic **Work Item Changed** in
 **Notification settings** says how they reach you.
